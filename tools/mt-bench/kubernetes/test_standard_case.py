@@ -110,6 +110,14 @@ class StandardCase(unittest.TestCase):
                     self.assertEqual(json.loads(both.stderr)['code'],'K8S_STANDARD_NODE_NAME_OR_POOL')
                     for failed in root.glob(output.name+'.failed-*'):
                         shutil.rmtree(failed)
+                overrides = {}
+                if i == 1:
+                    overrides = {'k6': {'requests': {'cpu': '200m', 'memory': '576Mi'}},
+                                 'artifact-exporter': {'requests': {'memory': '20Mi'}, 'limits': {'memory': '48Mi'}},
+                                 'wait-for-jobs': {'requests': {'cpu': '20m'}}}
+                    writer_budget = root/'resources.json'
+                    k.write(writer_budget, overrides)
+                    cmd += ['--resources', writer_budget]
                 result = json.loads(subprocess.check_output(cmd + taint + pool))
                 self.assertFalse(result['runtimeStarted'])
                 self.assertEqual(result['identity']['fixture']['history'], profile['history'])
@@ -165,7 +173,11 @@ class StandardCase(unittest.TestCase):
                                     self.assertEqual(actor[probe]['httpGet'], {'path':endpoint, 'port':'int-role'})
                 declared = k.document(paths['BINDING']/'bindings/kubernetes/lib/ns/typical-requests.json')
                 for actor in job['spec']['template']['spec']['containers']+job['spec']['template']['spec']['initContainers']:
-                    self.assertEqual(actor['resources'], {'requests':declared[actor['name']]})
+                    override = overrides.get(actor['name'], {})
+                    expected = {'requests': {**declared[actor['name']], **override.get('requests', {})}}
+                    if 'limits' in override:
+                        expected['limits'] = override['limits']
+                    self.assertEqual(actor['resources'], expected)
                 checked = json.loads(subprocess.check_output(cli+['launch', result['configuration'], '--prepare-only']))
                 self.assertFalse(checked['runtimeStarted'])
                 summary = json.loads(subprocess.check_output(cli+['describe',output/'intent.json']))
