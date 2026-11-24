@@ -1003,6 +1003,13 @@ free space). `campaign.py apply` runs the same preflight first. A plan sets the 
 the whole of it. `jwtSetupConcurrency` and `setupSeconds` are derived when the plan leaves them out.
 `--images` asks each registry for the manifests (`crane manifest`); `prepull` renders a DaemonSet that pulls
 every image onto the campaign's node pools.
+`preflight.py mirror MANIFEST --case CASE_DIRECTORY` lists each image pulled from outside the private registry,
+its private target and the `crane copy` command (printed, never run); after mirroring,
+`preflight.py case --require-private-images` refuses any that remain.
+
+The controller observes its own case (`case_observer.observe`, `<case>/observer` in the uploaded evidence):
+placement, Pod and node usage, requested role logs capped by `observerLogCapBytes` (64 MiB per container),
+and the controller Pod's TCP sockets, port range and memory. A workstation launches and collects.
 
 ### Cluster-resident campaigns
 
