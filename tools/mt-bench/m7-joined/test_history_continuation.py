@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import Mock
 
 import history_continuation as c
 import populated_history as h
@@ -17,6 +18,29 @@ PG_BIN = os.environ.get('C1_PG_BINDIR')
 
 
 class ContinuationShape(unittest.TestCase):
+    def test_partial_read_retries_only_the_read_and_rejects_repeated_loss(self):
+        row = '\t'.join(['1']*10)
+        footer = '\t'.join(['complete', '', '2'] + ['']*7)
+        complete = '\n'.join((row, row, footer))
+        for partial in (row, '\n'.join((row, footer))):
+            sql = Mock(side_effect=[partial, complete])
+            self.assertEqual(c.read_group_rows(sql, 'SELECT 1', 'entries'), [row, row])
+            self.assertEqual(sql.call_args_list[0], sql.call_args_list[1])
+            with self.assertRaisesRegex(ValueError, 'INCOMPLETE_READ domain=entries rows=1'):
+                c.read_group_rows(lambda _: partial, 'SELECT 1', 'entries')
+
+    def test_changed_parent_diagnostic_keeps_native_checked_fields(self):
+        roster = [dict(id='x', host='synthetic.test')]
+        before = {'x': dict(entries=576, entriesMd5='1'*32)}
+        signed = c.parent_digest(roster, before)
+        after = {'x': dict(entries=575, entriesMd5='2'*32)}
+        with self.assertRaisesRegex(ValueError, 'CONTINUATION_PARENT_CHANGED') as refused:
+            c.verify_parent(roster, after, signed, 'after', before)
+        details = json.loads(str(refused.exception).split(' ', 1)[1])
+        self.assertEqual(details['changedFields']['entries']['netChange'], -1)
+        self.assertEqual(details['changedFields']['entriesMd5']['firstOrdinal'], 0)
+        self.assertEqual(details['expectedSha256'], signed)
+
     def test_original_grid_roles_subcycle_boundaries_and_treatment_identities(self):
         source = c.derive(PARENT, DIGEST, 'a'*64, 4)
         h.validate(source)
@@ -91,7 +115,7 @@ class StoredContinuation(unittest.TestCase):
         raw = self.sql_cmd('COPY ('+query.strip().removesuffix(';')+') TO STDOUT;')
         # The adapter's psql -qAt returns nulls as empty fields and no headers.
         rows = [s.replace('\\N', '') for s in raw.replace('backend> ', '').splitlines()
-                if s and (s.startswith('00000000') or s.split('\t', 1)[0] in self.tables)]
+                if s and (s.startswith(('00000000', 'complete\t')) or s.split('\t', 1)[0] in self.tables)]
         return '\n'.join(rows)
 
     def insert(self, domain, docs):
@@ -101,14 +125,24 @@ class StoredContinuation(unittest.TestCase):
 
     def test_product_post_contract_and_stored_attestation(self):
         calls = []
+        lost_rows = []
         def post(port, tenant, docs, until, *, path, host):
             self.assertEqual((host, port, tenant), ('127.0.0.1', 18481, self.roster[0]))
             domain = path.rsplit('/', 1)[1]
             calls.append(domain)
             self.insert(domain, docs)
 
+        def read_with_one_lost_parent_row(query):
+            output = self.read(query)
+            if not lost_rows and 'WITH result AS MATERIALIZED' in query:
+                lines = output.splitlines()
+                index = next(i for i, line in enumerate(lines) if line.startswith(self.tid + '\t0\t'))
+                lost_rows.append(lines.pop(index))
+                return '\n'.join(lines)
+            return output
+
         def run(spec=None, verify=False):
-            return h.run(spec or self.spec, self.roster, 'http://127.0.0.1:18481', self.read,
+            return h.run(spec or self.spec, self.roster, 'http://127.0.0.1:18481', read_with_one_lost_parent_row,
                          None, 2400, verify_only=verify, post_batch=post, now=lambda: (ANCHOR+5*c.HOUR)/1000)
 
         # A different parent cannot receive even the first write.
@@ -117,6 +151,7 @@ class StoredContinuation(unittest.TestCase):
             run(wrong)
         self.assertEqual(calls, [])
         receipt = run()
+        self.assertEqual(len(lost_rows), 1)
         self.assertEqual(set(calls), set(c.DOMAINS))
         self.assertEqual(receipt['appendedRows']['entries'], 48)
         self.assertGreaterEqual(receipt['minimumActiveRowsPerTenant'], 288)
