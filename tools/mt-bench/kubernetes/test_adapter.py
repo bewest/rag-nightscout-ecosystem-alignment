@@ -3,6 +3,7 @@ import copy
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import signal
 import subprocess
 import sys
 import tempfile
@@ -316,6 +317,23 @@ class Adapter(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
             work=Path(name)/'workload.js';record=k.workload.generate(k.ROOT,work)
             self.assertEqual(record['adaptedSha256'],k.digest(work))
+
+    def test_interrupted_viewer_setup_preserves_stock_socket_state(self):
+        with tempfile.TemporaryDirectory() as name:
+            directory = Path(name)
+            target = directory / 'probe.cjs'
+            k.generate_probe(target)
+            result = subprocess.run(['node', str(HERE/'probe.test.cjs'), str(target), 'interrupt-prime'],
+                                    capture_output=True, text=True, timeout=15)
+            self.assertEqual(result.returncode, -signal.SIGTERM, result.stderr)
+            setup = json.loads((directory/'probe.json').read_text())['viewerSetup']
+            self.assertEqual(setup['status'], 'INCOMPLETE')
+            self.assertEqual(setup['code'], 'M7_VIEWER_SETUP_INTERRUPTED')
+            self.assertEqual((setup['exchanged'], setup['opened'], setup['initial']['connected']), (2, 2, 2))
+            self.assertEqual((setup['initial']['firstFrames'], setup['connectedAtStop']), (1, 1))
+            self.assertEqual(setup['reasons'], {'io server disconnect': 1})
+            self.assertGreaterEqual(setup['elapsedMs'], setup['lastProgressElapsedMs'])
+            self.assertFalse((directory/'.window').exists())
 
     def test_native_finite_process_control_and_restore(self):
         self.assertEqual(execute.finite(self.c,[sys.executable,'-c',"print('green')"],seconds=2).strip(),b'green')

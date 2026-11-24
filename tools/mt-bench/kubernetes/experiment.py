@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -253,17 +254,32 @@ def history_receipt(d, c, objects, client, history=profile.history):
     until = k.timestamp(c['deadlines']['workUntil'])
     window = history.window(c['workload'])
     restored = bool(c.get('restoredHistory', False))
+    continuation = 'continuation' in c['history']
+    identity = c.get('restoredFixture') or {}
+    if continuation:
+        import history_continuation
+        selected = identity.get('catalog')
+        k.need(restored and isinstance(selected, str) and re.fullmatch('[0-9a-f]{16}', selected)
+               and selected != c['history']['continuation']['parentCatalogDigest'] and identity.get('fixtureId'),
+               'CONTINUATION_REQUIRES_DERIVED_FIXTURE')
+        clock = history.restored(c['history'], until, window)
+        proof = history_continuation.check_attestation(c['history'], identity, c['tenants'], clock['eligibilityThroughUnixMs'])
     if restored:
-        receipt = history.restored(c['history'], until, window)
-        identity = c.get('restoredFixture') or {}
+        receipt = clock if continuation else history.restored(c['history'], until, window)
         receipt.update(readback='NOT_RUN_ON_REUSE', restoredFixture=identity,
                        logicalSha256=identity.get('historyLogicalSha256'),
                        logicalSha256Source='import-time readback (fixture record)' if identity else 'UNRECORDED')
+        if continuation:
+            receipt.update(continuation=proof, logicalSha256Source='derived fixture SQL readback')
         return receipt
-    return history.run(c['history'], execute.roster(c), c['baseUrl'],
+    receipt = history.run(c['history'], execute.roster(c), c['baseUrl'],
                        lambda query: k.sql(d, c, objects, query, client, timeout=max(1, min(
                            int(os.environ.get('K8S_HISTORY_READ_SECONDS', '900')), until - k.time.time()))),
                        until, window)
+    if continuation:
+        k.need(receipt['logicalSha256'] == identity['historyLogicalSha256']
+               and receipt['appendedStorageSha256'] == proof['appendedStorageSha256'], 'CONTINUATION_READBACK_CHANGED')
+    return receipt
 
 
 def require_preflight(pre, config):

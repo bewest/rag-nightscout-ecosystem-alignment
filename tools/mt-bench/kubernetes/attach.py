@@ -141,6 +141,8 @@ try:
         cfg['restoredFixture'] = {'catalog': control['fixture'].get('digest'), 'fixtureId': record.get('fixtureId'),
                                   'historyLogicalSha256': record.get('historyLogicalSha256'),
                                   'archiveSha256': (record.get('archive') or {}).get('sha256')}
+        if 'continuation' in record:
+            cfg['restoredFixture']['continuation'] = record['continuation']
     cfg['tenantsFile'] = str(roster)
     if not prior:
         write(roster, tenants)

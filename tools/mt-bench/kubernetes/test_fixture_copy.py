@@ -65,6 +65,33 @@ class FixtureCopy(unittest.TestCase):
                              {'tenants': 8, 'postgresImage': PG, 'coreCommit': 'a'*40, 'deployCommit': 'b'*40, **provenance}, 1e12)
         return cluster, chosen, summary
 
+    def test_derived_capture_reads_only_new_snapshot_names(self):
+        cluster = Cluster()
+        target = fc.selection('seed', self.root/'child', 'do-block-storage', 'do-block-storage')
+        target['snapshotNames'] = {part: 'child-' + name for part, name in fc.SNAPSHOTS.items()}
+        base = {'mode': 'restore', 'directory': str(self.root/'parent'), 'captureAs': target}
+        snapshots = {'items': [{'kind': 'VolumeSnapshot', 'metadata': {'name': name, 'namespace': NS}}
+                               for name in target['snapshotNames'].values()]}
+        fc.capture(cluster, NS, RID, fc.capture_target(base), snapshots, {}, 1e12)
+        manifest = fc.read_manifest(target['directory'])
+        self.assertEqual(manifest['handles'], {p: 'handle-content-' + name for p, name in target['snapshotNames'].items()})
+        self.assertTrue(set(fc.SNAPSHOTS.values()).isdisjoint(target['snapshotNames'].values()))
+
+    def test_continuation_capture_binds_its_verified_parent(self):
+        import fixture_catalog
+        import history_continuation
+        import looping_history_v2 as generator
+        spec = generator.default_spec(1795463400000, deepHistoryTenants=0)
+        key = {'history': spec}
+        digest = fixture_catalog.digest(key)
+        child = history_continuation.derive(spec, digest, 'c' * 64, 4)
+        manifest = {'key': key, 'history': spec, 'historyLogicalSha256': 'c' * 64}
+        chosen = {'mode': 'restore', 'captureAs': {'key': {'history': child}}}
+        fc.check_history_source(chosen, child, manifest)
+        for changed in ({'key': dict(key, tenants=123)}, {'historyLogicalSha256': 'a' * 64}):
+            with self.assertRaisesRegex(fc.Refused, 'CONTINUATION_PARENT_CHANGED'):
+                fc.check_history_source(chosen, child, dict(manifest, **changed))
+
     def test_seed_stops_writers_then_keeps_retained_handles_and_only_fixture_secrets(self):
         cluster, chosen, summary = self.seeded()
         verbs = [c[0][:2] for c in cluster.calls]
@@ -203,6 +230,7 @@ class KeyedFixture(unittest.TestCase):
             git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit',
                 '--allow-empty', '-qm', message)
             return git('rev-parse', 'HEAD')
+        original = commit('original')
         self.source = commit('seed')
         target = commit('candidate')
         self.run_keyed('build', 'seed')
@@ -221,10 +249,51 @@ class KeyedFixture(unittest.TestCase):
                 fc.check_restore(manifest, 8, PG, key={**self.key, field: value}, forward=chosen['forward'])
         self.assertFalse(fc.can_migrate_forward(self.root, target, self.source))
         self.assertFalse(fc.can_migrate_forward(self.root, '', target))
+        manifest_path = Path(chosen['directory'])/fc.MANIFEST
+        with mock.patch.object(self.sc, 'resolve_image', return_value={'core': target}):
+            manifest_path.write_text(json.dumps(dict(manifest, bootstrapSeedCore=original)))
+            result = self.run_keyed('build', 'validated-chain')
+            self.assertEqual(result['forward'], {'sourceKey': saved, 'seededFrom': original, 'sourceCore': self.source, 'target': target})
+            manifest_path.write_text(json.dumps(dict(manifest, bootstrapSeedCore=target)))
+            with self.assertRaisesRegex(RuntimeError, 'FIXTURE_FORWARD_ANCESTRY'):
+                self.run_keyed('build', 'wrong-origin')
+        manifest_path.write_text(json.dumps(manifest))
         with mock.patch.object(self.sc, 'resolve_image', return_value={'core': '1'*40}):
             self.run_keyed('reuse', 'unrelated')
         self.assertEqual(self.prepared[-2][1]['mode'], 'seed')
         self.assertEqual(len(self.launched), 2)
+
+    def test_previously_migrated_child_checks_original_seed_and_immediate_source(self):
+        original, immediate, target = '1'*40, '2'*40, '3'*40
+        manifest = {'fixtureId': RID, 'coreCommit': immediate, 'key': self.key, 'tenants': 8,
+                    'postgresImage': PG, 'inputTransport': 'writer-driven'}
+        record = {'identity': {'fixtureId': RID, 'seedCase': str(self.root)}}
+        previous = {'state': 'existing-demo-unsealed', 'seededFrom': original, 'sourceCommit': immediate}
+        runtime = self.root/'runtime'
+        runtime.mkdir()
+        (runtime/'fixture-capture.json').write_text(json.dumps({'fixtureId': RID}))
+        receipt = runtime/'fixture-forward.json'
+        receipt.write_text(json.dumps(previous))
+        target_key = dict(self.key, image='sha256:'+'9'*64)
+        for source in [manifest, dict(manifest, bootstrapSeedCore=original)]:
+            origin = fc.bootstrap_origin(source, record)
+            forward = fc.forward_selection(source, origin, target)
+            self.assertEqual((forward['seededFrom'], forward['sourceCore']), (original, immediate))
+            fc.check_restore(source, 8, PG, key=target_key, forward=forward)
+            migrated = dict(previous, sourceCommit=target)
+            self.assertEqual(fc.migration_receipt(json.dumps(migrated), forward), migrated)
+            with self.assertRaisesRegex(fc.Refused, 'FORWARD_BOOTSTRAP_SOURCE'):
+                fc.migration_receipt(json.dumps(dict(migrated, seededFrom=immediate)), forward)
+            with self.assertRaisesRegex(fc.Refused, 'FORWARD_BOOTSTRAP_SOURCE'):
+                fc.migration_receipt(json.dumps(dict(migrated, previousSourceCommit=original)), forward)
+            with self.assertRaisesRegex(fc.Refused, 'FORWARD_SOURCE_CHANGED'):
+                fc.check_restore(dict(source, coreCommit=original), 8, PG, key=target_key, forward=forward)
+        receipt.write_text(json.dumps(dict(previous, sourceCommit=target)))
+        with self.assertRaisesRegex(fc.Refused, 'FORWARD_SOURCE_CHANGED'):
+            fc.bootstrap_origin(manifest, record)
+        receipt.unlink()
+        self.assertEqual(fc.bootstrap_origin(dict(manifest, bootstrapSeedCore=original), record), original)
+        self.assertEqual(fc.bootstrap_origin(manifest, record), immediate)
 
     def test_restore_forward_requires_the_migrated_seed_at_the_expected_core(self):
         forward = {'seededFrom': 'old', 'target': 'new'}
@@ -262,6 +331,40 @@ class KeyedFixture(unittest.TestCase):
         self.assertEqual([c for c, f in self.prepared], ['seed-a'])
         self.assertEqual(self.run_keyed('build', 'seed-b')['fixture'], 'hit')
         self.assertEqual(len(self.launched), 1)
+
+    def test_child_restores_the_registered_parent_and_registers_independent_snapshots(self):
+        import history_continuation
+        import looping_history_v2 as v2
+        parent = v2.default_spec(1795463400000, deepHistoryTenants=0)
+        self.key = dict(self.key, history=parent)
+        def capture(_):
+            _, selected = self.prepared[-1]
+            output = fc.capture_target(selected)
+            names = output.get('snapshotNames', fc.SNAPSHOTS)
+            snapshots = {'items': [{'kind': 'VolumeSnapshot', 'metadata': {'name': n, 'namespace': NS}}
+                                   for n in names.values()]}
+            fc.capture(Cluster(), NS, self.prepared[-1][0], output, snapshots, {
+                'key': self.key, 'history': self.key['history'], 'historyLogicalSha256': 'c' * 64,
+                'tenants': 8, 'postgresImage': PG, 'coreCommit': 'a' * 40,
+                'inputTransport': 'writer-driven'}, 1e12)
+        first = self.run_keyed('build', 'parent', launch=capture)
+        original = fc.read_manifest(first['directory'])
+        original['bootstrapSeedCore'] = 'b' * 40
+        (Path(first['directory'])/fc.MANIFEST).write_text(json.dumps(original))
+        child = history_continuation.derive(parent, first['digest'], original['historyLogicalSha256'], 4)
+        self.key = dict(self.key, history=child)
+        with mock.patch.object(self.sc, 'resolve_image', return_value={'core': 'a' * 40}):
+            second = self.run_keyed('build', 'child', launch=capture)
+        selected = self.prepared[-1][1]
+        self.assertEqual((selected['mode'], selected['directory'], selected['digest']),
+                         ('restore', first['directory'], first['digest']))
+        self.assertEqual(selected['captureAs']['directory'], second['directory'])
+        self.assertEqual(fc.read_manifest(second['directory'])['bootstrapSeedCore'], 'b' * 40)
+        self.assertNotEqual(first['digest'], second['digest'])
+        self.assertEqual(original, fc.read_manifest(first['directory']))
+        self.assertTrue(set(original['handles'].values()).isdisjoint(fc.read_manifest(second['directory'])['handles'].values()))
+        self.run_keyed('reuse', 'traffic')
+        self.assertEqual(self.prepared[-1][1]['digest'], second['digest'])
 
     def test_a_failed_build_is_recorded_and_the_next_lookup_builds_again(self):
         def broken(bound):

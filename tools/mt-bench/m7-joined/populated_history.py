@@ -111,11 +111,11 @@ def remaining(until, maximum):
     return limit
 
 
-def post(port, tenant, rows, until, path='/api/v1/entries'):
+def post(port, tenant, rows, until, path='/api/v1/entries', *, host='127.0.0.1'):
     # Retries only refusals that precede processing (429/503 admission, connection refused):
     # a lost ACK is never retried, so a non-idempotent devicestatus batch cannot be doubled.
     for attempt in range(6):
-        conn = HTTPConnection('127.0.0.1', port, timeout=remaining(until, 120 if path != '/api/v1/entries' or len(rows) > ROWS else 30))
+        conn = HTTPConnection(host, port, timeout=remaining(until, 120 if path != '/api/v1/entries' or len(rows) > ROWS else 30))
         try:
             try:
                 conn.connect()
@@ -153,6 +153,11 @@ def run(spec, tenants, base, sql, until, window_seconds, *, verify_only=False, p
     """`bulk` (looping modes only): a seeder that writes the missing tenants' history some other way than
     HTTP (history_loader.StorageLoader); the readback that follows is the same."""
     validate(spec)
+    if 'continuation' in spec:
+        import history_continuation
+        require(bulk is None, 'CONTINUATION_REQUIRES_PRODUCT_API')
+        return history_continuation.run(spec, tenants, base, sql, until, window_seconds,
+                                        verify_only=verify_only, post_batch=post_batch, now=now)
     if is_looping(spec):
         return _looping(spec['mode']).run(spec, tenants, base, sql, until, window_seconds, verify_only=verify_only,
                               post_batch=post_batch, now=now, bulk=bulk)
