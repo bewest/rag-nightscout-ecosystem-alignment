@@ -39,6 +39,19 @@ Give the PostgreSQL primary a dedicated Kubernetes node. Set the database pool s
 - **Time budget.** At C5 3k, foundation-to-first-request took 12 min 42 s. For a comparable 3k start, reserve 20 min for setup, 40 min for ordinary load, 10 min for drain and collection and 10 min for cleanup. Budget additional time for a first index build on the full restored heap. The original 10 s bootstrap timeout cancelled that operation on the 52-hour fixture. Measure schema preparation and capture a verified, quiescent child for repeated cases. The 10k ramp failed before ordinary traffic even after its nominal 520 s minimum. Budget the complete ramp, writer credential exchange and drain, and retain observed startup coverage when a full ordinary interval no longer fits.
 - **Larger points.** Recompute the app placement, viewer-source port and memory demand, driver concurrency and database CPU/statement/connection demand at each offer. Use the measured 3k per-role demand as a starting estimate. Allow sufficient workers for the requests to fit with ordinary system overhead. A larger fleet or independently scaled observer establishes a new nominal operating point. Keep a fixed-allocation replay for the optimization comparison.
 
+## Size retained history separately from traffic
+
+**Read-derived planning examples.** The current JSONB forecast applies the measured two-day cleanup ratio to the original growth slope at the synthetic write mix. The result is approximately 1.61 MB per retained tenant-day. Provisioned sites contribute to the forecast even while they are quiet. These illustrative volume requests include 32 GiB for WAL and 25% free space. Backup storage and simultaneous restore copies need their own allocations. The cloud cases exercised a 100 GiB volume with 48 or 52 hours of ordinary history and five 90-day histories. [Storage model and validation](storage-layout-proposal-2026-11-23.md)
+
+| Sites each retaining 30 days | Estimated database footprint | Example primary volume |
+|---:|---:|---:|
+| 1,000 | 49 GB | 128 GiB |
+| 3,000 | 146 GB | 256 GiB |
+| 5,000 | 243 GB | 384 GiB |
+| 10,000 | 486 GB | 768 GiB |
+
+At 1,600 sites retaining three years the same workload projects 2.81 TB of database storage. Measure a second history depth on the joined layout before committing to a long-retention footprint. Keep ingestion cadence, reporting access to older data and the existing retention policy in force. The next joined index changes already showed lower storage and WAL in a local entries comparison. Record their throughput and disk savings under ordinary load before considering a broader storage-format change. [Entries index comparison](storage-tiering-proposal-2026-11-24.md#53-index-cut-first-and-independently) · [Storage by age and reports](execution-log.md#storage-by-age-and-the-reports-survey-2026-11-24)
+
 ## Score the outcomes independently
 
 **Recommendation.** Publish whether the workload completed, what users received, which product objectives it met and which evidence was unavailable. Record the strict HTTP result even when another measurement passes. At 3k, 13/89,202 steady responses were 503 (0.0146%, within the 0.1% aggregate objective), the zero steady storage-refusal target failed, and the busiest data pool exceeded its 50% planning target. Preserve those three facts even when the stage summary records only its first failure.
