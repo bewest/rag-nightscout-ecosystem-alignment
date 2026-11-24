@@ -279,9 +279,6 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
     resources = k.document(binding/'bindings/kubernetes/lib/ns/typical-requests.json')
     selection.pop('nodeName', None)
     selection.pop('tolerations', None)
-    selection['resources'] = {'requests': resources['k6']}
-    selection['exporterResources'] = {'requests': resources['artifact-exporter']}
-    selection['waiterResources'] = {'requests': resources['wait-for-jobs']}
     placement = {}
     if taint:
         key, equal, value = taint.partition('=')
@@ -363,6 +360,14 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
         # (a 13 GB relation needed 59.6 s against 10 s, paid ladder 2026-11-24).
         k.need(type((binding_inputs.get('migration') or {}).get('largestRelationBytes')) is int,
                'FORWARD_MIGRATION_BUDGET_UNDECLARED', 'UNMEASURED')
+    # The native load Job is appended after the deployment render. Apply the same
+    # named requests and explicit limits as the binding uses for its containers.
+    for name, field in (('k6', 'resources'), ('artifact-exporter', 'exporterResources'), ('wait-for-jobs', 'waiterResources')):
+        override = binding_inputs.get('resources', {}).get(name, {})
+        selected = {'requests': {**resources[name], **override.get('requests', {})}}
+        if override.get('limits') is not None:
+            selected['limits'] = override['limits']
+        selection[field] = selected
     k.write(output/'binding-inputs.json',binding_inputs)
     bundled = Path(control['toolsDirectory'])/'jsonnet-0.21.0/jsonnet'
     jsonnet = str(bundled) if bundled.is_file() else shutil.which('jsonnet')
