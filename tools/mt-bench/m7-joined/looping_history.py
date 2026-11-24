@@ -285,9 +285,9 @@ def _direction(delta15):
     return 'DoubleUp'
 
 
-def entries(t):
+def entries(t, cycles=None):
     out = []
-    for i in range(t.n):
+    for i in (range(t.n) if cycles is None else cycles):
         stamp = t.stamp(i)
         delta = t.sgv[i] - t.sgv[i - 1] if i else 0
         out.append(dict(type='sgv', device=DEVICE, direction=_direction(t.sgv[i] - t.sgv[max(0, i - 3)]),

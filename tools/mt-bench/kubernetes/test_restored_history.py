@@ -131,6 +131,30 @@ class RestoredHistory(unittest.TestCase):
         self.assertTrue([q for q in self.store.queries if 'GROUP BY tenant_id' in q])
         self.assertTrue(all(t > 60 for t in self.limits), self.limits)
 
+    def test_continuation_requires_snapshot_attestation_at_the_scored_entry_point(self):
+        import history_continuation as continuation
+        parent = dict(self.spec, anchorUnixMs=self.spec['anchorUnixMs']-4*continuation.HOUR)
+        child = continuation.derive(parent, 'a'*16, self.digest, 4)
+        n = len(self.tenants)
+        last = child['anchorUnixMs'] - 100
+        rows = dict(entries=n*48, devicestatus=n*56, treatments=n*32)
+        digest = continuation.canonical_digest(dict(history=child, appendedLogicalSha256='b'*64,
+            appendedRows=rows, rosterTenants=n, minimumLastEntryMs=last))
+        record = {**child['continuation'], 'anchorUnixMs': child['anchorUnixMs'], 'rosterTenants': n,
+                  'appendedRows': rows, 'minimumLastEntryMs': last, 'minimumActiveRowsPerTenant': 288,
+                  'appendedLogicalSha256': 'b'*64, 'appendedStorageSha256': 'c'*64}
+        self.c.update(history=child, tenants=n, restoredFixture={'catalog':'c'*16, 'fixtureId':'synthetic-derived',
+                                                               'historyLogicalSha256': digest})
+        self.store.slow = True
+        with self.assertRaisesRegex(ValueError, 'CONTINUATION_ATTESTATION'):
+            self.receipt()
+        self.c['restoredFixture']['continuation'] = record
+        self.assertGreaterEqual(self.receipt()['continuation']['minimumActiveRowsThroughWorkEnd'], 288)
+        self.assertEqual(self.store.queries, [])
+        self.c['restoredFixture']['historyLogicalSha256'] = self.digest
+        with self.assertRaisesRegex(ValueError, 'CONTINUATION_ATTESTATION'):
+            self.receipt()
+
 
 if __name__ == '__main__':
     unittest.main()

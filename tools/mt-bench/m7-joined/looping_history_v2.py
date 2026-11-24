@@ -102,6 +102,9 @@ def default_spec(anchor, **changes):
 
 
 def validate(spec):
+    if isinstance(spec, dict) and 'continuation' in spec:
+        import history_continuation
+        return history_continuation.validate(spec)
     require(isinstance(spec, dict) and spec.get('mode') == MODE and set(KEYS) <= set(spec) <= set(KEYS) | set(OPTIONAL_KEYS),
             'UNSUPPORTED')
     ints = all(type(spec[k]) is int for k in KEYS[1:] + tuple(k for k in OPTIONAL_KEYS if k in spec))
@@ -267,10 +270,10 @@ class Tenant(v1.Tenant):
         out.sort(key=lambda t: (t[0], t[1]))
         return out
 
-    def ds_stamps(self):
+    def ds_stamps(self, cycles=None):
         """(cycle index, offset ms, which) for every devicestatus row, in time order."""
         out = []
-        for i in range(self.n):
+        for i in (range(self.n) if cycles is None else cycles):
             if self.kind == 'trio':
                 out += [(i, 0, 'suggested'), (i, TRIO_ENACTED_DELAY_MS, 'enacted')]
             elif self.kind == 'loop':
@@ -299,8 +302,8 @@ class Tenant(v1.Tenant):
 
 # ------------------------------------------------------------------ documents
 
-def entries(t):
-    return [dict(r, device=DEVICE) for r in v1.entries(t)]
+def entries(t, cycles=None):
+    return [dict(r, device=DEVICE) for r in v1.entries(t, cycles)]
 
 
 def _loop_status(t, i, iso, which):
@@ -414,10 +417,12 @@ def profiles(t):
     return out
 
 
-def treatments(t):
+def treatments(t, cycles=None):
     store = (profiles(t) or [{'store': _store(t, t._rng('profile', 0), 1)}])[-1]['store']
     out = []
     for c, kind_, insulin, carbs, extra in t.treatments:
+        if cycles is not None and c not in cycles:
+            continue
         stamp = t.stamp(c)
         iso = h._iso(stamp)
         ident = (t.spec['seed'], t.ordinal, c, kind_)
