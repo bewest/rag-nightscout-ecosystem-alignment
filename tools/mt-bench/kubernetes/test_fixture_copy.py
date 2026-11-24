@@ -230,6 +230,7 @@ class KeyedFixture(unittest.TestCase):
             git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit',
                 '--allow-empty', '-qm', message)
             return git('rev-parse', 'HEAD')
+        original = commit('original')
         self.source = commit('seed')
         target = commit('candidate')
         self.run_keyed('build', 'seed')
@@ -248,10 +249,51 @@ class KeyedFixture(unittest.TestCase):
                 fc.check_restore(manifest, 8, PG, key={**self.key, field: value}, forward=chosen['forward'])
         self.assertFalse(fc.can_migrate_forward(self.root, target, self.source))
         self.assertFalse(fc.can_migrate_forward(self.root, '', target))
+        manifest_path = Path(chosen['directory'])/fc.MANIFEST
+        with mock.patch.object(self.sc, 'resolve_image', return_value={'core': target}):
+            manifest_path.write_text(json.dumps(dict(manifest, bootstrapSeedCore=original)))
+            result = self.run_keyed('build', 'validated-chain')
+            self.assertEqual(result['forward'], {'sourceKey': saved, 'seededFrom': original, 'sourceCore': self.source, 'target': target})
+            manifest_path.write_text(json.dumps(dict(manifest, bootstrapSeedCore=target)))
+            with self.assertRaisesRegex(RuntimeError, 'FIXTURE_FORWARD_ANCESTRY'):
+                self.run_keyed('build', 'wrong-origin')
+        manifest_path.write_text(json.dumps(manifest))
         with mock.patch.object(self.sc, 'resolve_image', return_value={'core': '1'*40}):
             self.run_keyed('reuse', 'unrelated')
         self.assertEqual(self.prepared[-2][1]['mode'], 'seed')
         self.assertEqual(len(self.launched), 2)
+
+    def test_previously_migrated_child_checks_original_seed_and_immediate_source(self):
+        original, immediate, target = '1'*40, '2'*40, '3'*40
+        manifest = {'fixtureId': RID, 'coreCommit': immediate, 'key': self.key, 'tenants': 8,
+                    'postgresImage': PG, 'inputTransport': 'writer-driven'}
+        record = {'identity': {'fixtureId': RID, 'seedCase': str(self.root)}}
+        previous = {'state': 'existing-demo-unsealed', 'seededFrom': original, 'sourceCommit': immediate}
+        runtime = self.root/'runtime'
+        runtime.mkdir()
+        (runtime/'fixture-capture.json').write_text(json.dumps({'fixtureId': RID}))
+        receipt = runtime/'fixture-forward.json'
+        receipt.write_text(json.dumps(previous))
+        target_key = dict(self.key, image='sha256:'+'9'*64)
+        for source in [manifest, dict(manifest, bootstrapSeedCore=original)]:
+            origin = fc.bootstrap_origin(source, record)
+            forward = fc.forward_selection(source, origin, target)
+            self.assertEqual((forward['seededFrom'], forward['sourceCore']), (original, immediate))
+            fc.check_restore(source, 8, PG, key=target_key, forward=forward)
+            migrated = dict(previous, sourceCommit=target)
+            self.assertEqual(fc.migration_receipt(json.dumps(migrated), forward), migrated)
+            with self.assertRaisesRegex(fc.Refused, 'FORWARD_BOOTSTRAP_SOURCE'):
+                fc.migration_receipt(json.dumps(dict(migrated, seededFrom=immediate)), forward)
+            with self.assertRaisesRegex(fc.Refused, 'FORWARD_BOOTSTRAP_SOURCE'):
+                fc.migration_receipt(json.dumps(dict(migrated, previousSourceCommit=original)), forward)
+            with self.assertRaisesRegex(fc.Refused, 'FORWARD_SOURCE_CHANGED'):
+                fc.check_restore(dict(source, coreCommit=original), 8, PG, key=target_key, forward=forward)
+        receipt.write_text(json.dumps(dict(previous, sourceCommit=target)))
+        with self.assertRaisesRegex(fc.Refused, 'FORWARD_SOURCE_CHANGED'):
+            fc.bootstrap_origin(manifest, record)
+        receipt.unlink()
+        self.assertEqual(fc.bootstrap_origin(dict(manifest, bootstrapSeedCore=original), record), original)
+        self.assertEqual(fc.bootstrap_origin(manifest, record), immediate)
 
     def test_restore_forward_requires_the_migrated_seed_at_the_expected_core(self):
         forward = {'seededFrom': 'old', 'target': 'new'}
@@ -307,6 +349,8 @@ class KeyedFixture(unittest.TestCase):
                 'inputTransport': 'writer-driven'}, 1e12)
         first = self.run_keyed('build', 'parent', launch=capture)
         original = fc.read_manifest(first['directory'])
+        original['bootstrapSeedCore'] = 'b' * 40
+        (Path(first['directory'])/fc.MANIFEST).write_text(json.dumps(original))
         child = history_continuation.derive(parent, first['digest'], original['historyLogicalSha256'], 4)
         self.key = dict(self.key, history=child)
         with mock.patch.object(self.sc, 'resolve_image', return_value={'core': 'a' * 40}):
@@ -315,6 +359,7 @@ class KeyedFixture(unittest.TestCase):
         self.assertEqual((selected['mode'], selected['directory'], selected['digest']),
                          ('restore', first['directory'], first['digest']))
         self.assertEqual(selected['captureAs']['directory'], second['directory'])
+        self.assertEqual(fc.read_manifest(second['directory'])['bootstrapSeedCore'], 'b' * 40)
         self.assertNotEqual(first['digest'], second['digest'])
         self.assertEqual(original, fc.read_manifest(first['directory']))
         self.assertTrue(set(original['handles'].values()).isdisjoint(fc.read_manifest(second['directory'])['handles'].values()))

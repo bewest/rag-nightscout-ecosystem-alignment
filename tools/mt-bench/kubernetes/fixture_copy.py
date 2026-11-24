@@ -104,6 +104,36 @@ def can_migrate_forward(repository, source, target):
                           stderr=subprocess.DEVNULL, timeout=15).returncode == 0
 
 
+def bootstrap_origin(manifest, record):
+    """The provision volume keeps the original seed core across forward migrations."""
+    source = manifest.get('coreCommit')
+    if 'bootstrapSeedCore' in manifest:
+        origin = manifest['bootstrapSeedCore']
+    else:
+        # Older child manifests recorded the verified migration in their capture case.
+        seed_case = record['identity'].get('seedCase')
+        receipt = Path(seed_case)/'runtime/fixture-forward.json' if seed_case else None
+        if receipt is None or not receipt.is_file():
+            return source
+        capture = receipt.with_name('fixture-capture.json')
+        need(capture.is_file() and json.loads(capture.read_bytes()).get('fixtureId') == manifest['fixtureId'],
+             'FORWARD_SOURCE_CHANGED')
+        previous = json.loads(receipt.read_bytes())
+        need(record['identity']['fixtureId'] == manifest['fixtureId']
+             and previous.get('state') == 'existing-demo-unsealed'
+             and previous.get('sourceCommit') == source, 'FORWARD_SOURCE_CHANGED')
+        origin = previous.get('seededFrom')
+    need(isinstance(origin, str) and re.fullmatch(r'[0-9a-f]{40}', origin), 'FORWARD_SOURCE_CHANGED')
+    return origin
+
+
+def forward_selection(manifest, origin, target):
+    forward = {'sourceKey': manifest['key'], 'seededFrom': origin, 'target': target}
+    if manifest['coreCommit'] != origin:
+        forward['sourceCore'] = manifest['coreCommit']
+    return forward
+
+
 def migration_receipt(log, forward):
     """Bootstrap emits this result only after migrate up on the restored database succeeds."""
     for line in reversed(log.splitlines()):
@@ -112,7 +142,9 @@ def migration_receipt(log, forward):
         except ValueError:
             continue
         if isinstance(row, dict) and row.get('state') == 'existing-demo-unsealed':
-            need(row.get('seededFrom') == forward['seededFrom'] and row.get('sourceCommit') == forward['target'],
+            immediate = forward.get('sourceCore', forward['seededFrom'])
+            need(row.get('seededFrom') == forward['seededFrom'] and row.get('sourceCommit') == forward['target']
+                 and row.get('previousSourceCommit', immediate) == immediate,
                  'FORWARD_BOOTSTRAP_SOURCE')
             return {key: row[key] for key in ('state', 'seededFrom', 'sourceCommit')}
     raise Refused('K8S_FIXTURE_FORWARD_BOOTSTRAP_MISSING')
@@ -124,7 +156,8 @@ def check_restore(manifest, tenants, postgres_image, slices=1, input_transport='
     amended), so `slices` is not checked. A keyed restore also refuses a fixture recorded under
     another key (a catalog pointing elsewhere)."""
     if forward:
-        need(input_transport == 'writer-driven' and manifest.get('coreCommit') == forward['seededFrom']
+        need(input_transport == 'writer-driven' and manifest.get('coreCommit') == forward.get('sourceCore', forward['seededFrom'])
+             and manifest.get('bootstrapSeedCore', forward['seededFrom']) == forward['seededFrom']
              and manifest.get('key') == forward['sourceKey'] and same_fixture_data(forward['sourceKey'], key),
              'FORWARD_SOURCE_CHANGED')
     else:
@@ -260,6 +293,8 @@ def capture(k, namespace, run_id, chosen, snapshots, provenance, until):
                 'storageClass': chosen['storageClass'], 'handles': handles, 'seedContents': contents, 'sizes': sizes,
                 'secrets': sorted(r['name'] for r in rows),
                 'capturedAt': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), **provenance}
+    if 'bootstrapSeedCore' in chosen:
+        manifest['bootstrapSeedCore'] = chosen['bootstrapSeedCore']
     with (directory/MANIFEST).open('x') as out:
         (directory/MANIFEST).chmod(0o600)
         json.dump(manifest, out, indent=2)

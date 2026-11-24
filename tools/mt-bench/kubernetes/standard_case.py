@@ -85,9 +85,12 @@ def continuation_capture(catalog, child, target_core):
            and fixture_copy.same_fixture_data(entry['key'], parent_key), 'CONTINUATION_PARENT_MISMATCH')
     chosen = fixture_copy.selection('restore', record['directory'])
     child = dict(child, snapshotNames={part: 'child-' + name for part, name in fixture_copy.SNAPSHOTS.items()})
+    origin = fixture_copy.bootstrap_origin(manifest, record)
+    if origin is not None and origin != target_core:
+        child['bootstrapSeedCore'] = origin
     chosen.update(key=parent_key, digest=parent_digest, captureAs=child)
     if parent_key != entry['key']:
-        chosen['forward'] = {'sourceKey': entry['key'], 'seededFrom': manifest['coreCommit'], 'target': target_core}
+        chosen['forward'] = fixture_copy.forward_selection(manifest, origin, target_core)
     fixture_copy.check_history_source(chosen, spec, manifest)
     return chosen
 
@@ -171,7 +174,10 @@ def keyed(action, template_case, binding, profile_path, output, *, seed='default
                        'FIXTURE_CATALOG_MANIFEST_MISMATCH')
                 if fixture_copy.can_migrate_forward(repository, manifest.get('coreCommit'), target):
                     hit, lookup = record, 'forward'
-                    forward = {'sourceKey': source_key, 'seededFrom': manifest['coreCommit'], 'target': target}
+                    origin = fixture_copy.bootstrap_origin(manifest, record)
+                    k.need(origin == manifest['coreCommit'] or
+                           fixture_copy.can_migrate_forward(repository, origin, manifest['coreCommit']), 'FIXTURE_FORWARD_ANCESTRY')
+                    forward = fixture_copy.forward_selection(manifest, origin, target)
                     break
     if not hit:
         seed_case = output if action == 'build' else output.with_name(output.name + '-seed')
@@ -378,8 +384,11 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
             key = fixture['key']
             if fixture.get('forward'):
                 forward = fixture['forward']
+                immediate = forward.get('sourceCore', forward['seededFrom'])
                 k.need(forward['target'] == app['core'] and
-                       fixture_copy.can_migrate_forward(core, forward['seededFrom'], app['core']), 'FIXTURE_FORWARD_ANCESTRY')
+                       fixture_copy.can_migrate_forward(core, immediate, app['core']) and
+                       ('sourceCore' not in forward or fixture_copy.can_migrate_forward(core, forward['seededFrom'], immediate)),
+                       'FIXTURE_FORWARD_ANCESTRY')
             k.need(key['tenants'] == tenants and key['transport'] == transport and
                    key.get('evaluatorSlices', 1) == (fixture_copy.evaluator_slices(inventory) if 'evaluatorSlices' in key else 1),
                    'FIXTURE_KEY_CASE_MISMATCH')
