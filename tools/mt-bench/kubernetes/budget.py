@@ -173,8 +173,9 @@ def evidence_bytes(profiles, *, preallocation_bytes=0, attempts=1):
         plan = workload.get('driverPlan') or {}
         shards = workload.get('driverShards', 1)
         trace = plan.get('maxTraceBytes', 0) * shards
-        files = sum(native_files.FILES.values())
-        events = plan.get('maxEventLogBytes', 0)
+        files = sum(size for name, size in native_files.FILES.items() if name != 'k6.log')
+        # The accepted-event log is limited to the larger of the trace bound and k6.log's own (native_files.py).
+        events = max(native_files.FILES['k6.log'], plan.get('maxTraceBytes', 0))
         ledger = (workload.get('probeLedger') or {}).get('maxBytes', 0)
         size = trace + files + events + ledger
         rows.append({'pointId': workload.get('pointId'), 'traceBytes': trace, 'fileBytes': files,

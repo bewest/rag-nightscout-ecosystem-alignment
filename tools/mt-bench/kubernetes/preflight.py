@@ -125,8 +125,8 @@ def campaign(m, *, at=None, template=None, tmpdir=None, store_dir=None, images=F
                     plan[key] = iso(plan[key])
             report['refusals'] += [dict(refusal, case=row['case']) for refusal in plan['refusals']]
         sockets = max(budget.point(profile)['sockets'] for profile in profiles)
-        sources = m.get('viewerSources', budget.viewer_shards(sockets) if m.get('viewerShards') == 'derived' else 1)
-        row['viewerPorts'] = ports = budget.ports(sockets, sources, m.get('viewerDestinations', 1), m.get('controllerPortRange'))
+        # One viewer actor in the controller Pod reaches one edge Service address: one source, one destination.
+        row['viewerPorts'] = ports = budget.ports(sockets, 1, 1, m.get('controllerPortRange'))
         if 'refusal' in ports:
             report['refusals'].append(dict(ports['refusal'], case=row['case']))
         report['cases'].append(row)
