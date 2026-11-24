@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+import kube_adapter  # puts m7-joined (fixture_catalog) on the path when this module runs alone
 import fixture_copy as fc
 import run_cleanup as rc
 
