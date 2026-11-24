@@ -93,8 +93,16 @@ class StoredContinuation(unittest.TestCase):
         subprocess.run([self.bin/'initdb', '-D', self.database, '--no-sync', '--no-locale',
                         '--encoding=UTF8'], check=True, capture_output=True, timeout=20)
         self.tables = {domain: 'nsdemo_'+domain+'.'+domain for domain in (*c.DOMAINS, 'profile')}
-        self.sql_cmd('\n'.join(f'CREATE SCHEMA nsdemo_{domain}; CREATE TABLE {qualified} (tenant_id uuid, doc jsonb);'
-                               for domain, qualified in self.tables.items()))
+        # The stored time columns and their (tenant_id, time) indexes, as core's v1 migrations declare them.
+        time = {'entries': '''"date" bigint GENERATED ALWAYS AS ((doc->>'date')::bigint) STORED''',
+                'devicestatus': '''created_at text COLLATE "C" GENERATED ALWAYS AS (doc->>'created_at') STORED''',
+                'treatments': '''created_at text COLLATE "C" GENERATED ALWAYS AS (doc->>'created_at') STORED'''}
+        for domain, qualified in self.tables.items():
+            column = time.get(domain)
+            self.sql_cmd(f'CREATE SCHEMA nsdemo_{domain};')
+            self.sql_cmd(f'CREATE TABLE {qualified} (tenant_id uuid, doc jsonb' + (', ' + column if column else '') + ');')
+            if column:
+                self.sql_cmd(f'CREATE INDEX ON {qualified} (tenant_id, ' + column.split(' ')[0] + ');')
         self.tid = '00000000-0000-4000-8000-000000000001'
         self.roster = [dict(id=self.tid, host='synthetic.example.test', token='local-test')]
         p = g.default_spec(ANCHOR, deepHistoryTenants=0, deepHistoryDays=4, cgmOnlyPercent=0, phaseSpreadMs=299000)
@@ -132,7 +140,9 @@ class StoredContinuation(unittest.TestCase):
             calls.append(domain)
             self.insert(domain, docs)
 
+        queries = []
         def read_with_one_lost_parent_row(query):
+            queries.append(query)
             output = self.read(query)
             if not lost_rows and 'WITH result AS MATERIALIZED' in query:
                 lines = output.splitlines()
@@ -145,12 +155,18 @@ class StoredContinuation(unittest.TestCase):
             return h.run(spec or self.spec, self.roster, 'http://127.0.0.1:18481', read_with_one_lost_parent_row,
                          None, 2400, verify_only=verify, post_batch=post, now=lambda: (ANCHOR+5*c.HOUR)/1000)
 
-        # A different parent cannot receive even the first write.
-        wrong = dict(self.spec, continuation={**self.spec['continuation'], 'parentLogicalSha256':'f'*64})
+        # A clone without its parent cannot receive even the first write. (A different parent is refused where
+        # the capture is bound to the catalog record: fixture_copy.check_history_source.)
+        other = dict(id='00000000-0000-4000-8000-000000000002', host='absent.example.test', token='local-test')
         with self.assertRaisesRegex(ValueError, 'CONTINUATION_PARENT_CHANGED'):
-            run(wrong)
+            h.run(self.spec, [other], 'http://127.0.0.1:18481', self.read, None, 2400, post_batch=post,
+                  now=lambda: (ANCHOR+5*c.HOUR)/1000)
         self.assertEqual(calls, [])
         receipt = run()
+        self.assertRegex(receipt['parentWitnessSha256'], '^[0-9a-f]{64}$')
+        # Every read is a range on the tenant's time index: no table is scanned whole.
+        plan = self.sql_cmd("EXPLAIN " + [q for q in queries if 'bounds(id,cut,key)' in q][0].strip().removesuffix(';') + ';')
+        self.assertNotIn('Seq Scan on entries', plan)
         self.assertEqual(len(lost_rows), 1)
         self.assertEqual(set(calls), set(c.DOMAINS))
         self.assertEqual(receipt['appendedRows']['entries'], 48)
@@ -169,6 +185,10 @@ class StoredContinuation(unittest.TestCase):
             c.check_attestation(self.spec, altered, 1, work_end)
         with self.assertRaisesRegex(ValueError, 'CONTINUATION_PARENT_CHANGED'):
             run()
+        # A parent row removed after the capture changes the parent's witness.
+        self.sql_cmd(f"""DELETE FROM {self.tables['treatments']} WHERE ctid IN (SELECT ctid FROM {self.tables['treatments']}
+            ORDER BY created_at LIMIT 1);""")
+        self.assertNotEqual(run(verify=True)['parentWitnessSha256'], receipt['parentWitnessSha256'])
         # Corrupt one real appended public value. The parent's own digest still matches.
         self.sql_cmd(f"""UPDATE {self.tables['entries']} SET doc=jsonb_set(doc,'{{sgv}}','11'::jsonb)
             WHERE (doc->>'date')::bigint=(SELECT max((doc->>'date')::bigint) FROM {self.tables['entries']});""")
