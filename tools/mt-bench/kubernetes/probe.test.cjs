@@ -5,6 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),http
 (async()=>{
  const target=path.resolve(process.argv[2]),d=path.dirname(target),realRequire=createRequire(target),o=realRequire('./completed-oracle.cjs');
  const unavailable=process.argv[3]==='sql-unavailable';
+ const interruptPrime=process.argv[3]==='interrupt-prime';
  const capacity=['capacity-off','capacity-on'].includes(process.argv[3]);
  const writer=capacity||process.argv[3]==='writer-driven';
  const witnessSql=process.argv[3]==='capacity-off'?'off':'on';
@@ -49,7 +50,17 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),http
  const io=(url,options)=>{
    assert.deepEqual(Array.from(options.transports),['websocket','polling']);
    const tenant=tenants.find(t=>t.host===new URL(url).hostname),s=new EventEmitter();s.id='synthetic-transport-'+tenant.id;s.tenant=tenant.id;s.deliver=s.emit.bind(s);s.close=()=>{};s.io={engine:{transport:{name:'websocket'}}};
-   s.emit=(event,...args)=>{if(event==='authorize'){queueMicrotask(()=>s.deliver('dataUpdate',{sgvs:[]}));return true;}return s.deliver(event,...args);};
+   s.emit=(event,...args)=>{
+     if(event!=='authorize')return s.deliver(event,...args);
+     queueMicrotask(()=>{
+       if(interruptPrime && tenant.id===ids[1]){
+         s.connected=false;
+         s.deliver('disconnect','io server disconnect');
+         process.kill(process.pid,'SIGTERM');
+       }else s.deliver('dataUpdate',{sgvs:[]});
+     });
+     return true;
+   };
    sockets.push(s);queueMicrotask(()=>{s.connected=true;s.deliver('connect');});return s;
  };
  fs.writeFileSync(path.join(d,'tenants.json'),JSON.stringify(tenants));
@@ -64,7 +75,9 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),http
  try{
    await new Promise((resolve,reject)=>{
      watchdog=setTimeout(()=>reject(Error('SYNTHETIC_PROBE_TIMEOUT')),10000);
-     const fakeProcess={argv,hrtime:process.hrtime,env:{M7_RUN_PURPOSE:'discovery',M7_COMPLETION_SOURCE:JSON.stringify(config),K8S_PYTHON:'synthetic-python',K8S_ADAPTER:'synthetic-adapter',K8S_RUN_DIRECTORY:d},once(){},exit(code){code?reject(Error('GENERATED_PROBE_EXIT_'+code)):resolve();}};
+     const fakeProcess={argv,hrtime:process.hrtime,env:{M7_RUN_PURPOSE:'discovery',M7_COMPLETION_SOURCE:JSON.stringify(config),K8S_PYTHON:'synthetic-python',K8S_ADAPTER:'synthetic-adapter',K8S_RUN_DIRECTORY:d},
+       pid:process.pid,kill:process.kill.bind(process),once:process.once.bind(process),off:process.off.bind(process),
+       exit(code){code?reject(Error('GENERATED_PROBE_EXIT_'+code)):resolve();}};
      const require_=name=>name==='socket.io-client'?{io}:name==='node:child_process'?child:realRequire(name);
      const context={require:require_,process:fakeProcess,console:{log(){},error:reject},__dirname:d,Buffer,URL,performance,setTimeout:(f,ms)=>setTimeout(f,capacity&&ms<1000?ms:Math.min(ms,10)),clearTimeout,setImmediate};
      vm.runInNewContext(fs.readFileSync(target,'utf8'),context,{filename:target});

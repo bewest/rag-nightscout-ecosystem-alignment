@@ -100,21 +100,42 @@ async function primeViewers(out, selection) {
     }
     arm();
   });
+  function recordIncomplete(code) {
+    progress.status = 'INCOMPLETE';
+    progress.code = code;
+    progress.connectedAtStop = sockets.reduce((count, slot) => count + Number(slot.connected), 0);
+    progress.reasons = { ...reasons };
+  }
+  function saveProgress() {
+    progress.elapsedMs = performance.now() - start;
+    progress.lastProgressElapsedMs = lastProgress - start;
+    savePartial();
+  }
+  // The controller can end discovery while the stock sockets are still opening.
+  // Capture their state before closing sockets and preserve signal termination.
+  function interrupted() {
+    try {
+      recordIncomplete('M7_VIEWER_SETUP_INTERRUPTED');
+      saveProgress();
+    } catch {
+      console.error('M7_VIEWER_SETUP_RECEIPT_UNAVAILABLE');
+    } finally {
+      process.kill(process.pid, 'SIGTERM');
+    }
+  }
+  if (discovery) process.once('SIGTERM', interrupted);
   try {
     await Promise.race([work(), expiry]);
     progress.status = 'COMPLETE';
   } catch (error) {
-    progress.status = 'INCOMPLETE';
-    progress.code = error.message === 'M7_VIEWER_SETUP_STALLED'
-      ? error.message : 'M7_VIEWER_SETUP_INCOMPLETE';
-    progress.reasons = { ...reasons };
+    recordIncomplete(error.message === 'M7_VIEWER_SETUP_STALLED'
+      ? error.message : 'M7_VIEWER_SETUP_INCOMPLETE');
     for (const s of sockets) s.socket.close();
     throw Error(progress.code);
   } finally {
     stopped = true;
     clearTimeout(timer);
-    progress.elapsedMs = performance.now() - start;
-    progress.lastProgressElapsedMs = lastProgress - start;
-    savePartial();
+    if (discovery) process.off('SIGTERM', interrupted);
+    saveProgress();
   }
 }
