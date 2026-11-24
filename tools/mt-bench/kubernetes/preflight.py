@@ -4,6 +4,7 @@
                                      [--store-dir DIR] [--images] [--crane crane]
     python3 -B preflight.py case <prepared-or-collected case directory>
     python3 -B preflight.py prepull <manifest.json> [--case DIR]
+    python3 -B preflight.py mirror <manifest.json> --case DIR
 
 `campaign` reads the campaign manifest (and the standard template's environment, for the platform setup
 allowance) and reports, per case: the derived work grant against the controller's window and the fixture's
@@ -12,7 +13,8 @@ store's volume against the trace and log bounds, and the workstation's TMPDIR an
 refusals against a prepared case directory (or the files of a collected attempt), using the deadlines that case
 was actually given, and adds what only a render knows: a forward schema migration without a declared budget,
 and which images do not come from the campaign's private registry. `prepull` renders a DaemonSet that pulls
-every image onto the campaign's node pools before the paid window opens.
+every image onto the campaign's node pools before the paid window opens. `mirror` lists each image pulled from
+outside the private registry with its private target and the `crane copy` command (printed, never run).
 
 Nothing here contacts a cluster. `--images` asks the registries (crane manifest) and is the only network use.
 Exit status 0 with no refusal, 4 with any.
@@ -182,7 +184,7 @@ def migration_budget(case):
     return None
 
 
-def case(directory, *, port_range=None, window_seconds=None):
+def case(directory, *, port_range=None, window_seconds=None, require_private=False):
     """Replay the render-time refusals against a prepared or collected case, at the deadlines it was given."""
     d = Path(directory)
     env = document(d / 'environment.json')
@@ -227,8 +229,41 @@ def case(directory, *, port_range=None, window_seconds=None):
     images = rendered_images(d)
     report['images'] = {'privateRegistry': private, 'references': images,
                         'outsidePrivateRegistry': [image for image in images if registry(image) != private]}
+    if require_private:
+        # After mirroring: nothing in the render may still be pulled from a public registry.
+        report['refusals'] += [{'code': 'K8S_IMAGE_OUTSIDE_PRIVATE_REGISTRY', 'image': image}
+                               for image in report['images']['outsidePrivateRegistry']]
     report['verdict'] = 'REFUSED' if report['refusals'] else 'PASS'
     return report
+
+
+# Where each public image is named, so a mirrored reference can replace it: deploy binding inputs
+# (nightscout.libsonnet images.*, lab-metrics.libsonnet labMetrics.images.*) and the template's native load Job.
+MIRROR_INPUTS = {'hashicorp/vault': 'binding images.vault', 'nginx': 'binding images.nginx',
+                 'prom/prometheus': 'binding labMetrics.images.prometheus',
+                 'quay.io/prometheuscommunity/postgres-exporter': 'binding labMetrics.images.postgresExporter',
+                 'grafana/k6': 'template native-run-template.json nativeLoad.image'}
+
+
+def mirror(m, images):
+    """Every image the case pulls from outside the campaign's private registry, the private reference that
+    would replace it (the same digest, repository mirror-<name>) and the copy command. Copying is a
+    registry push: this prints the command and runs nothing."""
+    private = m['standard']['images']['app']['reference']
+    base = private.split('@', 1)[0].rsplit('/', 1)[0]
+    rows = []
+    for image in sorted(set(images)):
+        if registry(image) == registry(private):
+            continue
+        name, _, digest = image.partition('@')
+        if not digest.startswith('sha256:'):
+            raise budget.Refused('K8S_MIRROR_IMAGE_DIGEST_REQUIRED')
+        target = base + '/mirror-' + name.replace('.', '-').replace('/', '-')
+        rows.append({'source': image, 'target': target + '@' + digest, 'input': MIRROR_INPUTS.get(name, 'UNKNOWN'),
+                     'command': 'crane copy %s %s:%s' % (image, target, digest.split(':', 1)[1][:12])})
+    return {'privateRegistry': registry(private), 'images': rows,
+            'note': 'crane copy keeps the manifest digest; set each input to its target, then run the preflight '
+                    'with --images and apply the prepull DaemonSet'}
 
 
 def prepull(m, images=()):
@@ -261,13 +296,19 @@ def main(argv=None):
     a.add_argument('--tmpdir'); a.add_argument('--store-dir'); a.add_argument('--images', action='store_true'); a.add_argument('--crane', default='crane')
     a = s.add_parser('case'); a.add_argument('directory', type=Path); a.add_argument('--port-range', type=int, nargs=2)
     a.add_argument('--window-seconds', type=int)
+    a.add_argument('--require-private-images', action='store_true', help='refuse an image outside the private registry')
     a = s.add_parser('prepull'); a.add_argument('manifest', type=Path); a.add_argument('--case', type=Path)
+    a = s.add_parser('mirror'); a.add_argument('manifest', type=Path); a.add_argument('--case', type=Path, required=True)
     a = p.parse_args(argv)
     if a.action == 'campaign':
         report = campaign(document(a.manifest), at=a.at, template=a.template, tmpdir=a.tmpdir, store_dir=a.store_dir,
                           images=a.images, crane=a.crane)
     elif a.action == 'case':
-        report = case(a.directory, port_range=a.port_range, window_seconds=a.window_seconds)
+        report = case(a.directory, port_range=a.port_range, window_seconds=a.window_seconds,
+                      require_private=a.require_private_images)
+    elif a.action == 'mirror':
+        print(json.dumps(mirror(document(a.manifest), rendered_images(a.case)), indent=1, sort_keys=True))
+        return 0
     else:
         print(json.dumps(prepull(document(a.manifest), rendered_images(a.case) if a.case else ()), indent=1, sort_keys=True))
         return 0
