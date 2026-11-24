@@ -486,13 +486,15 @@ class StandardPhases(Base):
             with self.subTest(name=name):
                 directory = self.tmp / name
 
-                def run_case(argv, **kwargs):
+                def run_case(case_directory, remaining):
+                    # The launch and its in-controller observer (StandardRunner.launch_observed).
+                    self.assertEqual(case_directory, directory)
                     (directory / 'result.json').write_bytes(campaign.jdump({'stageVerdict': verdict, 'points': completed}))
-                    return subprocess.CompletedProcess(argv, exit_code)
+                    return subprocess.CompletedProcess(['experiment.py', 'launch'], exit_code)
 
                 with patch.object(campaign, 'sync_catalog', return_value=self.tmp / 'catalog'), \
                      patch.object(standard_case, 'keyed', side_effect=prepared) as prepare, \
-                     patch.object(campaign.subprocess, 'run', side_effect=run_case) as launch:
+                     patch.object(runner, 'launch_observed', side_effect=run_case) as launch:
                     result = runner.run(case, name, 'ns-' + name, directory, time.time() + 60)
                 self.assertEqual(result['verdict'], expected)
                 self.assertEqual(result['state'], 'scored' if expected in ('FAIL', 'OBSERVED') else 'UNMEASURED')

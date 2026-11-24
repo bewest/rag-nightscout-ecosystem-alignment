@@ -75,9 +75,20 @@ def case_profiles(m, case):
     return [first, *options.get('nextPoints', [])] if first else []
 
 
+def observer_log_bytes(m):
+    """The role logs the in-controller observer may keep: one capped file per Pod of each role the binding names
+    in roleEnv (case_observer follows only those)."""
+    import campaign
+    binding = (m.get('standard', {}).get('caseDefaults') or {}).get('binding') or {}
+    slices = binding.get('slices') or {}
+    pods = {'api': binding.get('apiReplicas', 1), 'evaluator': slices.get('evaluator', 1), 'realtime': slices.get('realtime', 1)}
+    followed = sum(pods.get(role, 1) for role in binding.get('roleEnv') or {})
+    return followed * m.get('observerLogCapBytes', campaign.OBSERVER_LOG_CAP_BYTES)
+
+
 def store_check(m, profiles):
     store = m.get('store', {})
-    need = budget.evidence_bytes(profiles, attempts=m.get('maxAttempts', 2),
+    need = budget.evidence_bytes(profiles, attempts=m.get('maxAttempts', 2), observer_bytes=observer_log_bytes(m),
                                  preallocation_bytes=store.get('preallocationBytes', STORE_PREALLOCATION_BYTES))
     declared = store.get('capacityBytes')
     need['declaredBytes'] = declared

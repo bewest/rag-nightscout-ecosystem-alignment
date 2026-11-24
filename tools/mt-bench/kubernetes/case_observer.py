@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Observe one prepared standard Kubernetes case from outside its controller: figures only.
+"""Observe one prepared standard Kubernetes case: figures only.
+
+A cluster-resident campaign runs `observe` inside its controller Pod beside the launch (campaign.py), writes
+into the case directory and uploads it with the case's evidence, so a workstation only launches and collects;
+`summarize` then runs on the collected directory. The commands below run the same observer from a workstation.
 
   case_observer.py run CASE_DIR OUT_DIR        launch the case (experiment.py launch) and observe it
   case_observer.py observe CASE_DIR OUT_DIR    observe a case launched separately
@@ -250,7 +254,30 @@ def write_json(path, value):
     os.replace(temp, path)
 
 
-def observe(case, out, *, interval=15, cap=2 << 30, kubectl=None, stop=None, clock=time):
+def controller_sample(root=Path('/')):
+    """What the controller Pod itself holds, read from its own /proc and cgroup when the observer runs inside it:
+    TCP sockets in use and in TIME_WAIT (the viewer actor's source ports), the ephemeral port range, and the
+    cgroup's current and peak memory. A field that cannot be read is absent."""
+    row = {}
+    try:
+        for line in (root/'proc/net/sockstat').read_text().splitlines():
+            if line.startswith('TCP:'):
+                fields = line.split()[1:]
+                found = dict(zip(fields[::2], map(int, fields[1::2])))
+                row.update(tcpInUse=found.get('inuse'), tcpTimeWait=found.get('tw'))
+        low, high = (root/'proc/sys/net/ipv4/ip_local_port_range').read_text().split()
+        row['portRange'] = [int(low), int(high)]
+    except (OSError, ValueError):
+        pass
+    for key, name in (('memoryBytes', 'memory.current'), ('memoryPeakBytes', 'memory.peak')):
+        try:
+            row[key] = int((root/'sys/fs/cgroup'/name).read_text())
+        except (OSError, ValueError):
+            pass
+    return row
+
+
+def observe(case, out, *, interval=15, cap=2 << 30, kubectl=None, stop=None, clock=time, local=None):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True, mode=0o700)
     kubectl = kubectl or Kubectl(case)
@@ -270,6 +297,8 @@ def observe(case, out, *, interval=15, cap=2 << 30, kubectl=None, stop=None, clo
                     break
                 except (subprocess.SubprocessError, OSError, KeyError, ValueError) as error:
                     row = {'at': now(), 'error': type(error).__name__}
+                if local is not None:
+                    row['controller'] = local()
                 row['collectionSeconds'] = round(clock.monotonic() - started, 3)
                 rows.write(json.dumps(row) + '\n')
                 rows.flush()

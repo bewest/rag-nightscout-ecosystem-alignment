@@ -162,7 +162,7 @@ def ports(sockets, sources=1, destinations=1, port_range=None):
     return value
 
 
-def evidence_bytes(profiles, *, preallocation_bytes=0, attempts=1):
+def evidence_bytes(profiles, *, preallocation_bytes=0, attempts=1, observer_bytes=0):
     """The evidence store's volume: each point's trace, event-log and file bounds, twice (the store keeps a
     sealed copy while the progressive one is still present), plus what the store preallocates."""
     import native_files
@@ -181,8 +181,9 @@ def evidence_bytes(profiles, *, preallocation_bytes=0, attempts=1):
         rows.append({'pointId': workload.get('pointId'), 'traceBytes': trace, 'fileBytes': files,
                      'eventLogBytes': events, 'probeLedgerBytes': ledger, 'bytes': size})
         total += size
-    need = math.ceil(MARGIN * (2 * total * attempts + preallocation_bytes))
-    return {'points': rows, 'preallocationBytes': preallocation_bytes, 'attempts': attempts, 'bytes': need,
+    need = math.ceil(MARGIN * (2 * (total + observer_bytes) * attempts + preallocation_bytes))
+    return {'points': rows, 'preallocationBytes': preallocation_bytes, 'attempts': attempts, 'observerLogBytes': observer_bytes,
+            'bytes': need,
             'gibibytes': math.ceil(need / 1024**3)}
 
 

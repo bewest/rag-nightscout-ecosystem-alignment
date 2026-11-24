@@ -45,6 +45,8 @@ import packet_seal
 import run_cleanup
 
 CONTROL_NS = 'bench-control'
+# Per Pod and container, for the role logs the in-controller observer follows (manifest observerLogCapBytes).
+OBSERVER_LOG_CAP_BYTES = 64 * 1024**2
 RUN_LABEL = run_cleanup.LABEL
 CAMPAIGN_LABEL = 'nightscout.org/campaign'
 FIXTURE_LABEL = 'nightscout.org/fixture'
@@ -85,6 +87,8 @@ def validate(m):
         need(NAME.fullmatch(n) and len(c) + len(n) + 5 <= 63, 'CASE_NAME')   # run id <c>-<n>-a<k> is a label value
     need(type(m.get('maxAttempts', 2)) is int and 1 <= m.get('maxAttempts', 2) <= 5, 'MAX_ATTEMPTS')
     need(type(m.get('caseDeadlineSeconds')) is int and m['caseDeadlineSeconds'] > 0, 'CASE_DEADLINE')
+    need(type(m.get('observerLogCapBytes', OBSERVER_LOG_CAP_BYTES)) is int and m.get('observerLogCapBytes', 1) > 0,
+         'OBSERVER_LOG_CAP')
     if 'controllerPortRange' in m:
         ports = m['controllerPortRange']
         need(isinstance(ports, list) and len(ports) == 2 and all(type(p) is int for p in ports)
@@ -592,6 +596,35 @@ class StandardRunner:
                     'org.opencontainers.image.revision': image.get('core'), 'org.nightscout.deploy.revision': image.get('deploy')}}}
         raise Refused('CAMPAIGN_IMAGE_NOT_IN_MANIFEST')
 
+    def launch_observed(self, directory, remaining, popen=subprocess.Popen):
+        """Launch the case and observe it from this Pod: placement, Pod and node usage, requested role logs and
+        this Pod's own sockets and memory go to <case>/observer, which is uploaded with the case's evidence.
+        The observation never decides the case: an observer error is a row in its own samples."""
+        import case_observer
+        process = popen([sys.executable, '-B', str(HERE / 'experiment.py'), 'launch', str(directory / 'lifecycle-bound.json')])
+        failure = []
+
+        def observe():
+            try:
+                case_observer.observe(case_observer.Case(directory), directory / 'observer',
+                                      cap=self.m.get('observerLogCapBytes', OBSERVER_LOG_CAP_BYTES),
+                                      stop=lambda: process.poll() is not None, local=case_observer.controller_sample)
+            except Exception as error:
+                failure.append(type(error).__name__)
+        observer = threading.Thread(target=observe, daemon=True)
+        observer.start()
+        try:
+            process.wait(timeout=remaining)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+            raise
+        finally:
+            observer.join(timeout=60)
+            if failure:
+                (directory / 'observer-failure.json').write_bytes(jdump({'error': failure[0]}))
+        return process
+
     def run(self, case, rid, ns, directory, deadline):
         import standard_case
         o = dict(self.s.get('caseDefaults', {}), **case.get('options', {}))
@@ -635,8 +668,7 @@ class StandardRunner:
             controller_resources(self.m)   # verify an apply host's explicit limits against the baked template
         remaining = deadline - time.time()
         need(remaining > 0, 'CASE_DEADLINE')
-        q = subprocess.run([sys.executable, '-B', str(HERE / 'experiment.py'), 'launch', str(directory / 'lifecycle-bound.json')],
-                           timeout=remaining)
+        q = self.launch_observed(directory, remaining)
         result = directory / ('result.json' if next_profiles else 'runtime/packet/experiment/result.json')
         if result.is_file():
             receipt = json.loads(result.read_bytes())
