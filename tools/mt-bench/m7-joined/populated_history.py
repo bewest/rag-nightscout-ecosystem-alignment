@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 import collections
 from datetime import datetime, timezone
 import hashlib
-from http.client import HTTPConnection
+from http.client import HTTPConnection, IncompleteRead
 import json
 import math
 import os
@@ -127,7 +127,11 @@ def post(port, tenant, rows, until, path='/api/v1/entries', *, host='127.0.0.1')
                          headers={'Host': tenant['host'], 'Content-Type': 'application/json'})
             response = conn.getresponse()
             if 200 <= response.status < 300:
-                response.read()
+                try:
+                    response.read()
+                except IncompleteRead:
+                    # The API acknowledged the write. The fixture checks stored content in PostgreSQL.
+                    pass
                 return
             # Response bodies and tenant URLs can contain private data. Record only known codes and paths.
             try:

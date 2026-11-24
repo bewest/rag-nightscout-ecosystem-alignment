@@ -4,6 +4,7 @@ Each property test has a red control: the same test run against a broken generat
 import collections
 import copy
 import hashlib
+from http.client import IncompleteRead
 import json
 import time
 import unittest
@@ -322,6 +323,30 @@ class Looping(unittest.TestCase):
         self.assertEqual(tuned['logicalSha256'], baseline['logicalSha256'])
         self.assertEqual(max(n for _, path, n, _ in self.calls if path.endswith('/treatments')), 32)
         self.assertEqual(max(n for _, path, n, _ in self.calls if path.endswith('/entries')), 288)
+
+    def test_seed_accepts_truncated_body_after_success_headers(self):
+        with unittest.mock.patch.object(h, 'HTTPConnection') as client:
+            conn = client.return_value
+            response = conn.getresponse.return_value
+            response.status = 201
+            response.read.side_effect = IncompleteRead(b'[', 20)
+            h.post(80, self.tenants[0], [{}], None, path='/api/v1/devicestatus')
+            response.read.assert_called_once_with()
+            conn.request.assert_called_once()
+            conn.close.assert_called_once()
+
+    def test_seed_truncation_before_headers_or_on_refusal_fails_without_replay(self):
+        for stage in ('before_headers', 'refusal_body'):
+            with self.subTest(stage=stage), unittest.mock.patch.object(h, 'HTTPConnection') as client:
+                conn = client.return_value
+                response = conn.getresponse.return_value
+                response.status = 503
+                failing_read = conn.getresponse if stage == 'before_headers' else response.read
+                failing_read.side_effect = IncompleteRead(b'', 20)
+                with self.assertRaises(IncompleteRead):
+                    h.post(80, self.tenants[0], [{}], None, path='/api/v1/devicestatus')
+                conn.request.assert_called_once()
+                conn.close.assert_called_once()
 
     def test_seed_refusal_names_only_route_and_allowlisted_code(self):
         import io

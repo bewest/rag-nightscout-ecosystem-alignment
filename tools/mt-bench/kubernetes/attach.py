@@ -118,9 +118,10 @@ try:
     if len(sys.argv) == 3 and sys.argv[2] == '--seed-history':
         pg = read(live/'latest-postgres.json')
         client = k.Client(cfg)
+        client.request_seconds = HISTORY_READ_SECONDS
         def sql(query):
             def uid():
-                return client.call(['get','pod',pg['name'],'-o','jsonpath={.metadata.uid}']).decode()
+                return client.call(['get','pod',pg['name'],'-o','jsonpath={.metadata.uid}'], timeout=20).decode()
             if uid() != pg['uid']:
                 raise RuntimeError('K8S_HISTORY_POSTGRES_CHANGED')
             # The history readback scans every stored document (about 2 min at 10k tenants); it gets
