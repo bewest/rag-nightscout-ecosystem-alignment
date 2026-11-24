@@ -978,6 +978,32 @@ rescore --metrics-load LOAD_DIR` adds them beside the HTTP accounting. An image 
 `NO-INSTRUMENT`, never zero. The figures are reported beside the verdicts and do not change them.
 [Capacity and comparison modes](workloads/README.md)
 
+### Budgets and the offline preflight
+
+Every time and size budget of a campaign is derived from its plan (`budget.py`) and refused offline before
+anything is created:
+
+```sh
+python3 -B tools/mt-bench/kubernetes/campaign.py preflight MANIFEST [--at TIME] [--images]
+python3 -B tools/mt-bench/kubernetes/preflight.py case CASE_DIRECTORY     # a prepared or collected case
+python3 -B tools/mt-bench/kubernetes/preflight.py prepull MANIFEST --case CASE_DIRECTORY
+```
+
+A point's native work grant is attach + the catch-up gate's deadline + viewer prime (sockets over the open
+rate) + JWT setup (tenants over the concurrency, at the measured exchange time) + load + drain + export; the
+case's grant adds the template's platform allowance. `phases.workSeconds` is written from it, not authored.
+The refusals are `K8S_GRANT_AFTER_FIXTURE_ELIGIBILITY` (a restored fixture leaves its clinical window before
+the grant ends), `K8S_GRANT_EXCEEDS_CONTROLLER_WINDOW` (`caseDeadlineSeconds`), `K8S_JWT_SETUP_WINDOW_TOO_SHORT`
+(an authored `setupSeconds` below the need), `K8S_VIEWER_SOURCE_PORTS` (sockets from one source to one edge
+address above 60% of `controllerPortRange`), `K8S_FORWARD_MIGRATION_BUDGET_UNDECLARED` (a forward restore
+without binding `migration.largestRelationBytes`), `K8S_EVIDENCE_STORE_TOO_SMALL` (`store.capacityBytes`
+below the trace and log bounds plus preallocation) and the workstation checks (`TMPDIR` at most 60 characters,
+free space). `campaign.py apply` runs the same preflight first. A plan sets the catch-up deadline
+(`workload.catchupGate.deadlineSeconds`, default 3600) to what it is prepared to wait: the grant carries
+the whole of it. `jwtSetupConcurrency` and `setupSeconds` are derived when the plan leaves them out.
+`--images` asks each registry for the manifests (`crane manifest`); `prepull` renders a DaemonSet that pulls
+every image onto the campaign's node pools.
+
 ### Cluster-resident campaigns
 
 `campaign.py` runs a whole campaign inside the cluster so that a workstation reboot, a network loss or

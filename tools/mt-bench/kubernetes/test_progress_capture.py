@@ -97,6 +97,7 @@ class ProgressCapture(unittest.TestCase):
             value = raw if raw is not None else json.dumps(frame).encode()+b'\n'
             return SimpleNamespace(returncode=returncode, stdout=value, stderr=stderr)
         self.client = k.Client(self.c, run=run)
+        self.client.sleep = lambda seconds: None
         self.stack.enter_context(patch.object(k.shutil, 'which', return_value=str(tool)))
         self.observe = self.stack.enter_context(patch.object(k, 'observe', return_value=self.baseline))
 
@@ -114,7 +115,10 @@ class ProgressCapture(unittest.TestCase):
                 output = StringIO()
                 with redirect_stderr(output), self.assertRaisesRegex(k.Refused, 'K8S_OBSERVATION_LOST'):
                     self.client.get('namespace', self.c['namespace'])
-                failure = json.loads(output.getvalue())['observationLost']
+                # A definite answer (NotFound, Forbidden) is asked once; a lost read is retried and each try is logged.
+                lines = [json.loads(line)['observationLost'] for line in output.getvalue().splitlines()]
+                self.assertEqual(len(lines), 1 if expected in ('NotFound', 'Forbidden') else 1 + len(k.Client.RETRY_PAUSES))
+                failure = lines[-1]
                 self.assertEqual(failure['guardedGetError'], expected)
                 self.assertNotIn('private-marker', output.getvalue())
 

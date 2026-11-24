@@ -88,7 +88,7 @@ class GateBeforeAccess(unittest.TestCase):
     def test_attach_runs_the_gate_before_access(self):
         text = Path(g.__file__).with_name('attach.py').read_text()
         self.assertIn("execute('catchup'", text)
-        self.assertLess(text.index("execute('catchup'"), text.index("execute('access'"))
+        self.assertLess(text.index("execute('catchup'"), text.index("witness=access('access')"))
 
     def test_adapter_has_a_catchup_command(self):
         text = Path(g.__file__).with_name('adapter.py').read_text()

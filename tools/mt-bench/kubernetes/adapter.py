@@ -285,7 +285,7 @@ class Client:
                                   response_sink=response_sink, timeout=timeout, rows=rows)
             except Refused as error:
                 # A read that itself ran long (a statement at its limit) is not repeated: that is its answer.
-                if (pause is None or not idempotent or str(error) != 'K8S_OBSERVATION_LOST'
+                if (pause is None or not idempotent or str(error) != 'K8S_OBSERVATION_LOST' or getattr(error, 'definite', False)
                         or time.monotonic() - began > self.RETRY_WITHIN_SECONDS or deadline(self.c, cleanup) <= pause + 1):
                     raise
                 getattr(self, 'sleep', time.sleep)(pause)
@@ -336,7 +336,11 @@ class Client:
             category = guarded_get_error(result.stdout) if read and args[:1] == ['get'] else None
             _lost(args, limit, 'exit', result.returncode, getattr(result, 'stderr', b'') or b'', data,
                   guarded_get_error=category)
-        need(result.returncode == 0, 'OBSERVATION_LOST', 'UNMEASURED')
+        if result.returncode:
+            error = Refused('K8S_OBSERVATION_LOST', 'UNMEASURED')
+            error.definite = (guarded_get_error(result.stdout) if read and args[:1] == ['get'] else None) in (
+                'NotFound', 'Forbidden', 'Unauthorized')
+            raise error
         return bounded_response() if raw is None else raw
 
     def get(self, kind, name=None, cleanup=False):
