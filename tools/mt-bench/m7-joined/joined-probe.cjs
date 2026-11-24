@@ -232,6 +232,7 @@ let retrying = false;
 const serverDisconnectAt = []; // client-observed server-initiated disconnects (all phases), for the timeline
 function open (index, jwt) {
   const t = tenants[index];
+  const socketIndex = sockets.length;
   const s = { index, frames: [], connected: false, connects: 0, serverDisconnects: 0 };
   s.socket = io('http://' + t.host + ':' + base.port, { transports: viewerSetup?.transport === 'websocket-first' ? ['websocket','polling'] : ['polling'], tryAllTransports: true, agent, reconnection: true, reconnectionDelay: 500, reconnectionDelayMax: 5000, timeout: 20000 });
   s.socket.on('connect', () => { s.connected = true; s.connects++; s.socket.emit('authorize', { client: 'web', token: jwt, history: 1, status: true }, () => {}); });
@@ -249,17 +250,17 @@ function open (index, jwt) {
         devicestatus: writeKeys(frame?.devicestatus, 'device', 'created_at'),
         treatments: writeKeys(frame?.treatments, 'enteredBy', 'date')};
       frameLedger.write(JSON.stringify({event: 'viewer-frame', version: 2, run: args.runid, tenant: t.id,
-        socket: sockets.indexOf(s), atMs: at, delta: frame?.delta === true, keys}) + '\n');
+        socket: socketIndex, atMs: at, delta: frame?.delta === true, keys}) + '\n');
     }
     if (transport.frames) {
       const rows = frame?.sgvs || [], evidence = transport.frames;
       if (evidence.rows.length < 4096) {
         const ids = rows.slice(0,1024).map(value => String(value._id));
-        evidence.rows.push({tenant:t.id,socket:sockets.indexOf(s),ids,at});
+        evidence.rows.push({tenant:t.id,socket:socketIndex,ids,at});
         if (ids.length !== rows.length) evidence.overflow = true;
       } else evidence.overflow = true;
     }
-    for (const sgv of frame?.sgvs || []) { const proof=pending.get(t.id+':'+sgv.mills);if(proof&&completionSource){proof.clientFrames??=new Map();if(!proof.clientFrames.has(s))proof.clientFrames.set(s,{atMono:performance.now(),socket:sockets.indexOf(s),connects:s.connects,transportId:s.socket.id,sgv:{_id:String(sgv._id),mills:sgv.mills,mgdl:sgv.mgdl}});} const p = pending.get(t.id + ':' + sgv.mills); if (p && !p.seen.has(s)) { p.seen.add(s); p.latencies.push(at - p.sent); } }
+    for (const sgv of frame?.sgvs || []) { const proof=pending.get(t.id+':'+sgv.mills);if(proof&&completionSource){proof.clientFrames??=new Map();if(!proof.clientFrames.has(s))proof.clientFrames.set(s,{atMono:performance.now(),socket:socketIndex,connects:s.connects,transportId:s.socket.id,sgv:{_id:String(sgv._id),mills:sgv.mills,mgdl:sgv.mgdl}});} const p = pending.get(t.id + ':' + sgv.mills); if (p && !p.seen.has(s)) { p.seen.add(s); p.latencies.push(at - p.sent); } }
   });
   sockets.push(s);
 }
