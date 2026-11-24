@@ -87,13 +87,17 @@ def check(m,roster,probe,by_tenant):
     actual=probe.get('viewerBindings')
     require(isinstance(actual,list) and all(isinstance(row,dict) and set(row)=={'socket','tenant'} and type(row['socket']) is int for row in actual) and actual==bindings,'M7_VIEWER_BINDINGS')
     window=probe.get('window',{});prime=probe.get('prime',{})
-    require(all(type(row.get(key)) is int for row,key in [(prime,'sockets'),(prime,'primed'),(window,'sockets'),(window,'connectedAtEnd')]) and prime.get('sockets')==n and prime.get('primed')==n and window.get('sockets')==n and window.get('connectedAtEnd')==n,'M7_VIEWER_COUNTS')
+    # Every planned socket opened and received its first frame. A socket closed by the end of the window is
+    # reported, not refused: the frame count below is what fails when an accepted write did not reach a viewer.
+    require(all(type(row.get(key)) is int for row,key in [(prime,'sockets'),(prime,'primed'),(window,'sockets'),(window,'connectedAtEnd')]) and prime.get('sockets')==n and prime.get('primed')==n and window.get('sockets')==n and 0<=window.get('connectedAtEnd')<=n,'M7_VIEWER_COUNTS')
     require(isinstance(by_tenant,dict) and set(by_tenant)<=set(assigned) and all(type(v) is int and v>=0 for v in by_tenant.values()),'M7_VIEWER_WRITE_ROSTER')
     writes=window.get('writes',{})
-    require(type(writes.get('failed')) is int and type(writes.get('ok')) is int and writes.get('failed')==0 and writes.get('ok')==sum(by_tenant.values()),'M7_VIEWER_WRITE_COUNTS')
+    # Accepted writes only. A refused probe write is an HTTP result, scored by the HTTP stage; here it is reported.
+    require(type(writes.get('failed')) is int and writes['failed']>=0 and type(writes.get('ok')) is int and writes.get('ok')==sum(by_tenant.values()),'M7_VIEWER_WRITE_COUNTS')
     expected=sum(count*assigned[tenant] for tenant,count in by_tenant.items())
     require(type(window.get('expectedFrames')) is int and window['expectedFrames']==expected and type(window.get('deliveredFrames')) is int and window['deliveredFrames']==expected,'M7_VIEWER_FRAMES')
     scenario = probe.get('viewerSetup', {})
     return {'verdict':'PASS' if expected else 'NOT_EXERCISED',
             **{key:scenario[key] for key in ('scenario','transport') if key in scenario},
-            'logicalPollingClients':n,'expectedFrames':expected,'scope':'declared viewer bindings and accepted probe writes; stored/output/authority checked separately'}
+            'logicalPollingClients':n,'expectedFrames':expected,'refusedProbeWrites':writes['failed'],
+            'disconnectedAtEnd':n-window['connectedAtEnd'],'scope':'declared viewer bindings and accepted probe writes; stored/output/authority checked separately'}

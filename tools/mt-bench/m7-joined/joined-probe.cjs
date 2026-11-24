@@ -358,7 +358,7 @@ function open (index, jwt) {
     const t = tenants[i]; const date = Date.now() - 60000 + (k % 1000);
     const p = { sentMono:performance.now(), sent: Date.now(), seen: new Set(), latencies: [], expected: viewers[i] };
     pending.set(t.id + ':' + date, p);
-    const e = { clientProofVersion:3, expectedSockets:sockets.flatMap((s,i)=>s.index===tenants.indexOf(t)?[i]:[]), date, sentMono:p.sentMono, tenant: t.id, sent: p.sent, acked: null, stamp: null, evaluatedAt: null };
+    const e = { clientProofVersion:3, expectedSockets:sockets.flatMap((s,i)=>s.index===tenants.indexOf(t)?[i]:[]), date, sentMono:p.sentMono, tenant: t.id, sent: p.sent, acked: null, stamp: null, evaluatedAt: null }; p.record = e;
     if(writerBaseline){
       const [generation,before]=writerBaseline.tenants[t.id]||[];
       e.writerTarget={identity:writerBaseline.identity,generation,before};
@@ -384,12 +384,16 @@ function open (index, jwt) {
   await sleep(args.viewerDrainUntil ? Math.max(0, viewerDrainEnd - Date.now()) : 10000);
   polling = false; await poller;
   const w1 = Date.now();
-  const latencies = [...pending.values()].flatMap(p => p.latencies);
-  const firstSocket = [...pending.values()].filter(p => p.latencies.length).map(p => Math.min(...p.latencies));
+  // Viewer delivery is scored over accepted writes. A refused write (HTTP 503) is the HTTP stage's finding; frames a
+  // refused write nevertheless produced are reported apart and never count as delivered or expected.
+  const accepted = [...pending.values()].filter(p => p.record.acked !== null), unaccepted = [...pending.values()].filter(p => p.record.acked === null);
+  const latencies = accepted.flatMap(p => p.latencies);
+  const firstSocket = accepted.filter(p => p.latencies.length).map(p => Math.min(...p.latencies));
   out.window = { hotTenantWriteToFrameMs: stats([...pending].filter(([key])=>key.startsWith(tenants[0].id+':')).flatMap(([,value])=>value.latencies)), coldTenantWriteToFrameMs: stats([...pending].filter(([key])=>!key.startsWith(tenants[0].id+':')).flatMap(([,value])=>value.latencies)), ms: w1 - w0, writes, sockets: sockets.length, connectedAtEnd: sockets.filter(s => s.connected).length,
     serverDisconnectsInWindow: sockets.filter(s => s.serverDisconnects).length,
     writeToFrameMs: stats(latencies), writeToFirstFrameMs: stats(firstSocket), deliveredFrames: latencies.length,
-    expectedFrames: [...pending.values()].reduce((n,p)=>n+p.expected,0),
+    expectedFrames: accepted.reduce((n,p)=>n+p.expected,0),
+    unacceptedWrites: { count: unaccepted.length, expectedFrames: unaccepted.reduce((n,p)=>n+p.expected,0), deliveredFrames: unaccepted.reduce((n,p)=>n+p.latencies.length,0) },
     writeToEvaluationMs: stats(evalLatencies), evaluationMissedWithin120s: evalMissed.length, reasons: { ...reasons } };
   if (witnessSql === 'off') {
     out.window.writeToEvaluationMs = null;

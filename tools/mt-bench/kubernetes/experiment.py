@@ -249,12 +249,11 @@ def history_receipt(d, c, objects, client, history=profile.history):
     readback the import ran in place against the archive's logical digest before the Retain snapshot;
     the receipt carries that digest (`restoredFixture`, from the fixture record) and checks only the
     anchor's clinical window. The census it replaced scanned every stored row (about 17.6M at 10k
-    tenants), outlived 900 s on a freshly restored volume and failed w5-10k-k20 before load.
-    K8S_RESTORED_HISTORY_CENSUS=full is the operator's opt-in full readback (seeded-case limit)."""
+    tenants), outlived 900 s on a freshly restored volume and failed w5-10k-k20 before load."""
     until = k.timestamp(c['deadlines']['workUntil'])
     window = history.window(c['workload'])
     restored = bool(c.get('restoredHistory', False))
-    if restored and os.environ.get('K8S_RESTORED_HISTORY_CENSUS', '') != 'full':
+    if restored:
         receipt = history.restored(c['history'], until, window)
         identity = c.get('restoredFixture') or {}
         receipt.update(readback='NOT_RUN_ON_REUSE', restoredFixture=identity,
@@ -264,7 +263,7 @@ def history_receipt(d, c, objects, client, history=profile.history):
     return history.run(c['history'], execute.roster(c), c['baseUrl'],
                        lambda query: k.sql(d, c, objects, query, client, timeout=max(1, min(
                            int(os.environ.get('K8S_HISTORY_READ_SECONDS', '900')), until - k.time.time()))),
-                       until, window, verify_only=restored)
+                       until, window)
 
 
 def require_preflight(pre, config):

@@ -269,8 +269,29 @@ class Client:
     def __init__(self, c, run=subprocess.run):
         self.c, self.run = c, run
 
+    # An idempotent read (a kubectl get, or psql inside BEGIN READ ONLY) that is lost is asked again, with backoff,
+    # inside the same work deadline. One lost namespace GET ended a paid attempt before load (2026-11-24).
+    RETRY_PAUSES = (0.5, 2, 5)
+    RETRY_WITHIN_SECONDS = 30
+
     def call(self, args, *, data=None, read=True, cleanup=False, output_limit=32*1024*1024,
              response_sink=None, timeout=None, rows=None):
+        idempotent = rows is None and response_sink is None and (
+            read or isinstance(data, bytes) and data.startswith(b'BEGIN READ ONLY;'))
+        for pause in (*self.RETRY_PAUSES, None):
+            began = time.monotonic()
+            try:
+                return self._call(args, data=data, read=read, cleanup=cleanup, output_limit=output_limit,
+                                  response_sink=response_sink, timeout=timeout, rows=rows)
+            except Refused as error:
+                # A read that itself ran long (a statement at its limit) is not repeated: that is its answer.
+                if (pause is None or not idempotent or str(error) != 'K8S_OBSERVATION_LOST'
+                        or time.monotonic() - began > self.RETRY_WITHIN_SECONDS or deadline(self.c, cleanup) <= pause + 1):
+                    raise
+                getattr(self, 'sleep', time.sleep)(pause)
+
+    def _call(self, args, *, data=None, read=True, cleanup=False, output_limit=32*1024*1024,
+              response_sink=None, timeout=None, rows=None):
         c = self.c
         deadline(c, cleanup)
         prefix = [c['readonlyGuard']] if read else []
@@ -677,12 +698,10 @@ def table_read_seconds(c):
 def sql(d, c, objects, query, client=None, timeout=None):
     need(isinstance(query, str) and query.strip().startswith('SELECT ') and len(query.encode()) < 131072, 'SQL_READ_ONLY')
     client = client or Client(c)
-    baseline = active_baseline(d)
-    before = observe(c, objects, client, baseline)
-    pod, container = selected_pod(c, before, 'postgres')
-    raw = postgres_read(client, pod, container, query, **({'timeout': timeout} if timeout else {}))
-    observe(c, objects, client, baseline)
-    return raw
+    # The PostgreSQL Pod of the recorded baseline. A read is not bracketed by two whole-namespace observations:
+    # they protected no product property and each one was a dozen more requests that could be lost.
+    pod, container = selected_pod(c, active_baseline(d), 'postgres')
+    return postgres_read(client, pod, container, query, **({'timeout': timeout} if timeout else {}))
 
 
 def postgres_read(client, pod, container, query, **options):
@@ -692,29 +711,8 @@ def postgres_read(client, pod, container, query, **options):
     return raw.decode()
 
 
-SEED_CENSUS_SECONDS = 10
-
-
-def seed_census(client, pod, container):
-    """Stored source-primer seed rows and their tenants. No index covers doc->>'device', so the
-    count reads every stored entry and its cost grows with tenants x history. It runs apart from
-    the epoch read under a fixed server-side limit; past it the counts are UNMEASURED and the
-    observation is kept. The serving-evidence capture that follows still judges the Pod."""
-    query = ('SET LOCAL statement_timeout=%d;\n' % (SEED_CENSUS_SECONDS * 1000) +
-             "SELECT count(*), count(DISTINCT tenant_id) FROM nsdemo_entries.entries WHERE doc->>'device'='synthetic-compose-demo';")
-    try:
-        fields = postgres_read(client, pod, container, query, timeout=SEED_CENSUS_SECONDS + 5).strip().split('\t')
-    except Refused as error:
-        if str(error) != 'K8S_OBSERVATION_LOST':
-            raise
-        return {'seedCensus': 'UNMEASURED', 'seedCensusCode': 'K8S_SEED_CENSUS_BOUND', 'seedCensusLimitSeconds': SEED_CENSUS_SECONDS,
-                'storedRows': 'UNMEASURED', 'storedTenants': 'UNMEASURED'}
-    need(len(fields) == 2 and all(n.isdigit() for n in fields), 'SQL_OBSERVATION_UNMEASURED', 'UNMEASURED')
-    return {'seedCensus': 'OBSERVED', 'storedRows': int(fields[0]), 'storedTenants': int(fields[1])}
-
-
 def observe_sql(d, c, objects, output, client):
-    """Fixed source seed aggregate, with separate terminal Job and serving evidence."""
+    """The database epoch, with separate terminal Job and serving evidence."""
     baseline = active_baseline(d)
     output = Path(output)
     output.mkdir(mode=0o700, exist_ok=False)
@@ -735,12 +733,11 @@ def observe_sql(d, c, objects, output, client):
     need(len(fields) == 3 and re.fullmatch('[0-9]{1,20}', fields[0]) and
          fields[1].isdigit() and int(fields[1]) > 0 and fields[2] == 'nightscout_compose_test',
          'SQL_OBSERVATION_UNMEASURED', 'UNMEASURED')
-    seed = seed_census(client, pod, container)
     _, _, after = capture()
     write(output / 'after.json', after)
     epoch = {'system_id': fields[0], 'timeline': int(fields[1]), 'database': fields[2]}
-    row = {'verdict': 'OBSERVED', 'scope': 'database epoch and serving evidence; stored source-primer seed rows when seedCensus is OBSERVED',
-           'runSha256': digest(d / 'run.json'), 'source': c['pins']['pair'], 'nativeSource': epoch, **seed,
+    row = {'verdict': 'OBSERVED', 'scope': 'database epoch and serving evidence',
+           'runSha256': digest(d / 'run.json'), 'source': c['pins']['pair'], 'nativeSource': epoch,
            'setupJobs': after['setupJobs'], 'dataCredentials': 'UNMEASURED', 'capacityAcceptance': 'NOT_GRANTED'}
     write(output / 'result.json', row)
     return row

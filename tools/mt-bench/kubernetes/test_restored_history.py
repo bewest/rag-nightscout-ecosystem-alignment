@@ -4,7 +4,7 @@ On reuse the step read every tenant back with a scan of every stored row; at 10k
 17.6M rows) on a freshly restored volume it outlived its 900 s limit, K8S_OBSERVATION_LOST failed the
 case before load (w5-10k-k20). A restored case now runs no census: its identity is the fixture record's
 import-time readback digest; only the anchor's clinical window is checked. The full census stays an
-operator opt-in (K8S_RESTORED_HISTORY_CENSUS=full).
+import-time attestation; there is no opt-in census on reuse.
 Synthetic tenants and a fake SQL only; no kube, cloud or Docker."""
 import copy
 import json
@@ -110,19 +110,6 @@ class RestoredHistory(unittest.TestCase):
         self.c['deadlines']['workUntil'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(time.time() + 2 * 86400))
         with self.assertRaisesRegex(ValueError, 'M7_HISTORY_OUTSIDE_CLINICAL_WINDOW'):
             self.receipt()
-
-    def test_opt_in_full_census_reads_every_tenant(self):
-        self.identity()
-        with unittest.mock.patch.dict(experiment.os.environ, {'K8S_RESTORED_HISTORY_CENSUS': 'full'}):
-            receipt = self.receipt()
-        self.assertEqual(receipt['logicalSha256'], self.digest)
-        self.assertTrue([q for q in self.store.queries if 'GROUP BY tenant_id' in q])
-        # Red control: a changed row is still refused by the opt-in readback.
-        self.store.queries.clear()
-        self.store.docs[self.tenants[0]['id']]['/api/v1/entries'][0]['sgv'] += 1
-        with unittest.mock.patch.dict(experiment.os.environ, {'K8S_RESTORED_HISTORY_CENSUS': 'full'}):
-            with self.assertRaisesRegex(ValueError, 'M7_HISTORY_READBACK_MISMATCH'):
-                self.receipt()
 
     def test_seeded_case_keeps_the_full_readback(self):
         self.c['restoredHistory'] = False

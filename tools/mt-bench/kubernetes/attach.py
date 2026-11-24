@@ -161,7 +161,19 @@ try:
     gate=m['profile']['workload'].get('catchupGate')
     if gate is not None:
         execute('catchup',ad+['catchup',packet],{**{'deadlineSeconds':3600},**(gate if isinstance(gate,dict) else {})}['deadlineSeconds']+120)
-    execute('access',ad+['access',packet],65)
+    # The access witness before load. A witness that could not be observed (a timeout, a lost read) is an
+    # UNMEASURED field and is asked again after the drain; it does not stop a point that has been paid for.
+    # A wrong answer (verdict FAIL) stops it here.
+    def access(label):
+        try:
+            execute(label,ad+['access',packet],65)
+        except (RuntimeError,subprocess.TimeoutExpired):
+            failure=read(packet/'access-failure.json') if (packet/'access-failure.json').is_file() else {'verdict':'UNMEASURED','code':'K8S_ACCESS_BOUND'}
+            if failure.get('verdict')=='FAIL':raise
+            (live/'attachment-refusal.json').unlink(missing_ok=True)
+            return {'verdict':'UNMEASURED','code':failure.get('code')}
+        return {'verdict':read(packet/'access.json').get('verdict')}
+    witness=access('access')
     pre=read(source/'preflight.json');profile=m['profile']
     actor=cfg['driver']['hostId']
     assert actor==cfg['observer']['hostId']
@@ -173,6 +185,10 @@ try:
            'fixtures':[{'runId':e['runId'],'namespace':ns,'namespaceUid':uid,'runSha256':sha(packet/'run.json')}]}
     write(live/'grant.json',grant)
     execute('load',exp+['run',packet,live/'grant.json',sha(live/'grant.json')],until-time.time())
+    if witness['verdict']!='PASS':
+        for name in ('access.json','access-failure.json'):
+            if (packet/name).is_file():(packet/name).rename(packet/name.replace('.json','.before-load.json'))
+        write(live/'access-rerun.json',{'beforeLoad':witness,'afterDrain':access('access-after-drain')})
     if point:
         record = read(packet/'load/native-load.json')
         marker = native_join.stage_runid(read(packet/'run.json'))

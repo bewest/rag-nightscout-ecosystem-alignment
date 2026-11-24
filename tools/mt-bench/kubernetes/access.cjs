@@ -71,16 +71,23 @@ async function run(tenants,base,io,{connectMs=5000,observeMs=5000,warmupMs=0,ste
   try{
     const warmup=warmupMs?await timed('warmup',null,()=>warmWitnesses(tenants,open,startedAt+warmupMs,connectMs),v=>v.every(r=>r.verdict==='CONNECTED')?'connected':'unmeasured'):null;
     const deadline=Date.now()+45000;
+    // A request that times out is an unobserved step: recorded UNMEASURED and the witness goes on (attach.py reruns
+    // it after the drain). A wrong answer (an accepted foreign or invalid credential, a foreign frame) still fails.
+    const bounded=async(name,i,fn,describe)=>{
+      try{return await timed(name,i,fn,describe);}
+      catch(e){if(e.message!=='K8S_ACCESS_TIMEOUT')throw e;records.push({case:name,tenantIndex:i,verdict:'UNMEASURED',stage:'timeout'});return null;}
+    };
     for(let i=0;i<2;i++){
-      const exchanged=await timed('exchange',i,()=>get(tenants[i].host,tenants[i].token,true),v=>'status-'+v.status);
+      const exchanged=await bounded('exchange',i,()=>get(tenants[i].host,tenants[i].token,true),v=>'status-'+v.status);
+      if(!exchanged)continue;
       if(exchanged.status!==200||typeof exchanged.jwt!=='string'||!exchanged.jwt)throw Error('K8S_ACCESS_EXCHANGE_UNMEASURED');
       records.push({case:'own-token-exchange',tenantIndex:i,status:200});
-      const foreign=await timed('cross-token-host',i,()=>get(tenants[1-i].host,tenants[i].token),v=>'status-'+v.status);
-      if(![401,403].includes(foreign.status)||foreign.arrayBody)throw Error('K8S_CROSS_TENANT_AUTHORITY');
-      records.push({case:'cross-token-host',tenantIndex:i,...foreign});
-      const invalid=await timed('invalid-token',i,()=>get(tenants[i].host,'synthetic-invalid-credential'),v=>'status-'+v.status);
-      if(![401,403].includes(invalid.status)||invalid.arrayBody)throw Error('K8S_INVALID_CREDENTIAL_ACCEPTED');
-      records.push({case:'invalid-token',tenantIndex:i,...invalid});
+      const foreign=await bounded('cross-token-host',i,()=>get(tenants[1-i].host,tenants[i].token),v=>'status-'+v.status);
+      if(foreign&&(![401,403].includes(foreign.status)||foreign.arrayBody))throw Error('K8S_CROSS_TENANT_AUTHORITY');
+      if(foreign)records.push({case:'cross-token-host',tenantIndex:i,...foreign});
+      const invalid=await bounded('invalid-token',i,()=>get(tenants[i].host,'synthetic-invalid-credential'),v=>'status-'+v.status);
+      if(invalid&&(![401,403].includes(invalid.status)||invalid.arrayBody))throw Error('K8S_INVALID_CREDENTIAL_ACCEPTED');
+      if(invalid)records.push({case:'invalid-token',tenantIndex:i,...invalid});
       // A swapped credential on the stock Socket.IO authorization path must
       // produce no dataUpdate during a finite observed polling connection.
       const connectStarted=Date.now();

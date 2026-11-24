@@ -43,9 +43,12 @@ const assert=require('node:assert/strict'),http=require('node:http'),{EventEmitt
   assert.ok(steps.every(r=>Number.isSafeInteger(r.at)&&(r.phase==='start'||typeof r.outcome==='string'&&Number.isSafeInteger(r.ms))));
   const hung=http.createServer(()=>{});await new Promise(r=>hung.listen(0,'127.0.0.1',r));
   const partial=[];
-  await assert.rejects(()=>run(tenants,new URL('http://127.0.0.1:'+hung.address().port),io,{observeMs:20,step:row=>partial.push(row)}),/K8S_ACCESS_TIMEOUT/);
+  // A hung edge: each exchange times out, is recorded UNMEASURED and the witness returns (never PASS, never a stop).
+  const hungResult=await run(tenants,new URL('http://127.0.0.1:'+hung.address().port),io,{observeMs:20,step:row=>partial.push(row)});
   hung.closeAllConnections();await new Promise(r=>hung.close(r));
-  assert.deepEqual(partial.map(r=>r.step+':'+r.phase+':'+(r.outcome||'')),['exchange:start:','exchange:end:K8S_ACCESS_TIMEOUT']);
+  assert.equal(hungResult.verdict,'UNMEASURED');
+  assert.deepEqual(hungResult.records,[0,1].map(i=>({case:'exchange',tenantIndex:i,verdict:'UNMEASURED',stage:'timeout'})));
+  assert.deepEqual(partial.map(r=>r.step+':'+r.phase+':'+(r.outcome||'')),['exchange:start:','exchange:end:K8S_ACCESS_TIMEOUT','exchange:start:','exchange:end:K8S_ACCESS_TIMEOUT']);
   console.log('RED_RESTORED HTTP cross-authority, foreign socket frame; lost or warming socket is UNMEASURED and continues; loopback HTTP and synthetic socket boundary');
  }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 })().catch(e=>{console.error(e);process.exitCode=1;});

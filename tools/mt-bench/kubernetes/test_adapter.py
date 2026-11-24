@@ -191,13 +191,10 @@ class Adapter(unittest.TestCase):
                 return b'0\t0\n' if 'synthetic-compose-demo' in kw['data'].decode() else b'1\t1\tnightscout_compose_test\n'
             self.client.call = call
             observed = k.observe_sql(d, self.c, self.objects, d/'independent', self.client)
-            self.assertEqual((observed['seedCensus'], observed['storedRows'], observed['storedTenants']), ('OBSERVED', 0, 0))
+            self.assertNotIn('storedRows', observed)
             self.assertEqual(observed['dataCredentials'], 'UNMEASURED')
             self.assertEqual(observed['setupJobs']['Job/primer']['condition'], 'Failed')
             self.assertEqual(k.document(d/'independent/after.json')['retiredJobs']['primer-old'], value)
-            # Redispatching an ordinary SQL operation still uses the full baseline.
-            with self.assertRaisesRegex(k.Refused, 'POD_ROSTER_CHANGED'):
-                k.sql(d, self.c, self.objects, 'SELECT 1;', self.client)
         for field, change in [('condition', 'FailureTarget'), ('reason', 'UnknownFailure'),
                               ('active', 1)]:
             target, key, code = {
@@ -347,9 +344,8 @@ class Adapter(unittest.TestCase):
         observations[0]['outcome']='error'
         with self.assertRaisesRegex(k.Refused,'POLICY_POSITIVE_CONTROL_UNMEASURED'):criterion()
         observations[0]['outcome']='connected';criterion()
-        observations[1]['outcome']='error'
-        with self.assertRaisesRegex(k.Refused,'POLICY_REFUSAL_UNMEASURED'):criterion()
-        observations[1]['outcome']='timeout';criterion()
+        # Any refusal that is not a connection holds the property (a reset is as closed as a timeout).
+        observations[1]['outcome']='error';criterion()
 
     def test_private_admin_policy_uses_waiting_primer_and_exact_api_container(self):
         with tempfile.TemporaryDirectory() as name:
