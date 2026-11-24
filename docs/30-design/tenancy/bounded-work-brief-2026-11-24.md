@@ -13,6 +13,7 @@ it was read from code and not yet measured.*
 |---|---|---|
 | 1k local kind, 100 connector tenants | All 2,640 eligible live and 8,042 backfill records arrived within 360 s. Zero ordinary HTTP errors. Stage OBSERVED, case UNMEASURED. | Durable and viewer timing were measured. Independent clinical and wrong-host isolation evidence remained incomplete. |
 | 3k paid, C5 | Fifteen latest-device-status reads returned 503. Steady status GET p95 was 1.765 s and 73 first-viewer deliveries took over 120 s. | The busiest API data pool averaged 4.30 of eight seats (53.8%). Device-status statement timeouts were reproduced. |
+| 3k paid, five-fix successor | All 118,968 responses succeeded at 49.566/s, zero drops, HTTP p95 54.30 ms. All 72,386 acknowledged clinical documents reconciled. | Steady API pool usage fell to 1.79 of 48 seats across the fleet. All 138,203 expected steady write/socket pairs matched within 2.753 s of the corresponding acknowledgement. |
 | 5k paid, C5 | 17.52% of completed responses were 5xx. Whole-run HTTP p95 was 10.249 s. About 67.4 successful responses/s at 82.6 scheduled/s. | API data pools averaged 96.56% busy. PostgreSQL read blocks in 0.569 ms on average with 99.9703% buffer hits. |
 | 10k paid, C5 | 20,609 of 26,000 viewers received a first frame by the last start time, 22,360 by termination. Ordinary throughput is UNMEASURED. | Four realtime pods lost ownership before the cutoff, a fifth restarted later, and a surviving owner accounted for 2,405 missing first frames. The source reached 32,338 of 32,768 ports. |
 
