@@ -873,11 +873,25 @@ def terminal_progress(d, out, c, objects, client, runid, load, namespace_uid):
         k.write(out / 'progress-after-failure.json', evidence)  # a figure, never a stop
 
 
+STORED_SINCE_MARGIN_SECONDS = 300
+
+
+def stage_since_ms(out):
+    """The earliest time a document of this stage can carry: the stage's first observation (before.json, written
+    before the probe or the driver starts), less a margin for the probe's back-dated writes (60 s) and clock skew.
+    None when the stage recorded no start, which reads every stored document as before."""
+    before = out / 'before.json'
+    if not before.is_file():
+        return None
+    at = k.document(before).get('observedAt')
+    return int((at - STORED_SINCE_MARGIN_SECONDS) * 1000) if isinstance(at, (int, float)) else None
+
+
 def capture_storage(d, out, c, objects, client, runid, namespace_uid):
     receipt = {'verdict':'UNMEASURED', 'runId':runid, 'namespaceUid':namespace_uid, 'pins':c['pins']}
     try:
         k.deadline(c)
-        values = k.stored(d, c, objects, runid, client)
+        values = k.stored(d, c, objects, runid, client, since_ms=stage_since_ms(out))
         tenants = {row['id'] for row in roster(c)}
         k.need(set(values)<=tenants and all(set(rows)<={'entries','devicestatus','treatments','probe'} and
                all(type(n) is int and n>=0 for n in rows.values()) for rows in values.values()), 'STORAGE_ROSTER_CHANGED')
@@ -981,7 +995,7 @@ def stored_writes(d, out, c, objects, client, runid):
         k.need(k.digest(out/'stored-counts.json') == readback.get('countsSha256'), 'STORAGE_READBACK_CHANGED')
         values = k.document(out/'stored-counts.json')
     else:
-        values = k.stored(d, c, objects, runid, client)
+        values = k.stored(d, c, objects, runid, client, since_ms=stage_since_ms(out))
         k.write(out/'stored-counts.json', values)
     native = out/'native-load.json'
     if native.is_file() and k.document(native).get('writerContinuity') == 'UNMEASURED':

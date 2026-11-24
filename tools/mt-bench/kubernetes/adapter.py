@@ -743,14 +743,49 @@ def observe_sql(d, c, objects, output, client):
     return row
 
 
-def stored(d, c, objects, runid, client=None):
+# Each domain's stored time column and its (tenant_id, time) index (core migrations/candidates/postgres-*-v1.json).
+STORED_TIME = {'entries': ('"date"', lambda ms: str(int(ms))),
+               'devicestatus': ('created_at', lambda ms: "'" + _iso_ms(ms) + "' COLLATE \"C\""),
+               'treatments': ('created_at', lambda ms: "'" + _iso_ms(ms) + "' COLLATE \"C\"")}
+
+
+def _iso_ms(ms):
+    return time.strftime('%Y-%m-%dT%H:%M:%S', time.gmtime(ms // 1000)) + '.%03dZ' % (ms % 1000)
+
+
+def stored_query(runid, since_ms=None):
+    """Stored documents carrying this run's marker, per tenant and domain.
+
+    With SINCE_MS (the stage's start, less a margin) each count is one range read per tenant on that domain's
+    (tenant_id, time) index: every document a run writes is stamped at or after its start, so the read grows with
+    the run's writes and not with the history stored before it. Tenants are enumerated from the same index.
+    Without it, each count reads every stored document of its table."""
     need(re.fullmatch('[a-z0-9-]{1,100}', runid) is not None, 'RUN_MARKER')
-    selects = [(kind, kind, field, suffix) for kind, field, suffix in [('entries', 'device', ''), ('devicestatus', 'device', ''), ('treatments', 'enteredBy', '')]]
-    selects += [('entries', 'probe', 'device', '-probe')]
-    query = '\nUNION ALL\n'.join("SELECT tenant_id::text,'" + result + "',count(*) FROM nsdemo_" + domain + '.' + domain + " WHERE doc->>'" + field + "'='" + runid + suffix + "' GROUP BY 1" for domain, result, field, suffix in selects) + ';'
+    selects = [('entries', 'device', [('entries', ''), ('probe', '-probe')]), ('devicestatus', 'device', [('devicestatus', '')]),
+               ('treatments', 'enteredBy', [('treatments', '')])]
+    parts = []
+    for domain, field, kinds in selects:
+        table = 'nsdemo_' + domain + '.' + domain
+        if since_ms is None:
+            parts += ["SELECT tenant_id::text,'" + result + "',count(*) FROM " + table + " WHERE doc->>'" + field + "'='" + runid +
+                      suffix + "' GROUP BY 1" for result, suffix in kinds]
+            continue
+        column, literal = STORED_TIME[domain]
+        tenants = ('WITH RECURSIVE t AS ((SELECT tenant_id FROM ' + table + ' ORDER BY tenant_id LIMIT 1) UNION ALL '
+                   'SELECT (SELECT tenant_id FROM ' + table + ' WHERE tenant_id > t.tenant_id ORDER BY tenant_id LIMIT 1) '
+                   'FROM t WHERE t.tenant_id IS NOT NULL) SELECT tenant_id FROM t WHERE tenant_id IS NOT NULL')
+        counts = ','.join("count(*) FILTER (WHERE e.doc->>'" + field + "'='" + runid + suffix + "') AS n%d" % i
+                          for i, (_, suffix) in enumerate(kinds))
+        for i, (result, _) in enumerate(kinds):
+            parts.append("(SELECT t.tenant_id::text,'" + result + "',c.n%d FROM (" % i + tenants + ') t CROSS JOIN LATERAL (SELECT ' +
+                         counts + ' FROM ' + table + ' e WHERE e.tenant_id=t.tenant_id AND e.' + column + ' >= ' +
+                         literal(since_ms) + ') c WHERE c.n%d > 0)' % i)
+    return '\nUNION ALL\n'.join(parts) + ';'
+
+
+def stored(d, c, objects, runid, client=None, since_ms=None):
     values = {}
-    # Four counts by run marker, each over every stored document of its table.
-    for line in sql(d, c, objects, query, client, timeout=table_read_seconds(c)).splitlines():
+    for line in sql(d, c, objects, stored_query(runid, since_ms), client, timeout=table_read_seconds(c)).splitlines():
         tenant, kind, count = line.split('\t')
         need(kind not in values.setdefault(tenant, {}), 'SQL_DUPLICATE_GROUP')
         values[tenant][kind] = int(count)
