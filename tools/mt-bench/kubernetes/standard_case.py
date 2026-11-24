@@ -15,6 +15,7 @@ import subprocess
 import sys
 import time
 
+import budget
 import experiment
 import fixture_copy
 import frozen
@@ -155,7 +156,7 @@ def keyed(action, template_case, binding, profile_path, output, *, seed='default
         try:
             chosen = fixture_copy.selection('seed', directory, storage_class, snapshot_class, postgres_size)
             # A seed has no load stage; the writer volume is reserved for the traffic case.
-            seed_options = {key: value for key, value in options.items() if key not in ('writer_publication', 'next_points')}
+            seed_options = {key: value for key, value in options.items() if key not in ('writer_publication', 'next_points', 'window_seconds')}
             prepare(template_case, binding, profile_path, seed_case, fixture={**chosen, 'key': key}, **seed_options)
             (launch or _launch)(seed_case/'lifecycle-bound.json')
             manifest = fixture_copy.read_manifest(directory)
@@ -182,7 +183,7 @@ def _launch(bound):
 
 def prepare(template_case, binding, profile_path, output, *, app_image, postgres_image=None,
             namespace_prefix=NAMESPACE_PREFIX, core=None, taint=None, inspect=None, fixture=None, node_name=None, resources_file=None, binding_extra=None,
-            node_pool=None, writer_publication=None, next_points=(), controller_job=None):
+            node_pool=None, writer_publication=None, next_points=(), controller_job=None, window_seconds=None):
     output = output.resolve()
     inputs = (template_case, binding)
     k.need(all(not output.is_relative_to(path.resolve()) for path in inputs),
@@ -194,7 +195,7 @@ def prepare(template_case, binding, profile_path, output, *, app_image, postgres
     try:
         return _materialize(template_case,binding,profile_path,output,core,taint,
                             app_image,postgres_image,namespace_prefix,inspect,fixture,node_name,resources_file,binding_extra,
-                            node_pool,writer_publication,next_points,controller_job)
+                            node_pool,writer_publication,next_points,controller_job,window_seconds)
     except Exception as error:
         failed = output.with_name(output.name+'.failed-'+str(time.time_ns()))
         output.rename(failed)
@@ -212,7 +213,7 @@ def prepare(template_case, binding, profile_path, output, *, app_image, postgres
 
 def _materialize(template_case, binding, profile_path, output, core, taint,
                  app_image, postgres_image, namespace_prefix, inspect, fixture=None, node_name=None, resources_file=None, binding_extra=None,
-                 node_pool=None, writer_publication=None, next_points=(), controller_job=None):
+                 node_pool=None, writer_publication=None, next_points=(), controller_job=None, window_seconds=None):
     template_case = template_case.resolve()
     binding = binding.resolve()
     output = output.resolve()
@@ -269,10 +270,13 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
     phases = profile['phases']
     traffic = profile['workload']
     for point in profiles:
+        # The JWT setup concurrency and window are derived from the roster unless the plan authors them (budget.py).
         offer = point['workload']
+        offer.update(budget.effective(offer, point['population'].get(
+            'ordinaryRosterTenants', point['population']['provisionedTenants'])))
         grace = max(v.get('gracefulStopSeconds', 30) for v in offer['driverPlan']['scenarios'].values())
         selection['deadlineSeconds'] = max(selection['deadlineSeconds'],
-                                           offer.get('setupSeconds',310) + offer['loadSeconds'] + grace + 5)
+                                           offer['setupSeconds'] + offer['loadSeconds'] + grace + 5)
     app = resolve_image(app_image, inspect)
     postgres = resolve_image(postgres_image or binding_inputs['images']['postgres'], inspect)
     candidate = {'app': app['reference'], 'appImageId': app['imageId'],
@@ -289,7 +293,17 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
     source = frozen.source(intent)
     # Carry forward only the platform setup allowance, independently of the selected load duration.
     setup_allowance = env['workDeadlineSeconds'] - prior['profile']['phases']['workSeconds']
-    outer = sum(point['phases']['workSeconds'] for point in profiles) + setup_allowance
+    # The work grant is the sum of what the plan asks for (budget.py). It is refused here, offline, when it ends
+    # after the restored fixture stops being eligible or does not fit the controller's window.
+    restored = fixture is not None and fixture['mode'] == 'restore'
+    plan = budget.grant(profiles, setup_allowance, at=time.time(), window_seconds=window_seconds,
+                        history=profile.get('history') if restored else {})
+    k.write(output/'budget.json', plan)
+    for refusal in plan['refusals']:
+        raise k.Refused(refusal['code'], 'UNMEASURED')
+    for point, row in zip(profiles, plan['points']):
+        point['phases']['workSeconds'] = row['seconds']
+    outer = plan['workSeconds']
     tenants = profile['population']['provisionedTenants']
     images = {'app': candidate['app'], 'postgres': candidate['postgres']}
     binding_inputs.pop('resources', None)
@@ -310,6 +324,12 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
     if binding_extra:
         # Extra binding inputs (e.g. roleEnv on a binding that supports it), merged last.
         binding_inputs.update(k.document(Path(binding_extra)))
+    if fixture and fixture.get('forward'):
+        # A forward restore runs the candidate's schema migrations at provision. Their statement budget is derived
+        # by the binding from the declared size of the largest relation; without it the bootstrap default applies
+        # (a 13 GB relation needed 59.6 s against 10 s, paid ladder 2026-11-24).
+        k.need(type((binding_inputs.get('migration') or {}).get('largestRelationBytes')) is int,
+               'FORWARD_MIGRATION_BUDGET_UNDECLARED', 'UNMEASURED')
     k.write(output/'binding-inputs.json',binding_inputs)
     bundled = Path(control['toolsDirectory'])/'jsonnet-0.21.0/jsonnet'
     jsonnet = str(bundled) if bundled.is_file() else shutil.which('jsonnet')

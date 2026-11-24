@@ -249,6 +249,12 @@ def render(m):
 
 def apply(m, call, env=None, create_bucket=False, store=None):
     validate(m)
+    if standard_load(m):
+        # Every render-time refusal, before anything is created (preflight.py; the same report as `preflight`).
+        import preflight
+        refused = preflight.campaign(m)['refusals']
+        if refused:
+            raise Refused(refused[0]['code'])
     manifests = render(m)
     env = os.environ if env is None else env
     store = store or evidence_store.Store.from_env(dict(env, NS_EVIDENCE_ENDPOINT=m['store']['endpoint'],
@@ -592,7 +598,8 @@ class StandardRunner:
         options = dict(app_image=self.s['images']['app']['reference'], postgres_image=self.s['images']['postgres']['reference'],
                        namespace_prefix=self.s.get('namespacePrefix', 'ns-synth-'), core=Path(self.s['core']),
                        taint=o.get('taint'), node_name=o.get('nodeName'), node_pool=o.get('nodePool'),
-                       binding_extra=extra, inspect=self.inspect, controller_job=(CONTROL_NS, controller_name(self.m)))
+                       binding_extra=extra, inspect=self.inspect, controller_job=(CONTROL_NS, controller_name(self.m)),
+                       window_seconds=int(deadline - time.time()))
         next_profiles = o.get('nextPoints', [])
         need(isinstance(next_profiles, list), 'STANDARD_NEXT_POINTS')
         if next_profiles:
@@ -909,6 +916,8 @@ def main(argv=None):
     s = p.add_subparsers(dest='action', required=True)
     a = s.add_parser('apply'); a.add_argument('manifest', type=Path); a.add_argument('--context'); a.add_argument('--create-bucket', action='store_true')
     a = s.add_parser('render'); a.add_argument('manifest', type=Path)
+    a = s.add_parser('preflight', help='every render-time refusal, offline (preflight.py campaign)')
+    a.add_argument('manifest', type=Path); a.add_argument('--at'); a.add_argument('--images', action='store_true')
     a = s.add_parser('controller'); a.add_argument('manifest', type=Path)
     for name in ('status', 'census', 'close'):
         a = s.add_parser(name); a.add_argument('manifest', type=Path, help='the campaign manifest (or the collected campaign.json)')
@@ -932,6 +941,11 @@ def main(argv=None):
     m = validate(json.loads(a.manifest.read_bytes()))
     if a.action == 'render':
         return render(m)
+    if a.action == 'preflight':
+        import preflight
+        report = preflight.campaign(m, at=a.at, images=a.images)
+        print(json.dumps(report, indent=1, sort_keys=True))
+        sys.exit(4 if report['refusals'] else 0)
     if a.action == 'apply':
         return apply(m, kubectl_caller(a.context), create_bucket=a.create_bucket, store=store_for(m))
     if a.action == 'controller':

@@ -1,0 +1,268 @@
+"""Every render-time refusal of a capacity campaign, in one offline command.
+
+    python3 -B preflight.py campaign <manifest.json> [--at <epoch|ISO>] [--template DIR] [--tmpdir DIR]
+                                     [--store-dir DIR] [--images] [--crane crane]
+    python3 -B preflight.py case <prepared-or-collected case directory>
+    python3 -B preflight.py prepull <manifest.json> [--case DIR]
+
+`campaign` reads the campaign manifest (and the standard template's environment, for the platform setup
+allowance) and reports, per case: the derived work grant against the controller's window and the fixture's
+eligibility, the JWT setup window, the viewer sockets per source address against the port range, the evidence
+store's volume against the trace and log bounds, and the workstation's TMPDIR and disk. `case` replays the same
+refusals against a prepared case directory (or the files of a collected attempt), using the deadlines that case
+was actually given, and adds what only a render knows: a forward schema migration without a declared budget,
+and which images do not come from the campaign's private registry. `prepull` renders a DaemonSet that pulls
+every image onto the campaign's node pools before the paid window opens.
+
+Nothing here contacts a cluster. `--images` asks the registries (crane manifest) and is the only network use.
+Exit status 0 with no refusal, 4 with any.
+"""
+import argparse
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parent / 'm7-joined')]
+
+import budget
+
+GIB = 1024**3
+# The transient SeaweedFS store preallocated two seven-volume collections: a 20 GiB claim had 4.50 GiB free
+# before any evidence was written (paid ladder 2026-11-24). `store.preallocationBytes` replaces it.
+STORE_PREALLOCATION_BYTES = 16 * GIB
+MIGRATION_BUDGET_ENV = 'NS_MIGRATION_STATEMENT_TIMEOUT_MS'   # deploy nightscout.libsonnet, from migration.largestRelationBytes
+
+
+def stamp(value):
+    if value is None:
+        return datetime.now(timezone.utc).timestamp()
+    if isinstance(value, (int, float)):
+        return float(value)
+    if re.fullmatch(r'\d+(\.\d+)?', value):
+        return float(value)
+    return datetime.fromisoformat(value.replace('Z', '+00:00')).timestamp()
+
+
+def iso(seconds):
+    return datetime.fromtimestamp(seconds, timezone.utc).isoformat().replace('+00:00', 'Z')
+
+
+def document(path):
+    return json.loads(Path(path).read_bytes())
+
+
+def platform_seconds(template):
+    """The standard template's setup allowance (restore, provision, rollout): its grant less its own work."""
+    env = document(Path(template) / 'environment.json')
+    intent = document(Path(template) / 'intent.json')
+    return env['workDeadlineSeconds'] - intent['profile']['phases']['workSeconds']
+
+
+def registry(reference):
+    host = reference.split('/', 1)[0]
+    return host if '.' in host or ':' in host else 'docker.io'
+
+
+def case_profiles(m, case):
+    s = m.get('standard', {})
+    options = dict(s.get('caseDefaults', {}), **case.get('options', {}))
+    first = options.get('profile') or s.get('profile')
+    return [first, *options.get('nextPoints', [])] if first else []
+
+
+def store_check(m, profiles):
+    store = m.get('store', {})
+    need = budget.evidence_bytes(profiles, attempts=m.get('maxAttempts', 2),
+                                 preallocation_bytes=store.get('preallocationBytes', STORE_PREALLOCATION_BYTES))
+    declared = store.get('capacityBytes')
+    need['declaredBytes'] = declared
+    if declared is None:
+        need['verdict'] = 'UNMEASURED'   # the claim is made outside the manifest; size it to `gibibytes`
+    elif declared < need['bytes']:
+        need['refusal'] = {'code': 'K8S_EVIDENCE_STORE_TOO_SMALL', 'declaredBytes': declared, 'neededBytes': need['bytes']}
+    return need
+
+
+def images_check(references, crane='crane', run=subprocess.run):
+    rows = []
+    for reference in sorted(set(references)):
+        try:
+            q = run([crane, 'manifest', reference], capture_output=True, timeout=60)
+            ok, detail = q.returncode == 0, q.stderr.decode(errors='replace')[-200:].strip()
+        except (OSError, subprocess.TimeoutExpired) as error:
+            ok, detail = False, type(error).__name__
+        rows.append({'image': reference, 'found': ok, **({} if ok else {'detail': detail})})
+    return rows
+
+
+def campaign(m, *, at=None, template=None, tmpdir=None, store_dir=None, images=False, crane='crane'):
+    at = stamp(at)
+    s = m.get('standard', {})
+    template = template or s.get('template')
+    report = {'campaign': m.get('campaign'), 'at': iso(at), 'cases': [], 'refusals': []}
+    allowance = platform_seconds(template) if template and Path(template, 'environment.json').is_file() else None
+    report['platformSeconds'] = allowance
+    restored = (s.get('fixture') or {}).get('action') == 'reuse'
+    largest = []
+    for case in m.get('cases', []):
+        profiles = case_profiles(m, case)
+        if not profiles:
+            continue
+        largest = max(largest, profiles, key=len)
+        row = {'case': case.get('name')}
+        if allowance is None:
+            row['grant'] = {'verdict': 'UNMEASURED', 'code': 'K8S_PREFLIGHT_TEMPLATE_REQUIRED'}
+        else:
+            row['grant'] = plan = budget.grant(profiles, allowance, at=at, window_seconds=m['caseDeadlineSeconds'],
+                                               history=profiles[0].get('history') if restored else {})
+            for key in ('startsAt', 'workUntil', 'fixtureEligibleThrough'):
+                if key in plan:
+                    plan[key] = iso(plan[key])
+            report['refusals'] += [dict(refusal, case=row['case']) for refusal in plan['refusals']]
+        sockets = max(budget.point(profile)['sockets'] for profile in profiles)
+        sources = m.get('viewerSources', budget.viewer_shards(sockets) if m.get('viewerShards') == 'derived' else 1)
+        row['viewerPorts'] = ports = budget.ports(sockets, sources, m.get('viewerDestinations', 1), m.get('controllerPortRange'))
+        if 'refusal' in ports:
+            report['refusals'].append(dict(ports['refusal'], case=row['case']))
+        report['cases'].append(row)
+    if largest:
+        report['evidenceStore'] = store = store_check(m, largest)
+        if 'refusal' in store:
+            report['refusals'].append(store['refusal'])
+    need = budget.evidence_bytes(largest, attempts=m.get('maxAttempts', 2))['bytes'] if largest else 0
+    tmpdir = tmpdir or os.environ.get('TMPDIR') or '/tmp'
+    report['host'] = host = budget.host(tmpdir, need, store_dir, need)
+    report['refusals'] += host['refusals']
+    references = [m.get('controllerImage')] + [image['reference'] for image in (s.get('images') or {}).values()]
+    references = [r for r in references if r]
+    report['images'] = {'checked': bool(images), 'references': sorted(set(references))}
+    if images:
+        report['images']['manifests'] = rows = images_check(references, crane)
+        report['refusals'] += [{'code': 'K8S_IMAGE_MANIFEST_MISSING', 'image': row['image']} for row in rows if not row['found']]
+    report['verdict'] = 'REFUSED' if report['refusals'] else 'PASS'
+    return report
+
+
+def rendered_images(case):
+    text = Path(case, 'render.json').read_text()
+    found = set(re.findall(r'"image": ?"([^"]+)"', text))
+    run = document(Path(case) / 'native-run-template.json')
+    if (run.get('nativeLoad') or {}).get('image'):
+        found.add(run['nativeLoad']['image'])
+    return sorted(found)
+
+
+def migration_budget(case):
+    """The bootstrap container's declared migration budget in the rendered provision Job, or None."""
+    stage = Path(case, 'stages/provision.json')
+    if not stage.is_file():
+        return None
+    for item in document(stage)['items']:
+        spec = item.get('spec', {}).get('template', {}).get('spec', {})
+        for container in spec.get('initContainers', []) + spec.get('containers', []):
+            for env in container.get('env', []):
+                if env['name'] == MIGRATION_BUDGET_ENV:
+                    return int(env['value'])
+    return None
+
+
+def case(directory, *, port_range=None, window_seconds=None):
+    """Replay the render-time refusals against a prepared or collected case, at the deadlines it was given."""
+    d = Path(directory)
+    env = document(d / 'environment.json')
+    control = document(d / 'lifecycle-input.json')
+    run = document(d / 'native-run-template.json')
+    points = control.get('loadPoints')
+    profiles = [document(d / 'points' / point / 'intent.json')['profile'] for point in points] if points \
+        else [document(d / 'intent.json')['profile']]
+    until = stamp(run['deadlines']['workUntil'])
+    at = until - env['workDeadlineSeconds']
+    fixture = control.get('fixture') or {}
+    restored = fixture.get('mode') == 'restore'
+    recorded = sum(profile['phases']['workSeconds'] for profile in profiles)
+    plan = budget.grant(profiles, env['workDeadlineSeconds'] - recorded, at=at, window_seconds=window_seconds,
+                        history=profiles[0].get('history') if restored else {})
+    report = {'case': env.get('runId'), 'refusals': list(plan['refusals']),
+              'given': {'startsAt': iso(at), 'workUntil': iso(until), 'workSeconds': env['workDeadlineSeconds'],
+                        'pointWorkSeconds': [profile['phases']['workSeconds'] for profile in profiles]},
+              'derived': {'workSeconds': plan['workSeconds'], 'workUntil': iso(plan['workUntil']),
+                          'points': plan['points']}}
+    through = plan.get('fixtureEligibleThrough')
+    if through is not None:
+        report['fixtureEligibleThrough'] = iso(through)
+        if until > through and not any(r['code'] == 'K8S_GRANT_AFTER_FIXTURE_ELIGIBILITY' for r in report['refusals']):
+            report['refusals'].append({'code': 'K8S_GRANT_AFTER_FIXTURE_ELIGIBILITY',
+                                       'grantEndsAfterEligibilitySeconds': round(until - through, 3), 'basis': 'given grant'})
+    for profile, row in zip(profiles, plan['points']):
+        if profile['phases']['workSeconds'] < row['seconds']:
+            report['refusals'].append({'code': 'K8S_POINT_GRANT_TOO_SHORT', 'pointId': row['pointId'],
+                                       'givenSeconds': profile['phases']['workSeconds'], 'neededSeconds': row['seconds']})
+    sockets = max(row['sockets'] for row in plan['points'])
+    report['viewerPorts'] = ports = budget.ports(sockets, 1, 1, port_range)
+    if 'refusal' in ports:
+        report['refusals'].append(ports['refusal'])
+    if fixture.get('forward'):
+        declared = migration_budget(d)
+        report['forwardMigration'] = {'seededFrom': fixture['forward'].get('seededFrom'), 'target': fixture['forward'].get('target'),
+                                      'declaredBudgetMs': declared}
+        if declared is None:
+            report['refusals'].append({'code': 'K8S_FORWARD_MIGRATION_BUDGET_UNDECLARED'})
+    private = registry(control['candidate']['app'])
+    images = rendered_images(d)
+    report['images'] = {'privateRegistry': private, 'references': images,
+                        'outsidePrivateRegistry': [image for image in images if registry(image) != private]}
+    report['verdict'] = 'REFUSED' if report['refusals'] else 'PASS'
+    return report
+
+
+def prepull(m, images=()):
+    """A DaemonSet that pulls every image onto the campaign's node pools, to apply before the paid window."""
+    s = m.get('standard', {})
+    references = sorted({m['controllerImage'], *[image['reference'] for image in (s.get('images') or {}).values()], *images})
+    name = 'prepull-' + m['campaign']
+    labels = {'app.kubernetes.io/name': name}
+    pools = m.get('nodePools') or []
+    spec = {'tolerations': [{'operator': 'Exists'}],
+            'initContainers': [{'name': 'image-%d' % i, 'image': reference, 'imagePullPolicy': 'IfNotPresent',
+                                'command': ['sh', '-c', 'exit 0'],
+                                'resources': {'requests': {'cpu': '1m', 'memory': '8Mi'}}}
+                               for i, reference in enumerate(references)],
+            'containers': [{'name': 'held', 'image': m['controllerImage'], 'imagePullPolicy': 'IfNotPresent',
+                            'command': ['sleep', 'infinity'], 'resources': {'requests': {'cpu': '1m', 'memory': '8Mi'}}}]}
+    if m.get('pullSecret'):
+        spec['imagePullSecrets'] = [{'name': m['pullSecret']}]
+    if pools:
+        spec['affinity'] = {'nodeAffinity': {'requiredDuringSchedulingIgnoredDuringExecution': {'nodeSelectorTerms': [
+            {'matchExpressions': [{'key': 'doks.digitalocean.com/node-pool', 'operator': 'In', 'values': pools}]}]}}}
+    return {'apiVersion': 'apps/v1', 'kind': 'DaemonSet', 'metadata': {'name': name, 'namespace': 'bench-control', 'labels': labels},
+            'spec': {'selector': {'matchLabels': labels}, 'template': {'metadata': {'labels': labels}, 'spec': spec}}}
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    s = p.add_subparsers(dest='action', required=True)
+    a = s.add_parser('campaign'); a.add_argument('manifest', type=Path); a.add_argument('--at'); a.add_argument('--template')
+    a.add_argument('--tmpdir'); a.add_argument('--store-dir'); a.add_argument('--images', action='store_true'); a.add_argument('--crane', default='crane')
+    a = s.add_parser('case'); a.add_argument('directory', type=Path); a.add_argument('--port-range', type=int, nargs=2)
+    a.add_argument('--window-seconds', type=int)
+    a = s.add_parser('prepull'); a.add_argument('manifest', type=Path); a.add_argument('--case', type=Path)
+    a = p.parse_args(argv)
+    if a.action == 'campaign':
+        report = campaign(document(a.manifest), at=a.at, template=a.template, tmpdir=a.tmpdir, store_dir=a.store_dir,
+                          images=a.images, crane=a.crane)
+    elif a.action == 'case':
+        report = case(a.directory, port_range=a.port_range, window_seconds=a.window_seconds)
+    else:
+        print(json.dumps(prepull(document(a.manifest), rendered_images(a.case) if a.case else ()), indent=1, sort_keys=True))
+        return 0
+    print(json.dumps(report, indent=1, sort_keys=True))
+    return 4 if report['refusals'] else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
