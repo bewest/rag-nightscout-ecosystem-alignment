@@ -85,6 +85,10 @@ def validate(m):
         need(NAME.fullmatch(n) and len(c) + len(n) + 5 <= 63, 'CASE_NAME')   # run id <c>-<n>-a<k> is a label value
     need(type(m.get('maxAttempts', 2)) is int and 1 <= m.get('maxAttempts', 2) <= 5, 'MAX_ATTEMPTS')
     need(type(m.get('caseDeadlineSeconds')) is int and m['caseDeadlineSeconds'] > 0, 'CASE_DEADLINE')
+    if 'controllerPortRange' in m:
+        ports = m['controllerPortRange']
+        need(isinstance(ports, list) and len(ports) == 2 and all(type(p) is int for p in ports)
+             and 1024 <= ports[0] < ports[1] <= 65535, 'CONTROLLER_PORT_RANGE')
     store = m.get('store') or {}
     need(store.get('bucket') and NAME.fullmatch(store['bucket']) and store.get('endpoint'), 'STORE')
     need(not any(k in store for k in ('accessKey', 'secretKey', 'NS_EVIDENCE_ACCESS_KEY', 'NS_EVIDENCE_SECRET_KEY')),
@@ -232,6 +236,10 @@ def render(m):
                                         'env': env + [{'name': 'NS_CAMPAIGN_POD', 'valueFrom': {'fieldRef': {'fieldPath': 'metadata.name'}}}],
                                         'volumeMounts': mounts, 'resources': resources}],
                         'volumes': volumes}}}}
+    if 'controllerPortRange' in m:
+        low, high = m['controllerPortRange']
+        job['spec']['template']['spec']['securityContext'] = {
+            'sysctls': [{'name': 'net.ipv4.ip_local_port_range', 'value': f'{low} {high}'}]}
     items = [
         {'apiVersion': 'v1', 'kind': 'ServiceAccount', 'metadata': meta(name)},
         {'apiVersion': 'rbac.authorization.k8s.io/v1', 'kind': 'ClusterRole', 'metadata': meta(name, None), 'rules': rules},

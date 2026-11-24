@@ -182,6 +182,16 @@ class Manifest(unittest.TestCase):
             with self.assertRaisesRegex(campaign.Refused, code):
                 campaign.validate(manifest(**bad))
 
+    def test_controller_can_reserve_ports_for_the_viewer_ramp(self):
+        def spec(**options):
+            return campaign.render(campaign.validate(manifest(**options)))['items'][-1]['spec']['template']['spec']
+        self.assertNotIn('securityContext', spec())
+        self.assertEqual(spec(controllerPortRange=[32768, 65535])['securityContext']['sysctls'],
+                         [{'name': 'net.ipv4.ip_local_port_range', 'value': '32768 65535'}])
+        for invalid in ([32768, 65536], [32768, 32768], [0, 65535], [32768], '32768 65535'):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(campaign.Refused, 'CONTROLLER_PORT_RANGE'):
+                spec(controllerPortRange=invalid)
+
     def test_render_confines_writes_and_carries_no_credentials(self):
         items = campaign.render(manifest())['items']
         kinds = [i['kind'] for i in items]
