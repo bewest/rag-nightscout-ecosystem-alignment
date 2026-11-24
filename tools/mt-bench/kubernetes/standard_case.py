@@ -68,6 +68,30 @@ def connector_group(profile):
             'timing': population.get('connectorTiming', 'aid-v1')}
 
 
+def continuation_capture(catalog, child, target_core):
+    """Restore the recorded parent read-only, then write a separately keyed capture from its cloned claims."""
+    import fixture_catalog
+    import history_continuation
+    child_key = child['key']
+    spec = child_key['history']
+    parent_digest = spec['continuation']['parentCatalogDigest']
+    entry = catalog.entries().get(parent_digest)
+    k.need(entry is not None and fixture_catalog.digest(entry['key']) == parent_digest, 'CONTINUATION_PARENT_CATALOG')
+    record = catalog.lookup(entry['key'], 'kubernetes')
+    k.need(record is not None, 'CONTINUATION_PARENT_UNAVAILABLE')
+    manifest = fixture_copy.read_manifest(record['directory'])
+    parent_key = dict(child_key, history=history_continuation.parent_spec(spec))
+    k.need(manifest.get('key') == entry['key'] and manifest['fixtureId'] == record['identity']['fixtureId']
+           and fixture_copy.same_fixture_data(entry['key'], parent_key), 'CONTINUATION_PARENT_MISMATCH')
+    chosen = fixture_copy.selection('restore', record['directory'])
+    child = dict(child, snapshotNames={part: 'child-' + name for part, name in fixture_copy.SNAPSHOTS.items()})
+    chosen.update(key=parent_key, digest=parent_digest, captureAs=child)
+    if parent_key != entry['key']:
+        chosen['forward'] = {'sourceKey': entry['key'], 'seededFrom': manifest['coreCommit'], 'target': target_core}
+    fixture_copy.check_history_source(chosen, spec, manifest)
+    return chosen
+
+
 def point_profiles(first, following):
     """Select workloads that can run against the same commissioned database and roles."""
     profiles = [first, *(k.document(path) for path in following)]
@@ -153,10 +177,13 @@ def keyed(action, template_case, binding, profile_path, output, *, seed='default
         seed_case = output if action == 'build' else output.with_name(output.name + '-seed')
         directory = catalog.reserve(key, 'kubernetes')
         try:
-            chosen = fixture_copy.selection('seed', directory, storage_class, snapshot_class, postgres_size)
+            chosen = dict(fixture_copy.selection('seed', directory, storage_class, snapshot_class, postgres_size), key=key)
+            if (key.get('history') or {}).get('continuation'):
+                image = resolve_image(options['app_image'], options.get('inspect'))
+                chosen = continuation_capture(catalog, chosen, image['core'])
             # A seed has no load stage; the writer volume is reserved for the traffic case.
             seed_options = {key: value for key, value in options.items() if key not in ('writer_publication', 'next_points')}
-            prepare(template_case, binding, profile_path, seed_case, fixture={**chosen, 'key': key}, **seed_options)
+            prepare(template_case, binding, profile_path, seed_case, fixture=chosen, **seed_options)
             (launch or _launch)(seed_case/'lifecycle-bound.json')
             manifest = fixture_copy.read_manifest(directory)
         except BaseException as error:
@@ -360,9 +387,10 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
         k.write(output/'stages/fixture-claims.json',
                 fixture_copy.render(jsonnet,library,namespace,run_id,fixture,tenants,candidate['postgres'],
                                     fixture_copy.evaluator_slices(inventory), transport))
-        if fixture['mode'] == 'seed':
+        capture = fixture_copy.capture_target(fixture)
+        if capture:
             k.write(output/'stages/fixture-snapshots.json',
-                    fixture_copy.snapshot_objects(jsonnet,library,namespace,run_id,fixture))
+                    fixture_copy.snapshot_objects(jsonnet,library,namespace,run_id,capture))
 
     k.write(output/'intent.json',intent)
     env.update(namespace=namespace,runId=run_id,images=images,tenantCount=tenants,sourceCommit=source['coreCommit'],

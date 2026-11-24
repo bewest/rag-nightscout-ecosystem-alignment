@@ -134,6 +134,26 @@ def check_restore(manifest, tenants, postgres_image, slices=1, input_transport='
     need(manifest['postgresImage'] == postgres_image, 'POSTGRES_IMAGE_CHANGED')
 
 
+def capture_target(chosen):
+    if not chosen:
+        return None
+    return chosen if chosen['mode'] == 'seed' else chosen.get('captureAs')
+
+
+def check_history_source(chosen, history_spec, manifest):
+    import populated_history as history
+    if 'captureAs' not in chosen:
+        history.check_snapshot(history_spec, manifest)
+        return
+    import fixture_catalog
+    import history_continuation
+    source = history_spec['continuation']
+    history.check_snapshot(history_continuation.parent_spec(history_spec), manifest)
+    need(chosen['captureAs']['key']['history'] == history_spec
+         and fixture_catalog.digest(manifest['key']) == source['parentCatalogDigest']
+         and manifest.get('historyLogicalSha256') == source['parentLogicalSha256'], 'CONTINUATION_PARENT_CHANGED')
+
+
 def storage(binding_storage):
     return {**binding_storage, 'mode': 'existing-claim', 'claims': dict(CLAIMS)}
 
@@ -164,7 +184,7 @@ def render(jsonnet, library, namespace, run_id, chosen, tenants=None, postgres_i
 
 def snapshot_objects(jsonnet, library, namespace, run_id, chosen):
     items = _jsonnet(jsonnet, library, 'std.objectValues(f.snapshots(%s,%s,%s,%s,%s))' % tuple(
-        json.dumps(v) for v in (namespace, chosen['snapshotClass'], CLAIMS, SNAPSHOTS, {LABEL: run_id})))
+        json.dumps(v) for v in (namespace, chosen['snapshotClass'], CLAIMS, chosen.get('snapshotNames', SNAPSHOTS), {LABEL: run_id})))
     return {'apiVersion': 'v1', 'kind': 'List', 'items': items}
 
 
@@ -207,7 +227,7 @@ def capture(k, namespace, run_id, chosen, snapshots, provenance, until):
     create(k, namespace, snapshots['items'])
     ready = {}
     while time.time() < until and len(ready) < len(PARTS):
-        for part, name in SNAPSHOTS.items():
+        for part, name in chosen.get('snapshotNames', SNAPSHOTS).items():
             if part not in ready:
                 status = json.loads(k(['get', 'volumesnapshot', name, '-n', namespace, '-o', 'json'])).get('status', {})
                 need(not status.get('error'), 'SNAPSHOT_ERROR')

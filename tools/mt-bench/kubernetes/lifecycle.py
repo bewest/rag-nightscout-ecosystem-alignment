@@ -369,8 +369,9 @@ try:
     workload_ready('serving')
     install('primer')
     # A seed that writes populated history reads the roster too (attach --seed-history).
-    seeds_history = bool(reuse) and reuse['mode']=='seed' and intent['profile']['history'] != history.BASELINE
-    if intent['primerLocation']=='claim' and (not (reuse and reuse['mode']=='seed') or seeds_history):
+    capture = fixture_copy.capture_target(reuse)
+    seeds_history = bool(capture) and intent['profile']['history'] != history.BASELINE
+    if intent['primerLocation']=='claim' and (not capture or seeds_history):
         # Fault 2: the reader shares the primer's attachment instead of re-attaching after its detach.
         import fixture
         primer_job=next(o for o in objects('primer') if o['kind']=='Job' and o['metadata']['name']=='primer')
@@ -378,21 +379,25 @@ try:
                                                        min(work,time.time()+waits['primerReadySeconds'])))
     if intent['primerLocation']=='claim':
         wait_job('primer', waits['primerReadySeconds'])
-    if reuse and reuse['mode']=='seed':
+    if capture:
         spec = intent['profile']['history']
         provenance = {}
         if spec != history.BASELINE:
             step('populate clinical history');owned()
             attach('--seed-history')
-            provenance = {'history': spec, 'historyLogicalSha256': read(live/'populated-history.json')['logicalSha256']}
+            receipt = read(live/'populated-history.json')
+            provenance = {'history': spec, 'historyLogicalSha256': receipt['logicalSha256']}
+            if 'captureAs' in reuse:
+                import history_continuation
+                provenance['continuation'] = history_continuation.attestation(receipt)
         # A seed run ends here: stop every writer, snapshot the four claims, keep the Secrets.
         step('stop writers');owned()
         fixture_copy.quiesce(k,ns,rid,work)
         step('capture fixture');owned()
-        put('fixture-capture.json',fixture_copy.capture(k,ns,rid,reuse,read(d/'stages/fixture-snapshots.json'),
+        put('fixture-capture.json',fixture_copy.capture(k,ns,rid,capture,read(d/'stages/fixture-snapshots.json'),
             {'tenants':e['tenantCount'],'appImage':e['images']['app'],'postgresImage':e['images']['postgres'],
              'coreCommit':cfg['candidate']['coreCommit'],'deployCommit':cfg['candidate']['deployCommit'],
-             'alignmentCommit':cfg['alignmentCommit'], **provenance, **({'key':reuse['key']} if 'key' in reuse else {}),
+             'alignmentCommit':cfg['alignmentCommit'], **provenance, **({'key':capture['key']} if 'key' in capture else {}),
              **fixture_copy.slices_record(read(d/'inventory.json'))},work))
         step('fixture captured')
         raise SystemExit(0)

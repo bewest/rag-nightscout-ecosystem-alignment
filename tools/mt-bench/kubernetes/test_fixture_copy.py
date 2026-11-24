@@ -65,6 +65,33 @@ class FixtureCopy(unittest.TestCase):
                              {'tenants': 8, 'postgresImage': PG, 'coreCommit': 'a'*40, 'deployCommit': 'b'*40, **provenance}, 1e12)
         return cluster, chosen, summary
 
+    def test_derived_capture_reads_only_new_snapshot_names(self):
+        cluster = Cluster()
+        target = fc.selection('seed', self.root/'child', 'do-block-storage', 'do-block-storage')
+        target['snapshotNames'] = {part: 'child-' + name for part, name in fc.SNAPSHOTS.items()}
+        base = {'mode': 'restore', 'directory': str(self.root/'parent'), 'captureAs': target}
+        snapshots = {'items': [{'kind': 'VolumeSnapshot', 'metadata': {'name': name, 'namespace': NS}}
+                               for name in target['snapshotNames'].values()]}
+        fc.capture(cluster, NS, RID, fc.capture_target(base), snapshots, {}, 1e12)
+        manifest = fc.read_manifest(target['directory'])
+        self.assertEqual(manifest['handles'], {p: 'handle-content-' + name for p, name in target['snapshotNames'].items()})
+        self.assertTrue(set(fc.SNAPSHOTS.values()).isdisjoint(target['snapshotNames'].values()))
+
+    def test_continuation_capture_binds_its_verified_parent(self):
+        import fixture_catalog
+        import history_continuation
+        import looping_history_v2 as generator
+        spec = generator.default_spec(1795463400000, deepHistoryTenants=0)
+        key = {'history': spec}
+        digest = fixture_catalog.digest(key)
+        child = history_continuation.derive(spec, digest, 'c' * 64, 4)
+        manifest = {'key': key, 'history': spec, 'historyLogicalSha256': 'c' * 64}
+        chosen = {'mode': 'restore', 'captureAs': {'key': {'history': child}}}
+        fc.check_history_source(chosen, child, manifest)
+        for changed in ({'key': dict(key, tenants=123)}, {'historyLogicalSha256': 'a' * 64}):
+            with self.assertRaisesRegex(fc.Refused, 'CONTINUATION_PARENT_CHANGED'):
+                fc.check_history_source(chosen, child, dict(manifest, **changed))
+
     def test_seed_stops_writers_then_keeps_retained_handles_and_only_fixture_secrets(self):
         cluster, chosen, summary = self.seeded()
         verbs = [c[0][:2] for c in cluster.calls]
@@ -262,6 +289,37 @@ class KeyedFixture(unittest.TestCase):
         self.assertEqual([c for c, f in self.prepared], ['seed-a'])
         self.assertEqual(self.run_keyed('build', 'seed-b')['fixture'], 'hit')
         self.assertEqual(len(self.launched), 1)
+
+    def test_child_restores_the_registered_parent_and_registers_independent_snapshots(self):
+        import history_continuation
+        import looping_history_v2 as v2
+        parent = v2.default_spec(1795463400000, deepHistoryTenants=0)
+        self.key = dict(self.key, history=parent)
+        def capture(_):
+            _, selected = self.prepared[-1]
+            output = fc.capture_target(selected)
+            names = output.get('snapshotNames', fc.SNAPSHOTS)
+            snapshots = {'items': [{'kind': 'VolumeSnapshot', 'metadata': {'name': n, 'namespace': NS}}
+                                   for n in names.values()]}
+            fc.capture(Cluster(), NS, self.prepared[-1][0], output, snapshots, {
+                'key': self.key, 'history': self.key['history'], 'historyLogicalSha256': 'c' * 64,
+                'tenants': 8, 'postgresImage': PG, 'coreCommit': 'a' * 40,
+                'inputTransport': 'writer-driven'}, 1e12)
+        first = self.run_keyed('build', 'parent', launch=capture)
+        original = fc.read_manifest(first['directory'])
+        child = history_continuation.derive(parent, first['digest'], original['historyLogicalSha256'], 4)
+        self.key = dict(self.key, history=child)
+        with mock.patch.object(self.sc, 'resolve_image', return_value={'core': 'a' * 40}):
+            second = self.run_keyed('build', 'child', launch=capture)
+        selected = self.prepared[-1][1]
+        self.assertEqual((selected['mode'], selected['directory'], selected['digest']),
+                         ('restore', first['directory'], first['digest']))
+        self.assertEqual(selected['captureAs']['directory'], second['directory'])
+        self.assertNotEqual(first['digest'], second['digest'])
+        self.assertEqual(original, fc.read_manifest(first['directory']))
+        self.assertTrue(set(original['handles'].values()).isdisjoint(fc.read_manifest(second['directory'])['handles'].values()))
+        self.run_keyed('reuse', 'traffic')
+        self.assertEqual(self.prepared[-1][1]['digest'], second['digest'])
 
     def test_a_failed_build_is_recorded_and_the_next_lookup_builds_again(self):
         def broken(bound):

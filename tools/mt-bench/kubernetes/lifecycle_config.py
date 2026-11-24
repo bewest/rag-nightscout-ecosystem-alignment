@@ -96,8 +96,7 @@ def fixture_config(path, capture=False):
     d=Path(c['caseDirectory']);e=read(d/'environment.json');m=read(d/'intent.json');pre=read(d/'preflight.json')
     if c.get('fixture', {}).get('mode') == 'restore':
         import fixture_copy
-        import populated_history as history
-        history.check_snapshot(m['profile']['history'], fixture_copy.read_manifest(c['fixture']['directory']))
+        fixture_copy.check_history_source(c['fixture'], m['profile']['history'], fixture_copy.read_manifest(c['fixture']['directory']))
     if 'loadPoints' in c:
         points = c['loadPoints']
         need(isinstance(points, list) and points and
