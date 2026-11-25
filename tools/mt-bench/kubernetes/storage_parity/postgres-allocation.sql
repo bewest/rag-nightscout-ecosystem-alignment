@@ -38,6 +38,8 @@ WITH relations AS (
 ), discrepancies AS (
   SELECT owner_schema, owner_name, inventoried, measured
   FROM owner_totals WHERE inventoried <> measured
+), database_size AS MATERIALIZED (
+  SELECT pg_database_size(current_database()) AS bytes
 )
 SELECT jsonb_build_object(
   'engine', 'postgres',
@@ -45,8 +47,8 @@ SELECT jsonb_build_object(
   'blocks', current_setting('block_size')::integer,
   'relations', (SELECT jsonb_agg(to_jsonb(r) ORDER BY owner_schema, owner_name, component, relname) FROM totals AS r),
   'relationBytes', (SELECT sum(bytes) FROM totals),
-  'databaseBytes', pg_database_size(current_database()),
-  'unattributedDatabaseBytes', pg_database_size(current_database()) - (SELECT sum(bytes) FROM totals),
+  'databaseBytes', (SELECT bytes FROM database_size),
+  'unattributedDatabaseBytes', (SELECT bytes FROM database_size) - (SELECT sum(bytes) FROM totals),
   'ownerReconciliationDiffs', (SELECT COALESCE(jsonb_agg(to_jsonb(d)), '[]') FROM discrepancies AS d),
   'walDirectoryBytes', (SELECT COALESCE(sum(size), 0) FROM pg_ls_waldir()),
   'walEndLsn', pg_current_wal_lsn(),

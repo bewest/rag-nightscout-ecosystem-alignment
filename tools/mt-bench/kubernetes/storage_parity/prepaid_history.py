@@ -59,17 +59,24 @@ def history_receipt(d, c, objects, client, plan_file, *, k, execute, history):
     measure = 'SELECT (WITH relations AS' + raw_measure + ');'
     out = d / 'experiment'
 
+    def capture(label):
+        for attempt in range(5):
+            report = json.loads(sql(measure))
+            if not report['ownerReconciliationDiffs']:
+                k.write(out / ('allocation-' + label + '.json'), report)
+                return
+            k.write(out / f'allocation-reconcile-{label}-{attempt + 1}.json', report)
+            time.sleep(.4 * (attempt + 1))
+        raise ValueError('Physical relation allocation failed reconciliation')
+
     def checkpoint(label):
         # The baseline and candidate share the read meter. The candidate's operator runs its bounded
         # shipping sealer before the cohort's scored allocation so all older structures are charged.
         if plan['runId'].startswith('sp-cand-') and label != 'initial':
-            k.write(out / ('allocation-before-seal-' + label + '.json'), json.loads(sql(measure)))
+            capture('before-seal-' + label)
             result = seal(client, c, plan, label, by_kind[label], until)
             k.write(out / ('sealed-' + label + '.json'), result)
-        report = json.loads(sql(measure))
-        if report['ownerReconciliationDiffs']:
-            raise ValueError('Physical relation allocation failed reconciliation')
-        k.write(out / ('allocation-' + label + '.json'), report)
+        capture(label)
 
     receipt = replay(fixture, plan['days'], execute.roster(c), c['baseUrl'], until, out / 'arrivals.jsonl',
                      census=census, entry_fields=history.FIELDS, checkpoint=checkpoint)
