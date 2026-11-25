@@ -212,6 +212,16 @@ qualification](execution-log.md#bounded-rest-reads-addressed-realtime-delivery-a
 covers migration of populated and fresh catalogues and repeats the write comparison with the new follower
 index in place. End-to-end write latency and nominal throughput require a mixed product workload on that head.
 
+**Reproduced on the retained 10,000-tenant fixture.** One local PostgreSQL 16.16 clone received three successive application catalogues, with no clinical writer running. It contained 48 hours of ordinary data and five 90-day histories. The database size and entries index size after each catalogue were:
+
+| Qualified core | Database bytes | Entries index bytes |
+|---|---:|---:|
+| Candidate 5 `eae3b2056f31` | 40,721,480,727 | 5,600,387,072 |
+| Five-fix successor `2643ca01b699` | 40,721,488,919 | 5,600,387,072 |
+| Local join `6dac8ecb5b57` | 40,049,032,215 | 4,927,913,984 |
+
+The local join saved 672,448,512 database bytes (1.65%) against Candidate 5. Entries indexes fell 12.01%. The final entries and treatments upgrades took 12.066 s and 2.639 s respectively on this workstation. All 23 catalogues then reported current under a 10 s migration timeout. Before and after every phase, the three clinical heaps, row-change counters and ordered first keys for all 10,000 tenants in each domain matched. These measurements cover the specified history depth and local storage. WAL during ordinary traffic, database growth per retained day and restore time on cloud storage need their own measurements. Retained evidence `nominal-final-schema-parent-20261124/paired-receipt.json`.
+
 ### 5.4 Cold: compressed monthly bundles
 
 When a month passes the cold boundary, a job writes each tenant's documents for that collection and month as one
