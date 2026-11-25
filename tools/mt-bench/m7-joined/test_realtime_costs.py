@@ -49,6 +49,51 @@ class Realtime(unittest.TestCase):
   for x in (a,b):x['services']['realtime']['stats']['delivery']={**{k:1 for k in c.DELIVERY_COUNTERS},'maxMetadataBatch':4}
   b['services']['realtime']['stats']['delivery']['maxMetadataBatch']=3
   with self.assertRaisesRegex(RuntimeError,'RESET'):c.assess(a,b)
+ def test_progress_bookends_keep_counters_and_gauges_separate(self):
+  a, b = book(1, 1), book(5, 11)
+  first = {'entered': {'fetch': 5, 'prepare': 4, 'send': 3},
+           'inflight': {'fetch': 2, 'prepare': 0, 'send': 1},
+           'deadlines': 1, 'skippedPasses': 1, 'queued': 5}
+  last = {'entered': {'fetch': 9, 'prepare': 6, 'send': 3},
+          'inflight': {'fetch': 0, 'prepare': 1, 'send': 0},
+          'deadlines': 2, 'skippedPasses': 4, 'queued': 0}
+  a['services']['realtime']['stats']['progress'] = first
+  b['services']['realtime']['stats']['progress'] = last
+  row = c.assess(a, b)['services']['realtime']
+  self.assertEqual(row['deliveryDelta']['status'], 'NO-INSTRUMENT')
+  progress = row['progressDelta']
+  self.assertEqual(progress['status'], 'MEASURED')
+  self.assertEqual(progress['counterDelta'], {
+      'entered': {'fetch': 4, 'prepare': 2, 'send': 0}, 'deadlines': 1, 'skippedPasses': 3})
+  self.assertEqual(progress['gauges']['inflight'], {'before': first['inflight'], 'after': last['inflight']})
+  self.assertEqual(progress['gauges']['queued'], {'before': 5, 'after': 0})
+  last['entered']['send'] = 2
+  with self.assertRaisesRegex(RuntimeError, 'M7_REALTIME_COST_RESET'):
+   c.assess(a, b)
+  last['entered']['send'] = 3
+  self.assertEqual(c.assess(a, b)['status'], 'MEASURED')
+  b['services']['realtime']['stats']['progress'] = None
+  self.assertEqual(c.assess(a, b)['services']['realtime']['progressDelta']['status'], 'NO-INSTRUMENT')
+
+ def test_progress_shape_controls(self):
+  valid = {'entered': dict.fromkeys(c.PROGRESS_STAGES, 0),
+           'inflight': dict.fromkeys(c.PROGRESS_STAGES, 0),
+           'deadlines': 0, 'skippedPasses': 0, 'queued': 0}
+  v = view()
+  v['stats']['progress'] = valid
+  self.assertEqual(c.parse(v)['status'], 'MEASURED')
+  for change in (lambda p: p.pop('inflight'), lambda p: p['entered'].update(send=True),
+                 lambda p: p['inflight'].update(extra=0), lambda p: p.update(extra=0),
+                 lambda p: p.update(deadlines=-1), lambda p: p.update(queued=2**53)):
+   broken = copy.deepcopy(valid)
+   change(broken)
+   v['stats']['progress'] = broken
+   with self.assertRaisesRegex(RuntimeError, 'M7_REALTIME_COST_PROGRESS'):
+    c.parse(v)
+  v['stats'].update(progress=valid, delivery=None)
+  with self.assertRaisesRegex(RuntimeError, 'M7_REALTIME_COST_SHAPE'):
+   c.parse(v)
+
  def test_one_read_each_no_source_failure_detail_published(self):
   with tempfile.TemporaryDirectory()as d:
    calls=[]

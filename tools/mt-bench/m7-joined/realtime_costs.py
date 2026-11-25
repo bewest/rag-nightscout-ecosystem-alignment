@@ -4,14 +4,47 @@ from contract import DISCOVERY_MAX_WORKERS, require
 COUNTERS=('ticks','refreshes','detected','detectFailures')
 DELIVERY_COUNTERS=('received','completed','retries','workQueries','metadataUpdates','metadataRows')
 DELIVERY_FIELDS=(*DELIVERY_COUNTERS,'maxMetadataBatch')
+PROGRESS_STAGES = ('fetch', 'prepare', 'send')
+PROGRESS_COUNTERS = ('deadlines', 'skippedPasses')
+PROGRESS_FIELDS = {'entered', 'inflight', 'queued', *PROGRESS_COUNTERS}
+STATS_FIELDS = {'version', 'available', 'runtime', 'detector', 'watchedCount'}
 UUID=re.compile('[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}')
 def number(v):return type(v)is int and 0<=v<=9007199254740991
+
+def validate_progress(progress):
+    code = 'M7_REALTIME_COST_PROGRESS'
+    require(isinstance(progress, dict) and set(progress) == PROGRESS_FIELDS, code)
+    for field in ('entered', 'inflight'):
+        stages = progress[field]
+        require(isinstance(stages, dict) and set(stages) == set(PROGRESS_STAGES)
+                and all(number(value) for value in stages.values()), code)
+    require(all(number(progress[key]) for key in (*PROGRESS_COUNTERS, 'queued')), code)
+
+
+def progress_delta(before, after):
+    if before is None or after is None:
+        return {'status': 'NO-INSTRUMENT', 'reason': 'M7_REALTIME_COST_PROGRESS_UNAVAILABLE'}
+    entered = {stage: after['entered'][stage] - before['entered'][stage] for stage in PROGRESS_STAGES}
+    counts = {key: after[key] - before[key] for key in PROGRESS_COUNTERS}
+    require(all(value >= 0 for value in (*entered.values(), *counts.values())), 'M7_REALTIME_COST_RESET')
+    return {
+        'status': 'MEASURED',
+        'counterDelta': {'entered': entered, **counts},
+        'gauges': {key: {'before': before[key], 'after': after[key]} for key in ('inflight', 'queued')},
+        'scope': 'stage entries and refresh deadline expirations; inflight and queued are bookend gauges',
+    }
+
 
 def parse(v):
     require(v.get('kind')=='realtime' and isinstance(v.get('processIncarnation'),str) and UUID.fullmatch(v['processIncarnation']),'M7_REALTIME_COST_IDENTITY')
     s=v.get('stats')
     if not isinstance(s,dict):return {'status':'NO-INSTRUMENT','reason':'M7_REALTIME_COST_UNSUPPORTED_SOURCE'}
-    require({'version','available','runtime','detector','watchedCount'}<=set(s)<= {'version','available','runtime','detector','watchedCount','delivery'} and type(s['version'])is int and s['version']==1 and type(s['available'])is bool,'M7_REALTIME_COST_SHAPE')
+    fields = set(s)
+    require(STATS_FIELDS <= fields and fields - STATS_FIELDS in (set(), {'delivery'}, {'progress'})
+            and type(s['version']) is int and s['version'] == 1 and type(s['available']) is bool,
+            'M7_REALTIME_COST_SHAPE')
+    if s.get('progress') is not None:
+        validate_progress(s['progress'])
     delivery=s.get('delivery')
     if delivery is not None:require(isinstance(delivery,dict) and set(delivery)==set(DELIVERY_FIELDS) and all(number(delivery[k]) for k in DELIVERY_FIELDS) and delivery['maxMetadataBatch']<=64,'M7_REALTIME_COST_DELIVERY')
     d=s['detector'];require(isinstance(d,dict) and set(d)=={'available','polls','failures'} and type(d['available'])is bool,'M7_REALTIME_COST_DETECTOR')
@@ -62,5 +95,16 @@ def assess(before,after):
         if xa is not None and xb is not None:
             delivery={'status':'MEASURED','counterDelta':{k:xb[k]-xa[k] for k in DELIVERY_COUNTERS},'maxMetadataBatch':{'before':xa['maxMetadataBatch'],'after':xb['maxMetadataBatch'],'scope':'process high-water gauge; not a window batch-size average'}}
             require(all(value>=0 for value in delivery['counterDelta'].values()) and xb['maxMetadataBatch']>=xa['maxMetadataBatch'],'M7_REALTIME_COST_RESET')
-        rows[service]={'deliveryDelta':delivery,'processIncarnation':a['processIncarnation'],'runtimeDelta':delta,'detectorDelta':detector,'watchedCount':{'before':a['stats']['watchedCount'],'after':b['stats']['watchedCount'],'scope':'bookend gauge, not continuous viewer maximum or integral'},'elapsedBoundsSeconds':{'lower':(points[2]-points[1])/1e9,'upper':(points[3]-points[0])/1e9}}
+        progress = progress_delta(a['stats'].get('progress'), b['stats'].get('progress'))
+        rows[service] = {
+            'processIncarnation': a['processIncarnation'],
+            'runtimeDelta': delta,
+            'detectorDelta': detector,
+            'deliveryDelta': delivery,
+            'progressDelta': progress,
+            'watchedCount': {'before': a['stats']['watchedCount'], 'after': b['stats']['watchedCount'],
+                             'scope': 'bookend gauge, not continuous viewer maximum or integral'},
+            'elapsedBoundsSeconds': {'lower': (points[2] - points[1]) / 1e9,
+                                     'upper': (points[3] - points[0]) / 1e9},
+        }
     return {'status':'MEASURED','services':rows,'scope':'same process cached counter deltas; runtime detected is batch calls, not detector poll count; no inferred output revisions or strict deadlines'}

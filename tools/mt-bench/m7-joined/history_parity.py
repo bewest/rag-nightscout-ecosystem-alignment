@@ -13,7 +13,9 @@ What is compared, for every table that has a tenant_id column (data collections 
 - volatile values (allocated per run, never equal across two deployments): document `_id` and the
   v3 `identifier` the server mints for it, `srvCreated`/`srvModified`, the tables' own server-date and
   clock columns, row ids. For these the dump checks invariants instead (INVARIANTS below).
-Tables without tenant_id: row counts only (registry, catalogues), except the ones in `IGNORED_GLOBAL`.
+Tables without tenant_id contribute row counts only (registry, catalogues).
+Open-work counts are observations alongside the comparison. A null realtime open-work count
+means the selected checkpoint schema lacks the durable receipt columns.
 
 Red controls (`compare --control`): the comparison is re-run with one API-added field dropped from one
 document, or one side-table row removed, in B's dump; each must turn the verdict to FAIL.
@@ -234,15 +236,26 @@ def invariants(d, database, index):
             t, last, top = line.split('\t')
             if t in index:
                 out.setdefault(str(index[t]), {}).setdefault('ordinalCounters', {})[logical] = (top == '' or int(last) >= int(top))
-    pending = [nsp for nsp, rel in tenant_tables(d, database) if rel == 'tenant_consumer_checkpoint']
-    for nsp in pending:
-        q = (f'SELECT tenant_id::text, count(*) FILTER (WHERE work_pending_at IS NOT NULL) FROM "{nsp}".tenant_consumer_checkpoint GROUP BY 1;'
-             if nsp.endswith('eval_checkpoint') else
-             f'SELECT tenant_id::text, count(*) FILTER (WHERE output_completed IS DISTINCT FROM output_target) FROM "{nsp}".tenant_consumer_checkpoint GROUP BY 1;')
+    for nsp, rel in tenant_tables(d, database):
+        if rel != 'tenant_consumer_checkpoint':
+            continue
+        table = f'"{nsp}"."{rel}"'
+        if nsp.endswith('eval_checkpoint'):
+            count = 'count(*) FILTER (WHERE work_pending_at IS NOT NULL)'
+        else:
+            receipt_columns = psql(d, f"""
+                SELECT count(*) FROM pg_attribute WHERE attrelid='{table}'::regclass
+                AND attname IN ('output_completed', 'output_target') AND NOT attisdropped;
+            """, database).strip()
+            # The successor retains checkpoint rows but retires durable delivery receipts.
+            count = ('count(*) FILTER (WHERE output_completed IS DISTINCT FROM output_target)'
+                     if receipt_columns == '2' else 'NULL::bigint')
+        q = f'SELECT tenant_id::text, {count} FROM {table} GROUP BY 1;'
         for line in psql(d, q, database).splitlines():
-            t, open_ = line.split('\t')
+            t, open_work = line.split('\t')
             if t in index:
-                out.setdefault(str(index[t]), {})['openWork:' + nsp.split('_', 1)[-1]] = int(open_)
+                out.setdefault(str(index[t]), {})['openWork:' + nsp.split('_', 1)[-1]] = (
+                    int(open_work) if open_work else None)
     clock = tables.get('tenant_write_clock')
     if clock:
         for line in psql(d, f'SELECT tenant_id::text, last_stamp FROM "{clock}".tenant_write_clock;', database).splitlines():
