@@ -933,3 +933,5 @@ The local runner exhausted its wall-clock budget after the last scenario event a
 ### Long-history storage comparison (2026-11-24)
 
 The maintainer selected long-history tenants for the [storage acceptance comparison](multitenancy-decisions.md#long-history-storage-acceptance). The device-status and timestamp owners run targeted checks. The integration owner measures the joined candidate against a matched baseline using the prepaid harness. Lane assignments and source pins are in the local brief `/mnt/data/nightscout-workspace/artifacts/handoffs/BRIEF-storage-parity-20261124.md`. The candidate's storage result is unmeasured.
+
+The maintainer assigned the two prepaid workers to the storage comparison through cleanup. The comparison uses parent `8e43602ed292`, storage candidate `85386e25a9c6`, deploy `f39142e57752` and harness `9da5a1f1fa2d`. Separate local branches own the v3 entries history page and the two realtime harness diagnostics. Their targeted tests, source pins and handoff locations are specified in the local brief `/mnt/data/nightscout-workspace/artifacts/handoffs/BRIEF-history-and-harness-repairs-20261124.md`.
