@@ -1008,12 +1008,34 @@ without binding `migration.largestRelationBytes`), `K8S_EVIDENCE_STORE_TOO_SMALL
 below the trace and log bounds plus preallocation) and the workstation checks (`TMPDIR` at most 60 characters,
 free space). `campaign.py apply` runs the same preflight first. A plan sets the catch-up deadline
 (`workload.catchupGate.deadlineSeconds`, default 3600) to what it is prepared to wait: the grant carries
-the whole of it. `jwtSetupConcurrency` and `setupSeconds` are derived when the plan leaves them out.
+the whole of it. The gate admits load after a 30 s confirmation at baseline
+([catchup-gate-short-confirmation](../../../docs/30-design/tenancy/multitenancy-decisions.md#catchup-gate-short-confirmation));
+the load stage keeps reading the same snapshot, with the oldest pending age, through load and drain and reports
+recurring backlog in `load/catchup-backlog.json` and the reduction's `catchup.afterAdmission`. It is a field,
+never a stop. The preflight reports each point's effective gate inputs (`catchupGate`).
+
+A seed records `SHOW data_checksums` in its fixture manifest (`dataChecksums`) before PostgreSQL stops; an
+archive import records the imported copy's answer. A restore never refuses on it: it labels the fixture `ON`,
+`OFF` or `UNRECORDED` (`fixture-data-checksums.json`, `restoredFixture.dataChecksums`). The
+deploy binding initialises lab and capacity clusters with checksums
+([fixture-data-checksums](../../../docs/30-design/tenancy/multitenancy-decisions.md#fixture-data-checksums)). `jwtSetupConcurrency` and `setupSeconds` are derived when the plan leaves them out.
 `--images` asks each registry for the manifests (`crane manifest`); `prepull` renders a DaemonSet that pulls
 every image onto the campaign's node pools.
 `preflight.py mirror MANIFEST --case CASE_DIRECTORY` lists each image pulled from outside the private registry,
 its private target and the `crane copy` command (printed, never run); after mirroring,
 `preflight.py case --require-private-images` refuses any that remain.
+
+A case that seeds its own history (no fixture restore) is also granted the seed (`budget.seed`), from the
+planned document count. A storage replay (`phases.seedWriter: api-replay-v1`, or a case directory with
+`storage-case.json`) gets its writes at 110.7 documents/s, 60 s for the indexed witness that verifies it
+before load (per-tenant, per-domain row counts and first and last time keys on `(tenant_id, "date")` and
+`(tenant_id, created_at)`, against the seed's own batches) and, after the load, the census of every seeded
+row at 1,213 documents/s (`experiment/fixture-attestation.json`: `PASS`, `FAIL`, or `UNMEASURED` when the
+grant ends first). Any other fresh history gets that census before load; its write time is not measured and
+stays in the template allowance. Both rates are one run's (`sp-cand-60d-b`, 405,181 documents) times 1.25;
+`phases.seedWriteSeconds` and `phases.seedCensusSeconds` replace them. `preflight.py case` refuses
+`K8S_SEED_GRANT_TOO_SHORT` when the grant outside the points is shorter than the seed, and
+`--seed-census-before-load` replays a storage case prepared before 2026-11-25, whose census preceded the load.
 
 The controller observes its own case (`case_observer.observe`, `<case>/observer` in the uploaded evidence):
 placement, Pod and node usage, requested role logs capped by `observerLogCapBytes` (64 MiB per container),

@@ -187,6 +187,15 @@ def reduce_stage(stage, output, fixture=None):
     result['clientSignals'] = {k: v for k, v in (probe.get('window') or {}).items() if k not in ('reasons', 'serverDisconnectAt')}
     result['componentCounters'] = section('componentCounters', lambda: component_counters(
         stage, capture(stage / 'before.json', {})))
+    gate = capture(stage / 'catchup.json')
+    if gate is not None or (stage / 'catchup-backlog.json').exists():
+        # Warm-up to admission, scored apart, and backlog sampled after admission through drain (a reported field).
+        gate = gate or {}
+        result['catchup'] = {
+            'admission': {key: gate[key] for key in ('verdict', 'code', 'warmupSeconds', 'gateSeconds', 'gatedBefore',
+                                                     'missedSamples') if key in gate}
+                         | ({'windowSeconds': gate['settings']['windowSeconds']} if isinstance(gate.get('settings'), dict) else {}),
+            'afterAdmission': capture(stage / 'catchup-backlog.json') or {'verdict': 'UNMEASURED'}}
     result['product'] = assessor.judge(stage, ids)
     result['outcomeGate'] = {'verdict': result['product']['verdict'],
                              'components': {k: {'verdict': v['verdict'], 'codes': v['codes']}

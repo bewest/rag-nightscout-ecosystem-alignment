@@ -2,9 +2,10 @@
 from collections import defaultdict
 import json
 from pathlib import Path
+import re
 import time
 
-from .replay_postgres import replay
+from .replay_postgres import DOMAINS, attest, replay
 from .kubernetes_seal import seal
 
 HERE = Path(__file__).resolve().parent
@@ -22,6 +23,65 @@ def tables(sql):
         result[name] = f'"{schema}"."{name}"'
     if set(result) != {'entries', 'devicestatus', 'treatments', 'profile'}:
         raise ValueError('Missing clinical logical relation')
+    return result
+
+
+EXPECTED = 'seed-authored.json'
+ATTESTATION = 'fixture-attestation.json'
+DAY_MS = 86_400_000
+
+
+def witness(sql, tables, tenants, low_ms, high_ms):
+    """Per tenant and clinical domain, the rows whose time key is in (LOW_MS, HIGH_MS] with the first and last
+    key, read from (tenant_id, "date") and (tenant_id, created_at); profile rows are counted per tenant.
+    No statement reads a document, so a sealed device status costs the same as a live one."""
+    import history_continuation
+    from datetime import datetime
+    ids = sorted(tenants)
+    if not ids or not all(re.fullmatch('[0-9a-f-]{36}', ident) for ident in ids):
+        raise ValueError('Storage witness needs synthetic tenant ids')
+    roster = ','.join(f"('{ident}'::uuid)" for ident in ids)
+    found = {ident: {} for ident in ids}
+    for domain in DOMAINS[:3]:
+        column, literal = history_continuation.TIME_KEY[domain]
+        rows = sql(f"""SELECT b.id::text, t.n, t.lo::text, t.hi::text FROM (VALUES {roster}) b(id) CROSS JOIN LATERAL (
+            SELECT count(*) AS n, min(d.{column}) AS lo, max(d.{column}) AS hi FROM {tables[domain]} d
+            WHERE d.tenant_id=b.id AND d.{column} > {literal(low_ms)} AND d.{column} <= {literal(high_ms)}) t;""")
+        for line in rows.splitlines():
+            ident, count, low, high = line.split('\t')
+            stamp = int if domain == 'entries' else lambda text: round(datetime.fromisoformat(text).timestamp() * 1000)
+            found[ident][domain] = {'count': int(count), **({'firstMs': stamp(low), 'lastMs': stamp(high)} if int(count) else {})}
+    listed = ','.join(f"'{ident}'::uuid" for ident in ids)
+    for line in sql(f"SELECT tenant_id::text, count(*) FROM {tables['profile']} WHERE tenant_id IN ({listed}) GROUP BY tenant_id;").splitlines():
+        ident, count = line.split('\t')
+        found[ident]['profile'] = {'count': int(count)}
+    return found
+
+
+def attestation(d, c, objects, client, *, k, now=time.time):
+    """After the load: read every seeded row once and compare it with what the seed wrote.
+
+    PASS and FAIL are measurements. A read that does not finish inside the work grant leaves the fixture's
+    content attested by its write receipts and the indexed witness only, and says so (UNMEASURED)."""
+    out = d / 'experiment'
+    authored = json.loads((out / EXPECTED).read_text())
+    started = now()
+    try:
+        import looping_history_v2
+        remaining = k.timestamp(c['deadlines']['workUntil']) - started
+        if remaining < 5:
+            raise TimeoutError('no work grant left for the seeded-row census')
+
+        def sql(query):
+            return k.sql(d, c, objects, query, client, timeout=max(1, min(k.table_read_seconds(c), int(remaining - (now() - started)))))
+
+        result = attest(authored['values'], lambda: looping_history_v2.census(sql, tables(sql), authored['observedUnixMs'], authored['horizonMs']))
+    except ValueError as error:
+        result = {'verdict': 'FAIL', 'code': 'K8S_SEED_ATTESTATION_MISMATCH', 'detail': str(error)[:300]}
+    except Exception as error:
+        result = {'verdict': 'UNMEASURED', 'code': 'K8S_SEED_ATTESTATION_UNREAD', 'detail': type(error).__name__ + ': ' + str(error)[:300]}
+    result.update(logicalSha256=authored['logicalSha256'], elapsedSeconds=round(now() - started, 3))
+    k.write(out / ATTESTATION, result)
     return result
 
 
@@ -78,8 +138,18 @@ def history_receipt(d, c, objects, client, plan_file, *, k, execute, history):
             k.write(out / ('sealed-' + label + '.json'), result)
         capture(label)
 
-    receipt = replay(fixture, plan['days'], execute.roster(c), c['baseUrl'], until, out / 'arrivals.jsonl',
-                     census=census, entry_fields=history.FIELDS, checkpoint=checkpoint)
+    anchor = manifest['spec']['anchorUnixMs']
+    # The fixture's own depth rule (fixture.verify): every event is in (anchor - days, anchor + 2 s].
+    seeded = [row['id'] for row in roster]
+
+    def indexed():
+        return witness(sql, measured_tables, seeded, anchor - plan['days'] * DAY_MS, anchor + 2_000)
+
+    receipt, values = replay(fixture, plan['days'], execute.roster(c), c['baseUrl'], until, out / 'arrivals.jsonl',
+                             census=census, entry_fields=history.FIELDS, checkpoint=checkpoint, witness=indexed)
+    if receipt.get('attestation') == 'DEFERRED':
+        k.write(out / EXPECTED, {'values': values, 'observedUnixMs': observed, 'horizonMs': horizon,
+                                 'logicalSha256': receipt['logicalSha256']})
     receipt.update(observedUnixMs=observed, eligibilityThroughUnixMs=observed + horizon,
                    rows=receipt['collections']['entries']['rows'])
     return receipt

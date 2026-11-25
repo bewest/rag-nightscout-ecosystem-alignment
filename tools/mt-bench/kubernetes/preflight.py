@@ -12,7 +12,8 @@ eligibility, the JWT setup window, the viewer sockets per source address against
 store's volume against the trace and log bounds, and the workstation's TMPDIR and disk. `case` replays the same
 refusals against a prepared case directory (or the files of a collected attempt), using the deadlines that case
 was actually given, and adds what only a render knows: a forward schema migration without a declared budget,
-and which images do not come from the campaign's private registry. `prepull` renders a DaemonSet that pulls
+which images do not come from the campaign's private registry, and whether the grant outside the points holds
+the case's own seed (its writes and its verification, from the planned document count: budget.seed). `prepull` renders a DaemonSet that pulls
 every image onto the campaign's node pools before the paid window opens. `mirror` lists each image pulled from
 outside the private registry with its private target and the `crane copy` command (printed, never run).
 
@@ -113,6 +114,14 @@ def images_check(references, crane='crane', run=subprocess.run):
     return rows
 
 
+def catchup_inputs(profiles):
+    rows = {}
+    for profile in profiles:
+        inputs = budget.point(profile)['components']['catchup']['from']
+        rows[profile['workload'].get('pointId') or 'point'] = inputs or {'verdict': 'NOT_SELECTED'}
+    return rows
+
+
 def campaign(m, *, at=None, template=None, tmpdir=None, store_dir=None, images=False, crane='crane'):
     at = stamp(at)
     s = m.get('standard', {})
@@ -131,12 +140,17 @@ def campaign(m, *, at=None, template=None, tmpdir=None, store_dir=None, images=F
         if allowance is None:
             row['grant'] = {'verdict': 'UNMEASURED', 'code': 'K8S_PREFLIGHT_TEMPLATE_REQUIRED'}
         else:
+            # A case with no fixture action seeds its own history inside its grant.
+            seeded = None if (s.get('fixture') or {}).get('action') else budget.seed(profiles[0])
             row['grant'] = plan = budget.grant(profiles, allowance, at=at, window_seconds=m['caseDeadlineSeconds'],
-                                               history=profiles[0].get('history') if restored else {})
+                                               history=profiles[0].get('history') if restored else {}, seed=seeded)
             for key in ('startsAt', 'workUntil', 'fixtureEligibleThrough'):
                 if key in plan:
                     plan[key] = iso(plan[key])
             report['refusals'] += [dict(refusal, case=row['case']) for refusal in plan['refusals']]
+        # The effective catch-up gate per point (catchup_gate.DEFAULTS under the plan's overrides): its 30 s
+        # confirmation window, poll and deadline, the input the grant's catch-up component came from.
+        row['catchupGate'] = catchup_inputs(profiles)
         sockets = max(budget.point(profile)['sockets'] for profile in profiles)
         # One viewer actor in the controller Pod reaches one edge Service address: one source, one destination.
         row['viewerPorts'] = ports = budget.ports(sockets, 1, 1, m.get('controllerPortRange'))
@@ -186,7 +200,7 @@ def migration_budget(case):
     return None
 
 
-def case(directory, *, port_range=None, window_seconds=None, require_private=False):
+def case(directory, *, port_range=None, window_seconds=None, require_private=False, seed_census_before_load=None):
     """Replay the render-time refusals against a prepared or collected case, at the deadlines it was given."""
     d = Path(directory)
     env = document(d / 'environment.json')
@@ -200,13 +214,27 @@ def case(directory, *, port_range=None, window_seconds=None, require_private=Fal
     fixture = control.get('fixture') or {}
     restored = fixture.get('mode') == 'restore'
     recorded = sum(profile['phases']['workSeconds'] for profile in profiles)
-    plan = budget.grant(profiles, env['workDeadlineSeconds'] - recorded, at=at, window_seconds=window_seconds,
+    allowance = env['workDeadlineSeconds'] - recorded
+    plan = budget.grant(profiles, allowance, at=at, window_seconds=window_seconds,
                         history=profiles[0].get('history') if restored else {})
+    # A case that seeds its own history: a storage replay is known by its plan file, any other fresh history
+    # by its profile. The seed runs in the grant outside the points, so that allowance must at least hold it.
+    seeded = None if fixture.get('mode') in ('restore', 'seed') else budget.seed(
+        profiles[0], writer=budget.SEED_REPLAY_WRITER if (d / 'storage-case.json').is_file() else None,
+        census_on_critical_path=seed_census_before_load)
     report = {'case': env.get('runId'), 'refusals': list(plan['refusals']),
               'given': {'startsAt': iso(at), 'workUntil': iso(until), 'workSeconds': env['workDeadlineSeconds'],
                         'pointWorkSeconds': [profile['phases']['workSeconds'] for profile in profiles]},
               'derived': {'workSeconds': plan['workSeconds'], 'workUntil': iso(plan['workUntil']),
-                          'points': plan['points']}}
+                          'points': plan['points']},
+              'catchupGate': catchup_inputs(profiles)}
+    if seeded:
+        report['derived'].update(seed=seeded, neededWorkSeconds=sum(row['seconds'] for row in plan['points']) + seeded['seconds'])
+        if allowance < seeded['seconds']:
+            report['refusals'].append({'code': 'K8S_SEED_GRANT_TOO_SHORT', 'documents': seeded['documents'],
+                                       'givenSeconds': allowance, 'neededSeconds': seeded['seconds'],
+                                       'beforeLoadSeconds': seeded['beforeLoadSeconds'],
+                                       'basis': 'work grant less the points, against the seed alone'})
     through = plan.get('fixtureEligibleThrough')
     if through is not None:
         report['fixtureEligibleThrough'] = iso(through)
@@ -299,6 +327,8 @@ def main(argv=None):
     a = s.add_parser('case'); a.add_argument('directory', type=Path); a.add_argument('--port-range', type=int, nargs=2)
     a.add_argument('--window-seconds', type=int)
     a.add_argument('--require-private-images', action='store_true', help='refuse an image outside the private registry')
+    a.add_argument('--seed-census-before-load', action='store_true',
+                   help='replay a storage case as run before 2026-11-25, when its census of every row preceded the load')
     a = s.add_parser('prepull'); a.add_argument('manifest', type=Path); a.add_argument('--case', type=Path)
     a = s.add_parser('mirror'); a.add_argument('manifest', type=Path); a.add_argument('--case', type=Path, required=True)
     a = p.parse_args(argv)
@@ -307,7 +337,8 @@ def main(argv=None):
                           images=a.images, crane=a.crane)
     elif a.action == 'case':
         report = case(a.directory, port_range=a.port_range, window_seconds=a.window_seconds,
-                      require_private=a.require_private_images)
+                      require_private=a.require_private_images,
+                      seed_census_before_load=True if a.seed_census_before_load else None)
     elif a.action == 'mirror':
         print(json.dumps(mirror(document(a.manifest), rendered_images(a.case)), indent=1, sort_keys=True))
         return 0

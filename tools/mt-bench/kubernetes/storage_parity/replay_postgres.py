@@ -8,7 +8,7 @@ from pathlib import Path
 from time import sleep, time
 from urllib.parse import quote, urlsplit
 
-from .fixture import verify
+from .fixture import event_ms, verify
 
 DOMAINS = ('entries', 'devicestatus', 'treatments', 'profile')
 
@@ -54,39 +54,79 @@ def authored(census, collection, docs, entry_fields):
         census['insulinX100'] += sum(int(Decimal(str(doc.get('insulin', 0))) * 100) for doc in docs)
         census['carbs'] += sum(doc.get('carbs', 0) for doc in docs)
     census['counts'][collection] += len(docs)
+    if collection != 'profile':
+        stamps = [event_ms(collection, doc) for doc in docs]
+        low, high = census['bounds'].get(collection, (min(stamps), max(stamps)))
+        census['bounds'][collection] = [min(low, *stamps), max(high, *stamps)]
 
 
-def compare(expected, logical, roster, manifest):
-    exposed = {tenant['id'] for tenant in roster}
-    if set(logical) - exposed:
-        raise ValueError('Unexpected tenant in independent storage census')
+def authored_values(expected, roster, manifest):
+    """The seed's own account of each tenant, keyed by tenant id: counts, checked sums and time bounds."""
+    values = {}
     for site in manifest['tenants']:
-        slot = site['slot']
-        seen = logical.get(roster[site['ordinal']]['id'], {})
-        authored = expected[slot]
+        authored = expected[site['slot']]
         entries = '|'.join(row for _, row in sorted(authored['entryFingerprint'])).encode()
-        values = {'entriesMd5': hashlib.md5(entries).hexdigest(),
-                  **{c: authored['counts'][c] for c in DOMAINS},
-                  **{k: authored[k] for k in ('dsBattery', 'insulinX100', 'carbs')}}
-        for name, value in values.items():
-            if seen.get(name, 0) != value:
-                raise ValueError(f'Storage readback mismatch for slot {slot}, {name}: {seen.get(name, 0)} vs {value}')
+        values[roster[site['ordinal']]['id']] = {
+            'slot': site['slot'], 'entriesMd5': hashlib.md5(entries).hexdigest(),
+            **{c: authored['counts'][c] for c in DOMAINS},
+            **{k: authored[k] for k in ('dsBattery', 'insulinX100', 'carbs')},
+            'bounds': {c: authored['bounds'][c] for c in DOMAINS[:3] if c in authored['bounds']}}
+    return values
 
 
-def replay(fixture, days, tenants, base, until, output, *, census, entry_fields, checkpoint, writer=send):
+def compare(values, logical):
+    """The full logical census against the seed's account: every row's checked content."""
+    if set(logical) - set(values):
+        raise ValueError('Unexpected tenant in independent storage census')
+    for tenant, authored in values.items():
+        seen = logical.get(tenant, {})
+        for name, value in authored.items():
+            if name not in ('slot', 'bounds') and seen.get(name, 0) != value:
+                raise ValueError(f'Storage readback mismatch for slot {authored["slot"]}, {name}: {seen.get(name, 0)} vs {value}')
+
+
+def compare_witness(values, before, after):
+    """The indexed witness against the seed's account: per tenant and domain, the rows added inside the seed's
+    time range and, where the range was empty before the seed, its first and last time key."""
+    for tenant, authored in values.items():
+        for domain in DOMAINS:
+            was, now = before.get(tenant, {}).get(domain, {}), after.get(tenant, {}).get(domain, {})
+            if now.get('count', 0) - was.get('count', 0) != authored[domain]:
+                raise ValueError(f'Storage witness mismatch for slot {authored["slot"]}, {domain} rows: '
+                                 f'{now.get("count", 0) - was.get("count", 0)} vs {authored[domain]}')
+            bounds = authored['bounds'].get(domain)
+            if bounds and not was.get('count', 0) and [now.get('firstMs'), now.get('lastMs')] != bounds:
+                raise ValueError(f'Storage witness mismatch for slot {authored["slot"]}, {domain} time range: '
+                                 f'{[now.get("firstMs"), now.get("lastMs")]} vs {bounds}')
+
+
+def replay(fixture, days, tenants, base, until, output, *, census, entry_fields, checkpoint, writer=send, witness=None):
+    """Write the selected depth and verify it before load.
+
+    With WITNESS (a callable returning per-tenant, per-domain count and first/last time key from the existing
+    indexes), the verification that holds up the load is that witness against the seed's own account, on top of
+    a 2xx receipt and a body digest for every batch. The census that reads every row is then the caller's to
+    run after the load (`attest`), from the `authored` values returned here. If the witness disagrees or cannot
+    be read, the census decides here, as it did before."""
     fixture = Path(fixture)
     manifest = json.loads((fixture / 'manifest.json').read_text())
     integrity = verify(fixture)
     if days not in manifest['depths'] or len(tenants) != len(manifest['tenants']):
         raise ValueError('Matched fixture depth or roster mismatch')
     roster = sorted(tenants, key=lambda v: v['host'])
-    expected = defaultdict(lambda: {'counts': defaultdict(int), 'entryFingerprint': [],
+    expected = defaultdict(lambda: {'counts': defaultdict(int), 'entryFingerprint': [], 'bounds': {},
                                     'dsBattery': 0, 'insulinX100': 0, 'carbs': 0})
     submitted = hashlib.sha256()
     stages = ['initial']
     if census():
         raise ValueError('Expected an empty synthetic history fixture')
     checkpoint('initial')
+    before = failure = None
+    if witness:
+        try:
+            before = witness()
+        except Exception as error:
+            failure = type(error).__name__ + ': ' + str(error)[:300]
     previous_kind = None
     with (fixture / 'arrivals.jsonl').open('rb') as source, output.open('x') as receipt:
         for raw in source:
@@ -119,12 +159,28 @@ def replay(fixture, days, tenants, base, until, output, *, census, entry_fields,
             authored(expected[slot], collection, docs, entry_fields)
     checkpoint(previous_kind)
     stages.append(previous_kind)
-    logical = census()
-    compare(expected, logical, roster, manifest)
     digest = submitted.hexdigest()
     if digest != integrity['depthSha256'][days]:
         raise ValueError('Selected fixture arrivals did not reconcile')
-    return {'verdict': 'PASS', 'history': manifest['spec'], 'days': days,
-            'logicalSha256': digest, 'recentSha256': integrity['recentSha256'],
-            'documents': integrity['documents'][days], 'readback': 'INDEPENDENT', 'stages': stages,
-            'collections': {c: {'rows': sum(v['counts'][c] for v in expected.values())} for c in DOMAINS}}
+    values = authored_values(expected, roster, manifest)
+    receipt = {'verdict': 'PASS', 'history': manifest['spec'], 'days': days,
+               'logicalSha256': digest, 'recentSha256': integrity['recentSha256'],
+               'documents': integrity['documents'][days], 'stages': stages,
+               'collections': {c: {'rows': sum(v['counts'][c] for v in expected.values())} for c in DOMAINS}}
+    if before is not None:
+        try:
+            compare_witness(values, before, witness())
+        except Exception as error:
+            failure = type(error).__name__ + ': ' + str(error)[:300]
+    if witness and failure is None:
+        receipt.update(readback='INDEXED_WITNESS', attestation='DEFERRED')
+    else:
+        compare(values, census())
+        receipt.update(readback='INDEPENDENT', **({'witnessUnavailable': failure} if failure else {}))
+    return receipt, values
+
+
+def attest(values, census):
+    """The read of every seeded row, off the path to the load: the same comparison `replay` made before it."""
+    compare(values, census())
+    return {'verdict': 'PASS', 'readback': 'INDEPENDENT', 'tenants': len(values)}

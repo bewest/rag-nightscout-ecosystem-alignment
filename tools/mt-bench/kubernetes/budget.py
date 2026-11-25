@@ -4,6 +4,8 @@ A point's native work grant is the sum of what its plan asks the harness to do:
 
     attach + catch-up deadline + viewer prime + JWT setup + load + drain + export
 
+and a case that seeds its own history adds the seed's writes and its verification (`seed(profile)`).
+
 `point(profile)` returns each component with the input it came from, `grant(...)` sums the points and the
 platform setup allowance, and `refusals(...)` names every way the grant cannot be honoured (it ends after the
 fixture stops being eligible; it is longer than the controller's window; the authored JWT window is shorter
@@ -12,8 +14,9 @@ than the exchange needs; one viewer source cannot hold the sockets). Nothing her
 The measured inputs below came from the paid Candidate 5 ladder of 2026-11-24 (reproduced there, read here);
 each is a planning rate, not a product limit. A plan may override the catch-up deadline and windows, the
 viewer open rate, the JWT concurrency and the export allowance; the 24 h fixture staleness bound and the
-catch-up gate's 300 s stability window are product-semantics inputs (populated_history.MAX_STALE_4W_MS,
-catchup_gate.DEFAULTS) and are only read here.
+catch-up gate's 30 s confirmation window (decision catchup-gate-short-confirmation, 2026-11-25; 300 s before)
+are product-semantics inputs (populated_history.MAX_STALE_4W_MS, catchup_gate.DEFAULTS) and are only read here.
+The grant carries the gate's whole deadline; the window and poll interval are recorded beside it as its input.
 """
 import math
 import os
@@ -39,6 +42,17 @@ PORT_FRACTION = 0.6
 VIEWER_SOCKETS_PER_SOURCE = 15000
 # AF_UNIX socket paths are limited to 108 bytes; the tools append names under TMPDIR.
 TMPDIR_MAX = 60
+# A case that seeds its own history. One run, storage case sp-cand-60d-b (2026-11-24, 8 tenants, 60 days,
+# reproduced from its retained file times): 405,181 documents replayed through the API in 3,659 s, with four
+# cohort sealing Jobs and nine allocation captures inside that time; the full logical census of the same rows
+# then took 334 s. Planning rates of that corpus on that cluster, not product limits.
+SEED_REPLAY_DOCUMENTS_PER_SECOND = 405181 / 3659
+SEED_CENSUS_DOCUMENTS_PER_SECOND = 405181 / 334
+# Two passes (before and after the writes) of four statements, each a per-tenant range on an existing index.
+# An allowance: both passes took 1.0 s on a 405,168-row local PostgreSQL 16 copy with the same time indexes
+# (reproduced, 2026-11-25); not yet timed through kubectl exec on the product schema.
+SEED_WITNESS_SECONDS = 60
+SEED_REPLAY_WRITER = 'api-replay-v1'
 
 
 class Refused(ValueError):
@@ -91,7 +105,9 @@ def point(profile):
     parts = {
         'attach': {'seconds': ATTACH_SECONDS + phases.get('accessSetupSeconds', 0)},
         'catchup': {'seconds': gate['deadlineSeconds'] if gate else 0,
-                    'from': {'deadlineSeconds': gate['deadlineSeconds'], 'windowSeconds': gate['windowSeconds']} if gate else None},
+                    'from': {'deadlineSeconds': gate['deadlineSeconds'], 'windowSeconds': gate['windowSeconds'],
+                             'pollSeconds': gate['pollSeconds'], 'afterAdmission': 'sampled through load and drain'}
+                            if gate else None},
         'viewerPrime': {'seconds': viewer_prime_seconds(sockets, rate),
                         'from': {'sockets': sockets, 'opensPerSecond': rate, 'efficiency': VIEWER_OPEN_EFFICIENCY}},
         'jwtSetup': {'seconds': filled['setupSeconds'],
@@ -116,14 +132,69 @@ def eligibility_through(history):
     return h.eligible_through_ms(history) / 1000
 
 
-def grant(profiles, platform_seconds, *, at, history=None, window_seconds=None, startup_seconds=0, cleanup_seconds=None):
-    """The native work grant for PROFILES started at AT (epoch seconds), and the reasons it cannot be honoured."""
+def seed_documents(history, tenants):
+    """Documents a fresh case writes before load, exact for the looping-v2 generator (its counts do not depend
+    on the seed) and a looping tenant's count times the roster otherwise. None for a history that seeds nothing."""
+    import populated_history as h
+    if not isinstance(history, dict) or history == h.BASELINE or 'mode' not in history:
+        return None
+    if history['mode'] == h.MODE_LOOPING_V2:
+        import looping_history_v2 as g
+        roles = g.seed_roles(history, tenants)
+        roles = roles[:len(roles) - history.get('unseededTailTenants', 0)]
+        return sum(sum(g.rows_per_tenant(history, role, None if role.startswith('cgm-only') else g.kind(history, i)).values())
+                   for i, role in enumerate(roles))
+    return math.ceil(sum(h.rows_per_tenant(history).values()) * tenants)
+
+
+def seed(profile, *, restored=False, writer=None, census_on_critical_path=None):
+    """What a case's own seed adds to its work grant, or None when it seeds nothing (baseline or restored).
+
+    `phases.seedWriter: api-replay-v1` (storage_parity.replay_postgres) writes the corpus one request at a time,
+    verifies it before load with the indexed witness and reads every row only after the load. Any other fresh
+    history is seeded by populated_history.run, whose census of every row runs before the load; its write time
+    is not measured here and stays in the platform allowance. `phases.seedWriteSeconds` and
+    `phases.seedCensusSeconds` replace the derived figures."""
+    if restored:
+        return None
+    phases = profile.get('phases', {})
+    documents = seed_documents(profile.get('history'), profile['population']['provisionedTenants'])
+    if not documents:
+        return None
+    writer = writer or phases.get('seedWriter')
+    replay = writer == SEED_REPLAY_WRITER
+    if census_on_critical_path is None:
+        census_on_critical_path = not replay
+    census = phases.get('seedCensusSeconds', math.ceil(MARGIN * documents / SEED_CENSUS_DOCUMENTS_PER_SECOND))
+    parts = {}
+    if replay:
+        parts['write'] = {'seconds': phases.get('seedWriteSeconds', math.ceil(MARGIN * documents / SEED_REPLAY_DOCUMENTS_PER_SECOND)),
+                          'from': {'documentsPerSecond': round(SEED_REPLAY_DOCUMENTS_PER_SECOND, 1), 'authored': 'seedWriteSeconds' in phases}}
+        if not census_on_critical_path:
+            parts['witness'] = {'seconds': SEED_WITNESS_SECONDS}
+    else:
+        parts['write'] = {'seconds': phases.get('seedWriteSeconds', 0),
+                          'from': {'authored': 'seedWriteSeconds' in phases,
+                                   'basis': 'populated_history.run write rate is UNMEASURED; carried by the platform allowance'}}
+    parts['census'] = {'seconds': census, 'when': 'before load' if census_on_critical_path else 'after load',
+                       'from': {'documentsPerSecond': round(SEED_CENSUS_DOCUMENTS_PER_SECOND, 1), 'authored': 'seedCensusSeconds' in phases}}
+    before = sum(part['seconds'] for part in parts.values() if part.get('when') != 'after load')
+    return {'documents': documents, 'writer': writer or 'populated-history', 'components': parts,
+            'beforeLoadSeconds': before, 'seconds': sum(part['seconds'] for part in parts.values())}
+
+
+def grant(profiles, platform_seconds, *, at, history=None, window_seconds=None, startup_seconds=0, cleanup_seconds=None,
+          seed=None):
+    """The native work grant for PROFILES started at AT (epoch seconds), and the reasons it cannot be honoured.
+    SEED (from `seed`) is the first profile's own seeding, added to the platform allowance and the points."""
     points = [point(profile) for profile in profiles]
-    work = sum(row['seconds'] for row in points) + platform_seconds
+    work = sum(row['seconds'] for row in points) + platform_seconds + (seed['seconds'] if seed else 0)
     cleanup = max(profile.get('phases', {}).get('cleanupSeconds', 600) for profile in profiles) if cleanup_seconds is None else cleanup_seconds
     ends = at + startup_seconds + work
     value = {'points': points, 'platformSeconds': platform_seconds, 'workSeconds': work, 'cleanupSeconds': cleanup,
              'startsAt': at, 'workUntil': ends, 'refusals': []}
+    if seed:
+        value['seed'] = seed
     through = eligibility_through(history if history is not None else profiles[0].get('history'))
     if through is not None:
         value['fixtureEligibleThrough'] = through
