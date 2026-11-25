@@ -4,8 +4,7 @@ Run this after the existing Kubernetes provisioner and synthetic tenant primer. 
 uses the rendered PostgreSQL Service and streams `looping_history_v2` directly into
 `COPY FROM STDIN`. It uses the disposable database's PostgreSQL administrator Secret.
 The Job receives a synthetic tenant roster in host order. The controller strips DATA
-tokens before rendering the ConfigMap. Only the Job can connect via its dedicated
-NetworkPolicy. The Job has a fixed deadline and no Kubernetes API credentials.
+tokens before rendering the ConfigMap. The Job's NetworkPolicy admits its Pods to PostgreSQL on port 5432. The Job has a fixed deadline and no Kubernetes API credentials.
 
 The selected application image supplies the deploy catalogue, v1 entries and treatments
 preparation, identity codec and durable evaluator mark. The loader compares its migration
@@ -37,8 +36,7 @@ Supply the deploy binding's rendered `inventory` object and the synthetic primer
 DATA roster. The source document has `core`, `deploy` and `harness` Git commit fields. Obtain the
 history spec from the existing generator and omit `anchorUnixMs` for a campaign. The Job chooses
 the current five-minute grid at startup. Kind parity uses one recent anchor shared with the API
-reference. If you set changes to the normal v1 UUID handling in the selected run, pass
-`--no-uuid-handling` to match it.
+reference. If the selected run disables v1 UUID handling, pass `--no-uuid-handling`.
 
 ```bash
 python3 -B tools/mt-bench/kubernetes/bulk-fixture/run.py \
@@ -72,5 +70,4 @@ python3 -B tools/mt-bench/kubernetes/bulk-fixture/compare.py \
 
 The existing [archive and import flow](../README.md) remains available for an eligible matching
 candidate. The previous [Compose history loader](../../m7-joined/history-loader.cjs) is parked
-for this path. A paid 10k measurement is the adoption gate for the
-[fresh-fixture decision](../../../../docs/30-design/tenancy/multitenancy-decisions.md#fresh-fixture-per-campaign).
+for this path. A verified 10k build within the paid trial budget is the adoption gate for this path.

@@ -1005,3 +1005,25 @@ Retained evidence `downstream-harness-20261124/integration/matched-result.json`,
 **Reproduced on final core `427e99bd16`.** The seven ordinary tiers passed with 9,368 passing cases. The enabled multitenant corpus passed 1,199 cases across 126 files on PostgreSQL 16.15 and MongoDB 8.0.34. Two optional observations remained pending (legacy epoch cost and request latency/throughput). Three additional connector cases with PostgreSQL and Vault passed. The three browser runs on the runtime-identical merge passed 697 cases each. The final application preflight passed against `official/dev` at `79144cbd00`. Retained evidence `storage-performance-join-20261124/full-03/summary.txt`, `vcpool-native/result.json`, `browser.json` and `prcheck.log` under the same artifact directory.
 
 The local handoff is `/mnt/data/nightscout-workspace/artifacts/handoffs/HANDOFF-storage-performance-join-20261124.md`. Physical allocation and high-load service use different experiments. The [nominal run plan](candidate-5-nominal-run-plan-2026-11-24.md) identifies the next deployment measurement.
+
+### Fresh Kubernetes fixture Job (2026-11-25)
+
+**Reproduced in kind.** Harness `b3b2a41ea8` built the synthetic fixture with core
+`ea2ea0a52`, deploy `2467d3a` and PostgreSQL 16.16. The 200 tenants held 441,001 documents
+across four collections. The 90-day tenant held 25,920 entries. All four logical document
+collections matched a reference seeded through the authenticated v1 API with the same generator
+inputs. The parity check compared stored document contents and checked generated identity form and
+write-clock validity separately. Removing one SGV field from the readback projection made the
+entries comparison fail for exactly one tenant.
+
+**Reproduced readiness.** PostgreSQL reported page checksums on. The Job used 66.6 s to stream
+the fixture, rebuild 36 indexes, and verify indexed readback and serving-role isolation. Within
+127.9 s of Job submission, the evaluator had completed the fixture's write-clock floor for all
+200 tenants and the durable catch-up gate reported zero pending and overdue tenants. The fixture
+covered the selected JSONB restore layout, including a device-status heap behind the catalogue's
+sealed view.
+
+Evidence is under `bulk-fixture-20261125/local/copy3/` on the mounted workspace. The local handoff
+is `/mnt/data/nightscout-workspace/artifacts/handoffs/HANDOFF-bulk-fixture-20261125.md`.
+The 1k prepaid timing and paid 10k adoption measurement remain open. Archive import stays available
+for eligible matching candidates. [Fixture Job and replay](../../../tools/mt-bench/kubernetes/bulk-fixture/README.md)
