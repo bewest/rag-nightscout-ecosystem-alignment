@@ -37,7 +37,7 @@ uri.password = password;
 '''
 
 
-def seal(client, config, plan, label, tenants, until, k):
+def seal(client, config, plan, label, tenants, until):
     if not (plan['namespace'].startswith('ns-synth-sp-cand-') and label in ('loop', 'trio', 'aaps', 'cgm')):
         raise ValueError('Sealing needs an owned candidate corpus')
     if not tenants or not all(re.fullmatch('[0-9a-f-]{36}', tenant) for tenant in tenants):
