@@ -1027,3 +1027,23 @@ Evidence is under `bulk-fixture-20261125/local/copy3/` on the mounted workspace.
 is `/mnt/data/nightscout-workspace/artifacts/handoffs/HANDOFF-bulk-fixture-20261125.md`.
 The 1k prepaid timing and paid 10k adoption measurement remain open. Archive import stays available
 for eligible matching candidates. [Fixture Job and replay](../../../tools/mt-bench/kubernetes/bulk-fixture/README.md)
+
+### Parallel fixture COPY in kind (2026-11-25)
+
+**Reproduced on PostgreSQL 16.16.** The Job at `2c01b9ea7ccef0d7e97fb1a4cc8c5f11546a06f3`
+kept the full roster's tenant ordinals in each stream. Fresh one- and four-stream Jobs each verified
+438,804 documents for 200 tenants, with one unseeded tenant and
+25,920 entries in the 90-day tenant. PostgreSQL readback matched every tenant in all
+four collections, including deterministic COPY storage IDs. The four-stream readback also
+matched an authenticated v1 API seed. Removing one SGV field from the comparison input made
+one tenant fail the entries comparison. The restored projection passed.
+
+| Streams | COPY elapsed | Rebuild 36 indexes | Job submission to verified fixture |
+|---|---:|---:|---:|
+| 1 | 110.1 s | 7.2 s | 203.6 s |
+| 4 | 81.4 s | 6.1 s | 171.4 s |
+
+Both arms ran with a concurrent API seed on the same workstation. Page checksums, indexed
+witnesses, serving-role isolation and evaluator catch-up passed in both arms. The kind
+cluster and Docker node were removed. Retained evidence `bulk-fixture-20261125/parallel-kind/`.
+The local handoff is `/mnt/data/nightscout-workspace/artifacts/handoffs/HANDOFF-bulk-fixture-20261125.md`.
