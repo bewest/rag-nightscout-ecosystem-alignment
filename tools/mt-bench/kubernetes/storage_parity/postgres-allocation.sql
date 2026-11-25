@@ -12,6 +12,7 @@ WITH relations AS (
            WHEN c.relkind = 'S' THEN 'sequence'
            ELSE 'data'
          END AS component,
+         CASE WHEN c.relkind = 'i' THEN pg_get_indexdef(c.oid) END AS index_definition,
          pg_relation_filepath(c.oid) AS path
   FROM pg_class AS c
   JOIN pg_namespace AS n ON n.oid = c.relnamespace

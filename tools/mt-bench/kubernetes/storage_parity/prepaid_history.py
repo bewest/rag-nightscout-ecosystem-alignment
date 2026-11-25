@@ -1,9 +1,11 @@
 """Receipt callback for a storage case using the standard prepaid lifecycle."""
+from collections import defaultdict
 import json
 from pathlib import Path
 import time
 
 from .replay_postgres import replay
+from .kubernetes_seal import seal
 
 HERE = Path(__file__).resolve().parent
 
@@ -44,6 +46,10 @@ def history_receipt(d, c, objects, client, plan_file, *, k, execute, history):
         return k.sql(d, c, objects, query, client, timeout=k.table_read_seconds(c))
 
     measured_tables = tables(sql)
+    roster = sorted(execute.roster(c), key=lambda row: row['host'])
+    by_kind = defaultdict(list)
+    for site in manifest['tenants']:
+        by_kind[site['kind']].append(roster[site['ordinal']]['id'])
     import looping_history_v2
 
     def census():
@@ -54,7 +60,12 @@ def history_receipt(d, c, objects, client, plan_file, *, k, execute, history):
     out = d / 'experiment'
 
     def checkpoint(label):
-        # Read against the already commissioned and selected disposable PostgreSQL pod.
+        # The baseline and candidate share the read meter. The candidate's operator runs its bounded
+        # shipping sealer before the cohort's scored allocation so all older structures are charged.
+        if plan['runId'].startswith('sp-cand-') and label != 'initial':
+            k.write(out / ('allocation-before-seal-' + label + '.json'), json.loads(sql(measure)))
+            result = seal(client, c, plan, label, by_kind[label], until)
+            k.write(out / ('sealed-' + label + '.json'), result)
         report = json.loads(sql(measure))
         if report['ownerReconciliationDiffs']:
             raise ValueError('Physical relation allocation failed reconciliation')
