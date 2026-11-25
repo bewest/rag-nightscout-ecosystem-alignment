@@ -1,0 +1,7 @@
+{
+  "name": "nightscout-bulk-fixture",
+  "private": true,
+  "dependencies": {
+    "pg-copy-streams": "7.0.0"
+  }
+}
