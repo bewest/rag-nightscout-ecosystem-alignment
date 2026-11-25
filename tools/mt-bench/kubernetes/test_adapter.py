@@ -299,6 +299,16 @@ class Adapter(unittest.TestCase):
             self.assertEqual(k.sql(d,self.c,self.objects,'SELECT 1;',self.client),'1\n')
             with self.assertRaisesRegex(k.Refused,'SQL_READ_ONLY'):k.sql(d,self.c,self.objects,'DELETE FROM synthetic;',self.client)
 
+    def test_bounded_storage_counts_use_the_readonly_transport(self):
+        with tempfile.TemporaryDirectory() as name:
+            d = Path(name)
+            k.write(d/'observation.initial.json', self.green())
+            with patch.object(self.client, 'call', create=True, return_value=b'') as call:
+                self.assertEqual(k.stored(d, self.c, self.objects, 'test-run', self.client, since_ms=1000), {})
+                data = call.call_args.kwargs['data']
+                self.assertTrue(data.startswith(b'BEGIN READ ONLY;'))
+                self.assertIn(b'WITH RECURSIVE', data)
+
     def test_generated_probe_and_workload_actual_callbacks(self):
         with tempfile.TemporaryDirectory() as name:
             target=Path(name)/'probe.cjs';metadata=k.generate_probe(target)

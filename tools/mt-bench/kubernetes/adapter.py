@@ -781,9 +781,9 @@ def stored_query(runid, since_ms=None):
         counts = ','.join("count(*) FILTER (WHERE e.doc->>'" + field + "'='" + runid + suffix + "') AS n%d" % i
                           for i, (_, suffix) in enumerate(kinds))
         for i, (result, _) in enumerate(kinds):
-            parts.append("(SELECT t.tenant_id::text,'" + result + "',c.n%d FROM (" % i + tenants + ') t CROSS JOIN LATERAL (SELECT ' +
+            parts.append("SELECT t.tenant_id::text,'" + result + "',c.n%d FROM (" % i + tenants + ') t CROSS JOIN LATERAL (SELECT ' +
                          counts + ' FROM ' + table + ' e WHERE e.tenant_id=t.tenant_id AND e.' + column + ' >= ' +
-                         literal(since_ms) + ') c WHERE c.n%d > 0)' % i)
+                         literal(since_ms) + ') c WHERE c.n%d > 0' % i)
     return '\nUNION ALL\n'.join(parts) + ';'
 
 
