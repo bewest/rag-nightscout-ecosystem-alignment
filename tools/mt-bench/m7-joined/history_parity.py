@@ -61,7 +61,8 @@ def psql(d, sql, database):
 def tenant_tables(d, database):
     rows = psql(d, """SELECT n.nspname, c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
         JOIN pg_attribute t ON t.attrelid=c.oid AND t.attname='tenant_id' AND NOT t.attisdropped
-        WHERE c.relkind IN ('r','p') AND n.nspname NOT IN ('pg_catalog','information_schema')
+        WHERE (c.relkind IN ('r','p') OR (c.relkind='v' AND c.relname='devicestatus'))
+          AND n.nspname NOT IN ('pg_catalog','information_schema')
           AND NOT c.relispartition ORDER BY 1,2;""", database)
     return [tuple(line.split('\t')) for line in rows.splitlines() if line]
 
@@ -97,6 +98,7 @@ VOLATILE_BY_RELATION = {
     # generated from doc.srvModified; the stored size of a jsonb whose _id and server dates are random
     # (checked equal to pg_column_size(doc) in every row by `invariants`)
     '*': {'srvModified', 'storage_bytes'},
+    'devicestatus': {'logical_bytes'},
     # evaluator work row: the pending mark is cleared by the evaluator; its output, cycle counts and
     # lag histogram depend on when cycles ran. The output itself is compared by `evaluator_outputs`.
     'tenant_consumer_checkpoint': {'checkpoint', 'work_completed', 'work_observed', 'output_digest', 'projection',
@@ -116,7 +118,7 @@ def canonical_row(row, relation='*'):
     for k, v in row.items():
         if k == 'tenant_id':
             continue
-        if k == 'doc':
+        if k == 'doc' or (relation == 'devicestatus' and k == 'lookup_doc'):
             out[k] = volatile_doc(v)
         elif k in volatile or (k not in KEEP_COLUMN and VOLATILE_COLUMN.search(k)):
             out[k] = '<' + type(v).__name__ + '>'

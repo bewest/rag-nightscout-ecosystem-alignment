@@ -402,7 +402,8 @@ def expected_4w(anchor, ordinal, days=DAYS_4W, device=DEVICE_4W):
 
 def _tables(sql):
     raw = sql("""SELECT c.relname, n.nspname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
-        WHERE c.relkind IN ('r','p') AND n.nspname LIKE 'nsdemo%' AND c.relname IN ('entries','devicestatus','treatments','profile');""")
+        WHERE (c.relkind IN ('r','p') OR (c.relkind='v' AND c.relname='devicestatus'))
+          AND n.nspname LIKE 'nsdemo%' AND c.relname IN ('entries','devicestatus','treatments','profile');""")
     found = {}
     for line in raw.splitlines():
         rel, nsp = line.split('\t')
