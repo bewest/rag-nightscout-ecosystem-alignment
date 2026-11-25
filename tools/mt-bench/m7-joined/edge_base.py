@@ -2,8 +2,8 @@
 
 Workstation-attached runs reach the edge through a loopback `kubectl port-forward` (http://127.0.0.1:PORT). A campaign
 controller running in the cluster (NS_CAMPAIGN_ATTACH_SCOPE=pod, set only in its Pod by campaign.py) addresses the edge
-Service's ClusterIP (http://A.B.C.D:PORT, kubernetes/edge_access.py). Seeding posts to the loopback address only
-(populated_history.post), so a seed still requires the loopback forward.
+Service's ClusterIP (http://A.B.C.D:PORT, kubernetes/edge_access.py). An ordinary seed uses a loopback forward.
+The fixture-continuation writer also supports the controller's selected in-cluster edge.
 """
 import os
 import re

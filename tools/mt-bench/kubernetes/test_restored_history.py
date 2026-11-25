@@ -4,7 +4,7 @@ On reuse the step read every tenant back with a scan of every stored row; at 10k
 17.6M rows) on a freshly restored volume it outlived its 900 s limit, K8S_OBSERVATION_LOST failed the
 case before load (w5-10k-k20). A restored case now runs no census: its identity is the fixture record's
 import-time readback digest; only the anchor's clinical window is checked. The full census stays an
-operator opt-in (K8S_RESTORED_HISTORY_CENSUS=full).
+import-time attestation; there is no opt-in census on reuse.
 Synthetic tenants and a fake SQL only; no kube, cloud or Docker."""
 import copy
 import json
@@ -111,25 +111,35 @@ class RestoredHistory(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'M7_HISTORY_OUTSIDE_CLINICAL_WINDOW'):
             self.receipt()
 
-    def test_opt_in_full_census_reads_every_tenant(self):
-        self.identity()
-        with unittest.mock.patch.dict(experiment.os.environ, {'K8S_RESTORED_HISTORY_CENSUS': 'full'}):
-            receipt = self.receipt()
-        self.assertEqual(receipt['logicalSha256'], self.digest)
-        self.assertTrue([q for q in self.store.queries if 'GROUP BY tenant_id' in q])
-        # Red control: a changed row is still refused by the opt-in readback.
-        self.store.queries.clear()
-        self.store.docs[self.tenants[0]['id']]['/api/v1/entries'][0]['sgv'] += 1
-        with unittest.mock.patch.dict(experiment.os.environ, {'K8S_RESTORED_HISTORY_CENSUS': 'full'}):
-            with self.assertRaisesRegex(ValueError, 'M7_HISTORY_READBACK_MISMATCH'):
-                self.receipt()
-
     def test_seeded_case_keeps_the_full_readback(self):
         self.c['restoredHistory'] = False
         receipt = self.receipt()
         self.assertEqual(receipt['logicalSha256'], self.digest)
         self.assertTrue([q for q in self.store.queries if 'GROUP BY tenant_id' in q])
         self.assertTrue(all(t > 60 for t in self.limits), self.limits)
+
+    def test_continuation_requires_snapshot_attestation_at_the_scored_entry_point(self):
+        import history_continuation as continuation
+        parent = dict(self.spec, anchorUnixMs=self.spec['anchorUnixMs']-4*continuation.HOUR)
+        child = continuation.derive(parent, 'a'*16, self.digest, 4)
+        n = len(self.tenants)
+        last = child['anchorUnixMs'] - 100
+        rows = dict(entries=n*48, devicestatus=n*56, treatments=n*32)
+        digest = continuation.child_identity(child, 'b'*64, 'c'*64, rows, n, last)
+        record = {**child['continuation'], 'anchorUnixMs': child['anchorUnixMs'], 'rosterTenants': n,
+                  'appendedRows': rows, 'minimumLastEntryMs': last, 'minimumActiveRowsPerTenant': 288,
+                  'appendedLogicalSha256': 'b'*64, 'appendedStorageSha256': 'c'*64}
+        self.c.update(history=child, tenants=n, restoredFixture={'catalog':'c'*16, 'fixtureId':'synthetic-derived',
+                                                               'historyLogicalSha256': digest})
+        self.store.slow = True
+        with self.assertRaisesRegex(ValueError, 'CONTINUATION_ATTESTATION'):
+            self.receipt()
+        self.c['restoredFixture']['continuation'] = record
+        self.assertGreaterEqual(self.receipt()['continuation']['minimumActiveRowsThroughWorkEnd'], 288)
+        self.assertEqual(self.store.queries, [])
+        self.c['restoredFixture']['historyLogicalSha256'] = self.digest
+        with self.assertRaisesRegex(ValueError, 'CONTINUATION_ATTESTATION'):
+            self.receipt()
 
 
 if __name__ == '__main__':

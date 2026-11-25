@@ -118,9 +118,10 @@ try:
     if len(sys.argv) == 3 and sys.argv[2] == '--seed-history':
         pg = read(live/'latest-postgres.json')
         client = k.Client(cfg)
+        client.request_seconds = HISTORY_READ_SECONDS
         def sql(query):
             def uid():
-                return client.call(['get','pod',pg['name'],'-o','jsonpath={.metadata.uid}']).decode()
+                return client.call(['get','pod',pg['name'],'-o','jsonpath={.metadata.uid}'], timeout=20).decode()
             if uid() != pg['uid']:
                 raise RuntimeError('K8S_HISTORY_POSTGRES_CHANGED')
             # The history readback scans every stored document (about 2 min at 10k tenants); it gets
@@ -141,6 +142,8 @@ try:
         cfg['restoredFixture'] = {'catalog': control['fixture'].get('digest'), 'fixtureId': record.get('fixtureId'),
                                   'historyLogicalSha256': record.get('historyLogicalSha256'),
                                   'archiveSha256': (record.get('archive') or {}).get('sha256')}
+        if 'continuation' in record:
+            cfg['restoredFixture']['continuation'] = record['continuation']
     cfg['tenantsFile'] = str(roster)
     if not prior:
         write(roster, tenants)
@@ -161,7 +164,19 @@ try:
     gate=m['profile']['workload'].get('catchupGate')
     if gate is not None:
         execute('catchup',ad+['catchup',packet],{**{'deadlineSeconds':3600},**(gate if isinstance(gate,dict) else {})}['deadlineSeconds']+120)
-    execute('access',ad+['access',packet],65)
+    # The access witness before load. A witness that could not be observed (a timeout, a lost read) is an
+    # UNMEASURED field and is asked again after the drain; it does not stop a point that has been paid for.
+    # A wrong answer (verdict FAIL) stops it here.
+    def access(label):
+        try:
+            execute(label,ad+['access',packet],65)
+        except (RuntimeError,subprocess.TimeoutExpired):
+            failure=read(packet/'access-failure.json') if (packet/'access-failure.json').is_file() else {'verdict':'UNMEASURED','code':'K8S_ACCESS_BOUND'}
+            if failure.get('verdict')=='FAIL':raise
+            (live/'attachment-refusal.json').unlink(missing_ok=True)
+            return {'verdict':'UNMEASURED','code':failure.get('code')}
+        return {'verdict':read(packet/'access.json').get('verdict')}
+    witness=access('access')
     pre=read(source/'preflight.json');profile=m['profile']
     actor=cfg['driver']['hostId']
     assert actor==cfg['observer']['hostId']
@@ -173,6 +188,19 @@ try:
            'fixtures':[{'runId':e['runId'],'namespace':ns,'namespaceUid':uid,'runSha256':sha(packet/'run.json')}]}
     write(live/'grant.json',grant)
     execute('load',exp+['run',packet,live/'grant.json',sha(live/'grant.json')],until-time.time())
+    if witness['verdict']!='PASS':
+        for name in ('access.json','access-failure.json'):
+            if (packet/name).is_file():(packet/name).rename(packet/name.replace('.json','.before-load.json'))
+        try:
+            after = access('access-after-drain')
+            write(live/'access-rerun.json',{'beforeLoad':witness,'afterDrain':after})
+        finally:
+            import write_outcomes
+            target = packet/'experiment/result.json'
+            result = read(target)
+            if 'writeOutcomes' in result:
+                write_outcomes.attach_access(result,packet)
+                write(target,result)
     if point:
         record = read(packet/'load/native-load.json')
         marker = native_join.stage_runid(read(packet/'run.json'))

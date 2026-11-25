@@ -182,6 +182,16 @@ class Manifest(unittest.TestCase):
             with self.assertRaisesRegex(campaign.Refused, code):
                 campaign.validate(manifest(**bad))
 
+    def test_controller_can_reserve_ports_for_the_viewer_ramp(self):
+        def spec(**options):
+            return campaign.render(campaign.validate(manifest(**options)))['items'][-1]['spec']['template']['spec']
+        self.assertNotIn('securityContext', spec())
+        self.assertEqual(spec(controllerPortRange=[32768, 65535])['securityContext']['sysctls'],
+                         [{'name': 'net.ipv4.ip_local_port_range', 'value': '32768 65535'}])
+        for invalid in ([32768, 65536], [32768, 32768], [0, 65535], [32768], '32768 65535'):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(campaign.Refused, 'CONTROLLER_PORT_RANGE'):
+                spec(controllerPortRange=invalid)
+
     def test_render_confines_writes_and_carries_no_credentials(self):
         items = campaign.render(manifest())['items']
         kinds = [i['kind'] for i in items]
@@ -476,13 +486,15 @@ class StandardPhases(Base):
             with self.subTest(name=name):
                 directory = self.tmp / name
 
-                def run_case(argv, **kwargs):
+                def run_case(case_directory, remaining):
+                    # The launch and its in-controller observer (StandardRunner.launch_observed).
+                    self.assertEqual(case_directory, directory)
                     (directory / 'result.json').write_bytes(campaign.jdump({'stageVerdict': verdict, 'points': completed}))
-                    return subprocess.CompletedProcess(argv, exit_code)
+                    return subprocess.CompletedProcess(['experiment.py', 'launch'], exit_code)
 
                 with patch.object(campaign, 'sync_catalog', return_value=self.tmp / 'catalog'), \
                      patch.object(standard_case, 'keyed', side_effect=prepared) as prepare, \
-                     patch.object(campaign.subprocess, 'run', side_effect=run_case) as launch:
+                     patch.object(runner, 'launch_observed', side_effect=run_case) as launch:
                     result = runner.run(case, name, 'ns-' + name, directory, time.time() + 60)
                 self.assertEqual(result['verdict'], expected)
                 self.assertEqual(result['state'], 'scored' if expected in ('FAIL', 'OBSERVED') else 'UNMEASURED')

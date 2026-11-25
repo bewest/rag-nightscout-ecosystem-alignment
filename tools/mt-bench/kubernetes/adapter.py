@@ -269,8 +269,29 @@ class Client:
     def __init__(self, c, run=subprocess.run):
         self.c, self.run = c, run
 
+    # An idempotent read (a kubectl get, or psql inside BEGIN READ ONLY) that is lost is asked again, with backoff,
+    # inside the same work deadline. One lost namespace GET ended a paid attempt before load (2026-11-24).
+    RETRY_PAUSES = (0.5, 2, 5)
+    RETRY_WITHIN_SECONDS = 30
+
     def call(self, args, *, data=None, read=True, cleanup=False, output_limit=32*1024*1024,
              response_sink=None, timeout=None, rows=None):
+        idempotent = rows is None and response_sink is None and (
+            read or isinstance(data, bytes) and data.startswith(b'BEGIN READ ONLY;'))
+        for pause in (*self.RETRY_PAUSES, None):
+            began = time.monotonic()
+            try:
+                return self._call(args, data=data, read=read, cleanup=cleanup, output_limit=output_limit,
+                                  response_sink=response_sink, timeout=timeout, rows=rows)
+            except Refused as error:
+                # A read that itself ran long (a statement at its limit) is not repeated: that is its answer.
+                if (pause is None or not idempotent or str(error) != 'K8S_OBSERVATION_LOST' or getattr(error, 'definite', False)
+                        or time.monotonic() - began > self.RETRY_WITHIN_SECONDS or deadline(self.c, cleanup) <= pause + 1):
+                    raise
+                getattr(self, 'sleep', time.sleep)(pause)
+
+    def _call(self, args, *, data=None, read=True, cleanup=False, output_limit=32*1024*1024,
+              response_sink=None, timeout=None, rows=None):
         c = self.c
         deadline(c, cleanup)
         prefix = [c['readonlyGuard']] if read else []
@@ -315,7 +336,11 @@ class Client:
             category = guarded_get_error(result.stdout) if read and args[:1] == ['get'] else None
             _lost(args, limit, 'exit', result.returncode, getattr(result, 'stderr', b'') or b'', data,
                   guarded_get_error=category)
-        need(result.returncode == 0, 'OBSERVATION_LOST', 'UNMEASURED')
+        if result.returncode:
+            error = Refused('K8S_OBSERVATION_LOST', 'UNMEASURED')
+            error.definite = (guarded_get_error(result.stdout) if read and args[:1] == ['get'] else None) in (
+                'NotFound', 'Forbidden', 'Unauthorized')
+            raise error
         return bounded_response() if raw is None else raw
 
     def get(self, kind, name=None, cleanup=False):
@@ -677,12 +702,10 @@ def table_read_seconds(c):
 def sql(d, c, objects, query, client=None, timeout=None):
     need(isinstance(query, str) and query.strip().startswith('SELECT ') and len(query.encode()) < 131072, 'SQL_READ_ONLY')
     client = client or Client(c)
-    baseline = active_baseline(d)
-    before = observe(c, objects, client, baseline)
-    pod, container = selected_pod(c, before, 'postgres')
-    raw = postgres_read(client, pod, container, query, **({'timeout': timeout} if timeout else {}))
-    observe(c, objects, client, baseline)
-    return raw
+    # The PostgreSQL Pod of the recorded baseline. A read is not bracketed by two whole-namespace observations:
+    # they protected no product property and each one was a dozen more requests that could be lost.
+    pod, container = selected_pod(c, active_baseline(d), 'postgres')
+    return postgres_read(client, pod, container, query, **({'timeout': timeout} if timeout else {}))
 
 
 def postgres_read(client, pod, container, query, **options):
@@ -692,29 +715,8 @@ def postgres_read(client, pod, container, query, **options):
     return raw.decode()
 
 
-SEED_CENSUS_SECONDS = 10
-
-
-def seed_census(client, pod, container):
-    """Stored source-primer seed rows and their tenants. No index covers doc->>'device', so the
-    count reads every stored entry and its cost grows with tenants x history. It runs apart from
-    the epoch read under a fixed server-side limit; past it the counts are UNMEASURED and the
-    observation is kept. The serving-evidence capture that follows still judges the Pod."""
-    query = ('SET LOCAL statement_timeout=%d;\n' % (SEED_CENSUS_SECONDS * 1000) +
-             "SELECT count(*), count(DISTINCT tenant_id) FROM nsdemo_entries.entries WHERE doc->>'device'='synthetic-compose-demo';")
-    try:
-        fields = postgres_read(client, pod, container, query, timeout=SEED_CENSUS_SECONDS + 5).strip().split('\t')
-    except Refused as error:
-        if str(error) != 'K8S_OBSERVATION_LOST':
-            raise
-        return {'seedCensus': 'UNMEASURED', 'seedCensusCode': 'K8S_SEED_CENSUS_BOUND', 'seedCensusLimitSeconds': SEED_CENSUS_SECONDS,
-                'storedRows': 'UNMEASURED', 'storedTenants': 'UNMEASURED'}
-    need(len(fields) == 2 and all(n.isdigit() for n in fields), 'SQL_OBSERVATION_UNMEASURED', 'UNMEASURED')
-    return {'seedCensus': 'OBSERVED', 'storedRows': int(fields[0]), 'storedTenants': int(fields[1])}
-
-
 def observe_sql(d, c, objects, output, client):
-    """Fixed source seed aggregate, with separate terminal Job and serving evidence."""
+    """The database epoch, with separate terminal Job and serving evidence."""
     baseline = active_baseline(d)
     output = Path(output)
     output.mkdir(mode=0o700, exist_ok=False)
@@ -735,25 +737,59 @@ def observe_sql(d, c, objects, output, client):
     need(len(fields) == 3 and re.fullmatch('[0-9]{1,20}', fields[0]) and
          fields[1].isdigit() and int(fields[1]) > 0 and fields[2] == 'nightscout_compose_test',
          'SQL_OBSERVATION_UNMEASURED', 'UNMEASURED')
-    seed = seed_census(client, pod, container)
     _, _, after = capture()
     write(output / 'after.json', after)
     epoch = {'system_id': fields[0], 'timeline': int(fields[1]), 'database': fields[2]}
-    row = {'verdict': 'OBSERVED', 'scope': 'database epoch and serving evidence; stored source-primer seed rows when seedCensus is OBSERVED',
-           'runSha256': digest(d / 'run.json'), 'source': c['pins']['pair'], 'nativeSource': epoch, **seed,
+    row = {'verdict': 'OBSERVED', 'scope': 'database epoch and serving evidence',
+           'runSha256': digest(d / 'run.json'), 'source': c['pins']['pair'], 'nativeSource': epoch,
            'setupJobs': after['setupJobs'], 'dataCredentials': 'UNMEASURED', 'capacityAcceptance': 'NOT_GRANTED'}
     write(output / 'result.json', row)
     return row
 
 
-def stored(d, c, objects, runid, client=None):
+# Each domain's stored time column and its (tenant_id, time) index (core migrations/candidates/postgres-*-v1.json).
+STORED_TIME = {'entries': ('"date"', lambda ms: str(int(ms))),
+               'devicestatus': ('created_at', lambda ms: "'" + _iso_ms(ms) + "' COLLATE \"C\""),
+               'treatments': ('created_at', lambda ms: "'" + _iso_ms(ms) + "' COLLATE \"C\"")}
+
+
+def _iso_ms(ms):
+    return time.strftime('%Y-%m-%dT%H:%M:%S', time.gmtime(ms // 1000)) + '.%03dZ' % (ms % 1000)
+
+
+def stored_query(runid, since_ms=None):
+    """Stored documents carrying this run's marker, per tenant and domain.
+
+    With SINCE_MS (the stage's start, less a margin) each count is one range read per tenant on that domain's
+    (tenant_id, time) index: every document a run writes is stamped at or after its start, so the read grows with
+    the run's writes and not with the history stored before it. Tenants are enumerated from the same index.
+    Without it, each count reads every stored document of its table."""
     need(re.fullmatch('[a-z0-9-]{1,100}', runid) is not None, 'RUN_MARKER')
-    selects = [(kind, kind, field, suffix) for kind, field, suffix in [('entries', 'device', ''), ('devicestatus', 'device', ''), ('treatments', 'enteredBy', '')]]
-    selects += [('entries', 'probe', 'device', '-probe')]
-    query = '\nUNION ALL\n'.join("SELECT tenant_id::text,'" + result + "',count(*) FROM nsdemo_" + domain + '.' + domain + " WHERE doc->>'" + field + "'='" + runid + suffix + "' GROUP BY 1" for domain, result, field, suffix in selects) + ';'
+    selects = [('entries', 'device', [('entries', ''), ('probe', '-probe')]), ('devicestatus', 'device', [('devicestatus', '')]),
+               ('treatments', 'enteredBy', [('treatments', '')])]
+    parts = []
+    for domain, field, kinds in selects:
+        table = 'nsdemo_' + domain + '.' + domain
+        if since_ms is None:
+            parts += ["SELECT tenant_id::text,'" + result + "',count(*) FROM " + table + " WHERE doc->>'" + field + "'='" + runid +
+                      suffix + "' GROUP BY 1" for result, suffix in kinds]
+            continue
+        column, literal = STORED_TIME[domain]
+        tenants = ('WITH RECURSIVE t AS ((SELECT tenant_id FROM ' + table + ' ORDER BY tenant_id LIMIT 1) UNION ALL '
+                   'SELECT (SELECT tenant_id FROM ' + table + ' WHERE tenant_id > t.tenant_id ORDER BY tenant_id LIMIT 1) '
+                   'FROM t WHERE t.tenant_id IS NOT NULL) SELECT tenant_id FROM t WHERE tenant_id IS NOT NULL')
+        counts = ','.join("count(*) FILTER (WHERE e.doc->>'" + field + "'='" + runid + suffix + "') AS n%d" % i
+                          for i, (_, suffix) in enumerate(kinds))
+        for i, (result, _) in enumerate(kinds):
+            parts.append("SELECT t.tenant_id::text,'" + result + "',c.n%d FROM (" % i + tenants + ') t CROSS JOIN LATERAL (SELECT ' +
+                         counts + ' FROM ' + table + ' e WHERE e.tenant_id=t.tenant_id AND e.' + column + ' >= ' +
+                         literal(since_ms) + ') c WHERE c.n%d > 0' % i)
+    return '\nUNION ALL\n'.join(parts) + ';'
+
+
+def stored(d, c, objects, runid, client=None, since_ms=None):
     values = {}
-    # Four counts by run marker, each over every stored document of its table.
-    for line in sql(d, c, objects, query, client, timeout=table_read_seconds(c)).splitlines():
+    for line in sql(d, c, objects, stored_query(runid, since_ms), client, timeout=table_read_seconds(c)).splitlines():
         tenant, kind, count = line.split('\t')
         need(kind not in values.setdefault(tenant, {}), 'SQL_DUPLICATE_GROUP')
         values[tenant][kind] = int(count)

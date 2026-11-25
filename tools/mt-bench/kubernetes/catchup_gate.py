@@ -20,6 +20,7 @@ import time
 DEFAULTS = {'windowSeconds': 300, 'pollSeconds': 30, 'deadlineSeconds': 3600, 'overdueGraceSeconds': 60,
             'toleranceTenants': 0}
 NAME = re.compile('[a-z][a-z0-9_]{0,62}')
+MISSED_SAMPLES = 3
 
 
 class NotCaughtUp(RuntimeError):
@@ -88,15 +89,28 @@ def wait(fetch, s, clock=time, log=None):
     """Sample until caught up (returns the record) or the deadline (raises NotCaughtUp with the record attached)."""
     began = clock.time()
     samples = []
+    missed = lost = 0
     while True:
-        samples.append(decode(fetch()))
+        try:
+            samples.append(decode(fetch()))
+            lost = 0
+        except Exception:
+            # One missed sample is a gap in the series, not the gate's answer. The stability window is still
+            # measured between samples that were read; MISSED_SAMPLES in a row end the wait as before.
+            missed, lost = missed + 1, lost + 1
+            if lost >= MISSED_SAMPLES:
+                raise
+            if log:
+                log({'missedSample': True, 'at': clock.time()})
+            clock.sleep(s['pollSeconds'])
+            continue
         if log:
             log(samples[-1])
         done = caught_up(samples, s)
         if done is not None:
             return {'verdict': 'CAUGHT_UP', 'settings': s, 'startedAt': began, 'caughtUpAtMs': samples[done]['readAtMs'],
                     'warmupSeconds': round((samples[done]['readAtMs'] - samples[0]['readAtMs']) / 1000, 1),
-                    'gateSeconds': round(clock.time() - began, 1), 'samples': samples}
+                    'gateSeconds': round(clock.time() - began, 1), 'missedSamples': missed, 'samples': samples}
         if clock.time() - began >= s['deadlineSeconds']:
             error = NotCaughtUp('K8S_CATCHUP_NOT_REACHED')
             error.record = {'verdict': 'UNMEASURED', 'code': 'K8S_CATCHUP_NOT_REACHED', 'settings': s, 'startedAt': began,

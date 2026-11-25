@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 import collections
 from datetime import datetime, timezone
 import hashlib
-from http.client import HTTPConnection
+from http.client import HTTPConnection, IncompleteRead
 import json
 import math
 import os
@@ -111,11 +111,11 @@ def remaining(until, maximum):
     return limit
 
 
-def post(port, tenant, rows, until, path='/api/v1/entries'):
+def post(port, tenant, rows, until, path='/api/v1/entries', *, host='127.0.0.1'):
     # Retries only refusals that precede processing (429/503 admission, connection refused):
     # a lost ACK is never retried, so a non-idempotent devicestatus batch cannot be doubled.
     for attempt in range(6):
-        conn = HTTPConnection('127.0.0.1', port, timeout=remaining(until, 120 if path != '/api/v1/entries' or len(rows) > ROWS else 30))
+        conn = HTTPConnection(host, port, timeout=remaining(until, 120 if path != '/api/v1/entries' or len(rows) > ROWS else 30))
         try:
             try:
                 conn.connect()
@@ -127,7 +127,11 @@ def post(port, tenant, rows, until, path='/api/v1/entries'):
                          headers={'Host': tenant['host'], 'Content-Type': 'application/json'})
             response = conn.getresponse()
             if 200 <= response.status < 300:
-                response.read()
+                try:
+                    response.read()
+                except IncompleteRead:
+                    # The API acknowledged the write. The fixture checks stored content in PostgreSQL.
+                    pass
                 return
             # Response bodies and tenant URLs can contain private data. Record only known codes and paths.
             try:
@@ -153,6 +157,11 @@ def run(spec, tenants, base, sql, until, window_seconds, *, verify_only=False, p
     """`bulk` (looping modes only): a seeder that writes the missing tenants' history some other way than
     HTTP (history_loader.StorageLoader); the readback that follows is the same."""
     validate(spec)
+    if 'continuation' in spec:
+        import history_continuation
+        require(bulk is None, 'CONTINUATION_REQUIRES_PRODUCT_API')
+        return history_continuation.run(spec, tenants, base, sql, until, window_seconds,
+                                        verify_only=verify_only, post_batch=post_batch, now=now)
     if is_looping(spec):
         return _looping(spec['mode']).run(spec, tenants, base, sql, until, window_seconds, verify_only=verify_only,
                               post_batch=post_batch, now=now, bulk=bulk)
@@ -221,6 +230,15 @@ def run(spec, tenants, base, sql, until, window_seconds, *, verify_only=False, p
                 storedDocBytes=sum(r['storedDocBytes'] for r in per_tenant), tenants=per_tenant)
 
 
+def eligible_through_ms(spec):
+    """When a fixture anchored at spec.anchorUnixMs stops being inside its clinical window. The work grant is
+    refused offline against this (kubernetes/budget.py) before a restore is paid for; `restored` applies it live."""
+    anchor = spec['anchorUnixMs']
+    if is_looping(spec) or spec['mode'] in SHAPES:
+        return anchor + MAX_STALE_4W_MS
+    return anchor - (ROWS-1)*STEP_MS + LOOKBACK_MS
+
+
 def restored(spec, until, window_seconds, *, now=time.time):
     """A restored fixture's receipt without a census. Its identity is the catalog key and the readback
     the import ran against the archive's logical digest; on reuse only the anchor's clinical window is
@@ -230,11 +248,7 @@ def restored(spec, until, window_seconds, *, now=time.time):
     anchor = spec['anchorUnixMs']
     at = int(now() * 1000)
     horizon = max(window_seconds*1000, math.ceil(until*1000)-at if until is not None else 0)
-    if is_looping(spec) or spec['mode'] in SHAPES:
-        fresh = at + horizon - anchor <= MAX_STALE_4W_MS
-    else:
-        fresh = at + horizon - LOOKBACK_MS <= anchor - (ROWS-1)*STEP_MS
-    require(anchor <= at and fresh, 'OUTSIDE_CLINICAL_WINDOW')
+    require(anchor <= at and at + horizon <= eligible_through_ms(spec), 'OUTSIDE_CLINICAL_WINDOW')
     return dict(version=1, history=spec, observedUnixMs=at, anchorAgeMs=at-anchor,
                 eligibilityThroughUnixMs=max(at+window_seconds*1000, math.ceil(until*1000) if until else 0),
                 measuredWindowSeconds=window_seconds, coldEntriesLookbackMs=LOOKBACK_MS, seededBatches=0)
@@ -388,7 +402,8 @@ def expected_4w(anchor, ordinal, days=DAYS_4W, device=DEVICE_4W):
 
 def _tables(sql):
     raw = sql("""SELECT c.relname, n.nspname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
-        WHERE c.relkind IN ('r','p') AND n.nspname LIKE 'nsdemo%' AND c.relname IN ('entries','devicestatus','treatments','profile');""")
+        WHERE (c.relkind IN ('r','p') OR (c.relkind='v' AND c.relname='devicestatus'))
+          AND n.nspname LIKE 'nsdemo%' AND c.relname IN ('entries','devicestatus','treatments','profile');""")
     found = {}
     for line in raw.splitlines():
         rel, nsp = line.split('\t')

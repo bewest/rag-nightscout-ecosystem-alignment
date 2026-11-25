@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -208,6 +209,12 @@ def run(packet, grant_path, expected_digest, group=None):
         outcome['verdict'] = getattr(exc, 'verdict', 'UNMEASURED')
         raise
     finally:
+        import write_outcomes
+        if (d/'load/result.json').is_file():
+            stage = k.document(d/'load/result.json')
+            if 'writeOutcomes' in stage:
+                outcome['writeOutcomes'] = stage['writeOutcomes']
+                write_outcomes.attach_access(outcome,d)
         k.write(attempt/'result.json', outcome)
         if (d/'load').is_dir():
             try:
@@ -249,22 +256,40 @@ def history_receipt(d, c, objects, client, history=profile.history):
     readback the import ran in place against the archive's logical digest before the Retain snapshot;
     the receipt carries that digest (`restoredFixture`, from the fixture record) and checks only the
     anchor's clinical window. The census it replaced scanned every stored row (about 17.6M at 10k
-    tenants), outlived 900 s on a freshly restored volume and failed w5-10k-k20 before load.
-    K8S_RESTORED_HISTORY_CENSUS=full is the operator's opt-in full readback (seeded-case limit)."""
+    tenants), outlived 900 s on a freshly restored volume and failed w5-10k-k20 before load."""
+    storage_plan = os.environ.get('NS_STORAGE_PARITY_CASE')
+    if storage_plan:
+        from storage_parity import prepaid_history
+        return prepaid_history.history_receipt(d, c, objects, client, storage_plan, k=k, execute=execute, history=history)
     until = k.timestamp(c['deadlines']['workUntil'])
     window = history.window(c['workload'])
     restored = bool(c.get('restoredHistory', False))
-    if restored and os.environ.get('K8S_RESTORED_HISTORY_CENSUS', '') != 'full':
-        receipt = history.restored(c['history'], until, window)
-        identity = c.get('restoredFixture') or {}
+    continuation = 'continuation' in c['history']
+    identity = c.get('restoredFixture') or {}
+    if continuation:
+        import history_continuation
+        selected = identity.get('catalog')
+        k.need(restored and isinstance(selected, str) and re.fullmatch('[0-9a-f]{16}', selected)
+               and selected != c['history']['continuation']['parentCatalogDigest'] and identity.get('fixtureId'),
+               'CONTINUATION_REQUIRES_DERIVED_FIXTURE')
+        clock = history.restored(c['history'], until, window)
+        proof = history_continuation.check_attestation(c['history'], identity, c['tenants'], clock['eligibilityThroughUnixMs'])
+    if restored:
+        receipt = clock if continuation else history.restored(c['history'], until, window)
         receipt.update(readback='NOT_RUN_ON_REUSE', restoredFixture=identity,
                        logicalSha256=identity.get('historyLogicalSha256'),
                        logicalSha256Source='import-time readback (fixture record)' if identity else 'UNRECORDED')
+        if continuation:
+            receipt.update(continuation=proof, logicalSha256Source='derived fixture SQL readback')
         return receipt
-    return history.run(c['history'], execute.roster(c), c['baseUrl'],
+    receipt = history.run(c['history'], execute.roster(c), c['baseUrl'],
                        lambda query: k.sql(d, c, objects, query, client, timeout=max(1, min(
                            int(os.environ.get('K8S_HISTORY_READ_SECONDS', '900')), until - k.time.time()))),
-                       until, window, verify_only=restored)
+                       until, window)
+    if continuation:
+        k.need(receipt['logicalSha256'] == identity['historyLogicalSha256']
+               and receipt['appendedStorageSha256'] == proof['appendedStorageSha256'], 'CONTINUATION_READBACK_CHANGED')
+    return receipt
 
 
 def require_preflight(pre, config):

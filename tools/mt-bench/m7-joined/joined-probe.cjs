@@ -122,6 +122,20 @@ async function primeViewers(out, selection) {
     initial: { connected: 0, firstFrames: 0, transports: {} },
     reconnect: null, elapsedMs: 0, status: 'RUNNING'
   };
+  // One row per tenant binds viewer offsets to the original roster, including unopened sockets.
+  // Only synthetic IDs and elapsed receive times leave the private roster.
+  const owners = args.viewerOwners ? JSON.parse(fs.readFileSync(args.viewerOwners, 'utf8')) : null;
+  let firstSocket = 0;
+  const planned = discovery ? tenants.map((tenant, index) => {
+    const count = viewers[index];
+    const owner = owners ? owners.byTenant[tenant.id] : null;
+    if (owners && (!Number.isInteger(owner) || owner < 0 || owner >= owners.members))
+      throw Error('M7_VIEWER_OWNER_BINDING');
+    const row = {tenant: tenant.id, owner, firstSocket, initialFirstFrameMs: Array(count).fill(null)};
+    firstSocket += count;
+    return row;
+  }) : null;
+  if (planned) progress.firstFrameEvidence = 'viewer-prime.json';
   let epoch = progress.initial;
   const stallMs = stallSeconds * 1000;
   function check() {
@@ -134,7 +148,7 @@ async function primeViewers(out, selection) {
     lastProgress = now;
     return true;
   }
-  function observe(slot, counters) {
+  function observe(slot, counters, tenant, socket) {
     let connected = false, received = false;
     slot.once('connect', () => {
       if (!advanced()) return;
@@ -145,6 +159,11 @@ async function primeViewers(out, selection) {
       if (received || !connected || !slot.connected || !advanced()) return;
       received = true;
       counters.firstFrames++;
+      if (planned) {
+        const row = planned[tenant];
+        const times = counters === progress.initial ? row.initialFirstFrameMs : row.reconnectFirstFrameMs;
+        times[socket - row.firstSocket] = Math.round(performance.now() - start);
+      }
       const name = slot.io.engine.transport.name;
       counters.transports[name] = (counters.transports[name] || 0) + 1;
       slot.off('dataUpdate', firstFrame);
@@ -175,7 +194,7 @@ async function primeViewers(out, selection) {
         }
         check();
         open(i, jwts[i]);
-        observe(sockets.at(-1).socket, epoch);
+        observe(sockets.at(-1).socket, epoch, i, sockets.length - 1);
         progress.opened++;
         // Never catch up a delayed scheduler by opening a burst.
         nextOpen = performance.now() + 1000 / opensPerSecond;
@@ -193,7 +212,8 @@ async function primeViewers(out, selection) {
       if (!TOTAL) throw Error('M7_VIEWER_RECONNECT_EMPTY');
       epoch = progress.reconnect = { connected: 0, firstFrames: 0, transports: {} };
       for (const s of sockets) s.socket.disconnect();
-      for (const s of sockets) observe(s.socket, epoch);
+      if (planned) for (const row of planned) row.reconnectFirstFrameMs = Array(row.initialFirstFrameMs.length).fill(null);
+      sockets.forEach((s, socket) => observe(s.socket, epoch, s.index, socket));
       for (const s of sockets) s.socket.connect();
       await waitForFrames();
     }
@@ -207,22 +227,73 @@ async function primeViewers(out, selection) {
     }
     arm();
   });
+  function recordIncomplete(code) {
+    progress.status = 'INCOMPLETE';
+    progress.code = code;
+    progress.connectedAtStop = sockets.reduce((count, slot) => count + Number(slot.connected), 0);
+    progress.reasons = { ...reasons };
+  }
+  function saveProgress() {
+    progress.elapsedMs = performance.now() - start;
+    progress.lastProgressElapsedMs = lastProgress - start;
+    if (planned) {
+      const byOwner = owners ? Array.from({length: owners.members}, (_, ordinal) =>
+        ({ordinal, requested: 0, initialFirstFrames: 0, reconnectFirstFrames: 0})) : null;
+      if (byOwner) for (const row of planned) {
+        const totals = byOwner[row.owner];
+        totals.requested += row.initialFirstFrameMs.length;
+        totals.initialFirstFrames += row.initialFirstFrameMs.filter(time => time !== null).length;
+        totals.reconnectFirstFrames += row.reconnectFirstFrameMs?.filter(time => time !== null).length || 0;
+      }
+      const file = path.join(signalDir, progress.firstFrameEvidence);
+      const scratch = file + '.private.json';
+      fs.writeFileSync(scratch, JSON.stringify({status: progress.status, code: progress.code,
+        elapsedMs: progress.elapsedMs, opened: progress.opened, ownerRule: owners?.rule, byOwner, tenants: planned}) + '\n', {mode: 0o600});
+      fs.renameSync(scratch, file);
+    }
+    savePartial();
+  }
+  // The controller can end discovery while the stock sockets are still opening.
+  // Capture their state before closing sockets and preserve signal termination.
+  function interrupted() {
+    try {
+      recordIncomplete('M7_VIEWER_SETUP_INTERRUPTED');
+      saveProgress();
+    } catch {
+      console.error('M7_VIEWER_SETUP_RECEIPT_UNAVAILABLE');
+    } finally {
+      process.kill(process.pid, 'SIGTERM');
+    }
+  }
+  // Publish during a long prime so the campaign's progressive uploader can seal the latest sample
+  // even when a controller is lost without delivering SIGTERM to this process.
+  let checkpoint;
+  function checkpointAfterDelay() {
+    const previous = lastProgress;
+    checkpoint = setTimeout(() => {
+      if (lastProgress !== previous) saveProgress();
+      checkpointAfterDelay();
+    }, 5000);
+  }
+  if (discovery) {
+    saveProgress();
+    checkpointAfterDelay();
+    process.once('SIGTERM', interrupted);
+  }
   try {
     await Promise.race([work(), expiry]);
     progress.status = 'COMPLETE';
   } catch (error) {
-    progress.status = 'INCOMPLETE';
-    progress.code = error.message === 'M7_VIEWER_SETUP_STALLED'
-      ? error.message : 'M7_VIEWER_SETUP_INCOMPLETE';
-    progress.reasons = { ...reasons };
+    recordIncomplete(error.message === 'M7_VIEWER_SETUP_STALLED'
+      ? error.message : 'M7_VIEWER_SETUP_INCOMPLETE');
     for (const s of sockets) s.socket.close();
     throw Error(progress.code);
   } finally {
     stopped = true;
     clearTimeout(timer);
-    progress.elapsedMs = performance.now() - start;
-    progress.lastProgressElapsedMs = lastProgress - start;
-    savePartial();
+    clearTimeout(checkpoint);
+    if (discovery) process.off('SIGTERM', interrupted);
+    saveProgress();
   }
 }
 
@@ -232,6 +303,7 @@ let retrying = false;
 const serverDisconnectAt = []; // client-observed server-initiated disconnects (all phases), for the timeline
 function open (index, jwt) {
   const t = tenants[index];
+  const socketIndex = sockets.length;
   const s = { index, frames: [], connected: false, connects: 0, serverDisconnects: 0 };
   s.socket = io('http://' + t.host + ':' + base.port, { transports: viewerSetup?.transport === 'websocket-first' ? ['websocket','polling'] : ['polling'], tryAllTransports: true, agent, reconnection: true, reconnectionDelay: 500, reconnectionDelayMax: 5000, timeout: 20000 });
   s.socket.on('connect', () => { s.connected = true; s.connects++; s.socket.emit('authorize', { client: 'web', token: jwt, history: 1, status: true }, () => {}); });
@@ -248,18 +320,30 @@ function open (index, jwt) {
       const keys = {entries: writeKeys(frame?.sgvs, 'device', 'date'),
         devicestatus: writeKeys(frame?.devicestatus, 'device', 'created_at'),
         treatments: writeKeys(frame?.treatments, 'enteredBy', 'date')};
+      const extra = {};
+      for (const [domain, rows, marker, timeField] of [
+        ['profile',frame?.profiles,'enteredBy','mills'], ['treatments',frame?.treatments,'enteredBy','date'],
+        ['probe',frame?.sgvs,'device','date']]) {
+        const matches = [];
+        for (const row of Array.isArray(rows) ? rows : []) {
+          if (row?.[marker] !== args.runid + (domain === 'probe' ? '-probe' : '') || row.action === 'remove') continue;
+          const key = row[timeField] ?? row.mills ?? Date.parse(row.created_at);
+          if (Number.isSafeInteger(key)) matches.push([key,domain === 'treatments' ? row.eventType : '']);
+        }
+        if (matches.length) extra[domain] = matches;
+      }
       frameLedger.write(JSON.stringify({event: 'viewer-frame', version: 2, run: args.runid, tenant: t.id,
-        socket: sockets.indexOf(s), atMs: at, delta: frame?.delta === true, keys}) + '\n');
+        socket: socketIndex, atMs: at, delta: frame?.delta === true, keys, ...(Object.keys(extra).length ? {documents:extra} : {})}) + '\n');
     }
     if (transport.frames) {
       const rows = frame?.sgvs || [], evidence = transport.frames;
       if (evidence.rows.length < 4096) {
         const ids = rows.slice(0,1024).map(value => String(value._id));
-        evidence.rows.push({tenant:t.id,socket:sockets.indexOf(s),ids,at});
+        evidence.rows.push({tenant:t.id,socket:socketIndex,ids,at});
         if (ids.length !== rows.length) evidence.overflow = true;
       } else evidence.overflow = true;
     }
-    for (const sgv of frame?.sgvs || []) { const proof=pending.get(t.id+':'+sgv.mills);if(proof&&completionSource){proof.clientFrames??=new Map();if(!proof.clientFrames.has(s))proof.clientFrames.set(s,{atMono:performance.now(),socket:sockets.indexOf(s),connects:s.connects,transportId:s.socket.id,sgv:{_id:String(sgv._id),mills:sgv.mills,mgdl:sgv.mgdl}});} const p = pending.get(t.id + ':' + sgv.mills); if (p && !p.seen.has(s)) { p.seen.add(s); p.latencies.push(at - p.sent); } }
+    for (const sgv of frame?.sgvs || []) { const proof=pending.get(t.id+':'+sgv.mills);if(proof&&completionSource){proof.clientFrames??=new Map();if(!proof.clientFrames.has(s))proof.clientFrames.set(s,{atMono:performance.now(),socket:socketIndex,connects:s.connects,transportId:s.socket.id,sgv:{_id:String(sgv._id),mills:sgv.mills,mgdl:sgv.mgdl}});} const p = pending.get(t.id + ':' + sgv.mills); if (p && !p.seen.has(s)) { p.seen.add(s); p.latencies.push(at - p.sent); } }
   });
   sockets.push(s);
 }
@@ -358,16 +442,22 @@ function open (index, jwt) {
     const t = tenants[i]; const date = Date.now() - 60000 + (k % 1000);
     const p = { sentMono:performance.now(), sent: Date.now(), seen: new Set(), latencies: [], expected: viewers[i] };
     pending.set(t.id + ':' + date, p);
-    const e = { clientProofVersion:3, expectedSockets:sockets.flatMap((s,i)=>s.index===tenants.indexOf(t)?[i]:[]), date, sentMono:p.sentMono, tenant: t.id, sent: p.sent, acked: null, stamp: null, evaluatedAt: null };
+    const e = { clientProofVersion:3, expectedSockets:sockets.flatMap((s,i)=>s.index===tenants.indexOf(t)?[i]:[]), date, sentMono:p.sentMono, tenant: t.id, sent: p.sent, acked: null, stamp: null, evaluatedAt: null }; p.record = e;
     if(writerBaseline){
       const [generation,before]=writerBaseline.tenants[t.id]||[];
       e.writerTarget={identity:writerBaseline.identity,generation,before};
     }
     evalPending.push(e);
     const attempt=accounting?accounting.begin(t.id):null;
+    const identity = {run:args.runid, tenant:t.id, domain:'probe', key:String(date), startedAtMs:p.sent};
+    const evidence = row => {
+      if (frameLedger) fs.appendFileSync(path.join(signalDir,'probe-writes.jsonl'),JSON.stringify({...identity,...row})+'\n',{mode:0o600});
+    };
+    evidence({outcome:'pending'});
     writers.push(request('POST', t, '/api/v1/entries?token=' + encodeURIComponent(t.token),
       [{ type: 'sgv', sgv: 100 + (date % 50), date, dateString: new Date(date).toISOString(), direction: 'Flat', device: args.runid + '-probe' }]).then(r => {
       if(accounting)accounting.settle(attempt,r.status);
+      evidence({outcome:r.status===200?'accepted':r.status===0||r.status>=500?'uncertain':'refused',status:r.status,responseAtMs:r.responseAt??Date.now()});
       if (r.status === 200) { writes.ok++; byTenant[t.id] = (byTenant[t.id] || 0) + 1; e.acked = r.responseAt; e.acceptedMono=r.responseMono; e.sentMono=r.requestStart; } else { writes.failed++; e.evaluatedAt = -1; }
     }));
     if(completionSource){const until=Date.now()+PROBE;while(Date.now()<until&&!fs.existsSync(path.join(signalDir,'.restart')))await sleep(Math.min(1000,until-Date.now()));}else await sleep(PROBE);
@@ -384,12 +474,16 @@ function open (index, jwt) {
   await sleep(args.viewerDrainUntil ? Math.max(0, viewerDrainEnd - Date.now()) : 10000);
   polling = false; await poller;
   const w1 = Date.now();
-  const latencies = [...pending.values()].flatMap(p => p.latencies);
-  const firstSocket = [...pending.values()].filter(p => p.latencies.length).map(p => Math.min(...p.latencies));
+  // Viewer delivery is scored over accepted writes. A refused write (HTTP 503) is the HTTP stage's finding; frames a
+  // refused write nevertheless produced are reported apart and never count as delivered or expected.
+  const accepted = [...pending.values()].filter(p => p.record.acked !== null), unaccepted = [...pending.values()].filter(p => p.record.acked === null);
+  const latencies = accepted.flatMap(p => p.latencies);
+  const firstSocket = accepted.filter(p => p.latencies.length).map(p => Math.min(...p.latencies));
   out.window = { hotTenantWriteToFrameMs: stats([...pending].filter(([key])=>key.startsWith(tenants[0].id+':')).flatMap(([,value])=>value.latencies)), coldTenantWriteToFrameMs: stats([...pending].filter(([key])=>!key.startsWith(tenants[0].id+':')).flatMap(([,value])=>value.latencies)), ms: w1 - w0, writes, sockets: sockets.length, connectedAtEnd: sockets.filter(s => s.connected).length,
     serverDisconnectsInWindow: sockets.filter(s => s.serverDisconnects).length,
     writeToFrameMs: stats(latencies), writeToFirstFrameMs: stats(firstSocket), deliveredFrames: latencies.length,
-    expectedFrames: [...pending.values()].reduce((n,p)=>n+p.expected,0),
+    expectedFrames: accepted.reduce((n,p)=>n+p.expected,0),
+    unacceptedWrites: { count: unaccepted.length, expectedFrames: unaccepted.reduce((n,p)=>n+p.expected,0), deliveredFrames: unaccepted.reduce((n,p)=>n+p.latencies.length,0) },
     writeToEvaluationMs: stats(evalLatencies), evaluationMissedWithin120s: evalMissed.length, reasons: { ...reasons } };
   if (witnessSql === 'off') {
     out.window.writeToEvaluationMs = null;

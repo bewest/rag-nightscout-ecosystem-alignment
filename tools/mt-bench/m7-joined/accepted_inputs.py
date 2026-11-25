@@ -57,7 +57,7 @@ DB_IDENTITY = """json_build_array((pg_control_system()).system_identifier::text,
                   (pg_control_checkpoint()).timeline_id, current_database())"""
 
 
-def writer_queries(config, run):
+def writer_queries(config, run, *, inputs=None):
     writer = config['writerDriven']
     require(isinstance(writer, dict) and config.get('kind') == 'evaluator-work-v2' and not config.get('native'),
             'M7_INPUT_SOURCE_BINDING')
@@ -79,6 +79,7 @@ def writer_queries(config, run):
     # previous run cannot qualify on its old stamp, even if the name is reused.
     baseline = (HERE/'accepted-writer-baseline.sql').read_text()
     sql = (HERE/'accepted-writer-inputs.sql').read_text()
+    sql = sql.replace('@inputRows@', inputs or (HERE/'accepted-writer-rows.sql').read_text())
     for key, value in bindings.items():
         sql = sql.replace('@' + key + '@', value)
         baseline = baseline.replace('@' + key + '@', value)

@@ -94,7 +94,7 @@ class ClinicalSql(unittest.TestCase):
 
     def test_read_count_byte_and_local_cost_measurement(self):
         results=[]
-        for label,reader in [('full-census',lambda:k.sql(self.d,self.c,self.objects,'SELECT synthetic_clinical();',self.client)),
+        for label,reader in [('baseline-pod',lambda:k.sql(self.d,self.c,self.objects,'SELECT synthetic_clinical();',self.client)),
                              ('clinical-postgres',self.read)]:
             self.calls.clear();self.sqls.clear();started=time.perf_counter();cpu=time.process_time()
             self.assertEqual(reader(),'exact-clinical-row\n')
@@ -102,7 +102,7 @@ class ClinicalSql(unittest.TestCase):
                 'sqlExecs':len(self.sqls),'sqlRequestBytes':len(self.sqls[0]),'sqlResponseBytes':len(b'exact-clinical-row\n'),
                 'wallSeconds':time.perf_counter()-started,'observerProcessCpuSeconds':time.process_time()-cpu,
                 'transport':'synthetic API/SQL in process; no network or DB timing'})
-        self.assertGreater(results[0]['apiGets'],results[1]['apiGets'])
+        self.assertEqual(results[0]['apiGets'],0)   # k.sql reads through the baseline's Pod, with no census
         self.assertEqual(results[1]['apiGets'],6)
         print('CLINICAL_SQL_OBSERVER_COST '+json.dumps(results,sort_keys=True))
 

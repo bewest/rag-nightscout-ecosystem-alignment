@@ -968,3 +968,24 @@ The maintainer assigned the two prepaid workers to the storage comparison throug
 | Migration budget | **Reproduced.** A synthetic Kubernetes render supplied 179,000 ms for the concurrent index build. PostgreSQL reported that value at execution and 60,000 ms for the following ledger statement. |
 | Local qualification | **Reproduced.** All seven ordinary tiers passed. The 125-file corpus on MongoDB 8.0.34 and PostgreSQL 16.15 recorded 1,189 passing, two optional measurements pending and zero failures. Three additional native VCPool PostgreSQL/Vault cases passed separately. Each of the three browsers passed 697 cases. All 60 Kubernetes binding tests, both golden renders, alert checks and PR preflight passed. |
 | Evidence | Retained local handoff `/mnt/data/nightscout-workspace/artifacts/handoffs/HANDOFF-joined-realtime-api-candidate-20261124.md`. The prepaid history-depth comparison uses separate source and image pins. Capacity on the joined pair remains unmeasured. |
+
+### Older history under matched multitenant traffic (2026-11-24)
+
+**Reproduced on the existing prepaid workers.** Two sequential 180-second cases ran core `8e43602ed292`, deploy `f39142e57752` and harness `e40134fdddf4`. Four synthetic tenants shared one evaluator and two realtime owners. Two tenants had two viewers each. The deep case added 1,152 older SGVs per tenant. The recent fixture digest, tenant and viewer assignments, role placement and requests, writer resources, and upload totals by tenant and document shape matched. The native driver issued and completed all 282 scheduled requests in each case.
+
+| Measurement | Shallow | Deep |
+|---|---:|---:|
+| Clinical rows examined per latest SGV request, one returned | 2 | 2 |
+| Clinical rows examined per recent treatments request, four returned | 8 | 8 |
+| Clinical rows examined per v3 history request, ten returned | 597 | 1,749 |
+| Warm evaluator clinical rows / CPU ms per durable completion | 1,366.6 / 256.2 | 1,312.2 / 250.4 |
+| Replacement-ready evaluator clinical rows / CPU ms per durable completion | 1,301.8 / 324.3 | 1,612.5 / 308.1 |
+| Evaluator replacement ready, seconds | 7.010 | 6.764 |
+
+Each route had eight successful measured reads after warm-up. The history request examined one additional row for each older SGV added to the queried tenant. Warm intervals covered 29 completions each. The intervals after replacement readiness covered 33 and 31. One pair on shared workers establishes the observed CPU and row counts. A repeat at 5k should measure recent and old history cursors separately, retain per-document and per-viewer outcomes, and repeat the evaluator restart across equivalent completion mixes.
+
+**Reproduced write and setup controls.** In each arm 167 ordinary documents and 22 probe writes were acknowledged, present in independent storage readback and covered by durable output. All 172 expected deliveries arrived for the 86 viewed writes. The remaining 103 writes belonged to unviewed tenants. Before load the wrong-host socket received HTTP 403 before Engine.IO opened. After drain it connected, received zero frames and was closed by the server. REST produced an application 401. Both final experiment verdicts were OBSERVED and capacity remained NOT_GRANTED. The separate interrupted prime sealed five of 16 first frames by viewer and owner. The relation-size control observed 179,000 ms on the executing concurrent index build and 60,000 ms on the following migration ledger write.
+
+**Reproduced fixture and replay controls.** With 151 documents appended and 25,344 additional older SGVs in a separate PostgreSQL comparison, the previous checks visited 5,927 and 56,479 rows. The bounded checks visited 153 at both depths. Independent final verification took median 321.441 and 323.702 ms. The fast check caught terminal parent SGV loss and altered appends. The full import audit caught a deliberately removed interior treatment that the fast check accepted. Sealed 3k, 5k and successor 3k replays matched 184,279, 248,018 and 184,331 known acknowledgement-to-viewer pairs respectively. Their per-document storage and durable coverage remain UNMEASURED, including the identities of 21,699 uncertain 5k requests.
+
+Retained evidence `downstream-harness-20261124/integration/matched-result.json`, `fixture/receipt.json`, `setup/setup-results.json` and `verdict/replay-receipt.json` under the same artifact directory. Kubernetes confirmed absence of the four owned namespaces, their trust bindings and labelled workload and storage resources. The local lane handoff is `/mnt/data/nightscout-workspace/artifacts/handoffs/HANDOFF-downstream-harness-20261124.md`.

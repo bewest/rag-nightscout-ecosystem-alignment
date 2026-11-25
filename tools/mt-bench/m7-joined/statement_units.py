@@ -7,8 +7,8 @@ no actor and writes nothing unless the CLI is given an output path.
 Units:
   evaluator cycle    completed work delta, including its timer-cycle subset
   REST request       k6 scenario_request_attempts (setup JWT exchanges excluded)
-  realtime delivery  realtime delivery.completed counter delta; one delivery is a
-                     tenant update the service completed, NOT one client frame
+  realtime delivery  legacy delivery.completed counter delta (completed tenant updates).
+                     Successor inspection reports stage entries and leaves this unit unavailable.
 
 Scope: pg_stat_statements top-level calls and total_exec_time. Statements inside
 functions are not counted separately. Execution time is not PostgreSQL CPU.
@@ -123,16 +123,22 @@ def _units(load):
     costs = realtime_costs.assess(json.loads((load / 'before-realtime-costs.json').read_text()),
                                   json.loads((load / 'after-realtime-costs.json').read_text()))
     deliveries = None
-    if costs.get('status') == 'MEASURED':
+    delivery_evidence = {
+        'status': 'NO-INSTRUMENT',
+        'reason': costs.get('reason', 'M7_REALTIME_COST_DELIVERY_UNAVAILABLE'),
+    }
+    if costs['status'] == 'MEASURED':
         rows = [s['deliveryDelta'] for s in costs['services'].values()]
-        if all(r.get('status') == 'MEASURED' for r in rows):
+        if all(r['status'] == 'MEASURED' for r in rows):
             deliveries = sum(r['counterDelta']['completed'] for r in rows)
+            delivery_evidence = {'status': 'MEASURED'}
     return {
         'evaluatorCycles': work,
         'evaluatorCycleParts': {'completedWorkDelta': work, 'completedTimeDelta': time},
         'restRequests': attempts,
         'restRequestsByShape': by_shape,
         'realtimeDeliveries': deliveries,
+        'realtimeDeliveryEvidence': delivery_evidence,
     }
 
 

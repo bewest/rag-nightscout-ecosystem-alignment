@@ -234,6 +234,11 @@ def readback(manifest, tenants, sql, now=time.time):
     spec = manifest['provenance']['history']
     receipt = populated_history.run(spec, tenants, 'http://127.0.0.1:9', sql, None, 0, verify_only=True, now=now)
     need(receipt['logicalSha256'] == manifest['provenance']['historyLogicalSha256'], 'READBACK_MISMATCH')
+    if 'continuation' in spec:
+        import history_continuation
+        history_continuation.audit_parent(sql, populated_history._tables(sql), sorted(tenants, key=lambda row: row['host']), spec)
+        proof = history_continuation.check_attestation(spec, manifest['provenance'], len(tenants), receipt['eligibilityThroughUnixMs'])
+        need(proof['appendedStorageSha256'] == receipt['appendedStorageSha256'], 'READBACK_MISMATCH')
     return {k: receipt[k] for k in ('logicalSha256', 'rows', 'collections', 'observedUnixMs')}
 
 
@@ -369,7 +374,7 @@ def export_k8s(fixture_dir, archive, context, namespace, run_id, jsonnet, librar
     rows = json.loads((Path(fixture_dir)/fc.SECRETS).read_bytes())
     provenance = {key: manifest[key] for key in ('tenants', 'appImage', 'postgresImage', 'coreCommit', 'deployCommit',
                                                  'alignmentCommit', 'history', 'historyLogicalSha256', 'key',
-                                                 'inputTransport') if key in manifest}
+                                                 'inputTransport', 'continuation') if key in manifest}
     source = {'platform': 'kubernetes', 'fixtureId': manifest['fixtureId'], 'pgdata': PGDATA['kubernetes'],
               'node': node}
     result = write_manifest(directory, parts, provenance, rows, source, postgres)
@@ -447,7 +452,7 @@ def _import(archive, manifest, tenants, k, fixture_dir, namespace, run_id, jsonn
     snapshots = fc.snapshot_objects(jsonnet, library, namespace, run_id, chosen)
     provenance = {key: prov[key] for key in ('tenants', 'appImage', 'postgresImage', 'coreCommit', 'deployCommit',
                                              'alignmentCommit', 'history', 'historyLogicalSha256', 'key',
-                                             'inputTransport') if key in prov}
+                                             'inputTransport', 'continuation') if key in prov}
     provenance['archive'] = {'sha256': file_sha256(Path(archive)/ARCHIVE), 'source': manifest['source']}
     if provenance.get('postgresImage') != postgres_image_ref:
         # The restore path compares the fixture's image with the pullable reference a case renders; keep

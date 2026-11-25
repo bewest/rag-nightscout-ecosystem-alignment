@@ -3,6 +3,7 @@ import copy
 import unittest
 
 import kube_adapter  # noqa: F401  (puts m7-joined on the path)
+import budget
 import plannable as p
 import workload_runtime as runtime
 import looping_driver
@@ -78,6 +79,7 @@ class LoopingV2(unittest.TestCase):
         self.assertEqual([row['id'] for row in selected], [str(i) for i in range(47)])
         self.assertEqual(runtime.viewer_roster(config, full, need), selected)
         self.assertEqual(explained['stockViewers'], sum(runtime.viewer_plan.mix_counts(traffic['viewerSetup']['mix'], 47)))
+        self.assertEqual(budget.viewer_sockets(dict(traffic, logicalPollingClients=1), 47), explained['stockViewers'])
         seeded = looping_driver.annotate(base['history'], full, selected)
         kinds = [row['loopKind'] for row in seeded]
         expected = {'w_treatments_v3': 47 - kinds.count(None),

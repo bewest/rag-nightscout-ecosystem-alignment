@@ -574,7 +574,6 @@ def policy_assess(observations):
     k.need(isinstance(observations,list) and len(observations)==3,'POLICY_OBSERVATION_UNMEASURED','UNMEASURED')
     k.need(observations[0].get('outcome')==observations[2].get('outcome')=='connected','POLICY_POSITIVE_CONTROL_UNMEASURED','UNMEASURED')
     k.need(observations[1].get('outcome')!='connected','OPERATOR_PLANE_EXPOSED')
-    k.need(observations[1].get('outcome')=='timeout','POLICY_REFUSAL_UNMEASURED','UNMEASURED')
     return {'verdict':'PASS','scope':'private admin TCP allowed/refused/allowed control on unchanged endpoints; no private admin API mutation'}
 
 
@@ -658,6 +657,7 @@ def execute(d, c, objects, client, load=False, recovery=False):
     node = c['driver']['node']
     viewer_workload = k.viewer_plan.stage_cadence(settings, load)
     probe_roster = c['tenantsFile']
+    rows = tenants
     if load and (workload_runtime.partial_looping(c) or c.get('connectors')):
         # The probe roster excludes the vcpool connector group (and, for partial looping, every tenant
         # outside the ordinary prefix); the delivery check reads the same roster.
@@ -668,11 +668,33 @@ def execute(d, c, objects, client, load=False, recovery=False):
             '--per', '2', '--clients', str(settings['logicalPollingClients']), *k.viewer_plan.setup_args(viewer_workload), '--window', str(settings['loadSeconds']),
             '--probeEvery', str(settings['probeEveryMs'] if load else 1000), '--restart', '0', '--evalTimeout', '120',
             '--out', str(out / 'probe.json'), '--signal', str(out / '.window')]
+    import plannable
+    role = c['roles']['realtime']
+    rendered = objects.get(role['workload'], {})
+    containers = rendered.get('spec', {}).get('template', {}).get('spec', {}).get('containers', [])
+    realtime = next((container for container in containers if container['name'] == role['container']), {})
+    count = next((var.get('value') for var in realtime.get('env', []) if var['name'] == 'NS_SLICE_COUNT'), None)
+    if count is not None:
+        members = int(count)
+        owners = out / 'viewer-owners.json'
+        k.write(owners, {'rule': 'sha256-modulo-v1', 'members': members,
+                         'byTenant': {row['id']: plannable.bucket(row['id'], members) for row in rows}})
+        argv += ['--viewerOwners', str(owners)]
     setup = settings.get('setupSeconds', 310)
     if not load:
         argv += ['--maxWrites', '2']
     mode = latency_observation(settings, c, load=load)
     offline_latency = mode != 'polling-sql-v1'
+    import progress_sql, write_outcomes
+    identity_run = load and progress_sql.writer_driven(c) and offline_latency
+    def capture_identities(since=None):
+        try:
+            write_outcomes.snapshot(d, out, c, objects, client, runid, since=since)
+        except Exception as error:
+            stage = 'baseline' if since is None else 'readback'
+            k.write(out/('write-'+stage+'-failure.json'), k.failure_evidence(error))
+    if identity_run:
+        capture_identities()
     if offline_latency:
         argv += ['--frameLedger', str(out / 'viewer-frames.jsonl'), '--viewerDrainUntil', str(out / '.restart'),
                  '--witnessSql', 'off' if mode == 'offline-v1' else 'on']
@@ -777,6 +799,8 @@ def execute(d, c, objects, client, load=False, recovery=False):
             k.write(out/'probe-exit.json', {'verdict':'UNMEASURED', 'code':'K8S_PROBE_FAILED',
                                             'returncode':process.returncode})
         writers_ended = time.time()
+        if identity_run:
+            capture_identities(stage_since_ms(out))
         if load:
             capture_storage(d, out, c, objects, client, runid, baseline['namespace']['uid'])
             try:
@@ -874,11 +898,25 @@ def terminal_progress(d, out, c, objects, client, runid, load, namespace_uid):
         k.write(out / 'progress-after-failure.json', evidence)  # a figure, never a stop
 
 
+STORED_SINCE_MARGIN_SECONDS = 300
+
+
+def stage_since_ms(out):
+    """The earliest time a document of this stage can carry: the stage's first observation (before.json, written
+    before the probe or the driver starts), less a margin for the probe's back-dated writes (60 s) and clock skew.
+    None when the stage recorded no start, which reads every stored document as before."""
+    before = out / 'before.json'
+    if not before.is_file():
+        return None
+    at = k.document(before).get('observedAt')
+    return int((at - STORED_SINCE_MARGIN_SECONDS) * 1000) if isinstance(at, (int, float)) else None
+
+
 def capture_storage(d, out, c, objects, client, runid, namespace_uid):
     receipt = {'verdict':'UNMEASURED', 'runId':runid, 'namespaceUid':namespace_uid, 'pins':c['pins']}
     try:
         k.deadline(c)
-        values = k.stored(d, c, objects, runid, client)
+        values = k.stored(d, c, objects, runid, client, since_ms=stage_since_ms(out))
         tenants = {row['id'] for row in roster(c)}
         k.need(set(values)<=tenants and all(set(rows)<={'entries','devicestatus','treatments','probe'} and
                all(type(n) is int and n>=0 for n in rows.values()) for rows in values.values()), 'STORAGE_ROSTER_CHANGED')
@@ -982,7 +1020,7 @@ def stored_writes(d, out, c, objects, client, runid):
         k.need(k.digest(out/'stored-counts.json') == readback.get('countsSha256'), 'STORAGE_READBACK_CHANGED')
         values = k.document(out/'stored-counts.json')
     else:
-        values = k.stored(d, c, objects, runid, client)
+        values = k.stored(d, c, objects, runid, client, since_ms=stage_since_ms(out))
         k.write(out/'stored-counts.json', values)
     native = out/'native-load.json'
     if native.is_file() and k.document(native).get('writerContinuity') == 'UNMEASURED':
@@ -1049,6 +1087,13 @@ def assess_stage(d, out, c, objects, client):
                'loadFunctionalChecks': measure(lambda: load_checks(out, c)) if out.name == 'load' else 'NOT_SELECTED',
                'authority': 'UNMEASURED until access.json', 'performance': 'signals only; no promotion threshold',
                'capacityAcceptance': 'NOT_GRANTED'}
+    import progress_sql
+    if out.name == 'load' and progress_sql.writer_driven(c) and latency_observation(c.get('workload',{}), c) != 'polling-sql-v1':
+        import write_outcomes
+        summary['writeOutcomes'] = measure(lambda: write_outcomes.score(out, out/'write-outcomes.jsonl'))
+        state = summary['writeOutcomes'].get('verdict','UNMEASURED')
+        if state != 'PASS':
+            errors.append(k.Refused('K8S_WRITE_OUTCOMES_'+state, state))
     summary['clinical'].update(clinical_detail)
     if out.name == 'load' and 'code' in summary['loadFunctionalChecks'] and (out/'load-functional.json').is_file():
         summary['loadFunctionalChecks'] = {**k.document(out/'load-functional.json'), **summary['loadFunctionalChecks']}

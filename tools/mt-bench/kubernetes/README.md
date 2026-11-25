@@ -184,11 +184,7 @@ The access witness checks both own-token exchanges, both cross-tenant refusals, 
 
 For an independent database observation within the original work deadline, run
 `adapter.py observe-sql PACKET NEW_DIRECTORY`. It checks the candidate database
-epoch, requires the original Ready PostgreSQL Pod, and counts the source
-primer's stored seed rows and distinct tenants. That count reads every stored
-entry, so it runs apart from the epoch read under a fixed 10 s server-side
-limit; past it `seedCensus`, `storedRows` and `storedTenants` are `UNMEASURED`
-and the rest of the observation is kept. Setup Pod retirement requires the
+epoch and requires the original Ready PostgreSQL Pod. Setup Pod retirement requires the
 original Job UID, recognized terminal condition and original Pod controller
 identity. Before/after captures retain serving Pod UIDs, Job failure and last
 observed exit codes. Missing exits stay UNMEASURED. Full workload admission
@@ -207,6 +203,14 @@ each fixture's independent outcome.
 Change `population`, `logicalPollingClients`, `workloadScale`, `loadSeconds`,
 `setupSeconds` and `drainSeconds` in the stable workload definition to select
 another point. `setupSeconds` begins with ordinary driver JWT setup.
+During discovery, `viewer-prime.json` records the elapsed milliseconds to the first stock
+frame for each planned socket, with separate initial and reconnect observations. A null
+entry means the probe has yet to observe that socket's first frame. Tenant rows identify
+the first socket index and the expected realtime owner under the rendered slice count.
+Each ordinal has its own requested and received counts, including empty ordinals. The
+probe checkpoints progress during the ramp, on SIGTERM and at completion. After a lost
+controller the interrupted campaign seal contains the last uploaded checkpoint.
+
 Viewer priming uses the separately configurable `workload.viewerSetup`
 progress wait and connection ramp. The [runner guide](../m7-joined/RUNNER.md#phase-clocks-and-local-discovery-to-completion)
 describes the equivalent local `viewer-setup` fields. Commission and recovery
@@ -982,6 +986,39 @@ rescore --metrics-load LOAD_DIR` adds them beside the HTTP accounting. An image 
 `NO-INSTRUMENT`, never zero. The figures are reported beside the verdicts and do not change them.
 [Capacity and comparison modes](workloads/README.md)
 
+### Budgets and the offline preflight
+
+Every time and size budget of a campaign is derived from its plan (`budget.py`) and refused offline before
+anything is created:
+
+```sh
+python3 -B tools/mt-bench/kubernetes/campaign.py preflight MANIFEST [--at TIME] [--images]
+python3 -B tools/mt-bench/kubernetes/preflight.py case CASE_DIRECTORY     # a prepared or collected case
+python3 -B tools/mt-bench/kubernetes/preflight.py prepull MANIFEST --case CASE_DIRECTORY
+```
+
+A point's native work grant is attach + the catch-up gate's deadline + viewer prime (sockets over the open
+rate) + JWT setup (tenants over the concurrency, at the measured exchange time) + load + drain + export; the
+case's grant adds the template's platform allowance. `phases.workSeconds` is written from it, not authored.
+The refusals are `K8S_GRANT_AFTER_FIXTURE_ELIGIBILITY` (a restored fixture leaves its clinical window before
+the grant ends), `K8S_GRANT_EXCEEDS_CONTROLLER_WINDOW` (`caseDeadlineSeconds`), `K8S_JWT_SETUP_WINDOW_TOO_SHORT`
+(an authored `setupSeconds` below the need), `K8S_VIEWER_SOURCE_PORTS` (sockets from one source to one edge
+address above 60% of `controllerPortRange`), `K8S_FORWARD_MIGRATION_BUDGET_UNDECLARED` (a forward restore
+without binding `migration.largestRelationBytes`), `K8S_EVIDENCE_STORE_TOO_SMALL` (`store.capacityBytes`
+below the trace and log bounds plus preallocation) and the workstation checks (`TMPDIR` at most 60 characters,
+free space). `campaign.py apply` runs the same preflight first. A plan sets the catch-up deadline
+(`workload.catchupGate.deadlineSeconds`, default 3600) to what it is prepared to wait: the grant carries
+the whole of it. `jwtSetupConcurrency` and `setupSeconds` are derived when the plan leaves them out.
+`--images` asks each registry for the manifests (`crane manifest`); `prepull` renders a DaemonSet that pulls
+every image onto the campaign's node pools.
+`preflight.py mirror MANIFEST --case CASE_DIRECTORY` lists each image pulled from outside the private registry,
+its private target and the `crane copy` command (printed, never run); after mirroring,
+`preflight.py case --require-private-images` refuses any that remain.
+
+The controller observes its own case (`case_observer.observe`, `<case>/observer` in the uploaded evidence):
+placement, Pod and node usage, requested role logs capped by `observerLogCapBytes` (64 MiB per container),
+and the controller Pod's TCP sockets, port range and memory. A workstation launches and collects.
+
 ### Cluster-resident campaigns
 
 `campaign.py` runs a whole campaign inside the cluster so that a workstation reboot, a network loss or
@@ -1056,3 +1093,18 @@ different evaluator replica counts. Cleanup deletes the namespace and the run's
 labelled contents; `fixture_copy.py delete DIR CONTEXT` ends the fixture (the CSI driver deletes
 the provider snapshots) and retires its catalog entry. `python3 m7-joined/fixture_catalog.py list`
 shows the catalog. Snapshots and restored volumes are billed storage.
+
+A fixture built with `history_continuation.derive` carries the `calendar-append-v1` recipe in
+its child key. It reuses the parent's registered physical handles and logical digest, seeks the
+terminal SGV for each tenant and refuses an already occupied tail before posting. The two-day
+synthetic warm-up, requested cycles and calendar-based treatment identities give shallow and deep
+parents the same new payload for the same roster, seed and timestamps. A capture reads every
+appended domain back and compares the authored payloads, including nested values and the v1
+treatment UUID mapping. Its clinical coverage combines the attested parent grid and the observed tail.
+
+This fast check can detect loss of a terminal SGV. An interior deletion is checked when importing
+an archive, where the independent parent census recomputes the original counts, SGV signatures and
+checked sums against its signed digest. Mutable child data between the two terminal checks has no
+continuous full-parent audit. An unversioned child key keeps the original series and public
+signatures. Rebuilding or importing that historical child regenerates from its first cycle.
+Routine traffic restores use the registered child attestation.

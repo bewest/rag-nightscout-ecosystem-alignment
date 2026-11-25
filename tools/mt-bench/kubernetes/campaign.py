@@ -45,6 +45,8 @@ import packet_seal
 import run_cleanup
 
 CONTROL_NS = 'bench-control'
+# Per Pod and container, for the role logs the in-controller observer follows (manifest observerLogCapBytes).
+OBSERVER_LOG_CAP_BYTES = 64 * 1024**2
 RUN_LABEL = run_cleanup.LABEL
 CAMPAIGN_LABEL = 'nightscout.org/campaign'
 FIXTURE_LABEL = 'nightscout.org/fixture'
@@ -85,6 +87,12 @@ def validate(m):
         need(NAME.fullmatch(n) and len(c) + len(n) + 5 <= 63, 'CASE_NAME')   # run id <c>-<n>-a<k> is a label value
     need(type(m.get('maxAttempts', 2)) is int and 1 <= m.get('maxAttempts', 2) <= 5, 'MAX_ATTEMPTS')
     need(type(m.get('caseDeadlineSeconds')) is int and m['caseDeadlineSeconds'] > 0, 'CASE_DEADLINE')
+    need(type(m.get('observerLogCapBytes', OBSERVER_LOG_CAP_BYTES)) is int and m.get('observerLogCapBytes', 1) > 0,
+         'OBSERVER_LOG_CAP')
+    if 'controllerPortRange' in m:
+        ports = m['controllerPortRange']
+        need(isinstance(ports, list) and len(ports) == 2 and all(type(p) is int for p in ports)
+             and 1024 <= ports[0] < ports[1] <= 65535, 'CONTROLLER_PORT_RANGE')
     store = m.get('store') or {}
     need(store.get('bucket') and NAME.fullmatch(store['bucket']) and store.get('endpoint'), 'STORE')
     need(not any(k in store for k in ('accessKey', 'secretKey', 'NS_EVIDENCE_ACCESS_KEY', 'NS_EVIDENCE_SECRET_KEY')),
@@ -232,6 +240,10 @@ def render(m):
                                         'env': env + [{'name': 'NS_CAMPAIGN_POD', 'valueFrom': {'fieldRef': {'fieldPath': 'metadata.name'}}}],
                                         'volumeMounts': mounts, 'resources': resources}],
                         'volumes': volumes}}}}
+    if 'controllerPortRange' in m:
+        low, high = m['controllerPortRange']
+        job['spec']['template']['spec']['securityContext'] = {
+            'sysctls': [{'name': 'net.ipv4.ip_local_port_range', 'value': f'{low} {high}'}]}
     items = [
         {'apiVersion': 'v1', 'kind': 'ServiceAccount', 'metadata': meta(name)},
         {'apiVersion': 'rbac.authorization.k8s.io/v1', 'kind': 'ClusterRole', 'metadata': meta(name, None), 'rules': rules},
@@ -249,6 +261,12 @@ def render(m):
 
 def apply(m, call, env=None, create_bucket=False, store=None):
     validate(m)
+    if standard_load(m):
+        # Every render-time refusal, before anything is created (preflight.py; the same report as `preflight`).
+        import preflight
+        refused = preflight.campaign(m)['refusals']
+        if refused:
+            raise Refused(refused[0]['code'])
     manifests = render(m)
     env = os.environ if env is None else env
     store = store or evidence_store.Store.from_env(dict(env, NS_EVIDENCE_ENDPOINT=m['store']['endpoint'],
@@ -578,6 +596,35 @@ class StandardRunner:
                     'org.opencontainers.image.revision': image.get('core'), 'org.nightscout.deploy.revision': image.get('deploy')}}}
         raise Refused('CAMPAIGN_IMAGE_NOT_IN_MANIFEST')
 
+    def launch_observed(self, directory, remaining, popen=subprocess.Popen):
+        """Launch the case and observe it from this Pod: placement, Pod and node usage, requested role logs and
+        this Pod's own sockets and memory go to <case>/observer, which is uploaded with the case's evidence.
+        The observation never decides the case: an observer error is a row in its own samples."""
+        import case_observer
+        process = popen([sys.executable, '-B', str(HERE / 'experiment.py'), 'launch', str(directory / 'lifecycle-bound.json')])
+        failure = []
+
+        def observe():
+            try:
+                case_observer.observe(case_observer.Case(directory), directory / 'observer',
+                                      cap=self.m.get('observerLogCapBytes', OBSERVER_LOG_CAP_BYTES),
+                                      stop=lambda: process.poll() is not None, local=case_observer.controller_sample)
+            except Exception as error:
+                failure.append(type(error).__name__)
+        observer = threading.Thread(target=observe, daemon=True)
+        observer.start()
+        try:
+            process.wait(timeout=remaining)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+            raise
+        finally:
+            observer.join(timeout=60)
+            if failure:
+                (directory / 'observer-failure.json').write_bytes(jdump({'error': failure[0]}))
+        return process
+
     def run(self, case, rid, ns, directory, deadline):
         import standard_case
         o = dict(self.s.get('caseDefaults', {}), **case.get('options', {}))
@@ -592,7 +639,8 @@ class StandardRunner:
         options = dict(app_image=self.s['images']['app']['reference'], postgres_image=self.s['images']['postgres']['reference'],
                        namespace_prefix=self.s.get('namespacePrefix', 'ns-synth-'), core=Path(self.s['core']),
                        taint=o.get('taint'), node_name=o.get('nodeName'), node_pool=o.get('nodePool'),
-                       binding_extra=extra, inspect=self.inspect, controller_job=(CONTROL_NS, controller_name(self.m)))
+                       binding_extra=extra, inspect=self.inspect, controller_job=(CONTROL_NS, controller_name(self.m)),
+                       window_seconds=int(deadline - time.time()))
         next_profiles = o.get('nextPoints', [])
         need(isinstance(next_profiles, list), 'STANDARD_NEXT_POINTS')
         if next_profiles:
@@ -620,8 +668,7 @@ class StandardRunner:
             controller_resources(self.m)   # verify an apply host's explicit limits against the baked template
         remaining = deadline - time.time()
         need(remaining > 0, 'CASE_DEADLINE')
-        q = subprocess.run([sys.executable, '-B', str(HERE / 'experiment.py'), 'launch', str(directory / 'lifecycle-bound.json')],
-                           timeout=remaining)
+        q = self.launch_observed(directory, remaining)
         result = directory / ('result.json' if next_profiles else 'runtime/packet/experiment/result.json')
         if result.is_file():
             receipt = json.loads(result.read_bytes())
@@ -909,6 +956,8 @@ def main(argv=None):
     s = p.add_subparsers(dest='action', required=True)
     a = s.add_parser('apply'); a.add_argument('manifest', type=Path); a.add_argument('--context'); a.add_argument('--create-bucket', action='store_true')
     a = s.add_parser('render'); a.add_argument('manifest', type=Path)
+    a = s.add_parser('preflight', help='every render-time refusal, offline (preflight.py campaign)')
+    a.add_argument('manifest', type=Path); a.add_argument('--at'); a.add_argument('--images', action='store_true')
     a = s.add_parser('controller'); a.add_argument('manifest', type=Path)
     for name in ('status', 'census', 'close'):
         a = s.add_parser(name); a.add_argument('manifest', type=Path, help='the campaign manifest (or the collected campaign.json)')
@@ -932,6 +981,11 @@ def main(argv=None):
     m = validate(json.loads(a.manifest.read_bytes()))
     if a.action == 'render':
         return render(m)
+    if a.action == 'preflight':
+        import preflight
+        report = preflight.campaign(m, at=a.at, images=a.images)
+        print(json.dumps(report, indent=1, sort_keys=True))
+        sys.exit(4 if report['refusals'] else 0)
     if a.action == 'apply':
         return apply(m, kubectl_caller(a.context), create_bucket=a.create_bucket, store=store_for(m))
     if a.action == 'controller':
