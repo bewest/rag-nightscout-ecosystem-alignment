@@ -328,8 +328,10 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
     # The work grant is the sum of what the plan asks for (budget.py). It is refused here, offline, when it ends
     # after the restored fixture stops being eligible or does not fit the controller's window.
     restored = fixture is not None and fixture['mode'] == 'restore'
+    # A case that seeds its own history before load is granted the seed's writes and verification as well.
+    seeded = budget.seed(profile) if fixture is None else None
     plan = budget.grant(profiles, setup_allowance, at=time.time(), window_seconds=window_seconds,
-                        history=profile.get('history') if restored else {})
+                        history=profile.get('history') if restored else {}, seed=seeded)
     k.write(output/'budget.json', plan)
     for refusal in plan['refusals']:
         raise k.Refused(refusal['code'], 'UNMEASURED')

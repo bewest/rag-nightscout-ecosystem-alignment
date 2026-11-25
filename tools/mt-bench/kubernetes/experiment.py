@@ -239,10 +239,20 @@ def run(packet, grant_path, expected_digest, group=None):
                     # A failed export keeps the original product measurements and raw inputs for retry.
                     published = {'verdict': 'UNMEASURED', 'reason': type(exc).__name__, 'detail': str(exc)[:300]}
                 k.write(attempt/'capacity-publication.json', published)
+        if 'load' in outcome and (attempt/'seed-authored.json').is_file():
+            # A storage replay verified its seed with the indexed witness before the load. The read of every
+            # seeded row runs here, after the load and its export, so it cannot take the driver's time.
+            from storage_parity import prepaid_history
+            outcome['fixtureAttestation'] = checked = prepaid_history.attestation(d, c, objects, client, k=k)
+            if checked['verdict'] == 'FAIL':
+                outcome['verdict'] = 'FAIL'
+                outcome.setdefault('firstFailure', dict(code=checked['code'], verdict='FAIL'))
+            k.write(attempt/'result.json', outcome)
         # The outer lifecycle indexes its case after it verifies absence.
         if d.name != 'packet' or (d.parent.name != 'runtime' and not (d.parent.parent.name == 'points'
                                          and d.parent.parent.parent.name == 'runtime')):
             auto_catalog(d, k.write)
+    k.need(outcome.get('fixtureAttestation', {}).get('verdict') != 'FAIL', 'SEED_ATTESTATION_MISMATCH')
     return outcome
 
 
@@ -256,7 +266,10 @@ def history_receipt(d, c, objects, client, history=profile.history):
     readback the import ran in place against the archive's logical digest before the Retain snapshot;
     the receipt carries that digest (`restoredFixture`, from the fixture record) and checks only the
     anchor's clinical window. The census it replaced scanned every stored row (about 17.6M at 10k
-    tenants), outlived 900 s on a freshly restored volume and failed w5-10k-k20 before load."""
+    tenants), outlived 900 s on a freshly restored volume and failed w5-10k-k20 before load.
+
+    A storage replay (NS_STORAGE_PARITY_CASE) verifies its seed before load with per-tenant, per-domain counts
+    and first/last time keys from the existing indexes; `run` reads every seeded row after the load."""
     storage_plan = os.environ.get('NS_STORAGE_PARITY_CASE')
     if storage_plan:
         from storage_parity import prepaid_history

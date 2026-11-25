@@ -1015,6 +1015,18 @@ every image onto the campaign's node pools.
 its private target and the `crane copy` command (printed, never run); after mirroring,
 `preflight.py case --require-private-images` refuses any that remain.
 
+A case that seeds its own history (no fixture restore) is also granted the seed (`budget.seed`), from the
+planned document count. A storage replay (`phases.seedWriter: api-replay-v1`, or a case directory with
+`storage-case.json`) gets its writes at 110.7 documents/s, 60 s for the indexed witness that verifies it
+before load (per-tenant, per-domain row counts and first and last time keys on `(tenant_id, "date")` and
+`(tenant_id, created_at)`, against the seed's own batches) and, after the load, the census of every seeded
+row at 1,213 documents/s (`experiment/fixture-attestation.json`: `PASS`, `FAIL`, or `UNMEASURED` when the
+grant ends first). Any other fresh history gets that census before load; its write time is not measured and
+stays in the template allowance. Both rates are one run's (`sp-cand-60d-b`, 405,181 documents) times 1.25;
+`phases.seedWriteSeconds` and `phases.seedCensusSeconds` replace them. `preflight.py case` refuses
+`K8S_SEED_GRANT_TOO_SHORT` when the grant outside the points is shorter than the seed, and
+`--seed-census-before-load` replays a storage case prepared before 2026-11-25, whose census preceded the load.
+
 The controller observes its own case (`case_observer.observe`, `<case>/observer` in the uploaded evidence):
 placement, Pod and node usage, requested role logs capped by `observerLogCapBytes` (64 MiB per container),
 and the controller Pod's TCP sockets, port range and memory. A workstation launches and collects.
