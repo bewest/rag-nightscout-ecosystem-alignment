@@ -577,6 +577,12 @@ class StandardRunner:
             need(re.search(r'@sha256:[0-9a-f]{64}$', image.get('reference', '')) and
                  re.fullmatch(r'sha256:[0-9a-f]{64}', image.get('imageId', '')), 'STANDARD_IMAGE_' + role.upper())
         need(s.get('fixture', {}).get('action') in (None, 'reuse'), 'STANDARD_FIXTURE_ACTION')
+        if 'freshCopy' in s:
+            import fresh_copy
+            need('fixture' not in s and m['maxAttempts'] == 1, 'STANDARD_FRESH_COPY_SCOPE')
+            need(not any(row.get('options') for row in m['cases']), 'STANDARD_FRESH_COPY_OVERRIDES')
+            need(not s.get('caseDefaults', {}).get('nextPoints'), 'STANDARD_FRESH_COPY_POINTS')
+            fresh_copy.validate(s['freshCopy'], s['profile'], s.get('namespacePrefix', 'ns-synth-'))
 
     def __init__(self, m, call):
         self.m, self.call, self.s = m, call, m['standard']
@@ -660,7 +666,8 @@ class StandardRunner:
                                            snapshot_class=fixture.get('snapshotClass', 'do-block-storage'),
                                            postgres_size=fixture.get('postgresSize'), launch=self.refuse_seed, **options)
         else:
-            prepared = standard_case.prepare(Path(self.s['template']), Path(self.s['binding']), profile, directory, **options)
+            prepared = standard_case.prepare(Path(self.s['template']), Path(self.s['binding']), profile, directory,
+                                             fresh_copy=self.s.get('freshCopy'), **options)
         (inputs / 'preparation.json').write_bytes(jdump(prepared))
         if o.get('prepareOnly') or self.s.get('prepareOnly'):
             return {'state': 'scored', 'verdict': 'PREPARED', 'reason': 'prepare-only'}

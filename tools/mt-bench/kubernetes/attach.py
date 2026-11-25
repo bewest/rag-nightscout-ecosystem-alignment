@@ -155,6 +155,28 @@ try:
     selected = control['candidate']
     pair = {'core':selected['coreCommit'], 'deploy':selected['deployCommit']}
     cfg['completion'] = fixture.completion(kub,cfg['roles'],pair,selected['appImageId'],k.instrument()['sha256'])
+    if 'freshCopy' in control:
+        import fresh_copy
+        if cfg.get('connectors') or read(runtime/'fixture.json')['reuse'] == 'reused':
+            raise ValueError('K8S_FRESH_COPY_FIXTURE_SCOPE')
+        native = subprocess.check_output(kub + ['get', 'job', 'k6', '-o', 'json'], timeout=15)
+        job = json.loads(native)
+        if (job['metadata']['labels'].get('nightscout.org/run-id') != e['runId']
+                or job['spec'].get('suspend') is not True or job.get('status', {}).get('startTime')):
+            raise ValueError('K8S_FRESH_COPY_DRIVER_EARLY')
+        uids = fresh_copy.identity(kub, e['runId'])
+        if uids[0] != uid:
+            raise ValueError('K8S_FRESH_COPY_NAMESPACE_CHANGED')
+        options = control['freshCopy']
+        pins = dict(pair, harness=k.instrument()['commit'])
+        roster_sha = sha(roster)
+        result = fresh_copy.run(execute, options, m['profile'], d/'inventory.json', roster, pins,
+                                cfg['completion'], cfg['context'], live)
+        if fresh_copy.identity(kub, e['runId']) != uids or sha(roster) != roster_sha:
+            raise ValueError('K8S_FRESH_COPY_DATABASE_OR_ROSTER_CHANGED')
+        fresh_copy.verified(result, options, m['profile'], pins, uids, until)
+        cfg['freshCopy'] = {'options': options, 'source': pins, 'rosterSha256': roster_sha,
+                            'receipt': result}
     write(live/'input.json',cfg)
     execute('prepare',exp+['prepare',source/'intent.json',live/'instance.json',packet])
     execute('observe',ad+['observe',packet])

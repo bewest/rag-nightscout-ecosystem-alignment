@@ -18,6 +18,7 @@ import time
 import budget
 import experiment
 import fixture_copy
+import fresh_copy as copy_fixture
 import frozen
 import kube_adapter as k
 import lifecycle_config as lc
@@ -218,7 +219,8 @@ def _launch(bound):
 
 def prepare(template_case, binding, profile_path, output, *, app_image, postgres_image=None,
             namespace_prefix=NAMESPACE_PREFIX, core=None, taint=None, inspect=None, fixture=None, node_name=None, resources_file=None, binding_extra=None,
-            node_pool=None, writer_publication=None, next_points=(), controller_job=None, window_seconds=None):
+            node_pool=None, writer_publication=None, next_points=(), controller_job=None, window_seconds=None,
+            fresh_copy=None):
     output = output.resolve()
     inputs = (template_case, binding)
     k.need(all(not output.is_relative_to(path.resolve()) for path in inputs),
@@ -230,7 +232,7 @@ def prepare(template_case, binding, profile_path, output, *, app_image, postgres
     try:
         return _materialize(template_case,binding,profile_path,output,core,taint,
                             app_image,postgres_image,namespace_prefix,inspect,fixture,node_name,resources_file,binding_extra,
-                            node_pool,writer_publication,next_points,controller_job,window_seconds)
+                            node_pool,writer_publication,next_points,controller_job,window_seconds,fresh_copy)
     except Exception as error:
         failed = output.with_name(output.name+'.failed-'+str(time.time_ns()))
         output.rename(failed)
@@ -248,7 +250,8 @@ def prepare(template_case, binding, profile_path, output, *, app_image, postgres
 
 def _materialize(template_case, binding, profile_path, output, core, taint,
                  app_image, postgres_image, namespace_prefix, inspect, fixture=None, node_name=None, resources_file=None, binding_extra=None,
-                 node_pool=None, writer_publication=None, next_points=(), controller_job=None, window_seconds=None):
+                 node_pool=None, writer_publication=None, next_points=(), controller_job=None, window_seconds=None,
+                 fresh_copy=None):
     template_case = template_case.resolve()
     binding = binding.resolve()
     output = output.resolve()
@@ -270,8 +273,8 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
     env = k.document(template_case/'environment.json')
     storage = binding_inputs['storage']
     k.need(storage['mode'] in ('disposable', 'existing-claim'), 'STANDARD_CASE_STORAGE')
-    if fixture:
-        # Reuse selected: operator-approved claims replace disposable storage.
+    if fixture or fresh_copy is not None:
+        # Use explicit owned claims for either a restore or a new COPY fixture.
         binding_inputs['storage'] = storage = fixture_copy.storage(storage)
     run['storageMode'] = storage['mode']
     selection = run.pop('nativeLoad')
@@ -329,7 +332,12 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
     # after the restored fixture stops being eligible or does not fit the controller's window.
     restored = fixture is not None and fixture['mode'] == 'restore'
     # A case that seeds its own history before load is granted the seed's writes and verification as well.
-    seeded = budget.seed(profile) if fixture is None else None
+    if fresh_copy is not None:
+        k.need(fixture is None and not next_points, 'FRESH_COPY_SCOPE')
+        copy_fixture.validate(fresh_copy, profile, namespace_prefix)
+        seeded = copy_fixture.grant(fresh_copy)
+    else:
+        seeded = budget.seed(profile) if fixture is None else None
     plan = budget.grant(profiles, setup_allowance, at=time.time(), window_seconds=window_seconds,
                         history=profile.get('history') if restored else {}, seed=seeded)
     k.write(output/'budget.json', plan)
@@ -433,6 +441,10 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
         if capture:
             k.write(output/'stages/fixture-snapshots.json',
                     fixture_copy.snapshot_objects(jsonnet,library,namespace,run_id,capture))
+    if fresh_copy is not None:
+        k.write(output/'stages/fresh-copy-claims.json',
+                fixture_copy.render(jsonnet, binding/'bindings/kubernetes/lib', namespace, run_id,
+                                    copy_fixture.claims(fresh_copy, fixture_copy.SEED_SIZES)))
 
     k.write(output/'intent.json',intent)
     env.update(namespace=namespace,runId=run_id,images=images,tenantCount=tenants,sourceCommit=source['coreCommit'],
@@ -466,6 +478,11 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
         selected_control['loadPoints'] = [point['workload']['pointId'] for point in profiles]
     if fixture:
         selected_control['fixture'] = fixture
+    if fresh_copy is not None:
+        selected_control['freshCopy'] = fresh_copy
+        pre = k.document(output/'preflight.json')
+        pre['identity']['fixture']['mode'] = 'fresh-copy'
+        k.write(output/'preflight.json', pre)
     k.write(output/'lifecycle-input.json',selected_control)
     native_join.prepare_case(output,selection)
     instance = {'config':str(output/'native-run-template.json'),'render':str(output/'render.json'),

@@ -17,7 +17,7 @@ FIELDS = {'version','caseDirectory','instrumentDirectory','alignmentCommit','can
           'toolsDirectory','snapshotDirectory','cacheAbsence','runTemplate','coreRepository',
           'k6','readonlyGuard','observerScript','nativeLimits','primerConcurrency','edgePort','pullSecretCommand','inputs',
           'startupWindowPreflight','primerOptionsPreflight',
-          'populationCeilingPreflight','schedulerPlacement','capturedSourceCommit','fixture','loadPoints'}
+          'populationCeilingPreflight','schedulerPlacement','capturedSourceCommit','fixture','loadPoints','freshCopy'}
 STAGES = ('namespace','cluster-trust','foundation','stores','provision','private-admin','primer','serving')
 
 def need(ok, code):
@@ -94,6 +94,14 @@ def fixture_config(path, capture=False):
     if not scheduler:
         files.append(reference(c['cacheAbsence']))
     d=Path(c['caseDirectory']);e=read(d/'environment.json');m=read(d/'intent.json');pre=read(d/'preflight.json')
+    if 'freshCopy' in c:
+        import fresh_copy
+        need(scheduler and 'fixture' not in c and 'loadPoints' not in c, 'FRESH_COPY_SCOPE')
+        fresh_copy.validate(c['freshCopy'], m['profile'], e['namespace'].removesuffix(e['runId']))
+        need(pre['identity']['fixture']['mode'] == 'fresh-copy', 'FRESH_COPY_PREFLIGHT')
+        claims = d/'stages/fresh-copy-claims.json'
+        need(claims.is_file(), 'FRESH_COPY_CLAIMS')
+        files.append(claims)
     if c.get('fixture', {}).get('mode') == 'restore':
         import fixture_copy
         fixture_copy.check_history_source(c['fixture'], m['profile']['history'], fixture_copy.read_manifest(c['fixture']['directory']))

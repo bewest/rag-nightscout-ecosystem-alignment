@@ -141,7 +141,12 @@ def campaign(m, *, at=None, template=None, tmpdir=None, store_dir=None, images=F
             row['grant'] = {'verdict': 'UNMEASURED', 'code': 'K8S_PREFLIGHT_TEMPLATE_REQUIRED'}
         else:
             # A case with no fixture action seeds its own history inside its grant.
-            seeded = None if (s.get('fixture') or {}).get('action') else budget.seed(profiles[0])
+            if 'freshCopy' in s:
+                import fresh_copy
+                seeded = fresh_copy.grant(fresh_copy.validate(s['freshCopy'], profiles[0],
+                                          s.get('namespacePrefix', 'ns-synth-')))
+            else:
+                seeded = None if (s.get('fixture') or {}).get('action') else budget.seed(profiles[0])
             row['grant'] = plan = budget.grant(profiles, allowance, at=at, window_seconds=m['caseDeadlineSeconds'],
                                                history=profiles[0].get('history') if restored else {}, seed=seeded)
             for key in ('startsAt', 'workUntil', 'fixtureEligibleThrough'):
@@ -219,15 +224,26 @@ def case(directory, *, port_range=None, window_seconds=None, require_private=Fal
                         history=profiles[0].get('history') if restored else {})
     # A case that seeds its own history: a storage replay is known by its plan file, any other fresh history
     # by its profile. The seed runs in the grant outside the points, so that allowance must at least hold it.
-    seeded = None if fixture.get('mode') in ('restore', 'seed') else budget.seed(
-        profiles[0], writer=budget.SEED_REPLAY_WRITER if (d / 'storage-case.json').is_file() else None,
-        census_on_critical_path=seed_census_before_load)
+    if 'freshCopy' in control:
+        import fresh_copy
+        seeded = fresh_copy.grant(control['freshCopy'])
+        if allowance < seeded['seconds']:
+            plan['refusals'].append({'code': 'K8S_FRESH_COPY_GRANT_TOO_SHORT',
+                                     'givenSeconds': allowance, 'neededSeconds': seeded['seconds']})
+        copy_grant, seeded = seeded, None
+    else:
+        copy_grant = None
+        seeded = None if fixture.get('mode') in ('restore', 'seed') else budget.seed(
+            profiles[0], writer=budget.SEED_REPLAY_WRITER if (d / 'storage-case.json').is_file() else None,
+            census_on_critical_path=seed_census_before_load)
     report = {'case': env.get('runId'), 'refusals': list(plan['refusals']),
               'given': {'startsAt': iso(at), 'workUntil': iso(until), 'workSeconds': env['workDeadlineSeconds'],
                         'pointWorkSeconds': [profile['phases']['workSeconds'] for profile in profiles]},
               'derived': {'workSeconds': plan['workSeconds'], 'workUntil': iso(plan['workUntil']),
                           'points': plan['points']},
               'catchupGate': catchup_inputs(profiles)}
+    if copy_grant:
+        report['derived']['freshCopy'] = copy_grant
     if seeded:
         report['derived'].update(seed=seeded, neededWorkSeconds=sum(row['seconds'] for row in plan['points']) + seeded['seconds'])
         if allowance < seeded['seconds']:

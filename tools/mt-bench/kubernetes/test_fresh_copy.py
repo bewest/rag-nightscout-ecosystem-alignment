@@ -1,0 +1,71 @@
+"""Controls for receipt admission before releasing ordinary traffic."""
+import copy
+import unittest
+
+import campaign
+import fresh_copy
+import populated_history
+
+
+class FreshCopyTests(unittest.TestCase):
+    def setUp(self):
+        self.image_id = 'sha256:' + '1'*64
+        self.options = dict(image='registry.test/builder@'+self.image_id, imageId=self.image_id,
+                            streams=4, loadSeconds=1440, catchupSeconds=1200,
+                            millicpu=1600, memoryMiB=768, postgresGiB=100, storageClass='do-block-storage')
+        self.source = {'core': 'c'*40, 'deploy': 'd'*40, 'harness': 'a'*40}
+        self.uids = ('namespace-uid', 'postgres-uid')
+        self.at = 1795639000
+        self.anchor = 1795638900000
+        history = populated_history.default_spec(populated_history.MODE_LOOPING_V2, self.anchor)
+        self.profile = dict(history=dict(history, anchorUnixMs=self.anchor-300000),
+                            population={'provisionedTenants': 10000}, workload={'loadSeconds': 2400})
+        self.receipt = dict(version=1, status='VERIFIED', history=history, source=self.source,
+                            namespaceUid=self.uids[0], postgresPodUid=self.uids[1], streams=4,
+                            image=self.options['image'], observedImageId='containerd://'+self.image_id,
+                            tenants=10000, seededTenants=10000, dataChecksums='on', documents=400,
+                            catalogue={'entries':'matched'},
+                            collections={name: {'documents':100, 'witnesses':10000} for name in fresh_copy.COLLECTIONS},
+                            isolation={'populatedControl':True, 'unboundRows':0, 'foreignRows':0},
+                            catchUp={'verdict':'CAUGHT_UP', 'samples':[{'tenants':10000, 'pending':0}]})
+
+    def validate(self, receipt, uids=None, until=None):
+        return fresh_copy.verified(receipt, self.options, self.profile, self.source,
+                                   uids or self.uids, until or self.at+6000, clock=lambda: self.at)
+
+    def test_verified_fresh_clock_is_authoritative(self):
+        report = self.validate(self.receipt)
+        self.assertEqual(report['history']['anchorUnixMs'], self.anchor)
+        self.assertEqual(fresh_copy.grant(self.options)['seconds'], 2700)
+
+    def test_refuses_unfinished_mismatched_or_expired_receipts(self):
+        for key, value in [('status','LOADED'), ('tenants',9999), ('streams',1),
+                           ('source',dict(self.source, deploy='5'*40)),
+                           ('observedImageId','sha256:'+'2'*64),
+                           ('dataChecksums','off'),
+                           ('isolation',dict(self.receipt['isolation'], foreignRows=1)),
+                           ('catchUp', {'verdict':'CAUGHT_UP', 'samples':[{'tenants':10000,'pending':1}]}),
+                           ('history',dict(self.receipt['history'], seed=1))]:
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError,'FRESH_COPY_RECEIPT'):
+                self.validate(dict(self.receipt, **{key:value}))
+        with self.assertRaisesRegex(ValueError,'FRESH_COPY_RECEIPT'):
+            self.validate(self.receipt, ('namespace-uid', 'recreated-postgres'))
+        with self.assertRaisesRegex(ValueError,'OUTSIDE_CLINICAL_WINDOW'):
+            self.validate(self.receipt, until=populated_history.eligible_through_ms(self.receipt['history'])/1000+1)
+
+    def test_old_prefix_and_mixed_fixture_refused(self):
+        standard = dict(template='template', binding='binding', core='core', profile=self.profile,
+                        images={role: dict(reference=self.options['image'], imageId=self.image_id)
+                                for role in ('app','postgres')},
+                        freshCopy=self.options, namespacePrefix='ns-synth-')
+        m = dict(standard=standard, maxAttempts=1, cases=[{'name':'ladder'}])
+        campaign.StandardRunner.validate(m)
+        for attr, value in [('namespacePrefix','nominal-'), ('fixture',{'action':'reuse'})]:
+            bad = copy.deepcopy(m)
+            bad['standard'][attr] = value
+            with self.subTest(attr=attr), self.assertRaises(ValueError if attr=='namespacePrefix' else campaign.Refused):
+                campaign.StandardRunner.validate(bad)
+
+
+if __name__ == '__main__':
+    unittest.main()

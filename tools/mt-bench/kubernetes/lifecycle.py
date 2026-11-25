@@ -353,6 +353,9 @@ try:
     if reuse:
         step('fixture claims');owned()
         uids.extend(fixture_copy.create(k,ns,objects('fixture-claims')));put('created.json',uids)
+    elif 'freshCopy' in cfg:
+        step('fresh COPY claims');owned()
+        uids.extend(fixture_copy.create(k,ns,objects('fresh-copy-claims')));put('created.json',uids)
     install('stores')
     install('provision')
     # Vault becomes Ready after the provision Job initializes it. The app

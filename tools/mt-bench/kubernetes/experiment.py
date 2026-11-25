@@ -112,6 +112,17 @@ def prepare(manifest_path, instance, out, *, await_primer=False, existing_fixtur
     k.need(config.get('pins', pins) == pins, 'INSTANCE_PINS_CHANGED')
     tier = m.get('tier', 'discovery')
     k.need(config.get('tier', tier) == tier, 'INSTANCE_TIER_CHANGED')
+    if 'freshCopy' in config:
+        import fresh_copy
+        copy = config['freshCopy']
+        kube = [config['kubectl'], '--context', config['context'], '-n', config['namespace']]
+        uids = fresh_copy.identity(kube, config['runId'])
+        k.need(copy['source'] == dict(pins['pair'], harness=k.instrument()['commit'])
+               and copy['rosterSha256'] == k.digest(config['tenantsFile']), 'FRESH_COPY_SOURCE_OR_ROSTER')
+        fresh_copy.verified(copy['receipt'], copy['options'], p, copy['source'], uids,
+                            k.timestamp(config['deadlines']['workUntil']))
+        p = dict(p, history=copy['receipt']['history'])
+        config = dict(config, history=p['history'])
     c = profile.bind(p, dict(config, pins=pins, tier=tier))
     k.need('edgeConfiguration' not in config or config['edgeConfiguration']==edge,'EDGE_CONFIGURATION_CHANGED')
     if edge is not None:c['edgeConfiguration']=edge
@@ -276,6 +287,16 @@ def history_receipt(d, c, objects, client, history=profile.history):
         return prepaid_history.history_receipt(d, c, objects, client, storage_plan, k=k, execute=execute, history=history)
     until = k.timestamp(c['deadlines']['workUntil'])
     window = history.window(c['workload'])
+    if 'freshCopy' in c:
+        import fresh_copy
+        copy = c['freshCopy']
+        kube = [c['kubectl'], '--context', c['context'], '-n', c['namespace']]
+        uids = fresh_copy.identity(kube, c['runId'])
+        k.need(copy['rosterSha256'] == k.digest(c['tenantsFile']), 'FRESH_COPY_ROSTER_CHANGED')
+        profile_inputs = {'history': c['history'], 'workload': c['workload'],
+                          'population': {'provisionedTenants': c['tenants']}}
+        result = fresh_copy.verified(copy['receipt'], copy['options'], profile_inputs, copy['source'], uids, until)
+        return dict(result, readback='FRESH_COPY_VERIFIED', freshCopy=copy['receipt'])
     restored = bool(c.get('restoredHistory', False))
     continuation = 'continuation' in c['history']
     identity = c.get('restoredFixture') or {}
