@@ -14,8 +14,9 @@ than the exchange needs; one viewer source cannot hold the sockets). Nothing her
 The measured inputs below came from the paid Candidate 5 ladder of 2026-11-24 (reproduced there, read here);
 each is a planning rate, not a product limit. A plan may override the catch-up deadline and windows, the
 viewer open rate, the JWT concurrency and the export allowance; the 24 h fixture staleness bound and the
-catch-up gate's 300 s stability window are product-semantics inputs (populated_history.MAX_STALE_4W_MS,
-catchup_gate.DEFAULTS) and are only read here.
+catch-up gate's 30 s confirmation window (decision catchup-gate-short-confirmation, 2026-11-25; 300 s before)
+are product-semantics inputs (populated_history.MAX_STALE_4W_MS, catchup_gate.DEFAULTS) and are only read here.
+The grant carries the gate's whole deadline; the window and poll interval are recorded beside it as its input.
 """
 import math
 import os
@@ -104,7 +105,9 @@ def point(profile):
     parts = {
         'attach': {'seconds': ATTACH_SECONDS + phases.get('accessSetupSeconds', 0)},
         'catchup': {'seconds': gate['deadlineSeconds'] if gate else 0,
-                    'from': {'deadlineSeconds': gate['deadlineSeconds'], 'windowSeconds': gate['windowSeconds']} if gate else None},
+                    'from': {'deadlineSeconds': gate['deadlineSeconds'], 'windowSeconds': gate['windowSeconds'],
+                             'pollSeconds': gate['pollSeconds'], 'afterAdmission': 'sampled through load and drain'}
+                            if gate else None},
         'viewerPrime': {'seconds': viewer_prime_seconds(sockets, rate),
                         'from': {'sockets': sockets, 'opensPerSecond': rate, 'efficiency': VIEWER_OPEN_EFFICIENCY}},
         'jwtSetup': {'seconds': filled['setupSeconds'],

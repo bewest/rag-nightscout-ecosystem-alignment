@@ -1008,7 +1008,18 @@ without binding `migration.largestRelationBytes`), `K8S_EVIDENCE_STORE_TOO_SMALL
 below the trace and log bounds plus preallocation) and the workstation checks (`TMPDIR` at most 60 characters,
 free space). `campaign.py apply` runs the same preflight first. A plan sets the catch-up deadline
 (`workload.catchupGate.deadlineSeconds`, default 3600) to what it is prepared to wait: the grant carries
-the whole of it. `jwtSetupConcurrency` and `setupSeconds` are derived when the plan leaves them out.
+the whole of it. The gate admits load after a 30 s confirmation at baseline
+([catchup-gate-short-confirmation](../../../docs/30-design/tenancy/multitenancy-decisions.md#catchup-gate-short-confirmation));
+the load stage keeps reading the same snapshot, with the oldest pending age, through load and drain and reports
+recurring backlog in `load/catchup-backlog.json` and the reduction's `catchup.afterAdmission`. It is a field,
+never a stop. The preflight reports each point's effective gate inputs (`catchupGate`).
+
+A seed records `SHOW data_checksums` in its fixture manifest (`dataChecksums`) before PostgreSQL stops; an
+archive import records the imported copy's answer. A restore refuses a manifest captured from
+2026-11-25T06:00Z without the record (`K8S_FIXTURE_DATA_CHECKSUMS_UNRECORDED`); an older one is admitted and
+labelled `UNRECORDED_BEFORE_2026-11-25` (`fixture-data-checksums.json`, `restoredFixture.dataChecksums`). The
+deploy binding initialises lab and capacity clusters with checksums
+([fixture-data-checksums](../../../docs/30-design/tenancy/multitenancy-decisions.md#fixture-data-checksums)). `jwtSetupConcurrency` and `setupSeconds` are derived when the plan leaves them out.
 `--images` asks each registry for the manifests (`crane manifest`); `prepull` renders a DaemonSet that pulls
 every image onto the campaign's node pools.
 `preflight.py mirror MANIFEST --case CASE_DIRECTORY` lists each image pulled from outside the private registry,

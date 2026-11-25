@@ -380,17 +380,10 @@ def wait_for_catchup(d, out, c, objects, client, value, name='catchup', reuse=Tr
             record = dict(record, gatedBefore='access')
             k.write(out / (name + '.json'), record)
             return record
-    import catchup_gate, clinical_sql
+    import catchup_gate
     s = catchup_gate.settings(value)
-    sql = catchup_gate.query(c['completion'], s['overdueGraceSeconds'])
-    baseline = k.active_baseline(d)
-    def fetch():
-        pod, container = clinical_sql.observe(c, objects, client, baseline, continuity_verdict='UNMEASURED')
-        return k.postgres_read(client, pod, container, 'SET LOCAL statement_timeout=60000;\n' + sql, timeout=90)
-    progress = out / (name + '.jsonl')
-    def log(sample):
-        with progress.open('a') as f:
-            f.write(json.dumps(sample) + '\n')
+    fetch = catchup_fetch(d, c, objects, client, s)
+    log = jsonl_log(out / (name + '.jsonl'))
     try:
         record = catchup_gate.wait(fetch, s, log=log)
     except catchup_gate.NotCaughtUp as error:
@@ -398,6 +391,55 @@ def wait_for_catchup(d, out, c, objects, client, value, name='catchup', reuse=Tr
         raise k.Refused('K8S_CATCHUP_NOT_REACHED', 'UNMEASURED') from None
     k.write(out / (name + '.json'), record)
     return record
+
+
+def catchup_fetch(d, c, objects, client, s):
+    """One read-only snapshot of the catch-up gate's SQL (catchup_gate.query), bracketed by the namespace checks."""
+    import catchup_gate, clinical_sql
+    sql = catchup_gate.query(c['completion'], s['overdueGraceSeconds'])
+    baseline = k.active_baseline(d)
+    def fetch():
+        pod, container = clinical_sql.observe(c, objects, client, baseline, continuity_verdict='UNMEASURED')
+        return k.postgres_read(client, pod, container, 'SET LOCAL statement_timeout=60000;\n' + sql, timeout=90)
+    return fetch
+
+
+def jsonl_log(path):
+    def log(sample):
+        with path.open('a') as f:
+            f.write(json.dumps(sample) + '\n')
+    return log
+
+
+BACKLOG_RECORD = 'catchup-backlog'
+
+
+def start_backlog_sampler(d, out, c, objects, client, value, record):
+    """After admission, the gate's snapshot keeps being read through load and drain (decision
+    catchup-gate-short-confirmation). Recurring backlog is reported in OUT/catchup-backlog.json; never a stop."""
+    import catchup_gate
+    try:
+        s = catchup_gate.settings(value)
+        samples = (record or {}).get('samples') or []
+        admitted = next((x for x in samples if x.get('readAtMs') == (record or {}).get('caughtUpAtMs')), None)
+        return catchup_gate.Sampler(catchup_fetch(d, c, objects, client, s), s, admitted,
+                                    log=jsonl_log(out / (BACKLOG_RECORD + '.jsonl'))).start()
+    except Exception as error:
+        k.write(out / (BACKLOG_RECORD + '.json'), {'verdict': 'UNMEASURED', 'role': 'reported field, not a stop',
+                                                   'code': 'K8S_CATCHUP_BACKLOG_SAMPLER_UNAVAILABLE',
+                                                   'errorType': type(error).__name__})
+        return None
+
+
+def finish_backlog_sampler(out, sampler):
+    if sampler is None or (out / (BACKLOG_RECORD + '.json')).exists():
+        return
+    try:
+        value = sampler.stop()
+    except Exception as error:
+        value = {'verdict': 'UNMEASURED', 'role': 'reported field, not a stop',
+                 'code': 'K8S_CATCHUP_BACKLOG_UNMEASURED', 'errorType': type(error).__name__}
+    k.write(out / (BACKLOG_RECORD + '.json'), value)
 
 
 def capture_bookend(d, out, c, objects, client, name):
@@ -644,8 +686,10 @@ def execute(d, c, objects, client, load=False, recovery=False):
     out.mkdir(mode=0o700)
     k.write(out / 'before.json', before)
     k.write(out / 'driver.json', readback)
+    backlog = None
     if load and settings.get('catchupGate') is not None:
-        wait_for_catchup(d, out, c, objects, client, settings["catchupGate"])
+        admitted = wait_for_catchup(d, out, c, objects, client, settings["catchupGate"])
+        backlog = start_backlog_sampler(d, out, c, objects, client, settings["catchupGate"], admitted)
     if load and c.get('connectors'):
         # vcpool connector tenants (connectors/stage.py): entered before the probe, scored at the end.
         sys.path.insert(0, str(k.HERE / 'connectors'))
@@ -799,6 +843,7 @@ def execute(d, c, objects, client, load=False, recovery=False):
             k.write(out/'probe-exit.json', {'verdict':'UNMEASURED', 'code':'K8S_PROBE_FAILED',
                                             'returncode':process.returncode})
         writers_ended = time.time()
+        finish_backlog_sampler(out, backlog)
         if identity_run:
             capture_identities(stage_since_ms(out))
         if load:
@@ -842,6 +887,7 @@ def execute(d, c, objects, client, load=False, recovery=False):
     finally:
         cancel.set()
         stop_process(process)
+        finish_backlog_sampler(out, backlog)
         if observer is not None:
             observer.close()
         log.close()

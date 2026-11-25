@@ -390,6 +390,12 @@ try:
             if 'captureAs' in reuse:
                 import history_continuation
                 provenance['continuation'] = history_continuation.attestation(receipt)
+        # Decision fixture-data-checksums: the seed's PostgreSQL answers SHOW data_checksums before it stops.
+        step('record data checksums');owned()
+        postgres, = [pod for pod in pods('nightscout.org/run-id='+rid)
+                     if any(c['name']=='postgres' for c in pod['spec']['containers'])]
+        provenance['dataChecksums'] = fixture_copy.data_checksums(execpod(postgres,'postgres',
+            ['psql','-X','-qAt','-U','postgres','-d','postgres','-c',fixture_copy.DATA_CHECKSUMS_SQL]))
         # A seed run ends here: stop every writer, snapshot the four claims, keep the Secrets.
         step('stop writers');owned()
         fixture_copy.quiesce(k,ns,rid,work)

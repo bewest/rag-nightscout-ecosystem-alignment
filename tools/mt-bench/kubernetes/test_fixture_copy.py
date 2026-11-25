@@ -63,7 +63,8 @@ class FixtureCopy(unittest.TestCase):
         fc.quiesce(cluster, NS, RID, 1e12)
         snapshots = {'items': [{'kind': 'VolumeSnapshot', 'metadata': {'name': n, 'namespace': NS}} for n in fc.SNAPSHOTS.values()]}
         summary = fc.capture(cluster, NS, RID, chosen, snapshots,
-                             {'tenants': 8, 'postgresImage': PG, 'coreCommit': 'a'*40, 'deployCommit': 'b'*40, **provenance}, 1e12)
+                             {'tenants': 8, 'postgresImage': PG, 'coreCommit': 'a'*40, 'deployCommit': 'b'*40,
+                              'dataChecksums': 'on', **provenance}, 1e12)
         return cluster, chosen, summary
 
     def test_derived_capture_reads_only_new_snapshot_names(self):
@@ -73,7 +74,7 @@ class FixtureCopy(unittest.TestCase):
         base = {'mode': 'restore', 'directory': str(self.root/'parent'), 'captureAs': target}
         snapshots = {'items': [{'kind': 'VolumeSnapshot', 'metadata': {'name': name, 'namespace': NS}}
                                for name in target['snapshotNames'].values()]}
-        fc.capture(cluster, NS, RID, fc.capture_target(base), snapshots, {}, 1e12)
+        fc.capture(cluster, NS, RID, fc.capture_target(base), snapshots, {'dataChecksums': 'on'}, 1e12)
         manifest = fc.read_manifest(target['directory'])
         self.assertEqual(manifest['handles'], {p: 'handle-content-' + name for p, name in target['snapshotNames'].items()})
         self.assertTrue(set(fc.SNAPSHOTS.values()).isdisjoint(target['snapshotNames'].values()))
@@ -114,6 +115,36 @@ class FixtureCopy(unittest.TestCase):
         self.assertEqual(set(cluster.policy.values()), {'Retain'})
         self.assertTrue(all(fc.FIXTURE_LABEL in c[0][-1] for c in cluster.calls if c[0][0] == 'patch'))
         self.assertEqual(summary['tenants'], 8)
+
+    def test_seed_records_data_checksums_and_refuses_without_the_record(self):
+        # Decision fixture-data-checksums: the manifest carries SHOW data_checksums from creation.
+        _, chosen, summary = self.seeded()
+        self.assertEqual(fc.read_manifest(chosen['directory'])['dataChecksums'], 'on')
+        self.assertEqual(summary['dataChecksums'], 'on')
+        self.assertEqual(fc.data_checksums(b'on\n'), 'on')
+        self.assertEqual(fc.data_checksums('off'), 'off')
+        for raw in (b'', b'ERROR', b'true'):
+            with self.assertRaisesRegex(fc.Refused, 'DATA_CHECKSUMS_UNREAD'):
+                fc.data_checksums(raw)
+        cluster = Cluster(pods=2)
+        chosen = fc.selection('seed', self.root/'fixture-unrecorded', 'do-block-storage', 'do-block-storage')
+        with self.assertRaisesRegex(fc.Refused, 'DATA_CHECKSUMS_UNRECORDED'):
+            fc.capture(cluster, NS, RID, chosen, {'items': []}, {'tenants': 8, 'postgresImage': PG}, 1e12)
+        self.assertFalse(any(c[0][0] == 'create' for c in cluster.calls))   # refused before any snapshot
+        self.assertFalse((self.root/'fixture-unrecorded').exists())
+
+    def test_restore_refuses_a_post_change_fixture_without_the_record_and_labels_older_ones(self):
+        manifest = {'tenants': 8, 'postgresImage': PG, 'inputTransport': 'writer-driven'}
+        after = dict(manifest, capturedAt=fc.DATA_CHECKSUMS_RECORDED_SINCE)
+        with self.assertRaisesRegex(fc.Refused, 'DATA_CHECKSUMS_UNRECORDED'):
+            fc.check_restore(after, 8, PG)
+        self.assertEqual(fc.check_restore(dict(after, dataChecksums='on'), 8, PG), {'dataChecksums': 'on'})
+        self.assertEqual(fc.check_restore(dict(after, dataChecksums='off'), 8, PG), {'dataChecksums': 'off'})
+        with self.assertRaisesRegex(fc.Refused, 'DATA_CHECKSUMS_RECORD'):
+            fc.check_restore(dict(after, dataChecksums='yes'), 8, PG)
+        before = dict(manifest, capturedAt='2026-11-24T23:59:59Z')
+        self.assertEqual(fc.check_restore(before, 8, PG), {'dataChecksums': fc.DATA_CHECKSUMS_UNRECORDED})
+        self.assertEqual(fc.data_checksums_label(before), 'UNRECORDED_BEFORE_2026-11-25')
 
     def test_a_content_that_will_not_retain_refuses_before_writing_the_fixture(self):
         with self.assertRaisesRegex(fc.Refused, 'RETAIN'):
@@ -215,7 +246,7 @@ class KeyedFixture(unittest.TestCase):
         _, chosen = self.prepared[-1]
         cluster = Cluster(pods=1)
         snapshots = {'items': [{'kind': 'VolumeSnapshot', 'metadata': {'name': n, 'namespace': NS}} for n in fc.SNAPSHOTS.values()]}
-        fc.capture(cluster, NS, RID, chosen, snapshots, {'tenants': 8, 'postgresImage': PG, 'key': chosen['key'],
+        fc.capture(cluster, NS, RID, chosen, snapshots, {'tenants': 8, 'postgresImage': PG, 'key': chosen['key'], 'dataChecksums': 'on',
                                                        'coreCommit': getattr(self, 'source', None),
                                                        **fc.slices_record({'inputTransport': 'writer-driven'})}, 1e12)
         self.launched.append(bound)
@@ -348,7 +379,7 @@ class KeyedFixture(unittest.TestCase):
                                    for n in names.values()]}
             fc.capture(Cluster(), NS, self.prepared[-1][0], output, snapshots, {
                 'key': self.key, 'history': self.key['history'], 'historyLogicalSha256': 'c' * 64,
-                'tenants': 8, 'postgresImage': PG, 'coreCommit': 'a' * 40,
+                'tenants': 8, 'postgresImage': PG, 'coreCommit': 'a' * 40, 'dataChecksums': 'on',
                 'inputTransport': 'writer-driven'}, 1e12)
         first = self.run_keyed('build', 'parent', launch=capture)
         original = fc.read_manifest(first['directory'])

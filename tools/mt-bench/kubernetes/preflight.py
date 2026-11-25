@@ -114,6 +114,14 @@ def images_check(references, crane='crane', run=subprocess.run):
     return rows
 
 
+def catchup_inputs(profiles):
+    rows = {}
+    for profile in profiles:
+        inputs = budget.point(profile)['components']['catchup']['from']
+        rows[profile['workload'].get('pointId') or 'point'] = inputs or {'verdict': 'NOT_SELECTED'}
+    return rows
+
+
 def campaign(m, *, at=None, template=None, tmpdir=None, store_dir=None, images=False, crane='crane'):
     at = stamp(at)
     s = m.get('standard', {})
@@ -140,6 +148,9 @@ def campaign(m, *, at=None, template=None, tmpdir=None, store_dir=None, images=F
                 if key in plan:
                     plan[key] = iso(plan[key])
             report['refusals'] += [dict(refusal, case=row['case']) for refusal in plan['refusals']]
+        # The effective catch-up gate per point (catchup_gate.DEFAULTS under the plan's overrides): its 30 s
+        # confirmation window, poll and deadline, the input the grant's catch-up component came from.
+        row['catchupGate'] = catchup_inputs(profiles)
         sockets = max(budget.point(profile)['sockets'] for profile in profiles)
         # One viewer actor in the controller Pod reaches one edge Service address: one source, one destination.
         row['viewerPorts'] = ports = budget.ports(sockets, 1, 1, m.get('controllerPortRange'))
@@ -215,7 +226,8 @@ def case(directory, *, port_range=None, window_seconds=None, require_private=Fal
               'given': {'startsAt': iso(at), 'workUntil': iso(until), 'workSeconds': env['workDeadlineSeconds'],
                         'pointWorkSeconds': [profile['phases']['workSeconds'] for profile in profiles]},
               'derived': {'workSeconds': plan['workSeconds'], 'workUntil': iso(plan['workUntil']),
-                          'points': plan['points']}}
+                          'points': plan['points']},
+              'catchupGate': catchup_inputs(profiles)}
     if seeded:
         report['derived'].update(seed=seeded, neededWorkSeconds=sum(row['seconds'] for row in plan['points']) + seeded['seconds'])
         if allowance < seeded['seconds']:

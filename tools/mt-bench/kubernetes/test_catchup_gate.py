@@ -57,8 +57,9 @@ class CatchupGate(unittest.TestCase):
 
     def test_settings_and_binding_refusals(self):
         self.assertIsNone(g.settings(None))
-        self.assertEqual(g.settings(True)['windowSeconds'], 300)
-        for bad in ({'windowSeconds': 10, 'pollSeconds': 30}, {'other': 1}, {'deadlineSeconds': 100}):
+        self.assertEqual(g.settings(True)['windowSeconds'], 30)       # decision catchup-gate-short-confirmation
+        self.assertEqual(g.settings(True)['deadlineSeconds'], 3600)
+        for bad in ({'windowSeconds': 10, 'pollSeconds': 30}, {'other': 1}, {'deadlineSeconds': 20}):
             with self.assertRaises(ValueError):
                 g.settings(bad)
         with self.assertRaises(ValueError):
@@ -66,6 +67,9 @@ class CatchupGate(unittest.TestCase):
         sql = g.query({'checkpoint': 'nsdemo_eval_checkpoint', 'consumer': 'evaluator-x-completed',
                        'writerDriven': {'lifecycle': 'nsdemo_lifecycle'}}, 60)
         self.assertIn('work_due_at < (SELECT t FROM now_ms) - 60000', sql)
+        self.assertIn("'oldestPendingAgeMs', coalesce((SELECT t FROM now_ms) - min(work_pending_at), 0)", sql)
+        raw = json.dumps({k: str(v) for k, v in dict(row(5), oldestPendingAgeMs=7000).items()})
+        self.assertEqual(g.decode(raw)['oldestPendingAgeMs'], 7000)
 
     def test_execute_gates_viewer_priming(self):
         text = Path(g.__file__).with_name('execute.py').read_text()
@@ -75,6 +79,87 @@ class CatchupGate(unittest.TestCase):
         import execute
         self.assertTrue(hasattr(execute.catchup, 'observer'))
         self.assertNotIn('\ndef catchup(', text)
+
+
+
+D = g.settings(True)
+
+
+class ShortConfirmation(unittest.TestCase):
+    """Decision catchup-gate-short-confirmation (2026-11-25): admit after 30 s at baseline, keep sampling after."""
+
+    def test_default_window_admits_after_thirty_seconds_at_baseline(self):
+        rows = [row(0, overdue=900), row(30, pending=4), row(60), row(90)]
+        self.assertEqual(g.caught_up(rows, D), 3)                 # 60 s .. 90 s at baseline
+        self.assertIsNone(g.caught_up(rows[:3], D))
+
+    def test_pending_inside_the_confirmation_window_still_blocks(self):
+        rows = [row(0), row(30, pending=1), row(60), row(90)]
+        self.assertEqual(g.caught_up(rows, D), 3)                 # restarts at 60 s
+        self.assertIsNone(g.caught_up([row(0), row(30, pending=1), row(60)], D))
+        self.assertIsNone(g.caught_up([row(t, pending=1 if t % 60 else 0) for t in range(0, 600, 30)], D))
+        self.assertIsNone(g.caught_up([row(0), row(30, over=1), row(45, over=2)], D))
+
+    def test_recurring_backlog_is_reported_not_raised(self):
+        admitted = row(90)
+        after = [dict(row(120), oldestPendingAgeMs=2000), dict(row(150, pending=3), oldestPendingAgeMs=5000),
+                 dict(row(180, overdue=2, over=4), oldestPendingAgeMs=130000), dict(row(210, over=4), oldestPendingAgeMs=0)]
+        r = g.recurrence(after, D, admitted)
+        self.assertEqual(r['verdict'], 'OBSERVED')
+        self.assertTrue(r['recurringBacklog'])
+        self.assertEqual(r['firstBacklogAfterAdmissionSeconds'], 60.0)
+        self.assertEqual((r['backlogSamples'], r['maxPending'], r['maxOverdue'], r['over120sGrowth']), (2, 3, 2, 4))
+        self.assertEqual((r['maxOldestPendingAgeSeconds'], r['pendingPastClinicalDeadlineSamples']), (130.0, 1))
+        quiet = g.recurrence([dict(row(120), oldestPendingAgeMs=0)], D, admitted)
+        self.assertFalse(quiet['recurringBacklog'])
+        self.assertIsNone(quiet['firstBacklogAfterAdmissionSeconds'])
+        self.assertEqual(g.recurrence([], D, admitted)['verdict'], 'UNMEASURED')
+        # Inside a tenant tolerance, a pending mark older than the overdue grace is still backlog.
+        tolerant = dict(D, toleranceTenants=5)
+        self.assertFalse(g.recurrence([dict(row(120, pending=2), oldestPendingAgeMs=50000)], tolerant, admitted)['recurringBacklog'])
+        self.assertTrue(g.recurrence([dict(row(120, pending=2), oldestPendingAgeMs=70000)], tolerant, admitted)['recurringBacklog'])
+
+    def test_sampler_counts_missed_reads_and_never_raises(self):
+        answers = iter([json.dumps({k: str(v) for k, v in row(1).items()}), RuntimeError('lost'),
+                        json.dumps({k: str(v) for k, v in row(2, pending=1).items()})])
+        def fetch():
+            value = next(answers)
+            if isinstance(value, Exception):
+                raise value
+            return value
+        logged = []
+        sampler = g.Sampler(fetch, D, row(0), log=logged.append)
+        sampler.sample(); sampler.sample()
+        r = sampler.stop()                                         # closing sample at the end of drain
+        self.assertEqual((r['samples'], r['missedSamples'], len(logged)), (2, 1, 2))
+        self.assertTrue(r['recurringBacklog'])
+
+    def test_execute_samples_from_admission_through_drain(self):
+        text = Path(g.__file__).with_name('execute.py').read_text()
+        start, finish = text.index('backlog = start_backlog_sampler('), text.index('finish_backlog_sampler(out, backlog)')
+        self.assertLess(text.index('admitted = wait_for_catchup('), start)
+        self.assertLess(start, text.index("str(d / 'probe.cjs')"))
+        self.assertLess(text.index('wait_observed(process, min(k.deadline(c)'), finish)
+
+    def test_backlog_sampler_unavailable_is_a_record(self):
+        import tempfile
+        import execute
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            self.assertIsNone(execute.start_backlog_sampler(out, out, {'completion': {}}, None, None, True, {}))
+            self.assertEqual(json.loads((out / 'catchup-backlog.json').read_text())['code'],
+                             'K8S_CATCHUP_BACKLOG_SAMPLER_UNAVAILABLE')
+
+    def test_grant_and_preflight_carry_the_new_window(self):
+        import budget, preflight
+        profile = {'workload': {'pointId': 'p1', 'catchupGate': True, 'loadSeconds': 60},
+                   'population': {'provisionedTenants': 10}}
+        inputs = budget.point(profile)['components']['catchup']
+        self.assertEqual(inputs['seconds'], 3600)
+        self.assertEqual((inputs['from']['windowSeconds'], inputs['from']['pollSeconds']), (30, 30))
+        self.assertEqual(preflight.catchup_inputs([profile])['p1']['windowSeconds'], 30)
+        self.assertEqual(preflight.catchup_inputs([{'workload': {}, 'population': {'provisionedTenants': 1}}]),
+                         {'point': {'verdict': 'NOT_SELECTED'}})
 
 
 if __name__ == '__main__':

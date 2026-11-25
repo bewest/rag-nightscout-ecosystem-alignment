@@ -37,6 +37,15 @@ LABEL, FIXTURE_LABEL = 'nightscout.org/run-id', 'nightscout.org/fixture'
 CONTENTS = 'volumesnapshotcontents.snapshot.storage.k8s.io'
 
 
+# Decision fixture-data-checksums (2026-11-25): lab and capacity PostgreSQL clusters are initialised with data
+# checksums (deploy binding input postgresDataChecksums). A seed records `SHOW data_checksums` in its manifest
+# while PostgreSQL still runs. A manifest captured at or after DATA_CHECKSUMS_RECORDED_SINCE without that record is
+# refused at restore; an earlier one stays admissible and is labelled DATA_CHECKSUMS_UNRECORDED.
+DATA_CHECKSUMS_RECORDED_SINCE = '2026-11-25T06:00:00Z'
+DATA_CHECKSUMS_SQL = 'SHOW data_checksums'
+DATA_CHECKSUMS_UNRECORDED = 'UNRECORDED_BEFORE_2026-11-25'
+
+
 class Refused(ValueError):
     pass
 
@@ -150,6 +159,24 @@ def migration_receipt(log, forward):
     raise Refused('K8S_FIXTURE_FORWARD_BOOTSTRAP_MISSING')
 
 
+def data_checksums(raw):
+    """The server's answer to SHOW data_checksums, 'on' or 'off'; anything else refuses."""
+    value = (raw.decode() if isinstance(raw, bytes) else str(raw)).strip()
+    need(value in ('on', 'off'), 'DATA_CHECKSUMS_UNREAD')
+    return value
+
+
+def data_checksums_label(manifest):
+    """The restore label for a manifest's data-checksum record: 'on', 'off', or the legacy label for a fixture
+    captured before the record existed. A later fixture without the record is refused."""
+    value = manifest.get('dataChecksums')
+    if value is None:
+        need(str(manifest.get('capturedAt', '')) < DATA_CHECKSUMS_RECORDED_SINCE, 'DATA_CHECKSUMS_UNRECORDED')
+        return DATA_CHECKSUMS_UNRECORDED
+    need(value in ('on', 'off'), 'DATA_CHECKSUMS_RECORD')
+    return value
+
+
 def check_restore(manifest, tenants, postgres_image, slices=1, input_transport='writer-driven', key=None, forward=None):
     """A restore never grows or shrinks the roster and keeps the PostgreSQL data format.
     A writer-driven fixture restores at any evaluator K (decision statefulset-ordinal-scaling,
@@ -165,6 +192,7 @@ def check_restore(manifest, tenants, postgres_image, slices=1, input_transport='
     need(manifest.get('inputTransport') == input_transport, 'INPUT_TRANSPORT_CHANGED')
     need(manifest['tenants'] == tenants, 'TENANTS_CHANGED')
     need(manifest['postgresImage'] == postgres_image, 'POSTGRES_IMAGE_CHANGED')
+    return {'dataChecksums': data_checksums_label(manifest)}
 
 
 def capture_target(chosen):
@@ -259,7 +287,9 @@ def quiesce(k, namespace, run_id, until):
 
 
 def capture(k, namespace, run_id, chosen, snapshots, provenance, until):
-    """After quiesce: snapshot the claims, keep the provider snapshots and the original Secrets."""
+    """After quiesce: snapshot the claims, keep the provider snapshots and the original Secrets. `provenance`
+    carries the data-checksum record read before quiesce (DATA_CHECKSUMS_SQL)."""
+    need(provenance.get('dataChecksums') in ('on', 'off'), 'DATA_CHECKSUMS_UNRECORDED')
     create(k, namespace, snapshots['items'])
     ready = {}
     while time.time() < until and len(ready) < len(PARTS):
@@ -302,7 +332,7 @@ def capture(k, namespace, run_id, chosen, snapshots, provenance, until):
         (directory/MANIFEST).chmod(0o600)
         json.dump(manifest, out, indent=2)
     return {key: manifest[key] for key in ('fixtureId', 'driver', 'sizes', 'secrets', 'tenants', 'postgresImage',
-                                           'evaluatorSlices', 'inputTransport') if key in manifest}
+                                           'evaluatorSlices', 'inputTransport', 'dataChecksums') if key in manifest}
 
 
 def delete(k, directory, until):
