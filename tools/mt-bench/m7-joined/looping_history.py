@@ -159,7 +159,7 @@ def _r4(x):
 class Tenant:
     """Everything one tenant's rows are built from; deterministic from (spec, ordinal, role)."""
 
-    def __init__(self, spec, ordinal, role):
+    def __init__(self, spec, ordinal, role, *, series_cycles=None):
         self.spec, self.ordinal, self.role = spec, ordinal, role
         self.kind = kind(spec, ordinal) if role != 'cgm-only' else 'cgm'
         self.days = days_for(spec, role)
@@ -168,7 +168,7 @@ class Tenant:
         self.phase = phase_ms(spec, ordinal)
         self.first = self.anchor - (self.n - 1) * STEP_MS - self.phase
         self.treatments = self._treatments()
-        self._series()
+        self._series(self.n if series_cycles is None else series_cycles)
 
     def stamp(self, index):
         return self.first + index * STEP_MS
@@ -218,7 +218,7 @@ class Tenant:
         out.sort(key=lambda t: (t[0], t[1]))
         return out
 
-    def _series(self):
+    def _series(self, cycles):
         """Per-cycle SGV, IOB, COB, battery and reservoir."""
         phase = (self.ordinal * 0.37) % (2 * math.pi)
         bolus = collections.defaultdict(float)
@@ -237,7 +237,7 @@ class Tenant:
         rng = self._rng('series')
         meal_effect = collections.defaultdict(float)
         res = 180.0
-        for i in range(self.n):
+        for i in range(cycles):
             stamp = self.stamp(i)
             if i in carbs:
                 for k in range(48):           # 4 h absorption, peak at 1 h

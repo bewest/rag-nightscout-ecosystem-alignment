@@ -70,6 +70,19 @@ class ContinuationShape(unittest.TestCase):
             self.assertTrue(all(d['eventType'] != 'Profile Switch' for d in tail['treatments']))
         self.assertEqual(kinds, {'loop', 'trio', 'aaps', 'cgm'})
 
+    def test_new_append_is_identical_across_depths_and_old_keys_keep_their_original_recipe(self):
+        parent = dict(PARENT, deepHistoryTenants=1, deepHistoryDays=3, cgmOnlyPercent=0)
+        shallow = c.derive(parent, DIGEST, 'a'*64, 4)
+        deep = c.derive(dict(parent, deepHistoryDays=90), DIGEST, 'b'*64, 4)
+        self.assertEqual(c.append_generator(shallow, 1)(0), c.append_generator(deep, 1)(0))
+        legacy = dict(deep, continuation={k:v for k,v in deep['continuation'].items() if k != 'appendRecipe'})
+        old_tail = c.documents(g.tenant_factory(c.extended_spec(legacy), 1)(0), 48)
+        self.assertEqual(c.append_generator(legacy, 1)(0), old_tail)
+        self.assertNotEqual(old_tail['entries'], c.append_generator(deep, 1)(0)['entries'])
+        bad = dict(deep, continuation=dict(deep['continuation'], appendRecipe='unrecognized'))
+        with self.assertRaisesRegex(ValueError, 'CONTINUATION_LINEAGE'):
+            h.validate(bad)
+
     def test_invalid_lineage_and_half_window_fail(self):
         spec = c.derive(PARENT, DIGEST, 'a'*64, 4)
         for child in [dict(spec, anchorUnixMs=ANCHOR), dict(spec, anchorUnixMs=ANCHOR+25*c.HOUR),
@@ -128,7 +141,12 @@ class StoredContinuation(unittest.TestCase):
 
     def insert(self, domain, docs):
         if docs:
-            payload = json.dumps(docs).replace("'", "''")
+            # Reflect the multitenant v1 UUID mapping and Node's JSON serialization.
+            docs = [dict(doc) for doc in docs]
+            for doc in docs:
+                if domain == 'treatments' and '_id' in doc:
+                    doc['identifier'] = doc.pop('_id')
+            payload = c.jsonb_text(docs).replace("'", "''")
             self.sql_cmd(f"INSERT INTO {self.tables[domain]} SELECT '{self.tid}', x FROM jsonb_array_elements('{payload}'::jsonb) x;")
 
     def test_product_post_contract_and_stored_attestation(self):
@@ -146,7 +164,7 @@ class StoredContinuation(unittest.TestCase):
             output = self.read(query)
             if not lost_rows and 'WITH result AS MATERIALIZED' in query:
                 lines = output.splitlines()
-                index = next(i for i, line in enumerate(lines) if line.startswith(self.tid + '\t0\t'))
+                index = next(i for i, line in enumerate(lines) if line.startswith(self.tid + '\t'))
                 lost_rows.append(lines.pop(index))
                 return '\n'.join(lines)
             return output
@@ -163,8 +181,8 @@ class StoredContinuation(unittest.TestCase):
                   now=lambda: (ANCHOR+5*c.HOUR)/1000)
         self.assertEqual(calls, [])
         receipt = run()
-        self.assertRegex(receipt['parentWitnessSha256'], '^[0-9a-f]{64}$')
-        # Every read is a range on the tenant's time index: no table is scanned whole.
+        self.assertIn('terminal SGV', receipt['parentReadback'])
+        # On this populated table the terminal SGV and the tail both use their index.
         plan = self.sql_cmd("EXPLAIN " + [q for q in queries if 'bounds(id,cut,key)' in q][0].strip().removesuffix(';') + ';')
         self.assertNotIn('Seq Scan on entries', plan)
         self.assertEqual(len(lost_rows), 1)
@@ -185,12 +203,26 @@ class StoredContinuation(unittest.TestCase):
             c.check_attestation(self.spec, altered, 1, work_end)
         with self.assertRaisesRegex(ValueError, 'CONTINUATION_PARENT_CHANGED'):
             run()
-        # A parent row removed after the capture changes the parent's witness.
+        # Archive import compares the inherited logical data to its signed digest. A removed
+        # interior treatment is outside the fast append check, but fails that independent audit.
+        c.audit_parent(self.read, self.tables, self.roster, self.spec)
         self.sql_cmd(f"""DELETE FROM {self.tables['treatments']} WHERE ctid IN (SELECT ctid FROM {self.tables['treatments']}
-            ORDER BY created_at LIMIT 1);""")
-        self.assertNotEqual(run(verify=True)['parentWitnessSha256'], receipt['parentWitnessSha256'])
-        # Corrupt one real appended public value. The parent's own digest still matches.
+            ORDER BY created_at OFFSET 4 LIMIT 1);""")
+        self.assertEqual(run(verify=True)['logicalSha256'], receipt['logicalSha256'])
+        with self.assertRaisesRegex(ValueError, 'CONTINUATION_PARENT_CHANGED'):
+            c.audit_parent(self.read, self.tables, self.roster, self.spec)
+        # Change an authored status field outside the legacy public signature.
+        latest = f"(SELECT max(created_at) FROM {self.tables['devicestatus']})"
+        self.sql_cmd(f"""UPDATE {self.tables['devicestatus']} SET doc=jsonb_set(doc,'{{uploader,name}}','"altered"'::jsonb)
+            WHERE created_at={latest};""")
+        with self.assertRaisesRegex(ValueError, 'CONTINUATION_APPEND_MISMATCH.*devicestatus'):
+            run(verify=True)
+        # With both corruptions present the entries mismatch is reported first.
         self.sql_cmd(f"""UPDATE {self.tables['entries']} SET doc=jsonb_set(doc,'{{sgv}}','11'::jsonb)
             WHERE (doc->>'date')::bigint=(SELECT max((doc->>'date')::bigint) FROM {self.tables['entries']});""")
-        with self.assertRaisesRegex(ValueError, 'CONTINUATION_APPEND_MISMATCH'):
+        with self.assertRaisesRegex(ValueError, 'CONTINUATION_APPEND_MISMATCH.*entries'):
+            run(verify=True)
+        cut = c.parent_spec(self.spec)['anchorUnixMs'] - c.v1.phase_ms(c.parent_spec(self.spec), 0)
+        self.sql_cmd(f"DELETE FROM {self.tables['entries']} WHERE date={cut};")
+        with self.assertRaisesRegex(ValueError, 'CONTINUATION_PARENT_CHANGED'):
             run(verify=True)

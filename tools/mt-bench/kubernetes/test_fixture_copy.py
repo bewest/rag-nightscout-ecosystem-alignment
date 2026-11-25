@@ -86,10 +86,12 @@ class FixtureCopy(unittest.TestCase):
         key = {'history': spec}
         digest = fixture_catalog.digest(key)
         child = history_continuation.derive(spec, digest, 'c' * 64, 4)
-        manifest = {'key': key, 'history': spec, 'historyLogicalSha256': 'c' * 64}
-        chosen = {'mode': 'restore', 'captureAs': {'key': {'history': child}}}
+        manifest = {'key': key, 'history': spec, 'historyLogicalSha256': 'c' * 64,
+                    'handles': {part: part + '-parent' for part in fc.PARTS}}
+        chosen = {'mode': 'restore', 'captureAs': {'key': {'history': child}}, 'parentSnapshotHandles': manifest['handles']}
         fc.check_history_source(chosen, child, manifest)
-        for changed in ({'key': dict(key, tenants=123)}, {'historyLogicalSha256': 'a' * 64}):
+        for changed in ({'key': dict(key, tenants=123)}, {'historyLogicalSha256': 'a' * 64},
+                        {'handles': dict(manifest['handles'], postgres='unrelated')}):
             with self.assertRaisesRegex(fc.Refused, 'CONTINUATION_PARENT_CHANGED'):
                 fc.check_history_source(chosen, child, dict(manifest, **changed))
 

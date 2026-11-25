@@ -183,6 +183,7 @@ def check_history_source(chosen, history_spec, manifest):
     source = history_spec['continuation']
     history.check_snapshot(history_continuation.parent_spec(history_spec), manifest)
     need(chosen['captureAs']['key']['history'] == history_spec
+         and chosen['parentSnapshotHandles'] == manifest['handles']
          and fixture_catalog.digest(manifest['key']) == source['parentCatalogDigest']
          and manifest.get('historyLogicalSha256') == source['parentLogicalSha256'], 'CONTINUATION_PARENT_CHANGED')
 
@@ -207,6 +208,8 @@ def render(jsonnet, library, namespace, run_id, chosen, tenants=None, postgres_i
     else:
         manifest = read_manifest(chosen['directory'])
         check_restore(manifest, tenants, postgres_image, slices, input_transport, chosen.get('key'), chosen.get('forward'))
+        if 'captureAs' in chosen:
+            check_history_source(chosen, chosen['captureAs']['key']['history'], manifest)
         items = _jsonnet(jsonnet, library,
             'std.flattenArrays(std.objectValues(f.imported(%s,%s,%s,%s,%s,%s))) + '
             'std.objectValues(f.claims(%s,"VolumeSnapshot",%s,%s,%s,%s,%s))' % (

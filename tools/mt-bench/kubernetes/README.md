@@ -1093,3 +1093,18 @@ different evaluator replica counts. Cleanup deletes the namespace and the run's
 labelled contents; `fixture_copy.py delete DIR CONTEXT` ends the fixture (the CSI driver deletes
 the provider snapshots) and retires its catalog entry. `python3 m7-joined/fixture_catalog.py list`
 shows the catalog. Snapshots and restored volumes are billed storage.
+
+A fixture built with `history_continuation.derive` carries the `calendar-append-v1` recipe in
+its child key. It reuses the parent's registered physical handles and logical digest, seeks the
+terminal SGV for each tenant and refuses an already occupied tail before posting. The two-day
+synthetic warm-up, requested cycles and calendar-based treatment identities give shallow and deep
+parents the same new payload for the same roster, seed and timestamps. A capture reads every
+appended domain back and compares the authored payloads, including nested values and the v1
+treatment UUID mapping. Its clinical coverage combines the attested parent grid and the observed tail.
+
+This fast check can detect loss of a terminal SGV. An interior deletion is checked when importing
+an archive, where the independent parent census recomputes the original counts, SGV signatures and
+checked sums against its signed digest. Mutable child data between the two terminal checks has no
+continuous full-parent audit. An unversioned child key keeps the original series and public
+signatures. Rebuilding or importing that historical child regenerates from its first cycle.
+Routine traffic restores use the registered child attestation.

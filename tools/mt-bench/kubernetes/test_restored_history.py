@@ -125,8 +125,7 @@ class RestoredHistory(unittest.TestCase):
         n = len(self.tenants)
         last = child['anchorUnixMs'] - 100
         rows = dict(entries=n*48, devicestatus=n*56, treatments=n*32)
-        digest = continuation.canonical_digest(dict(history=child, appendedLogicalSha256='b'*64,
-            appendedRows=rows, rosterTenants=n, minimumLastEntryMs=last))
+        digest = continuation.child_identity(child, 'b'*64, 'c'*64, rows, n, last)
         record = {**child['continuation'], 'anchorUnixMs': child['anchorUnixMs'], 'rosterTenants': n,
                   'appendedRows': rows, 'minimumLastEntryMs': last, 'minimumActiveRowsPerTenant': 288,
                   'appendedLogicalSha256': 'b'*64, 'appendedStorageSha256': 'c'*64}

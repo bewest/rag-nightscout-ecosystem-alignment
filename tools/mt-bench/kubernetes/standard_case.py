@@ -83,13 +83,15 @@ def continuation_capture(catalog, child, target_core):
     manifest = fixture_copy.read_manifest(record['directory'])
     parent_key = dict(child_key, history=history_continuation.parent_spec(spec))
     k.need(manifest.get('key') == entry['key'] and manifest['fixtureId'] == record['identity']['fixtureId']
+           and manifest['handles'] == record['identity'].get('providerSnapshots')
            and fixture_copy.same_fixture_data(entry['key'], parent_key), 'CONTINUATION_PARENT_MISMATCH')
     chosen = fixture_copy.selection('restore', record['directory'])
     child = dict(child, snapshotNames={part: 'child-' + name for part, name in fixture_copy.SNAPSHOTS.items()})
     origin = fixture_copy.bootstrap_origin(manifest, record)
     if origin is not None and origin != target_core:
         child['bootstrapSeedCore'] = origin
-    chosen.update(key=parent_key, digest=parent_digest, captureAs=child)
+    chosen.update(key=parent_key, digest=parent_digest, captureAs=child,
+                  parentSnapshotHandles=record['identity']['providerSnapshots'])
     if parent_key != entry['key']:
         chosen['forward'] = fixture_copy.forward_selection(manifest, origin, target_core)
     fixture_copy.check_history_source(chosen, spec, manifest)
