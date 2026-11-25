@@ -64,7 +64,7 @@ class Identity(unittest.TestCase):
         events = [dict(event='m7-input-accepted',tenant=A,domain='treatments',key=str(ms),documents=batch,acceptedAtMs=1000),
                   dict(event='m7-input-uncertain',tenant=B,domain='entries',key='3',documents=[['3','']],responseAtMs=1000)]
         self.write_lines('k6.log',[{'msg':json.dumps({**e,'run':RUN,'requestToAcceptanceMs':5})} for e in events])
-        self.write_lines('probe-writes.jsonl',[dict(tenant=A,domain='probe',key='2',run=RUN,outcome=s,startedAtMs=995)
+        self.write_lines('probe-writes.jsonl',[dict(tenant=A,domain='probe',key='2',run=RUN,outcome=s,startedAtMs=995,responseAtMs=1000 if s=='accepted' else None)
                                                 for s in ('pending','accepted')])
         k.write(self.out/'probe-accounting.json',dict(admissionsClosed=True,byTenant={A:dict(accepted=1)}))
         k.write(self.out/'k6-summary.json',{'metrics':{key:{'count':v} for key,v in dict(
@@ -98,6 +98,10 @@ class Identity(unittest.TestCase):
         self.frames[1]['documents']['treatments'].pop()
         self.write_lines('viewer-frames.jsonl',self.frames)
         self.assertIn('expected-viewer-delivery-missing',score()['failures'])
+        self.frames[1]['atMs']=120997  # 120 s since send; still short of 120 s since the server response.
+        self.write_lines('viewer-frames.jsonl',self.frames)
+        self.assertNotIn('expected-viewer-delivery-missing',score()['failures'])
+        self.assertIn('viewer-observation-censored',score()['unknowns'])
         self.pg.run_sql(f"DELETE FROM nsdemo_entries.entries WHERE tenant_id='{A}';")
         self.capture('write-readback.jsonl',self.end)
         self.assertIn('acknowledged-document-absent',score()['failures'])
