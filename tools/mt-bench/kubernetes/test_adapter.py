@@ -333,6 +333,14 @@ class Adapter(unittest.TestCase):
             self.assertEqual((setup['initial']['firstFrames'], setup['connectedAtStop']), (1, 1))
             self.assertEqual(setup['reasons'], {'io server disconnect': 1})
             self.assertGreaterEqual(setup['elapsedMs'], setup['lastProgressElapsedMs'])
+            detail = json.loads((directory / setup['firstFrameEvidence']).read_text())
+            self.assertEqual((detail['status'], detail['code']), (setup['status'], setup['code']))
+            self.assertEqual([(row['tenant'], row['owner'], row['firstSocket']) for row in detail['tenants']],
+                             [(A, 0, 0), (B, 3, 1)])
+            self.assertGreaterEqual(detail['tenants'][0]['initialFirstFrameMs'][0], 0)
+            self.assertEqual(detail['tenants'][1]['initialFirstFrameMs'], [None])
+            self.assertEqual([(owner['requested'], owner['initialFirstFrames']) for owner in detail['byOwner']],
+                             [(1, 1), (0, 0), (0, 0), (1, 0)])
             self.assertFalse((directory/'.window').exists())
 
     def test_native_finite_process_control_and_restore(self):

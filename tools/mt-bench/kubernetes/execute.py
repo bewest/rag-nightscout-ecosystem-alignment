@@ -657,6 +657,7 @@ def execute(d, c, objects, client, load=False, recovery=False):
     node = c['driver']['node']
     viewer_workload = k.viewer_plan.stage_cadence(settings, load)
     probe_roster = c['tenantsFile']
+    rows = tenants
     if load and (workload_runtime.partial_looping(c) or c.get('connectors')):
         # The probe roster excludes the vcpool connector group (and, for partial looping, every tenant
         # outside the ordinary prefix); the delivery check reads the same roster.
@@ -667,6 +668,18 @@ def execute(d, c, objects, client, load=False, recovery=False):
             '--per', '2', '--clients', str(settings['logicalPollingClients']), *k.viewer_plan.setup_args(viewer_workload), '--window', str(settings['loadSeconds']),
             '--probeEvery', str(settings['probeEveryMs'] if load else 1000), '--restart', '0', '--evalTimeout', '120',
             '--out', str(out / 'probe.json'), '--signal', str(out / '.window')]
+    import plannable
+    role = c['roles']['realtime']
+    rendered = objects.get(role['workload'], {})
+    containers = rendered.get('spec', {}).get('template', {}).get('spec', {}).get('containers', [])
+    realtime = next((container for container in containers if container['name'] == role['container']), {})
+    count = next((var.get('value') for var in realtime.get('env', []) if var['name'] == 'NS_SLICE_COUNT'), None)
+    if count is not None:
+        members = int(count)
+        owners = out / 'viewer-owners.json'
+        k.write(owners, {'rule': 'sha256-modulo-v1', 'members': members,
+                         'byTenant': {row['id']: plannable.bucket(row['id'], members) for row in rows}})
+        argv += ['--viewerOwners', str(owners)]
     setup = settings.get('setupSeconds', 310)
     if not load:
         argv += ['--maxWrites', '2']

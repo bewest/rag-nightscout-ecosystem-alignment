@@ -37,7 +37,7 @@ GIB = 1024**3
 # The transient SeaweedFS store preallocated two seven-volume collections: a 20 GiB claim had 4.50 GiB free
 # before any evidence was written (paid ladder 2026-11-24). `store.preallocationBytes` replaces it.
 STORE_PREALLOCATION_BYTES = 16 * GIB
-MIGRATION_BUDGET_ENV = 'NS_MIGRATION_STATEMENT_TIMEOUT_MS'   # deploy nightscout.libsonnet, from migration.largestRelationBytes
+MIGRATION_BUDGET_ENV = 'NS_MIGRATION_INDEX_BUILD_TIMEOUT_MS'   # deploy nightscout.libsonnet, from migration.largestRelationBytes
 
 
 def stamp(value):
@@ -178,6 +178,8 @@ def migration_budget(case):
     for item in document(stage)['items']:
         spec = item.get('spec', {}).get('template', {}).get('spec', {})
         for container in spec.get('initContainers', []) + spec.get('containers', []):
+            if container['name'] != 'bootstrap':
+                continue
             for env in container.get('env', []):
                 if env['name'] == MIGRATION_BUDGET_ENV:
                     return int(env['value'])

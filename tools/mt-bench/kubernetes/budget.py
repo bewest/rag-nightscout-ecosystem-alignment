@@ -55,13 +55,8 @@ def jwt_seconds(tenants, concurrency):
 
 
 def viewer_sockets(workload, tenants):
-    if 'logicalPollingClients' in workload:
-        return workload['logicalPollingClients']
-    mix = (workload.get('viewerSetup') or {}).get('mix')
-    if mix is not None:
-        import viewer_plan
-        return sum(viewer_plan.mix_counts(mix, tenants))
-    return 2 * tenants
+    import viewer_plan
+    return viewer_plan.total({'cadence': workload, 'tenants': tenants})
 
 
 def viewer_prime_seconds(sockets, opens_per_second):
@@ -177,9 +172,12 @@ def evidence_bytes(profiles, *, preallocation_bytes=0, attempts=1, observer_byte
         # The accepted-event log is limited to the larger of the trace bound and k6.log's own (native_files.py).
         events = max(native_files.FILES['k6.log'], plan.get('maxTraceBytes', 0))
         ledger = (workload.get('probeLedger') or {}).get('maxBytes', 0)
-        size = trace + files + events + ledger
+        tenants = profile['population'].get('ordinaryRosterTenants', profile['population']['provisionedTenants'])
+        # Includes owner roster and per-tenant records, two first-frame arrays for reconnect, and envelope.
+        prime = 4096 + 384 * tenants + 34 * viewer_sockets(workload, tenants)
+        size = trace + files + events + ledger + prime
         rows.append({'pointId': workload.get('pointId'), 'traceBytes': trace, 'fileBytes': files,
-                     'eventLogBytes': events, 'probeLedgerBytes': ledger, 'bytes': size})
+                     'eventLogBytes': events, 'probeLedgerBytes': ledger, 'viewerPrimeBytes': prime, 'bytes': size})
         total += size
     need = math.ceil(MARGIN * (2 * (total + observer_bytes) * attempts + preallocation_bytes))
     return {'points': rows, 'preallocationBytes': preallocation_bytes, 'attempts': attempts, 'observerLogBytes': observer_bytes,

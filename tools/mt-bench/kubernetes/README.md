@@ -203,6 +203,14 @@ each fixture's independent outcome.
 Change `population`, `logicalPollingClients`, `workloadScale`, `loadSeconds`,
 `setupSeconds` and `drainSeconds` in the stable workload definition to select
 another point. `setupSeconds` begins with ordinary driver JWT setup.
+During discovery, `viewer-prime.json` records the elapsed milliseconds to the first stock
+frame for each planned socket, with separate initial and reconnect observations. A null
+entry means the probe has yet to observe that socket's first frame. Tenant rows identify
+the first socket index and the expected realtime owner under the rendered slice count.
+Each ordinal has its own requested and received counts, including empty ordinals. The
+probe checkpoints progress during the ramp, on SIGTERM and at completion. After a lost
+controller the interrupted campaign seal contains the last uploaded checkpoint.
+
 Viewer priming uses the separately configurable `workload.viewerSetup`
 progress wait and connection ramp. The [runner guide](../m7-joined/RUNNER.md#phase-clocks-and-local-discovery-to-completion)
 describes the equivalent local `viewer-setup` fields. Commission and recovery
