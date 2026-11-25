@@ -5,7 +5,7 @@ const assert=require('node:assert/strict'),http=require('node:http'),{EventEmitt
  const tenants=[{host:'a.example.test',token:'synthetic-a'},{host:'b.example.test',token:'synthetic-b'}];
  const server=http.createServer((req,res)=>{
    if(req.url.startsWith('/api/v2/authorization/request/')){res.end(JSON.stringify({token:'synthetic-jwt'}));return;}
-   res.statusCode=leakHttp?200:403;res.end(leakHttp?'[]':JSON.stringify({error:'AUTHORITY_FORBIDDEN'}));
+   res.statusCode=leakHttp?200:401;res.end(leakHttp?'[]':JSON.stringify({status:401,message:'Unauthorized',description:'Invalid/Missing'}));
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const io=()=>{
@@ -22,7 +22,7 @@ const assert=require('node:assert/strict'),http=require('node:http'),{EventEmitt
   assert.equal(lost.verdict,'UNMEASURED');assert.equal(lost.unmeasuredCases,2);
   assert.ok(lost.records.some(r=>r.case==='cross-token-socket'&&r.verdict==='UNMEASURED'));
   // The socket-free isolation checks still ran and stayed red-capable.
-  assert.ok(lost.records.some(r=>r.case==='cross-token-host'));
+  assert.ok(lost.records.some(r=>r.case==='cross-token-host' && r.responseLayer==='application-rest-authorization'));
   leakHttp=true;await assert.rejects(()=>run(tenants,new URL('http://127.0.0.1:'+server.address().port),io,{observeMs:20}),/K8S_CROSS_TENANT_AUTHORITY/);leakHttp=false;
   // Warm-up: an untyped 403 for the whole warm window is UNMEASURED, never PASS; the run continues.
   const refused=await run(tenants,new URL('http://127.0.0.1:'+server.address().port),()=>{const s=new EventEmitter();s.close=()=>{};queueMicrotask(()=>s.emit('connect_error',{description:403}));return s;},{observeMs:20,warmupMs:1500});
@@ -47,7 +47,7 @@ const assert=require('node:assert/strict'),http=require('node:http'),{EventEmitt
   const hungResult=await run(tenants,new URL('http://127.0.0.1:'+hung.address().port),io,{observeMs:20,step:row=>partial.push(row)});
   hung.closeAllConnections();await new Promise(r=>hung.close(r));
   assert.equal(hungResult.verdict,'UNMEASURED');
-  assert.deepEqual(hungResult.records,[0,1].map(i=>({case:'exchange',tenantIndex:i,verdict:'UNMEASURED',stage:'timeout'})));
+  assert.deepEqual(hungResult.records,[0,1].map(i=>({case:'exchange',tenantIndex:i,verdict:'UNMEASURED',stage:'timeout',responseLayer:'unobserved'})));
   assert.deepEqual(partial.map(r=>r.step+':'+r.phase+':'+(r.outcome||'')),['exchange:start:','exchange:end:K8S_ACCESS_TIMEOUT','exchange:start:','exchange:end:K8S_ACCESS_TIMEOUT']);
   console.log('RED_RESTORED HTTP cross-authority, foreign socket frame; lost or warming socket is UNMEASURED and continues; loopback HTTP and synthetic socket boundary');
  }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}

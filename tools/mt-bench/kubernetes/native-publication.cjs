@@ -36,20 +36,31 @@ async function* acceptedLines(input, runId, counts) {
   source.on('error', error => lines.emit('error', error));
   try {
     for await (const line of lines) {
-      if (!line.includes('m7-input-accepted')) continue;
+      if (!/m7-(?:input|profile)-(?:accepted|uncertain|refused)/.test(line)) continue;
       const match = /\bmsg=("(?:[^"\\]|\\.)*")/.exec(line);
       const msg = match ? JSON.parse(match[1]) : JSON.parse(line).msg;
       need(typeof msg === 'string', 'ACCEPTED_EVENT');
       const row = JSON.parse(msg);
-      need(row?.event === 'm7-input-accepted' && row.run === runId && UUID.test(row.tenant) &&
-           domains.includes(row.domain) && typeof row.key === 'string' &&
-           (/^-?\d{1,16}$/.test(row.key) ||
-            /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|[+-]\d\d:\d\d)$/.test(row.key)) &&
-           Number.isSafeInteger(row.acceptedAtMs) && Number.isSafeInteger(row.requestToAcceptanceMs) &&
-           row.requestToAcceptanceMs >= 0, 'ACCEPTED_EVENT');
+      const validKey = key => typeof key === 'string' && (/^-?\d{1,16}$/.test(key) ||
+        /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|[+-]\d\d:\d\d)$/.test(key));
+      const prefix = row.domain === 'profile' ? 'm7-profile-' : 'm7-input-';
+      const ok = row.event === prefix+'accepted';
+      need((ok || [prefix+'uncertain',prefix+'refused'].includes(row.event)) &&
+           row.run === runId && UUID.test(row.tenant) && [...domains,'profile'].includes(row.domain) &&
+           validKey(row.key) && Number.isSafeInteger(row.requestToAcceptanceMs) && row.requestToAcceptanceMs >= 0 &&
+           (!ok || Number.isSafeInteger(row.acceptedAtMs)), 'ACCEPTED_EVENT');
       const accepted = {event: row.event, run: runId, tenant: row.tenant, domain: row.domain,
-                        key: row.key, requestToAcceptanceMs: row.requestToAcceptanceMs, acceptedAtMs: row.acceptedAtMs};
-      counts[row.domain]++;
+                        key: row.key, requestToAcceptanceMs: row.requestToAcceptanceMs};
+      if (ok) accepted.acceptedAtMs = row.acceptedAtMs;
+      if (!ok || row.documents !== undefined) {
+        need(Number.isSafeInteger(row.responseAtMs) && Number.isInteger(row.status) &&
+          (row.status === 0 || row.status >= 100 && row.status <= 599) && Array.isArray(row.documents) &&
+          row.documents.length > 0 && row.documents.length <= 2 && row.documents.every(pair =>
+            Array.isArray(pair) && pair.length === 2 && validKey(pair[0]) && typeof pair[1] === 'string' &&
+            /^[A-Za-z0-9 ()_-]{0,64}$/.test(pair[1])), 'ACCEPTED_EVENT');
+        Object.assign(accepted, {responseAtMs:row.responseAtMs, status:row.status, documents:row.documents});
+      }
+      if (ok && domains.includes(row.domain)) counts[row.domain]++;
       yield JSON.stringify({msg: JSON.stringify(accepted)}) + '\n';
     }
   } finally { lines.close(); source.destroy(); }

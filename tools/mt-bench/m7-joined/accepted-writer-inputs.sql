@@ -1,14 +1,7 @@
 -- All three synthetic writer keys, the clock and the durable output share one MVCC snapshot.
 WITH source AS MATERIALIZED (SELECT @identity@ AS identity),
 inputs AS (
-  SELECT tenant_id, 'entries' AS domain, doc->>'device' AS marker, doc->>'date' AS key, doc->'srvModified' AS stamp
-    FROM "@entries@".entries WHERE doc->>'device' IN ('@run@', '@run@-probe')
-  UNION ALL
-  SELECT tenant_id, 'devicestatus', doc->>'device', doc->>'created_at', doc->'srvModified'
-    FROM "@devicestatus@".devicestatus WHERE doc->>'device' = '@run@'
-  UNION ALL
-  SELECT tenant_id, 'treatments', doc->>'enteredBy', doc->>'date', doc->'srvModified'
-    FROM "@treatments@".treatments WHERE doc->>'enteredBy' = '@run@'
+@inputRows@
 ), active AS (
   SELECT tenant_id, json_agg(json_build_array(domain, marker, key, stamp)) AS inputs
     FROM inputs GROUP BY tenant_id
@@ -16,7 +9,7 @@ inputs AS (
 SELECT json_build_object(
   'tenant', a.tenant_id, 'inputs', a.inputs, 'identity', source.identity,
   'generation', l.generation, 'phase', l.phase, 'clock', w.last_stamp,
-  'evaluated', o.checkpoint, 'observed', o.work_observed[1], 'completed', o.work_completed[1],
+  'revision', o.output_revision, 'inputCheckpoint', body.output->>'inputCheckpoint', 'evaluated', o.checkpoint, 'observed', o.work_observed[1], 'completed', o.work_completed[1],
   'stateOK', o.work_version = 2 AND o.contract_digest = '@digest@' AND o.work_enabled
     AND o.projection->0->>'kind' = 'evaluator-work-v2'
     AND array_dims(o.work_observed) = '[1:6]' AND array_dims(o.work_completed) = '[1:6]'
