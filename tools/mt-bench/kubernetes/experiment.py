@@ -209,6 +209,12 @@ def run(packet, grant_path, expected_digest, group=None):
         outcome['verdict'] = getattr(exc, 'verdict', 'UNMEASURED')
         raise
     finally:
+        import write_outcomes
+        if (d/'load/result.json').is_file():
+            stage = k.document(d/'load/result.json')
+            if 'writeOutcomes' in stage:
+                outcome['writeOutcomes'] = stage['writeOutcomes']
+                write_outcomes.attach_access(outcome,d)
         k.write(attempt/'result.json', outcome)
         if (d/'load').is_dir():
             try:

@@ -186,7 +186,7 @@ def markers(path):
 def driver_markers(stream):
     size = 0
     for line in stream:
-        if 'm7-input-accepted' in line:
+        if any(marker in line for marker in ('m7-input-accepted', 'm7-input-uncertain', 'm7-input-refused','m7-profile-')):
             continue
         size += len(line.encode())
         require(size <= 4 * 1024 * 1024, 'M7_DRIVER_LOG_BOUND')

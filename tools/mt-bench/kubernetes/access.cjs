@@ -65,7 +65,9 @@ async function run(tenants,base,io,{connectMs=5000,observeMs=5000,warmupMs=0,ste
     const req=http.get({hostname:base.hostname,port:base.port,path:route,headers:{Host:host},timeout:5000},res=>{
       let n=0;const chunks=[];res.on('data',c=>{n+=c.length;if(n>65536)req.destroy(Error('K8S_ACCESS_BODY_BOUND'));else chunks.push(c);});
       res.on('end',()=>{let value;try{value=JSON.parse(Buffer.concat(chunks));}catch{value=null;}
-        resolve({status:res.statusCode,arrayBody:Array.isArray(value),error:typeof value?.error==='string'&&/^[A-Z_]{1,64}$/.test(value.error)?value.error:null,...(exchange?{jwt:value?.token}:{})});});
+        const appRefusal = res.statusCode === 401 && value?.status === 401 &&
+          value.message === 'Unauthorized' && value.description === 'Invalid/Missing';
+        resolve({status:res.statusCode,responseLayer:appRefusal?'application-rest-authorization':'http-response-origin-unverified',arrayBody:Array.isArray(value),error:typeof value?.error==='string'&&/^[A-Z_]{1,64}$/.test(value.error)?value.error:null,...(exchange?{jwt:value?.token}:{})});});
     });req.on('timeout',()=>req.destroy(Error('K8S_ACCESS_TIMEOUT')));req.on('error',reject);
   });
   try{
@@ -75,13 +77,13 @@ async function run(tenants,base,io,{connectMs=5000,observeMs=5000,warmupMs=0,ste
     // it after the drain). A wrong answer (an accepted foreign or invalid credential, a foreign frame) still fails.
     const bounded=async(name,i,fn,describe)=>{
       try{return await timed(name,i,fn,describe);}
-      catch(e){if(e.message!=='K8S_ACCESS_TIMEOUT')throw e;records.push({case:name,tenantIndex:i,verdict:'UNMEASURED',stage:'timeout'});return null;}
+      catch(e){if(e.message!=='K8S_ACCESS_TIMEOUT')throw e;records.push({case:name,tenantIndex:i,verdict:'UNMEASURED',stage:'timeout',responseLayer:'unobserved'});return null;}
     };
     for(let i=0;i<2;i++){
       const exchanged=await bounded('exchange',i,()=>get(tenants[i].host,tenants[i].token,true),v=>'status-'+v.status);
       if(!exchanged)continue;
       if(exchanged.status!==200||typeof exchanged.jwt!=='string'||!exchanged.jwt)throw Error('K8S_ACCESS_EXCHANGE_UNMEASURED');
-      records.push({case:'own-token-exchange',tenantIndex:i,status:200});
+      records.push({case:'own-token-exchange',tenantIndex:i,status:200,responseLayer:'application-exchange'});
       const foreign=await bounded('cross-token-host',i,()=>get(tenants[1-i].host,tenants[i].token),v=>'status-'+v.status);
       if(foreign&&(![401,403].includes(foreign.status)||foreign.arrayBody))throw Error('K8S_CROSS_TENANT_AUTHORITY');
       if(foreign)records.push({case:'cross-token-host',tenantIndex:i,...foreign});
@@ -104,7 +106,7 @@ async function run(tenants,base,io,{connectMs=5000,observeMs=5000,warmupMs=0,ste
       // A socket that cannot be observed is a signal, not an isolation result:
       // record it UNMEASURED and continue. Frames and accepted credentials still fail.
       const unmeasured=stage=>{
-        records.push({case:'cross-token-socket',tenantIndex:i,verdict:'UNMEASURED',stage,engineOpened,firstError,elapsedMs:Date.now()-connectStarted});
+        records.push({case:'cross-token-socket',tenantIndex:i,verdict:'UNMEASURED',stage,engineOpened,firstError,responseLayer:!engineOpened&&firstError?.status?'http-before-engine-open':engineOpened?'engine-open':'unobserved',elapsedMs:Date.now()-connectStarted});
         socket.close();
       };
       if(!connected){unmeasured('connect');continue;}
@@ -114,7 +116,7 @@ async function run(tenants,base,io,{connectMs=5000,observeMs=5000,warmupMs=0,ste
       await timed('socket-observe',i,()=>new Promise(resolve=>setTimeout(resolve,observeMs)),()=>frames?'frames-'+frames:'no-frames');
       if(frames)throw Error('K8S_FOREIGN_SOCKET_FRAME');
       if(disconnect && (!disconnect.serverClosed || disconnect.at<observationStarted)){unmeasured('disconnect');continue;}
-      records.push({case:'cross-token-socket',tenantIndex:i,connected,authorizeReply,frames,
+      records.push({case:'cross-token-socket',tenantIndex:i,connected,authorizeReply,frames,responseLayer:authorizeReply?'application-authorize-reply':'socket-observation',
         observedMs:(disconnect?.at??Date.now())-observationStarted,terminal:disconnect?'server-closed':'observation-complete',
         connectElapsedMs:observationStarted-connectStarted});socket.close();
     }

@@ -191,7 +191,16 @@ try:
     if witness['verdict']!='PASS':
         for name in ('access.json','access-failure.json'):
             if (packet/name).is_file():(packet/name).rename(packet/name.replace('.json','.before-load.json'))
-        write(live/'access-rerun.json',{'beforeLoad':witness,'afterDrain':access('access-after-drain')})
+        try:
+            after = access('access-after-drain')
+            write(live/'access-rerun.json',{'beforeLoad':witness,'afterDrain':after})
+        finally:
+            import write_outcomes
+            target = packet/'experiment/result.json'
+            result = read(target)
+            if 'writeOutcomes' in result:
+                write_outcomes.attach_access(result,packet)
+                write(target,result)
     if point:
         record = read(packet/'load/native-load.json')
         marker = native_join.stage_runid(read(packet/'run.json'))

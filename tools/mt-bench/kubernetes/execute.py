@@ -685,6 +685,16 @@ def execute(d, c, objects, client, load=False, recovery=False):
         argv += ['--maxWrites', '2']
     mode = latency_observation(settings, c, load=load)
     offline_latency = mode != 'polling-sql-v1'
+    import progress_sql, write_outcomes
+    identity_run = load and progress_sql.writer_driven(c) and offline_latency
+    def capture_identities(since=None):
+        try:
+            write_outcomes.snapshot(d, out, c, objects, client, runid, since=since)
+        except Exception as error:
+            stage = 'baseline' if since is None else 'readback'
+            k.write(out/('write-'+stage+'-failure.json'), k.failure_evidence(error))
+    if identity_run:
+        capture_identities()
     if offline_latency:
         argv += ['--frameLedger', str(out / 'viewer-frames.jsonl'), '--viewerDrainUntil', str(out / '.restart'),
                  '--witnessSql', 'off' if mode == 'offline-v1' else 'on']
@@ -789,6 +799,8 @@ def execute(d, c, objects, client, load=False, recovery=False):
             k.write(out/'probe-exit.json', {'verdict':'UNMEASURED', 'code':'K8S_PROBE_FAILED',
                                             'returncode':process.returncode})
         writers_ended = time.time()
+        if identity_run:
+            capture_identities(stage_since_ms(out))
         if load:
             capture_storage(d, out, c, objects, client, runid, baseline['namespace']['uid'])
             try:
@@ -1075,6 +1087,13 @@ def assess_stage(d, out, c, objects, client):
                'loadFunctionalChecks': measure(lambda: load_checks(out, c)) if out.name == 'load' else 'NOT_SELECTED',
                'authority': 'UNMEASURED until access.json', 'performance': 'signals only; no promotion threshold',
                'capacityAcceptance': 'NOT_GRANTED'}
+    import progress_sql
+    if out.name == 'load' and progress_sql.writer_driven(c) and latency_observation(c.get('workload',{}), c) != 'polling-sql-v1':
+        import write_outcomes
+        summary['writeOutcomes'] = measure(lambda: write_outcomes.score(out, out/'write-outcomes.jsonl'))
+        state = summary['writeOutcomes'].get('verdict','UNMEASURED')
+        if state != 'PASS':
+            errors.append(k.Refused('K8S_WRITE_OUTCOMES_'+state, state))
     summary['clinical'].update(clinical_detail)
     if out.name == 'load' and 'code' in summary['loadFunctionalChecks'] and (out/'load-functional.json').is_file():
         summary['loadFunctionalChecks'] = {**k.document(out/'load-functional.json'), **summary['loadFunctionalChecks']}

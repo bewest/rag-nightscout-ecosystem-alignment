@@ -320,8 +320,20 @@ function open (index, jwt) {
       const keys = {entries: writeKeys(frame?.sgvs, 'device', 'date'),
         devicestatus: writeKeys(frame?.devicestatus, 'device', 'created_at'),
         treatments: writeKeys(frame?.treatments, 'enteredBy', 'date')};
+      const extra = {};
+      for (const [domain, rows, marker, timeField] of [
+        ['profile',frame?.profiles,'enteredBy','mills'], ['treatments',frame?.treatments,'enteredBy','date'],
+        ['probe',frame?.sgvs,'device','date']]) {
+        const matches = [];
+        for (const row of Array.isArray(rows) ? rows : []) {
+          if (row?.[marker] !== args.runid + (domain === 'probe' ? '-probe' : '') || row.action === 'remove') continue;
+          const key = row[timeField] ?? row.mills ?? Date.parse(row.created_at);
+          if (Number.isSafeInteger(key)) matches.push([key,domain === 'treatments' ? row.eventType : '']);
+        }
+        if (matches.length) extra[domain] = matches;
+      }
       frameLedger.write(JSON.stringify({event: 'viewer-frame', version: 2, run: args.runid, tenant: t.id,
-        socket: socketIndex, atMs: at, delta: frame?.delta === true, keys}) + '\n');
+        socket: socketIndex, atMs: at, delta: frame?.delta === true, keys, ...(Object.keys(extra).length ? {documents:extra} : {})}) + '\n');
     }
     if (transport.frames) {
       const rows = frame?.sgvs || [], evidence = transport.frames;
@@ -437,9 +449,15 @@ function open (index, jwt) {
     }
     evalPending.push(e);
     const attempt=accounting?accounting.begin(t.id):null;
+    const identity = {run:args.runid, tenant:t.id, domain:'probe', key:String(date), startedAtMs:p.sent};
+    const evidence = row => {
+      if (frameLedger) fs.appendFileSync(path.join(signalDir,'probe-writes.jsonl'),JSON.stringify({...identity,...row})+'\n',{mode:0o600});
+    };
+    evidence({outcome:'pending'});
     writers.push(request('POST', t, '/api/v1/entries?token=' + encodeURIComponent(t.token),
       [{ type: 'sgv', sgv: 100 + (date % 50), date, dateString: new Date(date).toISOString(), direction: 'Flat', device: args.runid + '-probe' }]).then(r => {
       if(accounting)accounting.settle(attempt,r.status);
+      evidence({outcome:r.status===200?'accepted':r.status===0||r.status>=500?'uncertain':'refused',status:r.status,responseAtMs:r.responseAt??Date.now()});
       if (r.status === 200) { writes.ok++; byTenant[t.id] = (byTenant[t.id] || 0) + 1; e.acked = r.responseAt; e.acceptedMono=r.responseMono; e.sentMono=r.requestStart; } else { writes.failed++; e.evaluatedAt = -1; }
     }));
     if(completionSource){const until=Date.now()+PROBE;while(Date.now()<until&&!fs.existsSync(path.join(signalDir,'.restart')))await sleep(Math.min(1000,until-Date.now()));}else await sleep(PROBE);
