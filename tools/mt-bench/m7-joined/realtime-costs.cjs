@@ -3,7 +3,8 @@
 (async()=>{
   const watchdog=setTimeout(()=>process.exit(1),6000);
   try{
-    const values=require('./deploy/multitenant/service-environment').read();
+    const current=require('node:fs').existsSync('./lib/server/serve/deployment-settings.js');
+    const values=current?process.env:require('./deploy/multitenant/service-environment').read();
     const keys=['NS_SERVE_INTERNAL_HOST','NS_SERVE_INTERNAL_PORT','NS_SERVE_INTERNAL_SOCKET','NS_SERVE_INTERNAL_SHUTDOWN_TIMEOUT_MS','XDG_RUNTIME_DIR'];
     const environment=Object.fromEntries(keys.filter(key=>Object.hasOwn(values,key)).map(key=>[key,values[key]]));
     const own=require('./lib/server/internal-api/listener-config').resolve(['realtime'],environment);

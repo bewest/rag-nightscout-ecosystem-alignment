@@ -77,6 +77,35 @@ class StatementUnits(unittest.TestCase):
         self.assertNotIn('postgres', value['unattributedRoles'])
         self.assertEqual(value['sutTotals']['calls'], 2800 + 6800 + 2000)
 
+    def test_successor_progress_has_no_delivery_denominator(self):
+        with tempfile.TemporaryDirectory() as root:
+            point = self.point(root)
+            for name, entered in (('before', 10), ('after', 20)):
+                path = point / 'load' / (name + '-realtime-costs.json')
+                packet = json.loads(path.read_text())
+                stats = packet['services']['realtime']['stats']
+                del stats['delivery']
+                stats['progress'] = {'entered': dict.fromkeys(('fetch', 'prepare', 'send'), entered),
+                                     'inflight': dict.fromkeys(('fetch', 'prepare', 'send'), 0),
+                                     'deadlines': 0, 'skippedPasses': 0, 'queued': 0}
+                path.write_text(json.dumps(packet))
+            value = su.reduce(point)
+            self.assertEqual(value['perUnit']['realtime']['statements'], 2000)
+            self.assertIsNone(value['perUnit']['realtime']['units'])
+            self.assertIsNone(value['perUnit']['realtime']['statementsPerUnit'])
+            self.assertEqual(value['units']['realtimeDeliveryEvidence'],
+                             {'status': 'NO-INSTRUMENT', 'reason': 'M7_REALTIME_COST_DELIVERY_UNAVAILABLE'})
+
+    def test_observed_zero_legacy_delivery_count_remains_measured(self):
+        with tempfile.TemporaryDirectory() as root:
+            point = self.point(root)
+            path = point / 'load' / 'after-realtime-costs.json'
+            path.write_text(json.dumps(realtime(301 * 10**9, 10)))
+            value = su.reduce(point)
+            self.assertEqual(value['perUnit']['realtime']['units'], 0)
+            self.assertIsNone(value['perUnit']['realtime']['statementsPerUnit'])
+            self.assertEqual(value['units']['realtimeDeliveryEvidence'], {'status': 'MEASURED'})
+
     def test_timer_cycles_already_included_in_completed_work(self):
         # The native progress assemblers add acquisition and timer completions
         # into completedWorkDelta; completedTimeDelta is a subset, not extra work.
