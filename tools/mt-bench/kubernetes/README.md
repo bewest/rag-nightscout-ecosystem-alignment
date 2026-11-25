@@ -999,7 +999,7 @@ python3 -B tools/mt-bench/kubernetes/preflight.py prepull MANIFEST --case CASE_D
 
 A point's native work grant is attach + the catch-up gate's deadline + viewer prime (sockets over the open
 rate) + JWT setup (tenants over the concurrency, at the measured exchange time) + load + drain + export; the
-case's grant adds the template's platform allowance. `phases.workSeconds` is written from it, not authored.
+case's grant adds the template's platform allowance. Set `phases.viewerPrimeMeasuredMs` to the measured elapsed milliseconds for all first frames at the planned socket count. The grant takes the larger of the rate estimate and that duration plus 25%. `phases.workSeconds` is written from it, not authored.
 The refusals are `K8S_GRANT_AFTER_FIXTURE_ELIGIBILITY` (a restored fixture leaves its clinical window before
 the grant ends), `K8S_GRANT_EXCEEDS_CONTROLLER_WINDOW` (`caseDeadlineSeconds`), `K8S_JWT_SETUP_WINDOW_TOO_SHORT`
 (an authored `setupSeconds` below the need), `K8S_VIEWER_SOURCE_PORTS` (sockets from one source to one edge

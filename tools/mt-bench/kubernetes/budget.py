@@ -100,6 +100,14 @@ def point(profile):
     setup = (workload.get('viewerSetup') or {})
     rate = setup.get('opensPerSecond', 50)
     sockets = viewer_sockets(workload, tenants)
+    prime = {'seconds': viewer_prime_seconds(sockets, rate),
+             'from': {'sockets': sockets, 'opensPerSecond': rate, 'efficiency': VIEWER_OPEN_EFFICIENCY}}
+    if 'viewerPrimeMeasuredMs' in phases:
+        measured = phases['viewerPrimeMeasuredMs']
+        if type(measured) is not int or measured <= 0:
+            raise Refused('K8S_VIEWER_PRIME_MEASUREMENT')
+        prime['seconds'] = max(prime['seconds'], math.ceil(MARGIN * measured / 1000))
+        prime['from'].update(measuredMs=measured, margin=MARGIN)
     grace = max([row.get('gracefulStopSeconds', 30) for row in (workload.get('driverPlan') or {}).get('scenarios', {}).values()]
                 or [30])
     parts = {
@@ -108,8 +116,7 @@ def point(profile):
                     'from': {'deadlineSeconds': gate['deadlineSeconds'], 'windowSeconds': gate['windowSeconds'],
                              'pollSeconds': gate['pollSeconds'], 'afterAdmission': 'sampled through load and drain'}
                             if gate else None},
-        'viewerPrime': {'seconds': viewer_prime_seconds(sockets, rate),
-                        'from': {'sockets': sockets, 'opensPerSecond': rate, 'efficiency': VIEWER_OPEN_EFFICIENCY}},
+        'viewerPrime': prime,
         'jwtSetup': {'seconds': filled['setupSeconds'],
                      'from': {'tenants': tenants, 'concurrency': filled['jwtSetupConcurrency'],
                               'neededSeconds': jwt_seconds(tenants, filled['jwtSetupConcurrency']),

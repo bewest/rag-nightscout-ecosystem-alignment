@@ -457,6 +457,28 @@ class Catalog(Base):
 
 
 class StandardPhases(Base):
+    def test_standalone_native_observation_preserves_the_launcher_outcome(self):
+        import standard_case
+        import time
+        settings = {'template': '/template', 'core': '/core', 'binding': '/binding',
+                    'images': {'app': {'reference': 'app'}, 'postgres': {'reference': 'pg'}},
+                    'profile': {'workload': {'pointId': 'one'}}}
+        runner = campaign.StandardRunner(manifest(standard=settings), self.kube)
+        for verdict, code, expected in [('OBSERVED', 0, 'OBSERVED'), ('OBSERVED', 1, 'UNMEASURED'),
+                                        ('FAIL', 1, 'FAIL'), ('PASS', 1, 'UNMEASURED')]:
+            with self.subTest(verdict=verdict, code=code):
+                directory = self.tmp / (verdict + str(code))
+                def launch(path, remaining):
+                    packet = path / 'runtime/packet/experiment'
+                    packet.mkdir(parents=True)
+                    (packet / 'result.json').write_bytes(campaign.jdump({'verdict': verdict}))
+                    return subprocess.CompletedProcess([], code)
+                with patch.object(standard_case, 'prepare', return_value={}), \
+                     patch.object(runner, 'launch_observed', side_effect=launch):
+                    result = runner.run({'name': 'one'}, directory.name, 'ns-one', directory, time.time() + 60)
+                self.assertEqual(result['verdict'], expected)
+                self.assertEqual(result['state'], 'UNMEASURED' if expected == 'UNMEASURED' else 'scored')
+
     def test_one_restored_case_launch_keeps_both_point_results(self):
         import time
         import standard_case

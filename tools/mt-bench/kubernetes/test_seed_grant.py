@@ -108,6 +108,24 @@ class Store:
         return measured
 
 
+class ViewerPrimeGrant(unittest.TestCase):
+    def test_measured_first_frames_extend_the_grant_with_the_same_open_rate(self):
+        case = profile(tenants=5000, viewerPrimeMeasuredMs=313332)
+        case['workload'].update(logicalPollingClients=13000, viewerSetup={'mix': {
+            'seed': 20261123, 'shares': [[0,10], [1,20], [2,40], [4,20], [8,10]]}})
+        prime = lambda: budget.point(case)['components']['viewerPrime']
+        self.assertEqual(prime()['seconds'], 392)
+        self.assertEqual(prime()['from']['opensPerSecond'], 50)
+        case['phases']['viewerPrimeMeasuredMs'] = 100
+        self.assertEqual(prime()['seconds'], 325)
+        del case['phases']['viewerPrimeMeasuredMs']
+        self.assertEqual(prime()['seconds'], 325)
+        for bad in (True, 0, -1, '313332'):
+            case['phases']['viewerPrimeMeasuredMs'] = bad
+            with self.assertRaisesRegex(budget.Refused, 'K8S_VIEWER_PRIME_MEASUREMENT'):
+                prime()
+
+
 class Replay(unittest.TestCase):
     def setUp(self):
         scratch = tempfile.TemporaryDirectory()

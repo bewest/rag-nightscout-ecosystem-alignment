@@ -673,20 +673,17 @@ class StandardRunner:
         if result.is_file():
             receipt = json.loads(result.read_bytes())
             verdict = receipt.get('stageVerdict' if next_profiles else 'verdict')
+            details = {}
+            complete = True
             if next_profiles:
                 points = [{key: point[key] for key in ('pointId', 'stageVerdict', 'packet', 'firstFailure') if key in point}
                           for point in receipt.get('points', [])]
-                # Preserve a product FAIL. A crashed launcher or an incomplete set cannot report a pass.
+                details['points'] = points
                 complete = len(points) == len(next_profiles) + 1
-                if verdict in ('PASS', 'OBSERVED') and (q.returncode or not complete):
-                    verdict = 'UNMEASURED'
-                return {'state': 'scored' if verdict in ('PASS', 'FAIL', 'OBSERVED') else 'UNMEASURED',
-                        'verdict': verdict, 'points': points, 'exitCode': q.returncode,
-                        'reason': (receipt.get('firstFailure') or {}).get('code')}
-
-            if verdict in ('PASS', 'FAIL'):
-                return {'state': 'scored', 'verdict': verdict, 'exitCode': q.returncode}
-            return {'state': 'UNMEASURED', 'verdict': verdict, 'exitCode': q.returncode,
+            if verdict in ('PASS', 'OBSERVED') and (q.returncode or not complete):
+                verdict = 'UNMEASURED'
+            return {'state': 'scored' if verdict in ('PASS', 'FAIL', 'OBSERVED') else 'UNMEASURED',
+                    'verdict': verdict, **details, 'exitCode': q.returncode,
                     'reason': (receipt.get('firstFailure') or {}).get('code')}
         return {'state': 'failed', 'exitCode': q.returncode, 'reason': 'no experiment result'}
 
