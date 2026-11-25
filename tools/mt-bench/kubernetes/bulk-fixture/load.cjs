@@ -45,7 +45,10 @@ function input () {
     config.roster.every(id => typeof id === 'string' && UUID.test(id)) &&
     new Set(config.roster).size === config.roster.length, 'ROSTER');
   requireThat(config.roster.length - (spec.unseededTailTenants || 0) >= 2, 'SEEDED_ROSTER');
-  return { ...config, spec };
+  const seeded = config.roster.length - (spec.unseededTailTenants || 0);
+  const streams = config.streams ?? 1;
+  requireThat(Number.isSafeInteger(streams) && streams >= 1 && streams <= seeded, 'STREAMS');
+  return { ...config, spec, seeded, streams };
 }
 
 async function catalogueLayout (db, bindings) {
@@ -94,25 +97,29 @@ function csv (fields) {
   return fields.map(field => typeof field === 'number' ? field : '"' + field.replaceAll('"', '""') + '"').join(',') + '\n';
 }
 
-async function copyDomain (db, domain, { heap, columns, ordered, namespace }, cfg, floors, env) {
+async function copyShard (db, domain, { heap, columns, ordered, namespace }, cfg, floors, env, shard, signal) {
   const began = performance.now();
   const byTenant = new Map();
   const child = spawn('python3', ['-B', '/opt/fixture/generate.py', domain], { stdio: ['pipe', 'pipe', 'inherit'] });
-  const exited = once(child, 'close');
+  const exited = once(child, 'close').catch(() => []);
   // The generator writes one domain for one tenant per line. The async stream
   // applies PostgreSQL backpressure before asking for the next tenant.
-  child.stdin.end(JSON.stringify({ spec: cfg.spec, tenants: cfg.roster.length }));
+  child.stdin.on('error', () => child.kill());
+  child.stdin.end(JSON.stringify({ spec: cfg.spec, tenants: cfg.roster.length, shard: [shard, cfg.streams] }));
   let documents = 0;
+  let expected = shard;
   async function * data () {
     for await (const line of createInterface({ input: child.stdout, crlfDelay: Infinity })) {
       const record = JSON.parse(line);
       const tenant = cfg.roster[record.ordinal];
-      requireThat(record.ordinal === byTenant.size && tenant, 'GENERATOR_ORDER');
+      requireThat(record.ordinal === expected && expected < cfg.seeded && tenant, 'GENERATOR_ORDER');
+      expected += cfg.streams;
       const docs = normalize(domain, tenant, record.documents, env);
       const key = TIME_KEYS[domain];
       let first = null;
       let last = null;
       let ordinal = 0;
+      const content = createHash('sha256');
       for (const doc of docs) {
         ordinal++;
         const event = key === '"date"' ? doc.date : doc.created_at;
@@ -122,6 +129,7 @@ async function copyDomain (db, domain, { heap, columns, ordered, namespace }, cf
           if (last === null || event > last) last = event;
         }
         if (doc._id === undefined) doc._id = new ObjectId(digest([cfg.spec.seed, record.ordinal, domain, ordinal]).slice(0, 24));
+        content.update(JSON.stringify(doc) + '\n');
         const stamp = floors.get(tenant) + 1;
         floors.set(tenant, stamp);
         doc.srvCreated = doc.srvModified = stamp;
@@ -131,17 +139,19 @@ async function copyDomain (db, domain, { heap, columns, ordered, namespace }, cf
         yield csv(fields);
       }
       documents += ordinal;
-      byTenant.set(tenant, { count: ordinal, first, last, role: record.role, kind: record.kind });
+      byTenant.set(tenant, { count: ordinal, first, last, role: record.role, kind: record.kind,
+        content: content.digest('hex') });
     }
     const [code] = await exited;
-    requireThat(code === 0 && byTenant.size === cfg.roster.length - (cfg.spec.unseededTailTenants || 0), 'GENERATOR');
+    requireThat(code === 0 && expected >= cfg.seeded, 'GENERATOR');
   }
   try {
     const copy = db.query(copyFrom('COPY ' + heap + ' (' + columns.map(name).join(',') + ') FROM STDIN WITH (FORMAT csv)'));
-    await pipeline(data(), copy);
-    requireThat(copy.rowCount === documents && documents > 0, 'COPY_COUNT');
+    await pipeline(data(), copy, { signal });
+    requireThat(copy.rowCount === documents, 'COPY_COUNT');
   } finally {
     if (child.exitCode === null) child.kill();
+    await exited;
   }
   const copySeconds = (performance.now() - began) / 1000;
   if (ordered) {
@@ -153,6 +163,40 @@ async function copyDomain (db, domain, { heap, columns, ordered, namespace }, cf
     requireThat(changed.rowCount === counts.filter(n => n > 0).length, 'ORDINAL_FLOOR');
   }
   return { byTenant, documents, copySeconds };
+}
+
+async function copyDomain (connect, domain, selection, cfg, floors, env) {
+  const began = performance.now();
+  const cancel = new AbortController();
+  let failure;
+  const shards = await Promise.allSettled(Array.from({ length: cfg.streams }, async (_, shard) => {
+    const stream = connect();
+    try {
+      await stream.connect();
+      await stream.query('BEGIN');
+      await stream.query("SET LOCAL search_path=pg_catalog; SET LOCAL lock_timeout='5s'");
+      const result = await copyShard(stream, domain, selection, cfg, floors, env, shard, cancel.signal);
+      await stream.query('COMMIT');
+      return result;
+    } catch (error) {
+      failure ??= error;
+      cancel.abort();
+      throw error;
+    } finally {
+      await stream.end();
+    }
+  }));
+  const byTenant = new Map();
+  let documents = 0;
+  for (const shard of shards) {
+    if (shard.status === 'rejected') throw failure ?? shard.reason;
+    for (const [tenant, record] of shard.value.byTenant) byTenant.set(tenant, record);
+    documents += shard.value.documents;
+  }
+  requireThat(byTenant.size === cfg.seeded && documents > 0, 'COPY_COUNT');
+  return { byTenant, documents, copySeconds: (performance.now() - began) / 1000,
+    shards: shards.map(({ value }) => ({ tenants: value.byTenant.size, documents: value.documents,
+      copySeconds: value.copySeconds })) };
 }
 
 async function secondaryIndexes (db, heap) {
@@ -183,7 +227,8 @@ async function witness (db, domain, selection, loaded, roster) {
   }
   const used = [...new Set(indexes(plan))];
   requireThat(used.length > 0, 'INDEX_WITNESS_' + domain.toUpperCase());
-  return { sha256: digest(measured), indexes: used, witnesses: measured.length,
+  return { sha256: digest(measured), contentSha256: digest(roster.map(id => loaded.byTenant.get(id)?.content ?? null)),
+    indexes: used, witnesses: measured.length,
     deep: measured.flatMap((row, ordinal) => row.role === 'deep' ? [{ ordinal, ...row }] : []) };
 }
 
@@ -225,13 +270,17 @@ async function main () {
   const servingUrl = fs.readFileSync('/run/fixture-serving/ns_api_pg', 'utf8').trim();
   const target = new URL(servingUrl);
   requireThat(target.hostname === host && target.pathname === '/' + database, 'SERVING_TARGET');
-  const db = new Client({ host, database, user: 'postgres', application_name: 'nightscout-bulk-fixture',
-    connectionTimeoutMillis: 5000, password: fs.readFileSync('/run/fixture-admin/postgres-password', 'utf8').trim() });
+  const password = fs.readFileSync('/run/fixture-admin/postgres-password', 'utf8').trim();
+  const connect = () => new Client({ host, database, user: 'postgres', application_name: 'nightscout-bulk-fixture',
+    connectionTimeoutMillis: 5000, password });
+  const db = connect();
   await db.connect();
   try {
     const state = (await db.query(`SELECT current_setting('data_checksums') AS checksums,
       current_setting('server_version') AS version, rolsuper FROM pg_roles WHERE rolname=current_user`)).rows[0];
     requireThat(state.rolsuper && state.checksums === 'on', 'BUILDER_IDENTITY_OR_CHECKSUMS');
+    const { rows: [lock] } = await db.query("SELECT pg_try_advisory_lock(hashtext('nightscout-bulk-fixture')) AS held");
+    requireThat(lock.held, 'BUILD_LOCK');
     await db.query('BEGIN');
     await db.query("SET LOCAL search_path=pg_catalog; SET LOCAL lock_timeout='5s'");
     const bindings = layout(cfg.prefix).namespaces;
@@ -245,39 +294,53 @@ async function main () {
     const clocks = (await db.query('SELECT tenant_id::text,last_stamp FROM ' + clock +
       ' WHERE tenant_id=ANY($1::uuid[]) ORDER BY tenant_id FOR UPDATE', [cfg.roster])).rows;
     requireThat(clocks.length === cfg.roster.length, 'CLOCK_ROSTER');
-    const floors = new Map(clocks.map(row => [row.tenant_id, Math.max(Number(row.last_stamp), cfg.spec.anchorUnixMs)]));
+    const original = new Map(clocks.map(row => [row.tenant_id, Number(row.last_stamp)]));
+    const floors = new Map(clocks.map(row => [row.tenant_id, Math.max(original.get(row.tenant_id), cfg.spec.anchorUnixMs)]));
     const results = {};
     const env = { uuidHandling: cfg.uuidHandling };
+    const savedIndexes = {};
     for (const domain of DOMAINS) {
       const pick = selected.domains[domain];
       await db.query('LOCK TABLE ' + pick.heap + ' IN ACCESS EXCLUSIVE MODE');
       requireThat(!(await db.query('SELECT 1 FROM ' + pick.heap + ' LIMIT 1')).rowCount, 'NONEMPTY_' + domain.toUpperCase());
-      const indexes = await secondaryIndexes(db, pick.heap);
-      for (const index of indexes) await db.query('DROP INDEX ' + index.name);
+      savedIndexes[domain] = await secondaryIndexes(db, pick.heap);
+      for (const index of savedIndexes[domain]) await db.query('DROP INDEX ' + index.name);
       if (pick.ordered) await db.query('ALTER TABLE ' + pick.heap + ' DISABLE TRIGGER tenant_insertion_allocate');
-      const loaded = await copyDomain(db, domain, pick, cfg, floors, env);
+    }
+    await db.query('COMMIT');
+    const loads = {};
+    for (const domain of DOMAINS) {
+      loads[domain] = await copyDomain(connect, domain, selected.domains[domain], cfg, floors, env);
+    }
+    await db.query('BEGIN');
+    await db.query("SET LOCAL search_path=pg_catalog; SET LOCAL lock_timeout='5s'");
+    for (const domain of DOMAINS) {
+      const pick = selected.domains[domain];
+      const loaded = loads[domain];
+      const indexes = savedIndexes[domain];
       if (pick.ordered) await db.query('ALTER TABLE ' + pick.heap + ' ENABLE TRIGGER tenant_insertion_allocate');
       const rebuilding = performance.now();
       for (const index of indexes) await db.query(index.ddl);
       const indexSeconds = (performance.now() - rebuilding) / 1000;
       await db.query('ANALYZE ' + pick.heap);
       results[domain] = { documents: loaded.documents, copySeconds: loaded.copySeconds, rebuiltIndexes: indexes.length,
-        indexSeconds, ...(await witness(db, domain, pick, loaded, cfg.roster)) };
+        indexSeconds, shards: loaded.shards, ...(await witness(db, domain, pick, loaded, cfg.roster)) };
     }
-    const ids = cfg.roster.slice(0, cfg.roster.length - (cfg.spec.unseededTailTenants || 0));
+    const ids = cfg.roster.slice(0, cfg.seeded);
     const updated = await db.query(`UPDATE ${clock} c SET last_stamp=f.stamp
-      FROM unnest($1::uuid[],$2::bigint[]) f(id,stamp) WHERE c.tenant_id=f.id`, [ids, ids.map(id => floors.get(id))]);
+      FROM unnest($1::uuid[],$2::bigint[],$3::bigint[]) f(id,stamp,prior)
+      WHERE c.tenant_id=f.id AND c.last_stamp=f.prior`, [ids, ids.map(id => floors.get(id)), ids.map(id => original.get(id))]);
     requireThat(updated.rowCount === ids.length, 'CLOCK_FLOOR');
     const pendingAtMs = Date.now();
     for (const id of ids) await writer.mark(db.query.bind(db), pending, id, { floor: floors.get(id), at: pendingAtMs });
     await db.query('COMMIT');
     const isolation = await servingWitness(db, servingUrl, selected.domains.entries, cfg.roster);
-    return { version: 1, status: 'LOADED', history: cfg.spec, tenants: cfg.roster.length, seededTenants: ids.length,
+    return { version: 1, status: 'LOADED', streams: cfg.streams, history: cfg.spec, tenants: cfg.roster.length, seededTenants: ids.length,
       source: cfg.source, postgres: state.version, dataChecksums: state.checksums, catalogue: selected.ledgers, collections: results,
       documents: Object.values(results).reduce((sum, row) => sum + row.documents, 0),
       isolation, pendingAtMs, loadSeconds: (performance.now() - start) / 1000 };
   } finally {
-    // Disconnect rolls back any failure before COMMIT, including transient DDL.
+    // A failed build leaves the disposable database ineligible for reuse.
     await db.end();
   }
 }

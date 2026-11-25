@@ -10,11 +10,13 @@ from run import fetch, save
 DOMAINS = ('entries', 'devicestatus', 'treatments', 'profile')
 
 
-def logical(kube, prefix, roster, *, control=False):
+def logical(kube, prefix, roster, *, control=False, copy_reference=False):
     ids = ','.join("'" + row['id'] + "'::uuid" for row in sorted(roster, key=lambda row: row['host']))
     output = {}
     for domain in DOMAINS:
-        document = "doc - ARRAY['_id','srvCreated','srvModified']"
+        document = "doc - ARRAY['srvCreated','srvModified']"
+        if not copy_reference:
+            document += " - '_id'"
         if control and domain == 'entries':
             # Mutate a single field in the comparison input only.
             document = f"CASE WHEN b.ord=1 AND insertion_ordinal=1 THEN ({document}) - 'sgv' ELSE {document} END"
@@ -61,6 +63,8 @@ def main():
     parser.add_argument('--bulk-roster', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--control', action='store_true')
+    parser.add_argument('--copy-reference', action='store_true',
+                        help='Include deterministic storage IDs when comparing two COPY fixtures')
     a = parser.parse_args()
     if (not a.context.startswith('kind-') or not re.fullmatch('[a-z][a-z0-9_]{0,23}', a.prefix)
             or a.reference == a.bulk or not all(x.startswith('ns-synth-') for x in (a.reference, a.bulk))):
@@ -71,7 +75,9 @@ def main():
                                        for row in (*ref, *bulk)):
         parser.error('invalid synthetic roster')
     kube = lambda ns: ['kubectl', '--context', a.context, '-n', ns]
-    result = compare(logical(kube(a.reference), a.prefix, ref), logical(kube(a.bulk), a.prefix, bulk, control=a.control))
+    result = compare(
+        logical(kube(a.reference), a.prefix, ref, copy_reference=a.copy_reference),
+        logical(kube(a.bulk), a.prefix, bulk, copy_reference=a.copy_reference, control=a.control))
     save(a.output, result)
     if result['verdict'] != 'PASS':
         raise SystemExit(1)

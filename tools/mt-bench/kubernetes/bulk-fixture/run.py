@@ -21,7 +21,7 @@ DIGEST = re.compile(r'[^\s@]+@sha256:[a-f0-9]{64}')
 PIN = re.compile(r'[a-f0-9]{40}')
 
 
-def request(inventory, roster, spec, source, consumer, uuid_handling):
+def request(inventory, roster, spec, source, consumer, uuid_handling, streams=1):
     ns = inventory['namespace']
     if (inventory['profile'] != 'existing-capacity' or not ns.startswith('ns-synth-')
             or inventory['postgresDataChecksums']['enabled'] is not True):
@@ -37,9 +37,11 @@ def request(inventory, roster, spec, source, consumer, uuid_handling):
     catchup_gate.query({'checkpoint': inventory['prefix'] + '_eval_checkpoint',
                         'writerDriven': {'lifecycle': inventory['prefix'] + '_control'},
                         'consumer': consumer}, 60)
+    if not 1 <= streams <= len(ids) - spec.get('unseededTailTenants', 0):
+        raise ValueError('BULK_FIXTURE_STREAMS')
     return dict(namespace=ns, runId=inventory['runId'], prefix=inventory['prefix'], roster=ids,
                 spec=spec, source={key: source[key] for key in ('core', 'deploy', 'harness')},
-                consumer=consumer, uuidHandling=uuid_handling)
+                consumer=consumer, uuidHandling=uuid_handling, streams=streams)
 
 
 def manifests(cfg, image, seconds, cpu, memory, pull_secrets, placement):
@@ -129,7 +131,7 @@ def fetch(kube, sql, timeout=20):
 def run(a):
     read = lambda path: json.loads(Path(path).read_bytes())
     inventory, spec, source = read(a.inventory), read(a.spec), read(a.source)
-    cfg = request(inventory, read(a.roster), spec, source, a.consumer, a.uuid_handling)
+    cfg = request(inventory, read(a.roster), spec, source, a.consumer, a.uuid_handling, a.streams)
     if not (DIGEST.fullmatch(a.image) or a.context.startswith('kind-') and a.image.startswith('kind.local/')):
         raise ValueError('BULK_FIXTURE_IMAGE_PIN')
     if 'anchorUnixMs' in spec and not a.context.startswith('kind-'):
@@ -165,6 +167,8 @@ def run(a):
         record = json.loads(raw.splitlines()[-1])
     except (ValueError, IndexError):
         record = {'status': 'UNMEASURED', 'code': 'BULK_FIXTURE_JOB_RECEIPT_MISSING'}
+    if record.get('status') == 'LOADED' and record.get('streams') != cfg['streams']:
+        record.update(status='UNMEASURED', code='BULK_FIXTURE_STREAMS_RECEIPT')
     if not ok or record.get('status') != 'LOADED':
         save(a.output, record)
         raise RuntimeError(record.get('code', 'BULK_FIXTURE_JOB_FAILED'))
@@ -201,6 +205,7 @@ def main():
     cli.add_argument('--catchup-timeout', type=int, required=True)
     cli.add_argument('--cpu', default='500m')
     cli.add_argument('--memory', default='512Mi')
+    cli.add_argument('--streams', type=int, default=1)
     cli.add_argument('--evidence-key')
     args = cli.parse_args()
     if args.output.exists() or not args.output.parent.is_dir():

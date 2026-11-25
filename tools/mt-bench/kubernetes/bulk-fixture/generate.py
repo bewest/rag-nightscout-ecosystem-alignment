@@ -12,7 +12,10 @@ def main(domain):
     spec, tenants = request['spec'], request['tenants']
     history.validate(spec)
     make = history.tenant_factory(spec, tenants)
-    for ordinal in range(tenants - spec.get('unseededTailTenants', 0)):
+    start, stride = request.get('shard', [0, 1])
+    if not 0 <= start < stride:
+        raise ValueError('Invalid generator shard')
+    for ordinal in range(start, tenants - spec.get('unseededTailTenants', 0), stride):
         tenant = make(ordinal)
         print(json.dumps({'ordinal': ordinal, 'role': tenant.role, 'kind': tenant.kind,
                           'documents': generate(tenant)}, separators=(',', ':'), allow_nan=False))
