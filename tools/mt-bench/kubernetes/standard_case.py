@@ -426,7 +426,7 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
                 fixture_copy.render(jsonnet,library,namespace,run_id,fixture,tenants,candidate['postgres'],
                                     fixture_copy.evaluator_slices(inventory), transport))
         if fixture['mode'] == 'restore':
-            # render() refused a post-change manifest without the record; this is the restored fixture's label.
+            # The restored fixture's data-checksum label (ON, OFF or UNRECORDED); a field, never a refusal.
             k.write(output/'fixture-data-checksums.json', {'dataChecksums': fixture_copy.data_checksums_label(
                 fixture_copy.read_manifest(fixture['directory'])), 'decision': 'fixture-data-checksums'})
         capture = fixture_copy.capture_target(fixture)

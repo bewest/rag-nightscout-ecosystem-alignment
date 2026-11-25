@@ -1015,9 +1015,8 @@ recurring backlog in `load/catchup-backlog.json` and the reduction's `catchup.af
 never a stop. The preflight reports each point's effective gate inputs (`catchupGate`).
 
 A seed records `SHOW data_checksums` in its fixture manifest (`dataChecksums`) before PostgreSQL stops; an
-archive import records the imported copy's answer. A restore refuses a manifest captured from
-2026-11-25T06:00Z without the record (`K8S_FIXTURE_DATA_CHECKSUMS_UNRECORDED`); an older one is admitted and
-labelled `UNRECORDED_BEFORE_2026-11-25` (`fixture-data-checksums.json`, `restoredFixture.dataChecksums`). The
+archive import records the imported copy's answer. A restore never refuses on it: it labels the fixture `ON`,
+`OFF` or `UNRECORDED` (`fixture-data-checksums.json`, `restoredFixture.dataChecksums`). The
 deploy binding initialises lab and capacity clusters with checksums
 ([fixture-data-checksums](../../../docs/30-design/tenancy/multitenancy-decisions.md#fixture-data-checksums)). `jwtSetupConcurrency` and `setupSeconds` are derived when the plan leaves them out.
 `--images` asks each registry for the manifests (`crane manifest`); `prepull` renders a DaemonSet that pulls

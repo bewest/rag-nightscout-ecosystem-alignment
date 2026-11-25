@@ -39,11 +39,10 @@ CONTENTS = 'volumesnapshotcontents.snapshot.storage.k8s.io'
 
 # Decision fixture-data-checksums (2026-11-25): lab and capacity PostgreSQL clusters are initialised with data
 # checksums (deploy binding input postgresDataChecksums). A seed records `SHOW data_checksums` in its manifest
-# while PostgreSQL still runs. A manifest captured at or after DATA_CHECKSUMS_RECORDED_SINCE without that record is
-# refused at restore; an earlier one stays admissible and is labelled DATA_CHECKSUMS_UNRECORDED.
-DATA_CHECKSUMS_RECORDED_SINCE = '2026-11-25T06:00:00Z'
+# while PostgreSQL still runs. Checksums are a corruption-detection aid, not a product property: a restore never
+# refuses on them, it labels the fixture ON, OFF or UNRECORDED (no record, or an unreadable one).
 DATA_CHECKSUMS_SQL = 'SHOW data_checksums'
-DATA_CHECKSUMS_UNRECORDED = 'UNRECORDED_BEFORE_2026-11-25'
+DATA_CHECKSUMS_LABELS = {'on': 'ON', 'off': 'OFF'}
 
 
 class Refused(ValueError):
@@ -160,21 +159,14 @@ def migration_receipt(log, forward):
 
 
 def data_checksums(raw):
-    """The server's answer to SHOW data_checksums, 'on' or 'off'; anything else refuses."""
-    value = (raw.decode() if isinstance(raw, bytes) else str(raw)).strip()
-    need(value in ('on', 'off'), 'DATA_CHECKSUMS_UNREAD')
-    return value
+    """The server's answer to SHOW data_checksums, 'on' or 'off'; None for anything else (a label, never a refusal)."""
+    value = (raw.decode(errors='replace') if isinstance(raw, bytes) else str(raw)).strip()
+    return value if value in DATA_CHECKSUMS_LABELS else None
 
 
 def data_checksums_label(manifest):
-    """The restore label for a manifest's data-checksum record: 'on', 'off', or the legacy label for a fixture
-    captured before the record existed. A later fixture without the record is refused."""
-    value = manifest.get('dataChecksums')
-    if value is None:
-        need(str(manifest.get('capturedAt', '')) < DATA_CHECKSUMS_RECORDED_SINCE, 'DATA_CHECKSUMS_UNRECORDED')
-        return DATA_CHECKSUMS_UNRECORDED
-    need(value in ('on', 'off'), 'DATA_CHECKSUMS_RECORD')
-    return value
+    """The restore label for a manifest's data-checksum record: ON, OFF or UNRECORDED."""
+    return DATA_CHECKSUMS_LABELS.get(manifest.get('dataChecksums'), 'UNRECORDED')
 
 
 def check_restore(manifest, tenants, postgres_image, slices=1, input_transport='writer-driven', key=None, forward=None):
@@ -288,8 +280,7 @@ def quiesce(k, namespace, run_id, until):
 
 def capture(k, namespace, run_id, chosen, snapshots, provenance, until):
     """After quiesce: snapshot the claims, keep the provider snapshots and the original Secrets. `provenance`
-    carries the data-checksum record read before quiesce (DATA_CHECKSUMS_SQL)."""
-    need(provenance.get('dataChecksums') in ('on', 'off'), 'DATA_CHECKSUMS_UNRECORDED')
+    carries the data-checksum record read before quiesce (DATA_CHECKSUMS_SQL) when it could be read."""
     create(k, namespace, snapshots['items'])
     ready = {}
     while time.time() < until and len(ready) < len(PARTS):

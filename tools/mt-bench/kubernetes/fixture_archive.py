@@ -443,7 +443,10 @@ def _import(archive, manifest, tenants, k, fixture_dir, namespace, run_id, jsonn
     pg_start(exec_, pgdata)
     try:
         receipt = readback(manifest, tenants, sql_through(exec_in))
-        checksums = fc.data_checksums(sql_through(exec_in)(fc.DATA_CHECKSUMS_SQL + ';'))
+        try:
+            checksums = fc.data_checksums(sql_through(exec_in)(fc.DATA_CHECKSUMS_SQL + ';'))
+        except Exception:
+            checksums = None  # labelled UNRECORDED at restore, never a refusal
     finally:
         pg_stop(exec_, pgdata)
     postgres = controldata(exec_, pgdata)
@@ -457,7 +460,8 @@ def _import(archive, manifest, tenants, k, fixture_dir, namespace, run_id, jsonn
     provenance['archive'] = {'sha256': file_sha256(Path(archive)/ARCHIVE), 'source': manifest['source']}
     # The imported copy's own answer (decision fixture-data-checksums); checksums are set at initdb, so this is
     # the archive source cluster's setting.
-    provenance['dataChecksums'] = checksums
+    if checksums is not None:
+        provenance['dataChecksums'] = checksums
     if provenance.get('postgresImage') != postgres_image_ref:
         # The restore path compares the fixture's image with the pullable reference a case renders; keep
         # the archive's recorded identity (a local image id) beside it.
