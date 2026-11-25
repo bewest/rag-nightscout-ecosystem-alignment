@@ -257,6 +257,10 @@ def history_receipt(d, c, objects, client, history=profile.history):
     the receipt carries that digest (`restoredFixture`, from the fixture record) and checks only the
     anchor's clinical window. The census it replaced scanned every stored row (about 17.6M at 10k
     tenants), outlived 900 s on a freshly restored volume and failed w5-10k-k20 before load."""
+    storage_plan = os.environ.get('NS_STORAGE_PARITY_CASE')
+    if storage_plan:
+        from storage_parity import prepaid_history
+        return prepaid_history.history_receipt(d, c, objects, client, storage_plan, k=k, execute=execute, history=history)
     until = k.timestamp(c['deadlines']['workUntil'])
     window = history.window(c['workload'])
     restored = bool(c.get('restoredHistory', False))

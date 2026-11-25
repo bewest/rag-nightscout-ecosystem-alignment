@@ -1,0 +1,67 @@
+"""Receipt callback for a storage case using the standard prepaid lifecycle."""
+import json
+from pathlib import Path
+import time
+
+from .replay_postgres import replay
+
+HERE = Path(__file__).resolve().parent
+
+
+def tables(sql):
+    rows = sql("""SELECT c.relname, n.nspname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+      WHERE c.relkind IN ('r','p','v') AND n.nspname LIKE 'nsdemo%'
+        AND c.relname IN ('entries','devicestatus','treatments','profile');""")
+    result = {}
+    for line in rows.splitlines():
+        name, schema = line.split('\t')
+        if name in result or not schema.replace('_', '').isalnum():
+            raise ValueError('Ambiguous clinical logical relation')
+        result[name] = f'"{schema}"."{name}"'
+    if set(result) != {'entries', 'devicestatus', 'treatments', 'profile'}:
+        raise ValueError('Missing clinical logical relation')
+    return result
+
+
+def history_receipt(d, c, objects, client, plan_file, *, k, execute, history):
+    """Use the original authority, grant, workload, and cleanup with the storage corpus."""
+    plan = json.loads(Path(plan_file).read_bytes())
+    if (plan['runId'], plan['namespace']) != (c['runId'], c['namespace']) or not c['namespace'].startswith('ns-synth-sp-'):
+        raise ValueError('Storage plan names a different case')
+    if plan['pair'] != c['pins']['pair'] or c.get('restoredHistory'):
+        raise ValueError('Storage plan source pair or database mode mismatch')
+    fixture = Path(plan['fixture']).resolve()
+    manifest = json.loads((fixture / 'manifest.json').read_text())
+    if c['history'] != manifest['spec'] or plan['arrivalSha256'] != manifest['arrivalSha256']:
+        raise ValueError('Storage arrival stream and supplied history profile disagree')
+    until = k.timestamp(c['deadlines']['workUntil'])
+    observed = int(time.time() * 1000)
+    horizon = max(history.window(c['workload']) * 1000, int(until * 1000) - observed)
+    if not manifest['spec']['anchorUnixMs'] <= observed or observed + horizon > history.eligible_through_ms(manifest['spec']):
+        raise ValueError('Storage case is outside its shared clinical window')
+
+    def sql(query):
+        return k.sql(d, c, objects, query, client, timeout=k.table_read_seconds(c))
+
+    measured_tables = tables(sql)
+    import looping_history_v2
+
+    def census():
+        return looping_history_v2.census(sql, measured_tables, observed, horizon)
+
+    raw_measure = (HERE / 'postgres-allocation.sql').read_text().split('WITH relations AS', 1)[1].rstrip().removesuffix(';')
+    measure = 'SELECT (WITH relations AS' + raw_measure + ');'
+    out = d / 'experiment'
+
+    def checkpoint(label):
+        # Read against the already commissioned and selected disposable PostgreSQL pod.
+        report = json.loads(sql(measure))
+        if report['ownerReconciliationDiffs']:
+            raise ValueError('Physical relation allocation failed reconciliation')
+        k.write(out / ('allocation-' + label + '.json'), report)
+
+    receipt = replay(fixture, plan['days'], execute.roster(c), c['baseUrl'], until, out / 'arrivals.jsonl',
+                     census=census, entry_fields=history.FIELDS, checkpoint=checkpoint)
+    receipt.update(observedUnixMs=observed, eligibilityThroughUnixMs=observed + horizon,
+                   rows=receipt['collections']['entries']['rows'])
+    return receipt
