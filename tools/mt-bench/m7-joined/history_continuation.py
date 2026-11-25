@@ -20,6 +20,7 @@ import populated_history as h
 
 HOUR = 3600_000
 DOMAINS = ('entries', 'devicestatus', 'treatments')
+APPEND_RECIPE = 'calendar-append-v1'
 
 
 def parent_spec(spec):
@@ -30,8 +31,10 @@ def parent_spec(spec):
 
 def validate(spec):
     lineage = spec.get('continuation')
-    h.require(isinstance(lineage, dict) and set(lineage) == {
-        'parentAnchorUnixMs', 'parentCatalogDigest', 'parentLogicalSha256'}, 'CONTINUATION_LINEAGE')
+    keys = {'parentAnchorUnixMs', 'parentCatalogDigest', 'parentLogicalSha256'}
+    h.require(isinstance(lineage, dict) and (set(lineage) == keys or
+              (set(lineage) == keys | {'appendRecipe'} and lineage['appendRecipe'] == APPEND_RECIPE)),
+              'CONTINUATION_LINEAGE')
     parent = parent_spec(spec)
     v2.validate(parent)
     h.require(isinstance(lineage['parentCatalogDigest'], str) and re.fullmatch('[0-9a-f]{16}', lineage['parentCatalogDigest'])
@@ -39,8 +42,8 @@ def validate(spec):
               and re.fullmatch('[0-9a-f]{64}', lineage['parentLogicalSha256']), 'CONTINUATION_LINEAGE')
     h.require(type(spec['anchorUnixMs']) is int and spec['anchorUnixMs'] % v2.STEP_MS == 0
               and 0 < spec['anchorUnixMs'] - parent['anchorUnixMs'] <= v2.DAY_MS
-              and parent.get('historyDays', v2.DAYS) < v2.MAX_HISTORY_DAYS
-              and parent['deepHistoryDays'] < v2.MAX_DEEP_DAYS and not parent.get('unseededTailTenants'),
+              and ('appendRecipe' in lineage or (parent.get('historyDays', v2.DAYS) < v2.MAX_HISTORY_DAYS
+                   and parent['deepHistoryDays'] < v2.MAX_DEEP_DAYS)) and not parent.get('unseededTailTenants'),
               'CONTINUATION_WINDOW')
 
 
@@ -49,7 +52,7 @@ def derive(parent, parent_catalog_digest, parent_logical_sha256, hours):
               'CONTINUATION_LINEAGE')
     spec = dict(parent, anchorUnixMs=parent['anchorUnixMs'] + hours * HOUR,
                 continuation=dict(parentAnchorUnixMs=parent['anchorUnixMs'], parentCatalogDigest=parent_catalog_digest,
-                                  parentLogicalSha256=parent_logical_sha256))
+                                  parentLogicalSha256=parent_logical_sha256, appendRecipe=APPEND_RECIPE))
     validate(spec)
     return spec
 
@@ -61,7 +64,7 @@ def extended_spec(spec):
                 historyDays=parent.get('historyDays', v2.DAYS) + 1, deepHistoryDays=parent['deepHistoryDays'] + 1)
 
 
-def documents(tenant, cycles):
+def documents(tenant, cycles, *, calendar_ids=False):
     first = tenant.n - v2.CYCLES_PER_DAY
     last = first + cycles - 1
     end = tenant.stamp(last)
@@ -72,8 +75,23 @@ def documents(tenant, cycles):
         stamp = tenant.stamp(cycle) + offset
         if stamp <= end:
             statuses.append(v2.STATUS[tenant.kind](tenant, cycle, h._iso(stamp), which))
-    treatments = [doc for doc in v2.treatments(tenant, selected) if doc['eventType'] != 'Profile Switch']
+    treatments = [doc for doc in v2.treatments(tenant, selected, calendar_ids=calendar_ids) if doc['eventType'] != 'Profile Switch']
     return dict(entries=entries, devicestatus=statuses, treatments=treatments)
+
+
+def append_generator(spec, tenants):
+    """Unversioned, already-sealed children keep their original grid, generator state and IDs."""
+    parent = parent_spec(spec)
+    cycles = (spec['anchorUnixMs'] - parent['anchorUnixMs']) // v2.STEP_MS
+    if 'appendRecipe' not in spec['continuation']:
+        make = v2.tenant_factory(extended_spec(spec), tenants)
+        return lambda ordinal: documents(make(ordinal), cycles)
+    # A fresh child always uses the same two days of synthetic warm-up. Per-tenant phase and
+    # treatment scheduling use the original calendar grid. The series stops at the requested cut.
+    days = v2.DAYS + 1
+    window = dict(parent, anchorUnixMs=parent['anchorUnixMs'] + v2.DAY_MS, historyDays=days, deepHistoryDays=days)
+    make = v2.tenant_factory(window, tenants, series_cycles=v2.DAYS * v2.CYCLES_PER_DAY + cycles)
+    return lambda ordinal: documents(make(ordinal), cycles, calendar_ids=True)
 
 
 def canonical_digest(value):
@@ -131,6 +149,32 @@ def signature_digest(signatures):
     return hashlib.md5('\n'.join(sorted(signatures)).encode()).hexdigest()
 
 
+def jsonb_text(value):
+    """PostgreSQL JSONB text for the generator's finite JSON values after the v1 Node JSON round trip."""
+    def ordered(v):
+        if isinstance(v, dict):
+            return {k: ordered(v[k]) for k in sorted(v, key=lambda k: (len(k.encode()), k.encode()))}
+        if isinstance(v, list):
+            return [ordered(x) for x in v]
+        if isinstance(v, float) and v.is_integer():
+            return int(v)
+        return v
+    return json.dumps(ordered(value), ensure_ascii=False, allow_nan=False)
+
+
+def authored_rows(domain, rows):
+    # Multitenant v1 stores the Loop override UUID _id as its public identifier.
+    # Both that UUID and the identifier supplied by AAPS belong to the authored payload.
+    hashes, keys = [], set()
+    for doc in rows:
+        projection = dict(doc)
+        if domain == 'treatments' and '_id' in projection:
+            projection['identifier'] = projection.pop('_id')
+        keys.update(projection)
+        hashes.append(hashlib.md5(jsonb_text(projection).encode()).hexdigest())
+    return signature_digest(hashes), keys
+
+
 def read_group_rows(sql, query, domain):
     # A read-only exec stream may end on a whole result row. Verify the server's
     # row count, including a completely empty domain, before consuming the census.
@@ -153,25 +197,27 @@ def read_group_rows(sql, query, domain):
 # The generator writes created_at in h._iso's fixed form, so text order is time order.
 TIME_KEY = {'entries': ('"date"', str), 'devicestatus': ('created_at', lambda ms: "'" + h._iso(ms) + "' COLLATE \"C\""),
             'treatments': ('created_at', lambda ms: "'" + h._iso(ms) + "' COLLATE \"C\"")}
-WITNESS_FIELDS = ('count', 'first', 'last')
 
 
-def witness_digest(roster, witnesses):
-    result = hashlib.sha256()
-    for tenant in roster:
-        result.update((tenant['host'] + ':' + json.dumps(witnesses[tenant['id']], sort_keys=True) + '\n').encode())
-    return result.hexdigest()
+def audit_parent(sql, tables, roster, spec):
+    """At archive import, recompute the seed's signed logical digest on the parent side of the cut."""
+    parent = parent_spec(spec)
+    base = {}
+    cuts = [(row['id'], parent['anchorUnixMs'] - v1.phase_ms(parent, i)) for i, row in enumerate(roster)]
+    for domain in DOMAINS:
+        column, literal = TIME_KEY[domain]
+        offset = max(v2.TRIO_ENACTED_DELAY_MS, v2.LOOP_EXTRA_DELAY_MS) if domain == 'devicestatus' else 0
+        bounds = ','.join(f"('{ident}'::uuid,{literal(cut + offset)})" for ident, cut in cuts)
+        base[domain] = f'(SELECT d.* FROM {tables[domain]} d JOIN (VALUES {bounds}) b(id,key) ON d.tenant_id=b.id AND d.{column}<=b.key) parent_rows'
+    base['profile'] = tables['profile']
+    measured = v2.census(sql, base, parent['anchorUnixMs'], 0)
+    verify_parent(roster, measured, spec['continuation']['parentLogicalSha256'], 'archive-import')
 
 
-def read_domains(sql, tables, roster, spec, at, through):
-    """Per tenant and domain, on the (tenant_id, time) index: a witness of the retained parent (row count, first
-    and last time key up to the parent's end) and the full content of the appended rows.
+def read_domains(sql, tables, roster, spec, authored_keys=None):
+    """Seek the signed parent's terminal SGV and measure only this clone's tail for each tenant.
 
-    The parent's content was attested when its snapshot was imported and the capture is bound to that record
-    (fixture_copy.check_history_source), so it is not read again: the witness shows its extent did not change.
-    Each read is a range per tenant, so the cost follows the appended rows and the 48 h window, not the history.
-    The timestamp boundary is per tenant. Secondary status samples on the parent's last cycle may trail its SGV
-    by up to two seconds.
+    Secondary status samples on the parent's last cycle may trail its SGV by up to two seconds.
     """
     parent = parent_spec(spec)
     cuts = [parent['anchorUnixMs'] - v1.phase_ms(parent, i) for i in range(len(roster))]
@@ -192,57 +238,52 @@ def read_domains(sql, tables, roster, spec, at, through):
         'treatments': (time_ms, entered, 0, f"{iso} || '|' || (doc->>'eventType') || '|' || "
                        f"round(100*{insulin})::text || '|' || {carbs}::int::text"),
     }
-    witnesses, appended, active = {row['id']: {} for row in roster}, {}, Counter()
-    known = set(witnesses)
+    appended = {}
+    known = {row['id'] for row in roster}
     for domain, (stamp, where, offset, signature) in config.items():
         column, literal = TIME_KEY[domain]
         bounds = ','.join(f"('{row['id']}'::uuid,{cut}::bigint,{literal(cut + offset)})" for row, cut in zip(roster, cuts))
-        hot = (f"(SELECT count(*) FROM {tables[domain]} d WHERE d.tenant_id=b.id AND d.{column} BETWEEN "
-               f"{through-h.LOOKBACK_MS} AND {at} AND {where})") if domain == 'entries' else '0'
-        query = f"""WITH bounds(id,cut,key) AS (VALUES {bounds})
-        SELECT b.id::text, 0, p.n, NULL::bigint, p.lo, p.hi, {hot}, NULL, NULL, NULL
-            FROM bounds b CROSS JOIN LATERAL (SELECT count(*) AS n, min(d.{column})::text AS lo, max(d.{column})::text AS hi
-                FROM {tables[domain]} d WHERE d.tenant_id=b.id AND d.{column} <= b.key) p
-        UNION ALL
-        SELECT b.id::text, 1, t.n, t.size, t.lo::text, t.hi::text, 0, NULL, t.content, t.stored
-            FROM bounds b CROSS JOIN LATERAL (SELECT count(*) AS n, sum(pg_column_size(doc)) AS size, min(stamp) AS lo, max(stamp) AS hi,
-                md5(string_agg(signature, E'\\n' ORDER BY signature COLLATE "C")) AS content,
-                md5(string_agg(md5(doc::text), '' ORDER BY md5(doc::text) COLLATE "C")) AS stored
-                FROM (SELECT d.doc, {stamp} AS stamp, {signature} AS signature FROM {tables[domain]} d
-                      WHERE d.tenant_id=b.id AND d.{column} > b.key AND {where}) rows WHERE stamp > b.cut + {offset}) t
-            WHERE t.n > 0"""
+        # A signed parent guarantees the historical rows. The point lookup detects an absent/wrong
+        # roster or a missing terminal SGV before the first POST, without visiting the intervening rows.
+        anchor = (f"COALESCE((SELECT 1 FROM {tables[domain]} d WHERE d.tenant_id=b.id AND d.{column}=b.key AND {where} LIMIT 1), 0)"
+                  if domain == 'entries' else '1')
+        table_range = f"FROM {tables[domain]} d WHERE d.tenant_id=b.id AND d.{column} > b.key AND {where}"
+        header = f"WITH bounds(id,cut,key) AS (VALUES {bounds})"
+        if authored_keys is None:
+            query = f"""{header} SELECT b.id::text, ({anchor})::int, (EXISTS (SELECT 1 {table_range}))::int,
+                        NULL, NULL, NULL, NULL, NULL, NULL, NULL FROM bounds b"""
+        else:
+            row_hash = 'NULL::text'
+            keys = sorted(authored_keys[domain])
+            if keys:
+                h.require(all(re.fullmatch('[A-Za-z][A-Za-z0-9_]*', key) for key in keys),
+                          'CONTINUATION_AUTHORED_FIELDS')
+                fields = ','.join("'" + k + "'" for k in keys)
+                selected = f"k IN ({fields})"
+                if domain == 'treatments':
+                    selected += " AND (k <> 'identifier' OR doc->>'app' = 'AAPS' OR doc->>'eventType' = 'Temporary Override')"
+                row_hash = f"md5((SELECT jsonb_object_agg(k,v) FROM jsonb_each(doc) p(k,v) WHERE {selected})::text)"
+            query = f"""{header}
+                SELECT b.id::text, ({anchor})::int, t.n, t.size, t.lo::text, t.hi::text, 0, t.authored, t.content, t.stored
+                FROM bounds b CROSS JOIN LATERAL (
+                    SELECT count(*) AS n, sum(pg_column_size(doc)) AS size, min(stamp) AS lo, max(stamp) AS hi,
+                        md5(string_agg(row_hash, E'\\n' ORDER BY row_hash COLLATE "C")) AS authored,
+                        md5(string_agg(signature, E'\\n' ORDER BY signature COLLATE "C")) AS content,
+                        md5(string_agg(md5(doc::text), '' ORDER BY md5(doc::text) COLLATE "C")) AS stored
+                    FROM (SELECT doc, {stamp} AS stamp, {signature} AS signature, {row_hash} AS row_hash {table_range}) rows
+                    WHERE stamp > b.cut + {offset}) t"""
+        seen = set()
         for line in read_group_rows(sql, query, domain):
-            ident, tail, count, size, lo, hi, hot_rows, _, content, stored = line.split('\t')
-            h.require(ident in known and tail in ('0', '1'), 'CONTINUATION_FOREIGN_TENANT')
-            if tail == '1':
-                appended.setdefault(ident, {})[domain] = dict(count=int(count), bytes=int(size), firstMs=int(lo), lastMs=int(hi),
-                                                             publicMd5=content, storedMd5=stored)
-            else:
-                h.require(domain not in witnesses[ident], 'CONTINUATION_DUPLICATE_WITNESS')
-                witnesses[ident][domain] = dict(count=int(count), first=lo, last=hi)
-                if domain == 'entries':
-                    active[ident] += int(hot_rows)
-    h.require(all(set(row) == set(config) for row in witnesses.values()), 'CONTINUATION_PARENT_ROSTER')
-    return witnesses, appended, active
-
-
-def verify_witness(roster, witnesses, stage, before=None, appended=None):
-    """The parent is present for every tenant; before an append nothing lies beyond its end; after it, its
-    count and first and last keys are what they were."""
-    empty = [i for i, t in enumerate(roster) if witnesses[t['id']]['entries']['count'] == 0]
-    partial = [i for i, t in enumerate(roster) if appended is not None and appended.get(t['id'])]
-    changed = [i for i, t in enumerate(roster) if before is not None and before[t['id']] != witnesses[t['id']]]
-    if not (empty or partial or changed):
-        return
-    detail = dict(stage=stage, tenants=len(roster), withoutParentEntries=len(empty), withRowsBeyondParent=len(partial),
-                  changedWitness=len(changed))
-    for name, found in (('firstEmptyOrdinal', empty), ('firstBeyondOrdinal', partial), ('firstChangedOrdinal', changed)):
-        if found:
-            detail[name] = found[0]
-    if changed:
-        i = changed[0]
-        detail.update(before=before[roster[i]['id']], after=witnesses[roster[i]['id']])
-    raise ValueError('M7_HISTORY_CONTINUATION_PARENT_CHANGED ' + json.dumps(detail, sort_keys=True, separators=(',', ':')))
+            ident, anchored, count, size, lo, hi, _, authored_md5, content, stored = line.split('\t')
+            h.require(ident in known and ident not in seen, 'CONTINUATION_ROSTER')
+            h.require(anchored == '1' and (authored_keys is not None or count == '0'), 'CONTINUATION_PARENT_CHANGED')
+            seen.add(ident)
+            if int(count):
+                appended.setdefault(ident, {})[domain] = dict(count=int(count), bytes=int(size), firstMs=int(lo),
+                                                             lastMs=int(hi), publicMd5=content, storedMd5=stored,
+                                                             authoredMd5=authored_md5)
+        h.require(seen == known, 'CONTINUATION_ROSTER')
+    return appended
 
 
 def run(spec, tenants, base, sql, until, window_seconds, *, verify_only=False, post_batch=h.post, now=time.time):
@@ -260,15 +301,13 @@ def run(spec, tenants, base, sql, until, window_seconds, *, verify_only=False, p
     h.restored(spec, until, window_seconds, now=now)
     tables = h._tables(sql)
     lineage = spec['continuation']
+    check_authored = 'appendRecipe' in lineage
     parent = parent_spec(spec)
-    before = None
     if not verify_only:
         # Fail closed before posting if this clone has no parent or an earlier partial append occupies it.
         # A failed batch is never replayed here. The parent's identity is the capture's catalog binding.
-        first = h.restored(spec, until, window_seconds, now=now)
-        before, partial, _ = read_domains(sql, tables, roster, spec, first['observedUnixMs'], first['eligibilityThroughUnixMs'])
-        verify_witness(roster, before, 'before', appended=partial)
-    make = v2.tenant_factory(extended_spec(spec), len(roster))
+        read_domains(sql, tables, roster, spec)
+    make_documents = append_generator(spec, len(roster))
     cycles = (spec['anchorUnixMs'] - parent['anchorUnixMs']) // v2.STEP_MS
     workers, batch_size = h.seed_limits()
     failed = threading.Event()
@@ -279,10 +318,11 @@ def run(spec, tenants, base, sql, until, window_seconds, *, verify_only=False, p
             return None
         try:
             h.remaining(until, 120)
-            docs = documents(make(i), cycles)
+            docs = make_documents(i)
             expected = {}
             for domain, rows in docs.items():
-                expected[domain] = (len(rows), signature_digest(source_signature(domain, d) for d in rows))
+                expected[domain] = (len(rows), signature_digest(source_signature(domain, d) for d in rows),
+                                    *(authored_rows(domain, rows) if check_authored else (None, set())))
                 if not verify_only:
                     for part in v1._batches(rows, batch_size, v2.SEED_BODY_MAX_BYTES):
                         if failed.is_set():
@@ -296,10 +336,12 @@ def run(spec, tenants, base, sql, until, window_seconds, *, verify_only=False, p
     with ThreadPoolExecutor(max_workers=workers) as pool:
         expected = list(pool.map(process, enumerate(roster)))
     clock = h.restored(spec, until, window_seconds, now=now)
-    original, added, active = read_domains(sql, tables, roster, spec, clock['observedUnixMs'], clock['eligibilityThroughUnixMs'])
-    verify_witness(roster, original, 'after', before)
+    authored_keys = {domain: set().union(*(e[domain][3] for e in expected)) for domain in DOMAINS}
+    added = read_domains(sql, tables, roster, spec, authored_keys)
     roles = v2.seed_roles(parent, len(roster))
     totals = Counter()
+    inherited = Counter()
+    active = {}
     logical = hashlib.sha256()
     storage = hashlib.sha256()
     results = []
@@ -319,45 +361,63 @@ def run(spec, tenants, base, sql, until, window_seconds, *, verify_only=False, p
                           'CONTINUATION_INTERVAL')
                 domains[domain] = row
                 stored[domain] = row['storedMd5']
-            if (count, digest) != expected[i][domain]:
-                expected_count, expected_digest = expected[i][domain]
+            expected_count, expected_digest, expected_authored, _ = expected[i][domain]
+            observed_authored = row['authoredMd5'] if row else signature_digest([])
+            if ((count, digest) != (expected_count, expected_digest) or
+                    (check_authored and observed_authored != expected_authored)):
                 detail = dict(ordinal=i, domain=domain, expectedRows=expected_count, observedRows=count,
-                              expectedMd5=expected_digest, observedMd5=digest)
+                              expectedMd5=expected_digest, observedMd5=digest,
+                              expectedAuthoredMd5=expected_authored, observedAuthoredMd5=observed_authored)
                 raise ValueError('M7_HISTORY_CONTINUATION_APPEND_MISMATCH ' + json.dumps(detail, sort_keys=True,
                                                                                          separators=(',', ':')))
             totals[domain] += count
             public[domain] = (count, digest)
+        parent_rows = v2.rows_per_tenant(parent, roles[i], v2.kind(parent, i))
+        inherited.update({domain: parent_rows[domain] for domain in DOMAINS})
+        # The attested parent has an SGV on every cycle, and the entire appended SGV sequence
+        # was just verified. Count that joined grid inside the declared clinical horizon.
+        last = domains['entries']['lastMs']
+        active[ident] = min(parent_rows['entries'] + domains['entries']['count'],
+                            (last - (clock['eligibilityThroughUnixMs'] - h.LOOKBACK_MS)) // v2.STEP_MS + 1)
         h.require(active[ident] >= v2.CYCLES_PER_DAY, 'CONTINUATION_HALF_WINDOW')
         logical.update((tenant['host'] + ':' + canonical_digest(public) + '\n').encode())
         storage.update((tenant['host'] + ':' + canonical_digest(stored) + '\n').encode())
         results.append(dict(ordinal=i, role=roles[i], activeRows=active[ident], domains=domains))
     append_digest = logical.hexdigest()
     minimum_last = min(added[t['id']]['entries']['lastMs'] for t in roster)
-    identity = canonical_digest(dict(history=spec, appendedLogicalSha256=append_digest, appendedRows=dict(totals),
-                                     rosterTenants=len(roster), minimumLastEntryMs=minimum_last))
+    storage_digest = storage.hexdigest()
+    identity = child_identity(spec, append_digest, storage_digest, dict(totals), len(roster), minimum_last)
     collections = {}
     for domain in DOMAINS:
-        old_rows = sum(row[domain]['count'] for row in original.values())
         new_bytes = sum(row.get(domain, {}).get('bytes', 0) for row in added.values())
-        # Rows: the parent's witnessed count plus the appended rows. Bytes: the appended documents only (the
-        # parent's documents are not read again).
-        collections[domain] = dict(rows=old_rows+totals[domain], appendedStoredDocBytes=new_bytes)
+        collections[domain] = dict(rows=inherited[domain]+totals[domain], appendedStoredDocBytes=new_bytes)
     return {**clock, **lineage, 'logicalSha256': identity, 'appendedLogicalSha256': append_digest,
-            'appendedStorageSha256': storage.hexdigest(), 'appendedRows': dict(totals), 'tenants': results,
+            'appendedStorageSha256': storage_digest, 'appendedRows': dict(totals), 'tenants': results,
             'activeRows': sum(active.values()), 'minimumActiveRowsPerTenant': min(active.values()),
             'minimumLastEntryMs': minimum_last,
             'collections': collections, 'rows': collections['entries']['rows'],
-            'parentWitnessSha256': witness_digest(roster, original),
-            'parentReadback': 'indexed witness (count, first and last key per tenant and domain); content from the import attestation',
+            'appendReadback': ('all authored fields, including v1 treatment UUID mapping, per tenant and domain'
+                               if check_authored else 'legacy per-row public signatures and stored document digest'),
+            'parentReadback': 'signed import and terminal SGV per tenant',
+            'rowCountSource': 'attested parent fixture shape and independent append readback',
             'seededBatches': 0 if verify_only else len(roster),
             'retainedParent': True, 'postedTenants': 0 if verify_only else len(roster)}
+
+
+def child_identity(spec, public_digest, storage_digest, totals, tenants, minimum_last):
+    fields = dict(history=spec, appendedLogicalSha256=public_digest, appendedRows=totals,
+                  rosterTenants=tenants, minimumLastEntryMs=minimum_last)
+    if 'appendRecipe' in spec['continuation']:
+        fields['appendedStorageSha256'] = storage_digest
+    return canonical_digest(fields)
 
 
 def attestation(receipt):
     """Compact facts retained with the child snapshot and its physical storage identity."""
     return {**{key: receipt[key] for key in ('parentAnchorUnixMs', 'parentCatalogDigest', 'parentLogicalSha256',
             'appendedLogicalSha256', 'appendedStorageSha256', 'minimumActiveRowsPerTenant', 'minimumLastEntryMs',
-            'appendedRows', 'observedUnixMs', 'eligibilityThroughUnixMs', 'parentWitnessSha256')},
+            'appendedRows', 'observedUnixMs', 'eligibilityThroughUnixMs')},
+            **{k: receipt[k] for k in ('appendRecipe', 'parentReadback', 'appendReadback', 'parentWitnessSha256') if k in receipt},
             'anchorUnixMs': receipt['history']['anchorUnixMs'], 'rosterTenants': len(receipt['tenants'])}
 
 
@@ -371,9 +431,8 @@ def check_attestation(spec, identity, tenants, through):
     for field in ('appendedLogicalSha256', 'appendedStorageSha256'):
         h.require(isinstance(record.get(field), str) and re.fullmatch('[0-9a-f]{64}', record[field]),
                   'CONTINUATION_ATTESTATION')
-    expected = canonical_digest(dict(history=spec, appendedLogicalSha256=record['appendedLogicalSha256'],
-                                     appendedRows=record.get('appendedRows'), rosterTenants=tenants,
-                                     minimumLastEntryMs=record.get('minimumLastEntryMs')))
+    expected = child_identity(spec, record['appendedLogicalSha256'], record['appendedStorageSha256'],
+                              record.get('appendedRows'), tenants, record.get('minimumLastEntryMs'))
     h.require(identity.get('historyLogicalSha256') == expected, 'CONTINUATION_ATTESTATION')
     cycles = (spec['anchorUnixMs'] - record['parentAnchorUnixMs']) // v2.STEP_MS
     totals = record.get('appendedRows')

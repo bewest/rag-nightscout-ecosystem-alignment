@@ -236,6 +236,7 @@ def readback(manifest, tenants, sql, now=time.time):
     need(receipt['logicalSha256'] == manifest['provenance']['historyLogicalSha256'], 'READBACK_MISMATCH')
     if 'continuation' in spec:
         import history_continuation
+        history_continuation.audit_parent(sql, populated_history._tables(sql), sorted(tenants, key=lambda row: row['host']), spec)
         proof = history_continuation.check_attestation(spec, manifest['provenance'], len(tenants), receipt['eligibilityThroughUnixMs'])
         need(proof['appendedStorageSha256'] == receipt['appendedStorageSha256'], 'READBACK_MISMATCH')
     return {k: receipt[k] for k in ('logicalSha256', 'rows', 'collections', 'observedUnixMs')}

@@ -149,9 +149,9 @@ def seed_roles(spec, n):
     return [('cgm-only-no-profile' if i in bare else r) for i, r in enumerate(role)]
 
 
-def tenant_factory(spec, n):
+def tenant_factory(spec, n, *, series_cycles=None):
     role, bare = roles(spec, n), without_profile(spec, n)
-    return lambda i: Tenant(spec, i, role[i], profile=i not in bare)
+    return lambda i: Tenant(spec, i, role[i], profile=i not in bare, series_cycles=series_cycles)
 
 
 def days_for(spec, role):
@@ -167,7 +167,8 @@ def devicestatus_rows(kind_, n):
     if kind_ == 'trio':
         return 2 * n
     if kind_ == 'loop':
-        return n + sum(loop_extra(i) for i in range(n))
+        # cycle zero has an extra; each subsequent wrap of i*numerator modulo denominator adds one.
+        return n + (1 + (n - 1) * LOOP_EXTRA[0] // LOOP_EXTRA[1] if n else 0)
     return n
 
 
@@ -212,9 +213,9 @@ def _uuid(*parts):
 class Tenant(v1.Tenant):
     """v1's series (SGV, IOB, COB, battery, reservoir) over v2's treatments."""
 
-    def __init__(self, spec, ordinal, role, profile=True):
+    def __init__(self, spec, ordinal, role, profile=True, *, series_cycles=None):
         self.has_profile = profile or role != 'cgm-only'
-        super().__init__(spec, ordinal, role)
+        super().__init__(spec, ordinal, role, series_cycles=series_cycles)
 
     def _rng(self, *parts):
         return random.Random(':'.join(map(str, ('looping-v2', self.spec['seed'], self.ordinal) + parts)))
@@ -417,7 +418,7 @@ def profiles(t):
     return out
 
 
-def treatments(t, cycles=None):
+def treatments(t, cycles=None, *, calendar_ids=False):
     store = (profiles(t) or [{'store': _store(t, t._rng('profile', 0), 1)}])[-1]['store']
     out = []
     for c, kind_, insulin, carbs, extra in t.treatments:
@@ -426,6 +427,8 @@ def treatments(t, cycles=None):
         stamp = t.stamp(c)
         iso = h._iso(stamp)
         ident = (t.spec['seed'], t.ordinal, c, kind_)
+        if calendar_ids:
+            ident = ('calendar-append-v1', t.spec['seed'], t.ordinal, stamp, kind_)
         doc = {'eventType': kind_, 'created_at': iso, 'enteredBy': DEVICE, 'utcOffset': 0}
         if insulin is not None:
             doc['insulin'] = insulin
