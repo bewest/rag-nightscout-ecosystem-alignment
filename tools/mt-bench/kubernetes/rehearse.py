@@ -120,26 +120,48 @@ def fit(case, out, read):
 
 
 class Forward:
-    """kubectl port-forward to the evidence store, for the workstation's apply, status, collect and close."""
+    """kubectl port-forward to the evidence store, for the workstation's apply, status, collect and close.
 
-    def __init__(self, context, namespace, port):
-        self.argv = ['kubectl', '--context', context, '-n', namespace, 'port-forward', 'service/s3', '%d:8333' % port,
-                     '--address=127.0.0.1']
-        self.process = None
+    Ready means an HTTP answer from the store through the tunnel, not a local TCP accept: kubectl listens before the
+    store does, and a connection it cannot forward can end the port-forward (seen on kind, 2026-11-26). A dead
+    tunnel is restarted before each campaign.py call."""
 
-    def start(self):
-        import socket
+    def __init__(self, context, namespace, port, log=None, spawn=None, probe=None, sleep=None, seconds=180):
         import subprocess
         import time
-        self.process = subprocess.Popen(self.argv, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        port = int(self.argv[-2].split(':')[0])
-        for _ in range(60):
-            try:
-                socket.create_connection(('127.0.0.1', port), timeout=1).close()
+        self.argv = ['kubectl', '--context', context, '-n', namespace, 'port-forward', 'service/s3', '%d:8333' % port,
+                     '--address=127.0.0.1']
+        self.port, self.log, self.seconds = port, log, seconds
+        self.spawn = spawn or (lambda argv, out: subprocess.Popen(argv, stdout=out, stderr=out))
+        self.probe = probe or self.answers
+        self.sleep = sleep or time.sleep
+        self.process = None
+        self.starts = 0
+
+    def answers(self):
+        import urllib.error
+        import urllib.request
+        try:
+            urllib.request.urlopen('http://127.0.0.1:%d/' % self.port, timeout=3).close()
+            return True
+        except urllib.error.HTTPError:
+            return True   # the store answered (an anonymous request is refused)
+        except (urllib.error.URLError, OSError):
+            return False
+
+    def ensure(self):
+        import subprocess
+        for _ in range(self.seconds // 2):
+            if self.process is None or self.process.poll() is not None:
+                out = open(self.log, 'ab') if self.log else subprocess.DEVNULL
+                self.process = self.spawn(self.argv, out)
+                self.starts += 1
+            if self.probe():
                 return
-            except OSError:
-                time.sleep(1)
+            self.sleep(2)
         raise RuntimeError('STORE_FORWARD_NOT_READY')
+
+    start = ensure
 
     def stop(self):
         if self.process and self.process.poll() is None:
@@ -149,8 +171,11 @@ class Forward:
 
 def shell(argv, data=None, env=None):
     import subprocess
-    done = subprocess.run(argv, input=data, text=True, capture_output=True, check=True, timeout=900,
+    done = subprocess.run(argv, input=data, text=True, capture_output=True, timeout=900,
                           env=dict(os.environ, **env) if env else None)
+    if done.returncode:
+        # The failing step's own message (campaign.py prints {"error": code} on stderr); never the input data.
+        raise RuntimeError('STEP_FAILED exit=%d argv=%s stderr=%s' % (done.returncode, argv[:6], done.stderr[-3000:]))
     return done.stdout
 
 
@@ -170,8 +195,13 @@ def run_prepaid(case, out, context, port=18426):
     env = {'NS_EVIDENCE_ENDPOINT': 'http://127.0.0.1:%d' % port, 'NS_EVIDENCE_BUCKET': case['campaign'],
            'NS_EVIDENCE_ACCESS_KEY': secrets.token_hex(15), 'NS_EVIDENCE_SECRET_KEY': secrets.token_hex(32),
            'NS_EVIDENCE_REGION': 'us-east-1', 'NS_EVIDENCE_ADDRESSING': 'path'}
-    return prepaid.run(case, out, context, shell, report, store_env=env,
-                       forward=Forward(context, case['target']['storeNamespace'], port))
+    forward = Forward(context, case['target']['storeNamespace'], port, log=Path(out)/'forward.log')
+
+    def sh(argv, data=None, env=None):
+        if 'campaign.py' in ' '.join(map(str, argv[:3])) and forward.process is not None:
+            forward.ensure()
+        return shell(argv, data, env)
+    return prepaid.run(case, out, context, sh, report, store_env=env, forward=forward)
 
 
 def diff(a, b, normalize=False, rename=None):

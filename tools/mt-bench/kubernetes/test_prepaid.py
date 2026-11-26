@@ -224,6 +224,36 @@ class KindRun(unittest.TestCase):
             case_file.validate(self.case)
 
 
+class ForwardReadiness(unittest.TestCase):
+    """The tunnel is ready only when the store answers through it; a tunnel that exits is restarted."""
+
+    class Proc:
+        def __init__(self, alive):
+            self.alive = alive
+
+        def poll(self):
+            return None if self.alive else 1
+
+    def test_waits_for_an_answer_and_restarts_a_dead_tunnel(self):
+        answers = iter([False, False, True])
+        procs = iter([self.Proc(False), self.Proc(True)])
+        f = rehearse.Forward('kind-x', 'ns', 1, spawn=lambda argv, out: next(procs), probe=lambda: next(answers),
+                             sleep=lambda s: None)
+        f.ensure()
+        self.assertEqual(f.starts, 2)
+
+    def test_red_a_local_accept_without_an_answer_is_not_ready(self):
+        import socket
+        listener = socket.socket()
+        listener.bind(('127.0.0.1', 0))
+        listener.listen(1)
+        self.addCleanup(listener.close)
+        f = rehearse.Forward('kind-x', 'ns', listener.getsockname()[1], spawn=lambda argv, out: self.Proc(True),
+                             sleep=lambda s: None, seconds=4)
+        with self.assertRaisesRegex(RuntimeError, 'STORE_FORWARD_NOT_READY'):
+            f.ensure()
+
+
 class Diff(unittest.TestCase):
     def test_normalized_diff_ignores_clock_and_names_the_changed_paths(self):
         with tempfile.TemporaryDirectory() as t:
