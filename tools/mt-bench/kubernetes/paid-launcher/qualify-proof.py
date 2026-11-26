@@ -1,4 +1,8 @@
-"""Validate and identify Lane C's finished full-count prepaid proof."""
+"""Validate and identify Lane C's finished full-count prepaid proof, in the document or the lean (J6) layout.
+
+The layout is the binding's: a lean binding names a storage-keys namespace in both its inputs and its inventory. A lean
+receipt must then show the lean load (that namespace, minimal WAL, COPY FREEZE, one stream) and its index witnesses on
+the lean heaps; a document receipt must carry none of those. Every other check is the same for both layouts."""
 import argparse
 import json
 import math
@@ -8,6 +12,8 @@ import re
 TENANTS = 10000
 DOMAINS = {'entries', 'devicestatus', 'treatments', 'profile'}
 LEDGERS = DOMAINS | {'clock', 'control', 'eval_checkpoint'}
+LEAN_DOMAINS = {'entries', 'treatments'}
+LEAN_RECEIPT = ('storageKeysNamespace', 'walLevel', 'copyFreeze')
 
 
 def read(path):
@@ -25,6 +31,21 @@ def seconds(value):
 
 def digest(value):
     return isinstance(value, str) and re.fullmatch(r'[0-9a-f]{64}', value) is not None
+
+
+def layout(inputs, inventory, attestation):
+    """'lean' or 'document', refusing a binding or receipt that mixes them."""
+    keys = inputs.get('storageKeysNamespace')
+    require(keys == inventory.get('storageKeysNamespace'), 'PREPAID_FIXTURE_LAYOUT_BINDING')
+    if keys is None:
+        require(not any(key in attestation for key in LEAN_RECEIPT), 'PREPAID_FIXTURE_LAYOUT_RECEIPT')
+        return 'document'
+    settings = inputs.get('postgresSettings', {})
+    require(isinstance(keys, str) and keys and settings.get('wal_level') == 'minimal'
+            and str(settings.get('max_wal_senders')) == '0', 'PREPAID_FIXTURE_LEAN_BINDING')
+    require(attestation.get('storageKeysNamespace') == keys and attestation.get('walLevel') == 'minimal'
+            and attestation.get('copyFreeze') is True and attestation.get('streams') == 1, 'PREPAID_FIXTURE_LEAN_LOAD')
+    return 'lean'
 
 
 def validate(folder):
@@ -63,6 +84,7 @@ def validate(folder):
     history = attestation['history']
     require({key: value for key, value in history.items() if key != 'anchorUnixMs'} == read(folder / 'spec.json')
             and 0 < history['anchorUnixMs'] <= attestation['pendingAtMs'], 'PREPAID_FIXTURE_HISTORY')
+    storage = layout(inputs, inventory, attestation)
     collections = attestation['collections']
     actual = {key: row['documents'] for key, row in collections.items()}
     require(set(collections) == DOMAINS and actual == expected['collections']
@@ -83,12 +105,14 @@ def validate(folder):
                 and sum(shard['tenants'] for shard in shards) == TENANTS
                 and sum(shard['documents'] for shard in shards) == row['documents']
                 and all(seconds(shard['copySeconds']) for shard in shards), f'PREPAID_FIXTURE_LOAD_SHARDS:{name}')
+        if storage == 'lean' and name in LEAN_DOMAINS:
+            require(any(index.startswith(name + '_') for index in row['indexes']), f'PREPAID_FIXTURE_LEAN_INDEX:{name}')
     if status == 'VERIFIED':
         catchup = attestation['catchUp']
         final = catchup['samples'][-1]
         require(catchup['verdict'] == 'CAUGHT_UP' and final['tenants'] == TENANTS and final['pending'] == 0,
                 'PREPAID_FIXTURE_VERIFIED_CATCHUP')
-    return ({'case': inventory['runId'], 'fixtureStatus': status, 'receipt': str(receipt),
+    return ({'case': inventory['runId'], 'fixtureStatus': status, 'storageLayout': storage, 'receipt': str(receipt),
              'cleanup': str(cleanup), 'verifiedAbsence': True}, attestation, retired)
 
 

@@ -46,6 +46,8 @@ def preflight(out, proof):
     admitted, receipt, cleanup = validate_proof(Path(evidence['receipt']).parent)
     if evidence != admitted or admitted['case'] == case['case']:
         raise ValueError('PREPAID_FIXTURE_EVIDENCE_MISMATCH')
+    if admitted['storageLayout'] != launch_case.read(D/'case.json')['storageLayout']:
+        raise ValueError('PREPAID_FIXTURE_LAYOUT_MISMATCH')
     expected = m['standard']['profile']['referencePins']
     observed_image = receipt['observedImageId'].split('@')[-1].removeprefix('containerd://').removeprefix('docker://')
     observed_history = {key: value for key, value in receipt['history'].items() if key != 'anchorUnixMs'}
