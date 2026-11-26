@@ -19,7 +19,8 @@ def logical(kube, prefix, roster, *, control=False, copy_reference=False):
             document += " - '_id'"
         if control and domain == 'entries':
             # Mutate a single field in the comparison input only.
-            document = f"CASE WHEN b.ord=1 AND insertion_ordinal=1 THEN ({document}) - 'sgv' ELSE {document} END"
+            first = f"""SELECT min(r."_id" COLLATE "C") FROM "{prefix}_{domain}"."{domain}" r WHERE r.tenant_id=b.id"""
+            document = f"""CASE WHEN b.ord=1 AND d."_id"=({first}) THEN ({document}) - 'sgv' ELSE {document} END"""
         query = f"""SELECT b.ord::int, count(d.doc), count(*) FILTER (
           WHERE d.doc IS NOT NULL AND (d.id_kind IS DISTINCT FROM 'objectid'
             OR coalesce(d.doc->>'_id','') !~ '^[0-9a-f]{{24}}$'
