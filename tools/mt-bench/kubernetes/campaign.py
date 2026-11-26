@@ -846,7 +846,7 @@ def close(m, store, call):
     """Remove the campaign's controller objects, then delete the bucket, which must be empty (collect first)."""
     c, name = m['campaign'], controller_name(m)
     left = store.list('') if store.bucket_exists() else []
-    need(not left, 'BUCKET_NOT_EMPTY:%d' % len(left))
+    need(not left, 'BUCKET_NOT_EMPTY:%d:%s' % (len(left), ','.join(o['key'] for o in left[:8])))
     for argv in (['-n', CONTROL_NS, 'delete', 'job', '-l', CAMPAIGN_LABEL + '=' + c, '--ignore-not-found=true', '--cascade=foreground', '--wait=true'],
                  ['-n', CONTROL_NS, 'delete', 'configmap,secret,serviceaccount,role,rolebinding', '-l', CAMPAIGN_LABEL + '=' + c, '--ignore-not-found=true'],
                  ['delete', 'clusterrolebinding,clusterrole', '-l', CAMPAIGN_LABEL + '=' + c, '--ignore-not-found=true'],

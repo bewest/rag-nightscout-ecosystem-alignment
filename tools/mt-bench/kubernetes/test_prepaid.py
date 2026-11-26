@@ -72,6 +72,7 @@ class Fake:
     def __init__(self, fail_on=None, leave=(), present=()):
         self.calls, self.fail_on, self.leave = [], fail_on, set(leave)
         self.present, self.pods = set(present), ['kube-system/sys']
+        self.control = []
 
     def __call__(self, argv, data=None, env=None):
         if 'campaign.py' in ' '.join(argv):
@@ -100,6 +101,10 @@ class Fake:
             return json.dumps({'ladder': {'state': 'scored'}})
         if line.startswith('close'):
             return json.dumps({'empty': True, 'billable': {}})
+        if line.startswith('collect'):
+            return json.dumps({'kept': []})
+        if '-l nightscout.org/campaign=' in line and '-o name' in line:
+            return ''.join(o + '\n' for o in self.control) if 'jobs,' in line else ''
         if line.startswith('create namespace'):
             self.present.add(args[2])
         return ''
@@ -209,6 +214,15 @@ class KindRun(unittest.TestCase):
             return out
         with self.assertRaisesRegex(prepaid.Absent, 'pod/ns-synth-x/left-behind'):
             prepaid.run(self.case, self.out, 'kind-x', leaving, self.na, store_env=self.env, sleep=lambda s: None)
+
+    def test_red_control_objects_left_by_a_refused_close_fail_absence(self):
+        fake = Fake(fail_on='close')
+        fake.control = ['job.batch/campaign-b1']
+        with self.assertRaisesRegex(RuntimeError, 'boom close'):
+            prepaid.run(self.case, self.out, 'kind-x', fake, self.na, store_env=self.env, sleep=lambda s: None)
+        record = json.loads((self.out/'absence.json').read_text())
+        self.assertEqual(record['absence']['remaining'], ['job.batch/campaign-b1'])
+        self.assertFalse(record['absence']['verified'])
 
     def test_red_kind_target_refuses_a_non_kind_context_and_a_fit_verdict(self):
         with self.assertRaisesRegex(prepaid.Absent, 'KIND_TARGET_NEEDS_KIND_CONTEXT'):

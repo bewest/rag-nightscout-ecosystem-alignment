@@ -181,6 +181,10 @@ def fit(rows, free, detail):
 
 # ---------------------------------------------------------------- the live run (prepaid only)
 
+CONTROL_KINDS = 'jobs,pods,configmaps,secrets,serviceaccounts,roles,rolebindings'
+CLUSTER_KINDS = 'clusterroles,clusterrolebindings,validatingadmissionpolicies,validatingadmissionpolicybindings'
+
+
 class Absent(RuntimeError):
     pass
 
@@ -218,6 +222,11 @@ class Runner:
         names = {self.store_ns, 'ns-synth-' + self.run_id}
         left += ['pv/' + p['metadata']['name'] for p in pv if (p['spec'].get('claimRef') or {}).get('namespace') in names]
         left += ['pod/' + p for p in self.pods_on_nodes() if p not in self.baseline]
+        # The campaign's control objects: a refused close leaves them (kind rehearsal, 2026-11-26).
+        label = 'nightscout.org/campaign=' + self.case['campaign']
+        for kinds, scope in ((CONTROL_KINDS, ('-n', 'bench-control')), (CLUSTER_KINDS, ())):
+            raw = self.kube(*scope, 'get', kinds, '-l', label, '-o', 'name') or ''
+            left += [line.strip() for line in raw.splitlines() if line.strip()]
         return left
 
     baseline = ()
@@ -285,7 +294,9 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
             r.sleep(poll_seconds)
         record['finalStatus'] = status
         step('collect')
-        r.campaign('collect', '--out', str(Path(out)/'collected'), env=store_env)
+        collected = json.loads(r.campaign('collect', '--out', str(Path(out)/'collected'), env=store_env) or '{}')
+        (Path(out)/'collect-report.json').write_text(json.dumps(collected, indent=1) + '\n')
+        record['collectKept'] = collected.get('kept', [])
         step('close')
         census = json.loads(r.campaign('close', '--context', context, env=store_env) or '{}')
         record['census'] = census
