@@ -38,6 +38,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [freeze-machinery-review](multitenancy-decisions.md#freeze-machinery-review) — One fresh-context machinery review at the lean storage freeze; advisory.
 - [declared-types-trusted](multitenancy-decisions.md#declared-types-trusted) — Schema-declared single-value fields refuse arrays/objects by one rule; storage, filters, matching and restore assume the declared type, no array branches (not started).
 - [one-multitenant-layout](multitenancy-decisions.md#one-multitenant-layout) — Delete the multitenant document-layout catalogues once the lean freeze qualifies; one layout per collection (not started).
+- [unjustified-storage-columns-dropped](multitenancy-decisions.md#unjustified-storage-columns-dropped) — Drop `received_ms`, the treatment key index with `key_exempt` and its retry, and entries `resend_order` (not started).
 - [write-clock-history-arms](multitenancy-decisions.md#write-clock-history-arms) — The write clock serves only v3 history no-missed-write (arms settled by [multitenant-requires-write-clock](multitenancy-decisions.md#multitenant-requires-write-clock)).
 - [multitenant-requires-write-clock](multitenancy-decisions.md#multitenant-requires-write-clock) — Arm (a) per-tenant clock row is kept; multitenant requires `writeClock`; floor checks move to `admin` (narrowed by [platform-verification-removal](multitenancy-decisions.md#platform-verification-removal): floors are operation postconditions).
 
