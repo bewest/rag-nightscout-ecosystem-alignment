@@ -12,7 +12,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [d2](multitenancy-decisions.md#d2) — Shared logical storage with a tenant discriminator, not a database per tenant.
 - [d3](multitenancy-decisions.md#d3) — PostgreSQL with RLS; serving connections never own tables or bypass RLS; binding is transaction-local.
 - [d4](multitenancy-decisions.md#d4) — MongoDB stays permanent for single-tenant sites; adapter changes preserve single-tenant behavior.
-- [d8](multitenancy-decisions.md#d8) — API v3's closed operator set is the query contract; `mingo` is a differential oracle.
+- [d8](multitenancy-decisions.md#d8) — API v3's closed operator set is the query contract; `mingo` is a differential check inside the client corpus ([client-corpus-reference](multitenancy-decisions.md#client-corpus-reference)).
 - [d11](multitenancy-decisions.md#d11) — Devicestatus: generated columns for indexed fields only; body kept as JSONB.
 - [d18](multitenancy-decisions.md#d18) — Well-known and controller-owned typed declarations; the hub records and observes, never derives dosing state.
 - [d19](multitenancy-decisions.md#d19) — Content-addressed definitions separate from leased instances; one device source of record per channel role.
@@ -32,6 +32,10 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [numeric-strings-converted](multitenancy-decisions.md#numeric-strings-converted) — Both modes from 16.0.0: plain decimal strings in number fields become numbers at write; other strings refused (not started).
 - [canonical-date-text](multitenancy-decisions.md#canonical-date-text) — Both modes: `dateString`, `sysTime`, `created_at` stored as canonical UTC ISO, offset in `utcOffset`; `dateString` within 1 s of `date` or refused (not started).
 - [empty-number-absent](multitenancy-decisions.md#empty-number-absent) — Both modes: `""` in a number field is absent, never a 400 (not started).
+- [client-corpus-reference](multitenancy-decisions.md#client-corpus-reference) — Compatibility means what clients send and rely on (the client corpus); outside it single site answers natively and multitenant answers or returns a stable 4xx, never emulates. Amends d8.
+- [machinery-admission](multitenancy-decisions.md#machinery-admission) — New tables, columns, indexes, triggers, locks, roles or parameters name their consumer and evidence; bigger additions ask first; handoffs list added/removed.
+- [invariants-ratified-by-maintainer](multitenancy-decisions.md#invariants-ratified-by-maintainer) — Agent-written invariants stay *proposed* until ratified with a named consumer.
+- [freeze-machinery-review](multitenancy-decisions.md#freeze-machinery-review) — One fresh-context machinery review at the lean storage freeze; advisory.
 - [write-clock-history-arms](multitenancy-decisions.md#write-clock-history-arms) — The write clock serves only v3 history no-missed-write (arms settled by [multitenant-requires-write-clock](multitenancy-decisions.md#multitenant-requires-write-clock)).
 - [multitenant-requires-write-clock](multitenancy-decisions.md#multitenant-requires-write-clock) — Arm (a) per-tenant clock row is kept; multitenant requires `writeClock`; floor checks move to `admin` (narrowed by [platform-verification-removal](multitenancy-decisions.md#platform-verification-removal): floors are operation postconditions).
 

@@ -40,7 +40,12 @@ Each was earned by a defect that reached a document. They govern **claims writte
 (register, queue, release and tenancy records, reviewer packets), not every tool step. Add machinery
 to a tool only to protect a product property (isolation, authorization, one writer per tenant,
 restore fencing, clinical deadlines); see
-[architecture-justified-removal](docs/30-design/tenancy/multitenancy-decisions.md#architecture-justified-removal).
+[architecture-justified-removal](docs/30-design/tenancy/multitenancy-decisions.md#architecture-justified-removal). Product machinery follows the same discipline: a new table, column, index, trigger, lock,
+role or parameter names the client or operator behaviour it serves
+([machinery-admission](docs/30-design/tenancy/multitenancy-decisions.md#machinery-admission)). Compatibility
+means what clients send and rely on, not every MongoDB behaviour
+([client-corpus-reference](docs/30-design/tenancy/multitenancy-decisions.md#client-corpus-reference)); an
+invariant an agent writes stays *proposed* until the maintainer ratifies it.
 
 1. **A state is a claim; a gate is the measurement.** Run `make queue-status` before acting on a
    claimed state. `UNMEASURED` and `NO-INSTRUMENT` are never green.
