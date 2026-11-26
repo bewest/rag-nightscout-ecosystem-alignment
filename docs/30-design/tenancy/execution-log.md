@@ -1076,3 +1076,24 @@ readback saw two populated tenant scopes and zero unbound or foreign rows. The
 `LOADED` receipt binds the builder image and Kubernetes identities for the attempt.
 The controller records evaluator catch-up separately. Retained evidence
 `bulk-fixture-20261125/prepaid/full10k-retry/loaded-receipt.json`.
+
+The full-count namespace and trust binding were absent at 02:25:58 UTC.
+The absence receipt binds the same Job, PostgreSQL Pod and namespace. The old prepaid
+evaluator was still working at retirement. The paid evaluator gate remains a separate
+campaign phase. Retained evidence `bulk-fixture-20261125/prepaid/full10k-retry/absence.json`.
+
+### Lean fixture adapter and bootstrap (2026-11-25)
+
+**Reproduced in kind** on core `9973a3b31eed289073a553817b1e84b238563501`, deploy
+`aea80557aac7f0620026c621106eb7f8502319c7` and Job source `800421e1a1bfb9e7c6e0b4f6e8ab3926f9b6b69b`.
+Two fixture Jobs each loaded 438,804 documents for 200 tenants. The
+lean adapter populated 200 distinct storage tenant keys and used the core codec
+to intern tenant-scoped labels. Its one stream truncated each empty heap in the transaction
+that used `COPY FREEZE`. PostgreSQL reported minimal WAL, zero WAL senders and checksums on.
+The replica-WAL control refused before COPY.
+
+All four collections matched logical readback including deterministic COPY IDs. The
+single-field red control found one mismatch, and the restored comparison passed. Fresh
+deploy bootstrap removed the default PUBLIC execute grants that had blocked admin roles
+and assigned the views and heaps the same owner. The kind cluster and Docker node were
+removed. Retained evidence `bulk-fixture-20261125/j6-kind/`.
