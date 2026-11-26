@@ -13,6 +13,7 @@ const { catalogues, layout } = require('/opt/app/deploy/multitenant/config');
 const { validateCatalogue } = require('/opt/app/lib/migrations/catalogue');
 const { isOrderedCatalogue } = require('/opt/app/lib/storage/postgres-insertion-readiness');
 const sealing = require('/opt/app/lib/storage/devicestatus-sealing');
+const dsSeal = require('./devicestatus.cjs');
 const scope = require('/opt/app/lib/storage/tenant-scope');
 const intent = require('/opt/app/lib/storage/write-intent');
 const { encodeDocument } = require('/opt/app/lib/storage/postgres-identity');
@@ -74,6 +75,7 @@ async function catalogueLayout (db, bindings, env) {
         .map(col => col === '_id' ? 'tagged_id' : col)]
       : ['tenant_id', 'id_kind', 'doc'];
     if (ordered) columns.push('insertion_ordinal');
+    if (sealed) columns.push('day');
     const { rows } = await db.query(`SELECT attname, format_type(atttypid,atttypmod) AS type, attgenerated
       FROM pg_attribute WHERE attrelid=$1::regclass AND attnum>0 AND NOT attisdropped`, [heap]);
     const physical = new Map(rows.map(row => [row.attname, row]));
@@ -84,7 +86,7 @@ async function catalogueLayout (db, bindings, env) {
     if (lean) {
       await require('/opt/app/lib/storage/lean-storage-binding').verify(db.query.bind(db), namespace, domain, bindings.storageKeys);
     }
-    domains[domain] = { namespace, heap, table: relation(namespace, domain), columns, ordered, lean,
+    domains[domain] = { namespace, heap, table: relation(namespace, domain), columns, ordered, lean, sealed,
       tenantColumn: lean ? 'tenant' : 'tenant_id', timeKey: lean && domain === 'treatments' ? 'created_ms' : TIME_KEYS[domain] };
   }
   return { ledgers, domains };
@@ -111,7 +113,7 @@ function csv (fields) {
 }
 
 async function copyShard (db, domain, selection, cfg, floors, env, shard, signal, freeze = false) {
-  const { heap, columns, ordered, namespace, lean, pack, tenantKeys } = selection;
+  const { heap, columns, ordered, namespace, lean, sealed, pack, tenantKeys } = selection;
   const began = performance.now();
   const byTenant = new Map();
   const child = spawn('python3', ['-B', '/opt/fixture/generate.py', domain], { stdio: ['pipe', 'pipe', 'inherit'] });
@@ -152,6 +154,7 @@ async function copyShard (db, domain, selection, cfg, floors, env, shard, signal
           const row = encodeDocument(doc);
           const fields = [tenant, row.id_kind, JSON.stringify(row.doc)];
           if (ordered) fields.push(ordinal);
+          if (sealed) fields.push(dsSeal.dayOf(doc.created_at));
           yield csv(fields);
         }
       }
@@ -260,10 +263,12 @@ async function copyFrozenDomains (db, connect, domains, storageKeysNamespace, te
       requireThat(!(await db.query('SELECT 1 FROM ' + selection.heap + ' LIMIT 1')).rowCount, 'NONEMPTY_' + domain.toUpperCase());
       // A fresh, empty heap truncated in this transaction admits COPY FREEZE.
       await db.query('TRUNCATE ' + selection.heap);
-      const loaded = await copyShard(db, domain, selection, cfg, floors, env, 0, undefined, true);
+      // COPY FREEZE is refused on a partitioned table; its partitions are still truncated in this transaction, so
+      // the minimal-WAL skip applies.
+      const loaded = await copyShard(db, domain, selection, cfg, floors, env, 0, undefined, !selection.sealed);
       requireThat(loaded.documents > 0, 'COPY_COUNT');
       await db.query('COMMIT');
-      results[domain] = { ...loaded, shards: [{ tenants: loaded.byTenant.size,
+      results[domain] = { ...loaded, freeze: !selection.sealed, shards: [{ tenants: loaded.byTenant.size,
         documents: loaded.documents, copySeconds: loaded.copySeconds }] };
     }
   } finally {
@@ -390,6 +395,12 @@ async function main () {
     }
     const tenantKeys = freeze ? await prepareStorageKeys(db, bindings.storageKeys, cfg.roster) : null;
     await db.query('COMMIT');
+    // Sealed device status: the daily partitions exist before the COPY (the core's own job makes them).
+    for (const domain of DOMAINS) {
+      if (selected.domains[domain].sealed) {
+        await dsSeal.ensurePartitions(db, selected.domains[domain].namespace);
+      }
+    }
     const loads = freeze
       ? await copyFrozenDomains(db, connect, selected.domains, bindings.storageKeys, tenantKeys, cfg, floors, env)
       : {};
@@ -409,7 +420,9 @@ async function main () {
       for (const index of indexes) await db.query(index.ddl);
       const indexSeconds = (performance.now() - rebuilding) / 1000;
       await db.query('ANALYZE ' + pick.heap);
-      results[domain] = { documents: loaded.documents, copySeconds: loaded.copySeconds, rebuiltIndexes: indexes.length,
+      // The day the COPY supplied must be the one the core's SQL function computes.
+      if (pick.sealed) requireThat(await dsSeal.verifyDays(db, pick.namespace, pick.heap) === 0, 'DEVICESTATUS_DAY');
+      results[domain] = { documents: loaded.documents, ...(loaded.freeze === undefined ? {} : { freeze: loaded.freeze }), copySeconds: loaded.copySeconds, rebuiltIndexes: indexes.length,
         indexSeconds, shards: loaded.shards, ...(await witness(db, domain, pick, loaded, cfg.roster, bindings.storageKeys)) };
     }
     const ids = cfg.roster.slice(0, cfg.seeded);
@@ -420,6 +433,18 @@ async function main () {
     const pendingAtMs = Date.now();
     for (const id of ids) await writer.mark(db.query.bind(db), pending, id, { floor: floors.get(id), at: pendingAtMs });
     await db.query('COMMIT');
+    // The core's seal job, after the load: every row stays readable exactly once, hot or sealed.
+    for (const domain of DOMAINS) {
+      const pick = selected.domains[domain];
+      if (!pick.sealed) continue;
+      const owner = new URL('postgres://' + host + '/' + database);
+      owner.username = 'postgres'; owner.password = password;
+      const job = await dsSeal.seal({ ownerConnectionString: owner.toString(), connectionString: servingUrl, namespace: pick.namespace });
+      const census = await dsSeal.census(db, pick.namespace, pick.heap);
+      requireThat(census.hot + census.sealedDocuments === loads[domain].documents, 'DEVICESTATUS_SEAL_CENSUS');
+      results[domain].seal = { tenants: job.tenants, sealed: job.sealed, partitionsCreated: job.created.length,
+        partitionsDropped: job.dropped.length, ...census };
+    }
     const isolation = await servingWitness(db, servingUrl, selected.domains.entries, cfg.roster);
     return { version: 1, status: 'LOADED', streams: cfg.streams, history: cfg.spec, tenants: cfg.roster.length, seededTenants: ids.length,
       source: cfg.source, postgres: state.version, dataChecksums: state.checksums, catalogue: selected.ledgers, collections: results,

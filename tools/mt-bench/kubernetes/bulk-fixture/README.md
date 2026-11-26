@@ -82,3 +82,13 @@ python3 -B tools/mt-bench/kubernetes/bulk-fixture/compare.py \
 The existing [archive and import flow](../README.md) remains available for an eligible matching
 candidate. The previous [Compose history loader](../../m7-joined/history-loader.cjs) is parked
 for this path. A verified 10k build within the paid trial budget is the adoption gate for this path.
+
+## Sealed device status (join core, J4)
+
+`devicestatus_rows` is partitioned on a non-null `day`. `devicestatus.cjs` supplies `day` in the COPY (the UTC day of the
+canonical `created_at`, `infinity` otherwise), creates the daily partitions first with the core's `ensurePartitions`,
+checks every row's day against the core SQL function `devicestatus_day_of`, loads without `COPY FREEZE` (refused on a
+partitioned table; the minimal-WAL skip still applies because the partitions are truncated in the load transaction), and
+runs the core's `sealAll` after the load, then checks hot plus sealed rows equal the rows loaded. Offline test:
+`devicestatus-offline.sh <join core commit>` (own PostgreSQL 16.15 container). Not run end to end: the full `load.cjs`
+needs the bootstrapped cluster.
