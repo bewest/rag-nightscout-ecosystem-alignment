@@ -124,8 +124,8 @@ async function* seedLines (coll) {
     log('sealed', JSON.stringify(seal));
   }
   if (control === 'extra-index') {
-    const table = leanWriter ? 'g_entries.entries_rows' : 'g_entries.entries_rows';
-    await admin.query(`CREATE INDEX control_extra ON ${table} (tenant, srv_created)`).catch(async () =>
+    const table = "g_entries.entries_rows";
+    await admin.query(`CREATE INDEX control_extra ON ${table} (tenant, srv_modified, date, sgv, type, direction, device)`).catch(async () =>
       admin.query(`CREATE INDEX control_extra ON g_entries.entries_rows ((doc->>'sgv'))`));
   }
   await admin.query('VACUUM (ANALYZE)');
