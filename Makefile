@@ -983,6 +983,11 @@ animations-check:
 docs-links:
 	@node tools/queue/gates/doc-links.js
 
+## client-corpus-check: schema of conformance/client-corpus/corpus.yaml, a source on every record,
+## README summary current (add --verify --externals <dir> to re-read each cited line)
+client-corpus-check:
+	@python3 tools/client-corpus/validate.py
+
 ## queue-validate: schema-check the manifest — unique ids, resolving blocks_on,
 ## and the rule that every gate is a command or an explicit no-gate marker
 queue-validate:

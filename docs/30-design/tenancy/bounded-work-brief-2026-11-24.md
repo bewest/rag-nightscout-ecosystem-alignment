@@ -71,3 +71,45 @@ The joined candidate (`37f18c6ee` + the three lanes) is qualified once, then run
 Measure statements per request type and per-role SQL time at every point, and keep the realtime per-stage
 counter. The predictions above are confirmed or refuted by those figures. Neither this brief nor any lane
 grants capacity.
+
+## 7. Status after reconciliation with the Codex joins (2026-11-25 UTC)
+
+All three lanes were integrated by the joint candidate owners. The current local candidate is core `427e99bd1`
+(`codex/storage-performance-join-20261124`), deploy `9cccbbbd8`, harness `13d8d4e5d9`. It joins realtime/API
+`0fec9b6c8` (realtime `42f48eac0` plus bounded API `8e43602ed`), storage parity and bounded v3 history pages.
+Its full qualification passed locally (reproduced: 9,368 ordinary tests, 1,199 corpus tests, three browsers).
+None of it has capacity acceptance.
+
+| Class | State on `427e99bd1` | Open |
+|---|---|---|
+| C1 | Fixed. Display identity is checked once per client; the settings facade refuses `set_config` and a login with role memberships. Status reads its verifier and subject once and makes one audit append. Discovery permissions are lazy. Reproduced: status 66.3 → 23.2 statements per request on the token path. | — |
+| C2 | Fixed: latest SGV, treatments and device status; v3 history (11 rows per ten-entry page); tenant storage size per clock stamp. | v3 search; header-authenticated count-only treatments and device status (whole cache window); profile window guard |
+| C3 | Fixed: the verifier read returns one subject (21 → 1 rows with 21 subjects); realtime work only for watched tenants. | evaluator due index (measure churn first) |
+| C4 | Fixed: one round trip to open (4 → 1); read requests run READ ONLY with no commit fence; the settings snapshot is bound in one statement. Reproduced: ordinary v1 reads 14.15 → 7.15 round trips. | settings read-only proof as a separate statement; token-exchange audit append on a second connection |
+| C5 | Fixed: single-index migrations build `CONCURRENTLY`; deploy budgets derive from declared sizes. | **New instance:** migration 0105 adds a stored generated column to entries, which rewrites the table under an exclusive lock. Replace it with an expression index built concurrently. |
+| C6 | Fixed in the harness: derived grants, one preflight (refuses lost attempts 3, 5 and 8 offline), viewer scoring of accepted writes only, retried reads, observer in the controller Pod. | viewer actor sharding (the port-range override covers 10k) |
+| C7 | Fixed: level-triggered realtime, receipts retired by migration, ownership quiesces and re-acquires. Booted locally: the role re-acquired its ordinal and released a withheld frame after fresh authorization. | 10k effect unmeasured |
+
+The open C2, C4 and C5 items continue in the storage/API lane, from `427e99bd1`.
+
+### Continuation on `claude/bounded-open-20261125` (2026-11-25)
+
+Local branch from `427e99bd1`, commits `023aab125` and `6f43538db`; nothing pushed.
+
+| Item | Result |
+|---|---|
+| C5: `0104_entries_clinical_time`, `0105_entries_history_ms` | **Reproduced** on PostgreSQL 16.15 up to 2.59M entries rows. Both hold ACCESS EXCLUSIVE and block writers for the whole run: 260 s and 9.9 GB WAL (0104), 49 s and 3.2 GB (0105). `0106` does not block. A linear extrapolation to 10k tenants × 30 days gives about 2.4 h and 0.47 h of blocked writes (read-derived). Expression indexes built concurrently do not block, but under row-level security the history page then examines 16,860 rows instead of 11. A leakproof wrapper restores 11 but must be created by a superuser. Two defects were found: the runner's 600 s maximum statement timeout cannot hold the rewrite at size, and `clinical_instant_ms` is declared PARALLEL SAFE while containing an EXCEPTION block, so parallel index builds fail. **Maintainer decision pending.** |
+| C2: v3 search | **Fixed** (`023aab125`, reproduced). A date-sorted ten-entry page examines at most 11 rows, against 597 before. The MongoDB differential passes. One response changes: an unindexed array or subdocument value in `identifier` or `created_at` outside the page no longer answers 500, matching MongoDB. Default-sort and other-field searches remain unbounded (read-derived). |
+| C2: header-authenticated count-only treatments and device status | **Not built.** Parity with the cache path needs a sparse index on rows whose `event_ms` is NULL or that carry their own `mills`; a prototype read 11 rows instead of 575 (reproduced). Sealed device status also needs `mills` exposed. The index waits on the migration decision. |
+| C2: profile window guard | **Not built.** Needs a start-time text index and an exception index; a prototype read 2 rows instead of 2,000 (reproduced). |
+| C4: settings read-only proof | **Fixed** (`6f43538db`): 5 → 4 statements per settings read, with a red/green control. |
+| C4: token-exchange audit append | **Unchanged.** Moving it after COMMIT would reorder token issuance against the restore fence (read-derived). |
+
+**Maintainer decisions, 2026-11-25.**
+- *Superseded later on 2026-11-25 by [prerelease-schema-in-place](multitenancy-decisions.md#prerelease-schema-in-place) (reaffirmed: squash, no data migrations, rebuild fixtures).* `0104`/`0105` stay as written. No production database exists, so the table rewrite is paid once on our own fixture, migrated offline with an explicit budget.
+- `clinical_instant_ms` gets a successor migration that corrects its parallel-safety declaration.
+- The v3 search change is accepted: a stored array or subdocument in `identifier` or `created_at` no longer fails a read.
+  Writing such values is a defect in both modes. The API v3 spec types `identifier` as a string, and `created_at` is a timestamp.
+  Reproduced on `official/dev` `79144cbd0` (BF-249): a non-string `identifier` is already treated as absent, or refused under `WRITE_IDENTIFIER=strict` (#8879); it was stored on `v15.0.9`. `created_at` arrays and objects are stored as sent, or stored as a different instant, on v1 entries, profile, food, treatments and devicestatus writes and on v3 PATCH.
+  The single-tenant backfix is being checked separately; reads keep tolerating values already stored.
+- Both concurrent single-index migrations are approved: the header-authenticated follower read and the profile check.

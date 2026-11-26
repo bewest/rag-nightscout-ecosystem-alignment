@@ -1027,3 +1027,52 @@ Evidence is under `bulk-fixture-20261125/local/copy3/` on the mounted workspace.
 is `/mnt/data/nightscout-workspace/artifacts/handoffs/HANDOFF-bulk-fixture-20261125.md`.
 The 1k prepaid timing and paid 10k adoption measurement remain open. Archive import stays available
 for eligible matching candidates. [Fixture Job and replay](../../../tools/mt-bench/kubernetes/bulk-fixture/README.md)
+### Bounded-work pickup for the next join (2026-11-25 UTC)
+
+| Scope | Recorded outcome |
+|---|---|
+| Source | Local core `claude/bounded-open-20261125` @ `a67a4db69`, four commits on the storage-performance join `427e99bd1`, with no other Codex core commits after it. Header-authenticated follower reads are still in progress on the same branch. Nothing pushed. Local handoff `HANDOFF-bounded-open-20261125.md`. [Brief](bounded-work-brief-2026-11-24.md#7-status-after-reconciliation-with-the-codex-joins-2026-11-25-utc) |
+| Entries migration timing | **Reproduced** on PostgreSQL 16.15, answering the storage join's open item to time the entries migration. Up to 2.59M rows, `0104_entries_clinical_time` and `0105_entries_history_ms` hold ACCESS EXCLUSIVE for 260 s and 49 s and write 9.9 GB and 3.2 GB of WAL. The maintainer kept both migrations unchanged: no production database exists, and our C5-era fixture is migrated once offline with that budget. |
+| Integration needs | The deploy plan and the harness migration ledgers need the seven new catalogue entries: parallel-safety successors in entries, treatments and sealed device status, plus two profile indexes and the follower exception index (read-derived). Codex `codex/ordinal6-diagnostic-20261124` @ `e39e78640` instruments the retired receipt runtime and does not apply to level-triggered realtime; the per-stage progress counter replaces it. |
+| Harness blocker | **Reproduced by the storage campaign** (`sp-cand-60d-b`): the seed-time logical census consumed the work grant before the native driver could start (`K8S_NATIVE_LOAD_WORK_DEADLINE`). A fix is in progress on local `claude/seed-census-grant-20261125`, from the newest storage harness. |
+| Single-tenant write shape | `identifier` and `created_at` writes that are not scalars are being reproduced on `official/dev` `79144cbd0` before a backfix entry is filed. |
+
+### Bounded-work pickup complete (2026-11-25 UTC)
+
+| Scope | Recorded outcome |
+|---|---|
+| Core | Local `claude/bounded-open-20261125` @ `3392d3ee1` on the storage-performance join `427e99bd1`. It adds bounded v3 search, the single-statement settings proof, the `clinical_instant_ms` parallel-safety successors, a bounded profile check, bounded header-authenticated count-only treatments and device-status reads, and profile catalogue pin updates (`6d7e0e2e4`). Nothing pushed; the full suite has not run on this head. Local handoff `HANDOFF-bounded-open-20261125.md`. |
+| Header follower reads | **Reproduced** on PostgreSQL 16.15 under row-level security. Rows examined for count 1/10/100: treatments 575 → 2/11/101, device status 576 → 2/11/101. Statements per request are unchanged. The two-store HTTP differential passes 10 cases, and four break-it controls fail as they should. The device-status exception index also covers `created_at` values not ending in `Z`, because a sealed offset row could otherwise keep two-day tenants on the whole-window read. Still whole-window: more exception rows than the count, array timestamps, untied equal-age rows and unusual `count` spellings. |
+| Harness | Local `claude/seed-census-grant-20261125` @ `ac4950d353` on `cf25aa63de`. The seed verification before load uses indexed witnesses, and seed time is counted in the derived grant. Offline replay refuses `sp-cand-60d-b`'s 3,600 s grant against 5,052 s needed. Local handoff `HANDOFF-seed-census-grant-20261125.md`. |
+| Single-tenant | BF-249 (`created_at` that is not a string), fixed on cgm-remote-monitor `bf/nonscalar-identity-20261125` @ `6f5451aa7`; records on `records/bf-nonscalar-20261125` @ `25efe2f193`. The `identifier` half did not reproduce on `official/dev`. |
+| Next join | Take `3392d3ee1` and `ac4950d353`. Add the new catalogue entries to the deploy plan and the harness ledgers. Run the full suite once, then one campaign at 3k → 5k → 10k on the joined candidate. |
+
+### Catch-up confirmation and fixture checksums (2026-11-25 UTC)
+
+| Scope | Recorded outcome |
+|---|---|
+| Harness | Local `claude/catchup-checksums-20261125` @ `585715b856` on `ac4950d353`. It implements [catchup-gate-short-confirmation](multitenancy-decisions.md#catchup-gate-short-confirmation) and [fixture-data-checksums](multitenancy-decisions.md#fixture-data-checksums). **Reproduced:** the C5 3k sampler replay clears at 153.298 s against 428.659 s. A tenant inserted inside the 30 s confirmation still blocks admission. The original control's tenant arrives after admission and is now reported as recurring backlog 61.285 s after admission. Restores label fixture checksums `ON`, `OFF` or `UNRECORDED` and never refuse on them. |
+| Deploy | Local `claude/catchup-checksums-20261125` @ `2467d3a` on `9cccbbb`. The binding input `postgresDataChecksums` defaults on for capacity and lab renders; the production preview render is byte-identical. PostgreSQL 16.16 reports `data_checksums=on`. |
+| Next join | Take harness `585715b856` (it contains `ac4950d353`) and deploy `2467d3a`, together with core `3392d3ee1` from the bounded-work pickup above. |
+| Lane detail | `/mnt/data/nightscout-workspace/artifacts/handoffs/HANDOFF-bounded-work-coordinator-20261125.md` (local) |
+
+### Storage volume from scratch; ordering and strict dates decided (2026-11-25 UTC)
+
+| Scope | Recorded outcome |
+|---|---|
+| Decisions | Maintainer: [strict-clinical-dates](multitenancy-decisions.md#strict-clinical-dates), [strict-scalar-fields](multitenancy-decisions.md#strict-scalar-fields) and [numeric-strings-converted](multitenancy-decisions.md#numeric-strings-converted) (both modes, 16.0.0); [id-tie-break](multitenancy-decisions.md#id-tie-break), [resend-duplicate-winner](multitenancy-decisions.md#resend-duplicate-winner), [storage-index-set-from-use-cases](multitenancy-decisions.md#storage-index-set-from-use-cases), [typed-core-extras](multitenancy-decisions.md#typed-core-extras), [integer-tenant-key](multitenancy-decisions.md#integer-tenant-key) and [devicestatus-tenant-day-seal](multitenancy-decisions.md#devicestatus-tenant-day-seal) (multitenant); [write-clock-kept-until-measured](multitenancy-decisions.md#write-clock-kept-until-measured). All not started. |
+| Storage | [Brief](storage-volume-from-scratch-brief-2026-11-25.md). **Measured on scratch PostgreSQL 16.15** (100 synthetic tenants × 14 days, 1.19 M documents, every lean row rebuilt with 0 mismatches): current catalogues at `ea2ea0a52` 1.575 MB per tenant-day; lean typed rows with four indexes and an integer tenant key cut entries 1,273 → 381 B and treatments 1,606 → 459 B per row; device status sealed per tenant-day with zstd 118 B per document. Row-level security changed neither bytes nor read time. The brief's section 7 lists the decisions and their basis. Evidence `artifacts/lean-layout-bytes-20261125/` (local). |
+
+### Delivery reorganized by layer; fixture and migration decisions (2026-11-25 UTC)
+
+| Scope | Recorded outcome |
+|---|---|
+| Decisions | Maintainer: [fresh-fixture-per-campaign](multitenancy-decisions.md#fresh-fixture-per-campaign) (conditional on a measured 10k bulk build under about 45 min), [tie-order-strings-first](multitenancy-decisions.md#tie-order-strings-first), and [prerelease-schema-in-place](multitenancy-decisions.md#prerelease-schema-in-place) reaffirmed with squashing. The offline `0104`/`0105` budget from the bounded-work pickup is retired. |
+| Plan | Three lanes by layer replace the per-decision plans: A, the write contract in both modes; B, the multitenant storage candidate (ordering, then the lean layout with strict-date columns, then the tenant-day seal), with one owner; C, the bulk fixture builder (history loader parked: recorded about 1,925/s against the API path's 2,155/s). Local `/mnt/data/nightscout-workspace/artifacts/handoffs/BRIEF-storage-delivery-20261125.md`. Mechanism the ordering increment replaces: [storage-volume brief 5.1](storage-volume-from-scratch-brief-2026-11-25.md#51-ordinal-removal-what-the-lane-replaces). Lanes not started. |
+
+### Lean storage regrouped to an end-state join (2026-11-26 UTC)
+
+| Scope | Recorded outcome |
+|---|---|
+| Plan | Maintainer: join every predicted lean storage and strict-write change into one candidate, removals first, qualified once; bisect only if red. Lanes are reassigned to fresh chats from local `BRIEF-lean-endstate-20261126.md`; the Claude session owns the device-status tenant-day seal (`claude/devicestatus-seal-20261126`). Decisions: [declared-types-trusted](multitenancy-decisions.md#declared-types-trusted), [one-multitenant-layout](multitenancy-decisions.md#one-multitenant-layout), [client-corpus-reference](multitenancy-decisions.md#client-corpus-reference), [machinery-admission](multitenancy-decisions.md#machinery-admission). |
+| Measured | Lean freeze `22642341a`: entries 386 B/row, treatments 554 (current layout 1,273 / 1,606); treatments window via the view's `event_ms` 315/533 ms p50/p95 against 7.1/13.1 ms with typed columns and Node rebuild ([brief §9.1](storage-volume-from-scratch-brief-2026-11-25.md#91-measured-on-the-freeze-2026-11-26)). |
