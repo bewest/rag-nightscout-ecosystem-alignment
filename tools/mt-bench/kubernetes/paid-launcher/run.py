@@ -22,6 +22,7 @@ TERRA = A / '10k-readiness-20261125/offline-controls'   # score-case.py only
 from case_checks import check_timers
 import close_resources
 import paid_launcher
+import rehearse
 
 # The controller image inside prepull-template.json, replaced by this case's controller.
 PREPULL_TEMPLATE_CONTROLLER = 'registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:74f297291dd67a08370d239da5d8a9246cc809a6db857d6754fad22429958cb1'
@@ -73,6 +74,12 @@ def wait_until(check, seconds, message):
 
 
 def port_ready():
+    """The store answers through the tunnel. A TCP accept is not enough: kubectl listens before the store does, and
+    that check failed the kind rehearsal (run 2, 2026-11-26)."""
+    return rehearse.store_answers(C['port'])
+
+
+def port_in_use():
     try:
         with socket.create_connection(('127.0.0.1', C['port']), timeout=1):
             return True
@@ -230,7 +237,7 @@ def retry_visible_pools(report, cutoff):
 def run(out, proof, cutoff):
     m, cleaned = preflight(out, proof)
     manifest = out/'campaign.json'
-    assert not port_ready() and not (D/'armed.json').exists(), 'CAMPAIGN_ALREADY_STARTED'
+    assert not port_in_use() and not (D/'armed.json').exists(), 'CAMPAIGN_ALREADY_STARTED'
     deadline = m['caseDeadlineSeconds']
     assert not fleet.cmd(K+['get','namespace',cleaned['namespace'],'--ignore-not-found','-o','name']).strip()
     do('projected-fit.log', PY+[D/'fit.py', out], 90)

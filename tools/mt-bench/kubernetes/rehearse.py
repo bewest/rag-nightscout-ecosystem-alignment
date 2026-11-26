@@ -119,6 +119,20 @@ def fit(case, out, read):
     return report
 
 
+def store_answers(port, urlopen=None):
+    """True when the evidence store answers HTTP on 127.0.0.1:port. A TCP accept is not enough: kubectl port-forward
+    listens before the store does (kind rehearsal, 2026-11-26). Shared by the rehearsal and the paid launcher."""
+    import urllib.error
+    import urllib.request
+    try:
+        (urlopen or urllib.request.urlopen)('http://127.0.0.1:%d/' % port, timeout=3).close()
+        return True
+    except urllib.error.HTTPError:
+        return True   # the store answered (an anonymous request is refused)
+    except (urllib.error.URLError, OSError):
+        return False
+
+
 class Forward:
     """kubectl port-forward to the evidence store, for the workstation's apply, status, collect and close.
 
@@ -139,15 +153,7 @@ class Forward:
         self.starts = 0
 
     def answers(self):
-        import urllib.error
-        import urllib.request
-        try:
-            urllib.request.urlopen('http://127.0.0.1:%d/' % self.port, timeout=3).close()
-            return True
-        except urllib.error.HTTPError:
-            return True   # the store answered (an anonymous request is refused)
-        except (urllib.error.URLError, OSError):
-            return False
+        return store_answers(self.port)
 
     def ensure(self):
         import subprocess

@@ -5,6 +5,7 @@ launcher's dry path. No provider, no cluster."""
 import json
 from pathlib import Path
 import shutil
+import socket
 import subprocess
 import tempfile
 import unittest
@@ -127,6 +128,21 @@ class PaidLauncher(unittest.TestCase):
                           '10k-fresh-live-20261125/'):
                 self.assertNotIn(stale, text.replace('b5nov25', '') if name == 'prepull-template.json' else text, name + ' ' + stale)
 
+    # Store readiness: the store answers, not just the port.
+    def test_the_store_tunnel_check_needs_an_answer_not_an_open_port(self):
+        silent = socket.socket()
+        silent.bind(('127.0.0.1', 0))
+        silent.listen(8)   # accepts TCP connections in the kernel, never answers: kubectl before the store is up
+        self.addCleanup(silent.close)
+        port = silent.getsockname()[1]
+        lane = self.fresh('l-port')
+        shutil.copytree(self.lane, lane, ignore=shutil.ignore_patterns('render'))
+        admission = json.loads((lane / 'admission.json').read_text())
+        admission['port'] = port
+        (lane / 'admission.json').write_text(json.dumps(admission))
+        done = in_lane(lane, 'import run; print(json.dumps([run.port_in_use(), run.port_ready()]))')
+        self.assertEqual(json.loads(done.stdout), [True, False])
+
     # Retirement timers: the arithmetic attempt 1 used (offline-controls/red-green.log) and the arming.
     def test_timers_active_with_room_pass_and_each_defect_is_refused(self):
         code = '''
@@ -189,6 +205,24 @@ print(json.dumps(out))
                          ('ARMED', 1800, 900, ['teardown', 'retire-pools']))
         self.assertAlmostEqual(got['cost'], 5 * 3.25 + 1.5, places=2)
         self.assertEqual((got['too_long'], got['too_short'], got['over_budget']), ('REFUSED', 'REFUSED', 'REFUSED'))
+
+
+class StoreAnswers(unittest.TestCase):
+    def test_http_answer_or_refusal_is_ready_and_a_dead_or_silent_port_is_not(self):
+        import io
+        import urllib.error
+        import rehearse
+
+        def opener(result):
+            def urlopen(url, timeout):
+                if isinstance(result, Exception):
+                    raise result
+                return io.BytesIO()
+            return urlopen
+        self.assertTrue(rehearse.store_answers(1, opener(None)))
+        self.assertTrue(rehearse.store_answers(1, opener(urllib.error.HTTPError('u', 403, 'denied', {}, None))))
+        self.assertFalse(rehearse.store_answers(1, opener(ConnectionRefusedError())))
+        self.assertFalse(rehearse.store_answers(1, opener(urllib.error.URLError('reset'))))
 
 
 if __name__ == '__main__':
