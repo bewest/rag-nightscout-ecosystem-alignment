@@ -36,6 +36,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [machinery-admission](multitenancy-decisions.md#machinery-admission) — New tables, columns, indexes, triggers, locks, roles or parameters name their consumer and evidence; bigger additions ask first; handoffs list added/removed.
 - [invariants-ratified-by-maintainer](multitenancy-decisions.md#invariants-ratified-by-maintainer) — Agent-written invariants stay *proposed* until ratified with a named consumer.
 - [freeze-machinery-review](multitenancy-decisions.md#freeze-machinery-review) — One fresh-context machinery review at the lean storage freeze; advisory.
+- [declared-types-trusted](multitenancy-decisions.md#declared-types-trusted) — Schema-declared single-value fields refuse arrays/objects by one rule; storage, filters, matching and restore assume the declared type, no array branches (not started).
 - [write-clock-history-arms](multitenancy-decisions.md#write-clock-history-arms) — The write clock serves only v3 history no-missed-write (arms settled by [multitenant-requires-write-clock](multitenancy-decisions.md#multitenant-requires-write-clock)).
 - [multitenant-requires-write-clock](multitenancy-decisions.md#multitenant-requires-write-clock) — Arm (a) per-tenant clock row is kept; multitenant requires `writeClock`; floor checks move to `admin` (narrowed by [platform-verification-removal](multitenancy-decisions.md#platform-verification-removal): floors are operation postconditions).
 
