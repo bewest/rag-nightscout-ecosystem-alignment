@@ -312,9 +312,10 @@ def lock_hold(ns, roster, anchor, folder):
     """Clock-row hold for one 288-treatment v1 write and its resend, read server-side: a DO loop in the database
     tries FOR KEY SHARE NOWAIT on the tenant's tenant_write_clock row (the writer holds FOR UPDATE until COMMIT) and
     reports each unavailable span. Its own lock is released every iteration (COMMIT); both arms carry it equally."""
-    looping = [row for row in sorted(roster, key=lambda r: r['host'])][:LOCK_TENANTS]
+    # probe_http.cjs indexes the host-sorted roster; use the same order here.
+    ordered = sorted(roster, key=lambda r: r['host'])
     trials = []
-    for index, tenant in enumerate(looping):
+    for index, tenant in enumerate(ordered[:LOCK_TENANTS]):
         if not re.fullmatch('[0-9a-f-]{36}', tenant['id']):
             raise Stop('LOCK_TENANT_ID')
         for mode in ('write', 'resend'):
@@ -345,7 +346,7 @@ END $$;"""
             proc.stdin.close()
             time.sleep(2)
             client = json.loads(ns(['exec', 'p95-probe', '--', 'node', '/probe/probe_http.cjs', 'write', '/roster/roster.json',
-                                    str(anchor), str(roster.index(tenant)), str(index), mode], seconds=120).strip().splitlines()[-1])
+                                    str(anchor), str(index), str(index), mode], seconds=120).strip().splitlines()[-1])
             _, err = proc.communicate(timeout=POLL_SECONDS + 60)
             holds = [float(x) for x in re.findall(r'P95HOLD ([0-9.]+)', err)]
             trials.append(dict(tenant=index, mode=mode, client=client, holdsMs=holds, open='P95HOLD_OPEN' in err,
