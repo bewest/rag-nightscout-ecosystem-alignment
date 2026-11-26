@@ -3,10 +3,13 @@
 // (100 synthetic tenants x 14 days, 1.19 M documents), loaded through the candidate's own
 // migrations and writers, then VACUUM (ANALYZE).
 //   node bytes-on-seed.js --tree <core tree> --pg <admin uri> --seed <dir with *.ndjson> --out <json>
-//        [--control extra-index] [--budget entries=440,treatments=530,devicestatus-sealed=200]
+//        [--control extra-index|drop-row] [--baseline-commit <sha> --baseline-report <json>]
 // Method follows the J4 handoff's measure.js (device status through the view, then seal) and the
 // lean-freeze bytes lane's load-product.js (entries and treatments through lean-clinical-write).
-// Exit 1 when a count differs from what was loaded or a budget is exceeded.
+// Bytes are a signal, not a gate (maintainer, 2026-11-26): there is no budget. The report gives bytes per row and per
+// tenant-day by table and the delta against the named baseline commit's report. Exit 1 only on a measurement error
+// (a count that differs from what was loaded, a missing table). Device status is measured hot plus sealed
+// (devicestatus_rows plus devicestatus_days), and both are reported, because J4 empties the hot table once sealed.
 const fs = require('node:fs');
 const path = require('node:path');
 const readline = require('node:readline');
@@ -14,7 +17,8 @@ const { execFileSync } = require('node:child_process');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
 const tree = path.resolve(arg('tree')), uri = arg('pg'), seed = arg('seed'), outFile = arg('out');
 const control = arg('control', '');
-const budget = Object.fromEntries((arg('budget', 'entries=440,treatments=530,devicestatus-sealed=200')).split(',').map(s => s.split('=')).map(([k, v]) => [k, Number(v)]));
+const baselineCommit = arg('baseline-commit', ''), baselineFile = arg('baseline-report', '');
+const { summarize, delta } = require('./bytes-report');
 const req = m => require(path.join(tree, m));
 const { Client } = req('node_modules/pg');
 const log = (...a) => console.error(new Date().toISOString().slice(11, 19), ...a);
@@ -128,6 +132,7 @@ async function* seedLines (coll) {
     await admin.query(`CREATE INDEX control_extra ON ${table} (tenant, srv_modified, date, sgv, type, direction, device)`).catch(async () =>
       admin.query(`CREATE INDEX control_extra ON g_entries.entries_rows ((doc->>'sgv'))`));
   }
+  if (control === 'drop-row') await admin.query(`DELETE FROM ${NS.entries}.entries_rows WHERE ctid = (SELECT ctid FROM ${NS.entries}.entries_rows LIMIT 1)`);
   await admin.query('VACUUM (ANALYZE)');
   const rels = (await admin.query(`SELECT n.nspname ns, c.relname rel, c.relkind kind, pg_relation_size(c.oid)::bigint heap,
       COALESCE(pg_total_relation_size(NULLIF(c.reltoastrelid,0)),0)::bigint toast, pg_indexes_size(c.oid)::bigint idx
@@ -137,25 +142,28 @@ async function* seedLines (coll) {
   for (const r of rels) { const o = byNs[r.ns] ||= { relations: {}, heap: 0, toast: 0, idx: 0 };
     o.relations[r.rel] = { heap: Number(r.heap), toast: Number(r.toast), indexes: Number(r.idx) };
     o.heap += Number(r.heap); o.toast += Number(r.toast); o.idx += Number(r.idx); }
-  const count = async (ns, coll) => { try { return Number((await admin.query(`SELECT count(*) AS n FROM ${ns}.${coll}`)).rows[0].n); } catch { return null; } };
-  const tables = {}; const failures = [];
-  for (const coll of ['entries', 'treatments', 'devicestatus', 'profile']) {
-    const o = byNs[NS[coll]] || { relations: {}, heap: 0, toast: 0, idx: 0 };
-    const total = o.heap + o.toast + o.idx, rows = loaded[coll], td = tenantDays[coll] ? tenantDays[coll].size : null;
-    const tableCount = await count(NS[coll], coll);
-    if (tableCount !== null && tableCount !== rows) failures.push('COUNT_MISMATCH ' + coll + ' loaded ' + rows + ' table ' + tableCount);
-    tables[coll] = { rows, tenantDays: td, heapBytes: o.heap, toastBytes: o.toast, indexBytes: o.idx, totalBytes: total,
-      bytesPerRow: +(total / rows).toFixed(1), heapPerRow: +(o.heap / rows).toFixed(1), toastPerRow: +(o.toast / rows).toFixed(1), indexPerRow: +(o.idx / rows).toFixed(1),
-      mbPerTenantDay: td ? +(total / td / 1e6).toFixed(4) : null, relations: o.relations };
-  }
+  const count = async (sql) => { try { return Number((await admin.query(sql)).rows[0].n); } catch { return null; } };
+  const counts = {};
+  for (const coll of ['entries', 'treatments', 'profile']) counts[coll] = await count(`SELECT count(*) AS n FROM ${NS[coll]}.${coll}`);
+  // device status: the view reads only the hot table, which is empty once J4 has sealed; count both.
+  counts.devicestatus = { hot: await count(`SELECT count(*) AS n FROM ${NS.devicestatus}.devicestatus_rows`) ?? await count(`SELECT count(*) AS n FROM ${NS.devicestatus}.devicestatus`),
+    sealed: await count(`SELECT COALESCE(sum(count),0) AS n FROM ${NS.devicestatus}.devicestatus_days`) };
+  const tenantDayCounts = Object.fromEntries(Object.entries(tenantDays).map(([k, v]) => [k, v.size]));
+  const { tables, failures } = summarize({ loaded, tenantDays: tenantDayCounts, byNs: Object.fromEntries(Object.keys(NS).filter(k => k !== "keys").map(k => [k, byNs[NS[k]]])), counts });
   const keysBytes = byNs[NS.keys] ? byNs[NS.keys].heap + byNs[NS.keys].toast + byNs[NS.keys].idx : 0;
-  const budgets = { entries: tables.entries.bytesPerRow, treatments: tables.treatments.bytesPerRow, 'devicestatus-sealed': seal.ran ? tables.devicestatus.bytesPerRow : null };
-  for (const [k, limit] of Object.entries(budget)) if (budgets[k] !== null && budgets[k] !== undefined && budgets[k] > limit) failures.push('OVER_BUDGET ' + k + ' ' + budgets[k] + ' > ' + limit);
+  let baseline = null;
+  if (baselineFile) {
+    try { baseline = delta(tables, JSON.parse(fs.readFileSync(baselineFile, 'utf8')), baselineCommit, baselineFile); }
+    catch (e) { failures.push('BASELINE_UNREADABLE ' + baselineFile); }
+  }
   const report = { gate: 'bytes-on-seed', tree, control: control || null, postgres: version, seed, tenants: tenants.size, layout: leanWriter ? 'lean' : 'catalogue-default',
-    migrations: applied, seal, storageKeysBytes: keysBytes, budget, tables, failures };
+    migrations: applied, seal, storageKeysBytes: keysBytes, baseline, tables, failures };
   fs.writeFileSync(outFile, JSON.stringify(report, null, 1));
   for (const [c, t] of Object.entries(tables)) console.log(c.padEnd(13), 'rows', String(t.rows).padStart(8), 'B/row', String(t.bytesPerRow).padStart(8),
     '(heap', t.heapPerRow + ' toast', t.toastPerRow + ' idx', t.indexPerRow + ')', 'MB/tenant-day', t.mbPerTenantDay);
+  const ds = tables.devicestatus.split;
+  console.log('devicestatus hot', ds.hot.rows, 'rows', ds.hot.bytes, 'B | sealed', ds.sealed.docs, 'docs', ds.sealed.bytes, 'B | combined B/doc', ds.combinedBytesPerDoc);
+  if (baseline) for (const [c, d] of Object.entries(baseline.tables)) if (d && d.bytesPerRow) console.log('vs', baselineCommit || baselineFile, c.padEnd(13), 'B/row', d.bytesPerRow.was, '->', d.bytesPerRow.now, '(' + (d.bytesPerRow.delta >= 0 ? '+' : '') + d.bytesPerRow.delta + ')');
   console.log('seal:', JSON.stringify(seal), '| keys bytes', keysBytes, '| failures:', failures.length ? failures.join('; ') : 'none');
   await admin.end();
   process.exitCode = failures.length ? 1 : 0;
