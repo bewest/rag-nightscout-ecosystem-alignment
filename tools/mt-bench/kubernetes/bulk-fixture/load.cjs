@@ -51,10 +51,11 @@ function input () {
   return { ...config, spec, seeded, streams };
 }
 
-async function catalogueLayout (db, bindings) {
-  const selected = catalogues();
+async function catalogueLayout (db, bindings, env) {
+  const selected = catalogues(env);
   const ledgers = {};
-  for (const kind of [...DOMAINS, 'clock', 'control', 'eval_checkpoint']) {
+  if (bindings.storageKeys) selected.storageKeys = require('/opt/app/lib/storage/lean-storage-keys').catalogue;
+  for (const kind of [...DOMAINS, 'clock', 'control', 'eval_checkpoint', ...(bindings.storageKeys ? ['storageKeys'] : [])]) {
     const files = validateCatalogue(selected[kind]).map(({ name, checksum }) => ({ name, checksum }));
     const rows = (await db.query('SELECT name,checksum FROM ' + relation(bindings[kind], 'schema_migrations') +
       ' ORDER BY name COLLATE "C"')).rows;
@@ -65,17 +66,26 @@ async function catalogueLayout (db, bindings) {
   for (const domain of DOMAINS) {
     const namespace = bindings[domain];
     const sealed = domain === 'devicestatus' && sealing.selected(selected[domain]);
-    const heap = relation(namespace, sealed ? 'devicestatus_rows' : domain);
+    const lean = Boolean(bindings.storageKeys && ['entries', 'treatments'].includes(domain));
+    const heap = relation(namespace, lean || sealed ? domain + '_rows' : domain);
     const ordered = isOrderedCatalogue(selected[domain]);
-    const columns = ['tenant_id', 'id_kind', 'doc'];
+    const columns = lean
+      ? ['tenant', ...require('/opt/app/lib/storage/lean-clinical-codec').columns[domain]
+        .map(col => col === '_id' ? 'tagged_id' : col)]
+      : ['tenant_id', 'id_kind', 'doc'];
     if (ordered) columns.push('insertion_ordinal');
     const { rows } = await db.query(`SELECT attname, format_type(atttypid,atttypmod) AS type, attgenerated
       FROM pg_attribute WHERE attrelid=$1::regclass AND attnum>0 AND NOT attisdropped`, [heap]);
     const physical = new Map(rows.map(row => [row.attname, row]));
-    requireThat(physical.get('tenant_id')?.type === 'uuid' && physical.get('id_kind')?.type === 'text' &&
-      physical.get('doc')?.type === 'jsonb' && columns.every(col => physical.get(col)?.attgenerated === ''),
-    'RESTORE_LAYOUT_' + domain.toUpperCase());
-    domains[domain] = { namespace, heap, table: relation(namespace, domain), columns, ordered };
+    const types = lean ? { tenant: 'integer', tagged_id: 'bytea', extras: 'jsonb' }
+      : { tenant_id: 'uuid', id_kind: 'text', doc: 'jsonb' };
+    requireThat(Object.entries(types).every(([col, type]) => physical.get(col)?.type === type) &&
+      columns.every(col => physical.get(col)?.attgenerated === ''), 'RESTORE_LAYOUT_' + domain.toUpperCase());
+    if (lean) {
+      await require('/opt/app/lib/storage/lean-storage-binding').verify(db.query.bind(db), namespace, domain, bindings.storageKeys);
+    }
+    domains[domain] = { namespace, heap, table: relation(namespace, domain), columns, ordered, lean,
+      tenantColumn: lean ? 'tenant' : 'tenant_id', timeKey: lean && domain === 'treatments' ? 'created_ms' : TIME_KEYS[domain] };
   }
   return { ledgers, domains };
 }
@@ -94,10 +104,14 @@ function normalize (domain, tenant, docs, env) {
 }
 
 function csv (fields) {
-  return fields.map(field => typeof field === 'number' ? field : '"' + field.replaceAll('"', '""') + '"').join(',') + '\n';
+  return fields.map(field => {
+    if (field === null) return '';
+    return typeof field === 'number' ? field : '"' + field.replaceAll('"', '""') + '"';
+  }).join(',') + '\n';
 }
 
-async function copyShard (db, domain, { heap, columns, ordered, namespace }, cfg, floors, env, shard, signal) {
+async function copyShard (db, domain, selection, cfg, floors, env, shard, signal, freeze = false) {
+  const { heap, columns, ordered, namespace, lean, pack, tenantKeys } = selection;
   const began = performance.now();
   const byTenant = new Map();
   const child = spawn('python3', ['-B', '/opt/fixture/generate.py', domain], { stdio: ['pipe', 'pipe', 'inherit'] });
@@ -122,9 +136,10 @@ async function copyShard (db, domain, { heap, columns, ordered, namespace }, cfg
       const content = createHash('sha256');
       for (const doc of docs) {
         ordinal++;
-        const event = key === '"date"' ? doc.date : doc.created_at;
+        let event = key === '"date"' ? doc.date : doc.created_at;
         if (key) {
           requireThat(key === '"date"' ? Number.isSafeInteger(event) : Number.isFinite(Date.parse(event)), 'CLINICAL_TIME');
+          if (lean && domain === 'treatments') event = Date.parse(event);
           if (first === null || event < first) first = event;
           if (last === null || event > last) last = event;
         }
@@ -133,10 +148,21 @@ async function copyShard (db, domain, { heap, columns, ordered, namespace }, cfg
         const stamp = floors.get(tenant) + 1;
         floors.set(tenant, stamp);
         doc.srvCreated = doc.srvModified = stamp;
-        const row = encodeDocument(doc);
-        const fields = [tenant, row.id_kind, JSON.stringify(row.doc)];
-        if (ordered) fields.push(ordinal);
-        yield csv(fields);
+        if (!lean) {
+          const row = encodeDocument(doc);
+          const fields = [tenant, row.id_kind, JSON.stringify(row.doc)];
+          if (ordered) fields.push(ordinal);
+          yield csv(fields);
+        }
+      }
+      if (lean) {
+        const packed = await pack(tenant, docs);
+        requireThat(packed.length === docs.length, 'LEAN_COPY_ROWS');
+        for (const row of packed) {
+          row.tenant = tenantKeys.get(tenant);
+          row.extras = row.extras === null ? null : JSON.stringify(row.extras);
+          yield csv(columns.map(col => row[col]));
+        }
       }
       documents += ordinal;
       byTenant.set(tenant, { count: ordinal, first, last, role: record.role, kind: record.kind,
@@ -146,7 +172,8 @@ async function copyShard (db, domain, { heap, columns, ordered, namespace }, cfg
     requireThat(code === 0 && expected >= cfg.seeded, 'GENERATOR');
   }
   try {
-    const copy = db.query(copyFrom('COPY ' + heap + ' (' + columns.map(name).join(',') + ') FROM STDIN WITH (FORMAT csv)'));
+    const copy = db.query(copyFrom('COPY ' + heap + ' (' + columns.map(name).join(',') +
+      ') FROM STDIN WITH (FORMAT csv' + (freeze ? ', FREEZE true' : '') + ')'));
     await pipeline(data(), copy, { signal });
     requireThat(copy.rowCount === documents, 'COPY_COUNT');
   } finally {
@@ -199,24 +226,73 @@ async function copyDomain (connect, domain, selection, cfg, floors, env) {
       copySeconds: value.copySeconds })) };
 }
 
+async function prepareStorageKeys (db, namespace, roster) {
+  const keys = relation(namespace, 'storage_tenant_keys');
+  await db.query('INSERT INTO ' + keys + ' (tenant_id) SELECT id FROM unnest($1::uuid[]) AS roster(id)' +
+    ' ON CONFLICT (tenant_id) DO NOTHING', [roster]);
+  const { rows } = await db.query('SELECT tenant_id::text,tenant_key FROM ' + keys);
+  const mapped = new Map(rows.map(row => [row.tenant_id, row.tenant_key]));
+  requireThat(mapped.size === roster.length && roster.every(tenant => Number.isInteger(mapped.get(tenant))), 'STORAGE_KEY_ROSTER');
+  return mapped;
+}
+
+async function copyFrozenDomains (db, connect, domains, storageKeysNamespace, tenantKeys, cfg, floors, env) {
+  // The tenant keys are already committed. A second connection interns labels
+  // while the load connection is busy with COPY in the disposable database.
+  const dictionary = connect();
+  const leanWrite = require('/opt/app/lib/storage/lean-clinical-write');
+  const results = {};
+  await dictionary.connect();
+  try {
+    for (const domain of DOMAINS) {
+      const selection = domains[domain];
+      if (selection.lean) {
+        const { payload } = leanWrite(dictionary, domain, { namespace: selection.namespace, storageKeysNamespace });
+        selection.pack = async (tenant, docs) => {
+          await dictionary.query("SELECT set_config('app.current_tenant_id',$1,false)", [tenant]);
+          return JSON.parse(await payload(docs));
+        };
+        selection.tenantKeys = tenantKeys;
+      }
+      await db.query('BEGIN');
+      await db.query("SET LOCAL search_path=pg_catalog; SET LOCAL lock_timeout='5s'");
+      await db.query('LOCK TABLE ' + selection.heap + ' IN ACCESS EXCLUSIVE MODE');
+      requireThat(!(await db.query('SELECT 1 FROM ' + selection.heap + ' LIMIT 1')).rowCount, 'NONEMPTY_' + domain.toUpperCase());
+      // A fresh, empty heap truncated in this transaction admits COPY FREEZE.
+      await db.query('TRUNCATE ' + selection.heap);
+      const loaded = await copyShard(db, domain, selection, cfg, floors, env, 0, undefined, true);
+      requireThat(loaded.documents > 0, 'COPY_COUNT');
+      await db.query('COMMIT');
+      results[domain] = { ...loaded, shards: [{ tenants: loaded.byTenant.size,
+        documents: loaded.documents, copySeconds: loaded.copySeconds }] };
+    }
+  } finally {
+    await dictionary.end();
+  }
+  return results;
+}
+
 async function secondaryIndexes (db, heap) {
   return (await db.query(`SELECT indexrelid::regclass::text AS name, pg_get_indexdef(indexrelid) AS ddl
     FROM pg_index WHERE indrelid=$1::regclass AND indisvalid AND indisready AND NOT indisunique
       AND NOT indisreplident AND NOT indisclustered ORDER BY indexrelid`, [heap])).rows;
 }
 
-async function witness (db, domain, selection, loaded, roster) {
-  const key = TIME_KEYS[domain];
+async function witness (db, domain, selection, loaded, roster, storageKeysNamespace) {
+  const key = selection.timeKey;
+  const scoped = selection.tenantColumn + '=' + (selection.lean ? 'k.tenant_key' : 'b.id');
   const edge = order => `(SELECT ${key}::text FROM ${selection.heap}
-    WHERE tenant_id=b.id AND ${key} IS NOT NULL ORDER BY ${key} ${order} LIMIT 1)`;
+    WHERE ${scoped} AND ${key} IS NOT NULL ORDER BY ${key} ${order} LIMIT 1)`;
+  const rosterBinding = selection.lean
+    ? ' LEFT JOIN ' + relation(storageKeysNamespace, 'storage_tenant_keys') + ' k ON k.tenant_id=b.id' : '';
   const input = `SELECT b.id,d.n${key ? ', ' + edge('ASC') + ' AS first, ' + edge('DESC') + ' AS last' : ''}
-    FROM unnest($1::uuid[]) WITH ORDINALITY AS b(id,ord) CROSS JOIN LATERAL
-      (SELECT count(*)::int AS n FROM ${selection.heap} WHERE tenant_id=b.id) d ORDER BY b.ord`;
+    FROM unnest($1::uuid[]) WITH ORDINALITY AS b(id,ord)${rosterBinding} CROSS JOIN LATERAL
+      (SELECT count(*)::int AS n FROM ${selection.heap} WHERE ${scoped}) d ORDER BY b.ord`;
   const result = await db.query(input, [roster]);
   const measured = [];
   for (const row of result.rows) {
     const want = loaded.byTenant.get(row.id) || { count: 0, first: null, last: null, role: 'unseeded' };
-    const cast = domain === 'entries' ? val => val === null ? null : Number(val) : val => val;
+    const cast = domain === 'entries' || selection.lean ? val => val === null ? null : Number(val) : val => val;
     requireThat(row.n === want.count && (!key || (cast(row.first) === want.first && cast(row.last) === want.last)),
       'WITNESS_' + domain.toUpperCase());
     measured.push({ count: row.n, first: want.first, last: want.last, role: want.role, kind: want.kind });
@@ -226,7 +302,7 @@ async function witness (db, domain, selection, loaded, roster) {
     return [...(node['Index Name'] ? [node['Index Name']] : []), ...(node.Plans || []).flatMap(indexes)];
   }
   const used = [...new Set(indexes(plan))];
-  requireThat(used.length > 0, 'INDEX_WITNESS_' + domain.toUpperCase());
+  requireThat(used.length > 0 && (!selection.lean || used.some(index => index.startsWith(domain + '_'))), 'INDEX_WITNESS_' + domain.toUpperCase());
   return { sha256: digest(measured), contentSha256: digest(roster.map(id => loaded.byTenant.get(id)?.content ?? null)),
     indexes: used, witnesses: measured.length,
     deep: measured.flatMap((row, ordinal) => row.role === 'deep' ? [{ ordinal, ...row }] : []) };
@@ -277,14 +353,19 @@ async function main () {
   await db.connect();
   try {
     const state = (await db.query(`SELECT current_setting('data_checksums') AS checksums,
-      current_setting('server_version') AS version, rolsuper FROM pg_roles WHERE rolname=current_user`)).rows[0];
+      current_setting('server_version') AS version, current_setting('wal_level') AS wal_level,
+      rolsuper FROM pg_roles WHERE rolname=current_user`)).rows[0];
     requireThat(state.rolsuper && state.checksums === 'on', 'BUILDER_IDENTITY_OR_CHECKSUMS');
     const { rows: [lock] } = await db.query("SELECT pg_try_advisory_lock(hashtext('nightscout-bulk-fixture')) AS held");
     requireThat(lock.held, 'BUILD_LOCK');
     await db.query('BEGIN');
     await db.query("SET LOCAL search_path=pg_catalog; SET LOCAL lock_timeout='5s'");
-    const bindings = layout(cfg.prefix).namespaces;
-    const selected = await catalogueLayout(db, bindings);
+    const deployEnv = { ...process.env, NS_STORAGE_KEYS_NAMESPACE: cfg.storageKeysNamespace };
+    const bindings = layout(cfg.prefix, deployEnv).namespaces;
+    requireThat(bindings.storageKeys === cfg.storageKeysNamespace, 'STORAGE_KEYS_BINDING');
+    const freeze = Boolean(bindings.storageKeys);
+    requireThat(!freeze || (state.wal_level === 'minimal' && cfg.streams === 1), 'LEAN_COPY_MODE');
+    const selected = await catalogueLayout(db, bindings, deployEnv);
     const clock = relation(bindings.clock, 'tenant_write_clock');
     const lifecycle = relation(bindings.control, 'tenant_lifecycle_windows');
     const pending = writer.binding({ namespace: bindings.eval_checkpoint, consumer: cfg.consumer });
@@ -307,10 +388,15 @@ async function main () {
       for (const index of savedIndexes[domain]) await db.query('DROP INDEX ' + index.name);
       if (pick.ordered) await db.query('ALTER TABLE ' + pick.heap + ' DISABLE TRIGGER tenant_insertion_allocate');
     }
+    const tenantKeys = freeze ? await prepareStorageKeys(db, bindings.storageKeys, cfg.roster) : null;
     await db.query('COMMIT');
-    const loads = {};
-    for (const domain of DOMAINS) {
-      loads[domain] = await copyDomain(connect, domain, selected.domains[domain], cfg, floors, env);
+    const loads = freeze
+      ? await copyFrozenDomains(db, connect, selected.domains, bindings.storageKeys, tenantKeys, cfg, floors, env)
+      : {};
+    if (!freeze) {
+      for (const domain of DOMAINS) {
+        loads[domain] = await copyDomain(connect, domain, selected.domains[domain], cfg, floors, env);
+      }
     }
     await db.query('BEGIN');
     await db.query("SET LOCAL search_path=pg_catalog; SET LOCAL lock_timeout='5s'");
@@ -324,7 +410,7 @@ async function main () {
       const indexSeconds = (performance.now() - rebuilding) / 1000;
       await db.query('ANALYZE ' + pick.heap);
       results[domain] = { documents: loaded.documents, copySeconds: loaded.copySeconds, rebuiltIndexes: indexes.length,
-        indexSeconds, shards: loaded.shards, ...(await witness(db, domain, pick, loaded, cfg.roster)) };
+        indexSeconds, shards: loaded.shards, ...(await witness(db, domain, pick, loaded, cfg.roster, bindings.storageKeys)) };
     }
     const ids = cfg.roster.slice(0, cfg.seeded);
     const updated = await db.query(`UPDATE ${clock} c SET last_stamp=f.stamp
@@ -337,6 +423,7 @@ async function main () {
     const isolation = await servingWitness(db, servingUrl, selected.domains.entries, cfg.roster);
     return { version: 1, status: 'LOADED', streams: cfg.streams, history: cfg.spec, tenants: cfg.roster.length, seededTenants: ids.length,
       source: cfg.source, postgres: state.version, dataChecksums: state.checksums, catalogue: selected.ledgers, collections: results,
+      ...(freeze ? { storageKeysNamespace: bindings.storageKeys, walLevel: state.wal_level, copyFreeze: true } : {}),
       documents: Object.values(results).reduce((sum, row) => sum + row.documents, 0),
       isolation, pendingAtMs, loadSeconds: (performance.now() - start) / 1000 };
   } finally {

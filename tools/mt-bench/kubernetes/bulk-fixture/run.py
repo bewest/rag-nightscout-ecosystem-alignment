@@ -39,9 +39,15 @@ def request(inventory, roster, spec, source, consumer, uuid_handling, streams=1)
                         'consumer': consumer}, 60)
     if not 1 <= streams <= len(ids) - spec.get('unseededTailTenants', 0):
         raise ValueError('BULK_FIXTURE_STREAMS')
-    return dict(namespace=ns, runId=inventory['runId'], prefix=inventory['prefix'], roster=ids,
-                spec=spec, source={key: source[key] for key in ('core', 'deploy', 'harness')},
-                consumer=consumer, uuidHandling=uuid_handling, streams=streams)
+    cfg = dict(namespace=ns, runId=inventory['runId'], prefix=inventory['prefix'], roster=ids,
+               spec=spec, source={key: source[key] for key in ('core', 'deploy', 'harness')},
+               consumer=consumer, uuidHandling=uuid_handling, streams=streams)
+    keys = inventory.get('storageKeysNamespace')
+    if keys is not None:
+        if not isinstance(keys, str) or not catchup_gate.NAME.fullmatch(keys) or streams != 1:
+            raise ValueError('BULK_FIXTURE_LEAN_BINDING')
+        cfg['storageKeysNamespace'] = keys
+    return cfg
 
 
 def manifests(cfg, image, seconds, cpu, memory, pull_secrets, placement):
@@ -179,7 +185,10 @@ def run(a):
         record = {'status': 'UNMEASURED', 'code': 'BULK_FIXTURE_JOB_RECEIPT_MISSING'}
     if record.get('status') == 'LOADED' and (
             not ok or record.get('streams') != cfg['streams'] or record.get('source') != cfg['source']
-            or record.get('tenants') != len(cfg['roster']) or record.get('dataChecksums') != 'on'):
+            or record.get('tenants') != len(cfg['roster']) or record.get('dataChecksums') != 'on'
+            or record.get('storageKeysNamespace') != cfg.get('storageKeysNamespace')
+            or ('storageKeysNamespace' in cfg and
+                (record.get('walLevel') != 'minimal' or record.get('copyFreeze') is not True))):
         record.update(status='UNMEASURED', code='BULK_FIXTURE_LOAD_RECEIPT')
     if not ok or record.get('status') != 'LOADED':
         save(a.output, record)

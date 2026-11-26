@@ -9,9 +9,9 @@ tokens before rendering the ConfigMap. The Job's NetworkPolicy admits its Pods t
 The selected application image supplies the deploy catalogue, v1 entries and treatments
 preparation, identity codec and durable evaluator mark. The loader compares its migration
 ledgers with the target before writing. It copies into the selected JSONB restore shape,
-including the device-status heap when the catalogue selects the sealed view. An unsupported
-physical layout refuses before COPY. A future layout that changes tenant keys, identities or
-document representation needs its corresponding restore adapter.
+including the device-status heap when the catalogue selects the sealed view. The lean binding
+selects typed entries and treatments through `storageKeysNamespace`. An unsupported physical
+layout refuses before COPY.
 
 The load requires empty clinical tables and exclusive fixture custody. Hold all client writes
 until the verified receipt. For each collection, `--streams` (default 1) assigns disjoint
@@ -21,6 +21,12 @@ indexes, restores the insertion triggers where selected and checks every tenant'
 It advances the tenant write-clock floors and evaluator pending marks in a final transaction.
 A failed build can leave rows or schema changes in the disposable database. Retire the namespace
 and use a newly commissioned one for a retry.
+
+For a fresh lean fixture, render the disposable PostgreSQL binding with
+`postgresSettings: {wal_level: "minimal", max_wal_senders: "0"}` and use one stream.
+The Job reconciles every tenant key and uses the application's lean codec to intern
+tenant-scoped labels. It truncates each proven-empty heap in the transaction that uses
+`COPY FREEZE`. The receipt records the storage-key namespace, WAL level and COPY mode.
 
 ## Run
 
