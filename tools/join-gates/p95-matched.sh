@@ -24,7 +24,7 @@ mkdir -p "$OUT"
 case $cmd in
   render)
     image=; [ "${1:-}" = --image ] && image=$2
-    python3 -B "$H/prepare.py" --out "$OUT" --arm-b-core "$core" --arm-b-deploy "$JOIN_DEPLOY" ${image:+--arm-b-image "$image"} | tee "$OUT/render.log" ;;
+    python3 -B "$H/prepare.py" --out "$OUT" ${P95_NODES_JSON:+--nodes-json "$P95_NODES_JSON"} --arm-b-core "$core" --arm-b-deploy "$JOIN_DEPLOY" ${image:+--arm-b-image "$image"} | tee "$OUT/render.log" ;;
   build-image)
     : "${CRM_REPO:?}"
     DEPLOY_WT=/mnt/data/nightscout-workspace/worktrees/deploy/join-gates-${JOIN_DEPLOY:0:9}

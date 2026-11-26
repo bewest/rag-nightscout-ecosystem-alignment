@@ -34,10 +34,30 @@ DEPLOY_REPO = Path(os.environ.get('P95_DEPLOY_REPO', WORK / 'worktrees/deploy/p9
 BIG = 'bigger-tenant-runners-3jmrn8'
 SMALL = 'additional-apps-3jmx4l'
 PULL = 'k1-private-registry'
-# Prepaid node allocatable as read from the nodes (2026-11-26 brief): CPU millicores, memory bytes.
+# Prepaid node allocatable as read from `kubectl get nodes -o json` (2026-11-26): 3890m / 6,568,224 Ki and
+# 1900m / 3,074,892 Ki. Kubernetes writes memory in Ki, so the larger node is 6.26 GiB, not 6.4 GiB (an earlier
+# version of this table read the figures as GiB and overstated it by about 146 MB). The constants are the exact
+# quantities; `--nodes-json FILE` replaces them with a fresh read, parsed with the same exact parser the fit uses.
 _SCALE = float(os.environ.get('P95_ALLOCATABLE_SCALE', '1'))  # control only: scale below 1 must turn the fit red
-ALLOCATABLE = {BIG: dict(millicpus=int(3900 * _SCALE), memoryBytes=int(6.4 * 2**30 * _SCALE)),
-               SMALL: dict(millicpus=int(1900 * _SCALE), memoryBytes=int(2.9 * 2**30 * _SCALE))}
+
+
+def allocatable_from(quantities):
+    """{node: {'cpu': '3890m', 'memory': '6568224Ki'}} -> {node: millicpus, memoryBytes}, scaled by the control."""
+    return {node: dict(millicpus=int(resource_budget.quantity(q['cpu'], True, kube_adapter.need) * _SCALE),
+                       memoryBytes=int(resource_budget.quantity(q['memory'], False, kube_adapter.need) * _SCALE))
+            for node, q in quantities.items()}
+
+
+def allocatable_from_nodes(doc, names):
+    """The named nodes' allocatable from a `kubectl get nodes -o json` document; refuses a missing node."""
+    rows = {item['metadata']['name']: item['status']['allocatable'] for item in doc['items']}
+    missing = [n for n in names if n not in rows]
+    if missing:
+        raise SystemExit('NODE_NOT_IN_READ ' + ' '.join(missing))
+    return allocatable_from({n: rows[n] for n in names})
+
+
+ALLOCATABLE = allocatable_from({BIG: dict(cpu='3890m', memory='6568224Ki'), SMALL: dict(cpu='1900m', memory='3074892Ki')})
 LAST_LIVE_FIT = ART / 'bulk-fixture-20261125/prepaid/four1k/live-fit.json'
 POSTGRES_IMAGE = ('registry.digitalocean.com/staget1pal0/multienv@sha256:'
                   '99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15')
@@ -172,12 +192,17 @@ def main():
     cli.add_argument('--arm-b-deploy', default=ARMS['arm-b']['deploy'],
                      help='deploy commit for arm B; it must carry the storage-key namespace (071ac025d or a '
                           'descendant such as the J6 pin aea80557)')
+    cli.add_argument('--nodes-json', type=Path, default=None,
+                     help='a fresh read-only `kubectl get nodes -o json`; allocatable of the two prepaid nodes is taken from it')
     args = cli.parse_args()
+    if args.nodes_json:
+        ALLOCATABLE.update(allocatable_from_nodes(json.loads(args.nodes_json.read_bytes()), (BIG, SMALL)))
     ARMS['arm-b']['core'] = args.arm_b_core
     ARMS['arm-b']['deploy'] = args.arm_b_deploy
     images = {'arm-a': ARM_A_IMAGE, 'arm-b': args.arm_b_image or PLACEHOLDER}
     live = json.loads(LAST_LIVE_FIT.read_bytes())
-    report = {'basis': 'requests only; available = the fixture lane four1k preflight read of both workers '
+    report = {'allocatable': ALLOCATABLE, 'allocatableSource': str(args.nodes_json) if args.nodes_json else 'constants (2026-11-26 read)',
+              'basis': 'requests only; available = the fixture lane four1k preflight read of both workers '
                        '(2026-11-25, before that arm applied). execute.py re-reads the workers live before applying.',
               'lastLiveRead': str(LAST_LIVE_FIT), 'arms': {}}
     with tempfile.TemporaryDirectory() as scratch:
