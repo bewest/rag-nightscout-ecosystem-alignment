@@ -48,7 +48,10 @@ python3 -B tools/mt-bench/kubernetes/bulk-fixture/run.py \
   --catchup-timeout "$CATCHUP_SECONDS" --output "$EVIDENCE/bulk-fixture.json"
 ```
 
-Fit the Job's resource requests and deadlines inside the run's existing grant. `--evidence-key`
+Fit the Job's resource requests and deadlines inside the run's existing grant. Choose the load
+and catch-up deadlines for the measured worker size. The Job enforces the load deadline and
+the controller enforces the catch-up deadline, including the 30-second confirmation window.
+`--evidence-key`
 publishes the receipt through the existing private campaign evidence store. The receipt records
 the source, catalogue, generator and seed, PostgreSQL checksum state, indexed counts and
 clinical time bounds, deep tenants, per-stream counts and COPY and index timings, the serving-role witness and

@@ -136,7 +136,7 @@ def run(a):
         raise ValueError('BULK_FIXTURE_IMAGE_PIN')
     if 'anchorUnixMs' in spec and not a.context.startswith('kind-'):
         raise ValueError('BULK_FIXTURE_ANCHOR_MUST_BE_FRESH')
-    if not 1 <= a.load_timeout <= 3600 or not 30 < a.catchup_timeout <= 3600:
+    if a.load_timeout < 1 or a.catchup_timeout <= 30:
         raise ValueError('BULK_FIXTURE_DEADLINE')
     kube = ['kubectl', '--context', a.context, '-n', cfg['namespace']]
     namespace = json.loads(invoke(kube, ['get', 'namespace', cfg['namespace'], '-o', 'json']))['metadata']
