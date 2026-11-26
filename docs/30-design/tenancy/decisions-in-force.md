@@ -31,7 +31,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [write-clock-kept-until-measured](multitenancy-decisions.md#write-clock-kept-until-measured) — Write clock stays for v3 history; settle ceiling reopened only on a capacity measurement of clock wait.
 - [numeric-strings-converted](multitenancy-decisions.md#numeric-strings-converted) — Both modes from 16.0.0: plain decimal strings in number fields become numbers at write; other strings refused (not started).
 - [canonical-date-text](multitenancy-decisions.md#canonical-date-text) — Both modes: `dateString`, `sysTime`, `created_at` stored as canonical UTC ISO, offset in `utcOffset`; `dateString` within 1 s of `date` or refused (not started).
-- [empty-number-absent](multitenancy-decisions.md#empty-number-absent) — Both modes: `""` in a number field is absent, never a 400 (not started).
+- [empty-number-absent](multitenancy-decisions.md#empty-number-absent) — Both modes: `""`, `false` or `null` in a number field is absent and not stored, never a 400 (not started).
 - [client-corpus-reference](multitenancy-decisions.md#client-corpus-reference) — Compatibility means what clients send and rely on (the client corpus); outside it single site answers natively and multitenant answers or returns a stable 4xx, never emulates. Amends d8.
 - [machinery-admission](multitenancy-decisions.md#machinery-admission) — New tables, columns, indexes, triggers, locks, roles or parameters name their consumer and evidence; bigger additions ask first; handoffs list added/removed.
 - [invariants-ratified-by-maintainer](multitenancy-decisions.md#invariants-ratified-by-maintainer) — Agent-written invariants stay *proposed* until ratified with a named consumer.
