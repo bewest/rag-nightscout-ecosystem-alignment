@@ -42,6 +42,11 @@ class FreshCopyTests(unittest.TestCase):
         self.assertEqual(report['history']['anchorUnixMs'], self.anchor)
         self.assertEqual(fresh_copy.grant(self.options)['seconds'], 1500)
 
+    def test_copy_allowance_follows_the_grant(self):
+        options = dict(self.options, loadSeconds=5400)
+        self.assertEqual(fresh_copy.validate(options, self.profile, 'ns-synth-'), options)
+        self.assertEqual(fresh_copy.grant(options)['seconds'], 5460)
+
     def test_refuses_unfinished_mismatched_or_expired_receipts(self):
         for key, value in [('status','UNMEASURED'), ('tenants',9999), ('streams',1),
                            ('source',dict(self.source, deploy='5'*40)),

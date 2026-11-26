@@ -17,14 +17,12 @@ OVERHEAD_SECONDS = 60
 
 
 def validate(options, profile, namespace_prefix):
-    def seconds(key, low):
-        return type(options[key]) is int and low <= options[key] <= 3600
     if not (isinstance(options, dict) and set(options) == FIELDS
             and re.fullmatch(r'[^\s@]+@' + DIGEST, options['image'])
             and re.fullmatch(DIGEST, options['imageId'])
             and type(options['streams']) is int and 1 <= options['streams'] <= profile['population']['provisionedTenants']
-            and seconds('loadSeconds', 1)
-            and all(type(options[key]) is int and options[key] > 0 for key in ('millicpu', 'memoryMiB', 'postgresGiB'))
+            and all(type(options[key]) is int and options[key] > 0
+                    for key in ('loadSeconds', 'millicpu', 'memoryMiB', 'postgresGiB'))
             and re.fullmatch(r'[a-z0-9][a-z0-9.-]{0,62}', options['storageClass'])
             and profile['history'].get('mode') == populated_history.MODE_LOOPING_V2
             and not {'continuation', 'unseededTailTenants'}.intersection(profile['history'])
