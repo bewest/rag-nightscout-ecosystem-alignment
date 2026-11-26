@@ -1047,3 +1047,20 @@ Both arms ran with a concurrent API seed on the same workstation. Page checksums
 witnesses, serving-role isolation and evaluator catch-up passed in both arms. The kind
 cluster and Docker node were removed. Retained evidence `bulk-fixture-20261125/parallel-kind/`.
 The local handoff is `/mnt/data/nightscout-workspace/artifacts/handoffs/HANDOFF-bulk-fixture-20261125.md`.
+
+### Prepaid fixture COPY comparison (2026-11-25)
+
+**Reproduced on the two released prepaid workers.** Sequential fresh Jobs at
+`2c01b9ea7ccef0d7e97fb1a4cc8c5f11546a06f3` each loaded 2,109,776 documents for
+1,000 tenants, rebuilt 36 indexes and passed indexed counts,
+clinical bounds and serving-role isolation. PostgreSQL page checksums were on.
+PostgreSQL reported four concurrent COPY sessions in the four-stream arm.
+
+| Streams | COPY elapsed | Documents/s | Index rebuild | Pending at 20-minute catch-up limit | Overdue at limit |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 891.6 s | 2,366 | 40.6 s | 207 | 457 |
+| 4 | 474.6 s | 4,445 | 40.3 s | 152 | 300 |
+
+Readiness remained `UNMEASURED` in both arms at the catch-up limit. Both fixture
+namespaces and trust bindings were absent after cleanup. Retained evidence
+`bulk-fixture-20261125/prepaid/summary-1k.json`.
