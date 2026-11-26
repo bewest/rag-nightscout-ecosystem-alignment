@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "name": "10k-paid-attempt1-repro",
+  "notes": "Attempt 1's inputs, derived from the case file only. rehearse.py diff against attempt 1's render shows the seeder and collector change only, which live in the controller image.",
+  "campaign": "b10nov25",
+  "caseName": "ladder",
+  "base": "/mnt/data/nightscout-workspace/artifacts/10k-readiness-20261125/offline/campaign.json",
+  "pins": {
+    "core": {"checkout": "/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/5k-render-20261125", "commit": "ea2ea0a52e46e53fcf1beadf30c37680a4548f2e"},
+    "deploy": {"checkout": "/mnt/data/nightscout-workspace/worktrees/deploy/5k-render-20261125", "commit": "2467d3a986385eda8634f4a5e8486e9226c42816"},
+    "harness": "716509def06eff54f2896477e1fcd7edd6d77921",
+    "builder": {"receipt": "/mnt/data/nightscout-workspace/artifacts/bulk-fixture-20261125/parallel-kind/registry-image.json"},
+    "appImage": {"reference": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:255a97ac92338a752b477219bf4e3d03e46bcdedcfa25ad44feb3d2fd9da15eb", "imageId": "sha256:3d97167a5eac8bcbba6d5c418d1fc1dfbfe2e687c1eae9a77cdb7db13f6b7628"},
+    "postgresImage": {"reference": "registry.digitalocean.com/staget1pal0/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15", "imageId": "sha256:21e7e1665c3dd2fdd80ebd9ce6d36fb160d6a4129683b315b6492a71d87bfda7"},
+    "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:629f63f8b31b38cce025cec309aa1550c20d6c7aca9b03ab8772416eb0524567"
+  },
+  "storageLayout": "document",
+  "tenants": 10000,
+  "slices": {"evaluator": 32, "realtime": 8},
+  "apiReplicas": 6,
+  "pools": {"api": 8},
+  "postgresSizing": "10k",
+  "evaluator": {"roleEnv": "campaign-defaults"},
+  "freshCopy": {"streams": 4, "loadSeconds": 6000, "millicpu": 1600, "memoryMiB": 768, "postgresGiB": 100, "storageClass": "do-block-storage"},
+  "target": {"kind": "paid"}
+}

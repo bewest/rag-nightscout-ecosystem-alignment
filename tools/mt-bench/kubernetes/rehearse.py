@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+"""Render, fit and run one case file (case_file.py) on its target.
+
+  rehearse.py render CASE.json OUT [--base-render DIR]   offline: manifest, case render, preflights, controller render
+  rehearse.py diff A_DIR B_DIR                           which rendered files differ (ignoring nothing)
+  rehearse.py fit OUT [--live CONTEXT]                   request fit of the rendered pods on the target's nodes
+  rehearse.py run CASE.json OUT --context C              prepaid only: store, controller, collection, retirement and absence
+
+`render` and `fit` without --live create nothing and call nothing. `fit --live` only reads (`kubectl get nodes`,
+`get pods -A`). `run` creates Kubernetes objects and exists for the live phase.
+"""
+import argparse
+import json
+import os
+import re
+from pathlib import Path
+import sys
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parent / 'm7-joined')]
+
+import case_file
+
+
+def save(path, value):
+    import campaign
+    Path(path).write_bytes(campaign.jdump(value) + b'\n')
+
+
+def render(case, out, controller_image=None):
+    """The offline render of a case file: the same files attempt 1's render wrote, derived from the case file only."""
+    import campaign
+    import preflight
+    import standard_case
+    from workloads import profile as workload_profile
+    out = Path(out)
+    if controller_image:
+        case = dict(case, pins=dict(case['pins'], controllerImage=controller_image))
+    out.mkdir(mode=0o700)
+    m = case_file.build_manifest(case)
+    campaign.validate(m)
+    s = m['standard']
+    save(out/'campaign.json', m)
+    save(out/'profile.json', s['profile'])
+    save(out/'binding.json', s['caseDefaults']['binding'])
+    plan = preflight.campaign(m, store_dir=str(out))
+    save(out/'campaign-preflight.json', plan)
+    if plan['verdict'] != 'PASS':
+        raise case_file.CaseError('CAMPAIGN_PREFLIGHT:' + json.dumps(plan['refusals']))
+    runner = campaign.StandardRunner(m, None)
+    rid = campaign.run_id(m, m['cases'][0]['name'], 1)
+    directory = out/rid
+    window = m['caseDeadlineSeconds'] - 300
+    d = s['caseDefaults']
+    standard_case.prepare(Path(s['template']), Path(s['binding']), out/'profile.json', directory,
+        core=Path(s['core']), namespace_prefix=s['namespacePrefix'],
+        app_image=s['images']['app']['reference'], postgres_image=s['images']['postgres']['reference'],
+        binding_extra=out/'binding.json', inspect=runner.inspect, node_pool=d.get('nodePool'), node_name=d.get('nodeName'),
+        controller_job=(campaign.CONTROL_NS, campaign.controller_name(m)), window_seconds=window,
+        fresh_copy=s['freshCopy'])
+    observed = preflight.case(directory, port_range=m['controllerPortRange'], window_seconds=window)
+    save(out/'case-preflight.json', observed)
+    if observed['verdict'] != 'PASS':
+        raise case_file.CaseError('CASE_PREFLIGHT:' + json.dumps(observed['refusals']))
+    claims = json.loads((directory/'stages/fresh-copy-claims.json').read_bytes())['items']
+    shape = json.loads((out/'profile.json').read_bytes())
+    rates = workload_profile.describe(shape)['shapeRequestsPerSecond']
+    save(out/'verify.json', dict(verdict='PASS', case=rid, viewer={'sockets': shape['workload']['logicalPollingClients']},
+         rates=rates, catchup=observed['catchupGate'], claims=len(claims), mode='fresh-copy',
+         builder=s['freshCopy']['image'], controller=m['controllerImage'], caseDeadlineSeconds=m['caseDeadlineSeconds'],
+         tenants=case['tenants'], slices=case['slices'], tenantsPerEvaluatorSlice=round(case_file.tenants_per_slice(case), 1),
+         target=case['target']['kind'], storageLayout=case['storageLayout'],
+         requestOverrides={k: case[k] for k in ('resources', 'controllerResources', 'postgresSettings') if k in case}))
+    save(out/'controller-render.json', campaign.render(m))
+    return m
+
+
+# Fields that follow the clock, the checkout or the output directory, not the inputs.
+VOLATILE = {'startsAt', 'workUntil', 'cleanupUntil', 'at', 'experimentSha256', 'alignmentCommit', 'instrumentDirectory',
+            'caseDirectory', 'sealedAt', 'generatedAt', 'nativeLoadCustodyFile', 'tenantsFile', 'commit', 'sha256', 'runSha256',
+            'storeFreeBytes', 'tmpdirFreeBytes', 'instrument'}
+HARNESS_TREE = re.compile(r'/worktrees/alignment/[^/"]+')
+
+
+def normalized(value, roots):
+    if isinstance(value, dict):
+        return {k: normalized(v, roots) for k, v in value.items() if k not in VOLATILE}
+    if isinstance(value, list):
+        return [normalized(v, roots) for v in value]
+    if isinstance(value, str):
+        for root in roots:
+            value = value.replace(str(root), '<out>')
+        return HARNESS_TREE.sub('/worktrees/alignment/<harness>', value)
+    return value
+
+
+def kube_reader(context):
+    import subprocess
+
+    def read(*args):
+        return json.loads(subprocess.run(['kubectl', '--context', context, '--request-timeout=30s', *args, '-o', 'json'],
+                                         check=True, capture_output=True, text=True, timeout=60).stdout)
+    return read
+
+
+def fit(case, out, read):
+    """Request fit of a rendered prepaid case on its named nodes. `read` answers `get nodes` and `get pods -A` only."""
+    import prepaid
+    need = case_file.need
+    need(case['target']['kind'] == 'prepaid', 'FIT_TARGET_NOT_PREPAID')
+    names = [case['target']['nodes'][k] for k in ('big', 'small')]
+    rows = prepaid.planned(out, case)
+    free, detail = prepaid.free_capacity(read('get', 'nodes'), read('get', 'pods', '-A'), set(names))
+    report = prepaid.fit(rows, free, detail)
+    report['case'] = case['name']
+    report['readOnly'] = ['get nodes', 'get pods -A']
+    report['conservative'] = 'every pod of every stage counted as concurrent, including Jobs that finish before the load'
+    save(Path(out)/'fit.json', report)
+    return report
+
+
+class Forward:
+    """kubectl port-forward to the evidence store, for the workstation's apply, status, collect and close."""
+
+    def __init__(self, context, namespace, port):
+        self.argv = ['kubectl', '--context', context, '-n', namespace, 'port-forward', 'service/s3', '%d:8333' % port,
+                     '--address=127.0.0.1']
+        self.process = None
+
+    def start(self):
+        import socket
+        import subprocess
+        import time
+        self.process = subprocess.Popen(self.argv, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        port = int(self.argv[-2].split(':')[0])
+        for _ in range(60):
+            try:
+                socket.create_connection(('127.0.0.1', port), timeout=1).close()
+                return
+            except OSError:
+                time.sleep(1)
+        raise RuntimeError('STORE_FORWARD_NOT_READY')
+
+    def stop(self):
+        if self.process and self.process.poll() is None:
+            self.process.terminate()
+            self.process.wait(timeout=10)
+
+
+def shell(argv, data=None, env=None):
+    import subprocess
+    done = subprocess.run(argv, input=data, text=True, capture_output=True, check=True, timeout=900,
+                          env=dict(os.environ, **env) if env else None)
+    return done.stdout
+
+
+def run_prepaid(case, out, context, port=18426):
+    """Live: the prepaid target only. Creates the store and controller on the two named nodes and always retires them."""
+    import prepaid
+    import secrets
+    need = case_file.need
+    need(case['target']['kind'] == 'prepaid', 'RUN_TARGET_NOT_PREPAID')
+    report = fit(case, out, kube_reader(context))
+    env = {'NS_EVIDENCE_ENDPOINT': 'http://127.0.0.1:%d' % port, 'NS_EVIDENCE_BUCKET': case['campaign'],
+           'NS_EVIDENCE_ACCESS_KEY': secrets.token_hex(15), 'NS_EVIDENCE_SECRET_KEY': secrets.token_hex(32),
+           'NS_EVIDENCE_REGION': 'us-east-1', 'NS_EVIDENCE_ADDRESSING': 'path'}
+    return prepaid.run(case, out, context, shell, report, store_env=env,
+                       forward=Forward(context, case['target']['storeNamespace'], port))
+
+
+def diff(a, b, normalize=False, rename=None):
+    """Files of two renders that differ. With normalize, clock, checkout and output-directory fields are ignored and
+    each differing file reports the paths of the JSON values that differ."""
+    a, b = Path(a), Path(b)
+    back = lambda text: [text := text.replace(new, old) for old, new in rename or ()][-1] if rename else text
+    names = lambda d, mapped=False: {(back(str(p.relative_to(d))) if mapped else str(p.relative_to(d))): p
+                                     for p in d.rglob('*') if p.is_file()}
+    left_names, right_names = names(a), names(b, True)
+    rows = {'onlyA': sorted(set(left_names) - set(right_names)), 'onlyB': sorted(set(right_names) - set(left_names)),
+            'differ': []}
+    for name in sorted(set(left_names) & set(right_names)):
+        left, right = left_names[name].read_bytes(), right_names[name].read_bytes()
+        if not normalize:
+            if left != right:
+                rows['differ'].append(name)
+            continue
+        try:
+            one = normalized(json.loads(left), (a.resolve(),))
+            two = normalized(json.loads(right), (b.resolve(),))
+            if rename:
+                text = json.dumps(two)
+                for old, new in rename:
+                    text = text.replace(new, old)
+                two = json.loads(text)
+        except ValueError:
+            one, two = left.replace(str(a.resolve()).encode(), b'<out>'), right.replace(str(b.resolve()).encode(), b'<out>')
+            if one != two:
+                rows['differ'].append({'file': name, 'paths': ['<bytes>']})
+            continue
+        if one != two:
+            rows['differ'].append({'file': name, 'paths': paths(one, two)})
+    return rows
+
+
+def paths(a, b, prefix=''):
+    if isinstance(a, dict) and isinstance(b, dict):
+        out = []
+        for key in sorted(set(a) | set(b)):
+            out += paths(a.get(key, '<absent>'), b.get(key, '<absent>'), prefix + '/' + key)
+        return out
+    if isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
+        return [x for i, (u, v) in enumerate(zip(a, b)) for x in paths(u, v, '%s[%d]' % (prefix, i))]
+    return [] if a == b else [prefix]
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    s = p.add_subparsers(dest='action', required=True)
+    a = s.add_parser('render'); a.add_argument('case', type=Path); a.add_argument('out', type=Path)
+    a.add_argument('--controller-image', help='digest-pinned controller image (the case file may leave it null: the image is built from the commit that holds the case file)')
+    a = s.add_parser('fit'); a.add_argument('case', type=Path); a.add_argument('out', type=Path); a.add_argument('--live', metavar='CONTEXT', required=True, help='read-only: get nodes, get pods -A')
+    a = s.add_parser('run'); a.add_argument('case', type=Path); a.add_argument('out', type=Path); a.add_argument('--context', required=True)
+    a = s.add_parser('diff'); a.add_argument('a', type=Path); a.add_argument('b', type=Path); a.add_argument('--normalize', action='store_true')
+    a.add_argument('--rename', metavar='OLD=NEW', help='B names NEW where A names OLD (campaign id, controller digest)', action='append', default=[])
+    args = p.parse_args(argv)
+    os.umask(0o077)
+    if args.action == 'render':
+        render(case_file.load(args.case), args.out, args.controller_image)
+        return 0
+    if args.action == 'run':
+        record = run_prepaid(case_file.load(args.case), args.out, args.context)
+        print(json.dumps(record, indent=1))
+        return 0 if (record.get('finalStatus') or {}).get('state') == 'scored' else 1
+    if args.action == 'fit':
+        report = fit(case_file.load(args.case), args.out, kube_reader(args.live))
+        print(json.dumps({k: report[k] for k in ('verdict', 'requested', 'free', 'deficit', 'nodes') if k in report}, indent=1))
+        return 0 if report['verdict'] == 'FIT' else 3
+    result = diff(args.a, args.b, args.normalize, [tuple(pair.split('=', 1)) for pair in args.rename])
+    print(json.dumps(result, indent=1))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

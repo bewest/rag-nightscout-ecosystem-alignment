@@ -1,0 +1,241 @@
+"""One case file holds every input of a native rehearsal or paid point; the campaign manifest is derived from it.
+
+A case file (JSON, version 1) names the pins (core, deploy, harness, fixture builder, controller and application
+images), the storage layout, tenant count, slice counts, the evaluator settings source and the target. Nothing of
+these is edited in source: `build_manifest` applies the case file to a base campaign manifest (the template, evidence
+store, controller resources, workload and resource model come from it) and returns the campaign manifest that
+campaign.py renders. `rehearse.py` renders and fits it.
+
+Targets:
+  paid      provider node pools named in the base manifest (renamed to the campaign), created by the launcher
+  prepaid   an owned namespace pinned to named, already-paid nodes; no provider pool is created or retired, so
+            nodePools is empty and absence is the namespaces, claims, volumes and control objects (campaign.py census)
+  kind      a local kind cluster: no node selectors
+
+The evaluator and api roleEnv are always the base manifest's standard.caseDefaults.binding.roleEnv (the campaign case
+defaults); a case file cannot carry its own copy.
+"""
+import copy
+import importlib.util
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parent / 'm7-joined')]
+TARGETS = ('paid', 'prepaid', 'kind')
+LAYOUTS = ('document', 'lean')
+SHA = re.compile(r'[0-9a-f]{40}')
+DIGEST = re.compile(r'sha256:[0-9a-f]{64}')
+NAME = re.compile(r'[a-z0-9]([a-z0-9-]{0,40}[a-z0-9])?')
+HOST_LABEL = 'kubernetes.io/hostname'
+POOL_LABEL = 'doks.digitalocean.com/node-pool'
+TOP = {'version', 'name', 'campaign', 'caseName', 'base', 'pins', 'storageLayout', 'tenants', 'slices', 'apiReplicas',
+       'pools', 'postgresSizing', 'resources', 'controllerResources', 'postgresSettings', 'evaluator', 'workload', 'population', 'freshCopy', 'store', 'target', 'notes'}
+
+
+class CaseError(ValueError):
+    pass
+
+
+def need(ok, code):
+    if not ok:
+        raise CaseError(code)
+
+
+def _evaluator_env():
+    spec = importlib.util.spec_from_file_location('evaluator_env', HERE / 'bulk-fixture' / 'evaluator_env.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def read(path):
+    return json.loads(Path(path).read_bytes())
+
+
+def validate(case):
+    need(isinstance(case, dict) and case.get('version') == 1, 'CASE_VERSION')
+    need(set(case) <= TOP, 'CASE_UNKNOWN_FIELD:' + ','.join(sorted(set(case) - TOP)))
+    for key in ('name', 'campaign', 'caseName', 'base', 'pins', 'storageLayout', 'tenants', 'slices', 'evaluator',
+                'freshCopy', 'target'):
+        need(key in case, 'CASE_MISSING:' + key)
+    need(NAME.fullmatch(case['campaign']) and NAME.fullmatch(case['caseName']), 'CASE_NAME')
+    need(case['storageLayout'] in LAYOUTS, 'CASE_STORAGE_LAYOUT')
+    need(type(case['tenants']) is int and case['tenants'] > 0, 'CASE_TENANTS')
+    need(len(case['campaign']) <= 20, 'CASE_NAME')
+    slices = case['slices']
+    need(set(slices) == {'evaluator', 'realtime'} and all(type(v) is int and v > 0 for v in slices.values()),
+         'CASE_SLICES')
+    need(case['evaluator'] == {'roleEnv': 'campaign-defaults'}, 'CASE_EVALUATOR_ENV_MUST_BE_CAMPAIGN_DEFAULTS')
+    pins = case['pins']
+    need({'core', 'deploy', 'harness', 'builder', 'appImage', 'postgresImage', 'controllerImage'} <= set(pins), 'CASE_PINS')
+    for part in ('core', 'deploy'):
+        need(SHA.fullmatch(pins[part].get('commit', '')) and Path(pins[part].get('checkout', '')).is_absolute(), 'CASE_PIN_' + part.upper())
+    need(SHA.fullmatch(pins['harness']), 'CASE_PIN_HARNESS')
+    for part in ('appImage', 'postgresImage'):
+        need(re.search('@' + DIGEST.pattern + '$', pins[part].get('reference', '')) and DIGEST.fullmatch(pins[part].get('imageId', '')),
+             'CASE_PIN_' + part.upper())
+    need(pins['controllerImage'] is None or re.search('@' + DIGEST.pattern + '$', pins['controllerImage'])
+         or pins['controllerImage'].startswith('kind.local/'), 'CASE_PIN_CONTROLLER')
+    target = case['target']
+    need(target.get('kind') in TARGETS, 'CASE_TARGET_KIND')
+    if target['kind'] == 'prepaid':
+        nodes = target.get('nodes')
+        need(isinstance(nodes, dict) and {'big', 'small'} == set(nodes), 'CASE_PREPAID_NODES')
+        need(all(NAME.fullmatch(n) for n in nodes.values()) and nodes['big'] != nodes['small'], 'CASE_PREPAID_NODE_NAMES')
+        place = target.get('placement')
+        need(isinstance(place, dict) and set(place) == {'controller', 'store', 'postgres', 'loadJob'}
+             and all(v in ('big', 'small') for v in place.values()), 'CASE_PREPAID_PLACEMENT')
+        need(isinstance(target.get('pullSecretSource'), dict) and set(target['pullSecretSource']) == {'namespace', 'name'},
+             'CASE_PREPAID_PULL_SECRET_SOURCE')
+        need(target.get('storeNamespace') and NAME.fullmatch(target['storeNamespace']), 'CASE_PREPAID_STORE_NAMESPACE')
+    return case
+
+
+def load(path):
+    return validate(read(path))
+
+
+def fresh_options(case, builder, base_options):
+    fc = case['freshCopy']
+    need(set(fc) <= {'streams', 'loadSeconds', 'millicpu', 'memoryMiB', 'postgresGiB', 'storageClass'}, 'CASE_FRESH_COPY_FIELDS')
+    options = dict(base_options or {}, **fc)
+    options.update(image=builder['reference'], imageId=builder['imageId'])
+    return options
+
+
+def _rename(value, old, new):
+    if isinstance(value, str):
+        return value.replace(old, new)
+    if isinstance(value, list):
+        return [_rename(v, old, new) for v in value]
+    if isinstance(value, dict):
+        return {_rename(k, old, new): _rename(v, old, new) for k, v in value.items()}
+    return value
+
+
+def tenants_per_slice(case):
+    return case['tenants'] / case['slices']['evaluator']
+
+
+def build_manifest(case, *, check_git=True):
+    """The campaign manifest for a case file. Pure apart from reading the base manifest, the builder receipt and,
+    with check_git, `git merge-base --is-ancestor` of the builder's harness against the pinned harness."""
+    import fresh_copy
+    validate(case)
+    m = copy.deepcopy(read(case['base']))
+    old = m['campaign']
+    pins = case['pins']
+    if case['campaign'] != old:
+        m = _rename(m, old, case['campaign'])
+    m['campaign'] = case['campaign']
+    m['cases'] = [{'name': case['caseName']}]
+    s = m['standard']
+    s.pop('fixture', None)
+    s['namespacePrefix'] = 'ns-synth-'
+    m['pullSecret'] = 'registry-' + m['campaign']
+    # Pins.
+    s['core'] = pins['core']['checkout']
+    s['binding'] = pins['deploy']['checkout']
+    s['images'] = {'app': {'core': pins['core']['commit'], 'deploy': pins['deploy']['commit'], **pins['appImage']},
+                   'postgres': dict(pins['postgresImage'])}
+    profile = s['profile']
+    profile['referencePins'] = {'bindingCommit': pins['deploy']['commit'], 'core': pins['core']['commit'],
+                                'deploy': pins['deploy']['commit']}
+    need(pins['controllerImage'], 'CASE_CONTROLLER_IMAGE_REQUIRED')
+    m['controllerImage'] = pins['controllerImage']
+    # Population and workload.
+    pop = profile['population']
+    pop['provisionedTenants'] = pop['ordinaryRosterTenants'] = case['tenants']
+    pop.update(case.get('population', {}))
+    profile['workload'].update(case.get('workload', {}))
+    base_tenants = read(case['base'])['standard']['profile']['population']['provisionedTenants']
+    # Binding: slices, api, pools, sizing; the evaluator and api roleEnv come from the campaign case defaults.
+    binding = s['caseDefaults']['binding']
+    env_module = _evaluator_env()
+    campaign_env = env_module.role_env({'standard': {'caseDefaults': {'binding': binding}}})
+    binding['slices'] = dict(case['slices'])
+    if 'apiReplicas' in case:
+        binding['apiReplicas'] = case['apiReplicas']
+    if 'pools' in case:
+        binding['pools'] = dict(case['pools'])
+    if 'postgresSizing' in case:
+        binding['postgresSizing'] = case['postgresSizing']
+    binding['roleEnv'] = campaign_env
+    # Explicit request overrides are case inputs (never silent): they are written to the manifest and to verify.json.
+    for role, spec in case.get('resources', {}).items():
+        binding.setdefault('resources', {}).setdefault(role, {}).update(copy.deepcopy(spec))
+    if 'controllerResources' in case:
+        m['controllerResources'] = copy.deepcopy(case['controllerResources'])
+    if 'postgresSettings' in case:
+        binding['postgresSettings'] = dict(case['postgresSettings'])
+    # Fixture builder and fresh COPY.
+    builder = read(pins['builder']['receipt'])
+    source = builder['source']
+    need(all(source[k] == pins[k]['commit'] for k in ('core', 'deploy')), 'CASE_BUILDER_SOURCE_PINS')
+    layout = builder.get('storageLayout', 'document')
+    need(layout == case['storageLayout'], 'CASE_STORAGE_LAYOUT_BUILDER:' + layout)
+    if check_git:
+        subprocess.run(['git', '-C', str(HERE), 'merge-base', '--is-ancestor', source['harness'], pins['harness']], check=True)
+    s['freshCopy'] = options = fresh_options(case, builder, s.get('freshCopy'))
+    # Store.
+    if 'store' in case:
+        m['store'].update(capacityBytes=case['store']['capacityGiB'] * 1024**3)
+    # The case window: base window plus the fresh COPY grant (the base manifest has not had it added).
+    base_grant = 0
+    m['caseDeadlineSeconds'] = read(case['base'])['caseDeadlineSeconds'] + fresh_copy.grant(options)['seconds'] - base_grant
+    apply_target(m, case)
+    return m
+
+
+def hostname(node):
+    return {HOST_LABEL: node}
+
+
+def prepaid_placement(case):
+    t = case['target']
+    nodes = t['nodes']
+    node = lambda role: nodes[t['placement'][role]]
+    both = [nodes['big'], nodes['small']]
+    shared = {'nodeSelector': {}, 'affinity': {'nodeAffinity': {'requiredDuringSchedulingIgnoredDuringExecution': {
+        'nodeSelectorTerms': [{'matchExpressions': [{'key': HOST_LABEL, 'operator': 'In', 'values': both}]}]}}}}
+    # The fresh COPY Job writes into PostgreSQL's own node.
+    by_workload = {'postgres': {'nodeSelector': hostname(node('postgres'))},
+                   'bulk-fixture': {'nodeSelector': hostname(node('postgres'))}}
+    if case['slices']['evaluator'] > 1:
+        spread = copy.deepcopy(shared)
+        spread['topologySpreadConstraints'] = [{
+            'maxSkew': 1, 'minDomains': 2, 'topologyKey': HOST_LABEL, 'whenUnsatisfiable': 'DoNotSchedule',
+            'nodeAffinityPolicy': 'Honor',
+            'labelSelector': {'matchLabels': {'app.kubernetes.io/component': 'evaluator',
+                                              'nightscout.org/run-id': '%s-%s-a1' % (case['campaign'], case['caseName'])}}}]
+        by_workload['evaluator'] = spread
+    return shared, by_workload
+
+
+def apply_target(m, case):
+    s = m['standard']
+    defaults = s['caseDefaults']
+    kind = case['target']['kind']
+    if kind == 'paid':
+        return
+    binding = defaults['binding']
+    for key in ('postgresNode',):
+        binding.pop(key, None)
+    defaults.pop('nodePool', None)
+    m.pop('controllerNodeSelector', None)
+    m['nodePools'] = []
+    if kind == 'kind':
+        return
+    t = case['target']
+    nodes = t['nodes']
+    place = lambda role: nodes[t['placement'][role]]
+    m['controllerNodeSelector'] = hostname(place('controller'))
+    defaults['nodeName'] = place('loadJob')
+    shared, by_workload = prepaid_placement(case)
+    binding['placement'] = shared
+    binding['placementByWorkload'] = by_workload
+    m['target'] = {'kind': 'prepaid', 'nodes': [nodes['big'], nodes['small']], 'providerPools': 'none'}
