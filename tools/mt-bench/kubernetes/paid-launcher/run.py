@@ -1,0 +1,393 @@
+"""One fresh-build campaign with both retirement timers and retained native evidence."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta
+import hashlib
+import json
+from pathlib import Path
+import runpy
+import shutil
+import socket
+import subprocess
+import sys
+import time
+
+import fleet
+import launch_case
+from fleet import C, D, K, RUN
+
+PY = [sys.executable, '-B']
+A = D.parent
+TERRA = A / '10k-readiness-20261125/offline-controls'   # score-case.py only
+from case_checks import check_timers
+import close_resources
+import paid_launcher
+
+# The controller image inside prepull-template.json, replaced by this case's controller.
+PREPULL_TEMPLATE_CONTROLLER = 'registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:74f297291dd67a08370d239da5d8a9246cc809a6db857d6754fad22429958cb1'
+PICKUP_SECONDS = 1200
+RESCUE_SECONDS = 120
+
+
+def do(log, argv, timeout=90):
+    with (D/log).open('ab') as stream:
+        subprocess.run(argv, stdout=stream, stderr=subprocess.STDOUT, timeout=timeout, check=True)
+
+
+def preflight(out, proof):
+    m = launch_case.read(out/'campaign.json')
+    options = m['standard']['freshCopy']
+    # The admission, controller digest and pins are the case file's (paid_launcher.check_case); nothing of attempt 1.
+    paid_launcher.check_admission(C, launch_case.read(D/'case.json'), m, Path(C['harness']))
+    case = paid_launcher.check_case(out, m, C)
+    evidence = launch_case.read(proof)
+    validate_proof = runpy.run_path(str(D / 'qualify-proof.py'))['validate']
+    admitted, receipt, cleanup = validate_proof(Path(evidence['receipt']).parent)
+    if evidence != admitted or admitted['case'] == case['case']:
+        raise ValueError('PREPAID_FIXTURE_EVIDENCE_MISMATCH')
+    expected = m['standard']['profile']['referencePins']
+    observed_image = receipt['observedImageId'].split('@')[-1].removeprefix('containerd://').removeprefix('docker://')
+    observed_history = {key: value for key, value in receipt['history'].items() if key != 'anchorUnixMs'}
+    planned_history = {key: value for key, value in m['standard']['profile']['history'].items() if key != 'anchorUnixMs'}
+    if not (receipt['image'] == options['image'] and receipt['streams'] == options['streams']
+            and observed_image in (options['imageId'], options['image'].rsplit('@', 1)[1])
+            and all(receipt['source'][key] == expected[key] for key in ('core', 'deploy'))
+            and observed_history == planned_history):
+        raise ValueError('PREPAID_FIXTURE_CANDIDATE_MISMATCH')
+    assert options['image'] == launch_case.read(out/'verify.json')['builder']
+    host = launch_case.read(out/'campaign-preflight.json')['host']
+    mount = Path(fleet.cmd(['findmnt','-T',str(D),'-n','-o','TARGET']).strip()).resolve()
+    workspace = D.parents[1]
+    if mount not in (workspace, workspace.parent) or shutil.disk_usage(D).free <= host['storeNeededBytes']:
+        raise ValueError('WORKSPACE_MOUNT_OR_EVIDENCE_SPACE')
+    return m, cleanup
+
+
+def wait_until(check, seconds, message):
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        if check():
+            return
+        time.sleep(max(0, min(10, end - time.monotonic())))
+    raise TimeoutError(message)
+
+
+def port_ready():
+    try:
+        with socket.create_connection(('127.0.0.1', C['port']), timeout=1):
+            return True
+    except OSError:
+        return False
+
+
+def prewarm(out, m):
+    want = m['standard']['freshCopy']['image']
+    prepull = json.loads((D / 'prepull-template.json').read_text().replace('b5nov25', RUN))
+    pod = prepull['spec']['template']['spec']
+    for row in pod['initContainers']:
+        if row['image'] == PREPULL_TEMPLATE_CONTROLLER:
+            row['image'] = m['controllerImage']
+    builder = dict(pod['initContainers'][-1], name='fresh-builder', image=want)
+    pod['initContainers'].append(builder)
+    fleet.save('prepull.json', prepull)
+    launch_case.apply_object(prepull)
+    def ready():
+        return launch_case.read(fleet.D/'worker-ids.json') and json.loads(fleet.cmd(
+            K+['-n','bench-control','get','daemonset','prepull-'+RUN,'-o','json']))['status'].get('numberReady') == 4
+    wait_until(ready, 900, 'DEDICATED_IMAGES_NOT_READY')
+
+
+def evidence_store():
+    from evidence_store import Store
+    key = fleet.read('store.private.json')['identities'][0]['credentials'][0]
+    return Store(f"http://127.0.0.1:{C['port']}", RUN, key['accessKey'], key['secretKey'], timeout=10)
+
+
+def retain_and_clear_staging(report, stop):
+    """Keep any unsealed file as an attachment before deleting its remote copy."""
+    store = evidence_store()
+    prefix = RUN + '/cases/' + C['caseName'] + '/attempt-1/files/'
+    staging = D / 'unsealed'
+    staging.mkdir(exist_ok=True)
+    retained = {}
+    for name in report['kept']:
+        pickup_timeout(stop, RESCUE_SECONDS, 60)
+        assert name.startswith(prefix)
+        rel = Path(name.removeprefix(prefix))
+        assert rel.parts and '..' not in rel.parts and not rel.is_absolute()
+        data = store.get(name)
+        target = staging / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        digest = hashlib.sha256(data).hexdigest()
+        assert hashlib.sha256(target.read_bytes()).hexdigest() == digest
+        retained[name] = {'bytes':len(data), 'sha256':digest}
+        store.delete(name)
+    fleet.save('unsealed-custody.json', retained)
+
+
+def rescue():
+    """Retain a bounded copy of remaining owned S3 objects before teardown."""
+    store = evidence_store()
+    if not store.bucket_exists():
+        return
+    prefix = RUN + '/'
+    records = store.list(prefix)
+    root = D/'emergency-pickup'
+    root.mkdir(exist_ok=True)
+    fleet.save('emergency-inventory.json', records)
+    def priority(item):
+        important = item['key'].rsplit('/', 1)[-1] in ('status.json', 'SEAL.json', 'fresh-copy-receipt.json')
+        return not important, item['bytes'], item['key']
+    remaining = 3 * 2**30
+    with (root/'custody.jsonl').open('a', buffering=1) as custody:
+        for item in sorted(records, key=priority):
+            name, size = item['key'], item['bytes']
+            rel = Path(name.removeprefix(prefix))
+            assert name.startswith(prefix) and rel.parts and '..' not in rel.parts and not rel.is_absolute()
+            if size > min(512 * 2**20, remaining):
+                print(json.dumps({'key':name,'bytes':size,'result':'skipped-size'}), file=custody)
+                continue
+            data = store.get(name)
+            if len(data) != size:
+                print(json.dumps({'key':name,'bytes':size,'result':'changed-size'}), file=custody)
+                continue
+            target = root/rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            temp = target.with_name(target.name+'.partial')
+            temp.write_bytes(data)
+            digest = hashlib.sha256(data).hexdigest()
+            with temp.open('rb') as saved:
+                assert hashlib.file_digest(saved, 'sha256').hexdigest() == digest
+            temp.replace(target)
+            remaining -= size
+            print(json.dumps({'key':name,'bytes':size,'sha256':digest,'result':'retained'}), file=custody)
+
+
+def pickup_timeout(stop, reserve, limit):
+    available = int((stop - fleet.now()).total_seconds()) - reserve
+    if available < 1:
+        raise TimeoutError('EVIDENCE_PICKUP_WINDOW_EXHAUSTED')
+    return min(available, limit)
+
+
+def port_forward():
+    with (D/'forward.log').open('ab') as log:
+        return subprocess.Popen(K[:3] + ['-n',C['storeNamespace'],'port-forward','service/s3',
+                                        f"{C['port']}:8333",'--address=127.0.0.1'], stdout=log, stderr=log)
+
+
+def stop_tunnel(tunnel):
+    if tunnel.poll() is None:
+        tunnel.terminate()
+        try:
+            tunnel.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            tunnel.kill()
+            tunnel.wait(timeout=5)
+
+
+def rescue_before_retire(out, tunnel):
+    stop = datetime.fromisoformat(fleet.read('armed.json')['retireAt'])
+    retry = None
+    try:
+        pickup_timeout(stop, 10, RESCUE_SECONDS)
+        if not port_ready():
+            stop_tunnel(tunnel)
+            retry = port_forward()
+            retry_ready = time.monotonic() + pickup_timeout(stop, 10, 8)
+            while time.monotonic() < retry_ready and not port_ready():
+                time.sleep(1)
+        if not port_ready():
+            raise RuntimeError('EVIDENCE_STORE_FORWARD_UNAVAILABLE')
+        do('emergency-pickup.log', PY+[D/'run.py','--output',out,'--rescue'],
+           pickup_timeout(stop, 10, RESCUE_SECONDS))
+    except Exception as error:
+        fleet.save('emergency-pickup-error.json', {'utc':fleet.stamp(),'errorType':type(error).__name__})
+    finally:
+        if retry is not None:
+            stop_tunnel(retry)
+
+
+def retry_visible_pools(report, cutoff):
+    remaining = report['remaining']
+    for name in remaining['pools']:
+        if name not in fleet.SHAPES or name in remaining['poolIssues']:
+            continue
+        row, = report['poolObservations'][name]
+        if (row.get('status') or {}).get('state') == 'deleting':
+            continue
+        seconds = int((cutoff - fleet.now()).total_seconds())
+        if seconds < 20:
+            return
+        try:
+            do('late-retirement.log', PY+[D/'fleet.py','retire-one','--pool',name], min(75, seconds-5))
+        except subprocess.SubprocessError as error:
+            with (D/'late-retirement.log').open('a') as log:
+                print(name, type(error).__name__, file=log)
+
+
+def run(out, proof, cutoff):
+    m, cleaned = preflight(out, proof)
+    manifest = out/'campaign.json'
+    assert not port_ready() and not (D/'armed.json').exists(), 'CAMPAIGN_ALREADY_STARTED'
+    deadline = m['caseDeadlineSeconds']
+    assert not fleet.cmd(K+['get','namespace',cleaned['namespace'],'--ignore-not-found','-o','name']).strip()
+    do('projected-fit.log', PY+[D/'fit.py', out], 90)
+    do('preallocation-dry-run.log', K+['apply','--dry-run=server','-f',out/'controller-render.json'], 60)
+    classes = {m['standard']['freshCopy']['storageClass']}
+    classes.update(obj['spec']['storageClassName'] for obj in launch_case.store_resources()
+                   if obj['kind'] == 'PersistentVolumeClaim' and obj['spec'].get('storageClassName'))
+    for name in sorted(classes):
+        storage = json.loads(fleet.cmd(K+['get','storageclass',name,'-o','json']))
+        assert storage['provisioner']=='dobs.csi.digitalocean.com' and storage['reclaimPolicy']=='Delete'
+    fleet.baseline()
+    rates = fleet.read('opening.json')['rates']
+    hourly = 3*rates[C['appPool']] + rates[C['pgPool']]
+    forecast_seconds = 1200 + deadline + 1800
+    estimate = forecast_seconds * hourly / 3600 + 1.50
+    assert estimate <= C['ceilingUsd']
+    cutoff = datetime.fromisoformat(cutoff)
+    assert fleet.now() + timedelta(seconds=forecast_seconds+PICKUP_SECONDS) < cutoff
+    fleet.save('live-forecast.json', {'utc':fleet.stamp(), 'hourlyUsd':hourly, 'estimateUsd':estimate,
+                                     'seconds':forecast_seconds, 'cutoffUtc':cutoff.isoformat()})
+    try:
+        fleet.arm(cutoff.isoformat())
+        for pool in (C['pgPool'], C['appPool']):
+            check_timers(fleet.active_timer, fleet.read('armed.json'), fleet.now(), deadline+PICKUP_SECONDS-300)
+            fleet.create(pool)
+        def ready():
+            fleet.nodes()
+            return sum(node['ready'] for node in fleet.read('worker-ids.json').values()) == 4
+        wait_until(ready, 1200, 'DEDICATED_NODES_NOT_READY')
+        launch_case.pull_secret('bench-control')
+        fleet.save('storage-start-intent.json', {'utc':fleet.stamp()})
+        with ThreadPoolExecutor(max_workers=2) as threads:
+            w = [threads.submit(launch_case.store)]
+            w.append(threads.submit(prewarm, out, m))
+            for step in w:
+                step.result()
+        close_resources.observe()
+        do('live-fit.log', PY+[D/'fit.py', out, '--live'], 90)
+        do('dry-run.log', K+['apply','--dry-run=server','-f',out/'controller-render.json'], 60)
+        tunnel = port_forward()
+        try:
+            wait_until(port_ready, 60, 'STORE_FORWARD_NOT_READY')
+            check_timers(fleet.active_timer, fleet.read('armed.json'), fleet.now(), deadline+PICKUP_SECONDS-300)
+            do('apply.log', PY+[D/'launch_case.py', 'apply', manifest], 120)
+            return collect(manifest, tunnel)
+        except (Exception, KeyboardInterrupt):
+            rescue_before_retire(out, tunnel)
+            raise
+        finally:
+            stop_tunnel(tunnel)
+    finally:
+        (D/'observation-ended').touch()
+        if (D/'armed.json').exists():
+            try:
+                fleet.teardown()
+            finally:
+                next_retry = 0
+                def check_absence():
+                    nonlocal next_retry
+                    seconds = int((cutoff - fleet.now()).total_seconds())
+                    if seconds < 1:
+                        return False
+                    with (D/'provider-close.log').open('ab') as log:
+                        try:
+                            result=subprocess.run(PY+[D/'verify-close.py'],stdout=log,stderr=subprocess.STDOUT,
+                                                  timeout=min(150, seconds))
+                        except subprocess.TimeoutExpired:
+                            return False
+                    if result.returncode == 0:
+                        return True
+                    if time.monotonic() >= next_retry and (D/'provider-close.json').is_file():
+                        retry_visible_pools(fleet.read('provider-close.json'), cutoff)
+                        next_retry = time.monotonic() + 60
+                    return False
+                left=(cutoff-fleet.now()).total_seconds()
+                wait_until(check_absence,max(1,left),'PROVIDER_CLEANUP_NOT_VERIFIED_BY_CUTOFF')
+
+
+def collect(manifest, tunnel):
+    with (D/'observer-process.log').open('ab') as log:
+        monitor = subprocess.Popen(PY+[D/'observe-case.py'], stdout=log, stderr=subprocess.STDOUT)
+    launch = PY+[D/'launch_case.py']
+    try:
+        stop = datetime.fromisoformat(fleet.read('armed.json')['retireAt'])
+        while fleet.now() < stop - timedelta(seconds=PICKUP_SECONDS):
+            assert tunnel.poll() is None
+            assert monitor.poll() is None, 'WORKSTATION_OBSERVER_EXITED'
+            close_resources.observe()
+            with (D/'disk-free.jsonl').open('a') as free:
+                print(json.dumps({'utc':fleet.stamp(),'workspaceBytes':shutil.disk_usage(D).free,
+                                  'rootBytes':shutil.disk_usage('/').free}),file=free)
+            try:
+                status = json.loads(fleet.cmd(launch+['status', str(manifest)], timeout=40)).get(C['caseName'])
+            except (subprocess.SubprocessError, ValueError):
+                time.sleep(10)
+                continue
+            if status:
+                fleet.save('native-status.json', status)
+            if status and status['state'] in ('scored','failed','UNMEASURED'):
+                break
+            time.sleep(25)
+        else:
+            raise TimeoutError('CASE_NOT_SEALED_IN_PICKUP_WINDOW')
+        do('collect.log', launch+['collect', manifest], pickup_timeout(stop, RESCUE_SECONDS, PICKUP_SECONDS))
+        report = fleet.read('collect.log')
+        if report['kept'] and not report['failures']:
+            retain_and_clear_staging(report, stop)
+            do('collect-final.log', launch+['collect', manifest], pickup_timeout(stop, RESCUE_SECONDS, PICKUP_SECONDS))
+            report = fleet.read('collect-final.log')
+        assert not report['failures'] and not report['kept'] and not report['pending']
+        do('native-close.log', launch+['close', manifest], pickup_timeout(stop, RESCUE_SECONDS, 120))
+        return report['collected'][C['caseName']]
+    finally:
+        (D/'observation-ended').touch()
+        monitor.terminate()
+        monitor.wait(timeout=15)
+
+
+def score(out):
+    pickup = D/'collected'/C['caseName']/'attempt-1'
+    seal = fleet.read(str(pickup.relative_to(D)/'SEAL.json'))
+    assert seal['status'] == 'scored' and seal['files']['runtime/fresh-copy-receipt.json']
+    samples = [json.loads(line) for line in (D/'clock-samples.jsonl').read_text().splitlines()]
+    clock = max(sample['worstPairBoundMs'] for sample in samples)
+    do('score.log', PY+[TERRA/'score-case.py','--manifest',out/'campaign.json','--case',C['caseName'],
+                        '--pickup',pickup,'--out',D/'scores','--clock-bound-ms',str(clock)], 1200)
+    result=fleet.read('scores/summary.json')
+    sockets=fleet.read('scores/steady-all-sockets.json')
+    assert result['httpVerdict'] == result['m1']['verdict'] == 'PASS'
+    assert result['storageRefusals']['verdict']=='OBSERVED' and not any(result['storageRefusals']['byCode'].values())
+    assert result['m1']['accepted'] == result['m1']['stored'] and not result['m1']['uncertain']
+    assert sockets['pairLatencyMs']['max'] + clock <= 120000
+    assert all(domain['within120000Ms'] == domain['matched'] and not domain['censored'] and not domain['unmatched']
+               for domain in result['allViewerDomains'].values())
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--proof', type=Path)
+    parser.add_argument('--cutoff')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--score', action='store_true')
+    mode.add_argument('--rescue', action='store_true', help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    if args.rescue:
+        rescue()
+    elif args.score:
+        score(args.output)
+    else:
+        if not args.proof or not args.cutoff:
+            parser.error('Live runs require --proof and --cutoff')
+        outcome = run(args.output, args.proof, args.cutoff)
+        print(json.dumps({'nativeOutcome': outcome, 'providerRetired': True}))
+        return 0 if outcome == 'scored' else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
+

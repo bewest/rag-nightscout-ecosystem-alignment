@@ -45,6 +45,9 @@ def case(tmp, kind='paid', layout='document', builder_layout=None):
          'evaluator': {'roleEnv': 'campaign-defaults'},
          'freshCopy': {'streams': 4, 'loadSeconds': 100, 'millicpu': 1, 'memoryMiB': 1, 'postgresGiB': 1, 'storageClass': 's'},
          'target': {'kind': kind}}
+    if kind == 'paid':
+        c['launch'] = {'context': 'ctx', 'ownerLabel': 'owner-1', 'appHourlyUsd': 0.75, 'pgHourlyUsd': 1.0, 'appCount': 3,
+                       'pgCount': 1, 'ceilingUsd': 20, 'port': 18426, 'storeCapacityGiB': 64, 'pgTaint': 'k=v:NoSchedule'}
     if kind == 'prepaid':
         c['target'] = {'kind': 'prepaid', 'nodes': {'big': 'big-1', 'small': 'small-1'},
                        'placement': {'controller': 'big', 'store': 'small', 'postgres': 'big', 'loadJob': 'small'},
@@ -138,6 +141,23 @@ class CaseFile(unittest.TestCase):
         m = case_file.build_manifest(c, check_git=False)
         self.assertEqual(m['standard']['caseDefaults']['binding']['resources']['postgres']['requests']['memory'], '2Gi')
         self.assertEqual(m['controllerResources']['requests']['cpu'], '1')
+
+    def test_paid_launch_inputs_are_required_and_only_for_paid(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            c = case(tmp)
+            case_file.validate(c)
+            for edit, code in ((lambda x: x.pop('launch'), 'CASE_LAUNCH_FIELDS'),
+                               (lambda x: x['launch'].pop('port'), 'CASE_LAUNCH_FIELDS'),
+                               (lambda x: x['launch'].update(ceilingUsd=0), 'CASE_LAUNCH_NUMBERS'),
+                               (lambda x: x['launch'].update(context=''), 'CASE_LAUNCH_TEXT')):
+                bad = copy.deepcopy(c)
+                edit(bad)
+                with self.assertRaisesRegex(case_file.CaseError, code):
+                    case_file.validate(bad)
+            kind = case(tmp, 'kind')
+            kind['launch'] = c['launch']
+            with self.assertRaisesRegex(case_file.CaseError, 'CASE_LAUNCH_ONLY_FOR_PAID'):
+                case_file.validate(kind)
 
 
 def case_file_overhead():

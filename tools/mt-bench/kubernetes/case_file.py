@@ -33,7 +33,11 @@ NAME = re.compile(r'[a-z0-9]([a-z0-9-]{0,40}[a-z0-9])?')
 HOST_LABEL = 'kubernetes.io/hostname'
 POOL_LABEL = 'doks.digitalocean.com/node-pool'
 TOP = {'version', 'name', 'campaign', 'caseName', 'base', 'pins', 'storageLayout', 'tenants', 'slices', 'apiReplicas',
-       'pools', 'postgresSizing', 'resources', 'controllerResources', 'postgresSettings', 'evaluator', 'workload', 'population', 'freshCopy', 'store', 'target', 'notes'}
+       'pools', 'postgresSizing', 'resources', 'controllerResources', 'postgresSettings', 'evaluator', 'workload', 'population', 'freshCopy', 'store', 'target', 'launch', 'notes'}
+
+
+LAUNCH_FIELDS = {'context', 'ownerLabel', 'appHourlyUsd', 'pgHourlyUsd', 'appCount', 'pgCount', 'ceilingUsd', 'port',
+                 'storeCapacityGiB', 'pgTaint'}
 
 
 class CaseError(ValueError):
@@ -82,6 +86,15 @@ def validate(case):
          or pins['controllerImage'].startswith('kind.local/'), 'CASE_PIN_CONTROLLER')
     target = case['target']
     need(target.get('kind') in TARGETS, 'CASE_TARGET_KIND')
+    launch = case.get('launch')
+    if target['kind'] == 'paid':
+        # The paid launcher's admission is derived from the case file (paid_launcher.admission), never from a prior attempt.
+        need(isinstance(launch, dict) and set(launch) == LAUNCH_FIELDS, 'CASE_LAUNCH_FIELDS')
+        need(all(isinstance(launch[k], str) and launch[k] for k in ('context', 'ownerLabel', 'pgTaint')), 'CASE_LAUNCH_TEXT')
+        need(all(type(launch[k]) in (int, float) and launch[k] > 0 for k in
+                 ('appHourlyUsd', 'pgHourlyUsd', 'appCount', 'pgCount', 'ceilingUsd', 'port', 'storeCapacityGiB')), 'CASE_LAUNCH_NUMBERS')
+    else:
+        need(launch is None, 'CASE_LAUNCH_ONLY_FOR_PAID')
     if target['kind'] == 'prepaid':
         nodes = target.get('nodes')
         need(isinstance(nodes, dict) and {'big', 'small'} == set(nodes), 'CASE_PREPAID_NODES')
