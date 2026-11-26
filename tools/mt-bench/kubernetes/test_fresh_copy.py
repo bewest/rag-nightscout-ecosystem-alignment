@@ -11,7 +11,7 @@ class FreshCopyTests(unittest.TestCase):
     def setUp(self):
         self.image_id = 'sha256:' + '1'*64
         self.options = dict(image='registry.test/builder@'+self.image_id, imageId=self.image_id,
-                            streams=4, loadSeconds=1440, catchupSeconds=1200,
+                            streams=4, loadSeconds=1440,
                             millicpu=1600, memoryMiB=768, postgresGiB=100, storageClass='do-block-storage')
         self.source = {'core': 'c'*40, 'deploy': 'd'*40, 'harness': 'a'*40}
         self.uids = ('namespace-uid', 'postgres-uid')
@@ -19,32 +19,36 @@ class FreshCopyTests(unittest.TestCase):
         self.anchor = 1795638900000
         history = populated_history.default_spec(populated_history.MODE_LOOPING_V2, self.anchor)
         self.profile = dict(history=dict(history, anchorUnixMs=self.anchor-300000),
-                            population={'provisionedTenants': 10000}, workload={'loadSeconds': 2400})
-        self.receipt = dict(version=1, status='VERIFIED', history=history, source=self.source,
+                            population={'provisionedTenants': 10000},
+                            workload={'loadSeconds': 2400, 'catchupGate': True})
+        self.receipt = dict(version=1, status='LOADED', history=history, source=self.source,
                             namespaceUid=self.uids[0], postgresPodUid=self.uids[1], streams=4,
                             image=self.options['image'], observedImageId='containerd://'+self.image_id,
                             tenants=10000, seededTenants=10000, dataChecksums='on', documents=400,
                             catalogue={'entries':'matched'},
-                            collections={name: {'documents':100, 'witnesses':10000} for name in fresh_copy.COLLECTIONS},
-                            isolation={'populatedControl':True, 'unboundRows':0, 'foreignRows':0},
-                            catchUp={'verdict':'CAUGHT_UP', 'samples':[{'tenants':10000, 'pending':0}]})
+                            collections={name: {'documents':100, 'witnesses':10000,
+                                               'sha256':'1'*64, 'contentSha256':'2'*64,
+                                               'copySeconds':2, 'indexSeconds':1, 'indexes':['selected']}
+                                         for name in fresh_copy.COLLECTIONS},
+                            jobSeconds=12, loadSeconds=10, pendingAtMs=self.anchor+1000,
+                            isolation={'populatedControl':True, 'unboundRows':0, 'foreignRows':0})
 
     def validate(self, receipt, uids=None, until=None):
-        return fresh_copy.verified(receipt, self.options, self.profile, self.source,
-                                   uids or self.uids, until or self.at+6000, clock=lambda: self.at)
+        return fresh_copy.loaded(receipt, self.options, self.profile, self.source,
+                                 uids or self.uids, until or self.at+6000, clock=lambda: self.at)
 
-    def test_verified_fresh_clock_is_authoritative(self):
+    def test_loaded_fresh_clock_is_authoritative(self):
         report = self.validate(self.receipt)
         self.assertEqual(report['history']['anchorUnixMs'], self.anchor)
-        self.assertEqual(fresh_copy.grant(self.options)['seconds'], 2700)
+        self.assertEqual(fresh_copy.grant(self.options)['seconds'], 1500)
 
     def test_refuses_unfinished_mismatched_or_expired_receipts(self):
-        for key, value in [('status','LOADED'), ('tenants',9999), ('streams',1),
+        for key, value in [('status','UNMEASURED'), ('tenants',9999), ('streams',1),
                            ('source',dict(self.source, deploy='5'*40)),
                            ('observedImageId','sha256:'+'2'*64),
                            ('dataChecksums','off'),
                            ('isolation',dict(self.receipt['isolation'], foreignRows=1)),
-                           ('catchUp', {'verdict':'CAUGHT_UP', 'samples':[{'tenants':10000,'pending':1}]}),
+                           ('pendingAtMs', self.anchor-1),
                            ('history',dict(self.receipt['history'], seed=1))]:
             with self.subTest(key=key), self.assertRaisesRegex(ValueError,'FRESH_COPY_RECEIPT'):
                 self.validate(dict(self.receipt, **{key:value}))
@@ -52,6 +56,15 @@ class FreshCopyTests(unittest.TestCase):
             self.validate(self.receipt, ('namespace-uid', 'recreated-postgres'))
         with self.assertRaisesRegex(ValueError,'OUTSIDE_CLINICAL_WINDOW'):
             self.validate(self.receipt, until=populated_history.eligible_through_ms(self.receipt['history'])/1000+1)
+
+    def test_native_gate_requires_the_whole_roster(self):
+        sample = {'readAtMs': 5000, 'tenants': 10000, 'pending': 0, 'overdue': 0}
+        record = {'verdict': 'CAUGHT_UP', 'caughtUpAtMs': 5000, 'samples': [sample]}
+        fresh_copy.require_catchup(record, 10000)
+        for key, value in [('tenants', 9999), ('pending', 1), ('overdue', 1)]:
+            record['samples'] = [dict(sample, **{key:value})]
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'FRESH_COPY_CATCHUP_ROSTER'):
+                fresh_copy.require_catchup(record, 10000)
 
     def test_old_prefix_and_mixed_fixture_refused(self):
         standard = dict(template='template', binding='binding', core='core', profile=self.profile,

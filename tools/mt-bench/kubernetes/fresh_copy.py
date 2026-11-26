@@ -1,5 +1,6 @@
 """Run and bind a fresh COPY fixture before the native load is released."""
 import json
+import math
 import re
 import subprocess
 import sys
@@ -8,7 +9,7 @@ from pathlib import Path
 import populated_history
 
 
-FIELDS = {'image', 'imageId', 'streams', 'loadSeconds', 'catchupSeconds', 'millicpu', 'memoryMiB',
+FIELDS = {'image', 'imageId', 'streams', 'loadSeconds', 'millicpu', 'memoryMiB',
           'storageClass', 'postgresGiB'}
 COLLECTIONS = {'entries', 'treatments', 'devicestatus', 'profile'}
 DIGEST = r'sha256:[0-9a-f]{64}'
@@ -22,11 +23,12 @@ def validate(options, profile, namespace_prefix):
             and re.fullmatch(r'[^\s@]+@' + DIGEST, options['image'])
             and re.fullmatch(DIGEST, options['imageId'])
             and type(options['streams']) is int and 1 <= options['streams'] <= profile['population']['provisionedTenants']
-            and seconds('loadSeconds', 1) and seconds('catchupSeconds', 31)
+            and seconds('loadSeconds', 1)
             and all(type(options[key]) is int and options[key] > 0 for key in ('millicpu', 'memoryMiB', 'postgresGiB'))
             and re.fullmatch(r'[a-z0-9][a-z0-9.-]{0,62}', options['storageClass'])
             and profile['history'].get('mode') == populated_history.MODE_LOOPING_V2
             and not {'continuation', 'unseededTailTenants'}.intersection(profile['history'])
+            and profile['workload'].get('catchupGate') is not None
             and namespace_prefix == 'ns-synth-'):
         raise ValueError('K8S_FRESH_COPY_CONFIGURATION')
     return options
@@ -38,9 +40,8 @@ def claims(options, default_sizes):
 
 
 def grant(options):
-    return {'seconds': options['loadSeconds'] + options['catchupSeconds'] + OVERHEAD_SECONDS,
-            'writer': 'fresh-copy', 'loadSeconds': options['loadSeconds'],
-            'catchupSeconds': options['catchupSeconds'], 'overheadSeconds': OVERHEAD_SECONDS}
+    return {'seconds': options['loadSeconds'] + OVERHEAD_SECONDS, 'writer': 'fresh-copy',
+            'loadSeconds': options['loadSeconds'], 'overheadSeconds': OVERHEAD_SECONDS}
 
 
 def identity(kubectl, expected_run):
@@ -55,10 +56,13 @@ def identity(kubectl, expected_run):
     return namespace['uid'], postgres['uid']
 
 
-def verified(receipt, options, profile, source, uids, work_until, *, clock=None):
+def loaded(receipt, options, profile, source, uids, work_until, *, clock=None):
     history = receipt['history']
     spec = profile['history']
-    if not (receipt.get('version') == 1 and receipt.get('status') == 'VERIFIED'
+    def duration(value):
+        return type(value) in (int, float) and math.isfinite(value) and value > 0
+
+    if not (receipt.get('version') == 1 and receipt.get('status') == 'LOADED'
             and receipt['source'] == source
             and (receipt['namespaceUid'], receipt['postgresPodUid']) == uids
             and receipt['image'] == options['image']
@@ -68,18 +72,29 @@ def verified(receipt, options, profile, source, uids, work_until, *, clock=None)
             and receipt['tenants'] == receipt['seededTenants'] == profile['population']['provisionedTenants']
             and receipt['documents'] > 0 and set(receipt['collections']) == COLLECTIONS
             and receipt['documents'] == sum(row['documents'] for row in receipt['collections'].values())
-            and all(row['witnesses'] > 0 for row in receipt['collections'].values())
+            and duration(receipt['jobSeconds']) and duration(receipt['loadSeconds'])
+            and all(row['witnesses'] == receipt['tenants'] and row['indexes']
+                    and re.fullmatch('[0-9a-f]{64}', row['sha256'])
+                    and re.fullmatch('[0-9a-f]{64}', row['contentSha256'])
+                    and duration(row['copySeconds']) and duration(row['indexSeconds'])
+                    for row in receipt['collections'].values())
             and receipt['catalogue'] and receipt['dataChecksums'] == 'on'
             and receipt['isolation']['populatedControl'] is True
             and receipt['isolation']['unboundRows'] == receipt['isolation']['foreignRows'] == 0
-            and receipt['catchUp']['verdict'] == 'CAUGHT_UP'
-            and receipt['catchUp']['samples'][-1]['tenants'] == receipt['tenants']
-            and receipt['catchUp']['samples'][-1]['pending'] == 0
+            and type(receipt['pendingAtMs']) is int and receipt['pendingAtMs'] >= history['anchorUnixMs']
             and {k: v for k, v in history.items() if k != 'anchorUnixMs'} ==
                 {k: v for k, v in spec.items() if k != 'anchorUnixMs'}):
         raise ValueError('K8S_FRESH_COPY_RECEIPT_MISMATCH')
     clock_override = {} if clock is None else {'now': clock}
     return populated_history.restored(history, work_until, populated_history.window(profile['workload']), **clock_override)
+
+
+def require_catchup(record, tenants):
+    samples = record['samples']
+    closing = next((s for s in samples if s['readAtMs'] == record.get('caughtUpAtMs')), None)
+    if not (record.get('verdict') == 'CAUGHT_UP' and closing and closing['tenants'] == tenants
+            and closing['pending'] == closing['overdue'] == 0):
+        raise ValueError('K8S_FRESH_COPY_CATCHUP_ROSTER')
 
 
 def run(execute, options, profile, inventory, roster, source, completion, context, runtime):
@@ -94,6 +109,6 @@ def run(execute, options, profile, inventory, roster, source, completion, contex
                            '--roster', roster, '--spec', spec, '--source', pins, '--output', output,
                            '--image', options['image'], '--streams', options['streams'],
                            '--consumer', completion['consumer'], '--load-timeout', options['loadSeconds'],
-                           '--catchup-timeout', options['catchupSeconds'], '--cpu', '%dm' % options['millicpu'],
+                           '--load-only', '--cpu', '%dm' % options['millicpu'],
                            '--memory', '%dMi' % options['memoryMiB']], grant(options)['seconds'])
     return json.loads(output.read_bytes())

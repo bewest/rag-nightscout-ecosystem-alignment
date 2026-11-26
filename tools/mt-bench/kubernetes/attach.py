@@ -174,7 +174,7 @@ try:
                                 cfg['completion'], cfg['context'], live)
         if fresh_copy.identity(kub, e['runId']) != uids or sha(roster) != roster_sha:
             raise ValueError('K8S_FRESH_COPY_DATABASE_OR_ROSTER_CHANGED')
-        fresh_copy.verified(result, options, m['profile'], pins, uids, until)
+        fresh_copy.loaded(result, options, m['profile'], pins, uids, until)
         cfg['freshCopy'] = {'options': options, 'source': pins, 'rosterSha256': roster_sha,
                             'receipt': result}
     write(live/'input.json',cfg)
@@ -187,6 +187,8 @@ try:
     gate=m['profile']['workload'].get('catchupGate')
     if gate is not None:
         execute('catchup',ad+['catchup',packet],{**{'deadlineSeconds':3600},**(gate if isinstance(gate,dict) else {})}['deadlineSeconds']+120)
+        if 'freshCopy' in control:
+            fresh_copy.require_catchup(read(packet/'catchup-gate.json'), len(tenants))
     # The access witness before load. A witness that could not be observed (a timeout, a lost read) is an
     # UNMEASURED field and is asked again after the drain; it does not stop a point that has been paid for.
     # A wrong answer (verdict FAIL) stops it here.

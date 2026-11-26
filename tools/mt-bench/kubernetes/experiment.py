@@ -119,8 +119,8 @@ def prepare(manifest_path, instance, out, *, await_primer=False, existing_fixtur
         uids = fresh_copy.identity(kube, config['runId'])
         k.need(copy['source'] == dict(pins['pair'], harness=k.instrument()['commit'])
                and copy['rosterSha256'] == k.digest(config['tenantsFile']), 'FRESH_COPY_SOURCE_OR_ROSTER')
-        fresh_copy.verified(copy['receipt'], copy['options'], p, copy['source'], uids,
-                            k.timestamp(config['deadlines']['workUntil']))
+        fresh_copy.loaded(copy['receipt'], copy['options'], p, copy['source'], uids,
+                          k.timestamp(config['deadlines']['workUntil']))
         p = dict(p, history=copy['receipt']['history'])
         config = dict(config, history=p['history'])
     c = profile.bind(p, dict(config, pins=pins, tier=tier))
@@ -295,8 +295,8 @@ def history_receipt(d, c, objects, client, history=profile.history):
         k.need(copy['rosterSha256'] == k.digest(c['tenantsFile']), 'FRESH_COPY_ROSTER_CHANGED')
         profile_inputs = {'history': c['history'], 'workload': c['workload'],
                           'population': {'provisionedTenants': c['tenants']}}
-        result = fresh_copy.verified(copy['receipt'], copy['options'], profile_inputs, copy['source'], uids, until)
-        return dict(result, readback='FRESH_COPY_VERIFIED', freshCopy=copy['receipt'])
+        result = fresh_copy.loaded(copy['receipt'], copy['options'], profile_inputs, copy['source'], uids, until)
+        return dict(result, readback='FRESH_COPY_LOADED', freshCopy=copy['receipt'])
     restored = bool(c.get('restoredHistory', False))
     continuation = 'continuation' in c['history']
     identity = c.get('restoredFixture') or {}
