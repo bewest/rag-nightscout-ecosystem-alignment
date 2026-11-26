@@ -71,6 +71,7 @@ def loaded(receipt, options, profile, source, uids, work_until, *, clock=None):
             and receipt['documents'] > 0 and set(receipt['collections']) == COLLECTIONS
             and receipt['documents'] == sum(row['documents'] for row in receipt['collections'].values())
             and duration(receipt['jobSeconds']) and duration(receipt['loadSeconds'])
+            and receipt.get('jobRetired') is True
             and all(row['witnesses'] == receipt['tenants'] and row['indexes']
                     and re.fullmatch('[0-9a-f]{64}', row['sha256'])
                     and re.fullmatch('[0-9a-f]{64}', row['contentSha256'])

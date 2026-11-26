@@ -99,6 +99,22 @@ def complete(kube, end):
     raise TimeoutError('BULK_FIXTURE_JOB_DEADLINE')
 
 
+def retire(kube, call=None):
+    """Remove the finished builder (Job and its Pod, the request ConfigMap, the NetworkPolicy) from the run namespace.
+
+    A load-only build hands the database to the campaign, whose census admits only the rendered workloads: a
+    completed Job Pod it did not render is refused as POD_CONTROLLER (kind rehearsal, 2026-11-26). The receipt and the
+    Pod's image id are read before this runs."""
+    call = call or invoke
+    call(kube, ['delete', 'job', NAME, '--cascade=foreground', '--wait=true', '--timeout=120s'], timeout=150)
+    for kind in ('configmap', 'networkpolicy'):
+        call(kube, ['delete', kind, NAME, '--ignore-not-found=true', '--wait=true', '--timeout=60s'], timeout=90)
+    left = json.loads(call(kube, ['get', 'pods', '-l', 'job-name=' + NAME, '-o', 'json']))['items']
+    if left:
+        raise ValueError('BULK_FIXTURE_JOB_NOT_RETIRED')
+    return True
+
+
 def catch_up(kube, cfg, loaded, timeout):
     prefix, consumer = cfg['prefix'], cfg['consumer']
     check = {'checkpoint': prefix + '_eval_checkpoint', 'writerDriven': {'lifecycle': prefix + '_control'},
@@ -188,6 +204,8 @@ def run(a):
             raise ValueError('BULK_FIXTURE_POSTGRES_POD_CHANGED')
         if a.catchup_timeout is not None:
             record.update(status='VERIFIED', readySeconds=round(time.monotonic() - started, 3))
+        else:
+            record['jobRetired'] = retire(kube)
     except Exception as error:
         record.update(status='UNMEASURED', catchUp=getattr(error, 'record', {'code': str(error)}))
         raise

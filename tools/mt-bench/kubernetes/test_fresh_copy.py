@@ -30,7 +30,7 @@ class FreshCopyTests(unittest.TestCase):
                                                'sha256':'1'*64, 'contentSha256':'2'*64,
                                                'copySeconds':2, 'indexSeconds':1, 'indexes':['selected']}
                                          for name in fresh_copy.COLLECTIONS},
-                            jobSeconds=12, loadSeconds=10, pendingAtMs=self.anchor+1000,
+                            jobSeconds=12, loadSeconds=10, jobRetired=True, pendingAtMs=self.anchor+1000,
                             isolation={'populatedControl':True, 'unboundRows':0, 'foreignRows':0})
 
     def validate(self, receipt, uids=None, until=None):
@@ -42,13 +42,33 @@ class FreshCopyTests(unittest.TestCase):
         self.assertEqual(report['history']['anchorUnixMs'], self.anchor)
         self.assertEqual(fresh_copy.grant(self.options)['seconds'], 1500)
 
+    def test_load_only_builder_retires_its_job_before_the_census(self):
+        import importlib.util
+        from pathlib import Path
+        spec = importlib.util.spec_from_file_location('bulk_run', Path(fresh_copy.__file__).parent/'bulk-fixture'/'run.py')
+        run = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(run)
+        calls, full, left = [], [], {'items': []}
+        def call(kube, args, value=None, timeout=30):
+            calls.append(args[:3])
+            full.append(args)
+            return __import__('json').dumps(left) if args[0] == 'get' else ''
+        self.assertIs(run.retire(['kubectl'], call), True)
+        self.assertEqual(calls, [['delete', 'job', 'bulk-fixture'], ['delete', 'configmap', 'bulk-fixture'],
+                                 ['delete', 'networkpolicy', 'bulk-fixture'], ['get', 'pods', '-l']])
+        self.assertIn('--cascade=foreground', full[0])
+        # Red control: a builder Pod still present after the delete is refused.
+        left['items'] = [{'metadata': {'name': 'bulk-fixture-x'}}]
+        with self.assertRaisesRegex(ValueError, 'BULK_FIXTURE_JOB_NOT_RETIRED'):
+            run.retire(['kubectl'], call)
+
     def test_copy_allowance_follows_the_grant(self):
         options = dict(self.options, loadSeconds=5400)
         self.assertEqual(fresh_copy.validate(options, self.profile, 'ns-synth-'), options)
         self.assertEqual(fresh_copy.grant(options)['seconds'], 5460)
 
     def test_refuses_unfinished_mismatched_or_expired_receipts(self):
-        for key, value in [('status','UNMEASURED'), ('tenants',9999), ('streams',1),
+        for key, value in [('status','UNMEASURED'), ('tenants',9999), ('streams',1), ('jobRetired', None),
                            ('source',dict(self.source, deploy='5'*40)),
                            ('observedImageId','sha256:'+'2'*64),
                            ('dataChecksums','off'),
