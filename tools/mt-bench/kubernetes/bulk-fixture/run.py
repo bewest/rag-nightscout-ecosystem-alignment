@@ -136,7 +136,7 @@ def run(a):
         raise ValueError('BULK_FIXTURE_IMAGE_PIN')
     if 'anchorUnixMs' in spec and not a.context.startswith('kind-'):
         raise ValueError('BULK_FIXTURE_ANCHOR_MUST_BE_FRESH')
-    if not 1 <= a.load_timeout <= 3600 or not 30 < a.catchup_timeout <= 3600:
+    if not 1 <= a.load_timeout <= 3600 or (a.catchup_timeout is not None and not 30 < a.catchup_timeout <= 3600):
         raise ValueError('BULK_FIXTURE_DEADLINE')
     kube = ['kubectl', '--context', a.context, '-n', cfg['namespace']]
     namespace = json.loads(invoke(kube, ['get', 'namespace', cfg['namespace'], '-o', 'json']))['metadata']
@@ -169,6 +169,8 @@ def run(a):
         record = {'status': 'UNMEASURED', 'code': 'BULK_FIXTURE_JOB_RECEIPT_MISSING'}
     if record.get('status') == 'LOADED' and record.get('streams') != cfg['streams']:
         record.update(status='UNMEASURED', code='BULK_FIXTURE_STREAMS_RECEIPT')
+    if not ok and record.get('status') == 'LOADED':
+        record.update(status='UNMEASURED', code='BULK_FIXTURE_JOB_FAILED')
     if not ok or record.get('status') != 'LOADED':
         save(a.output, record)
         raise RuntimeError(record.get('code', 'BULK_FIXTURE_JOB_FAILED'))
@@ -178,12 +180,14 @@ def run(a):
     record.update(image=a.image, observedImageId=image_id, namespaceUid=namespace['uid'], postgresPodUid=database_pod,
                   jobSeconds=round(time.monotonic() - started, 3))
     try:
-        record['catchUp'] = catch_up(kube, cfg, record, a.catchup_timeout)
-        if record['catchUp']['samples'][-1]['tenants'] != record['tenants']:
-            raise ValueError('BULK_FIXTURE_CATCHUP_ROSTER')
+        if a.catchup_timeout is not None:
+            record['catchUp'] = catch_up(kube, cfg, record, a.catchup_timeout)
+            if record['catchUp']['samples'][-1]['tenants'] != record['tenants']:
+                raise ValueError('BULK_FIXTURE_CATCHUP_ROSTER')
         if postgres_uid() != database_pod:
             raise ValueError('BULK_FIXTURE_POSTGRES_POD_CHANGED')
-        record.update(status='VERIFIED', readySeconds=round(time.monotonic() - started, 3))
+        if a.catchup_timeout is not None:
+            record.update(status='VERIFIED', readySeconds=round(time.monotonic() - started, 3))
     except Exception as error:
         record.update(status='UNMEASURED', catchUp=getattr(error, 'record', {'code': str(error)}))
         raise
@@ -202,7 +206,9 @@ def main():
         cli.add_argument('--' + item, required=True, type=Path)
     cli.add_argument('--uuid-handling', action=argparse.BooleanOptionalAction, default=True)
     cli.add_argument('--load-timeout', type=int, required=True)
-    cli.add_argument('--catchup-timeout', type=int, required=True)
+    finish = cli.add_mutually_exclusive_group(required=True)
+    finish.add_argument('--catchup-timeout', type=int)
+    finish.add_argument('--load-only', action='store_true', help='Finish at LOADED for independent campaign catch-up')
     cli.add_argument('--cpu', default='500m')
     cli.add_argument('--memory', default='512Mi')
     cli.add_argument('--streams', type=int, default=1)
