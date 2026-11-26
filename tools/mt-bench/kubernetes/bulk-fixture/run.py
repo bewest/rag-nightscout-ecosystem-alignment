@@ -89,9 +89,11 @@ def save(path, value):
         file.write('\n')
 
 
-def complete(kube, end):
+def complete(kube, end, job_uid):
     while time.monotonic() < end:
         details = json.loads(invoke(kube, ['get', 'job', NAME, '-o', 'json']))
+        if details['metadata']['uid'] != job_uid:
+            raise ValueError('BULK_FIXTURE_JOB_CHANGED')
         done = {x['type'] for x in details.get('status', {}).get('conditions', []) if x['status'] == 'True'}
         if 'Failed' in done or 'Complete' in done:
             return 'Complete' in done
@@ -136,10 +138,13 @@ def run(a):
         raise ValueError('BULK_FIXTURE_IMAGE_PIN')
     if 'anchorUnixMs' in spec and not a.context.startswith('kind-'):
         raise ValueError('BULK_FIXTURE_ANCHOR_MUST_BE_FRESH')
-    if a.load_timeout < 1 or a.catchup_timeout <= 30:
+    if a.load_timeout < 1 or (a.catchup_timeout is not None and a.catchup_timeout <= 30):
         raise ValueError('BULK_FIXTURE_DEADLINE')
     kube = ['kubectl', '--context', a.context, '-n', cfg['namespace']]
-    namespace = json.loads(invoke(kube, ['get', 'namespace', cfg['namespace'], '-o', 'json']))['metadata']
+    def namespace_metadata():
+        return json.loads(invoke(kube, ['get', 'namespace', cfg['namespace'], '-o', 'json']))['metadata']
+
+    namespace = namespace_metadata()
     if namespace['labels'].get(OWNER) != cfg['runId'] or namespace.get('deletionTimestamp'):
         raise ValueError('BULK_FIXTURE_NAMESPACE_OWNER')
     postgres = json.loads(invoke(kube, ['get', 'statefulset', 'postgres', '-o', 'json']))
@@ -158,26 +163,42 @@ def run(a):
 
     database_pod = postgres_uid()
     started = time.monotonic()
-    for obj in manifests(cfg, a.image, a.load_timeout, a.cpu, a.memory, inventory.get('imagePullSecrets', []),
-                         inventory.get('placementByWorkload', {}).get(NAME, inventory.get('placement', {}))):
+    config, network, job = manifests(cfg, a.image, a.load_timeout, a.cpu, a.memory,
+                                     inventory.get('imagePullSecrets', []),
+                                     inventory.get('placementByWorkload', {}).get(NAME, inventory.get('placement', {})))
+    for obj in (config, network):
         invoke(kube, ['create', '-f', '-'], obj)
-    ok = complete(kube, started + a.load_timeout + 5)
+    job_uid = json.loads(invoke(kube, ['create', '-f', '-', '-o', 'json'], job))['metadata']['uid']
+    ok = complete(kube, started + a.load_timeout + 5, job_uid)
     raw = invoke(kube, ['logs', 'job/' + NAME])
     try:
         record = json.loads(raw.splitlines()[-1])
     except (ValueError, IndexError):
         record = {'status': 'UNMEASURED', 'code': 'BULK_FIXTURE_JOB_RECEIPT_MISSING'}
-    if record.get('status') == 'LOADED' and record.get('streams') != cfg['streams']:
-        record.update(status='UNMEASURED', code='BULK_FIXTURE_STREAMS_RECEIPT')
+    if not isinstance(record, dict):
+        record = {'status': 'UNMEASURED', 'code': 'BULK_FIXTURE_JOB_RECEIPT_MISSING'}
+    if record.get('status') == 'LOADED' and (
+            not ok or record.get('streams') != cfg['streams'] or record.get('source') != cfg['source']
+            or record.get('tenants') != len(cfg['roster']) or record.get('dataChecksums') != 'on'):
+        record.update(status='UNMEASURED', code='BULK_FIXTURE_LOAD_RECEIPT')
     if not ok or record.get('status') != 'LOADED':
         save(a.output, record)
         raise RuntimeError(record.get('code', 'BULK_FIXTURE_JOB_FAILED'))
     pods = json.loads(invoke(kube, ['get', 'pods', '-l', 'job-name=' + NAME, '-o', 'json']))['items']
     pod, = pods
-    image_id = pod['status']['containerStatuses'][0]['imageID']
-    record.update(image=a.image, observedImageId=image_id, namespaceUid=namespace['uid'], postgresPodUid=database_pod,
-                  jobSeconds=round(time.monotonic() - started, 3))
+    actor, = pod['status']['containerStatuses']
+    if (not any(ref['uid'] == job_uid and ref.get('controller') for ref in pod['metadata']['ownerReferences'])
+            or pod['spec']['containers'][0]['image'] != a.image or not actor['imageID']
+            or actor['state']['terminated']['exitCode'] != 0):
+        raise ValueError('BULK_FIXTURE_BUILDER_POD_BINDING')
+    if namespace_metadata()['uid'] != namespace['uid'] or postgres_uid() != database_pod:
+        raise ValueError('BULK_FIXTURE_BINDING_CHANGED')
+    record.update(image=a.image, observedImageId=actor['imageID'], namespace=cfg['namespace'], runId=cfg['runId'],
+                  namespaceUid=namespace['uid'], postgresPodUid=database_pod, jobUid=job_uid,
+                  builderPodUid=pod['metadata']['uid'], jobSeconds=round(time.monotonic() - started, 3))
     try:
+        if a.catchup_timeout is None:
+            return record
         record['catchUp'] = catch_up(kube, cfg, record, a.catchup_timeout)
         if record['catchUp']['samples'][-1]['tenants'] != record['tenants']:
             raise ValueError('BULK_FIXTURE_CATCHUP_ROSTER')
@@ -202,7 +223,7 @@ def main():
         cli.add_argument('--' + item, required=True, type=Path)
     cli.add_argument('--uuid-handling', action=argparse.BooleanOptionalAction, default=True)
     cli.add_argument('--load-timeout', type=int, required=True)
-    cli.add_argument('--catchup-timeout', type=int, required=True)
+    cli.add_argument('--catchup-timeout', type=int, help='Also wait for evaluator verification after the Job loads')
     cli.add_argument('--cpu', default='500m')
     cli.add_argument('--memory', default='512Mi')
     cli.add_argument('--streams', type=int, default=1)

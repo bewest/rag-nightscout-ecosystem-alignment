@@ -45,18 +45,17 @@ python3 -B tools/mt-bench/kubernetes/bulk-fixture/run.py \
   --context "$CONTEXT" --inventory "$INVENTORY" --roster "$PRIVATE_ROSTER" \
   --source "$SOURCE" --spec "$HISTORY_SPEC" --image "$BUILDER_IMAGE" \
   --consumer "$COMPLETED_CONSUMER" --streams "$COPY_STREAMS" --load-timeout "$BUILD_SECONDS" \
-  --catchup-timeout "$CATCHUP_SECONDS" --output "$EVIDENCE/bulk-fixture.json"
+  --output "$EVIDENCE/bulk-fixture.json"
 ```
 
-Fit the Job's resource requests and deadlines inside the run's existing grant. Choose the load
-and catch-up deadlines for the measured worker size. The Job enforces the load deadline and
-the controller enforces the catch-up deadline, including the 30-second confirmation window.
-`--evidence-key`
-publishes the receipt through the existing private campaign evidence store. The receipt records
-the source, catalogue, generator and seed, PostgreSQL checksum state, indexed counts and
-clinical time bounds, deep tenants, per-stream counts and COPY and index timings, the serving-role witness and
-evaluator catch-up. A fixture is `VERIFIED` only when the durable gate sees each seeded tenant's
-fixture clock floor completed and the full active roster caught up for the confirmation window.
+Fit the Job's resource requests and load deadline inside the run's existing grant. The capacity
+command succeeds at `LOADED` and records the Job, builder Pod, PostgreSQL Pod and namespace
+identities, the observed image, source, catalogue, seed, checksum state, indexed counts and
+clinical time bounds, COPY and index timings, and the serving-role witness.
+`--evidence-key` publishes this receipt through the private campaign evidence store.
+Run evaluator catch-up before timed traffic. To also wait in this command, pass
+`--catchup-timeout "$CATCHUP_SECONDS"`. The resulting `VERIFIED` receipt requires each seeded
+tenant's fixture clock floor and a caught-up active roster for the 30-second confirmation window.
 The Job checks actual PostgreSQL page checksums and the controller checks that the existing
 capacity StatefulSet configured them at initdb.
 
