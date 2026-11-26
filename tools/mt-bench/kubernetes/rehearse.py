@@ -4,7 +4,7 @@
   rehearse.py render CASE.json OUT [--base-render DIR]   offline: manifest, case render, preflights, controller render
   rehearse.py diff A_DIR B_DIR                           which rendered files differ (ignoring nothing)
   rehearse.py fit OUT [--live CONTEXT]                   request fit of the rendered pods on the target's nodes
-  rehearse.py run CASE.json OUT --context C              prepaid only: store, controller, collection, retirement and absence
+  rehearse.py run CASE.json OUT --context C              prepaid or kind: store, controller, collection, retirement and absence
 
 `render` and `fit` without --live create nothing and call nothing. `fit --live` only reads (`kubectl get nodes`,
 `get pods -A`). `run` creates Kubernetes objects and exists for the live phase.
@@ -155,12 +155,18 @@ def shell(argv, data=None, env=None):
 
 
 def run_prepaid(case, out, context, port=18426):
-    """Live: the prepaid target only. Creates the store and controller on the two named nodes and always retires them."""
+    """Live: the prepaid target (the store and controller on the two named nodes) or a kind target (a local kind
+    context, no request fit). Always retires what it created."""
     import prepaid
     import secrets
     need = case_file.need
-    need(case['target']['kind'] == 'prepaid', 'RUN_TARGET_NOT_PREPAID')
-    report = fit(case, out, kube_reader(context))
+    kind = case['target']['kind']
+    need(kind in ('prepaid', 'kind'), 'RUN_TARGET_NOT_PREPAID_OR_KIND')
+    if kind == 'kind':
+        need(context.startswith('kind-') and {'storeNamespace', 'pullSecretSource'} <= set(case['target']), 'RUN_KIND_TARGET')
+        report = {'verdict': 'NOT-APPLICABLE', 'target': 'kind', 'context': context}
+    else:
+        report = fit(case, out, kube_reader(context))
     env = {'NS_EVIDENCE_ENDPOINT': 'http://127.0.0.1:%d' % port, 'NS_EVIDENCE_BUCKET': case['campaign'],
            'NS_EVIDENCE_ACCESS_KEY': secrets.token_hex(15), 'NS_EVIDENCE_SECRET_KEY': secrets.token_hex(32),
            'NS_EVIDENCE_REGION': 'us-east-1', 'NS_EVIDENCE_ADDRESSING': 'path'}

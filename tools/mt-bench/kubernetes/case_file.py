@@ -92,6 +92,13 @@ def validate(case):
         need(isinstance(target.get('pullSecretSource'), dict) and set(target['pullSecretSource']) == {'namespace', 'name'},
              'CASE_PREPAID_PULL_SECRET_SOURCE')
         need(target.get('storeNamespace') and NAME.fullmatch(target['storeNamespace']), 'CASE_PREPAID_STORE_NAMESPACE')
+    if target['kind'] == 'kind':
+        # A kind target names only what its run creates: the store namespace and class, and the pull secret source.
+        need(set(target) <= {'kind', 'storeNamespace', 'storeStorageClass', 'pullSecretSource'}, 'CASE_KIND_TARGET_FIELDS')
+        need('storeNamespace' not in target or NAME.fullmatch(target['storeNamespace']), 'CASE_KIND_STORE_NAMESPACE')
+        need('storeStorageClass' not in target or NAME.fullmatch(target['storeStorageClass']), 'CASE_KIND_STORE_CLASS')
+        need('pullSecretSource' not in target or (isinstance(target['pullSecretSource'], dict)
+             and set(target['pullSecretSource']) == {'namespace', 'name'}), 'CASE_KIND_PULL_SECRET_SOURCE')
     return case
 
 

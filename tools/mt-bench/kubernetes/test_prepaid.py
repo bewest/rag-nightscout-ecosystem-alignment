@@ -169,6 +169,61 @@ class Run(unittest.TestCase):
             self.go(Fake())
 
 
+class KindRun(unittest.TestCase):
+    """The same sequence on a kind target: no fit, the store unpinned on the case's class, a kind context only."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.case = case(self.tmp.name, kind='kind')
+        self.case['target'] = {'kind': 'kind', 'storeNamespace': 'b1-store', 'storeStorageClass': 'standard',
+                               'pullSecretSource': {'namespace': 'default', 'name': 'reg'}}
+        case_file.validate(self.case)
+        self.out = Path(self.tmp.name)/'out'
+        self.out.mkdir()
+        (self.out/'campaign.json').write_text(json.dumps(case_file.build_manifest(self.case, check_git=False)))
+        self.env = {'NS_EVIDENCE_ACCESS_KEY': 'k', 'NS_EVIDENCE_SECRET_KEY': 's'}
+        self.na = {'verdict': 'NOT-APPLICABLE'}
+
+    def test_store_is_unpinned_on_the_case_class(self):
+        objs = prepaid.store_resources(self.case)
+        deployment, = [o for o in objs if o['kind'] == 'Deployment']
+        claim, = [o for o in objs if o['kind'] == 'PersistentVolumeClaim']
+        self.assertNotIn('nodeSelector', deployment['spec']['template']['spec'])
+        self.assertEqual(claim['spec']['storageClassName'], 'standard')
+
+    def test_runs_every_step_creates_the_control_namespace_and_verifies_absence(self):
+        fake = Fake()
+        record = prepaid.run(self.case, self.out, 'kind-x', fake, self.na, store_env=self.env, sleep=lambda s: None)
+        self.assertEqual(record['steps'], ['store namespace', 'store', 'pull secret', 'apply controller', 'wait for seal',
+                                           'collect', 'close', 'retire'])
+        self.assertIn('create namespace bench-control', fake.calls)
+        self.assertTrue(record['absence']['verified'])
+        # Red control: any pod left anywhere in the kind cluster fails absence (no node filter on kind).
+        fake = Fake()
+        original = fake.__call__
+        def leaving(argv, data=None, env=None):
+            out = original(argv, data, env)
+            if fake.calls[-1].startswith('delete namespace b1-store'):
+                fake.pods.append('ns-synth-x/left-behind')
+            return out
+        with self.assertRaisesRegex(prepaid.Absent, 'pod/ns-synth-x/left-behind'):
+            prepaid.run(self.case, self.out, 'kind-x', leaving, self.na, store_env=self.env, sleep=lambda s: None)
+
+    def test_red_kind_target_refuses_a_non_kind_context_and_a_fit_verdict(self):
+        with self.assertRaisesRegex(prepaid.Absent, 'KIND_TARGET_NEEDS_KIND_CONTEXT'):
+            prepaid.run(self.case, self.out, 'do-sfo2-x', Fake(), self.na, store_env=self.env, sleep=lambda s: None)
+        with self.assertRaisesRegex(prepaid.Absent, 'KIND_TARGET_NEEDS_KIND_CONTEXT'):
+            prepaid.run(self.case, self.out, 'kind-x', Fake(), {'verdict': 'FIT'}, store_env=self.env, sleep=lambda s: None)
+        with self.assertRaisesRegex(case_file.CaseError, 'RUN_KIND_TARGET'):
+            rehearse.run_prepaid(self.case, self.out, 'do-sfo2-x')
+
+    def test_red_kind_target_fields_are_closed(self):
+        self.case['target']['nodes'] = {'big': 'a', 'small': 'b'}
+        with self.assertRaisesRegex(case_file.CaseError, 'CASE_KIND_TARGET_FIELDS'):
+            case_file.validate(self.case)
+
+
 class Diff(unittest.TestCase):
     def test_normalized_diff_ignores_clock_and_names_the_changed_paths(self):
         with tempfile.TemporaryDirectory() as t:

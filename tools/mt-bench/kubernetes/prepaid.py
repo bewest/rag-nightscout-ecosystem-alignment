@@ -1,6 +1,8 @@
 """The prepaid target: store resources on named nodes, and the request fit of a rendered case against them.
 
 No provider pool is created or retired. The fit reads (`kubectl get nodes`, `get pods -A`) and creates nothing.
+The same run sequence serves a kind target (a local kind context): the store is not pinned, its class comes from the
+case file, there is no request fit, and absence counts pods on every node of the cluster.
 """
 from collections import defaultdict
 import copy
@@ -20,17 +22,18 @@ STORE_LABEL = 'nightscout.org/campaign'
 def store_resources(case):
     """The transient SeaweedFS evidence store in the case's store namespace, pinned to the store node."""
     t = case['target']
-    ns, node = t['storeNamespace'], t['nodes'][t['placement']['store']]
+    ns = t['storeNamespace']
+    pinned = {'nodeSelector': {HOST: t['nodes'][t['placement']['store']]}} if t['kind'] == 'prepaid' else {}
     labels = {STORE_LABEL: case['campaign']}
     capacity = (case.get('store') or {}).get('capacityGiB', 32)
     return [
         {'apiVersion': 'v1', 'kind': 'PersistentVolumeClaim', 'metadata': {'name': 's3-data', 'namespace': ns, 'labels': labels},
-         'spec': {'accessModes': ['ReadWriteOnce'], 'storageClassName': 'do-block-storage',
+         'spec': {'accessModes': ['ReadWriteOnce'], 'storageClassName': t.get('storeStorageClass', 'do-block-storage'),
                   'resources': {'requests': {'storage': '%dGi' % capacity}}}},
         {'apiVersion': 'apps/v1', 'kind': 'Deployment', 'metadata': {'name': 's3', 'namespace': ns, 'labels': labels},
          'spec': {'replicas': 1, 'strategy': {'type': 'Recreate'}, 'selector': {'matchLabels': {'app': 's3'}},
                   'template': {'metadata': {'labels': {'app': 's3'}}, 'spec': {
-                      'nodeSelector': {HOST: node},
+                      **pinned,
                       'containers': [{'name': 'weed', 'image': 'chrislusf/seaweedfs:3.97',
                                       'args': ['server', '-dir=/data', '-s3', '-s3.port=8333', '-s3.config=/etc/s3/s3.json'],
                                       'ports': [{'containerPort': 8333}],
@@ -220,13 +223,18 @@ class Runner:
     baseline = ()
 
     def pods_on_nodes(self):
-        names = {self.case['target']['nodes'][k] for k in ('big', 'small')}
+        t = self.case['target']
+        names = {t['nodes'][k] for k in ('big', 'small')} if t['kind'] == 'prepaid' else None
         items = json.loads(self.kube('get', 'pods', '-A', '-o', 'json'))['items']
         return sorted('%s/%s' % (p['metadata']['namespace'], p['metadata']['name']) for p in items
-                      if p['spec'].get('nodeName') in names and p.get('status', {}).get('phase') not in ('Succeeded', 'Failed'))
+                      if (names is None or p['spec'].get('nodeName') in names) and p.get('status', {}).get('phase') not in ('Succeeded', 'Failed'))
 
     def preflight(self, fit_report):
-        if fit_report['verdict'] != 'FIT':
+        kind = self.case['target']['kind']
+        if kind == 'kind':
+            if not self.context.startswith('kind-') or fit_report['verdict'] != 'NOT-APPLICABLE':
+                raise Absent('KIND_TARGET_NEEDS_KIND_CONTEXT')
+        elif fit_report['verdict'] != 'FIT':
             raise Absent('REQUEST_FIT_REFUSED:' + fit_report['verdict'])
         left = self.existing()
         if left:
@@ -258,7 +266,8 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
         r.kube('-n', r.store_ns, 'rollout', 'status', 'deployment/s3', '--timeout=240s')
         step('pull secret')
         source = case['target']['pullSecretSource']
-        r.kube('-n', 'bench-control', 'get', 'namespace', 'bench-control')
+        if not r.kube('get', 'namespace', 'bench-control', '--ignore-not-found', '-o', 'name').strip():
+            r.kube('create', 'namespace', 'bench-control')
         secret = json.loads(r.kube('-n', source['namespace'], 'get', 'secret', source['name'], '-o', 'json'))
         secret['metadata'] = {'name': r.m['pullSecret'], 'namespace': 'bench-control', 'labels': {'nightscout.org/campaign': case['campaign']}}
         r.kube('apply', '-f', '-', data=json.dumps(secret))
