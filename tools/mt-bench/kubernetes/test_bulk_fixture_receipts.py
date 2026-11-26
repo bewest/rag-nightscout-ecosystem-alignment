@@ -16,7 +16,7 @@ module.loader.exec_module(fixture)
 
 
 class BulkFixtureReceipts(unittest.TestCase):
-    def run_fixture(self, directory, *, catchup=None, postgres_changed=False):
+    def run_fixture(self, directory, *, catchup=None, postgres_changed=False, job_failed=False):
         args = argparse.Namespace(context='capacity-test', consumer='evaluator-test-completed',
                                   image='registry.example.test/builder@sha256:' + 'a' * 64,
                                   load_timeout=600, catchup_timeout=catchup, cpu='500m', memory='512Mi',
@@ -57,7 +57,7 @@ class BulkFixtureReceipts(unittest.TestCase):
                     'spec': {'containers': [{'env': [{'name': 'POSTGRES_INITDB_ARGS', 'value': '--data-checksums'}]}]}}}},
                 'service': {'metadata': owned, 'spec': {'selector': {'store': 'postgres'},
                                                         'type': 'ClusterIP', 'ports': [{'port': 5432}]}},
-                'job': {'metadata': created, 'status': {'conditions': [{'type': 'Complete', 'status': 'True'}]}},
+                'job': {'metadata': created, 'status': {'conditions': [{'type': 'Failed' if job_failed else 'Complete', 'status': 'True'}]}},
                 'pods': {'items': [{'metadata': {'uid': 'builder-uid',
                                                  'ownerReferences': [{'uid': 'job-uid', 'controller': True}]},
                                     'spec': {'containers': [{'image': args.image}]},
@@ -86,6 +86,18 @@ class BulkFixtureReceipts(unittest.TestCase):
         self.assertEqual(loaded['jobUid'], 'job-uid')
         self.assertEqual(loaded['builderPodUid'], 'builder-uid')
         self.assertIs(loaded['jobRetired'], True)
+
+    def test_a_failed_builder_job_keeps_its_exit_reason_before_anything_deletes_it(self):
+        with TemporaryDirectory() as directory, patch('exit_capture.capture', return_value=[]) as keep:
+            with self.assertRaises(RuntimeError):
+                self.run_fixture(Path(directory), job_failed=True)
+        (kube, evidence), kwargs = keep.call_args
+        self.assertEqual((kwargs, evidence.name), ({'job': fixture.NAME}, 'receipt.json.exits'))
+
+    def test_a_loaded_builder_keeps_no_exit_capture(self):
+        with TemporaryDirectory() as directory, patch('exit_capture.capture') as keep:
+            self.run_fixture(Path(directory))
+        keep.assert_not_called()
 
     def test_existing_explicit_catchup_keeps_its_verified_receipt(self):
         with TemporaryDirectory() as directory:

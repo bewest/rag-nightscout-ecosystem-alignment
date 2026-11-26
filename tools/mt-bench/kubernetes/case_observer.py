@@ -220,6 +220,7 @@ def sample(case, kubectl, state):
     # metrics yet for a new Pod) must not skip them (kind rehearsal, 2026-11-26: every sample failed at `top pods`).
     follow(case, kubectl, state, pods, terminating)
     exits(case, kubectl, state, pods)
+    finals(kubectl, state, pods)
     row['nodes'] = {}
     for node in nodes:
         try:
@@ -301,6 +302,44 @@ def exits(case, kubectl, state, pods):
                 if detail:
                     row['logErrorText'] = detail.strip()[:300]
             seen[key] = count
+            rows.append(row)
+            changed = True
+    if changed:
+        write_json(directory/'exits.json', rows)
+
+
+def finals(kubectl, state, pods):
+    """A container that ended and will not restart (restartPolicy Never: the bulk-fixture builder Job, the primer, a
+    reader): save its termination record (`state.terminated`: exit code, reason, signal, times) and its log, once.
+    `exits` sees only restarts, so without this a Pod that dies once and is then deleted loses its reason.
+    Never raises: a failed log read is a row with its error."""
+    directory = state['out']/'exits'
+    seen = state.setdefault('finals', set())
+    rows = state.setdefault('exits', [])
+    changed = False
+    for pod in pods:
+        name = pod['metadata']['name']
+        uid = pod['metadata'].get('uid') or name
+        for status in container_rows(pod):
+            ended = (status.get('state') or {}).get('terminated')
+            key = (uid, status['name'])
+            if not ended or ended.get('exitCode') == 0 or key in seen:
+                continue
+            row = {'pod': name, 'podUid': uid, 'container': status['name'], 'restartCount': status.get('restartCount', 0),
+                   'final': True, 'at': now(), 'terminated': ended}
+            directory.mkdir(exist_ok=True, parents=True, mode=0o700)
+            file = '%s.%s.final.log' % (name, status['name'])
+            try:
+                text = kubectl('logs', name, '-c', status['name'], '--timestamps', '--tail=%d' % EXIT_LOG_TAIL_LINES,
+                               '--limit-bytes=%d' % EXIT_LOG_BYTES, '--request-timeout=30s', timeout=40)
+                (directory/file).write_text(text)
+                row.update(logFile=file, logBytes=len(text.encode()), limitBytes=EXIT_LOG_BYTES, tailLines=EXIT_LOG_TAIL_LINES)
+            except (subprocess.SubprocessError, OSError) as error:
+                row['logError'] = type(error).__name__
+                detail = getattr(error, 'stderr', None)
+                if detail:
+                    row['logErrorText'] = detail.strip()[:300]
+            seen.add(key)
             rows.append(row)
             changed = True
     if changed:

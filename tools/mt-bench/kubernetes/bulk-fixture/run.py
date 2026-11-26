@@ -95,6 +95,16 @@ def save(path, value):
         file.write('\n')
 
 
+def keep_exits(kube, a):
+    """Record the builder Pod's `--previous` log, `lastState.terminated` and final exit before anything deletes the Job
+    (a lean 1k build lost a Pod's exit reason). Evidence only: it never raises."""
+    try:
+        import exit_capture
+        exit_capture.capture(kube, a.output.with_name(a.output.name + '.exits'), job=NAME)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def complete(kube, end, job_uid):
     while time.monotonic() < end:
         details = json.loads(invoke(kube, ['get', 'job', NAME, '-o', 'json']))
@@ -191,7 +201,13 @@ def run(a):
     for obj in (config, network):
         invoke(kube, ['create', '-f', '-'], obj)
     job_uid = json.loads(invoke(kube, ['create', '-f', '-', '-o', 'json'], job))['metadata']['uid']
-    ok = complete(kube, started + a.load_timeout + 5, job_uid)
+    try:
+        ok = complete(kube, started + a.load_timeout + 5, job_uid)
+    except Exception:
+        keep_exits(kube, a)
+        raise
+    if not ok:
+        keep_exits(kube, a)
     raw = invoke(kube, ['logs', 'job/' + NAME])
     try:
         record = json.loads(raw.splitlines()[-1])
