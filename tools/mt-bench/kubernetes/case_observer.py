@@ -216,6 +216,10 @@ def sample(case, kubectl, state):
                                       p.get('status', {}).get('phase')) for p in pods]
     nodes = sorted({p['spec']['nodeName'] for p in pods if p['spec'].get('nodeName')})
     row['offNode'] = [line for line in row['placement'] if case.node and line.split()[1] not in (case.node, '<none>')]
+    # Exits and role logs first: they need only the Pod list, and a metrics read that fails (no Metrics API, or no
+    # metrics yet for a new Pod) must not skip them (kind rehearsal, 2026-11-26: every sample failed at `top pods`).
+    follow(case, kubectl, state, pods, terminating)
+    exits(case, kubectl, state, pods)
     row['nodes'] = {}
     for node in nodes:
         try:
@@ -226,15 +230,17 @@ def sample(case, kubectl, state):
     pinned = case.node or (nodes[0] if len(nodes) == 1 else None)
     if pinned in row['nodes']:
         row['nodeTop'] = row['nodes'][pinned]
-    row['podUsage'] = kubectl('top', 'pods', '--containers', '--no-headers', '-l', LABEL + '=' + case.run).splitlines()
+    try:
+        row['podUsage'] = kubectl('top', 'pods', '--containers', '--no-headers', '-l', LABEL + '=' + case.run).splitlines()
+    except subprocess.SubprocessError as error:
+        row['podUsage'] = None
+        row['podUsageError'] = type(error).__name__
     for node in nodes:
         if node not in state['nodes']:
             found = cpu_model(kubectl, pods, node)
             if found:
                 state['nodes'][node] = found
                 write_json(state['out']/'nodes.json', state['nodes'])
-    follow(case, kubectl, state, pods, terminating)
-    exits(case, kubectl, state, pods)
     return row
 
 

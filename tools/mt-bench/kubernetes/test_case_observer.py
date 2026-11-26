@@ -224,6 +224,23 @@ class RestartCapture(Observer):
             self.assertIn('--limit-bytes=%d' % o.EXIT_LOG_BYTES, call)
         self.assertEqual(o.summarize(self.last_case, out)['containerExits'], rows)
 
+    def test_exits_are_captured_without_a_metrics_api(self):
+        # Kind has no Metrics API: `kubectl top` fails on every sample. The exit capture must not depend on it.
+        original = Exits.__call__
+        def no_metrics(fake, *args, timeout=12):
+            if args[0] == 'top':
+                raise subprocess.CalledProcessError(1, 'kubectl', stderr='Metrics API not available')
+            return original(fake, *args, timeout=timeout)
+        Exits.__call__ = no_metrics
+        try:
+            out, _, _ = self.run_exits()
+        finally:
+            Exits.__call__ = original
+        rows = json.loads((out/'exits'/'exits.json').read_text())
+        self.assertEqual(sorted(r['container'] for r in rows), ['api', 'realtime'])
+        samples = [json.loads(line) for line in (out/'samples.jsonl').read_text().splitlines()]
+        self.assertTrue(samples and all(r.get('podUsageError') == 'CalledProcessError' and 'error' not in r for r in samples))
+
     def test_no_restart_leaves_no_exit_files(self):
         c, out, fake = self.observe(None)
         self.assertFalse((out/'exits').exists())
