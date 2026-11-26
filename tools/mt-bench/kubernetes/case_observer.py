@@ -30,6 +30,12 @@ OUT_DIR/podlogs/: only when the case's binding input sets `roleEnv` (diagnostics
 `kubectl logs -f --timestamps` follower per Pod and container of each named role, started when the
 Pod runs and stopped at teardown, each file bounded by --log-cap-bytes (so container log rotation
 loses nothing inside the window).
+OUT_DIR/exits/: whenever a Pod's container restartCount rises (any role, init containers included), the
+sample that sees it saves `kubectl logs --previous` (bounded by EXIT_LOG_BYTES) as
+`<pod>.<container>.<count>.previous.log` and one row in exits.json with `lastState.terminated` (exit code,
+reason, signal, start and finish time). After the controller writes runtime/terminal-pods.json (its last read before
+namespace deletion) the observer samples every 2 s so a late exit is still captured. A restart that the Pod's
+replacement or the namespace deletion removed before a sample is recorded by the next sample's restartCount only.
 """
 import argparse
 from datetime import datetime, timezone
@@ -47,6 +53,9 @@ LABEL = 'nightscout.org/run-id'
 HERE = Path(__file__).resolve().parent
 MODEL = re.compile(r'^model name\s*:\s*(.+)$', re.M)
 TRAFFIC = 'attach released runtime'
+EXIT_LOG_BYTES = 1 << 20
+EXIT_LOG_TAIL_LINES = 5000
+SWEEP_SECONDS = 2
 
 
 def read(path, default=None):
@@ -225,6 +234,7 @@ def sample(case, kubectl, state):
                 state['nodes'][node] = found
                 write_json(state['out']/'nodes.json', state['nodes'])
     follow(case, kubectl, state, pods, terminating)
+    exits(case, kubectl, state, pods)
     return row
 
 
@@ -246,6 +256,49 @@ def follow(case, kubectl, state, pods, terminating):
                                                          container, state['cap'])
                 state['followers'][keyed].start()
     write_json(logs/'followers.json', [f.record() for f in state['followers'].values()])
+
+
+def container_rows(pod):
+    status = pod.get('status', {})
+    return status.get('initContainerStatuses', []) + status.get('containerStatuses', [])
+
+
+def exits(case, kubectl, state, pods):
+    """Save the previous container's log and termination record for every restartCount that rose since last seen.
+    Never raises: a failed log read is a row with its error, so the exit code and reason still reach the evidence."""
+    directory = state['out']/'exits'
+    seen = state.setdefault('restarts', {})
+    rows = state.setdefault('exits', [])
+    changed = False
+    for pod in pods:
+        name = pod['metadata']['name']
+        uid = pod['metadata'].get('uid') or name
+        for status in container_rows(pod):
+            key, count = (uid, status['name']), status.get('restartCount', 0)
+            if count <= seen.get(key, 0):
+                continue
+            row = {'pod': name, 'podUid': uid, 'container': status['name'], 'restartCount': count,
+                   'previousSeenCount': seen.get(key, 0), 'at': now(),
+                   'lastTerminated': (status.get('lastState') or {}).get('terminated')}
+            directory.mkdir(exist_ok=True, mode=0o700)
+            file = '%s.%s.%d.previous.log' % (name, status['name'], count)
+            try:
+                text = kubectl('logs', name, '-c', status['name'], '--previous', '--timestamps',
+                               '--tail=%d' % EXIT_LOG_TAIL_LINES, '--limit-bytes=%d' % EXIT_LOG_BYTES,
+                               '--request-timeout=30s', timeout=40)
+                (directory/file).write_text(text)
+                row.update(logFile=file, logBytes=len(text.encode()), limitBytes=EXIT_LOG_BYTES,
+                           tailLines=EXIT_LOG_TAIL_LINES)
+            except (subprocess.SubprocessError, OSError) as error:
+                row['logError'] = type(error).__name__
+                detail = getattr(error, 'stderr', None)
+                if detail:
+                    row['logErrorText'] = detail.strip()[:300]
+            seen[key] = count
+            rows.append(row)
+            changed = True
+    if changed:
+        write_json(directory/'exits.json', rows)
 
 
 def write_json(path, value):
@@ -302,7 +355,8 @@ def observe(case, out, *, interval=15, cap=2 << 30, kubectl=None, stop=None, clo
                 row['collectionSeconds'] = round(clock.monotonic() - started, 3)
                 rows.write(json.dumps(row) + '\n')
                 rows.flush()
-                clock.sleep(max(1, interval - row['collectionSeconds']))
+                pace = SWEEP_SECONDS if (case.runtime/'terminal-pods.json').exists() else interval
+                clock.sleep(max(1, pace - row['collectionSeconds']))
     finally:
         for follower in state['followers'].values():
             follower.stop()
@@ -547,6 +601,7 @@ def summarize_point(case, out, point=None):
                                      'workingSetMiB': distribution(cell['workingSetMiB'])}
                                  for c, cell in sorted(roles.items())},
         'podLogs': read(out/'podlogs'/'followers.json'),
+        'containerExits': read(out/'exits'/'exits.json'),
         'prometheus': prometheus_figures(case, start, end, point=point, basis=label),
     }
 
