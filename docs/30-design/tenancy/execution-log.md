@@ -1064,3 +1064,15 @@ PostgreSQL reported four concurrent COPY sessions in the four-stream arm.
 Readiness remained `UNMEASURED` in both arms at the catch-up limit. Both fixture
 namespaces and trust bindings were absent after cleanup. Retained evidence
 `bulk-fixture-20261125/prepaid/summary-1k.json`.
+
+### Full-count prepaid fixture load (2026-11-25)
+
+**Reproduced.** Four COPY streams on the larger prepaid worker loaded 17,645,395
+documents across 10,000 synthetic tenants on PostgreSQL 16.16 with page
+checksums on. The Job took 4645 s from Kubernetes start to completion. COPY
+took 4012.9 s at 4,397 documents/s, and 36 secondary indexes rebuilt in 544.9 s.
+The indexed counts and clinical bounds matched all four collections. Serving-role
+readback saw two populated tenant scopes and zero unbound or foreign rows. The
+`LOADED` receipt binds the builder image and Kubernetes identities for the attempt.
+The controller records evaluator catch-up separately. Retained evidence
+`bulk-fixture-20261125/prepaid/full10k-retry/loaded-receipt.json`.
