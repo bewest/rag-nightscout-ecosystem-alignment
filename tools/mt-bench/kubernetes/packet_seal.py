@@ -44,7 +44,10 @@ def walk(directory):
             continue
         rel = path.relative_to(directory).as_posix()
         if included(rel):
-            out[rel] = (digest(path), path.stat().st_size)
+            try:
+                out[rel] = (digest(path), path.stat().st_size)
+            except FileNotFoundError:
+                continue   # renamed or removed while the case runs (a writer's temporary file)
     return out
 
 
@@ -59,17 +62,27 @@ class Uploader:
         sent = 0
         for rel, (sha, size) in walk(directory).items():
             if self.sent.get(rel) != sha:
-                self.store.put(self.prefix + FILES + rel, (Path(directory) / rel).read_bytes())
+                try:
+                    body = (Path(directory) / rel).read_bytes()
+                except FileNotFoundError:
+                    continue
+                self.store.put(self.prefix + FILES + rel, body)
                 self.sent[rel] = sha
                 sent += 1
         return sent
 
     def seal(self, directory, status):
         """Final sync, then the seal object. The seal lists what was hashed locally, so a later local edit
-        (or an upload that silently lost a file) shows up at verification."""
+        (or an upload that silently lost a file) shows up at verification. A file uploaded earlier that no longer
+        exists locally (a writer's temporary file, renamed into place) is withdrawn from the store and named in the
+        seal: otherwise it outlives collect and close refuses the non-empty bucket (kind rehearsal, 2026-11-26)."""
         self.sync(directory)
         files = walk(directory)
-        doc = {'version': 1, 'sealedAt': time.time(), 'status': status,
+        withdrawn = sorted(set(self.sent) - set(files))
+        for rel in withdrawn:
+            self.store.delete(self.prefix + FILES + rel)
+            del self.sent[rel]
+        doc = {'version': 1, 'sealedAt': time.time(), 'status': status, 'withdrawn': withdrawn,
                'files': {rel: {'sha256': sha, 'bytes': size} for rel, (sha, size) in files.items()}}
         self.store.put(self.prefix + SEAL, json.dumps(doc, sort_keys=True, indent=1).encode(), 'application/json')
         return doc

@@ -246,6 +246,18 @@ class Seal(Base):
         (d / 'load/k6.log').write_text('a\nb\n')
         self.assertEqual(up.sync(d), 1)
 
+    def test_seal_withdraws_an_uploaded_file_that_was_renamed_away(self):
+        d = self.packet()
+        up = packet_seal.Uploader(self.store, 'p')
+        (d / 'load/exits.json.partial').write_text('[]')
+        self.assertEqual(up.sync(d), 3)
+        (d / 'load/exits.json.partial').rename(d / 'load/exits.json')
+        seal = up.seal(d, 'scored')
+        self.assertEqual(seal['withdrawn'], ['load/exits.json.partial'])
+        self.assertEqual(sorted(k for k in self.store.objects if k.startswith('p/files/')),
+                         ['p/files/' + rel for rel in sorted(seal['files'])])
+        self.assertTrue(packet_seal.verify(d, seal)['verified'])
+
 
 class Collect(Base):
     def finished(self, case='one', state='scored', tamper=False, extra=False):
