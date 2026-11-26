@@ -9,9 +9,9 @@ tokens before rendering the ConfigMap. The Job's NetworkPolicy admits its Pods t
 The selected application image supplies the deploy catalogue, v1 entries and treatments
 preparation, identity codec and durable evaluator mark. The loader compares its migration
 ledgers with the target before writing. It copies into the selected JSONB restore shape,
-including the device-status heap when the catalogue selects the sealed view. An unsupported
-physical layout refuses before COPY. A future layout that changes tenant keys, identities or
-document representation needs its corresponding restore adapter.
+including the device-status heap when the catalogue selects the sealed view. The lean binding
+selects typed entries and treatments through `storageKeysNamespace`. An unsupported physical
+layout refuses before COPY.
 
 The load requires empty clinical tables and exclusive fixture custody. Hold all client writes
 until the verified receipt. For each collection, `--streams` (default 1) assigns disjoint
@@ -21,6 +21,12 @@ indexes, restores the insertion triggers where selected and checks every tenant'
 It advances the tenant write-clock floors and evaluator pending marks in a final transaction.
 A failed build can leave rows or schema changes in the disposable database. Retire the namespace
 and use a newly commissioned one for a retry.
+
+For a fresh lean fixture, render the disposable PostgreSQL binding with
+`postgresSettings: {wal_level: "minimal", max_wal_senders: "0"}` and use one stream.
+The Job reconciles every tenant key and uses the application's lean codec to intern
+tenant-scoped labels. It truncates each proven-empty heap in the transaction that uses
+`COPY FREEZE`. The receipt records the storage-key namespace, WAL level and COPY mode.
 
 ## Run
 
@@ -45,15 +51,17 @@ python3 -B tools/mt-bench/kubernetes/bulk-fixture/run.py \
   --context "$CONTEXT" --inventory "$INVENTORY" --roster "$PRIVATE_ROSTER" \
   --source "$SOURCE" --spec "$HISTORY_SPEC" --image "$BUILDER_IMAGE" \
   --consumer "$COMPLETED_CONSUMER" --streams "$COPY_STREAMS" --load-timeout "$BUILD_SECONDS" \
-  --catchup-timeout "$CATCHUP_SECONDS" --output "$EVIDENCE/bulk-fixture.json"
+  --output "$EVIDENCE/bulk-fixture.json"
 ```
 
-Fit the Job's resource requests and deadlines inside the run's existing grant. `--evidence-key`
-publishes the receipt through the existing private campaign evidence store. The receipt records
-the source, catalogue, generator and seed, PostgreSQL checksum state, indexed counts and
-clinical time bounds, deep tenants, per-stream counts and COPY and index timings, the serving-role witness and
-evaluator catch-up. A fixture is `VERIFIED` only when the durable gate sees each seeded tenant's
-fixture clock floor completed and the full active roster caught up for the confirmation window.
+Fit the Job's resource requests and load deadline inside the run's existing grant. The capacity
+command succeeds at `LOADED` and records the Job, builder Pod, PostgreSQL Pod and namespace
+identities, the observed image, source, catalogue, seed, checksum state, indexed counts and
+clinical time bounds, COPY and index timings, and the serving-role witness.
+`--evidence-key` publishes this receipt through the private campaign evidence store.
+Run evaluator catch-up before timed traffic. To also wait in this command, pass
+`--catchup-timeout "$CATCHUP_SECONDS"`. The resulting `VERIFIED` receipt requires each seeded
+tenant's fixture clock floor and a caught-up active roster for the 30-second confirmation window.
 The Job checks actual PostgreSQL page checksums and the controller checks that the existing
 capacity StatefulSet configured them at initdb.
 

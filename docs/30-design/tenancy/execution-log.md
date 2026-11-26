@@ -1076,3 +1076,73 @@ for eligible matching candidates. [Fixture Job and replay](../../../tools/mt-ben
 |---|---|
 | Plan | Maintainer: join every predicted lean storage and strict-write change into one candidate, removals first, qualified once; bisect only if red. Lanes are reassigned to fresh chats from local `BRIEF-lean-endstate-20261126.md`; the Claude session owns the device-status tenant-day seal (`claude/devicestatus-seal-20261126`). Decisions: [declared-types-trusted](multitenancy-decisions.md#declared-types-trusted), [one-multitenant-layout](multitenancy-decisions.md#one-multitenant-layout), [client-corpus-reference](multitenancy-decisions.md#client-corpus-reference), [machinery-admission](multitenancy-decisions.md#machinery-admission). |
 | Measured | Lean freeze `22642341a`: entries 386 B/row, treatments 554 (current layout 1,273 / 1,606); treatments window via the view's `event_ms` 315/533 ms p50/p95 against 7.1/13.1 ms with typed columns and Node rebuild ([brief §9.1](storage-volume-from-scratch-brief-2026-11-25.md#91-measured-on-the-freeze-2026-11-26)). |
+
+### Parallel fixture COPY in kind (2026-11-25)
+
+**Reproduced on PostgreSQL 16.16.** The Job at `2c01b9ea7ccef0d7e97fb1a4cc8c5f11546a06f3`
+kept the full roster's tenant ordinals in each stream. Fresh one- and four-stream Jobs each verified
+438,804 documents for 200 tenants, with one unseeded tenant and
+25,920 entries in the 90-day tenant. PostgreSQL readback matched every tenant in all
+four collections, including deterministic COPY storage IDs. The four-stream readback also
+matched an authenticated v1 API seed. Removing one SGV field from the comparison input made
+one tenant fail the entries comparison. The restored projection passed.
+
+| Streams | COPY elapsed | Rebuild 36 indexes | Job submission to verified fixture |
+|---|---:|---:|---:|
+| 1 | 110.1 s | 7.2 s | 203.6 s |
+| 4 | 81.4 s | 6.1 s | 171.4 s |
+
+Both arms ran with a concurrent API seed on the same workstation. Page checksums, indexed
+witnesses, serving-role isolation and evaluator catch-up passed in both arms. The kind
+cluster and Docker node were removed. Retained evidence `bulk-fixture-20261125/parallel-kind/`.
+The local handoff is `/mnt/data/nightscout-workspace/artifacts/handoffs/HANDOFF-bulk-fixture-20261125.md`.
+
+### Prepaid fixture COPY comparison (2026-11-25)
+
+**Reproduced on the two released prepaid workers.** Sequential fresh Jobs at
+`2c01b9ea7ccef0d7e97fb1a4cc8c5f11546a06f3` each loaded 2,109,776 documents for
+1,000 tenants, rebuilt 36 indexes and passed indexed counts,
+clinical bounds and serving-role isolation. PostgreSQL page checksums were on.
+PostgreSQL reported four concurrent COPY sessions in the four-stream arm.
+
+| Streams | COPY elapsed | Documents/s | Index rebuild | Pending at 20-minute catch-up limit | Overdue at limit |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 891.6 s | 2,366 | 40.6 s | 207 | 457 |
+| 4 | 474.6 s | 4,445 | 40.3 s | 152 | 300 |
+
+Readiness remained `UNMEASURED` in both arms at the catch-up limit. Both fixture
+namespaces and trust bindings were absent after cleanup. Retained evidence
+`bulk-fixture-20261125/prepaid/summary-1k.json`.
+
+### Full-count prepaid fixture load (2026-11-25)
+
+**Reproduced.** Four COPY streams on the larger prepaid worker loaded 17,645,395
+documents across 10,000 synthetic tenants on PostgreSQL 16.16 with page
+checksums on. The Job took 4645 s from Kubernetes start to completion. COPY
+took 4012.9 s at 4,397 documents/s, and 36 secondary indexes rebuilt in 544.9 s.
+The indexed counts and clinical bounds matched all four collections. Serving-role
+readback saw two populated tenant scopes and zero unbound or foreign rows. The
+`LOADED` receipt binds the builder image and Kubernetes identities for the attempt.
+The controller records evaluator catch-up separately. Retained evidence
+`bulk-fixture-20261125/prepaid/full10k-retry/loaded-receipt.json`.
+
+The full-count namespace and trust binding were absent at 02:25:58 UTC.
+The absence receipt binds the same Job, PostgreSQL Pod and namespace. The old prepaid
+evaluator was still working at retirement. The paid evaluator gate remains a separate
+campaign phase. Retained evidence `bulk-fixture-20261125/prepaid/full10k-retry/absence.json`.
+
+### Lean fixture adapter and bootstrap (2026-11-25)
+
+**Reproduced in kind** on core `9973a3b31eed289073a553817b1e84b238563501`, deploy
+`aea80557aac7f0620026c621106eb7f8502319c7` and Job source `800421e1a1bfb9e7c6e0b4f6e8ab3926f9b6b69b`.
+Two fixture Jobs each loaded 438,804 documents for 200 tenants. The
+lean adapter populated 200 distinct storage tenant keys and used the core codec
+to intern tenant-scoped labels. Its one stream truncated each empty heap in the transaction
+that used `COPY FREEZE`. PostgreSQL reported minimal WAL, zero WAL senders and checksums on.
+The replica-WAL control refused before COPY.
+
+All four collections matched logical readback including deterministic COPY IDs. The
+single-field red control found one mismatch, and the restored comparison passed. Fresh
+deploy bootstrap removed the default PUBLIC execute grants that had blocked admin roles
+and assigned the views and heaps the same owner. The kind cluster and Docker node were
+removed. Retained evidence `bulk-fixture-20261125/j6-kind/`.
