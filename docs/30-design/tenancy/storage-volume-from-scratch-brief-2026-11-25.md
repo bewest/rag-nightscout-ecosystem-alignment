@@ -373,3 +373,36 @@ joined from `fa22f35c7`. The device-status tenant-day seal (4.3) has not started
    20 minutes; profile it before the paid run.
 8. **Empty strings.** [empty-number-absent](multitenancy-decisions.md#empty-number-absent) closes the socket
    conflict lane A reported.
+
+### 9.1 Measured on the freeze (2026-11-26)
+
+**Measured** on core `22642341a` (catalogues unchanged at `5eefc00a4`), installed with the product CLI and written
+through the product's lean writer and codec, same 100-tenant × 14-day documents as section 3, after
+`VACUUM (ANALYZE)`. Evidence `artifacts/lean-freeze-bytes-20261126/` (local).
+
+| | bytes per row | MB per tenant-day | current layout | scratch variant B |
+|---|---:|---:|---:|---:|
+| entries | 386 | 0.111 | 1,273 | 381 |
+| treatments | 554 | 0.101 | 1,606 | 459 |
+
+- **The saving holds:** 3.3× for entries and 2.9× for treatments. Treatments carry 94 B more than the scratch layout:
+  the event-time index (36 B), the identifier index (31 B), `key_exempt` alignment (8 B) and `flags` (6 B).
+  `resend_order` and `received_ms` cost 14–23 B together.
+- **The label dictionary pays** (corrects item 4 above): plain text labels would cost 35–45 B per row more, and the
+  dictionary itself is 0.45 B per row. Keep it.
+- **Canonical date text saves no bytes** (corrects item 3): the text column was NULL for every row, and NULL columns
+  are free. Its gain is the code and the exception-aware index logic it retires.
+- **The SQL-side document rebuild is the performance risk.** Warm 48-hour single-tenant window, 100 tenants, under
+  RLS, p50/p95 end to end:
+
+  | read | entries | treatments |
+  |---|---|---|
+  | public view, filtered on its computed `event_ms` | 33.0 / 38.7 ms | **315 / 533 ms** |
+  | public view, filtered on the typed time column | 33.4 / 43.8 ms | 26.5 / 49.0 ms |
+  | typed columns, document rebuilt in Node | 7.4 / 9.0 ms | 7.1 / 13.1 ms |
+
+  A filter on the view's `event_ms` reads the rebuilt document and cannot use the time index. Read-derived: the
+  follower window (`lib/storage/postgres-follower-window.js:81-109`) and the treatment time filter
+  (`lib/storage/postgres-filter.js:345`) use `event_ms`. Route lean reads to the typed columns with Node rebuild, as
+  [typed-core-extras](multitenancy-decisions.md#typed-core-extras) decided; the matched 1k comparison confirms it on
+  the product paths.
