@@ -42,7 +42,7 @@ BIG = 'bigger-tenant-runners-3jmrn8'
 SMALL = 'additional-apps-3jmx4l'
 PULL = 'k1-private-registry'
 ARTIFACTS = Path('/mnt/data/nightscout-workspace/artifacts')
-DEPLOY_REPO = Path('/mnt/data/nightscout-workspace/worktrees/deploy/p95-1k-matched-20261126')
+DEPLOY_REPO = Path(os.environ.get('P95_DEPLOY_REPO', '/mnt/data/nightscout-workspace/worktrees/deploy/p95-1k-matched-20261126'))
 SPEC = ARTIFACTS / 'bulk-fixture-20261125/prepaid/one1k/spec.json'   # the prepaid 1k generator spec, anchor added
 STEP_MS = 300_000
 DEADLINES = dict(setup=2700, seed=5400, settle=2700, cpu_window=600, reads=2400, arm=4 * 3600)

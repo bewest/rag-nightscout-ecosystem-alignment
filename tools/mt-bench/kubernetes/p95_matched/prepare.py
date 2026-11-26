@@ -30,10 +30,14 @@ import resource_budget  # noqa: E402
 WORK = Path('/mnt/data/nightscout-workspace')
 ART = WORK / 'artifacts'
 JSONNET = ART / 'staging-k8s-environment-20261117/tools/jsonnet-0.21.0/jsonnet'
-DEPLOY_REPO = WORK / 'worktrees/deploy/p95-1k-matched-20261126'
+DEPLOY_REPO = Path(os.environ.get('P95_DEPLOY_REPO', WORK / 'worktrees/deploy/p95-1k-matched-20261126'))
 BIG = 'bigger-tenant-runners-3jmrn8'
 SMALL = 'additional-apps-3jmx4l'
 PULL = 'k1-private-registry'
+# Prepaid node allocatable as read from the nodes (2026-11-26 brief): CPU millicores, memory bytes.
+_SCALE = float(os.environ.get('P95_ALLOCATABLE_SCALE', '1'))  # control only: scale below 1 must turn the fit red
+ALLOCATABLE = {BIG: dict(millicpus=int(3900 * _SCALE), memoryBytes=int(6.4 * 2**30 * _SCALE)),
+               SMALL: dict(millicpus=int(1900 * _SCALE), memoryBytes=int(2.9 * 2**30 * _SCALE))}
 LAST_LIVE_FIT = ART / 'bulk-fixture-20261125/prepaid/four1k/live-fit.json'
 POSTGRES_IMAGE = ('registry.digitalocean.com/staget1pal0/multienv@sha256:'
                   '99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15')
@@ -163,9 +167,14 @@ def main():
     cli.add_argument('--out', type=Path, required=True)
     cli.add_argument('--arm-b-image', default=None)
     cli.add_argument('--arm-b-core', default=ARMS['arm-b']['core'],
-                     help='lean core commit baked into the arm-B image (default the briefed freeze 22642341a)')
+                     help='lean core commit baked into the arm-B image (default the briefed freeze 22642341a; '
+                          'the join head for the one qualification)')
+    cli.add_argument('--arm-b-deploy', default=ARMS['arm-b']['deploy'],
+                     help='deploy commit for arm B; it must carry the storage-key namespace (071ac025d or a '
+                          'descendant such as the J6 pin aea80557)')
     args = cli.parse_args()
     ARMS['arm-b']['core'] = args.arm_b_core
+    ARMS['arm-b']['deploy'] = args.arm_b_deploy
     images = {'arm-a': ARM_A_IMAGE, 'arm-b': args.arm_b_image or PLACEHOLDER}
     live = json.loads(LAST_LIVE_FIT.read_bytes())
     report = {'basis': 'requests only; available = the fixture lane four1k preflight read of both workers '
@@ -190,6 +199,7 @@ def main():
                 available = {k: live[node]['available'][k] for k in total[node]}
                 fit[node] = {'availableAtLastRead': available, 'requests': total[node],
                              'slack': {k: available[k] - total[node][k] for k in total[node]}}
+            allocatable_slack = {node: {k: ALLOCATABLE[node][k] - total[node][k] for k in ALLOCATABLE[node]} for node in (BIG, SMALL)}
             ready = images[arm] != PLACEHOLDER
             write(folder / 'fit.json', dict(requested=total, phases=phases, tenants=1000, fit=fit, ready=ready,
                                             image=images[arm], source=ARMS[arm],
@@ -201,8 +211,9 @@ def main():
             report['arms'][arm] = {'ready': ready, 'image': images[arm], 'source': ARMS[arm], 'objects': len(objects),
                                    'manifestSha256': digest(objects), 'storageKeysEnv': keys,
                                    'fits': all(v >= 0 for n in fit.values() for v in n['slack'].values()),
-                                   'fit': fit}
-            print(arm, 'objects', len(objects), 'ready', ready, 'keys', keys, 'fits', report['arms'][arm]['fits'])
+                                   'fit': fit, 'allocatableSlack': allocatable_slack,
+                                   'fitsAllocatable': all(v >= 0 for n in allocatable_slack.values() for v in n.values())}
+            print(arm, 'objects', len(objects), 'ready', ready, 'keys', keys, 'fits(last live read)', report['arms'][arm]['fits'], 'fits(allocatable)', report['arms'][arm]['fitsAllocatable'], json.dumps(allocatable_slack))
         # Control: the arm-A inputs rendered with the arm-B deploy tree are byte-identical (the patch is inert when
         # storageKeysNamespace is null), and arm B rendered with the pinned deploy tree carries no namespace.
         a_on_b = select(render(inputs_for('arm-a', images['arm-a']), deploy_tree(ARMS['arm-b']['deploy'], scratch)))[0]
@@ -216,7 +227,10 @@ def main():
             'differingObjects': sorted({o['kind'] + '/' + o['metadata']['name'] for o in renders['arm-a']} ^
                                        {o['kind'] + '/' + o['metadata']['name'] for o in renders['arm-b']}),
         }
+        both = {node: {k: sum(report['arms'][a]['fit'][node]['requests'][k] for a in ARMS) for k in ALLOCATABLE[node]} for node in (BIG, SMALL)}
+        report['bothArmsAtOnce'] = {'requests': both, 'fitsAllocatable': all(ALLOCATABLE[n][k] >= both[n][k] for n in both for k in both[n])}
         print('controls', json.dumps(report['controls']))
+        print('both arms at once fit allocatable:', report['bothArmsAtOnce']['fitsAllocatable'])
     write(args.out / 'offline-fit.json', report)
 
 
