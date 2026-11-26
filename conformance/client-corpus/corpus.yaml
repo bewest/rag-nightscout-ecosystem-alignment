@@ -1,0 +1,3212 @@
+schema_version: 1
+corpus: nightscout-client-corpus
+purpose: Reference for compatibility per the client-corpus-reference decision. Every use cites source file:line at a pinned commit.
+clients:
+- id: androidaps
+  name: AndroidAPS
+  role: AID controller
+  repo: externals/AndroidAPS
+  pins:
+    master: 598e2eb39c7e15876e4c42876a2162bffcb4fe5f
+    dev: 7e1d537d49ab14430fa3821484fb1be9af628b03
+  consumer_report: reports/consumer-impact-15.0.9/clients/android/androidaps.md
+- id: trio
+  name: Trio
+  role: AID controller
+  repo: externals/Trio
+  pins:
+    primary: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+  consumer_report: reports/consumer-impact-15.0.9/clients/ios/Trio.md
+- id: loopfollow
+  name: LoopFollow
+  role: follower
+  repo: externals/LoopFollow
+  pins:
+    primary: 4a74b781ad6836dd77eccc03bb08a42749dd59a6
+  consumer_report: reports/consumer-impact-15.0.9/clients/ios/LoopFollow.md
+- id: xdrip
+  name: xDrip
+  role: CGM app (Android)
+  repo: externals/xDrip
+  pins:
+    primary: 1ed760048a0a1b3ddb78a4e717c84a7a7997af1b
+  consumer_report: reports/consumer-impact-15.0.9/clients/android/xdrip.md
+- id: xdripswift
+  name: xdripswift
+  role: CGM app (iOS)
+  repo: externals/xdripswift
+  pins:
+    primary: c268542e64626c564e626658fa9a6b90a059ada4
+  consumer_report: reports/consumer-impact-15.0.9/clients/ios/xdripswift.md
+- id: nightguard
+  name: nightguard
+  role: follower
+  repo: externals/nightguard
+  pins:
+    primary: 75404bd204e01c49bb73cf19f9ee54ab62a193df
+  consumer_report: reports/consumer-impact-15.0.9/clients/ios/nightguard.md
+- id: nightscoutkit
+  name: NightscoutKit (and Loop uploader)
+  role: library
+  repo: externals/NightscoutKit
+  pins:
+    primary: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+  consumer_report: reports/consumer-impact-15.0.9/clients/ios/NightscoutKit.md
+- id: loopcaregiver
+  name: LoopCaregiver
+  role: follower
+  repo: externals/LoopCaregiver
+  pins:
+    primary: 230571838ca93ad2efa65f1787202ec30c66e275
+  consumer_report: reports/consumer-impact-15.0.9/clients/ios/LoopCaregiver.md
+- id: nightscout-reporter
+  name: nightscout-reporter
+  role: reader
+  repo: externals/nightscout-reporter
+  pins:
+    primary: 518d61fb1d8d61bb127fd4de1c60e28278b39a62
+  consumer_report: reports/consumer-impact-15.0.9/clients/readers/nightscout-reporter.md
+- id: nightscout-connect
+  name: nightscout-connect
+  role: uploader/bridge
+  repo: externals/nightscout-connect
+  pins:
+    primary: 04102f9d260f0d21f6b6ff66d4afe27680bef37c
+  consumer_report: reports/consumer-impact-15.0.9/clients/uploaders/nightscout-connect.md
+- id: oref0
+  name: oref0
+  role: uploader/rig
+  repo: externals/oref0
+  pins:
+    primary: d219baf9559d62a8bb0bd42014192a2d7c0839ef
+  consumer_report: reports/consumer-impact-15.0.9/clients/uploaders/oref0.md
+- id: tconnectsync
+  name: tconnectsync
+  role: uploader
+  repo: externals/tconnectsync
+  pins:
+    primary: 7c4b2f4ddb560835c227aa75edd7dc3b57740d37
+  consumer_report: reports/consumer-impact-15.0.9/clients/uploaders/tconnectsync.md
+- id: cgm-remote-monitor
+  name: cgm-remote-monitor (own client and data loader)
+  role: server and web client
+  repo: externals/cgm-remote-monitor-official
+  pins:
+    official/dev: 79144cbd006e1137bd776ffd56560debdf880e81
+- id: glupredkit
+  name: GluPredKit
+  role: reader/analysis (census only)
+  repo: externals/GluPredKit
+  pins: {}
+  census_only: true
+- id: glycemicgpt
+  name: GlycemicGPT
+  role: reader/analysis (census only)
+  repo: externals/GlycemicGPT
+  pins: {}
+  census_only: true
+- id: cgmsim-lib
+  name: cgmsim-lib
+  role: reader/analysis (census only)
+  repo: externals/cgmsim-lib
+  pins: {}
+  census_only: true
+- id: oref-digital-twin
+  name: oref-digital-twin
+  role: reader/analysis (census only)
+  repo: externals/oref-digital-twin
+  pins: {}
+  census_only: true
+- id: nightscout-cgm-skill
+  name: nightscout-cgm-skill
+  role: reader/analysis (census only)
+  repo: externals/nightscout-cgm-skill
+  pins: {}
+  census_only: true
+uses:
+- id: trio-entries-sgv-follow
+  client: trio
+  collection: entries
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/entries/sgv.json
+  filter:
+  - field: dateString
+    op: $gte
+    value_type: string-iso8601-fractional-Z
+  limit:
+    param: count
+    value: 1600 (literal)
+  span: since last reading; count 1600
+  notes: Used when Nightscout is the CGM source. Error body decodes to [] so the failure is silent.
+  evidence:
+  - repo: Trio
+    commit: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+    path: Trio/Sources/Services/Network/Nightscout/NightscoutAPI.swift
+    lines: '74'
+    match: 'components.queryItems = [URLQueryItem(name: "count", value: "\(1600)")]'
+  - repo: Trio
+    commit: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+    path: Trio/Sources/Services/Network/Nightscout/NightscoutAPI.swift
+    lines: '77'
+    match: 'name: "find[dateString][$gte]",'
+  basis: read-derived
+- id: trio-treatments-carbs-read
+  client: trio
+  collection: treatments
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/treatments.json
+  filter:
+  - field: carbs
+    op: $exists
+    value_type: bool-literal-true
+  - field: created_at
+    op: $gt
+    value_type: string-iso8601-fractional-Z
+  - field: enteredBy
+    op: $ne
+    value_type: string (indexed $and, 5 clauses)
+  limit:
+    param: (none)
+    value: server default
+  span: since last fetch
+  notes: Nested indexed $and form is required by this client.
+  evidence:
+  - repo: Trio
+    commit: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+    path: Trio/Sources/Services/Network/Nightscout/NightscoutAPI.swift
+    lines: '125'
+    match: 'URLQueryItem(name: "find[carbs][$exists]", value: "true")'
+  - repo: Trio
+    commit: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+    path: Trio/Sources/Services/Network/Nightscout/NightscoutAPI.swift
+    lines: '111'
+    match: 'name: "find[$and][\(idx)][enteredBy][$ne]",'
+  - repo: Trio
+    commit: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+    path: Trio/Sources/Services/Network/Nightscout/NightscoutAPI.swift
+    lines: '133'
+    match: 'name: "find[created_at][$gt]",'
+  basis: read-derived
+- id: trio-treatments-temptarget-read
+  client: trio
+  collection: treatments
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/treatments.json
+  filter:
+  - field: eventType
+    op: eq (bare)
+    value_type: string with literal + (decoded as space)
+  - field: duration
+    op: $exists
+    value_type: bool-literal-true
+  span: since last fetch
+  evidence:
+  - repo: Trio
+    commit: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+    path: Trio/Sources/Services/Network/Nightscout/NightscoutAPI.swift
+    lines: '261'
+    match: 'URLQueryItem(name: "find[eventType]", value: "Temporary+Target"),'
+  - repo: Trio
+    commit: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+    path: Trio/Sources/Services/Network/Nightscout/NightscoutAPI.swift
+    lines: '262'
+    match: 'URLQueryItem(name: "find[duration][$exists]", value: "true")'
+  basis: read-derived
+- id: trio-delete-by-id
+  client: trio
+  collection: treatments
+  transport: v1
+  operations:
+  - delete
+  - filter
+  endpoint: DELETE /api/v1/treatments.json
+  filter:
+  - field: id
+    op: $eq
+    value_type: uuid-string upper-case
+  span: single record
+  notes: Filter-delete by the client-generated id field, never by _id. Carbs and insulin deletes use this form.
+  evidence:
+  - repo: Trio
+    commit: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+    path: Trio/Sources/Services/Network/Nightscout/NightscoutAPI.swift
+    lines: '168'
+    match: 'URLQueryItem(name: "find[id][$eq]", value: id)'
+  basis: read-derived
+- id: trio-delete-entries-or
+  client: trio
+  collection: entries
+  transport: v1
+  operations:
+  - delete
+  - filter
+  endpoint: DELETE /api/v1/entries.json
+  filter:
+  - field: id
+    op: $eq
+    value_type: uuid-string upper-case (inside $or)
+  - field: dateString
+    op: $eq
+    value_type: string-iso8601 (inside $or)
+  span: single record
+  notes: Census section 3.3 flags id on entries as a possible non-match (not run).
+  evidence:
+  - repo: Trio
+    commit: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+    path: Trio/Sources/Services/Network/Nightscout/NightscoutAPI.swift
+    lines: '196'
+    match: 'name: "find[$or][0][id][$eq]",'
+  - repo: Trio
+    commit: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+    path: Trio/Sources/Services/Network/Nightscout/NightscoutAPI.swift
+    lines: '200'
+    match: 'name: "find[$or][1][dateString][$eq]",'
+  basis: read-derived
+- id: trio-override-delete
+  client: trio
+  collection: treatments
+  transport: v1
+  operations:
+  - delete
+  - filter
+  endpoint: DELETE /api/v1/treatments.json
+  filter:
+  - field: created_at
+    op: $eq
+    value_type: string-iso8601-fractional-Z
+  - field: eventType
+    op: $eq
+    value_type: string Exercise
+  span: single record
+  notes: Edit is delete then re-POST.
+  evidence:
+  - repo: Trio
+    commit: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+    path: Trio/Sources/Services/Network/Nightscout/NightscoutAPI.swift
+    lines: '452'
+    match: 'URLQueryItem(name: "find[created_at][$eq]", value: createdAt),'
+  - repo: Trio
+    commit: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+    path: Trio/Sources/Services/Network/Nightscout/NightscoutAPI.swift
+    lines: '453'
+    match: 'URLQueryItem(name: "find[eventType][$eq]", value: OverrideStored.EventType.nsExercise.rawValue)'
+  basis: read-derived
+- id: trio-profile-read
+  client: trio
+  collection: profile
+  transport: v1
+  operations:
+  - read
+  endpoint: GET /api/v1/profile.json
+  limit:
+    param: count
+    value: '1'
+  span: latest profile
+  evidence:
+  - repo: Trio
+    commit: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+    path: Trio/Sources/Services/Network/Nightscout/NightscoutAPI.swift
+    lines: '518'
+    match: 'components.queryItems = [URLQueryItem(name: "count", value: "1")]'
+  basis: read-derived
+- id: trio-treatments-write
+  client: trio
+  collection: treatments
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/treatments.json (batches of 100)
+  write_fields:
+    eventType: string
+    created_at: timestamp-iso
+    enteredBy: string
+    id: uuid-string (own field, not _id)
+    duration: integer
+    rate: number
+    absolute: number
+    insulin: number
+    carbs: number
+    fat: number
+    protein: number
+    notes: string
+    targetTop: number
+    targetBottom: number
+    glucose: string
+    glucoseType: string
+    units: string
+    foodType: string
+    fpuID: string
+    raw_duration: object (declared PumpHistoryEvent; nil at every sampled construction site)
+    raw_rate: object (declared; nil at sampled sites)
+    bolus: object (declared; nil at sampled sites)
+  nonscalar_writes:
+  - raw_duration
+  - raw_rate
+  - bolus
+  notes: glucose is a String in the model although Nightscout declares a number for treatments.glucose. The three object fields are declared on the model but are nil at the sampled construction sites; not
+    run.
+  evidence:
+  - repo: Trio
+    commit: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+    path: Trio/Sources/Models/NightscoutTreatment.swift
+    lines: '9'
+    match: 'var eventType: PumpEventStored.EventType'
+  - repo: Trio
+    commit: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+    path: Trio/Sources/Models/NightscoutTreatment.swift
+    lines: '22'
+    match: 'var glucose: String?'
+  - repo: Trio
+    commit: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+    path: Trio/Sources/Models/NightscoutTreatment.swift
+    lines: '5'
+    match: 'var rawDuration: PumpHistoryEvent?'
+  - repo: Trio
+    commit: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+    path: Trio/Sources/APS/Storage/PumpHistoryStorage.swift
+    lines: '428'
+    match: 'rawDuration: nil,'
+  basis: read-derived
+- id: trio-devicestatus-write
+  client: trio
+  collection: devicestatus
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/devicestatus.json
+  write_fields:
+    device: string
+    openaps: object
+    pump: object
+    uploader: object
+  nonscalar_writes:
+  - openaps
+  - pump
+  - uploader
+  notes: No created_at, no _id; server stamps.
+  evidence:
+  - repo: Trio
+    commit: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+    path: Trio/Sources/Models/NightscoutStatus.swift
+    lines: '5'
+    match: 'let openaps: OpenAPSStatus'
+  - repo: Trio
+    commit: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+    path: Trio/Sources/Models/NightscoutStatus.swift
+    lines: '11'
+    match: 'let iob: IOBEntry?'
+  - repo: Trio
+    commit: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+    path: Trio/Sources/Models/NightscoutStatus.swift
+    lines: '12'
+    match: 'let suggested: Determination?'
+  - repo: Trio
+    commit: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+    path: Trio/Sources/Models/NightscoutStatus.swift
+    lines: '6'
+    match: 'let pump: NSPumpStatus'
+  basis: read-derived
+- id: trio-profile-write
+  client: trio
+  collection: profile
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/profile.json
+  write_fields:
+    defaultProfile: string
+    startDate: timestamp-iso
+    mills: integer
+    units: string
+    enteredBy: string
+    store: object
+    bundleIdentifier: string
+    deviceToken: string
+    isAPNSProduction: boolean
+    teamID: string
+    overridePresets: array
+    expirationDate: timestamp-iso
+  nonscalar_writes:
+  - store
+  - overridePresets
+  notes: 'No _id: every upload inserts a new document.'
+  evidence:
+  - repo: Trio
+    commit: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+    path: Trio/Sources/Models/NightscoutStatus.swift
+    lines: '53'
+    match: 'struct NightscoutProfileStore: JSON {'
+  - repo: Trio
+    commit: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+    path: Trio/Sources/Models/NightscoutStatus.swift
+    lines: '54'
+    match: 'let defaultProfile: String'
+  - repo: Trio
+    commit: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+    path: Trio/Sources/Models/NightscoutStatus.swift
+    lines: '55'
+    match: 'let startDate: Date'
+  - repo: Trio
+    commit: e41c9db37fa946f14047f5b07cfcd3aa5dd9ef6b
+    path: Trio/Sources/Models/NightscoutStatus.swift
+    lines: '40'
+    match: 'struct ScheduledNightscoutProfile: JSON {'
+  basis: read-derived
+- id: aaps-entries-first-load
+  client: androidaps
+  collection: entries
+  transport: v3
+  operations:
+  - read
+  - filter
+  - sort
+  endpoint: GET /api/v3/entries
+  sort:
+  - field: date
+    dir: desc
+  filter:
+  - field: type
+    op: eq (bare)
+    value_type: string sgv
+  span: first load, newest first
+  limit:
+    param: limit
+    value: 500 (RECORDS_TO_LOAD)
+  evidence:
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/networking/NightscoutApi.kt
+    lines: '108'
+    match: encodedParameters.append("sort\$desc", "date")
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/networking/NightscoutApi.kt
+    lines: '109'
+    match: encodedParameters.append("type", "sgv")
+  basis: read-derived
+- id: aaps-entries-newer-than
+  client: androidaps
+  collection: entries
+  transport: v3
+  operations:
+  - read
+  - filter
+  - sort
+  endpoint: GET /api/v3/entries
+  filter:
+  - field: date
+    op: $gt
+    value_type: epoch-ms-integer
+  sort:
+  - field: date
+    dir: asc
+  limit:
+    param: limit
+    value: '500'
+  span: paging forward from last stored date; first load 100 days then srvModified history
+  evidence:
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/networking/NightscoutApi.kt
+    lines: '116'
+    match: encodedParameters.append("date\$gt", date.toString())
+  - repo: AndroidAPS
+    commit: 598e2eb39c7e15876e4c42876a2162bffcb4fe5f
+    path: core/nssdk/src/main/kotlin/app/aaps/core/nssdk/networking/NightscoutRemoteService.kt
+    lines: '45'
+    match: 'suspend fun getSgvsNewerThan(@Query(value = "date\$gt", encoded = true) date: Long, @Query("limit") '
+  basis: read-derived
+- id: aaps-treatments-newer-than
+  client: androidaps
+  collection: treatments
+  transport: v3
+  operations:
+  - read
+  - filter
+  - sort
+  endpoint: GET /api/v3/treatments
+  filter:
+  - field: created_at
+    op: $gt
+    value_type: string-iso8601
+  sort:
+  - field: created_at
+    dir: asc
+  limit:
+    param: limit
+    value: '500'
+  span: first load then history
+  evidence:
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/networking/NightscoutApi.kt
+    lines: '149'
+    match: encodedParameters.append("created_at\$gt", createdAt)
+  - repo: AndroidAPS
+    commit: 598e2eb39c7e15876e4c42876a2162bffcb4fe5f
+    path: core/nssdk/src/main/kotlin/app/aaps/core/nssdk/networking/NightscoutRemoteService.kt
+    lines: '60'
+    match: 'suspend fun getTreatmentsNewerThan(@Query(value = "created_at\$gt", encoded = true) createdAt: Strin'
+  basis: read-derived
+- id: aaps-history-entries
+  client: androidaps
+  collection: entries
+  transport: v3
+  operations:
+  - history
+  endpoint: GET /api/v3/entries/history/{srvModified}
+  limit:
+    param: limit
+    value: '500'
+  span: incremental; no age bound found
+  evidence:
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/networking/NightscoutApi.kt
+    lines: '122'
+    match: nsUrl("v3", "entries", "history", from.toString()) {
+  basis: read-derived
+- id: aaps-history-treatments
+  client: androidaps
+  collection: treatments
+  transport: v3
+  operations:
+  - history
+  endpoint: GET /api/v3/treatments/history/{srvModified}
+  limit:
+    param: limit
+    value: '500'
+  span: incremental; no age bound found
+  evidence:
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/networking/NightscoutApi.kt
+    lines: '155'
+    match: nsUrl("v3", "treatments", "history", from.toString()) {
+  basis: read-derived
+- id: aaps-history-devicestatus
+  client: androidaps
+  collection: devicestatus
+  transport: v3
+  operations:
+  - history
+  endpoint: GET /api/v3/devicestatus/history/{srvModified}
+  limit:
+    param: limit
+    value: '500'
+  span: incremental; no age bound found
+  evidence:
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/networking/NightscoutApi.kt
+    lines: '184'
+    match: nsUrl("v3", "devicestatus", "history", from.toString())
+  basis: read-derived
+- id: aaps-history-profile
+  client: androidaps
+  collection: profile
+  transport: v3
+  operations:
+  - history
+  endpoint: GET /api/v3/profile/history/{srvModified}
+  limit:
+    param: limit
+    value: '10'
+  span: incremental; no age bound found
+  evidence:
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/networking/NightscoutApi.kt
+    lines: '225'
+    match: nsUrl("v3", "profile", "history", from.toString()) {
+  basis: read-derived
+- id: aaps-profile-read
+  client: androidaps
+  collection: profile
+  transport: v3
+  operations:
+  - read
+  - sort
+  - history
+  endpoint: GET /api/v3/profile; GET /api/v3/profile/history/{from}
+  sort:
+  - field: date
+    dir: desc
+  limit:
+    param: limit
+    value: 1 (last) / 10 (history)
+  evidence:
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/networking/NightscoutApi.kt
+    lines: '230'
+    match: suspend fun getLastProfile() = call(HttpMethod.Get, jsonObjectListSerializer) {
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/networking/NightscoutApi.kt
+    lines: '225'
+    match: nsUrl("v3", "profile", "history", from.toString()) {
+  basis: read-derived
+- id: aaps-food-read
+  client: androidaps
+  collection: food
+  transport: v3
+  operations:
+  - read
+  endpoint: GET /api/v3/food
+  limit:
+    param: limit
+    value: '1000'
+  evidence:
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/networking/NightscoutApi.kt
+    lines: '191'
+    match: nsUrl("v3", "food") { encodedParameters.append("limit", limit.toString()) }
+  basis: read-derived
+- id: aaps-treatments-edit-delete
+  client: androidaps
+  collection: treatments
+  transport: v3
+  operations:
+  - edit
+  - delete
+  endpoint: PATCH/DELETE /api/v3/treatments/{identifier}
+  notes: Soft delete (no permanent param). Always addresses by identifier, never _id.
+  evidence:
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/networking/NightscoutApi.kt
+    lines: '133'
+    match: call(HttpMethod.Patch, NSResponse.serializer(RemoteCreateUpdateResponse.serializer())) {
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/networking/NightscoutApi.kt
+    lines: '138'
+    match: call(HttpMethod.Delete, NSResponse.serializer(RemoteCreateUpdateResponse.serializer())) {
+  basis: read-derived
+- id: aaps-settings-write
+  client: androidaps
+  collection: settings
+  transport: v3
+  operations:
+  - write
+  - edit
+  - delete
+  endpoint: PUT/PATCH/DELETE /api/v3/settings/{identifier} (dev only)
+  write_fields:
+    (JsonObject): object
+  nonscalar_writes:
+  - (settings document)
+  notes: dev branch only. delete may carry permanent=true.
+  evidence:
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/networking/NightscoutApi.kt
+    lines: '266'
+    match: nsUrl("v3", "settings", identifier); jsonBody(settings)
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/networking/NightscoutApi.kt
+    lines: '271'
+    match: call(HttpMethod.Put, RemoteCreateUpdateResponse.serializer()) {
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/networking/NightscoutApi.kt
+    lines: '282'
+    match: permanent?.let { encodedParameters.append("permanent", it.toString()) }
+  basis: read-derived
+- id: aaps-treatments-write
+  client: androidaps
+  collection: treatments
+  transport: v3
+  operations:
+  - write
+  endpoint: POST /api/v3/treatments
+  write_fields:
+    identifier: string
+    date/mills: integer-ms
+    created_at: string-iso8601
+    eventType: string
+    device: string
+    glucose: number
+    units: string
+    carbs: number
+    protein: integer
+    fat: integer
+    insulin: number
+    duration: integer-minutes
+    absolute: number
+    percent: number
+    targetTop: number
+    targetBottom: number
+    profile: string
+    notes: string
+    enteredBy: string
+    pumpId: integer
+    pumpType: string
+    pumpSerial: string
+    isValid: boolean
+    isSMB: boolean
+    profileJson: string (JSON text)
+    bolusCalculatorResult: string (JSON text)
+    icfg: object
+  nonscalar_writes:
+  - icfg
+  notes: Nested documents travel as JSON text strings except icfg.
+  evidence:
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/remotemodel/RemoteTreatment.kt
+    lines: '25'
+    match: 'val identifier: String? = null, // string Main addressing, required field that identifies document i'
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/remotemodel/RemoteTreatment.kt
+    lines: '28'
+    match: '@SerialName("mills") val mills: Long? = null, // integer($int64) or string required timestamp when t'
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/remotemodel/RemoteTreatment.kt
+    lines: '31'
+    match: '@SerialName("created_at") val created_at: String? = null, // integer($int64) or string timestamp on '
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/remotemodel/RemoteTreatment.kt
+    lines: '50'
+    match: '@SerialName("carbs") val carbs: Double? = null, // number... Amount of carbs given.'
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/remotemodel/RemoteTreatment.kt
+    lines: '53'
+    match: '@SerialName("insulin") val insulin: Double? = null, // number... Amount of insulin, if any.'
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/remotemodel/RemoteTreatment.kt
+    lines: '55'
+    match: '@SerialName("duration") val duration: Long? = null, // number... Duration in minutes.'
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/remotemodel/RemoteTreatment.kt
+    lines: '89'
+    match: '@SerialName("icfg") val iCfg: RemoteICfg? = null, // long "Effective Profile Switch"'
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/remotemodel/RemoteTreatment.kt
+    lines: '92'
+    match: 'val bolusCalculatorResult: String? = null, // string "Bolus Wizard" json toString ex "bolusCalculato'
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/remotemodel/RemoteTreatment.kt
+    lines: '81'
+    match: '@SerialName("profileJson") val profileJson: String? = null, // string "Profile Switch" ex json toStr'
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/remotemodel/RemoteTreatment.kt
+    lines: '43'
+    match: 'val isValid: Boolean? = null, // boolean A flag set by the server only for deleted documents. This f'
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/remotemodel/RemoteTreatment.kt
+    lines: '76'
+    match: '@SerialName("pumpId") val pumpId: Long? = null, // long or "Meal Bolus", "Correction Bolus", "Combo '
+  basis: read-derived
+- id: aaps-entries-write
+  client: androidaps
+  collection: entries
+  transport: v3
+  operations:
+  - write
+  endpoint: POST /api/v3/entries
+  write_fields:
+    type: string
+    sgv: number
+    dateString: string-iso8601
+    device: string
+    direction: string
+    identifier: string
+    noise: number
+    filtered: number
+    unfiltered: number
+    units: string
+    mbg: number
+    isValid: boolean
+  notes: sgv is a Double on the wire model.
+  evidence:
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/remotemodel/RemoteEntry.kt
+    lines: '23'
+    match: '@SerialName("sgv") val sgv: Double? = null, // number The glucose reading. (only available for sgv t'
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/remotemodel/RemoteEntry.kt
+    lines: '24'
+    match: '@SerialName("dateString") val dateString: String? = null,'
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/remotemodel/RemoteEntry.kt
+    lines: '28'
+    match: '@SerialName("identifier") val identifier: String? = null,'
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/remotemodel/RemoteEntry.kt
+    lines: '37'
+    match: '@SerialName("isValid") val isValid: Boolean? = null, // A flag set by the server only for deleted do'
+  basis: read-derived
+- id: aaps-devicestatus-write
+  client: androidaps
+  collection: devicestatus
+  transport: v3
+  operations:
+  - write
+  endpoint: POST /api/v3/devicestatus
+  write_fields:
+    device: string
+    created_at: string-iso8601
+    date: integer-ms
+    uploaderBattery: integer
+    isCharging: boolean
+    pump: object
+    openaps: object (suggested/enacted/iob JsonObjects)
+    uploader: object
+  nonscalar_writes:
+  - pump
+  - openaps
+  - uploader
+  evidence:
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/remotemodel/RemoteDeviceStatus.kt
+    lines: '23'
+    match: '@SerialName("uploaderBattery") val uploaderBattery: Int? = null,// integer($int64)'
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/remotemodel/RemoteDeviceStatus.kt
+    lines: '29'
+    match: '@SerialName("openaps") val openaps: OpenAps? = null'
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/remotemodel/RemoteDeviceStatus.kt
+    lines: '28'
+    match: '@SerialName("pump") val pump: Pump? = null,'
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: core/nssdk/src/commonMain/kotlin/app/aaps/core/nssdk/remotemodel/RemoteDeviceStatus.kt
+    lines: '27'
+    match: '@SerialName("uploader") val uploader: Uploader? = null,'
+  basis: read-derived
+- id: aaps-v1-socket-writes
+  client: androidaps
+  collection: unspecified
+  transport: socket
+  operations:
+  - write
+  - edit
+  endpoint: 'socket.io main namespace: authorize, dbAdd, dbUpdate (3.4.x only; removed on dev)'
+  notes: 'Collections: treatments, entries, devicestatus, profile, food. Soft delete is dbUpdate with isValid:false; dbRemove and loadRetro are never sent. History window set by authorize.history (48 h).'
+  evidence:
+  - repo: AndroidAPS
+    commit: 598e2eb39c7e15876e4c42876a2162bffcb4fe5f
+    path: plugins/sync/src/main/kotlin/app/aaps/plugins/sync/nsclient/services/NSClientService.kt
+    lines: '621'
+    match: socket?.emit("dbAdd", message, NSAddAck(aapsLogger, rxBus, this, dateUtil, dataWorkerStorage, origin
+  - repo: AndroidAPS
+    commit: 598e2eb39c7e15876e4c42876a2162bffcb4fe5f
+    path: plugins/sync/src/main/kotlin/app/aaps/plugins/sync/nsclient/services/NSClientService.kt
+    lines: '603'
+    match: socket?.emit("dbUpdate", message, NSUpdateAck("dbUpdate", _id, aapsLogger, this, dateUtil, dataWorke
+  - repo: AndroidAPS
+    commit: 598e2eb39c7e15876e4c42876a2162bffcb4fe5f
+    path: plugins/sync/src/main/kotlin/app/aaps/plugins/sync/nsclient/services/NSClientService.kt
+    lines: '374'
+    match: socket?.emit("authorize", authMessage, ack)
+  basis: read-derived
+- id: loopfollow-entries
+  client: loopfollow
+  collection: entries
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/entries/sgv.json
+  filter:
+  - field: date
+    op: $gte
+    value_type: epoch-ms-integer
+  - field: type
+    op: $ne
+    value_type: string cal
+  limit:
+    param: count
+    value: 1152-5760 (days x 4 uploaders x 288)
+  span: 1-4 days plus optional yesterday overlay; stats 7-90 days (count up to 103680)
+  evidence:
+  - repo: LoopFollow
+    commit: 4a74b781ad6836dd77eccc03bb08a42749dd59a6
+    path: LoopFollow/Controllers/Nightscout/BGData.swift
+    lines: '73'
+    match: parameters["find[date][$gte]"] = "\(Int(date.timeIntervalSince1970 * 1000))"
+  - repo: LoopFollow
+    commit: 4a74b781ad6836dd77eccc03bb08a42749dd59a6
+    path: LoopFollow/Controllers/Nightscout/BGData.swift
+    lines: '76'
+    match: parameters["find[type][$ne]"] = "cal"
+  - repo: LoopFollow
+    commit: 4a74b781ad6836dd77eccc03bb08a42749dd59a6
+    path: LoopFollow/Controllers/Nightscout/BGData.swift
+    lines: '72'
+    match: parameters["count"] = "\(bgFetchDays * globalVariables.maxExpectedUploaders * 24 * 60 / 5)"
+  basis: read-derived
+- id: loopfollow-stats-entries
+  client: loopfollow
+  collection: entries
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/entries.json
+  filter:
+  - field: dateString
+    op: $gte
+    value_type: string-iso8601-Z
+  - field: type
+    op: $ne
+    value_type: string cal
+  limit:
+    param: count
+    value: days x 1152
+  span: 7/14/30/90 days or custom
+  evidence:
+  - repo: LoopFollow
+    commit: 4a74b781ad6836dd77eccc03bb08a42749dd59a6
+    path: LoopFollow/Stats/StatsDataFetcher.swift
+    lines: '30'
+    match: 'parameters["find[dateString][$gte]"] = utcISODateFormatter.string(from: startDate)'
+  basis: read-derived
+- id: loopfollow-treatments
+  client: loopfollow
+  collection: treatments
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/treatments.json
+  filter:
+  - field: created_at
+    op: $gte
+    value_type: string-iso8601-no-zone
+  - field: created_at
+    op: $lte
+    value_type: string-iso8601-no-zone
+  - field: created_at
+    op: $lt
+    value_type: string-iso8601-no-zone
+  limit:
+    param: count
+    value: max(days x 100, 5000); history view 100
+  span: download days to stats range
+  evidence:
+  - repo: LoopFollow
+    commit: 4a74b781ad6836dd77eccc03bb08a42749dd59a6
+    path: LoopFollow/Stats/StatsDataFetcher.swift
+    lines: '152'
+    match: '"find[created_at][$gte]": startTimeString,'
+  - repo: LoopFollow
+    commit: 4a74b781ad6836dd77eccc03bb08a42749dd59a6
+    path: LoopFollow/Stats/StatsDataFetcher.swift
+    lines: '153'
+    match: '"find[created_at][$lte]": currentTimeString,'
+  - repo: LoopFollow
+    commit: 4a74b781ad6836dd77eccc03bb08a42749dd59a6
+    path: LoopFollow/Treatments/TreatmentsView.swift
+    lines: '1085'
+    match: '"find[created_at][$lt]": endDateString,'
+  basis: read-derived
+- id: loopfollow-agers
+  client: loopfollow
+  collection: treatments
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/treatments.json
+  filter:
+  - field: eventType
+    op: eq (bare)
+    value_type: string Site Change / Sensor Start / Insulin Change
+  - field: created_at
+    op: $lte
+    value_type: string-iso8601-no-zone
+  limit:
+    param: count
+    value: '1'
+  span: latest of each
+  evidence:
+  - repo: LoopFollow
+    commit: 4a74b781ad6836dd77eccc03bb08a42749dd59a6
+    path: LoopFollow/Controllers/Nightscout/CAge.swift
+    lines: '12'
+    match: '"find[eventType]": NightscoutUtils.EventType.cage.rawValue,'
+  - repo: LoopFollow
+    commit: 4a74b781ad6836dd77eccc03bb08a42749dd59a6
+    path: LoopFollow/Controllers/Nightscout/CAge.swift
+    lines: '13'
+    match: '"find[created_at][$lte]": currentTimeString,'
+  basis: read-derived
+- id: loopfollow-profile
+  client: loopfollow
+  collection: profile
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/profiles.json
+  filter:
+  - field: startDate
+    op: $lte
+    value_type: string-iso8601-fractional (now+60s)
+  limit:
+    param: count
+    value: 1 (main); 1000 (remote diagnostics)
+  span: current profile
+  evidence:
+  - repo: LoopFollow
+    commit: 4a74b781ad6836dd77eccc03bb08a42749dd59a6
+    path: LoopFollow/Controllers/Nightscout/Profile.swift
+    lines: '13'
+    match: '"find[startDate][$lte]": formatter.string(from: Date().addingTimeInterval(60)),'
+  - repo: LoopFollow
+    commit: 4a74b781ad6836dd77eccc03bb08a42749dd59a6
+    path: LoopFollow/Controllers/Nightscout/Profile.swift
+    lines: '12'
+    match: '"count": "1",'
+  basis: read-derived
+- id: loopfollow-devicestatus
+  client: loopfollow
+  collection: devicestatus
+  transport: v1
+  operations:
+  - read
+  endpoint: GET /api/v1/devicestatus.json
+  limit:
+    param: count
+    value: 1 (main); 30 for treatment detail (report only)
+  span: latest status
+  unverified_claims:
+  - count 30 for treatment detail (report only)
+  evidence:
+  - repo: LoopFollow
+    commit: 4a74b781ad6836dd77eccc03bb08a42749dd59a6
+    path: LoopFollow/Controllers/Nightscout/DeviceStatus.swift
+    lines: '10'
+    match: 'let parameters = ["count": "1"]'
+  basis: read-derived
+- id: xdrip-follow-entries
+  client: xdrip
+  collection: entries
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/entries.json
+  filter:
+  - field: date
+    op: $gt
+    value_type: epoch-ms-long
+  limit:
+    param: count
+    value: int, computed
+  span: since last reading
+  evidence:
+  - repo: xDrip
+    commit: 1ed760048a0a1b3ddb78a4e717c84a7a7997af1b
+    path: app/src/main/java/com/eveningoutpost/dexdrip/cgm/nsfollow/NightscoutFollow.java
+    lines: '56'
+    match: Call<List<Entry>> getEntriesSince(@Header("api-secret") String secret, @Query("count") int count, @Q
+  basis: read-derived
+- id: xdrip-treatment-lookup
+  client: xdrip
+  collection: treatments
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/treatments.json
+  filter:
+  - field: uuid
+    op: eq (bare)
+    value_type: uuid-string
+  span: single record
+  notes: Used to resolve _id before DELETE.
+  evidence:
+  - repo: xDrip
+    commit: 1ed760048a0a1b3ddb78a4e717c84a7a7997af1b
+    path: app/src/main/java/com/eveningoutpost/dexdrip/utilitymodels/NightscoutUploader.java
+    lines: '156'
+    match: Call<ResponseBody> findTreatmentByUUID(@Header("api-secret") String secret, @Query("find[uuid]") Str
+  basis: read-derived
+- id: xdrip-treatment-delete
+  client: xdrip
+  collection: treatments
+  transport: v1
+  operations:
+  - delete
+  endpoint: DELETE /api/v1/treatments/{_id}
+  notes: Hard delete by 24-hex _id, no count.
+  evidence:
+  - repo: xDrip
+    commit: 1ed760048a0a1b3ddb78a4e717c84a7a7997af1b
+    path: app/src/main/java/com/eveningoutpost/dexdrip/utilitymodels/NightscoutUploader.java
+    lines: '158'
+    match: '@DELETE("treatments/{id}")'
+  basis: read-derived
+- id: xdrip-treatments-write
+  client: xdrip
+  collection: treatments
+  transport: v1
+  operations:
+  - write
+  - edit
+  endpoint: PUT /api/v1/treatments (upsert, one per request)
+  write_fields:
+    _id: identifier-hex24 (derived from uuid or md5)
+    timestamp: integer-ms
+    eventType: string
+    enteredBy: string
+    notes: string
+    uuid: string
+    carbs: number
+    insulin: number
+    insulinInjections: string (JSON text)
+    created_at: string-iso8601
+    sysTime: string-iso8601
+  notes: insulinInjections is a JSON string in the code read; whether it is a JSONArray on the wire was not traced.
+  evidence:
+  - repo: xDrip
+    commit: 1ed760048a0a1b3ddb78a4e717c84a7a7997af1b
+    path: app/src/main/java/com/eveningoutpost/dexdrip/utilitymodels/NightscoutUploader.java
+    lines: '780'
+    match: record.put("timestamp", treatment.timestamp);
+  - repo: xDrip
+    commit: 1ed760048a0a1b3ddb78a4e717c84a7a7997af1b
+    path: app/src/main/java/com/eveningoutpost/dexdrip/utilitymodels/NightscoutUploader.java
+    lines: '786'
+    match: record.put("insulin", treatment.insulin);
+  - repo: xDrip
+    commit: 1ed760048a0a1b3ddb78a4e717c84a7a7997af1b
+    path: app/src/main/java/com/eveningoutpost/dexdrip/utilitymodels/NightscoutUploader.java
+    lines: '245'
+    match: public static String uuid_to_id(String uuid) {
+  basis: read-derived
+- id: xdrip-entries-write
+  client: xdrip
+  collection: entries
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/entries
+  write_fields:
+    device: string
+    date: integer-ms
+    dateString: string-iso8601
+    sgv: integer
+    delta: number
+    direction: string
+    type: string
+    filtered: number
+    unfiltered: number
+    rssi: integer
+    noise: number
+    sysTime: string-iso8601
+    mbg: number
+    slope: number
+    intercept: number
+    scale: number
+  evidence:
+  - repo: xDrip
+    commit: 1ed760048a0a1b3ddb78a4e717c84a7a7997af1b
+    path: app/src/main/java/com/eveningoutpost/dexdrip/utilitymodels/NightscoutUploader.java
+    lines: '679'
+    match: json.put("sgv", (int) record.calculated_value);
+  - repo: xDrip
+    commit: 1ed760048a0a1b3ddb78a4e717c84a7a7997af1b
+    path: app/src/main/java/com/eveningoutpost/dexdrip/utilitymodels/NightscoutUploader.java
+    lines: '689'
+    match: json.put("unfiltered", record.usedRaw() * 1000);
+  - repo: xDrip
+    commit: 1ed760048a0a1b3ddb78a4e717c84a7a7997af1b
+    path: app/src/main/java/com/eveningoutpost/dexdrip/utilitymodels/NightscoutUploader.java
+    lines: '692'
+    match: json.put("sysTime", format.format(record.timestamp));
+  basis: read-derived
+- id: xdripswift-follow
+  client: xdripswift
+  collection: entries
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/entries/sgv.json
+  filter:
+  - field: date
+    op: $gte
+    value_type: epoch-ms-int64
+  limit:
+    param: count
+    value: 2-1921 computed
+  span: up to 1 day backfill
+  evidence:
+  - repo: xdripswift
+    commit: c268542e64626c564e626658fa9a6b90a059ada4
+    path: xDrip/Managers/Nightscout/Endpoint+Nightscout.swift
+    lines: '27'
+    match: '// Nightscout API v1 supports find[date][$gte] for timestamp-bounded reads:'
+  - repo: xdripswift
+    commit: c268542e64626c564e626658fa9a6b90a059ada4
+    path: xDrip/Managers/Nightscout/Endpoint+Nightscout.swift
+    lines: '31'
+    match: 'URLQueryItem(name: "count", value: count.description),'
+  basis: read-derived
+- id: xdripswift-import
+  client: xdripswift
+  collection: entries
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/entries.json
+  filter:
+  - field: date
+    op: $gte
+    value_type: epoch-ms-int64
+  - field: date
+    op: $lt
+    value_type: epoch-ms-int64
+  limit:
+    param: count
+    value: '2000'
+  span: optional import up to 365 days, interval-split when a page is full
+  evidence:
+  - repo: xdripswift
+    commit: c268542e64626c564e626658fa9a6b90a059ada4
+    path: xDrip/Managers/Nightscout/NightscoutImportService.swift
+    lines: '993'
+    match: 'URLQueryItem(name: "find[date][$gte]", value: String(Int64(interval.start.timeIntervalSince1970 * 1_'
+  - repo: xdripswift
+    commit: c268542e64626c564e626658fa9a6b90a059ada4
+    path: xDrip/Managers/Nightscout/NightscoutImportService.swift
+    lines: '994'
+    match: 'URLQueryItem(name: "find[date][$lt]", value: String(Int64(interval.end.timeIntervalSince1970 * 1_000'
+  basis: read-derived
+- id: xdripswift-import-treatments
+  client: xdripswift
+  collection: treatments
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/treatments.json (and devicestatus.json)
+  filter:
+  - field: created_at
+    op: $gte
+    value_type: string-iso8601
+  - field: created_at
+    op: $lt
+    value_type: string-iso8601
+  limit:
+    param: count
+    value: '1000'
+  span: up to 365 days
+  evidence:
+  - repo: xdripswift
+    commit: c268542e64626c564e626658fa9a6b90a059ada4
+    path: xDrip/Managers/Nightscout/NightscoutImportService.swift
+    lines: '1012'
+    match: 'URLQueryItem(name: "find[created_at][$gte]", value: Self.iso8601String(from: interval.start)),'
+  - repo: xdripswift
+    commit: c268542e64626c564e626658fa9a6b90a059ada4
+    path: xDrip/Managers/Nightscout/NightscoutImportService.swift
+    lines: '1013'
+    match: 'URLQueryItem(name: "find[created_at][$lt]", value: Self.iso8601String(from: interval.end))'
+  basis: read-derived
+- id: xdripswift-treatment-reconcile
+  client: xdripswift
+  collection: treatments
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/treatments?find[_id]=..&count=1; bulk download by created_at
+  filter:
+  - field: created_at
+    op: $gte
+    value_type: string-iso8601
+  - field: _id
+    op: eq (bare)
+    value_type: identifier-hex24
+  limit:
+    param: count
+    value: '1'
+  span: last 24 h
+  notes: 2xx with empty array marks the local treatment deleted.
+  evidence:
+  - repo: xdripswift
+    commit: c268542e64626c564e626658fa9a6b90a059ada4
+    path: xDrip/Managers/Nightscout/NightscoutSyncManager.swift
+    lines: '1152'
+    match: 'let queries = [URLQueryItem(name: "find[created_at][$gte]", value: String(Date(timeIntervalSinceNow:'
+  - repo: xdripswift
+    commit: c268542e64626c564e626658fa9a6b90a059ada4
+    path: xDrip/Managers/Nightscout/NightscoutSyncManager.swift
+    lines: '1215'
+    match: 'let queries = [URLQueryItem(name: "find[_id]", value: remoteID), URLQueryItem(name: "count", value: '
+  basis: read-derived
+- id: xdripswift-delete-by-date-in
+  client: xdripswift
+  collection: entries
+  transport: v1
+  operations:
+  - delete
+  - filter
+  endpoint: DELETE /api/v1/entries.json
+  filter:
+  - field: date
+    op: $in
+    value_type: epoch-ms-int64 array, <=50 values
+  - field: type
+    op: eq (bare)
+    value_type: string sgv
+  span: <=50 timestamps per request
+  notes: Census (reports/v1-query-census) lists no $in; this is a v1 $in use.
+  evidence:
+  - repo: xdripswift
+    commit: c268542e64626c564e626658fa9a6b90a059ada4
+    path: xDrip/Managers/Nightscout/NightscoutSyncManager.swift
+    lines: '801'
+    match: 'URLQueryItem(name: "find[date][$in][]", value: String($0.toMillisecondsAsInt64()))'
+  - repo: xdripswift
+    commit: c268542e64626c564e626658fa9a6b90a059ada4
+    path: xDrip/Managers/Nightscout/NightscoutSyncManager.swift
+    lines: '775'
+    match: 'URLQueryItem(name: "find[type]", value: "sgv"),'
+  basis: read-derived
+- id: xdripswift-entries-write
+  client: xdripswift
+  collection: entries
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/entries
+  write_fields:
+    _id: string (24 random alphanumeric, not hex)
+    device: string
+    date: integer-ms
+    dateString: string-iso8601
+    type: string
+    sgv: integer
+    direction: string
+    filtered: number
+    unfiltered: number
+    noise: integer
+    sysTime: string-iso8601
+  evidence:
+  - repo: xdripswift
+    commit: c268542e64626c564e626658fa9a6b90a059ada4
+    path: xDrip/Managers/Nightscout/BgReading+Nightscout.swift
+    lines: '14'
+    match: '"sgv": Int(finalValue.round(toDecimalPlaces: 0)),'
+  - repo: xdripswift
+    commit: c268542e64626c564e626658fa9a6b90a059ada4
+    path: xDrip/Managers/Nightscout/BgReading+Nightscout.swift
+    lines: '9'
+    match: '"_id": id,'
+  - repo: xdripswift
+    commit: c268542e64626c564e626658fa9a6b90a059ada4
+    path: xDrip/Managers/Nightscout/BgReading+Nightscout.swift
+    lines: '11'
+    match: '"date": timeStamp.toMillisecondsAsInt64(),'
+  basis: read-derived
+- id: xdripswift-treatments-write
+  client: xdripswift
+  collection: treatments
+  transport: v1
+  operations:
+  - write
+  - edit
+  - delete
+  endpoint: POST/PUT /api/v1/treatments, DELETE /api/v1/treatments/{_id}
+  write_fields:
+    _id: identifier-hex24 or random alphanumeric
+    enteredBy: string
+    eventTime: string-iso8601
+    eventType: string
+    insulin: number
+    carbs: number
+    duration: number
+    glucose: number
+    glucoseType: string
+    units: string
+    rate: number
+  notes: created_at is not sent on PUT; server derives it.
+  evidence:
+  - repo: xdripswift
+    commit: c268542e64626c564e626658fa9a6b90a059ada4
+    path: xDrip/Core Data/classes/TreatmentEntry+CoreDataClass.swift
+    lines: '179'
+    match: '"eventTime": self.date.ISOStringFromDate(reuseDateFormatter: reuseDateFormatter),'
+  - repo: xdripswift
+    commit: c268542e64626c564e626658fa9a6b90a059ada4
+    path: xDrip/Core Data/classes/TreatmentEntry+CoreDataClass.swift
+    lines: '193'
+    match: dict["insulin"] = self.value
+  - repo: xdripswift
+    commit: c268542e64626c564e626658fa9a6b90a059ada4
+    path: xDrip/Core Data/classes/TreatmentEntry+CoreDataClass.swift
+    lines: '207'
+    match: dict["rate"] = self.value
+  basis: read-derived
+- id: nightguard-v3-entries
+  client: nightguard
+  collection: entries
+  transport: v3
+  operations:
+  - read
+  - filter
+  - sort
+  endpoint: GET /api/v3/entries
+  filter:
+  - field: date
+    op: $gte
+    value_type: epoch-ms
+  - field: date
+    op: $lt
+    value_type: epoch-ms
+  - field: type
+    op: $in
+    value_type: pipe-joined string sgv|mbg (2 values)
+  sort:
+  - field: date
+    dir: desc
+  limit:
+    param: limit
+    value: 20 / 500 / 2..100 / none (stats pages with skip, up to 32 pages)
+  span: display reads up to 1 day; statistics up to 32 pages
+  fields:
+  - date
+  - sgv
+  - identifier
+  - _id
+  evidence:
+  - repo: nightguard
+    commit: 75404bd204e01c49bb73cf19f9ee54ab62a193df
+    path: nightguard/external/NightscoutService.swift
+    lines: '808'
+    match: '"date$gte": "\(streamCutoffMillis)",'
+  - repo: nightguard
+    commit: 75404bd204e01c49bb73cf19f9ee54ab62a193df
+    path: nightguard/external/NightscoutService.swift
+    lines: '1065'
+    match: '"date$lt": "\(to)",'
+  - repo: nightguard
+    commit: 75404bd204e01c49bb73cf19f9ee54ab62a193df
+    path: nightguard/external/NightscoutService.swift
+    lines: '810'
+    match: '"type$in": "sgv|mbg",'
+  basis: read-derived
+- id: nightguard-v3-treatments
+  client: nightguard
+  collection: treatments
+  transport: v3
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v3/treatments
+  filter:
+  - field: eventType
+    op: $eq
+    value_type: string
+  - field: eventType
+    op: $in
+    value_type: pipe-joined string, 4 values with spaces
+  - field: created_at
+    op: $gte
+    value_type: string-iso8601
+  limit:
+    param: limit
+    value: 1 / 500
+  span: since start of day or days back
+  evidence:
+  - repo: nightguard
+    commit: 75404bd204e01c49bb73cf19f9ee54ab62a193df
+    path: nightguard/external/NightscoutService.swift
+    lines: '1783'
+    match: '"eventType$eq": eventType.rawValue,'
+  - repo: nightguard
+    commit: 75404bd204e01c49bb73cf19f9ee54ab62a193df
+    path: nightguard/external/NightscoutService.swift
+    lines: '1784'
+    match: '"created_at$gte": daysBackInTime.convertToIsoDateTime(),'
+  - repo: nightguard
+    commit: 75404bd204e01c49bb73cf19f9ee54ab62a193df
+    path: nightguard/external/NightscoutService.swift
+    lines: '2042'
+    match: '"eventType$in": "Carb Correction|Meal Bolus|Correction Bolus|Bolus Wizard",'
+  basis: read-derived
+- id: nightguard-v1-fallback-entries
+  client: nightguard
+  collection: entries
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/entries.json (fallback when /api/v3/version is 404/405)
+  filter:
+  - field: date
+    op: $gt
+    value_type: epoch-ms-double-as-string (may carry a fraction)
+  - field: date
+    op: $lte
+    value_type: epoch-ms-double-as-string
+  limit:
+    param: count
+    value: '1440'
+  span: range reads
+  evidence:
+  - repo: nightguard
+    commit: 75404bd204e01c49bb73cf19f9ee54ab62a193df
+    path: nightguard/external/NightscoutService.swift
+    lines: '1049'
+    match: '"find[date][$gt]": "\(from)",'
+  - repo: nightguard
+    commit: 75404bd204e01c49bb73cf19f9ee54ab62a193df
+    path: nightguard/external/NightscoutService.swift
+    lines: '1050'
+    match: '"find[date][$lte]": "\(to)",'
+  - repo: nightguard
+    commit: 75404bd204e01c49bb73cf19f9ee54ab62a193df
+    path: nightguard/external/NightscoutService.swift
+    lines: '1051'
+    match: '"count": "1440"'
+  basis: read-derived
+- id: nightguard-v1-fallback-treatments
+  client: nightguard
+  collection: treatments
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/treatments.json
+  filter:
+  - field: eventType
+    op: eq (bare)
+    value_type: string
+  - field: created_at
+    op: $gte
+    value_type: string-iso8601
+  limit:
+    param: count
+    value: 1 / 500
+  evidence:
+  - repo: nightguard
+    commit: 75404bd204e01c49bb73cf19f9ee54ab62a193df
+    path: nightguard/external/NightscoutService.swift
+    lines: '1775'
+    match: '"find[eventType]" : eventType.rawValue,'
+  - repo: nightguard
+    commit: 75404bd204e01c49bb73cf19f9ee54ab62a193df
+    path: nightguard/external/NightscoutService.swift
+    lines: '1776'
+    match: '"find[created_at][$gte]" : daysBackInTime.convertToIsoDateTime(),'
+  basis: read-derived
+- id: nightguard-treatments-write
+  client: nightguard
+  collection: treatments
+  transport: v3
+  operations:
+  - write
+  endpoint: POST /api/v3/treatments (v1 POST /api/v1/treatments fallback)
+  write_fields:
+    date: integer-ms
+    created_at: string-iso8601
+    mills: integer-ms
+    app: string
+    enteredBy: string
+    (caller fields): eventType, duration, notes, carbs etc. set by callers; types not enumerated here
+  notes: Caller-supplied fields were not enumerated. The v1 fallback sends a meaningless now= query value.
+  unverified_claims:
+  - caller field list (report only)
+  evidence:
+  - repo: nightguard
+    commit: 75404bd204e01c49bb73cf19f9ee54ab62a193df
+    path: nightguard/external/NightscoutService.swift
+    lines: '1938'
+    match: document["date"] = eventDate.toUTCMillis()
+  - repo: nightguard
+    commit: 75404bd204e01c49bb73cf19f9ee54ab62a193df
+    path: nightguard/external/NightscoutService.swift
+    lines: '1941'
+    match: document["created_at"] = eventDate.convertToIsoDateTime()
+  - repo: nightguard
+    commit: 75404bd204e01c49bb73cf19f9ee54ab62a193df
+    path: nightguard/external/NightscoutService.swift
+    lines: '1942'
+    match: document["mills"] = eventDate.toUTCMillis()
+  - repo: nightguard
+    commit: 75404bd204e01c49bb73cf19f9ee54ab62a193df
+    path: nightguard/external/NightscoutService.swift
+    lines: '1940'
+    match: document["enteredBy"] = "nightguard"
+  - repo: nightguard
+    commit: 75404bd204e01c49bb73cf19f9ee54ab62a193df
+    path: nightguard/external/NightscoutService.swift
+    lines: '1781'
+    match: 'path: "api/v3/treatments",'
+  basis: read-derived
+- id: nightscoutkit-read-entries
+  client: nightscoutkit
+  collection: entries
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/entries.json
+  filter:
+  - field: dateString
+    op: $gte
+    value_type: string-iso8601 (entries)
+  - field: dateString
+    op: $lte
+    value_type: string-iso8601 (entries)
+  limit:
+    param: count
+    value: optional; 24 from Loop remote CGM (minutes/5*2)
+  span: caller-chosen interval; 60 minutes in Loop remote CGM
+  notes: One shared query builder in NightscoutClient.swift serves all four collections.
+  evidence:
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/NightscoutClient.swift
+    lines: '302'
+    match: 'URLQueryItem(name: "find[dateString][$gte]", value: TimeFormat.timestampStrFromDate(dateInterval.sta'
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/NightscoutClient.swift
+    lines: '193'
+    match: 'queryItems.append(URLQueryItem(name: "count", value: String(maxCount)))'
+  basis: read-derived
+- id: nightscoutkit-read-treatments
+  client: nightscoutkit
+  collection: treatments
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/treatments.json
+  filter:
+  - field: created_at
+    op: $gte
+    value_type: string-iso8601
+  - field: created_at
+    op: $lte
+    value_type: string-iso8601
+  limit:
+    param: count
+    value: optional; 24 from Loop remote CGM (minutes/5*2)
+  span: caller-chosen interval; 60 minutes in Loop remote CGM
+  notes: One shared query builder in NightscoutClient.swift serves all four collections.
+  evidence:
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/NightscoutClient.swift
+    lines: '226'
+    match: 'URLQueryItem(name: "find[created_at][$gte]", value: TimeFormat.timestampStrFromDate(dateInterval.sta'
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/NightscoutClient.swift
+    lines: '193'
+    match: 'queryItems.append(URLQueryItem(name: "count", value: String(maxCount)))'
+  basis: read-derived
+- id: nightscoutkit-read-devicestatus
+  client: nightscoutkit
+  collection: devicestatus
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/devicestatus.json
+  filter:
+  - field: created_at
+    op: $gte
+    value_type: string-iso8601
+  - field: created_at
+    op: $lte
+    value_type: string-iso8601
+  limit:
+    param: count
+    value: optional; 24 from Loop remote CGM (minutes/5*2)
+  span: caller-chosen interval; 60 minutes in Loop remote CGM
+  notes: One shared query builder in NightscoutClient.swift serves all four collections.
+  evidence:
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/NightscoutClient.swift
+    lines: '226'
+    match: 'URLQueryItem(name: "find[created_at][$gte]", value: TimeFormat.timestampStrFromDate(dateInterval.sta'
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/NightscoutClient.swift
+    lines: '193'
+    match: 'queryItems.append(URLQueryItem(name: "count", value: String(maxCount)))'
+  basis: read-derived
+- id: nightscoutkit-read-profile
+  client: nightscoutkit
+  collection: profile
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/profile.json
+  filter:
+  - field: startDate
+    op: $gte
+    value_type: string-iso8601
+  - field: startDate
+    op: $lte
+    value_type: string-iso8601
+  limit:
+    param: count
+    value: optional; 24 from Loop remote CGM (minutes/5*2)
+  span: caller-chosen interval; 60 minutes in Loop remote CGM
+  notes: One shared query builder in NightscoutClient.swift serves all four collections.
+  evidence:
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/NightscoutClient.swift
+    lines: '188'
+    match: 'URLQueryItem(name: "find[startDate][$gte]", value: TimeFormat.timestampStrFromDate(dateInterval.star'
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/NightscoutClient.swift
+    lines: '193'
+    match: 'queryItems.append(URLQueryItem(name: "count", value: String(maxCount)))'
+  basis: read-derived
+- id: nightscoutkit-treatments-write
+  client: nightscoutkit
+  collection: treatments
+  transport: v1
+  operations:
+  - write
+  - edit
+  - delete
+  endpoint: POST /api/v1/treatments (<=1000), PUT /api/v1/treatments, DELETE /api/v1/treatments/{_id}
+  write_fields:
+    created_at: string-iso8601
+    timestamp: string-iso8601
+    enteredBy: string
+    _id: 'identifier (override: upper-case UUID; carbs PUT: hex24)'
+    notes: string
+    eventType: string
+    insulinType: string
+    syncIdentifier: string
+    type: string
+    insulin: number
+    programmed: number
+    unabsorbed: number
+    duration: number-minutes
+    automatic: boolean
+    carbs: number
+    absorptionTime: number-minutes
+    glucose: number
+    glucoseType: string
+    units: string
+    foodType: string
+    userEnteredAt: string-iso8601
+    userLastModifiedAt: string-iso8601
+    temp: string
+    rate: number
+    absolute: number
+    amount: number
+    reason: string
+  notes: Loop dose POSTs carry syncIdentifier instead of _id; override treatments use an upper-case UUID as _id and DELETE /treatments/<UUID>.
+  evidence:
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/Models/Treatments/NightscoutTreatment.swift
+    lines: '111'
+    match: rval["_id"] = id
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/Models/Treatments/BolusNightscoutTreatment.swift
+    lines: '60'
+    match: rval["programmed"] = programmed
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/Models/Treatments/CarbCorrectionNightscoutTreatment.swift
+    lines: '89'
+    match: rval["absorptionTime"] = absorptionTime.minutes
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/Models/Treatments/TempBasalNightscoutTreatment.swift
+    lines: '64'
+    match: rval["rate"] = rate
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/NightscoutClient.swift
+    lines: '448'
+    match: 'callNS(json, url: url, method: "PUT") { (result) in'
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/NightscoutClient.swift
+    lines: '437'
+    match: 'callNS(nil, url: url, method: "DELETE") { (result) in'
+  basis: read-derived
+- id: nightscoutkit-entries-write
+  client: nightscoutkit
+  collection: entries
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/entries
+  write_fields:
+    date: number-ms (floating, timeIntervalSince1970*1000)
+    dateString: string-iso8601
+  notes: Other entry keys not located in this pass.
+  evidence:
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/Models/GlucoseEntry.swift
+    lines: '103'
+    match: '"date": date.timeIntervalSince1970 * 1000,'
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/Models/GlucoseEntry.swift
+    lines: '104'
+    match: '"dateString": TimeFormat.timestampStrFromDate(date)'
+  basis: read-derived
+- id: nightscoutkit-devicestatus-write
+  client: nightscoutkit
+  collection: devicestatus
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/devicestatus (<=50 per batch)
+  write_fields:
+    device: string
+    created_at: string-iso8601
+    pump: object
+    uploader: object
+    loop: object
+    radioAdapter: object
+    override: object
+    identifier: string
+  nonscalar_writes:
+  - pump
+  - uploader
+  - loop
+  - radioAdapter
+  - override
+  evidence:
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/Models/DeviceStatus.swift
+    lines: '41'
+    match: rval["pump"] = pump.dictionaryRepresentation
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/Models/DeviceStatus.swift
+    lines: '49'
+    match: rval["loop"] = loop.dictionaryRepresentation
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/Models/DeviceStatus.swift
+    lines: '57'
+    match: rval["override"] = override.dictionaryRepresentation
+  basis: read-derived
+- id: nightscoutkit-profile-write
+  client: nightscoutkit
+  collection: profile
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/profile (array of <=400)
+  write_fields:
+    defaultProfile: string
+    startDate: string-iso8601
+    mills: string (numeric text, not number)
+    units: string
+    enteredBy: string
+    loopSettings: object
+    store: object
+    isAPNSProduction: boolean
+    carbs_hr: string "0"
+    delay: string "0"
+    dia: number
+    target_low: array
+    target_high: array
+    sens: array
+    basal: array
+    carbratio: array
+  nonscalar_writes:
+  - loopSettings
+  - store
+  - target_low
+  - target_high
+  - sens
+  - basal
+  - carbratio
+  notes: mills is written as a string.
+  evidence:
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/Models/ProfileSet.swift
+    lines: '153'
+    match: '"mills": mills,'
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/Models/ProfileSet.swift
+    lines: '156'
+    match: '"loopSettings": settings.dictionaryRepresentation,'
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/Models/ProfileSet.swift
+    lines: '84'
+    match: '"carbs_hr": "0",'
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/Models/ProfileSet.swift
+    lines: '157'
+    match: '"store": dictProfiles'
+  basis: read-derived
+- id: loop-profile-current
+  client: nightscoutkit
+  collection: profile
+  transport: v1
+  operations:
+  - read
+  endpoint: GET /api/v1/profile/current
+  notes: Anchor is the endpoint enum; call site is in NightscoutService (LoopWorkspace submodule), cited in the 15.0.9 report only.
+  unverified_claims:
+  - profile/current call site (report only)
+  evidence:
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/NightscoutClient.swift
+    lines: '13'
+    match: case entries = "/api/v1/entries"
+  basis: read-derived
+- id: loopcaregiver-read-entries
+  client: loopcaregiver
+  collection: entries
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/entries.json via the gestrich/NightscoutKit fork
+  filter:
+  - field: dateString
+    op: $gte
+    value_type: string-iso8601
+  - field: dateString
+    op: $lte
+    value_type: string-iso8601
+  limit:
+    param: count
+    value: 5760 (entries, treatments); none for devicestatus
+  span: 24 h lookback (devicestatus 2 h)
+  notes: Filter keys come from the fork gestrich/NightscoutKit d63fb73, which is not checked out in externals; only the count arithmetic is verified here.
+  unverified_claims:
+  - fork query keys (report only)
+  evidence:
+  - repo: LoopCaregiver
+    commit: 230571838ca93ad2efa65f1787202ec30c66e275
+    path: LoopCaregiverKit/Sources/LoopCaregiverKit/Nightscout/NightscoutDataSource.swift
+    lines: '111'
+    match: static func maxFetchCount() -> Int {
+  - repo: LoopCaregiver
+    commit: 230571838ca93ad2efa65f1787202ec30c66e275
+    path: LoopCaregiverKit/Sources/LoopCaregiverKit/Nightscout/NightscoutDataSource.swift
+    lines: '117'
+    match: return Int(minutes * 2)
+  basis: read-derived
+- id: loopcaregiver-read-treatments
+  client: loopcaregiver
+  collection: treatments
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/treatments.json via the gestrich/NightscoutKit fork
+  filter:
+  - field: created_at
+    op: $gte
+    value_type: string-iso8601
+  - field: created_at
+    op: $lte
+    value_type: string-iso8601
+  limit:
+    param: count
+    value: 5760 (entries, treatments); none for devicestatus
+  span: 24 h lookback (devicestatus 2 h)
+  notes: Filter keys come from the fork gestrich/NightscoutKit d63fb73, which is not checked out in externals; only the count arithmetic is verified here.
+  unverified_claims:
+  - fork query keys (report only)
+  evidence:
+  - repo: LoopCaregiver
+    commit: 230571838ca93ad2efa65f1787202ec30c66e275
+    path: LoopCaregiverKit/Sources/LoopCaregiverKit/Nightscout/NightscoutDataSource.swift
+    lines: '111'
+    match: static func maxFetchCount() -> Int {
+  - repo: LoopCaregiver
+    commit: 230571838ca93ad2efa65f1787202ec30c66e275
+    path: LoopCaregiverKit/Sources/LoopCaregiverKit/Nightscout/NightscoutDataSource.swift
+    lines: '117'
+    match: return Int(minutes * 2)
+  basis: read-derived
+- id: loopcaregiver-read-devicestatus
+  client: loopcaregiver
+  collection: devicestatus
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/devicestatus.json via the gestrich/NightscoutKit fork
+  filter:
+  - field: created_at
+    op: $gte
+    value_type: string-iso8601
+  - field: created_at
+    op: $lte
+    value_type: string-iso8601
+  limit:
+    param: count
+    value: 5760 (entries, treatments); none for devicestatus
+  span: 24 h lookback (devicestatus 2 h)
+  notes: Filter keys come from the fork gestrich/NightscoutKit d63fb73, which is not checked out in externals; only the count arithmetic is verified here.
+  unverified_claims:
+  - fork query keys (report only)
+  evidence:
+  - repo: LoopCaregiver
+    commit: 230571838ca93ad2efa65f1787202ec30c66e275
+    path: LoopCaregiverKit/Sources/LoopCaregiverKit/Nightscout/NightscoutDataSource.swift
+    lines: '111'
+    match: static func maxFetchCount() -> Int {
+  - repo: LoopCaregiver
+    commit: 230571838ca93ad2efa65f1787202ec30c66e275
+    path: LoopCaregiverKit/Sources/LoopCaregiverKit/Nightscout/NightscoutDataSource.swift
+    lines: '117'
+    match: return Int(minutes * 2)
+  basis: read-derived
+- id: loopcaregiver-profile
+  client: loopcaregiver
+  collection: profile
+  transport: v1
+  operations:
+  - read
+  endpoint: GET /api/v1/profile/current
+  notes: Read-only; no writes.
+  evidence:
+  - repo: LoopCaregiver
+    commit: 230571838ca93ad2efa65f1787202ec30c66e275
+    path: LoopCaregiverKit/Sources/LoopCaregiverKit/Nightscout/NightscoutDataSource.swift
+    lines: '192'
+    match: public func fetchCurrentProfile() async throws -> ProfileSet {
+  basis: read-derived
+- id: reporter-profile-switch
+  client: nightscout-reporter
+  collection: treatments
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/treatments.json
+  filter:
+  - field: created_at
+    op: $gte
+    value_type: string-iso8601-Z
+  - field: eventType
+    op: eq (bare)
+    value_type: string Profile Switch
+  - field: profilePlugin
+    op: $ne
+    value_type: string
+  limit:
+    param: count
+    value: '10000'
+  span: from Jan 1 of the previous year
+  evidence:
+  - repo: nightscout-reporter
+    commit: 518d61fb1d8d61bb127fd4de1c60e28278b39a62
+    path: lib/src/start_component.dart
+    lines: '1051'
+    match: var params = 'find[created_at][\$gte]=${begDate.year - 1}-01-01T00:00:00.000Z&find[eventType]=Profil
+  - repo: nightscout-reporter
+    commit: 518d61fb1d8d61bb127fd4de1c60e28278b39a62
+    path: lib/src/start_component.dart
+    lines: '1054'
+    match: '''&find[profilePlugin][\$ne]=info.nightscout.androidaps.plugins.profile.local.LocalProfilePlugin&coun'
+  basis: read-derived
+- id: reporter-temp-basal
+  client: nightscout-reporter
+  collection: treatments
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/treatments.json
+  filter:
+  - field: eventType
+    op: $eq
+    value_type: string Temp%20Basal
+  - field: created_at
+    op: $lt
+    value_type: string-iso8601
+  - field: created_at
+    op: $gt
+    value_type: string-iso8601
+  limit:
+    param: count
+    value: '100'
+  span: report range
+  notes: Looks back one day before the profile start to find the last temp basal.
+  evidence:
+  - repo: nightscout-reporter
+    commit: 518d61fb1d8d61bb127fd4de1c60e28278b39a62
+    path: lib/src/start_component.dart
+    lines: '1245'
+    match: '''count=100&find[eventType][\$eq]=Temp%20Basal'');'
+  - repo: nightscout-reporter
+    commit: 518d61fb1d8d61bb127fd4de1c60e28278b39a62
+    path: lib/src/start_component.dart
+    lines: '1243'
+    match: 'params: ''find[created_at][\$lt]=${profileBeg.toIso8601String()}&'''
+  basis: read-derived
+- id: reporter-profile
+  client: nightscout-reporter
+  collection: profile
+  transport: v1
+  operations:
+  - read
+  endpoint: GET /api/v1/profile.json?count=N
+  limit:
+    param: count
+    value: N (user maxCount)
+  notes: A profiles.json startDate-range variant is commented out.
+  evidence:
+  - repo: nightscout-reporter
+    commit: 518d61fb1d8d61bb127fd4de1c60e28278b39a62
+    path: lib/src/start_component.dart
+    lines: '1006'
+    match: 'url = urlData.fullUrl(''profile.json'', params: ''count=${maxCount}'');'
+  - repo: nightscout-reporter
+    commit: 518d61fb1d8d61bb127fd4de1c60e28278b39a62
+    path: lib/src/start_component.dart
+    lines: '1009'
+    match: 'params: ''find[startDate][\$gte]=${begDate.year}-${begDate.month}-${begDate.day}T00:00:00.000Z'''
+  basis: read-derived
+- id: connect-source-read-entries
+  client: nightscout-connect
+  collection: entries
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/entries.json (qs stringify)
+  filter:
+  - field: dateString
+    op: $gt
+    value_type: string-iso8601
+  limit:
+    param: count
+    value: sourceMaxCount
+  span: since bookmark
+  notes: Field name is a parameter of the source; per-collection field from the consumer report.
+  unverified_claims:
+  - field per collection (report only)
+  evidence:
+  - repo: nightscout-connect
+    commit: 04102f9d260f0d21f6b6ff66d4afe27680bef37c
+    path: lib/sources/nightscout.js
+    lines: '60'
+    match: 'var query = { find: { [field]: { $gt: since.toISOString( ) } }, count: sourceMaxCount };'
+  basis: read-derived
+- id: connect-source-read-treatments
+  client: nightscout-connect
+  collection: treatments
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/treatments.json (qs stringify)
+  filter:
+  - field: created_at
+    op: $gt
+    value_type: string-iso8601
+  limit:
+    param: count
+    value: sourceMaxCount
+  span: since bookmark
+  notes: Field name is a parameter of the source; per-collection field from the consumer report.
+  unverified_claims:
+  - field per collection (report only)
+  evidence:
+  - repo: nightscout-connect
+    commit: 04102f9d260f0d21f6b6ff66d4afe27680bef37c
+    path: lib/sources/nightscout.js
+    lines: '60'
+    match: 'var query = { find: { [field]: { $gt: since.toISOString( ) } }, count: sourceMaxCount };'
+  basis: read-derived
+- id: connect-source-read-devicestatus
+  client: nightscout-connect
+  collection: devicestatus
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/devicestatus.json (qs stringify)
+  filter:
+  - field: created_at
+    op: $gt
+    value_type: string-iso8601
+  limit:
+    param: count
+    value: sourceMaxCount
+  span: since bookmark
+  notes: Field name is a parameter of the source; per-collection field from the consumer report.
+  unverified_claims:
+  - field per collection (report only)
+  evidence:
+  - repo: nightscout-connect
+    commit: 04102f9d260f0d21f6b6ff66d4afe27680bef37c
+    path: lib/sources/nightscout.js
+    lines: '60'
+    match: 'var query = { find: { [field]: { $gt: since.toISOString( ) } }, count: sourceMaxCount };'
+  basis: read-derived
+- id: connect-source-profiles
+  client: nightscout-connect
+  collection: profile
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/profiles.json, fallback /api/v1/profile.json
+  filter:
+  - field: created_at
+    op: $gt
+    value_type: string-iso8601
+  - field: startDate
+    op: $gte
+    value_type: string-iso8601 (epoch bound)
+  limit:
+    param: count
+    value: sourceMaxCount
+  evidence:
+  - repo: nightscout-connect
+    commit: 04102f9d260f0d21f6b6ff66d4afe27680bef37c
+    path: lib/sources/nightscout.js
+    lines: '94'
+    match: 'getProfiles(session, ''/api/v1/profiles.json'', { find: { created_at: { $gt: bookmark.toISOString( ) }'
+  - repo: nightscout-connect
+    commit: 04102f9d260f0d21f6b6ff66d4afe27680bef37c
+    path: lib/sources/nightscout.js
+    lines: '88'
+    match: 'return getProfiles(session, ''/api/v1/profile.json'', { count: sourceMaxCount });'
+  basis: read-derived
+- id: connect-glooko-legacy-exists
+  client: nightscout-connect
+  collection: treatments
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/treatments.json or in-process find
+  filter:
+  - field: identifier
+    op: $exists
+    value_type: boolean false
+  - field: glookoGuid
+    op: $exists
+    value_type: boolean true
+  - field: glookoGuid
+    op: $in
+    value_type: string array, <=100 per list call
+  - field: identifier
+    op: $in
+    value_type: string array, <=20
+  - field: _id
+    op: $in
+    value_type: hex24 string array
+  notes: Over HTTP qs sends the words false/true.
+  evidence:
+  - repo: nightscout-connect
+    commit: 04102f9d260f0d21f6b6ff66d4afe27680bef37c
+    path: lib/outputs/glooko-legacy.js
+    lines: '15'
+    match: 'identifier: { $exists: false },'
+  - repo: nightscout-connect
+    commit: 04102f9d260f0d21f6b6ff66d4afe27680bef37c
+    path: lib/outputs/glooko-legacy.js
+    lines: '16'
+    match: 'glookoGuid: { $exists: true },'
+  - repo: nightscout-connect
+    commit: 04102f9d260f0d21f6b6ff66d4afe27680bef37c
+    path: lib/outputs/glooko-legacy.js
+    lines: '28'
+    match: 'const stored = await list({ count: 100, find: { ...base, glookoGuid: { $in: guids } } });'
+  - repo: nightscout-connect
+    commit: 04102f9d260f0d21f6b6ff66d4afe27680bef37c
+    path: lib/outputs/glooko-pump-state.js
+    lines: '25'
+    match: 'find: { ...find, identifier: { $in: obsolete.slice(i, i + 20).map((r) => r.identifier) } }'
+  - repo: nightscout-connect
+    commit: 04102f9d260f0d21f6b6ff66d4afe27680bef37c
+    path: lib/outputs/glooko-checkpoint.js
+    lines: '51'
+    match: 'if (obsolete.length) await remove({ find: { ...query, _id: { $in: obsolete } } });'
+  basis: read-derived
+- id: connect-sink-write
+  client: nightscout-connect
+  collection: unspecified
+  transport: v1
+  operations:
+  - write
+  - edit
+  endpoint: POST /api/v1/{entries,treatments,devicestatus,profile}.json; PUT profile.json
+  write_fields:
+    _id: identifier-hex24 (source site _id passed through)
+    (all other fields): as read from the source site
+  notes: Source records are passed through unchanged, including the source _id.
+  evidence:
+  - repo: nightscout-connect
+    commit: 04102f9d260f0d21f6b6ff66d4afe27680bef37c
+    path: lib/outputs/nightscout.js
+    lines: '63'
+    match: return http.post('/api/v1/entries.json', data, { headers }).then((resp) => {
+  basis: read-derived
+- id: oref0-reads
+  client: oref0
+  collection: treatments
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/treatments.json
+  filter:
+  - field: enteredBy
+    op: eq (bare)
+    value_type: regex literal /openaps:\/\//
+  - field: eventType
+    op: eq (bare)
+    value_type: string with literal +
+  - field: created_at
+    op: $gte
+    value_type: string-iso8601-utc
+  - field: carbs
+    op: $exists
+    value_type: bool-literal-true
+  limit:
+    param: count
+    value: 1 or unset
+  span: lookback expression
+  evidence:
+  - repo: oref0
+    commit: d219baf9559d62a8bb0bd42014192a2d7c0839ef
+    path: bin/nightscout.sh
+    lines: '165'
+    match: ns-get treatments.json'?find[enteredBy]=/openaps:\/\//&count=1' $* | jq .[0]
+  - repo: oref0
+    commit: d219baf9559d62a8bb0bd42014192a2d7c0839ef
+    path: bin/nightscout.sh
+    lines: '297'
+    match: exec ns-get host $NIGHTSCOUT_HOST treatments.json "find[created_at][\$gte]=$(date -d $expr -Iminutes
+  - repo: oref0
+    commit: d219baf9559d62a8bb0bd42014192a2d7c0839ef
+    path: bin/nightscout.sh
+    lines: '301'
+    match: exec ns-get host $NIGHTSCOUT_HOST treatments.json "find[created_at][\$gte]=$(date -d $expr -Iminutes
+  basis: read-derived
+- id: oref0-entries
+  client: oref0
+  collection: entries
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/entries.json
+  filter:
+  - field: date
+    op: $gte
+    value_type: epoch-ms-integer
+  - field: type
+    op: $eq
+    value_type: string sgv
+  limit:
+    param: count
+    value: caller-set
+  evidence:
+  - repo: oref0
+    commit: d219baf9559d62a8bb0bd42014192a2d7c0839ef
+    path: bin/nightscout.sh
+    lines: '291'
+    match: exec ns-get host $NIGHTSCOUT_HOST entries.json "find[date][\$gte]=$(date -d $expr +"%s%3N")&count=$c
+  - repo: oref0
+    commit: d219baf9559d62a8bb0bd42014192a2d7c0839ef
+    path: bin/nightscout.sh
+    lines: '240'
+    match: PREVIOUS_TIME=$(ns-get host $NIGHTSCOUT_HOST entries.json 'find[type][$eq]=sgv' | jq .[0])
+  basis: read-derived
+- id: oref0-dedupe-delete
+  client: oref0
+  collection: treatments
+  transport: v1
+  operations:
+  - read
+  - delete
+  - filter
+  endpoint: GET treatments.json then DELETE /api/v1/treatments/{_id}
+  filter:
+  - field: created_at
+    op: $eq
+    value_type: string-iso8601
+  span: any age
+  notes: Dedupe tool edits history of any age.
+  evidence:
+  - repo: oref0
+    commit: d219baf9559d62a8bb0bd42014192a2d7c0839ef
+    path: bin/ns-dedupe-treatments.sh
+    lines: '7'
+    match: $self --list <NIGHTSCOUT_HOST> - list duplicate count per created_at
+  basis: read-derived
+- id: oref0-profile-write
+  client: oref0
+  collection: profile
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/profile (no _id) after GET /api/v1/profile/current
+  write_fields:
+    defaultProfile: string
+    startDate: string-iso8601
+    created_at: string-iso8601
+    mills: integer
+    store: object
+  nonscalar_writes:
+  - store
+  evidence:
+  - repo: oref0
+    commit: d219baf9559d62a8bb0bd42014192a2d7c0839ef
+    path: bin/oref0-upload-profile.js
+    lines: '267'
+    match: delete upload_profile._id;
+  - repo: oref0
+    commit: d219baf9559d62a8bb0bd42014192a2d7c0839ef
+    path: bin/oref0-upload-profile.js
+    lines: '114'
+    match: if (!data.defaultProfile) {
+  basis: read-derived
+- id: tconnectsync-read-treatments
+  client: tconnectsync
+  collection: treatments
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/treatments.json
+  filter:
+  - field: created_at
+    op: $gte
+    value_type: string-iso8601-with-offset, percent-encoded
+  - field: created_at
+    op: $lte
+    value_type: string-iso8601-with-offset, percent-encoded
+  - field: enteredBy
+    op: eq (bare)
+    value_type: string
+  - field: eventType
+    op: eq (bare)
+    value_type: string
+  limit:
+    param: count
+    value: 1 (last-uploaded lookup)
+  notes: The field name is a parameter of the shared time_range helper; per-collection field from the consumer report. Entries and devicestatus also filter device equality, and activity filters activityType
+    (nightscout.py:97-137, report only).
+  unverified_claims:
+  - field per collection (report only)
+  evidence:
+  - repo: tconnectsync
+    commit: 7c4b2f4ddb560835c227aa75edd7dc3b57740d37
+    path: tconnectsync/nightscout.py
+    lines: '32'
+    match: arg += '&find[%s][$gte]=%s' % (field_name, fmt(start_time))
+  - repo: tconnectsync
+    commit: 7c4b2f4ddb560835c227aa75edd7dc3b57740d37
+    path: tconnectsync/nightscout.py
+    lines: '34'
+    match: arg += '&find[%s][$lte]=%s' % (field_name, fmt(end_time))
+  - repo: tconnectsync
+    commit: 7c4b2f4ddb560835c227aa75edd7dc3b57740d37
+    path: tconnectsync/nightscout.py
+    lines: '77'
+    match: latest = requests.get(urljoin(self.url, 'api/v1/treatments?count=1&find[enteredBy]=' + urllib.parse.
+  - repo: tconnectsync
+    commit: 7c4b2f4ddb560835c227aa75edd7dc3b57740d37
+    path: tconnectsync/nightscout.py
+    lines: '77'
+    match: latest = requests.get(urljoin(self.url, 'api/v1/treatments?count=1&find[enteredBy]=' + urllib.parse.
+  basis: read-derived
+- id: tconnectsync-read-entries
+  client: tconnectsync
+  collection: entries
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/entries.json
+  filter:
+  - field: dateString
+    op: $gte
+    value_type: string-iso8601-with-offset, percent-encoded
+  - field: dateString
+    op: $lte
+    value_type: string-iso8601-with-offset, percent-encoded
+  notes: The field name is a parameter of the shared time_range helper; per-collection field from the consumer report. Entries and devicestatus also filter device equality, and activity filters activityType
+    (nightscout.py:97-137, report only).
+  unverified_claims:
+  - field per collection (report only)
+  evidence:
+  - repo: tconnectsync
+    commit: 7c4b2f4ddb560835c227aa75edd7dc3b57740d37
+    path: tconnectsync/nightscout.py
+    lines: '32'
+    match: arg += '&find[%s][$gte]=%s' % (field_name, fmt(start_time))
+  - repo: tconnectsync
+    commit: 7c4b2f4ddb560835c227aa75edd7dc3b57740d37
+    path: tconnectsync/nightscout.py
+    lines: '34'
+    match: arg += '&find[%s][$lte]=%s' % (field_name, fmt(end_time))
+  basis: read-derived
+- id: tconnectsync-read-devicestatus
+  client: tconnectsync
+  collection: devicestatus
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/devicestatus.json
+  filter:
+  - field: created_at
+    op: $gte
+    value_type: string-iso8601-with-offset, percent-encoded
+  - field: created_at
+    op: $lte
+    value_type: string-iso8601-with-offset, percent-encoded
+  notes: The field name is a parameter of the shared time_range helper; per-collection field from the consumer report. Entries and devicestatus also filter device equality, and activity filters activityType
+    (nightscout.py:97-137, report only).
+  unverified_claims:
+  - field per collection (report only)
+  evidence:
+  - repo: tconnectsync
+    commit: 7c4b2f4ddb560835c227aa75edd7dc3b57740d37
+    path: tconnectsync/nightscout.py
+    lines: '32'
+    match: arg += '&find[%s][$gte]=%s' % (field_name, fmt(start_time))
+  - repo: tconnectsync
+    commit: 7c4b2f4ddb560835c227aa75edd7dc3b57740d37
+    path: tconnectsync/nightscout.py
+    lines: '34'
+    match: arg += '&find[%s][$lte]=%s' % (field_name, fmt(end_time))
+  basis: read-derived
+- id: tconnectsync-writes
+  client: tconnectsync
+  collection: treatments
+  transport: v1
+  operations:
+  - write
+  - delete
+  endpoint: POST /api/v1/{entity}; DELETE /api/v1/treatments/{_id}; PUT /api/v1/profile
+  write_fields:
+    created_at: string-iso8601-with-offset
+    pump_event_id: integer
+    enteredBy: string
+    eventType: string
+  notes: Profile replace mode PUTs the stored document including _id.
+  evidence:
+  - repo: tconnectsync
+    commit: 7c4b2f4ddb560835c227aa75edd7dc3b57740d37
+    path: tconnectsync/nightscout.py
+    lines: '47'
+    match: 'def upload_entry(self, ns_format: dict, entity: str = ''treatments'') -> None:'
+  - repo: tconnectsync
+    commit: 7c4b2f4ddb560835c227aa75edd7dc3b57740d37
+    path: tconnectsync/nightscout.py
+    lines: '56'
+    match: 'def delete_entry(self, entity: str) -> None:'
+  basis: read-derived
+- id: ns-dataloader-entries
+  client: cgm-remote-monitor
+  collection: entries
+  transport: internal
+  operations:
+  - read
+  - filter
+  - sort
+  endpoint: ctx.entries.list (storage adapter)
+  filter:
+  - field: date
+    op: $gte/$lte
+    value_type: epoch-ms-number
+  sort:
+  - field: date
+    dir: asc
+  span: 2 days first load, 15 minutes thereafter
+  evidence:
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/data/dataloader.js
+    lines: '193'
+    match: 'date: dateRange'
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/data/dataloader.js
+    lines: '181'
+    match: const longLoad = Math.round(constants.TWO_DAYS);
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/data/dataloader.js
+    lines: '186'
+    match: '$gte: ddata.lastUpdated - loadTime'
+  basis: read-derived
+- id: ns-dataloader-treatments
+  client: cgm-remote-monitor
+  collection: treatments
+  transport: internal
+  operations:
+  - read
+  - filter
+  - sort
+  endpoint: ctx.treatments.list
+  filter:
+  - field: created_at
+    op: $gte/$lte
+    value_type: string-iso8601
+  - field: eventType
+    op: eq
+    value_type: string Profile Switch
+  - field: eventType
+    op: $eq
+    value_type: string
+  - field: duration
+    op: eq
+    value_type: number 0
+  sort:
+  - field: created_at
+    dir: asc / desc
+  span: 2.5 days; Profile Switch 372 days (31*12); latest single events 62 days
+  limit:
+    param: count
+    value: 1 for latest-single loads
+  evidence:
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/data/dataloader.js
+    lines: '343'
+    match: 'created_at: dateRange'
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/data/dataloader.js
+    lines: '327'
+    match: const longLoad = Math.round(constants.ONE_DAY * 2.5); //ONE_DAY * 2.5;
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/data/dataloader.js
+    lines: '392'
+    match: 'eventType: ''Profile Switch'','
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/data/dataloader.js
+    lines: '72'
+    match: const LONGEST_LOOKBACK = constants.ONE_DAY * 31 * 12;
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/data/dataloader.js
+    lines: '438'
+    match: '$gte: new Date(ddata.lastUpdated - (constants.ONE_DAY * 62)).toISOString()'
+  basis: read-derived
+- id: ns-dataloader-devicestatus
+  client: cgm-remote-monitor
+  collection: devicestatus
+  transport: internal
+  operations:
+  - read
+  - filter
+  - sort
+  endpoint: ctx.devicestatus.list
+  filter:
+  - field: created_at
+    op: $gte/$lte
+    value_type: string-iso8601
+  sort:
+  - field: created_at
+    dir: desc
+  span: 1 day (2 days by setting)
+  evidence:
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/data/dataloader.js
+    lines: '515'
+    match: ctx.devicestatus.list(opts, function(err, results) {
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/data/dataloader.js
+    lines: '494'
+    match: const longLoad = env.extendedSettings.devicestatus && env.extendedSettings.devicestatus.days && env.
+  basis: read-derived
+- id: ns-dataloader-activity-profile-food
+  client: cgm-remote-monitor
+  collection: activity
+  transport: internal
+  operations:
+  - read
+  - filter
+  - sort
+  endpoint: ctx.activity.list; ctx.profile.last; ctx.food.list
+  filter:
+  - field: created_at
+    op: $gte/$lte
+    value_type: string-iso8601 (activity)
+  sort:
+  - field: created_at
+    dir: asc
+  span: activity 2 days; profile newest; food all
+  evidence:
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/data/dataloader.js
+    lines: '295'
+    match: ctx.activity.list(q, function(err, results) {
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/data/dataloader.js
+    lines: '467'
+    match: ctx.profile.last(function(err, results) {
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/data/dataloader.js
+    lines: '482'
+    match: ctx.food.list(function(err, results) {
+  basis: read-derived
+- id: ns-report-entries
+  client: cgm-remote-monitor
+  collection: entries
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/entries.json
+  filter:
+  - field: date
+    op: $gte
+    value_type: epoch-ms
+  - field: date
+    op: $lt
+    value_type: epoch-ms
+  limit:
+    param: count
+    value: '10000'
+  span: per report day chunk; report range chosen by the user
+  evidence:
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/report/reportclient.js
+    lines: '698'
+    match: var query = '?find[date][$gte]=' + from + '&find[date][$lt]=' + to + '&count=10000';
+  basis: read-derived
+- id: ns-report-treatments
+  client: cgm-remote-monitor
+  collection: treatments
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/treatments.json
+  filter:
+  - field: created_at
+    op: $gte/$lt/$lte
+    value_type: string-iso8601-Z
+  - field: notes
+    op: eq (bare)
+    value_type: regex literal /.../i
+  - field: eventType
+    op: eq (bare)
+    value_type: regex literal /.../i or Profile Switch
+  - field: boluscalc.foods._id
+    op: eq (bare)
+    value_type: string (dot-notation nested path)
+  limit:
+    param: count
+    value: 1000 (date chunks) / 1 (profile switch)
+  evidence:
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/report/reportclient.js
+    lines: '758'
+    match: var tquery = '?find[created_at][$gte]=' + new Date(from).toISOString() + '&find[created_at][$lt]=' +
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/report/reportclient.js
+    lines: '379'
+    match: var tquery = '?find[notes]=/' + notes + '/i';
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/report/reportclient.js
+    lines: '416'
+    match: var tquery = '?find[eventType]=/' + eventtype + '/i';
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/report/reportclient.js
+    lines: '342'
+    match: var tquery = '?find[boluscalc.foods._id]=' + _id + timerange;
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/report/reportclient.js
+    lines: '818'
+    match: var tquery = '?find[eventType]=Profile Switch' + '&find[created_at][$lte]=' + new Date(from).toISOSt
+  basis: read-derived
+- id: ns-report-devicestatus
+  client: cgm-remote-monitor
+  collection: devicestatus
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/devicestatus.json
+  filter:
+  - field: created_at
+    op: $gte/$lt
+    value_type: string-iso8601-Z
+  limit:
+    param: count
+    value: (see source line)
+  evidence:
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/report/reportclient.js
+    lines: '795'
+    match: return $.ajax('/api/v1/devicestatus.json' + tquery, {
+  basis: read-derived
+- id: ns-report-profiles
+  client: cgm-remote-monitor
+  collection: profile
+  transport: v1
+  operations:
+  - read
+  - filter
+  - sort
+  endpoint: GET /api/v1/profiles
+  filter:
+  - field: startDate
+    op: $gte/$lte
+    value_type: string-iso8601
+  - field: startDate
+    op: $lt
+    value_type: string-iso8601
+  - field: startDate
+    op: $gt
+    value_type: string-iso8601
+  sort:
+  - field: startDate
+    dir: desc / asc (sort[startDate]=-1|1)
+  limit:
+    param: count
+    value: 1000 / 1
+  evidence:
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/report/reportclient.js
+    lines: '855'
+    match: var tquery = '?find[startDate][$gte]=' + new Date(dateFrom).toISOString() + '&find[startDate][$lte]=
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/report/reportclient.js
+    lines: '870'
+    match: var tquery = '?find[startDate][$lt]=' + new Date(dateFrom).toISOString() + '&sort[startDate]=-1&coun
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/report/reportclient.js
+    lines: '887'
+    match: var tquery = '?find[startDate][$gt]=' + new Date(dateTo).toISOString() + '&sort[startDate]=1&count=1
+  basis: read-derived
+- id: ns-client-socket-edits
+  client: cgm-remote-monitor
+  collection: treatments
+  transport: socket
+  operations:
+  - write
+  - edit
+  - delete
+  endpoint: 'socket dbAdd/dbUpdate/dbUpdateUnset/dbRemove (collection: ''treatments'')'
+  notes: Chart treatment drag/edit and delete from the browser client. Payload fields were not enumerated in this pass.
+  evidence:
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/client/renderer.js
+    lines: '1034'
+    match: '''dbAdd'', {'
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/client/renderer.js
+    lines: '949'
+    match: '''dbUpdate'', {'
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/client/renderer.js
+    lines: '1000'
+    match: '''dbRemove'', {'
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/client/renderer.js
+    lines: '942'
+    match: '''dbUpdateUnset'', {'
+  basis: read-derived
+- id: ns-client-loadretro
+  client: cgm-remote-monitor
+  collection: entries
+  transport: socket
+  operations:
+  - read
+  endpoint: socket loadRetro / dataUpdate
+  notes: Older history is fetched through loadRetro; the server answers from the dataloader.
+  evidence:
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/client/index.js
+    lines: '1170'
+    match: socket.emit('loadRetro', {
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/client/index.js
+    lines: '1142'
+    match: socket.on('dataUpdate', dataUpdate);
+  basis: read-derived
+- id: ns-careportal-write
+  client: cgm-remote-monitor
+  collection: treatments
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/treatments/
+  notes: Careportal form submission; field list not enumerated in this pass.
+  evidence:
+  - repo: cgm-remote-monitor-official
+    commit: 79144cbd006e1137bd776ffd56560debdf880e81
+    path: lib/client/careportal.js
+    lines: '399'
+    match: ', url: ''/api/v1/treatments/'''
+  basis: read-derived
+- id: glupredkit-reads
+  client: glupredkit
+  collection: unspecified
+  transport: v1
+  operations:
+  - read
+  - filter
+  filter:
+  - field: created_at
+    op: $gte
+    value_type: not recorded by the census
+  - field: created_at
+    op: $lte
+    value_type: not recorded by the census
+  - field: dateString
+    op: $gte
+    value_type: not recorded by the census
+  - field: dateString
+    op: $lte
+    value_type: not recorded by the census
+  notes: Client source not re-read in this pass. The census records field and operator only, not the value type, collection or span.
+  census_only: true
+  evidence:
+  - repo: rag-nightscout-ecosystem-alignment
+    commit: WORKTREE
+    path: reports/v1-query-census/sites.tsv
+    lines: '2'
+    match: "GluPredKit\tglupredkit/parsers/nightscout.py\t69\t\tcreated_at\tgte"
+  - repo: rag-nightscout-ecosystem-alignment
+    commit: WORKTREE
+    path: reports/v1-query-census/sites.tsv
+    lines: '3'
+    match: "GluPredKit\tglupredkit/parsers/nightscout.py\t70\t\tcreated_at\tlte"
+  - repo: rag-nightscout-ecosystem-alignment
+    commit: WORKTREE
+    path: reports/v1-query-census/sites.tsv
+    lines: '4'
+    match: "GluPredKit\tglupredkit/parsers/nightscout.py\t80\t\tcreated_at\tgte"
+  - repo: rag-nightscout-ecosystem-alignment
+    commit: WORKTREE
+    path: reports/v1-query-census/sites.tsv
+    lines: '5'
+    match: "GluPredKit\tglupredkit/parsers/nightscout.py\t81\t\tcreated_at\tlte"
+  - repo: rag-nightscout-ecosystem-alignment
+    commit: WORKTREE
+    path: reports/v1-query-census/sites.tsv
+    lines: '6'
+    match: "GluPredKit\tglupredkit/parsers/nightscout.py\t88\t\tdateString\tgte"
+  - repo: rag-nightscout-ecosystem-alignment
+    commit: WORKTREE
+    path: reports/v1-query-census/sites.tsv
+    lines: '7'
+    match: "GluPredKit\tglupredkit/parsers/nightscout.py\t89\t\tdateString\tlte"
+  basis: read-derived
+- id: glycemicgpt-reads
+  client: glycemicgpt
+  collection: unspecified
+  transport: v1
+  operations:
+  - read
+  - filter
+  filter:
+  - field: <field>
+    op: $gte
+    value_type: not recorded by the census
+  - field: '{since_field}'
+    op: $gte
+    value_type: not recorded by the census
+  - field: _id
+    op: $gt
+    value_type: not recorded by the census
+  notes: Production client.py rows only (tests, dev emulator and migrations excluded). The _id $gt rows are cursor pagination over ObjectId order. The census records field and operator only, not the value
+    type, collection or span.
+  census_only: true
+  evidence:
+  - repo: rag-nightscout-ecosystem-alignment
+    commit: WORKTREE
+    path: reports/v1-query-census/sites.tsv
+    lines: '9'
+    match: "GlycemicGPT\tapps/api/src/services/integrations/nightscout/client.py\t28\t\t<field>\tgte"
+  - repo: rag-nightscout-ecosystem-alignment
+    commit: WORKTREE
+    path: reports/v1-query-census/sites.tsv
+    lines: '10'
+    match: "GlycemicGPT\tapps/api/src/services/integrations/nightscout/client.py\t692\t\t{since_field}\tgte"
+  - repo: rag-nightscout-ecosystem-alignment
+    commit: WORKTREE
+    path: reports/v1-query-census/sites.tsv
+    lines: '11'
+    match: "GlycemicGPT\tapps/api/src/services/integrations/nightscout/client.py\t718\t\t_id\tgt"
+  - repo: rag-nightscout-ecosystem-alignment
+    commit: WORKTREE
+    path: reports/v1-query-census/sites.tsv
+    lines: '12'
+    match: "GlycemicGPT\tapps/api/src/services/integrations/nightscout/client.py\t736\t\t_id\tgt"
+  - repo: rag-nightscout-ecosystem-alignment
+    commit: WORKTREE
+    path: reports/v1-query-census/sites.tsv
+    lines: '13'
+    match: "GlycemicGPT\tapps/api/src/services/integrations/nightscout/client.py\t763\t\t_id\tgt"
+  basis: read-derived
+- id: cgmsim-lib-reads
+  client: cgmsim-lib
+  collection: unspecified
+  transport: v1
+  operations:
+  - read
+  - filter
+  filter:
+  - field: created_at
+    op: $gte
+    value_type: not recorded by the census
+  - field: created_at
+    op: $lte
+    value_type: not recorded by the census
+  notes: src/ rows only (dist/ is a build copy). The census records field and operator only, not the value type, collection or span.
+  census_only: true
+  evidence:
+  - repo: rag-nightscout-ecosystem-alignment
+    commit: WORKTREE
+    path: reports/v1-query-census/sites.tsv
+    lines: '70'
+    match: "cgmsim-lib\tsrc/load-activity.ts\t30\t\tcreated_at\tgte"
+  - repo: rag-nightscout-ecosystem-alignment
+    commit: WORKTREE
+    path: reports/v1-query-census/sites.tsv
+    lines: '71'
+    match: "cgmsim-lib\tsrc/utils.ts\t205\t\tcreated_at\tlte"
+  basis: read-derived
+- id: oref-digital-twin-reads
+  client: oref-digital-twin
+  collection: unspecified
+  transport: v1
+  operations:
+  - read
+  - filter
+  filter:
+  - field: '{time_field}'
+    op: $gte
+    value_type: not recorded by the census
+  - field: '{time_field}'
+    op: $lte
+    value_type: not recorded by the census
+  notes: ingestion/client.py rows only; the field is a template parameter. The census records field and operator only, not the value type, collection or span.
+  census_only: true
+  evidence:
+  - repo: rag-nightscout-ecosystem-alignment
+    commit: WORKTREE
+    path: reports/v1-query-census/sites.tsv
+    lines: '105'
+    match: "oref-digital-twin\tingestion/client.py\t118\t\t{time_field}\tgte"
+  - repo: rag-nightscout-ecosystem-alignment
+    commit: WORKTREE
+    path: reports/v1-query-census/sites.tsv
+    lines: '106'
+    match: "oref-digital-twin\tingestion/client.py\t119\t\t{time_field}\tlte"
+  basis: read-derived
+- id: nightscout-cgm-skill-reads
+  client: nightscout-cgm-skill
+  collection: unspecified
+  transport: v1
+  operations:
+  - read
+  - filter
+  filter:
+  - field: date
+    op: $lte
+    value_type: not recorded by the census
+  - field: created_at
+    op: $gte
+    value_type: not recorded by the census
+  - field: eventType
+    op: $eq
+    value_type: not recorded by the census
+  notes: scripts/cgm.py rows only. The census records field and operator only, not the value type, collection or span.
+  census_only: true
+  evidence:
+  - repo: rag-nightscout-ecosystem-alignment
+    commit: WORKTREE
+    path: reports/v1-query-census/sites.tsv
+    lines: '79'
+    match: "nightscout-cgm-skill\tscripts/cgm.py\t492\t\tdate\tlte"
+  - repo: rag-nightscout-ecosystem-alignment
+    commit: WORKTREE
+    path: reports/v1-query-census/sites.tsv
+    lines: '80'
+    match: "nightscout-cgm-skill\tscripts/cgm.py\t6324\t\tcreated_at\tgte"
+  - repo: rag-nightscout-ecosystem-alignment
+    commit: WORKTREE
+    path: reports/v1-query-census/sites.tsv
+    lines: '81'
+    match: "nightscout-cgm-skill\tscripts/cgm.py\t6448\t\tcreated_at\tgte"
+  - repo: rag-nightscout-ecosystem-alignment
+    commit: WORKTREE
+    path: reports/v1-query-census/sites.tsv
+    lines: '82'
+    match: "nightscout-cgm-skill\tscripts/cgm.py\t6627\t\teventType\teq"
+  basis: read-derived
