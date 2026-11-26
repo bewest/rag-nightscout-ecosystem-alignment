@@ -958,3 +958,17 @@ The local runner exhausted its wall-clock budget after the last scenario event a
 | Deploy | Local `claude/catchup-checksums-20261125` @ `2467d3a` on `9cccbbb`. The binding input `postgresDataChecksums` defaults on for capacity and lab renders; the production preview render is byte-identical. PostgreSQL 16.16 reports `data_checksums=on`. |
 | Next join | Take harness `585715b856` (it contains `ac4950d353`) and deploy `2467d3a`, together with core `3392d3ee1` from the bounded-work pickup above. |
 | Lane detail | `/mnt/data/nightscout-workspace/artifacts/handoffs/HANDOFF-bounded-work-coordinator-20261125.md` (local) |
+
+### Storage volume from scratch; ordering and strict dates decided (2026-11-25 UTC)
+
+| Scope | Recorded outcome |
+|---|---|
+| Decisions | Maintainer: [strict-clinical-dates](multitenancy-decisions.md#strict-clinical-dates), [strict-scalar-fields](multitenancy-decisions.md#strict-scalar-fields) and [numeric-strings-converted](multitenancy-decisions.md#numeric-strings-converted) (both modes, 16.0.0); [id-tie-break](multitenancy-decisions.md#id-tie-break), [resend-duplicate-winner](multitenancy-decisions.md#resend-duplicate-winner), [storage-index-set-from-use-cases](multitenancy-decisions.md#storage-index-set-from-use-cases), [typed-core-extras](multitenancy-decisions.md#typed-core-extras), [integer-tenant-key](multitenancy-decisions.md#integer-tenant-key) and [devicestatus-tenant-day-seal](multitenancy-decisions.md#devicestatus-tenant-day-seal) (multitenant); [write-clock-kept-until-measured](multitenancy-decisions.md#write-clock-kept-until-measured). All not started. |
+| Storage | [Brief](storage-volume-from-scratch-brief-2026-11-25.md). **Measured on scratch PostgreSQL 16.15** (100 synthetic tenants × 14 days, 1.19 M documents, every lean row rebuilt with 0 mismatches): current catalogues at `ea2ea0a52` 1.575 MB per tenant-day; lean typed rows with four indexes and an integer tenant key cut entries 1,273 → 381 B and treatments 1,606 → 459 B per row; device status sealed per tenant-day with zstd 118 B per document. Row-level security changed neither bytes nor read time. The brief's section 7 lists the decisions and their basis. Evidence `artifacts/lean-layout-bytes-20261125/` (local). |
+
+### Delivery reorganized by layer; fixture and migration decisions (2026-11-25 UTC)
+
+| Scope | Recorded outcome |
+|---|---|
+| Decisions | Maintainer: [fresh-fixture-per-campaign](multitenancy-decisions.md#fresh-fixture-per-campaign) (conditional on a measured 10k bulk build under about 45 min), [tie-order-strings-first](multitenancy-decisions.md#tie-order-strings-first), and [prerelease-schema-in-place](multitenancy-decisions.md#prerelease-schema-in-place) reaffirmed with squashing. The offline `0104`/`0105` budget from the bounded-work pickup is retired. |
+| Plan | Three lanes by layer replace the per-decision plans: A, the write contract in both modes; B, the multitenant storage candidate (ordering, then the lean layout with strict-date columns, then the tenant-day seal), with one owner; C, the bulk fixture builder (history loader parked: recorded about 1,925/s against the API path's 2,155/s). Local `/mnt/data/nightscout-workspace/artifacts/handoffs/BRIEF-storage-delivery-20261125.md`. Mechanism the ordering increment replaces: [storage-volume brief 5.1](storage-volume-from-scratch-brief-2026-11-25.md#51-ordinal-removal-what-the-lane-replaces). Lanes not started. |

@@ -109,7 +109,7 @@ Local branch from `427e99bd1`, commits `023aab125` and `6f43538db`; nothing push
 | C4: token-exchange audit append | **Unchanged.** Moving it after COMMIT would reorder token issuance against the restore fence (read-derived). |
 
 **Maintainer decisions, 2026-11-25.**
-- `0104`/`0105` stay as written. No production database exists, so the table rewrite is paid once on our own fixture, migrated offline with an explicit budget.
+- *Superseded later on 2026-11-25 by [prerelease-schema-in-place](multitenancy-decisions.md#prerelease-schema-in-place) (reaffirmed: squash, no data migrations, rebuild fixtures).* `0104`/`0105` stay as written. No production database exists, so the table rewrite is paid once on our own fixture, migrated offline with an explicit budget.
 - `clinical_instant_ms` gets a successor migration that corrects its parallel-safety declaration.
 - The v3 search change is accepted: a stored array or subdocument in `identifier` or `created_at` no longer fails a read.
   Writing such values is a defect in both modes. The API v3 spec types `identifier` as a string, and `created_at` is a timestamp.
