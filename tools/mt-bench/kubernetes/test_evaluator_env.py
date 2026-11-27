@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import unittest
 
-SPEC = importlib.util.spec_from_file_location('evaluator_env', Path(__file__).parent / 'bulk-fixture' / 'evaluator_env.py')
+SPEC = importlib.util.spec_from_file_location('evaluator_env', Path(__file__).parent / 'evaluator_env.py')
 env = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(env)
 

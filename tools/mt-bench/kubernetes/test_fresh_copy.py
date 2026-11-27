@@ -31,6 +31,7 @@ class FreshCopyTests(unittest.TestCase):
                                                'copySeconds':2, 'indexSeconds':1, 'indexes':['selected']}
                                          for name in fresh_copy.COLLECTIONS},
                             jobSeconds=12, loadSeconds=10, jobRetired=True, pendingAtMs=self.anchor+1000,
+                            fixture={'manifestSha256': '3'*64, 'shiftMs': 600000},
                             isolation={'populatedControl':True, 'unboundRows':0, 'foreignRows':0})
 
     def validate(self, receipt, uids=None, until=None):
@@ -42,10 +43,10 @@ class FreshCopyTests(unittest.TestCase):
         self.assertEqual(report['history']['anchorUnixMs'], self.anchor)
         self.assertEqual(fresh_copy.grant(self.options)['seconds'], 1500)
 
-    def test_load_only_builder_retires_its_job_before_the_census(self):
+    def test_load_only_restore_retires_its_job_before_the_census(self):
         import importlib.util
         from pathlib import Path
-        spec = importlib.util.spec_from_file_location('bulk_run', Path(fresh_copy.__file__).parent/'bulk-fixture'/'run.py')
+        spec = importlib.util.spec_from_file_location('bulk_run', Path(fresh_copy.__file__).parent/'fixture-files'/'run.py')
         run = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(run)
         calls, full, left = [], [], {'items': []}
@@ -74,6 +75,8 @@ class FreshCopyTests(unittest.TestCase):
                            ('dataChecksums','off'),
                            ('isolation',dict(self.receipt['isolation'], foreignRows=1)),
                            ('pendingAtMs', self.anchor-1),
+                           ('fixture', {'manifestSha256': None, 'shiftMs': 0}),
+                           ('fixture', {'manifestSha256': '3'*64, 'shiftMs': -300000}),
                            ('history',dict(self.receipt['history'], seed=1))]:
             with self.subTest(key=key), self.assertRaisesRegex(ValueError,'FRESH_COPY_RECEIPT'):
                 self.validate(dict(self.receipt, **{key:value}))

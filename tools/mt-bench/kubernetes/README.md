@@ -1094,9 +1094,9 @@ SQL reader settings from the running roles. The namespace stays with its owner. 
 uses the ordinary observe, access and bounded run commands. Four bound native snapshot/clone claims
 identify restored fixture reuse.
 
-For an in-cluster synthetic build in a fresh capacity namespace, see the
-[streaming fixture Job](bulk-fixture/README.md). Its receipt includes indexed readback,
-serving-role isolation and durable evaluator catch-up.
+To load a fresh capacity namespace, restore a fixture built once per catalogue from
+[fixture files](fixture-files/README.md). Its receipt includes indexed readback and
+serving-role isolation; evaluator catch-up is the campaign's own gate.
 
 To reuse a fixture across fresh standard namespaces, add `--fixture reuse` to `experiment.py
 standard`. The harness computes the fixture key (`m7-joined/fixture_catalog.py`: tenant count,

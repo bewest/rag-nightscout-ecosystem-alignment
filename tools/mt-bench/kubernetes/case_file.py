@@ -50,7 +50,7 @@ def need(ok, code):
 
 
 def _evaluator_env():
-    spec = importlib.util.spec_from_file_location('evaluator_env', HERE / 'bulk-fixture' / 'evaluator_env.py')
+    spec = importlib.util.spec_from_file_location('evaluator_env', HERE / 'evaluator_env.py')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -68,12 +68,11 @@ def validate(case):
         need(key in case, 'CASE_MISSING:' + key)
     need(NAME.fullmatch(case['campaign']) and NAME.fullmatch(case['caseName']), 'CASE_NAME')
     need(case['storageLayout'] in LAYOUTS, 'CASE_STORAGE_LAYOUT')
-    # The lean layout is selected by the storage keys namespace (binding input, deploy NS_STORAGE_KEYS_NAMESPACE) and loads
-    # with one COPY stream (bulk-fixture/run.py BULK_FIXTURE_LEAN_BINDING); the document layout carries neither.
+    # The lean layout is selected by the storage keys namespace (binding input, deploy NS_STORAGE_KEYS_NAMESPACE); the
+    # document layout carries none. Either restores its fixture files with any number of COPY streams.
     keys = case.get('storageKeysNamespace')
     if case['storageLayout'] == 'lean':
         need(isinstance(keys, str) and re.fullmatch(r'[a-z][a-z0-9_]{0,40}', keys), 'CASE_LEAN_STORAGE_KEYS_NAMESPACE')
-        need(case['freshCopy'].get('streams') == 1, 'CASE_LEAN_ONE_STREAM')
     else:
         need(keys is None, 'CASE_DOCUMENT_HAS_STORAGE_KEYS_NAMESPACE')
     need(type(case['tenants']) is int and case['tenants'] > 0, 'CASE_TENANTS')
@@ -202,12 +201,14 @@ def build_manifest(case, *, check_git=True):
         m['controllerResources'] = copy.deepcopy(case['controllerResources'])
     if 'postgresSettings' in case:
         binding['postgresSettings'] = dict(case['postgresSettings'])
-    # Fixture builder and fresh COPY.
+    # Fixture image (pins.builder.receipt) and its restore.
     builder = read(pins['builder']['receipt'])
     source = builder['source']
     need(all(source[k] == pins[k]['commit'] for k in ('core', 'deploy')), 'CASE_BUILDER_SOURCE_PINS')
     layout = builder.get('storageLayout', 'document')
     need(layout == case['storageLayout'], 'CASE_STORAGE_LAYOUT_BUILDER:' + layout)
+    # A fixture image (fixture-files) is built for one roster size; its restore refuses any other.
+    need(builder.get('tenants', case['tenants']) == case['tenants'], 'CASE_FIXTURE_TENANTS')
     if check_git:
         subprocess.run(['git', '-C', str(HERE), 'merge-base', '--is-ancestor', source['harness'], pins['harness']], check=True)
     s['freshCopy'] = options = fresh_options(case, builder, s.get('freshCopy'))
