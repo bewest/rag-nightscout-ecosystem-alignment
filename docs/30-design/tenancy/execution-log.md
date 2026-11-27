@@ -988,3 +988,13 @@ The local runner exhausted its wall-clock budget after the last scenario event a
 | Plan | Lane F builds and restores the files; lane A audits every preparation stage between workers Ready and the start of load, records its time and the product property it protects, and proposes removals. Local `BRIEF-fixture-files-20261127.md`, `BRIEF-prep-audit-20261127.md`. Matched 1k p95 moves onto the files once lane F's 200-tenant restore passes. |
 | Rulings | Maintainer on the lane A audit: [drain-ends-on-condition](multitenancy-decisions.md#drain-ends-on-condition), [run-profiles-by-question](multitenancy-decisions.md#run-profiles-by-question), [p95-matched-on-fixture-files](multitenancy-decisions.md#p95-matched-on-fixture-files). Not started. |
 | Question map | [Capacity question map](capacity-question-map.md): fourteen questions by goal, status, smallest test and run group. Maintainer: [p95-matched-cloud-dropped](multitenancy-decisions.md#p95-matched-cloud-dropped); the 0.50 ms block-read figure stays a planning target, not a gate. |
+
+### Lean join lane closed: evaluator lab, kind rehearsal, browsers (2026-11-27 UTC)
+
+| Scope | Recorded outcome |
+|---|---|
+| Evaluator lab | **Reproduced.** The nine evaluator lab files that blocked the 10k pass on lean with a test-only fixture-chain conversion, core `claude/lean-evaluator-lab-20261126` @ `a4ebc1bf1` on the join `57ce4490f`; no product change. 24 other files using the fixtures keep their counts; `tenant-api-write-cost` and `evaluator-consumer-open-order.test` were red before and stay red for the same reasons. Joins the next candidate freeze. |
+| Kind rehearsal | **Reproduced.** Both 200-tenant cases (single and two-slice socket-edge) PASS on core `57ce4490f`, deploy `3fab2d5`; case files carry the lean PostgreSQL settings and controller digest at alignment `claude/kind-rerun-join-20261127` @ `bc0a02ff6e`. |
+| Qualification | **Reproduced.** Chromium, Firefox and WebKit each 697 passing on `57ce4490f`; prcheck OK. Deploy `claude/devicestatus-binding-20261127` @ `3fab2d5` passes the storage keys namespace to every catalogue install. |
+| Lean 1k on prepaid | **Reproduced.** 1,000 tenants, 2,109,776 documents loaded in 1,101.7 s; seal census exact. Matched p95 stopped after four API-seeded attempts (now [p95-matched-cloud-dropped](multitenancy-decisions.md#p95-matched-cloud-dropped)); harness `claude/prequal-20261126` @ `7f2134c90`. |
+| Ownership | The join lane hands over; remaining capacity work follows the [capacity question map](capacity-question-map.md). Local `BRIEF-join-takeover-20261126.md`. Nothing pushed. |
