@@ -346,6 +346,43 @@ empty in registry mode reproduced) found the following:
   ([activity-is-pause-suspend](multitenancy-decisions.md#activity-is-pause-suspend)). Without that one
   call, the family's vendor account would be polled from both sides for the whole shadow period.
 
+### 4.10 Independent steps, composed by the platform (maintainer, 2026-11-27; supersedes the bundled sequences)
+
+The rehearsal (execution log, 2026-11-27) showed that bundled flip and rollback sequences add
+ordering rules the platform already handles. Each step is one idempotent call with a receipt, and the
+platform's orchestration chains them: a script, a Job, a workflow, or an SRE running curl.
+
+| step | one call | owner |
+|---|---|---|
+| enroll | provision, import credentials and clinical settings | multitenant admin |
+| load | bulk history (`--window` replaces) | loader |
+| follow on or off | set or clear the tenant's Nightscout-source connector | multitenant admin |
+| compare | receipt: clean, or the differences | comparator |
+| route | hostname → legacy or multitenant | edge |
+| legacy active or inactive | provider operation (for example a ConfigMap moved in or out of a controller's watch) | provider |
+| delivery on or off | apply or remove notification and vendor-source settings | multitenant admin |
+| catch-up | copy multitenant writes to legacy once | connector, one-shot |
+| retire | remove legacy configuration and data | provider |
+
+- **Ordering is the runbook's job, not the code's.** The controller's guards (flip only from a
+  verified state, catch-up only inside rollback, clean-period streaks) become signals in `status` and
+  in the receipts. `status` shows the active side, whether delivery is on for each side, follower lag
+  and the last comparison, so a query can catch problems such as "delivery on both sides".
+- **Example flip:** compare → route to multitenant → curl the hostname and see multitenant answer →
+  legacy inactive → delivery on → follow off. There is no 502 window: legacy serves until the route has
+  switched.
+- **Example rollback:** delivery off → legacy active → catch-up (if wanted) → route to legacy. For a
+  vendor-source tenant, legacy pulls the vendor's readings again; a comparison is a signal, not a gate.
+- **The comparator covers clinical data and settings only.** Delivery settings are never compared,
+  because shadow deliberately has none.
+- **Vendor sources are read from the tenant environment by the connector pool**, as a single site's
+  connect plugin reads its own environment. One source of truth, and "delivery on" also starts vendor
+  polling.
+- **Refusal code first for 5xx only**, as built.
+- **Timing:** the candidate being frozen in session 1f carries the bundled controller unchanged. The
+  migration tooling is opt-in and changes no existing tenant. A follow-up lane (LM-K2) makes the steps
+  independent.
+
 ### 4.4 Operator ergonomics
 
 One command per verb, per tenant or per cohort: `enroll`, `load`, `follow`, `compare`, `flip`,
