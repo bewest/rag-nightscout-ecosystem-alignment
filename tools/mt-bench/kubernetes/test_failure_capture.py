@@ -131,7 +131,7 @@ class FailureCapture(unittest.TestCase):
                 collected.return_value.start.assert_called_once()
                 collected.return_value.finish.assert_called_once()
                 collected.return_value.close.assert_called_once()
-                self.assertEqual(k.document(out/'drain.json')['requestedSeconds'], 120)
+                self.assertEqual(k.document(out/'drain.json')['rule'], 'last accepted write + 150 s')
 
             raw = out/'progress-midpoint.private.jsonl'
             self.assertTrue(raw.is_file(), 'typed midpoint response bytes were lost')

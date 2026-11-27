@@ -87,7 +87,7 @@ class StandardCase(unittest.TestCase):
             root = Path(work)
             profile = k.document(paths['PROFILE'])
             profile['proposedEnvelope'] = {'clusterLimits':{'invalid':0}, 'nativeLimits':{'millicpus':1,'memoryBytes':1}}
-            profile['workload'].update(loadSeconds=600, drainSeconds=300)
+            profile["workload"].update(loadSeconds=600)
             selected = root/'profile.json'
             for i, (tenants, scale) in enumerate(((1000, 1), (3000, 1/3))):
                 output = root/('standard-test-'+str(i))

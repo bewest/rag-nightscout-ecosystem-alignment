@@ -5,17 +5,23 @@ import json
 from contract import require
 import workload_inputs
 
+# Handshakes in flight: sockets opened and still waiting for their first frame (the probe opens the next as
+# one completes). Core refreshes at most 2 tenants at a time per realtime process
+# (lib/server/serve/preview-realtime.js REFRESH_CONCURRENCY); 64 is four times the 16 refresh slots of the
+# 8-shard 10k topology, so every shard's slots stay busy while its queue stays short. A harness choice, not a
+# product limit; there is no core socket rate limit (decision realtime-no-socket-cap).
+HANDSHAKES_IN_FLIGHT = 64
+
+
 def setup(cadence, need=require):
     selected = cadence.get('viewerSetup', {})
     need(isinstance(selected, dict) and set(selected) <=
-         {'opensPerSecond', 'transport', 'scenario', 'stallSeconds', 'mix'}, 'M7_VIEWER_SETUP_FIELDS')
+         {'transport', 'scenario', 'stallSeconds', 'mix'}, 'M7_VIEWER_SETUP_FIELDS')
     if 'mix' in selected:
         check_mix(selected['mix'])
-    # The 50/s default also has a stock admission control. The prior 300 s
-    # prime window becomes a no-progress interval independent of population.
-    settings = {'opensPerSecond': 50, 'transport': 'websocket-first', 'scenario': 'ordinary',
+    # No fixed open rate: the probe keeps HANDSHAKES_IN_FLIGHT open at once; a no-progress interval is the stop.
+    settings = {'inFlight': HANDSHAKES_IN_FLIGHT, 'transport': 'websocket-first', 'scenario': 'ordinary',
                 'stallSeconds': 300, **selected}
-    need(workload_inputs.offered_rate(settings['opensPerSecond']), 'M7_VIEWER_OPEN_RATE')
     need(workload_inputs.seconds(settings['stallSeconds']), 'M7_VIEWER_STALL_SECONDS')
     need(settings['transport'] in ('websocket-first', 'polling'), 'M7_VIEWER_TRANSPORT')
     need(settings['scenario'] in ('ordinary', 'simultaneous-reconnect'), 'M7_VIEWER_SCENARIO')

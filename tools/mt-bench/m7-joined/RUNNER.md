@@ -931,9 +931,10 @@ versus observed limits before comparing operating points.
 ### Phase clocks and local discovery to completion
 
 `viewer-setup` selects the Socket.IO connection scenario. The ordinary driver
-opens at most 50 viewers per second by default. It tries WebSocket first and
-permits polling fallback. For example, `{"opensPerSecond":20,"stallSeconds":90}`
-selects a slower ramp. Setup advances on successful tenant JWT exchanges,
+keeps at most `viewer_plan.HANDSHAKES_IN_FLIGHT` (64) viewers opened and waiting for
+their first frame, and opens the next as one completes; there is no open rate. It tries
+WebSocket first and permits polling fallback. For example, `{"stallSeconds":90}`
+selects a shorter no-progress interval. Setup advances on successful tenant JWT exchanges,
 first connections and first data frames for distinct viewers. A lack of
 progress for the selected interval (default 300 seconds) stops viewer setup.
 The operator's overall work deadline still applies. Select

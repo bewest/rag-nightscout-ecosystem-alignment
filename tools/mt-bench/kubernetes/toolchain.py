@@ -19,7 +19,7 @@ FRESH={'core-repo','deploy-repo','generator-dependencies','generator-dependency-
        'generator-dependency-receipt-sha256','fixture-project','backend-subnet','edge-subnet','port','receipt','freeze'}
 DERIVED={'core-commit','deploy-commit','image','image-id','postgres-image','tenants','replicas',
          'load-seconds','hot-factor','accel','offered-rps','workload-mix','workload-scale',
-         'logical-polling-clients','viewer-setup','probe-every-ms','probe-ledger','evaluator-progress-budget','drain-observation','startup-windows','setup-seconds','drain-seconds','jwt-setup-concurrency','driver-plan','driver-headroom','driver-shards',
+         'logical-polling-clients','viewer-setup','probe-every-ms','probe-ledger','evaluator-progress-budget','drain-observation','startup-windows','setup-seconds','jwt-setup-concurrency','driver-plan','driver-headroom','driver-shards',
          'static-workers','input-transport'}
 
 def legacy(m,target='kubernetes'):
@@ -74,7 +74,7 @@ def local(m,instance):
     options['input-transport'] = 'writer-driven'
     options.update({('workload-mix' if key=='workloadMix' else 'workload-scale' if key=='workloadScale' else 'offered-rps'):w[key]
                     for key in ('workloadMix','workloadScale','offeredRps') if key in w})
-    for field, option in (('setupSeconds', 'setup-seconds'), ('drainSeconds', 'drain-seconds'), ('jwtSetupConcurrency', 'jwt-setup-concurrency')):
+    for field, option in (('setupSeconds', 'setup-seconds'), ('jwtSetupConcurrency', 'jwt-setup-concurrency')):
         if field in w:
             options[option] = w[field]
     if 'viewerSetup' in w:

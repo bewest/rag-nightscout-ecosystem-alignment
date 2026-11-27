@@ -51,7 +51,8 @@ def seal(client, config, plan, label, tenants, until):
         raise ValueError('Pinned operator command changed')
     identity = {'nightscout.org/run-id': plan['runId'], 'app.kubernetes.io/component': 'provision'}
     workload = config['workload']
-    traffic_reserve = workload['loadSeconds'] + workload.get('drainSeconds', 120) + 120
+    import workload_runtime
+    traffic_reserve = workload['loadSeconds'] + workload_runtime.drain_bound_seconds() + 120
     deadline = int(until - time.time() - traffic_reserve)
     if deadline < 20:
         raise TimeoutError('Insufficient work grant for sealing and live observation')

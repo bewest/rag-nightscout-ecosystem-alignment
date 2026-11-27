@@ -8,6 +8,21 @@ import viewer_plan
 SHAPES = dict(w_sgv=1, w_devicestatus=1, w_treatments_v3=1,
               r_sgv=5, r_devicestatus=1, r_treatments=1, r_status=1)
 SELECTORS = ('OFFERED_RPS', 'M7_WORKLOAD_MIX', 'M7_WORKLOAD_SCALE')
+# Drain (decision drain-ends-on-condition): it ends 120 s (each write's clinical deadline) plus a margin after
+# the last accepted write. The margin covers the last witness poll and frame flush after a deadline.
+CLINICAL_DEADLINE_SECONDS = 120
+DRAIN_MARGIN_SECONDS = 30
+DRAIN_AFTER_ACCEPT_SECONDS = CLINICAL_DEADLINE_SECONDS + DRAIN_MARGIN_SECONDS
+# A probe write sent just before the drain starts is answered within the probe's request timeout.
+PROBE_WRITE_TIMEOUT_SECONDS = 30
+# Run profiles (decision run-profiles-by-question): a storage-and-latency case primes no viewer sockets;
+# a service-envelope case primes the declared viewers.
+RUN_PROFILES = ('storage-latency', 'service-envelope')
+
+
+def drain_bound_seconds():
+    """The longest drain: a probe write answered at its timeout, then the drain after it."""
+    return PROBE_WRITE_TIMEOUT_SECONDS + DRAIN_AFTER_ACCEPT_SECONDS
 
 
 def ordinary_count(provisioned, selected, need):
@@ -81,7 +96,7 @@ def viewer_roster(c, tenants, need):
 
 def validate(w, need, tenants=None):
     need(isinstance(w, dict) and set(w) <= {'loadSeconds', 'offeredRps', 'workloadMix',
-         'workloadScale', 'logicalPollingClients', 'viewerSetup', 'probeEveryMs', 'hotFactor', 'pointId', 'setupSeconds', 'drainSeconds',
+         'workloadScale', 'logicalPollingClients', 'viewerSetup', 'probeEveryMs', 'hotFactor', 'pointId', 'setupSeconds', 'runProfile',
          'driverPlan', 'driverShards', 'driverHeadroom', 'jwtSetupConcurrency', 'probeLedger','evaluatorProgressBudget','drainObservation','latencyObservation','driverShape','catchupGate'}, 'WORKLOAD_FIELDS')
     # looping-v1/looping-v2 (m7-joined/looping_driver.py): realistic-v1 cadence, writes shaped like the looping
     # fixture (v1) or the AID client model (v2).
@@ -104,8 +119,8 @@ def validate(w, need, tenants=None):
     need(tenants is None or workload_inputs.population_fits(tenants, w.get('hotFactor', 1)),
          'WORKLOAD_POPULATION_ARRAY_LIMIT')
     need(workload_inputs.concurrency(w.get('jwtSetupConcurrency', 1)), 'WORKLOAD_JWT_SETUP_CONCURRENCY')
-    for key, default in (('setupSeconds', 310), ('drainSeconds', 120)):
-        need(workload_inputs.seconds(w.get(key, default)), 'PHASE_WINDOW:' + key)
+    need(workload_inputs.seconds(w.get('setupSeconds', 310)), 'PHASE_WINDOW:setupSeconds')
+    need(w.get('runProfile', 'service-envelope') in RUN_PROFILES, 'WORKLOAD_RUN_PROFILE')
     if 'drainObservation' in w:
         import phase_windows
         try:phase_windows.observation_override(w['drainObservation'])

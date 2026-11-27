@@ -29,8 +29,7 @@ jq -n --slurpfile p "$K/workloads/realistic-1000.json" \
   --arg binding "$BINDING_COMMIT" --arg pg "$POSTGRES_CONFIG_ID" \
   '{version:1,kind:"k8s-frozen-experiment",sourceReceipt:{path:$source,sha256:$ss},
     buildReceipt:{path:$build,sha256:$bs},bindingCommit:$binding,postgresImageId:$pg,
-    profile:($p[0] | del(.referencePins) | .workload.setupSeconds=360 |
-             .workload.drainSeconds=180)}' > "$NEW_MANIFEST"
+    profile:($p[0] | del(.referencePins) | .workload.setupSeconds=360)}' > "$NEW_MANIFEST"
 python3 -B "$K/experiment.py" describe "$NEW_MANIFEST"
 ```
 
@@ -200,9 +199,10 @@ limits. Each attempt owns its result directory. For concurrent fixtures, use
 commissioning preflight reference. The matrix checks aggregate fit and records
 each fixture's independent outcome.
 
-Change `population`, `logicalPollingClients`, `workloadScale`, `loadSeconds`,
-`setupSeconds` and `drainSeconds` in the stable workload definition to select
-another point. `setupSeconds` begins with ordinary driver JWT setup.
+Change `population`, `logicalPollingClients`, `workloadScale`, `loadSeconds` and
+`setupSeconds` in the stable workload definition to select another point. A case file's
+`runProfile` selects `storage-latency` (no viewer sockets, no priming stage) or
+`service-envelope` (the declared viewers, primed; the default), per decision run-profiles-by-question. `setupSeconds` begins with ordinary driver JWT setup.
 During discovery, `viewer-prime.json` records the elapsed milliseconds to the first stock
 frame for each planned socket, with separate initial and reconnect observations. A null
 entry means the probe has yet to observe that socket's first frame. Tenant rows identify
@@ -212,10 +212,13 @@ probe checkpoints progress during the ramp, on SIGTERM and at completion. After 
 controller the interrupted campaign seal contains the last uploaded checkpoint.
 
 Viewer priming uses the separately configurable `workload.viewerSetup`
-progress wait and connection ramp. The [runner guide](../m7-joined/RUNNER.md#phase-clocks-and-local-discovery-to-completion)
+progress wait; it keeps a fixed number of handshakes in flight (`viewer_plan.HANDSHAKES_IN_FLIGHT`)
+instead of an open rate, and counts refused handshakes the stock client retries. The [runner guide](../m7-joined/RUNNER.md#phase-clocks-and-local-discovery-to-completion)
 describes the equivalent local `viewer-setup` fields. Commission and recovery
 use polling for stock display coverage. The entered work cutoff bounds both actors.
-`drainSeconds` bounds the final wait. The clinical deadline is 120 seconds from input acceptance. Every accepted input that owes clinical work must have durable output by the end of drain. The frame recorder retains its overflow refusal.
+The drain ends 150 seconds (the 120-second clinical deadline plus a 30-second margin) after the last
+accepted write (decision drain-ends-on-condition); `load/drain.json` records its start, the last
+accepted probe write and its end. The clinical deadline is 120 seconds from input acceptance. Every accepted input that owes clinical work must have durable output by the end of drain. The frame recorder retains its overflow refusal.
 
 Read `experiment/result.json`, `load/failure.json` when present, and
 `experiment/observations/reduction.json` before fixture cleanup. These retain

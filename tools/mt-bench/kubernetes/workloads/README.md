@@ -98,8 +98,8 @@ population. Full-roster runs keep their existing traffic order. Use distinct poi
 directories for the [sequential points on one deployment](../README.md). The `active` command only writes
 a workload profile. Two independent standard-case launches each restore their own database.
 
-The ordinary viewer opens at a configured rate and prefers WebSocket.
-`workload.viewerSetup` takes `opensPerSecond`, `stallSeconds`,
+The ordinary viewer opens with a bounded number of handshakes in flight (the next opens as one
+receives its first frame) and prefers WebSocket. `workload.viewerSetup` takes `stallSeconds`,
 `transport` (`websocket-first` or `polling`) and `scenario` (`ordinary` or
 `simultaneous-reconnect`). The reconnect scenario first primes the ramped cohort,
 then reconnects it together and requires fresh frames. Commission and recovery
