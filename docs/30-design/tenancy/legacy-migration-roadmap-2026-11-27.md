@@ -266,6 +266,10 @@ Each step is an ordinary operation with one owner. Nothing new is coordinated be
   ([connector-pause-gap-accepted](multitenancy-decisions.md#connector-pause-gap-accepted)). Load it,
   then flip; it accepts no new writes worth following beyond uploads.
 - **Settings split:** clinical settings at enroll, notification delivery settings at the flip (lane LM-S).
+- **The legacy adapter's scale can be any idempotent provider operation.** For example, where a
+  controller reconciles tenant Deployments from labelled configuration objects, moving the object out of
+  the watch removes the Deployment, and restoring it recreates the Deployment, while the data stays.
+  Rollback and retire then use only the provider's existing controls.
 
 ### 4.4 Operator ergonomics
 

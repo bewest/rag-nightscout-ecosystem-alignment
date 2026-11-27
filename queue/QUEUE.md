@@ -31,17 +31,17 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 
 | | count |
 |---|---|
-| items | 424 |
+| items | 425 |
 | runnable gates | 462 |
-| explicit `no-gate:` markers | 419 |
+| explicit `no-gate:` markers | 420 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 419 of the 881 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 420 of the 882 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 84 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, BFQ-CAP02, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, BFQ-242, BFQ-243, BFQ-244, LMOVE-CRED-IMPORT, LMOVE-CONTROLLER, LMOVE-COMPARATOR, LMOVE-EDGE-REF |
+| `not-started` | 85 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, BFQ-CAP02, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, BFQ-242, BFQ-243, BFQ-244, LMOVE-CRED-IMPORT, LMOVE-CONTROLLER, LMOVE-COMPARATOR, LMOVE-EDGE-REF, LMOVE-SETTINGS |
 | `in-progress` | 32 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, ARCH-SEAM-CONTRACT, ARCH-SEAM-COMPOSE, ARCH-SEAM-CONSOLIDATE, ST-VIEWS-PROFILE, ARCH-DERIVED-FRAME, MT-ENDPOINT-TRANSPORT, MT-API-FIXED-ROSTER, DEPLOY-TREE-HOME, DEPLOY-VAULT-AGENT, MT-BENCH-BASELINE, MT-REALTIME-SHARDING, MT-SCALE-UNBOUND, MT-EVALUATOR-PARTITION, DEPLOY-K8S-BINDING, MT-CAPACITY-FIXES, MT-TENANT-REGISTRY, MT-TENANT-LIVE-ADD, MT-REALTIME-SOCKET-CAP, MT-AUTHZ-COST, MT-D6-SLOT-READER, BFQ-247 |
 | `gate-not-met` | 4 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR, BFQ-248 |
 | `ready-to-push` | 3 | WS-LAB, BFQ-241, BFQ-246 |
@@ -8639,7 +8639,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 ## Multitenancy programme
 
-`parcel: tenancy` &mdash; 116 items
+`parcel: tenancy` &mdash; 117 items
 
 T3.0 and the DONE-EXCEPT remainders it amends, T4.3, T4.4, the four open §7a
 alarm-readiness items, and the seam branch refresh.
@@ -8762,6 +8762,7 @@ alarm-readiness items, and the seam branch refresh.
 | `LMOVE-CONTROLLER` | Legacy move: per-tenant migration record and controller verbs over internal HTTP, with a thin CLI | `not-started` | `none yet (lane LM-K)` | n/a | 0 run + 1 no-gate |
 | `LMOVE-COMPARATOR` | Legacy move: read-only comparator of two Nightscout sites, with a repair verb | `not-started` | `none yet (lane LM-D)` | n/a | 0 run + 1 no-gate |
 | `LMOVE-EDGE-REF` | Legacy move: route contract and a reference edge adapter in nightscout-deploy | `not-started` | `none yet (lane LM-E)` | n/a | 0 run + 1 no-gate |
+| `LMOVE-SETTINGS` | Legacy move: carry a site's settings, clinical at enroll and notification delivery at the flip | `not-started` | `none yet (lane LM-S)` | n/a | 0 run + 1 no-gate |
 
 ### `ST-PG` &mdash; Current-dev PostgreSQL entries adapter and real RLS proof
 
@@ -12456,6 +12457,34 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md`
 
 **Notes.** Provider-specific adapters are private and outside this queue. Lane brief: local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-E.
+
+### `LMOVE-SETTINGS` &mdash; Legacy move: carry a site's settings, clinical at enroll and notification delivery at the flip
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `none yet (lane LM-S)` |
+| base | `claude/lean-join-20261126@57ce4490f` |
+| worktree | `-` |
+| semver | `n/a` |
+| review | maintainer |
+
+**Blast radius.** Multitenant settings: a map of every legacy environment setting to its multitenant home under d22 (or no home), and an import behind the controller's settings port (applyClinical, applyDelivery, removeDelivery). Secrets through the secrets component.
+
+**What an operator sees.** A family moved to the multitenant service keeps its alarm thresholds, enabled features and notification setup. Notifications move from the old site to the new one at the moment of the switch.
+
+**Why `n/a`.** unreleased multitenant preview
+
+**Gates.**
+
+- **NO GATE** &mdash; Nothing exists yet. The lane's first gate: a synthetic legacy environment imported, then the tenant's /api/v1/status settings and evaluator alarm thresholds match the single site's for every clinical setting with a home; delivery settings absent before applyDelivery, present after, gone after removeDelivery. Red controls: a changed threshold, and a delivery setting present at enroll.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md`
+
+**Notes.** Report-first: settings with no multitenant home come back as maintainer decisions. Overlaps MT-TENANT-EXTENDED-SETTINGS. Lane brief: local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-S.
 
 ---
 

@@ -28006,3 +28006,33 @@ items:
     notes: >
       Provider-specific adapters are private and outside this queue. Lane brief: local
       artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-E.
+
+  - id: LMOVE-SETTINGS
+    title: "Legacy move: carry a site's settings, clinical at enroll and notification delivery at the flip"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: none yet (lane LM-S)
+    base: claude/lean-join-20261126@57ce4490f
+    state: not-started
+    blast_radius: >
+      Multitenant settings: a map of every legacy environment setting to its multitenant home under d22 (or no
+      home), and an import behind the controller's settings port (applyClinical, applyDelivery, removeDelivery).
+      Secrets through the secrets component.
+    review: maintainer
+    operator_visible: >
+      A family moved to the multitenant service keeps its alarm thresholds, enabled features and notification
+      setup. Notifications move from the old site to the new one at the moment of the switch.
+    semver: n/a
+    semver_reason: unreleased multitenant preview
+    gates:
+      - no-gate: >
+          Nothing exists yet. The lane's first gate: a synthetic legacy environment imported, then the tenant's
+          /api/v1/status settings and evaluator alarm thresholds match the single site's for every clinical
+          setting with a home; delivery settings absent before applyDelivery, present after, gone after
+          removeDelivery. Red controls: a changed threshold, and a delivery setting present at enroll.
+    blocks_on: []
+    evidence:
+      - docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md
+    notes: >
+      Report-first: settings with no multitenant home come back as maintainer decisions. Overlaps
+      MT-TENANT-EXTENDED-SETTINGS. Lane brief: local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-S.
