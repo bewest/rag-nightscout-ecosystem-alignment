@@ -271,6 +271,51 @@ Each step is an ordinary operation with one owner. Nothing new is coordinated be
   the watch removes the Deployment, and restoring it recreates the Deployment, while the data stays.
   Rollback and retire then use only the provider's existing controls.
 
+### 4.8 Settings, cohorts and signals (maintainer, 2026-11-27)
+
+The settings lane's map (local `HANDOFF-lmove-settings-20261127.md`, read-derived; extended settings
+empty in registry mode reproduced) found the following:
+
+| group | settings | multitenant home today |
+|---|---:|---|
+| clinical settings | 41 | has a home, but no writer during migration |
+| access | 2 | same |
+| plugin extended settings | 72 | none: registry mode passes `{}` |
+| notification delivery | 15 | none |
+| data sources other than Nightscout | 38 | none |
+| other | 28 | none |
+| deployment-level, not carried | 61 | — |
+
+- **One per-tenant environment (decided).** Each tenant stores what its legacy environment held, minus
+  deployment-level settings, with secrets in the secrets component. The api and evaluator run the
+  **single-site settings parser** on it per tenant. Provisioning accepts it at enroll. Anonymous access
+  stays within the d22 floor. This answers the writer, extended-settings, anonymous-access and
+  other-settings questions at once, and applies the rule that multitenant behaves as a single site once instead of per setting.
+  - **Storage:** one row per tenant holding the document. Settings are sparse (a few dozen keys of
+    roughly 230 names) and change rarely. They are read when a tenant loads or its settings change,
+    never per request. At about 1,600 tenants this is megabytes, so typed columns would add schema
+    churn for every plugin setting and save nothing measurable. Typed columns are added only for a
+    setting that is queried across tenants, which has no consumer today (machinery-admission). Clinical
+    rows keep typed columns because their volume matters.
+- **Signals, not refusals (decided).** No verb refuses a tenant for what it uses. The census
+  (`tools/migration/settings-census.js`) writes per-tenant signals: delivery in use (Pushover, IFTTT,
+  webhook, Loop APNs), data sources, custom thresholds and anonymous access. The operator builds each
+  cohort by filtering on them. Tenants whose needs are not yet served wait in the list.
+- **The migration list is a query.** It is generated from the provider's active tenant configuration,
+  so it contains only active sites. No enroll check is needed.
+- **Default alarms (proposed).** A default multitenant tenant has neither `ar2` nor `simplealarms`
+  enabled, so it raises no BG high or low alarm. A single site derives one from `ALARM_TYPES`
+  (`lib/settings.js:247-275`: `simple` when a threshold is set, else `predict`). The gap comes from
+  multitenant not running the single-site parser. The per-tenant environment closes it, and its gate
+  includes "a default tenant's alarms equal a default single site's". No separate machinery.
+- **Ordering by fleet use (maintainer input).** Few sites use Pushover or IFTTT. Many use vendor
+  connectors (Dexcom Share, Glooko, LibreLinkUp), and many Loop users depend on Loop APNs. So the
+  connector pool gaining nightscout-connect's other sources (it accepts only `nightscout` today,
+  `lib/tenant-connector/config.js:109-119`) is on the critical path. Loop APNs is next, and needs its
+  own discussion. Read-derived: it is request-driven (`POST /api/v2/notifications/loop`,
+  `lib/api2/notifications-v2.js`, `lib/server/loop.js`), so it belongs to the api role with
+  per-tenant APNs secrets, not to the evaluator.
+
 ### 4.4 Operator ergonomics
 
 One command per verb, per tenant or per cohort: `enroll`, `load`, `follow`, `compare`, `flip`,
