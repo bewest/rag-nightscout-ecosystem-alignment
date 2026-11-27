@@ -643,6 +643,15 @@ def policy(d, c, objects, client):
     return result
 
 
+def probe_drain(path):
+    """The probe's own drain end ({lastAcceptedMs, endMs}), or {} when it left none."""
+    try:
+        value = json.loads(path.read_bytes()).get('drain')
+    except (OSError, ValueError, AttributeError):
+        return {}
+    return {key: value[key] for key in ('lastAcceptedMs', 'endMs') if isinstance(value, dict) and type(value.get(key)) is int}
+
+
 def ordinary_load_window(c, log, started, ended):
     from demand_recovery import active_marker
     marker = active_marker(log)
@@ -741,6 +750,7 @@ def execute(d, c, objects, client, load=False, recovery=False):
         capture_identities()
     if offline_latency:
         argv += ['--frameLedger', str(out / 'viewer-frames.jsonl'), '--viewerDrainUntil', str(out / '.restart'),
+                 '--drainAfterAcceptMs', str(1000 * workload_runtime.DRAIN_AFTER_ACCEPT_SECONDS),
                  '--witnessSql', 'off' if mode == 'offline-v1' else 'on']
     started = time.time()
     process = None
@@ -788,7 +798,7 @@ def execute(d, c, objects, client, load=False, recovery=False):
             import jwt_tenants
             ordinary = jwt_tenants.attach(ordinary, c['baseUrl'], settings.get('jwtSetupConcurrency', 1),
                                          deadline=min(time.time()+setup, work_until),
-                                         covers_until=int(time.time()) + settings['loadSeconds'] + settings.get('drainSeconds', 0) + 600)
+                                         covers_until=int(time.time()) + settings['loadSeconds'] + workload_runtime.drain_bound_seconds() + 600)
             if settings.get('driverShape') in ('looping-v1', 'looping-v2'):
                 # The seed's own roles (looping_history.roles over the provisioned roster in host order; v2 the same).
                 import looping_driver
@@ -815,25 +825,30 @@ def execute(d, c, objects, client, load=False, recovery=False):
                           seconds=settings['loadSeconds'] + setup + 5, failures=midpoint_failure)
                 load_process_ended = time.time()
                 load_started, load_ended = ordinary_load_window(c, out / 'k6.log', load_process_started, load_process_ended)
-            drain_seconds = min(settings.get('drainSeconds', 120), k.deadline(c))
-            drain_end = time.monotonic() + drain_seconds
-            k.write(out / '.restart', int(1000 * (time.time() + drain_seconds)))
+            # Drain (decision drain-ends-on-condition): it ends DRAIN_AFTER_ACCEPT_SECONDS after the last accepted
+            # write. Every ordinary-driver write was answered before the driver returned (now). `.restart` stops
+            # the probe's writes; the probe extends its own end past any probe write accepted after this.
+            drain_started_ms = int(1000 * time.time())
+            drain_end_ms = drain_started_ms + 1000 * workload_runtime.DRAIN_AFTER_ACCEPT_SECONDS
+            k.write(out / '.restart', drain_end_ms)
         if load:
-            # The operator's remaining drain clock can censor outstanding witnesses.
-            requested = settings.get('drainSeconds', 120)
-            k.write(out / 'drain.json', {'requestedSeconds': requested, 'perWriteClinicalDeadlineSeconds': 120,
-                    'deadlineFrom': 'HTTP acceptance',
-                    'maximumObservableSeconds': min(requested, k.deadline(c)),
-                    'scope': 'remaining operator drain'})
             try:
-                # Offline viewers capture through the deadline itself. Allow them to flush the final
-                # probe receipt; frame acceptance stops at the original drain end.
-                flush = 5 if offline_latency else 0
-                wait_observed(process, min(k.deadline(c), max(0, drain_end - time.monotonic()) + flush), midpoint_failure)
+                # The probe ends itself (its last accepted write + the drain); only the case deadline bounds the wait.
+                wait_observed(process, k.deadline(c), midpoint_failure)
             except subprocess.TimeoutExpired:
                 stop_process(process)
-                k.write(out/'probe-exit.json', {'verdict':'UNMEASURED', 'code':'K8S_PROBE_DRAIN_WINDOW_EXHAUSTED',
+                k.write(out/'probe-exit.json', {'verdict':'UNMEASURED', 'code':'K8S_PROBE_DRAIN_DEADLINE',
                                                 'returncode':process.returncode})
+            reported = probe_drain(out / 'probe.json')
+            drain_end_ms = max(drain_end_ms, reported.get('endMs', 0))
+            # Observers and the stored-write reconciliation close at the probe's drain end, on the monotonic clock.
+            drain_end = time.monotonic() + (drain_end_ms / 1000 - time.time())
+            k.write(out / 'drain.json', {'rule': 'last accepted write + %d s' % workload_runtime.DRAIN_AFTER_ACCEPT_SECONDS,
+                    'perWriteClinicalDeadlineSeconds': workload_runtime.CLINICAL_DEADLINE_SECONDS,
+                    'marginSeconds': workload_runtime.DRAIN_MARGIN_SECONDS, 'deadlineFrom': 'HTTP acceptance',
+                    'startedAtMs': drain_started_ms, 'lastProbeAcceptedAtMs': reported.get('lastAcceptedMs'),
+                    'endAtMs': drain_end_ms, 'seconds': round((drain_end_ms - drain_started_ms) / 1000, 3),
+                    'scope': 'ordinary-driver writes answered before the drain started; probe writes from the probe'})
         else:
             wait_observed(process, k.deadline(c), midpoint_failure)
         if process.returncode != 0 and not (out/'probe-exit.json').exists():

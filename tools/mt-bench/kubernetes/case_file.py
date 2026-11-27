@@ -33,7 +33,11 @@ NAME = re.compile(r'[a-z0-9]([a-z0-9-]{0,40}[a-z0-9])?')
 HOST_LABEL = 'kubernetes.io/hostname'
 POOL_LABEL = 'doks.digitalocean.com/node-pool'
 TOP = {'version', 'name', 'campaign', 'caseName', 'base', 'pins', 'storageLayout', 'tenants', 'slices', 'apiReplicas',
-       'pools', 'postgresSizing', 'resources', 'controllerResources', 'postgresSettings', 'evaluator', 'workload', 'population', 'freshCopy', 'store', 'target', 'launch', 'notes', 'storageKeysNamespace'}
+       'pools', 'postgresSizing', 'resources', 'controllerResources', 'postgresSettings', 'evaluator', 'workload', 'population', 'freshCopy', 'store', 'target', 'launch', 'notes', 'storageKeysNamespace',
+       'runProfile'}
+# Decision run-profiles-by-question: a storage-and-latency case primes no viewer sockets (and has no priming stage);
+# a service-envelope case primes the base manifest's viewers. The default keeps today's primed case.
+RUN_PROFILES = ('storage-latency', 'service-envelope')
 
 
 LAUNCH_FIELDS = {'context', 'ownerLabel', 'appHourlyUsd', 'pgHourlyUsd', 'appCount', 'pgCount', 'ceilingUsd', 'port',
@@ -179,7 +183,15 @@ def build_manifest(case, *, check_git=True):
     pop = profile['population']
     pop['provisionedTenants'] = pop['ordinaryRosterTenants'] = case['tenants']
     pop.update(case.get('population', {}))
+    # Base manifests written before decision drain-ends-on-condition carry the retired fixed window.
+    profile['workload'].pop('drainSeconds', None)
     profile['workload'].update(case.get('workload', {}))
+    run_profile = case.get('runProfile', 'service-envelope')
+    need(run_profile in RUN_PROFILES, 'CASE_RUN_PROFILE')
+    profile['workload']['runProfile'] = run_profile
+    if run_profile == 'storage-latency':
+        profile['workload']['logicalPollingClients'] = 0
+        profile['workload'].pop('viewerSetup', None)
     base_tenants = read(case['base'])['standard']['profile']['population']['provisionedTenants']
     # Binding: slices, api, pools, sizing; the evaluator and api roleEnv come from the campaign case defaults.
     binding = s['caseDefaults']['binding']

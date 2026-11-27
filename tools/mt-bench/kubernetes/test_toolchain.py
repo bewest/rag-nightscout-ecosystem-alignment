@@ -83,17 +83,17 @@ class Toolchain(unittest.TestCase):
         selected = dict(coreCommit='1'*40, deployCommit='2'*40, localImageId='sha256:'+'6'*64,
                         sourceAcceptance='PENDING')
         m = self.manifest()
-        settings = {'opensPerSecond': 8, 'transport': 'polling', 'scenario': 'simultaneous-reconnect',
-                    'stallSeconds': 6}
+        settings = {'transport': 'polling', 'scenario': 'simultaneous-reconnect', 'stallSeconds': 6}
         m['profile']['workload']['viewerSetup'] = settings
         m['profile']['phases']['reconnectBurstClients'] = m['profile']['workload']['logicalPollingClients']
         with patch.object(t.frozen, 'source', return_value=selected):
             self.assertEqual(json.loads(t.local(m, {'prepare': {}})['prepare']['viewer-setup']), settings)
             workload = t.legacy(m,'compose')['profile']['workload']
-            self.assertEqual(t.k.viewer_plan.setup(workload), settings)
+            derived = dict(settings, inFlight=t.k.viewer_plan.HANDSHAKES_IN_FLIGHT)
+            self.assertEqual(t.k.viewer_plan.setup(workload), derived)
             commission = t.k.viewer_plan.stage_cadence(workload, False)
-            self.assertEqual(t.k.viewer_plan.setup(commission), dict(settings, scenario='ordinary'))
-            for invalid in ({'opensPerSecond': False}, {'stallSeconds': -1}, {'scenario': 'burst'},
+            self.assertEqual(t.k.viewer_plan.setup(commission), dict(derived, scenario='ordinary'))
+            for invalid in ({'opensPerSecond': 50}, {'inFlight': 8}, {'stallSeconds': -1}, {'scenario': 'burst'},
                             {'transport': 'unknown'}):
                 m['profile']['workload']['viewerSetup'] = invalid
                 with self.assertRaisesRegex(ValueError, 'VIEWER_'):

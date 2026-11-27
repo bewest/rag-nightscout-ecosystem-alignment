@@ -139,7 +139,7 @@ class ShortConfirmation(unittest.TestCase):
         start, finish = text.index('backlog = start_backlog_sampler('), text.index('finish_backlog_sampler(out, backlog)')
         self.assertLess(text.index('admitted = wait_for_catchup('), start)
         self.assertLess(start, text.index("str(d / 'probe.cjs')"))
-        self.assertLess(text.index('wait_observed(process, min(k.deadline(c)'), finish)
+        self.assertLess(text.index('wait_observed(process, k.deadline(c), midpoint_failure)'), finish)
 
     def test_backlog_sampler_unavailable_is_a_record(self):
         import tempfile

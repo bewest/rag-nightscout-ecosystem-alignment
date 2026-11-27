@@ -41,6 +41,9 @@ if(!tenants.length||new Set(tenants.map(t=>t.id)).size!==tenants.length)throw Er
 const mixed=MIX===undefined?null:mixCounts(MIX,tenants.length);
 const TOTAL=mixed?mixed.reduce((a,b)=>a+b,0):Number(args.clients??tenants.length*PER);if(!Number.isSafeInteger(TOTAL)||TOTAL<0||TOTAL>0xffffffff)throw Error('M7_VIEWER_TOTAL_RANGE');const viewers=mixed||tenants.map((_,i)=>Math.floor(TOTAL/tenants.length)+(i<TOTAL%tenants.length?1:0));
 const EVAL_TIMEOUT = Number(args.evalTimeout ?? 900) * 1000;
+// Decision drain-ends-on-condition: the viewer drain ends this long after the last accepted probe write.
+const DRAIN_AFTER_ACCEPT = args.drainAfterAcceptMs === undefined ? null : Number(args.drainAfterAcceptMs);
+if (DRAIN_AFTER_ACCEPT !== null && !(Number.isSafeInteger(DRAIN_AFTER_ACCEPT) && DRAIN_AFTER_ACCEPT > 0)) throw Error('M7_PROBE_DRAIN_DEADLINE');
 const STOCK = Number(process.env.STOCK_MS || 300000), RECOVERY = Number(process.env.RECOVERY_MS || 120000);
 const completionSource=process.env.M7_COMPLETION_SOURCE?JSON.parse(process.env.M7_COMPLETION_SOURCE):null;
 const completionOracle=completionSource?require('./completed-oracle.cjs'):null;const lag=require('./durable-lag.cjs');const timing=completionSource?require('./clinical-timing.cjs'):null;const oracleCost={queries:0,bytes:0,elapsedMs:0,missing:0,durablePendingPeak:0};
@@ -108,8 +111,8 @@ async function exchange (t) {
 // Inlined into the generated local and Kubernetes probes. The same stock
 // Socket.IO callbacks and authorization exchange remain responsible for frames.
 async function primeViewers(out, selection) {
-  const { opensPerSecond, stallSeconds, transport, scenario } = selection;
-  if (!(Number.isFinite(opensPerSecond) && opensPerSecond > 0 &&
+  const { inFlight, stallSeconds, transport, scenario } = selection;
+  if (!(Number.isSafeInteger(inFlight) && inFlight > 0 &&
         Number.isSafeInteger(stallSeconds) && stallSeconds > 0 &&
         ['websocket-first', 'polling'].includes(transport) &&
         ['ordinary', 'simultaneous-reconnect'].includes(scenario)))
@@ -118,8 +121,8 @@ async function primeViewers(out, selection) {
   const start = performance.now();
   let lastProgress = start, stopped = false, timer;
   const progress = out.viewerSetup = {
-    ...selection, requested: TOTAL, exchanged: 0, opened: 0,
-    initial: { connected: 0, firstFrames: 0, transports: {} },
+    ...selection, requested: TOTAL, exchanged: 0, opened: 0, inFlightPeak: 0,
+    initial: { connected: 0, firstFrames: 0, transports: {}, handshakeErrors: 0, retriedSockets: 0 },
     reconnect: null, elapsedMs: 0, status: 'RUNNING'
   };
   // One row per tenant binds viewer offsets to the original roster, including unopened sockets.
@@ -148,9 +151,14 @@ async function primeViewers(out, selection) {
     lastProgress = now;
     return true;
   }
-  function observe(slot, counters, tenant, socket) {
-    let connected = false, received = false;
+  // A refused handshake (SOCKET_ADMISSION_UNAVAILABLE and other allowRequest refusals) reaches the stock
+  // client as connect_error; the client retries with its own backoff. Each is counted, never a stop.
+  function observe(slot, counters, tenant, socket, settled) {
+    let connected = false, received = false, errors = 0;
+    const refused = () => { if (!connected) { errors++; counters.handshakeErrors++; if (errors === 1) counters.retriedSockets++; } };
+    slot.on('connect_error', refused);
     slot.once('connect', () => {
+      slot.off('connect_error', refused);
       if (!advanced()) return;
       connected = true;
       counters.connected++;
@@ -167,6 +175,7 @@ async function primeViewers(out, selection) {
       const name = slot.io.engine.transport.name;
       counters.transports[name] = (counters.transports[name] || 0) + 1;
       slot.off('dataUpdate', firstFrame);
+      if (settled) settled();
     });
   }
   async function work() {
@@ -185,19 +194,22 @@ async function primeViewers(out, selection) {
       }
     }));
     out.exchangeMs = performance.now() - x0;
-    let nextOpen = performance.now();
+    // Closed loop: at most `inFlight` sockets opened and still waiting for their first frame; the next
+    // opens as one completes. No fixed rate; a socket that never completes ends the prime as a stall.
+    let waiting = 0, wake = null;
+    const settled = () => { waiting--; if (wake) { const resume = wake; wake = null; resume(); } };
     for (let i = 0; i < tenants.length; i++) {
       for (let n = 0; n < viewers[i]; n++) {
-        while (performance.now() < nextOpen) {
+        while (waiting >= inFlight) {
           check();
-          await sleep(Math.min(2147483647, Math.ceil(nextOpen - performance.now())));
+          await new Promise(resume => { wake = resume; setTimeout(resume, Math.min(1000, stallMs)); });
         }
         check();
+        waiting++;
+        progress.inFlightPeak = Math.max(progress.inFlightPeak, waiting);
         open(i, jwts[i]);
-        observe(sockets.at(-1).socket, epoch, i, sockets.length - 1);
+        observe(sockets.at(-1).socket, epoch, i, sockets.length - 1, settled);
         progress.opened++;
-        // Never catch up a delayed scheduler by opening a burst.
-        nextOpen = performance.now() + 1000 / opensPerSecond;
       }
     }
     async function waitForFrames() {
@@ -210,7 +222,7 @@ async function primeViewers(out, selection) {
     await waitForFrames();
     if (scenario === 'simultaneous-reconnect') {
       if (!TOTAL) throw Error('M7_VIEWER_RECONNECT_EMPTY');
-      epoch = progress.reconnect = { connected: 0, firstFrames: 0, transports: {} };
+      epoch = progress.reconnect = { connected: 0, firstFrames: 0, transports: {}, handshakeErrors: 0, retriedSockets: 0 };
       for (const s of sockets) s.socket.disconnect();
       if (planned) for (const row of planned) row.reconnectFirstFrameMs = Array(row.initialFirstFrameMs.length).fill(null);
       sockets.forEach((s, socket) => observe(s.socket, epoch, s.index, socket));
@@ -354,7 +366,8 @@ function open (index, jwt) {
   const setupSeconds=Number(args.setupSeconds??300),setupStartedMono=performance.now();
   if(!Number.isSafeInteger(setupSeconds)||!Number.isSafeInteger(setupSeconds*1000)||setupSeconds<=0)throw Error('M7_PHASE_WINDOW_INVALID:setupSeconds');
   let t0 = Date.now();
-  if (viewerSetup) { await primeViewers(out,viewerSetup); } else {
+  if (viewerSetup && TOTAL === 0) { out.viewerSetup = { ...viewerSetup, requested: 0, status: 'NOT_PLANNED' }; }
+  else if (viewerSetup) { await primeViewers(out,viewerSetup); } else {
   const jwts = new Array(tenants.length);
   let next = 0; const x0 = Date.now();
   await Promise.all(Array.from({ length: 16 }, async () => { while (next < tenants.length) { const i = next++; try{jwts[i] = viewers[i]?await exchange(tenants[i]):null;}catch(error){if(!discovery)throw error; (out.exchangeUnavailable||=[]).push({tenantIndex:i,code:'M7_EXCHANGE_UNAVAILABLE'});savePartial();} } }));
@@ -471,6 +484,13 @@ function open (index, jwt) {
     out.viewerDrainEndMs = viewerDrainEnd;
   }
   await Promise.all(writers);
+  if (args.viewerDrainUntil) {
+    // A probe write accepted after the controller's drain started moves the end out by the same rule.
+    const lastAccepted = evalPending.reduce((latest, e) => e.acked !== null && e.acked > latest ? e.acked : latest, 0);
+    if (DRAIN_AFTER_ACCEPT !== null && lastAccepted) viewerDrainEnd = Math.max(viewerDrainEnd, lastAccepted + DRAIN_AFTER_ACCEPT);
+    out.viewerDrainEndMs = viewerDrainEnd;
+    out.drain = { lastAcceptedMs: lastAccepted || null, endMs: viewerDrainEnd };
+  }
   await sleep(args.viewerDrainUntil ? Math.max(0, viewerDrainEnd - Date.now()) : 10000);
   polling = false; await poller;
   const w1 = Date.now();
@@ -579,14 +599,17 @@ function open (index, jwt) {
     while (Date.now() < r0 + STOCK && recovered() < sockets.length) await sleep(250);
     restart.stockRecovered = recovered(); restart.stockAllRecoveredMs = restart.stockRecovered === sockets.length ? Date.now() - r0 : null;
     const r1 = Date.now(); retrying = !viewerSetup;
-    if(viewerSetup) restart.retryPolicy = {opensPerSecond:viewerSetup.opensPerSecond};
-
+    if(viewerSetup) restart.retryPolicy = {inFlight:viewerSetup.inFlight};
+    // The same closed loop as the prime: at most inFlight reconnects outstanding at once.
+    const trying = new Set();
     for (const s of sockets) {
       if (s.connected) continue;
       if (viewerSetup && Date.now() - r1 >= RECOVERY) break;
       s.socket.connect();
-      if (viewerSetup) await sleep(Math.min(Math.ceil(1000/viewerSetup.opensPerSecond),
-                                            Math.max(0,r1+RECOVERY-Date.now())));
+      if (!viewerSetup) continue;
+      trying.add(s);
+      while (Date.now() - r1 < RECOVERY && [...trying].filter(x => !x.connected).length >= viewerSetup.inFlight) await sleep(50);
+      for (const x of trying) if (x.connected) trying.delete(x);
     }
     restart.retryAllRecoveredMs = null;
     while (Date.now() < r1 + RECOVERY) { if (recovered() === sockets.length) { restart.retryAllRecoveredMs = Date.now() - r1; break; } await sleep(250); }

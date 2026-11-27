@@ -106,7 +106,7 @@ def validate(p, *, require_pins=True):
     primer_options.from_profile(p,need)
     work = p['phases']['workSeconds']
     need(workload_runtime.workload_inputs.seconds(work) and
-         work >= w.get('setupSeconds', 310) + w['loadSeconds'] + w.get('drainSeconds', 120) + 5,
+         work >= w.get('setupSeconds', 310) + w['loadSeconds'] + workload_runtime.drain_bound_seconds() + 5,
          'WORK_WINDOW')
     need(workload_runtime.workload_inputs.seconds(p['phases']['cleanupSeconds']), 'CLEANUP_WINDOW')
     need(p['capacityAcceptance'] == 'NOT_GRANTED', 'NO_CAPACITY_GRANT')
@@ -130,8 +130,9 @@ def describe(p):
                if 'maxTenants' in p['population'] else {}),
             'population': p['population'], 'workload': w, 'arrivalCycleMs': cycle_ms, 'shapeCycleMs': cycles, 'shapeRequestsPerSecond': rates,
             'effectivePhaseWindows': {
-                key: {'seconds': w.get(key, default), 'origin': 'authored' if key in w else 'legacy default'}
-                for key, default in (('setupSeconds', 310), ('drainSeconds', 120))
+                'setupSeconds': {'seconds': w.get('setupSeconds', 310), 'origin': 'authored' if 'setupSeconds' in w else 'legacy default'},
+                'drainSeconds': {'seconds': workload_runtime.drain_bound_seconds(),
+                                 'origin': 'bound: probe write timeout + 120 s deadline + margin after the last accepted write'},
             } | {key:{'seconds':p['phases'][key], 'origin':'authored'} for key in
                  ('cohortReadySeconds',) if key in p['phases']},
             'startupWindows':{target:{key:{'seconds':startup.get(target,{}).get(key,value),

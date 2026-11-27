@@ -13,7 +13,7 @@ than the exchange needs; one viewer source cannot hold the sockets). Nothing her
 
 The measured inputs below came from the paid Candidate 5 ladder of 2026-11-24 (reproduced there, read here);
 each is a planning rate, not a product limit. A plan may override the catch-up deadline and windows, the
-viewer open rate, the JWT concurrency and the export allowance; the 24 h fixture staleness bound and the
+JWT concurrency and the export allowance; the 24 h fixture staleness bound and the
 catch-up gate's 30 s confirmation window (decision catchup-gate-short-confirmation, 2026-11-25; 300 s before)
 are product-semantics inputs (populated_history.MAX_STALE_4W_MS, catchup_gate.DEFAULTS) and are only read here.
 The grant carries the gate's whole deadline; the window and poll interval are recorded beside it as its input.
@@ -27,8 +27,10 @@ import shutil
 JWT_EXCHANGE_SLOT_SECONDS = 0.488
 JWT_MEASURED_CONCURRENCY = 16
 JWT_TARGET_SECONDS = 150
-# 7,800 sockets primed in 173.5 s and 13,000 in 313.3 s at 50 opens/s configured: 45.0 and 41.5 opens/s achieved.
-VIEWER_OPEN_EFFICIENCY = 0.8
+# Planning rate for the viewer prime grant: the slowest measured prime, 26,000 sockets in 838.9 s on the local 10k
+# rehearsal (2026-11-25, under the retired 50 opens/s pacing). The probe now keeps a bounded number of handshakes in
+# flight (viewer_plan.HANDSHAKES_IN_FLIGHT) and has no rate; a grant is a ceiling, not a wait.
+VIEWER_PRIME_SOCKETS_PER_SECOND = 26000 / 838.9
 MARGIN = 1.25
 # prepare + observe, the bounded SQL capture (120 s) and the access witness (65 s): attach.py's steps before load.
 ATTACH_SECONDS = 240
@@ -73,8 +75,8 @@ def viewer_sockets(workload, tenants):
     return viewer_plan.total({'cadence': workload, 'tenants': tenants})
 
 
-def viewer_prime_seconds(sockets, opens_per_second):
-    return math.ceil(sockets / (opens_per_second * VIEWER_OPEN_EFFICIENCY))
+def viewer_prime_seconds(sockets):
+    return math.ceil(sockets / VIEWER_PRIME_SOCKETS_PER_SECOND)
 
 
 def viewer_shards(sockets):
@@ -92,16 +94,15 @@ def effective(workload, tenants):
 def point(profile):
     """One point's components in seconds, each beside the plan input it was derived from."""
     import catchup_gate
+    import workload_runtime
     workload = profile['workload']
     phases = profile.get('phases', {})
     tenants = profile['population'].get('ordinaryRosterTenants', profile['population']['provisionedTenants'])
     filled = effective(workload, tenants)
     gate = catchup_gate.settings(workload.get('catchupGate'))
-    setup = (workload.get('viewerSetup') or {})
-    rate = setup.get('opensPerSecond', 50)
     sockets = viewer_sockets(workload, tenants)
-    prime = {'seconds': viewer_prime_seconds(sockets, rate),
-             'from': {'sockets': sockets, 'opensPerSecond': rate, 'efficiency': VIEWER_OPEN_EFFICIENCY}}
+    prime = {'seconds': viewer_prime_seconds(sockets),
+             'from': {'sockets': sockets, 'planningSocketsPerSecond': round(VIEWER_PRIME_SOCKETS_PER_SECOND, 3)}}
     if 'viewerPrimeMeasuredMs' in phases:
         measured = phases['viewerPrimeMeasuredMs']
         if type(measured) is not int or measured <= 0:
@@ -122,7 +123,9 @@ def point(profile):
                               'neededSeconds': jwt_seconds(tenants, filled['jwtSetupConcurrency']),
                               'authored': 'setupSeconds' in workload}},
         'load': {'seconds': workload.get('loadSeconds', 0) + grace + 5},
-        'drain': {'seconds': workload.get('drainSeconds', 120)},
+        'drain': {'seconds': workload_runtime.drain_bound_seconds(),
+                  'from': {'afterLastAcceptSeconds': workload_runtime.DRAIN_AFTER_ACCEPT_SECONDS,
+                           'probeWriteTimeoutSeconds': workload_runtime.PROBE_WRITE_TIMEOUT_SECONDS}},
         'export': {'seconds': phases.get('exportSeconds', EXPORT_SECONDS)},
     }
     return {'pointId': workload.get('pointId'), 'tenants': tenants, 'sockets': sockets,

@@ -377,7 +377,7 @@ class NativeJoin(unittest.TestCase):
             if offline:
                 self.assertFalse(k.document(out/'latency-observation.json')['liveSqlObserver'])
             if timeout:
-                self.assertEqual(k.document(out/'probe-exit.json')['code'],'K8S_PROBE_DRAIN_WINDOW_EXHAUSTED')
+                self.assertEqual(k.document(out/'probe-exit.json')['code'],'K8S_PROBE_DRAIN_DEADLINE')
             self.assertFalse((out/'preload-convergence').exists())
             self.assertIn('controller/probe/observer',k.document(out/'driver.json')['localScope'])
             self.assertEqual(k.document(out/'driver.json')['declaredLoadPod']['image'],c['nativeLoad']['image'])

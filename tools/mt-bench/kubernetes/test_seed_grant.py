@@ -36,10 +36,14 @@ SPEC_60D = {'mode': 'synthetic-history-looping-2d-v2', 'anchorUnixMs': ANCHOR, '
 TENANTS = [{'id': '00000000-0000-4000-8000-00000000000%d' % i, 'host': 't%d.test' % i, 'token': 'x'} for i in range(2)]
 
 
+# The point's own components (attach, JWT setup, load, the 180 s drain bound, export, viewer prime).
+POINT_SECONDS = 1176
+
+
 def profile(history=SPEC_60D, tenants=8, **phases):
     return {'history': history, 'population': {'provisionedTenants': tenants, 'ordinaryRosterTenants': tenants},
-            'phases': dict({'workSeconds': 1116, 'accessSetupSeconds': 60}, **phases),
-            'workload': {'loadSeconds': 300, 'drainSeconds': 120, 'setupSeconds': 60, 'jwtSetupConcurrency': 16,
+            'phases': dict({'workSeconds': POINT_SECONDS, 'accessSetupSeconds': 60}, **phases),
+            'workload': {'loadSeconds': 300, 'setupSeconds': 60, 'jwtSetupConcurrency': 16,
                          'logicalPollingClients': tenants, 'pointId': 'storage-parity'}}
 
 
@@ -109,17 +113,21 @@ class Store:
 
 
 class ViewerPrimeGrant(unittest.TestCase):
-    def test_measured_first_frames_extend_the_grant_with_the_same_open_rate(self):
-        case = profile(tenants=5000, viewerPrimeMeasuredMs=313332)
+    def test_measured_first_frames_extend_the_planning_grant(self):
+        case = profile(tenants=5000, viewerPrimeMeasuredMs=513332)
         case['workload'].update(logicalPollingClients=13000, viewerSetup={'mix': {
             'seed': 20261123, 'shares': [[0,10], [1,20], [2,40], [4,20], [8,10]]}})
         prime = lambda: budget.point(case)['components']['viewerPrime']
-        self.assertEqual(prime()['seconds'], 392)
-        self.assertEqual(prime()['from']['opensPerSecond'], 50)
+        self.assertEqual(prime()['seconds'], 642)
+        self.assertEqual(prime()['from']['planningSocketsPerSecond'], 30.993)
         case['phases']['viewerPrimeMeasuredMs'] = 100
-        self.assertEqual(prime()['seconds'], 325)
+        self.assertEqual(prime()['seconds'], 420)
         del case['phases']['viewerPrimeMeasuredMs']
-        self.assertEqual(prime()['seconds'], 325)
+        self.assertEqual(prime()['seconds'], 420)
+        case['workload']['logicalPollingClients'] = 0
+        case['workload'].pop('viewerSetup')
+        self.assertEqual(prime()['seconds'], 0, 'a storage-and-latency case has no viewer prime')
+        case['workload'].update(logicalPollingClients=13000)
         for bad in (True, 0, -1, '313332'):
             case['phases']['viewerPrimeMeasuredMs'] = bad
             with self.assertRaisesRegex(budget.Refused, 'K8S_VIEWER_PRIME_MEASUREMENT'):
@@ -298,18 +306,18 @@ class CaseReplay(unittest.TestCase):
         return [refusal['code'] for refusal in report['refusals']]
 
     def test_the_grant_that_lost_the_attempt_is_refused_and_the_derived_one_is_admitted(self):
-        lost = self.prepared(4716)
+        lost = self.prepared(3600 + POINT_SECONDS)
         refusal = next(r for r in lost['refusals'] if r['code'] == 'K8S_SEED_GRANT_TOO_SHORT')
         self.assertEqual((refusal['givenSeconds'], refusal['neededSeconds'], refusal['documents']), (3600, 5052, 405181))
         self.assertEqual(lost['verdict'], 'REFUSED')
         needed = lost['derived']['neededWorkSeconds']
-        self.assertEqual(needed, 5052 + 1116)
+        self.assertEqual(needed, 5052 + POINT_SECONDS)
         self.assertNotIn('K8S_SEED_GRANT_TOO_SHORT', self.codes(self.prepared(needed)))
         self.assertIn('K8S_SEED_GRANT_TOO_SHORT', self.codes(self.prepared(needed - 1)))
 
     def test_a_fresh_case_without_a_storage_plan_needs_only_its_census(self):
-        self.assertIn('K8S_SEED_GRANT_TOO_SHORT', self.codes(self.prepared(1116 + 417, storage=False)))
-        self.assertNotIn('K8S_SEED_GRANT_TOO_SHORT', self.codes(self.prepared(1116 + 418, storage=False)))
+        self.assertIn('K8S_SEED_GRANT_TOO_SHORT', self.codes(self.prepared(POINT_SECONDS + 417, storage=False)))
+        self.assertNotIn('K8S_SEED_GRANT_TOO_SHORT', self.codes(self.prepared(POINT_SECONDS + 418, storage=False)))
 
 
 SCHEMA = '''
