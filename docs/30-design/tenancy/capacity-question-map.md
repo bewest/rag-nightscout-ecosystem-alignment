@@ -42,17 +42,23 @@ are quoted from the sources named; nothing here was re-measured.*
 | 8 | Nominal ordinary service at 10k | G3 | **open** | the full 10k case, once per frozen candidate | yes / yes / yes | P | each candidate freeze |
 | 9 | Isolation and authorization under load | G1 | **answered on kind**: access witness passes before and after load | 200 tenants | no / no / no | K | an authorization or isolation change |
 | 10 | Recovery of a role during ordinary traffic | G1, G5 | **answered on kind**: container kill passed twice | 200 tenants | realtime kill only / evaluator kill only / no | K | a lifecycle or ownership change |
-| 11 | History depth: do per-request work and the hot memory set stay fixed as history grows to 3–6 years? | G2, G4, G5 | **open**; maintainer planning input 2026-11-27: 30–50 % of sites carry 3–6 years and are expected to migrate and perform well | 100 tenants, 30–50 % deep; buffers touched per operation at 2 days vs 6 years; memory-limited PostgreSQL at the production data-to-RAM ratio | no / evaluator rows only / no | W | a storage, read-path or import change |
+| 11 | History depth: do per-request work and the hot memory set stay fixed as history grows to 3–6 years? | G2, G4, G5 | **open** (lane D); the whole-history `dbsize` statistic is removed by [dbsize-out-of-multitenant-initial](multitenancy-decisions.md#dbsize-out-of-multitenant-initial), not measured; maintainer planning input 2026-11-27: 30–50 % of sites carry 3–6 years and are expected to migrate and perform well | 100 tenants, 30–50 % deep; buffers touched per operation at 2 days vs 6 years; memory-limited PostgreSQL at the production data-to-RAM ratio | no / evaluator rows only / no | W | a storage, read-path or import change |
 | 12 | PostgreSQL WAL, checkpoints and block-read time at 10k | G3 | 5k measured: WAL peak 12.34 GiB; block read 0.823 ms vs the 0.50 ms planning target (a signal, not a gate); 10k **open** | ordinary load at 5k, extrapolate; 10k inside row 8 | yes / yes / with row 8 | P | a write-path or storage change |
 | 13 | Device-status seal cost | G4 | **answered**: 100 tenants, 32–37 s | the bytes seed | no / no / no | W | a seal change |
 | 14 | Simultaneous reconnect | G1, G3 | **open** | one shard share, `simultaneous-reconnect` scenario | yes / no / no | K | a realtime change |
+| 15 | A migrating cohort loads its history while the rest of the roster is served: do served tenants keep G1 and G2? | G1, G2, G5 | **open** | 200–1k served tenants with ordinary load; a cohort of 3–6 year sites loaded through the move loader; served-tenant latency and deadline misses during the load | no / yes / no | K | a loader, import or storage change |
+| 16 | Follower fan-out: about 1,600 tenant connectors (`lib/tenant-connector`) polling legacy sites and writing through v1 REST | G1, G3, G5 | **open** | connectors against synthetic legacy sources at their share; API, evaluator and PostgreSQL cost per connector | no / yes / no | K | a connector or write-path change |
+
+## Priority for the legacy move (2026-11-27)
+
+The goal is moving tenant-per-pod sites to multitenant ([legacy migration roadmap](legacy-migration-roadmap-2026-11-27.md)). Open rows in order: **11** (history depth), **5** (catch-up under backlog), **15** (cohort load under ordinary load), **16** (follower fan-out), then **8** (the paid 10k), which measures headroom at 2× and never holds up a migration wave. Rows 4, 6, 7, 12 and 14 follow as capacity work.
 
 ## Concurrency plan
 
 | group | rows | where | can start |
 |---|---|---|---|
 | W | 1, 2, 11, 13 (and 3 in lane F) | workstation PostgreSQL containers; each run owns its container | now; only 11 is open |
-| K | 4, 5 (per slice), 6, 7, 9, 10, 14 | kind (200–1k) or the prepaid workers (1k–3k); one owner per worker pair | 4 in lane B now; 6, 14 after lane B's open loop; 5 after lane F's restore |
+| K | 4, 5 (per slice), 6, 7, 9, 10, 14, 15, 16 | kind (200–1k) or the prepaid workers (1k–3k); one owner per worker pair | 4 in lane B now; 6, 14 after lane B's open loop; 5 after lane F's restore |
 | P | 3 (one restore), 8, 12, 5 (scaling) | one paid campaign per frozen candidate, every stage rehearsed on kind first | after lanes F and B join and a candidate freezes |
 
 ## Maintainer rulings (2026-11-27)
