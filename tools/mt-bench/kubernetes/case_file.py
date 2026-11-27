@@ -33,7 +33,7 @@ NAME = re.compile(r'[a-z0-9]([a-z0-9-]{0,40}[a-z0-9])?')
 HOST_LABEL = 'kubernetes.io/hostname'
 POOL_LABEL = 'doks.digitalocean.com/node-pool'
 TOP = {'version', 'name', 'campaign', 'caseName', 'base', 'pins', 'storageLayout', 'tenants', 'slices', 'apiReplicas',
-       'pools', 'postgresSizing', 'resources', 'controllerResources', 'postgresSettings', 'evaluator', 'workload', 'population', 'freshCopy', 'store', 'target', 'launch', 'notes'}
+       'pools', 'postgresSizing', 'resources', 'controllerResources', 'postgresSettings', 'evaluator', 'workload', 'population', 'freshCopy', 'store', 'target', 'launch', 'notes', 'storageKeysNamespace'}
 
 
 LAUNCH_FIELDS = {'context', 'ownerLabel', 'appHourlyUsd', 'pgHourlyUsd', 'appCount', 'pgCount', 'ceilingUsd', 'port',
@@ -68,6 +68,14 @@ def validate(case):
         need(key in case, 'CASE_MISSING:' + key)
     need(NAME.fullmatch(case['campaign']) and NAME.fullmatch(case['caseName']), 'CASE_NAME')
     need(case['storageLayout'] in LAYOUTS, 'CASE_STORAGE_LAYOUT')
+    # The lean layout is selected by the storage keys namespace (binding input, deploy NS_STORAGE_KEYS_NAMESPACE) and loads
+    # with one COPY stream (bulk-fixture/run.py BULK_FIXTURE_LEAN_BINDING); the document layout carries neither.
+    keys = case.get('storageKeysNamespace')
+    if case['storageLayout'] == 'lean':
+        need(isinstance(keys, str) and re.fullmatch(r'[a-z][a-z0-9_]{0,40}', keys), 'CASE_LEAN_STORAGE_KEYS_NAMESPACE')
+        need(case['freshCopy'].get('streams') == 1, 'CASE_LEAN_ONE_STREAM')
+    else:
+        need(keys is None, 'CASE_DOCUMENT_HAS_STORAGE_KEYS_NAMESPACE')
     need(type(case['tenants']) is int and case['tenants'] > 0, 'CASE_TENANTS')
     need(len(case['campaign']) <= 20, 'CASE_NAME')
     slices = case['slices']
@@ -185,6 +193,8 @@ def build_manifest(case, *, check_git=True):
     if 'postgresSizing' in case:
         binding['postgresSizing'] = case['postgresSizing']
     binding['roleEnv'] = campaign_env
+    if case['storageLayout'] == 'lean':
+        binding['storageKeysNamespace'] = case['storageKeysNamespace']
     # Explicit request overrides are case inputs (never silent): they are written to the manifest and to verify.json.
     for role, spec in case.get('resources', {}).items():
         binding.setdefault('resources', {}).setdefault(role, {}).update(copy.deepcopy(spec))

@@ -45,6 +45,9 @@ def case(tmp, kind='paid', layout='document', builder_layout=None):
          'evaluator': {'roleEnv': 'campaign-defaults'},
          'freshCopy': {'streams': 4, 'loadSeconds': 100, 'millicpu': 1, 'memoryMiB': 1, 'postgresGiB': 1, 'storageClass': 's'},
          'target': {'kind': kind}}
+    if layout == 'lean':
+        c['storageKeysNamespace'] = 'nsdemo_storagekeys'
+        c['freshCopy']['streams'] = 1
     if kind == 'paid':
         c['launch'] = {'context': 'ctx', 'ownerLabel': 'owner-1', 'appHourlyUsd': 0.75, 'pgHourlyUsd': 1.0, 'appCount': 3,
                        'pgCount': 1, 'ceilingUsd': 20, 'port': 18426, 'storeCapacityGiB': 64, 'pgTaint': 'k=v:NoSchedule'}
@@ -114,6 +117,21 @@ class CaseFile(unittest.TestCase):
         self.assertTrue(self.manifest(layout='lean', builder_layout='lean'))
         with self.assertRaisesRegex(case_file.CaseError, 'STORAGE_LAYOUT_BUILDER'):
             self.manifest(layout='document', builder_layout='lean')
+
+    def test_lean_layout_binds_the_storage_keys_namespace_and_one_stream(self):
+        m = self.manifest(layout='lean', builder_layout='lean')
+        self.assertEqual(m['standard']['caseDefaults']['binding']['storageKeysNamespace'], 'nsdemo_storagekeys')
+        self.assertNotIn('storageKeysNamespace', self.manifest()['standard']['caseDefaults']['binding'])
+        for label, change, code in (('no namespace', lambda c: c.pop('storageKeysNamespace'), 'LEAN_STORAGE_KEYS'),
+                                    ('four streams', lambda c: c['freshCopy'].update(streams=4), 'LEAN_ONE_STREAM')):
+            c = case(self.tmp.name, layout='lean')
+            change(c)
+            with self.assertRaisesRegex(case_file.CaseError, code, msg=label):
+                case_file.validate(c)
+        c = case(self.tmp.name)
+        c['storageKeysNamespace'] = 'nsdemo_storagekeys'
+        with self.assertRaisesRegex(case_file.CaseError, 'DOCUMENT_HAS_STORAGE_KEYS'):
+            case_file.validate(c)
 
     def test_builder_source_must_match_the_core_and_deploy_pins(self):
         c = case(self.tmp.name)
