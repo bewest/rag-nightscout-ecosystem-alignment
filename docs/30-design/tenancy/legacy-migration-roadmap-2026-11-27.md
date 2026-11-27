@@ -69,9 +69,10 @@ The shipping single-site token is `abbrev(name) + '-' + sha1(sha1(API_SECRET) + 
   SHA-512 (the `api-secret` header forms). For each subject, it stores fingerprints of the same digest
   and token at every prefix length from 16 to 40. `subjectToken()` derives the shipping token from the
   root secret and the subject id.
-- Provisioning takes the root secret from the operator and encrypts it in the secrets component
-  (`lib/tenant-registry/provision.js:399-413`). The token prefix uses the shipping rule
-  (`provision.js:115`).
+- Provisioning encrypts the root secret in the secrets component (`lib/tenant-registry/provision.js:399-413`).
+  *Corrected 2026-11-27:* at `57ce4490f` it generates that secret (`randomBytes`, `provision.js:401`)
+  and does not accept the operator's value. Lane LM-C added an optional `rootSecret` (reproduced; see
+  below). The token prefix uses the shipping rule (`provision.js:115`).
 
 **The gap:** subject ids are always generated. Provisioning uses
 `randomUUID().replaceAll('-', '')` (`provision.js:485-486`), and so does subject admin
@@ -82,7 +83,7 @@ accepts them (`NAME = /^[A-Za-z0-9_-]{1,128}$/`), but nothing writes a supplied 
 
 | piece | work |
 |---|---|
-| Root `API_SECRET` | none: provisioning already accepts the operator's value; the provider has it in the pod's environment |
+| Root `API_SECRET` | an optional `rootSecret` on provisioning (added by lane LM-C); the provider has the value in the pod's environment |
 | Subjects with their legacy `_id`, name and notes | one trusted **credential import** step: supplied ids, legacy roles, verifiers prepared from the root, one audit row per subject |
 | Custom roles and Shiro permissions | imported as they are ([owner roles accept wildcards](multitenancy-decisions.md)) |
 | Issued JWTs (8 h) | not carried: they are signed with the tenant's derived key. Clients exchange the unchanged access token again, as they do when a JWT expires. Short-lived web sessions sign in again once |
@@ -94,6 +95,15 @@ legacy move carries the root secret, subject ids and roles unchanged. Cloning ke
 credential import is one trusted step with a gate that can fail: an access token from the legacy pod
 authenticates on the migrated tenant as the same subject with the same permissions. Red controls are
 a changed subject id and a changed root secret.
+
+**Built 2026-11-27 (lane LM-C, core `claude/lmove-cred-20261127` @ `79eb45131`, not merged):**
+`POST /v1/tenants/{id}/credential-import`, one transaction, rerun-safe.
+- **Reproduced on PostgreSQL 16.15 with the real api role:** tokens derived by the shipping code
+  authenticate as the same subject with the same permissions through the token exchange, the `?token=`
+  query, the `api-secret` header (root SHA-1 and SHA-512) and the socket `secret`.
+- **Both red controls refuse:** a changed subject id and a changed root secret.
+- **Two constraints on enroll:** it must provision with `rootSecret`, and it must supply the site's
+  roles (see section 7, question 8).
 
 ## 4. Shadow migration: components and the one shared record
 
@@ -329,3 +339,10 @@ Next questions, one at a time, after the routing research:
 7. ~~Comparator clean window?~~ Maintainer, 2026-11-27: **a fixed 24 hours** after the load, given a
    healthy operational state: every collection reconciled, alarm states matching and follower lag low
    throughout. A red comparison or an unhealthy component restarts the 24 hours; it does not extend them.
+
+8. **Default roles on import (open).** Single site keeps its seven shipping default roles (`admin`,
+   `denied`, `status-only`, `readable`, `careportal`, `devicestatus-upload`, `activity`;
+   `lib/authorization/default-roles.js`) and seeds them at boot (`lib/authorization/storage.js:266`).
+   A site's `auth_roles` may therefore hold them, or may hold edited copies. The import refuses a subject
+   whose role was not supplied. Proposed: the import seeds any shipping default role the site did not
+   supply, and a supplied role always wins. This matches single site.
