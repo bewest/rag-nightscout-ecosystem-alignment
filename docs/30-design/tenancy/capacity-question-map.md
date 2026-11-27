@@ -42,7 +42,7 @@ are quoted from the sources named; nothing here was re-measured.*
 | 8 | Nominal ordinary service at 10k | G3 | **open** | the full 10k case, once per frozen candidate | yes / yes / yes | P | each candidate freeze |
 | 9 | Isolation and authorization under load | G1 | **answered on kind**: access witness passes before and after load | 200 tenants | no / no / no | K | an authorization or isolation change |
 | 10 | Recovery of a role during ordinary traffic | G1, G5 | **answered on kind**: container kill passed twice | 200 tenants | realtime kill only / evaluator kill only / no | K | a lifecycle or ownership change |
-| 11 | History depth (14–30 days) read cost | G2, G4 | **open** | up to 1k tenants with depth; vary PostgreSQL memory, not tenants | no / evaluator rows only / no | W | a storage or read-path change |
+| 11 | History depth: do per-request work and the hot memory set stay fixed as history grows to 3–6 years? | G2, G4, G5 | **open**; maintainer planning input 2026-11-27: 30–50 % of sites carry 3–6 years and are expected to migrate and perform well | 100 tenants, 30–50 % deep; buffers touched per operation at 2 days vs 6 years; memory-limited PostgreSQL at the production data-to-RAM ratio | no / evaluator rows only / no | W | a storage, read-path or import change |
 | 12 | PostgreSQL WAL, checkpoints and block-read time at 10k | G3 | 5k measured: WAL peak 12.34 GiB; block read 0.823 ms vs the 0.50 ms planning target (a signal, not a gate); 10k **open** | ordinary load at 5k, extrapolate; 10k inside row 8 | yes / yes / with row 8 | P | a write-path or storage change |
 | 13 | Device-status seal cost | G4 | **answered**: 100 tenants, 32–37 s | the bytes seed | no / no / no | W | a seal change |
 | 14 | Simultaneous reconnect | G1, G3 | **open** | one shard share, `simultaneous-reconnect` scenario | yes / no / no | K | a realtime change |
@@ -63,4 +63,4 @@ are quoted from the sources named; nothing here was re-measured.*
 
 ## Open points for the maintainer
 
-- **Row 11:** which history depths matter for 16.0.0 operators.
+- None at the moment. Row 11 carries the history-depth planning input.
