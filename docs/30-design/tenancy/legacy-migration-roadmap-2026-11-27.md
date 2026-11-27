@@ -15,6 +15,10 @@ Capacity is a means, not the goal. The [5k nominal pass](execution-log.md) (2026
 the largest provider we know of. The 10k point measures headroom at 2× that size. It is a stretch
 benchmark and not on the adoption path.
 
+**Earlier plan:** [MongoDB to PostgreSQL, the hosted migration (2026-09-15)](../../40-migration/mongodb-to-postgres-hosted-2026-09-15.md).
+Its read-only window and credential re-issue are superseded here. Its transform finding (§4.3) and its
+verification checks with deliberate breaks (§6) carry over to the loader and the comparator.
+
 **Working method:** predict the end state, build it as one join, qualify it once, then back down and
 bisect only where the evidence disagrees ([predictable-fixes-then-test](multitenancy-decisions.md#predictable-fixes-then-test)).
 Velocity comes from components that do not need to know about each other. Each one can then be tested
@@ -286,7 +290,7 @@ no step-by-step evidence.
    evaluator restart during traffic.
 5. **The flip and the rollback under load.** Flip a cohort at the 5k point, then roll one back. Pass
    means no accepted write lost or duplicated, and no alarm missed or sent twice.
-6. **Isolation and authorization under load**, plus the clinical [alarms-on gate](../../queue/README.md)
+6. **Isolation and authorization under load**, plus the clinical [alarms-on gate](../../../queue/README.md)
    (`A7A-GATE`): a migrated family keeps every alarm it has today.
 
 The 10k benchmark runs on whatever candidate has passed 1–4. It never holds up a migration wave.

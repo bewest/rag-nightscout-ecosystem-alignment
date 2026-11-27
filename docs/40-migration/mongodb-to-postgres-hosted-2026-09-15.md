@@ -1,5 +1,13 @@
 # MongoDB to PostgreSQL — the hosted multi-tenant migration
 
+> **Superseded in part, 2026-11-27,** by the [legacy migration roadmap](../30-design/tenancy/legacy-migration-roadmap-2026-11-27.md).
+> §5.4 is replaced by [legacy-move-credentials](../30-design/tenancy/multitenancy-decisions.md#legacy-move-credentials):
+> a legacy move carries the root secret, subject ids and roles unchanged, so uploaders are not reconfigured.
+> §5.1–5.3 (a read-only window) are replaced by shadow-then-flip: the legacy side stays active while a follower keeps
+> the multitenant copy current, and the flip is a route change. This is not dual-write: only one side accepts client
+> writes at a time. §2 and §3 describe the pre-lean schema. §4.3 (the transform finding) and §6 (verification with
+> breaks) still apply to the loader and the comparator.
+
 **DRAFT REQUIRING REVIEW.** Nothing here has been executed against a real deployment or a real
 person's data. It is a plan, written to be argued with, and it must be reviewed by the
 maintainer and by whoever will operate the hosted service before any tenant's data moves. Where

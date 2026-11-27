@@ -31,17 +31,17 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 
 | | count |
 |---|---|
-| items | 420 |
+| items | 424 |
 | runnable gates | 462 |
-| explicit `no-gate:` markers | 415 |
+| explicit `no-gate:` markers | 419 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 415 of the 877 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 419 of the 881 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 80 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, BFQ-CAP02, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, BFQ-242, BFQ-243, BFQ-244 |
+| `not-started` | 84 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, BFQ-CAP02, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, BFQ-242, BFQ-243, BFQ-244, LMOVE-CRED-IMPORT, LMOVE-CONTROLLER, LMOVE-COMPARATOR, LMOVE-EDGE-REF |
 | `in-progress` | 32 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, ARCH-SEAM-CONTRACT, ARCH-SEAM-COMPOSE, ARCH-SEAM-CONSOLIDATE, ST-VIEWS-PROFILE, ARCH-DERIVED-FRAME, MT-ENDPOINT-TRANSPORT, MT-API-FIXED-ROSTER, DEPLOY-TREE-HOME, DEPLOY-VAULT-AGENT, MT-BENCH-BASELINE, MT-REALTIME-SHARDING, MT-SCALE-UNBOUND, MT-EVALUATOR-PARTITION, DEPLOY-K8S-BINDING, MT-CAPACITY-FIXES, MT-TENANT-REGISTRY, MT-TENANT-LIVE-ADD, MT-REALTIME-SOCKET-CAP, MT-AUTHZ-COST, MT-D6-SLOT-READER, BFQ-247 |
 | `gate-not-met` | 4 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR, BFQ-248 |
 | `ready-to-push` | 3 | WS-LAB, BFQ-241, BFQ-246 |
@@ -8639,7 +8639,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 ## Multitenancy programme
 
-`parcel: tenancy` &mdash; 112 items
+`parcel: tenancy` &mdash; 116 items
 
 T3.0 and the DONE-EXCEPT remainders it amends, T4.3, T4.4, the four open §7a
 alarm-readiness items, and the seam branch refresh.
@@ -8700,7 +8700,7 @@ alarm-readiness items, and the seam branch refresh.
 | `ID-RESEND-SWITCH` | A site setting plus per-client D20 quirks that opt a client into keep-first or refuse for a re-send with changed fields | `not-started` | `-` | minor | 0 run + 1 no-gate |
 | `DISPLAY-MEAL-GROUP` | Show a bolus and its carbs as one meal in the display layer; storage de-duplication collapses only true re-sends | `not-started` | `-` | minor | 0 run + 1 no-gate |
 | `BFQ-66` | BF-66 - the deployment's own tokens fail its own tenant check | `blocked` | `crm-seam` | n/a | 0 run + 2 no-gate |
-| `BFQ-CAP02` | CAP-02 - no importer, and no Mongo to PostgreSQL loader | `not-started` | `crm-seam` | n/a | 0 run + 2 no-gate |
+| `BFQ-CAP02` | CAP-02 - no importer, and no Mongo to PostgreSQL loader | `not-started` | `none yet (lane LM-L, legacy move loader)` | n/a | 0 run + 2 no-gate |
 | `ST-FILTER-READS` | Storage interface, first PR: the filter tree and interface methods under API v3's adapter (ST-FILTER), and API v1 reads through them (ST-READS), with no v1 answer changed | `merged-upstream` | `feat/storage-filter` | patch | 1 run + 1 no-gate |
 | `ST-WRITES` | Storage interface, second PR: API v1, authorization storage and socket writes through the interface, each labelled by source; #8854's boundary check fails a write that skips the interface | `merged-upstream` | `feat/storage-writes` | patch | 1 run + 1 no-gate |
 | `ST-COUNT-ONEPATH` | API v1 count only through the storage interface: lib/server/aggregate.js loses its constructor pipeline hook and no-store path | `merged-upstream` | `feat/storage-count-onepath` | patch | 2 run |
@@ -8758,6 +8758,10 @@ alarm-readiness items, and the seam branch refresh.
 | `MT-EVAL-COST` | Evaluator per-evaluation cost: no per-cycle copies, dates parsed once, kept working set, in-process view reads with total order | `in-flight-upstream` | `codex/eval-cost-20261111` | n/a | 0 run + 1 no-gate |
 | `MT-D6-SLOT-READER` | D6: qualify default stream-fed clinical materialization and output recovery | `in-progress` | `codex/streamlined-runtime-20261116` | n/a | 0 run + 1 no-gate |
 | `PERF-IMAGE-DIGEST-CACHE` | Remote and capacity run bundles reference image exports by digest instead of saving a copy per run | `not-started` | `claude/deploy-candidate-fixture-20261119` | n/a | 0 run + 1 no-gate |
+| `LMOVE-CRED-IMPORT` | Legacy move: import a site's root secret, subjects with their original _id, and roles unchanged | `not-started` | `none yet (lane LM-C)` | n/a | 0 run + 1 no-gate |
+| `LMOVE-CONTROLLER` | Legacy move: per-tenant migration record and controller verbs over internal HTTP, with a thin CLI | `not-started` | `none yet (lane LM-K)` | n/a | 0 run + 1 no-gate |
+| `LMOVE-COMPARATOR` | Legacy move: read-only comparator of two Nightscout sites, with a repair verb | `not-started` | `none yet (lane LM-D)` | n/a | 0 run + 1 no-gate |
+| `LMOVE-EDGE-REF` | Legacy move: route contract and a reference edge adapter in nightscout-deploy | `not-started` | `none yet (lane LM-E)` | n/a | 0 run + 1 no-gate |
 
 ### `ST-PG` &mdash; Current-dev PostgreSQL entries adapter and real RLS proof
 
@@ -10488,14 +10492,13 @@ alarm-readiness items, and the seam branch refresh.
 |---|---|
 | state (claimed) | `not-started` |
 | repo | `cgm-remote-monitor` |
-| branch | `crm-seam` |
-| base | `crm-seam@81a1f6ce` |
-| worktree | `externals/cgm-remote-monitor-official` |
+| branch | `none yet (lane LM-L, legacy move loader)` |
+| base | `claude/lean-join-20261126@57ce4490f` |
+| worktree | `-` |
 | semver | `n/a` |
 | review | maintainer |
 | ships to operators today | no (pre-release) |
 | register | `CAP-02` |
-| blocks on | `T30-SCHEMA-CRED`, `T30-SCHEMA-CONFIG`, `WRITE-CONTRACT` |
 
 **Blast radius.** One loader, plus whatever decides the BSON to jsonb transform. The outbound half already exists - exportTenant is a streaming server-side cursor in one repeatable-read transaction that declares its covered-table list before any row.
 
@@ -10512,8 +10515,9 @@ alarm-readiness items, and the seam branch refresh.
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 - `docs/40-migration/mongodb-to-postgres-hosted-2026-09-15.md`
+- `docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md`
 
-**Notes.** §1c, so it is neither §1 nor §1b. ships_to_operators_today is false because an operator on today's release sees nothing - the capability is needed by hosted- tenant onboarding, which does not exist yet. The execution plan lists per- tenant EXPORT under "Endpoints (proposed, to be argued)" although it is implemented, and says nothing about import, so the asymmetry is invisible to a reader of either document. Prior art for the rehearsal shape, and not the missing piece - tools/rehearse-database-upgrade.py:76. Waits on WRITE-CONTRACT (2026-09-27): the loader runs every imported document through the same write step as a live write, with OID-MIGRATION's rules for twins, so an imported record and a written one cannot differ (execution plan section 4.1).
+**Notes.** 2026-11-27: this is the legacy move loader (roadmap §4, §4.1). One producer interface with three source adapters (MongoDB per-tenant credentials, MongoDB cluster-wide read role, legacy REST) writing the lean catalogue's fixture files (decision fixture-files-per-catalogue), restored with plain COPY. The former blockers are done, closed or merged-upstream; the schema target is the lean join. Earlier notes follow. §1c, so it is neither §1 nor §1b. ships_to_operators_today is false because an operator on today's release sees nothing - the capability is needed by hosted-tenant onboarding, which does not exist yet. The execution plan lists per-tenant EXPORT under "Endpoints (proposed, to be argued)" although it is implemented, and says nothing about import, so the asymmetry is invisible to a reader of either document. Prior art for the rehearsal shape, and not the missing piece - tools/rehearse- database-upgrade.py:76. Waits on WRITE-CONTRACT (2026-09-27): the loader runs every imported document through the same write step as a live write, with OID- MIGRATION's rules for twins, so an imported record and a written one cannot differ (execution plan section 4.1).
 
 ### `ST-FILTER-READS` &mdash; Storage interface, first PR: the filter tree and interface methods under API v3's adapter (ST-FILTER), and API v1 reads through them (ST-READS), with no v1 answer changed
 
@@ -12338,6 +12342,120 @@ alarm-readiness items, and the seam branch refresh.
 - **NO GATE** &mdash; UNMEASURED. Instrument to build: a read-only check over a fresh run directory that (a) finds no image .tar inside the run, only a reference naming the image digest, and (b) finds exactly one cached export per digest whose recomputed digest matches the reference. Control: a run directory holding a per-run docker image save copy must make it exit non-zero.
 
 **Notes.** Why (disk audit 2026-11-19, measured on this workstation; raw inventory retained locally as artifacts/disk-audit-20261119 under the workspace root, not in Git). Run outputs and artifacts grew about 110 GB between 2026-11-12 and 11-18. 359 image .tar files held 50.3 GB, of which 33.3 GB were byte- identical copies in 40 groups; the largest group was one postgres.tar saved 33 times (0.49 GB each). A one-off hardlink pass recovered 28.9 GB on /mnt/data and 37.6 GB on /home, but every new run re-saves the same images. Shape: export once to a content-addressed store keyed by image digest (outside any run directory), and have each run bundle record the digest and resolve it at transfer time; remote transfer sends a digest only when the receiver lacks it. Retention of the store follows the run records that cite a digest. Companion reductions (not this item): record a source snapshot as commit plus lockfile hash instead of a copied tree with node_modules (about 21 GB of node_modules in run outputs), and compress execution logs at run close.
+
+### `LMOVE-CRED-IMPORT` &mdash; Legacy move: import a site's root secret, subjects with their original _id, and roles unchanged
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `none yet (lane LM-C)` |
+| base | `claude/lean-join-20261126@57ce4490f` |
+| worktree | `-` |
+| semver | `n/a` |
+| review | maintainer |
+
+**Blast radius.** Multitenant provisioning and subject admin only: a trusted import path that accepts supplied subject ids (today generated at lib/tenant- registry/provision.js:485-486 and lib/subject-admin/postgres.js:131), legacy roles and permissions, verifiers prepared from the operator's root secret, one audit row per subject.
+
+**What an operator sees.** A family moved to the multitenant service keeps its secret, access tokens and token links; no phone, uploader, watch or follower needs reconfiguring.
+
+**Why `n/a`.** unreleased multitenant preview
+
+**Gates.**
+
+- **NO GATE** &mdash; The import path does not exist yet. The lane's first gate: an access token derived on a single-site server (lib/authorization/storage.js:289-290) authenticates on the imported tenant as the same subject with the same permissions, for the api-secret header (SHA-1 and SHA-512), a token query, and a socket secret. Red controls: a changed subject id and a changed root secret must each refuse.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md`
+- `docs/30-design/tenancy/multitenancy-decisions.md`
+
+**Notes.** Decision legacy-move-credentials (2026-11-27). Lane brief: local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-C.
+
+### `LMOVE-CONTROLLER` &mdash; Legacy move: per-tenant migration record and controller verbs over internal HTTP, with a thin CLI
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `none yet (lane LM-K)` |
+| base | `claude/lean-join-20261126@57ce4490f` |
+| worktree | `-` |
+| semver | `n/a` |
+| review | maintainer |
+
+**Blast radius.** Multitenant admin role: one migration record table, internal HTTP operations for enroll, load, follow, compare, flip, suspend, rollback, retire and status, and a CLI over them. Orchestrates the existing tenant connector in either direction and publishes the desired active side per hostname; never calls an edge.
+
+**What an operator sees.** _Nothing. No operator-visible change._
+
+**Why `n/a`.** unreleased multitenant preview
+
+**Gates.**
+
+- **NO GATE** &mdash; Nothing exists yet. The lane's first gate: a scripted cohort of synthetic tenants runs every verb in order against two local sites, each verb is idempotent when repeated, a crash between verbs leaves a named state that the next run continues, and the forward and reverse followers never run at once. Red controls: starting reverse follow while forward follow runs, and flipping without a clean 24-hour comparison, must each refuse.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md`
+
+**Notes.** Owns the record schema, the one interface shared by the other legacy move lanes. Lane brief: local artifacts/handoffs/BRIEF-legacy-move- lanes-20261127.md, lane LM-K.
+
+### `LMOVE-COMPARATOR` &mdash; Legacy move: read-only comparator of two Nightscout sites, with a repair verb
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `none yet (lane LM-D)` |
+| base | `claude/lean-join-20261126@57ce4490f` |
+| worktree | `-` |
+| semver | `n/a` |
+| review | maintainer |
+
+**Blast radius.** A read-only tool shipped in the image: reads two sites over REST (entries, treatments, devicestatus, profile, food, activity, settings) and the evaluator outputs, reports differences per collection and window as a JSON receipt; repair re-exports one tenant's differing window through the loader.
+
+**What an operator sees.** _Nothing. No operator-visible change._
+
+**Why `n/a`.** unreleased multitenant preview
+
+**Gates.**
+
+- **NO GATE** &mdash; Nothing exists yet. The lane's first gate follows the 2026-09-15 plan's section 6: a faithful copy is green, and each deliberate break (a dropped value, a date shifted 1 ms, a number turned into a string, null turned absent, a record deleted on one side, an edit to an old record on one side) is red.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md`
+- `docs/40-migration/mongodb-to-postgres-hosted-2026-09-15.md`
+
+**Notes.** Lane brief: local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-D.
+
+### `LMOVE-EDGE-REF` &mdash; Legacy move: route contract and a reference edge adapter in nightscout-deploy
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `nightscout-deploy` |
+| branch | `none yet (lane LM-E)` |
+| base | `main@56dddb0` |
+| worktree | `-` |
+| semver | `n/a` |
+| review | maintainer |
+
+**Blast radius.** nightscout-deploy only: an edge that routes each public hostname to its legacy upstream or the multitenant Service from the desired state the controller publishes, passes the public host to multitenant, closes sockets on a flip, and answers its lookup from memory.
+
+**What an operator sees.** _Nothing. No operator-visible change._
+
+**Why `n/a`.** deployment reference, unreleased
+
+**Gates.**
+
+- **NO GATE** &mdash; Nothing exists yet. The lane's first gate: with two hostnames, flipping one changes only that hostname's upstream, open sockets to the old upstream close, the multitenant side receives the public host, and the other hostname's requests are untouched. Red control: a flip that rewrites every route must fail the gate.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md`
+
+**Notes.** Provider-specific adapters are private and outside this queue. Lane brief: local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-E.
 
 ---
 

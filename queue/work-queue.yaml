@@ -11840,9 +11840,8 @@ items:
     title: CAP-02 - no importer, and no Mongo to PostgreSQL loader
     parcel: tenancy
     repo: cgm-remote-monitor
-    branch: crm-seam
-    base: crm-seam@81a1f6ce
-    worktree: externals/cgm-remote-monitor-official
+    branch: none yet (lane LM-L, legacy move loader)
+    base: claude/lean-join-20261126@57ce4490f
     state: not-started
     ships_to_operators_today: false
     blast_radius: >
@@ -11869,11 +11868,16 @@ items:
           then read as SQL NULL with no error. Measured and recorded in the
           hosted migration plan §4.3; nothing gates it because no loader calls
           it yet.
-    blocks_on: [T30-SCHEMA-CRED, T30-SCHEMA-CONFIG, WRITE-CONTRACT]
+    blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
       - docs/40-migration/mongodb-to-postgres-hosted-2026-09-15.md
+      - docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md
     notes: >
+      2026-11-27: this is the legacy move loader (roadmap §4, §4.1). One producer interface with three source
+      adapters (MongoDB per-tenant credentials, MongoDB cluster-wide read role, legacy REST) writing the lean
+      catalogue's fixture files (decision fixture-files-per-catalogue), restored with plain COPY. The former
+      blockers are done, closed or merged-upstream; the schema target is the lean join. Earlier notes follow.
       §1c, so it is neither §1 nor §1b. ships_to_operators_today is false
       because an operator on today's release sees nothing - the capability is
       needed by hosted-tenant onboarding, which does not exist yet. The
@@ -27887,3 +27891,118 @@ items:
     notes: >
       Fixed at 43f9ae804. Next integration is by the join owner. The active capacity
       campaign uses its own frozen image. Single-site publication remains with the maintainer.
+
+  - id: LMOVE-CRED-IMPORT
+    title: "Legacy move: import a site's root secret, subjects with their original _id, and roles unchanged"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: none yet (lane LM-C)
+    base: claude/lean-join-20261126@57ce4490f
+    state: not-started
+    blast_radius: >
+      Multitenant provisioning and subject admin only: a trusted import path that accepts supplied subject ids
+      (today generated at lib/tenant-registry/provision.js:485-486 and lib/subject-admin/postgres.js:131),
+      legacy roles and permissions, verifiers prepared from the operator's root secret, one audit row per subject.
+    review: maintainer
+    operator_visible: >
+      A family moved to the multitenant service keeps its secret, access tokens and token links; no phone,
+      uploader, watch or follower needs reconfiguring.
+    semver: n/a
+    semver_reason: unreleased multitenant preview
+    gates:
+      - no-gate: >
+          The import path does not exist yet. The lane's first gate: an access token derived on a single-site
+          server (lib/authorization/storage.js:289-290) authenticates on the imported tenant as the same subject
+          with the same permissions, for the api-secret header (SHA-1 and SHA-512), a token query, and a socket
+          secret. Red controls: a changed subject id and a changed root secret must each refuse.
+    blocks_on: []
+    evidence:
+      - docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md
+      - docs/30-design/tenancy/multitenancy-decisions.md
+    notes: >
+      Decision legacy-move-credentials (2026-11-27). Lane brief: local
+      artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-C.
+
+  - id: LMOVE-CONTROLLER
+    title: "Legacy move: per-tenant migration record and controller verbs over internal HTTP, with a thin CLI"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: none yet (lane LM-K)
+    base: claude/lean-join-20261126@57ce4490f
+    state: not-started
+    blast_radius: >
+      Multitenant admin role: one migration record table, internal HTTP operations for enroll, load, follow,
+      compare, flip, suspend, rollback, retire and status, and a CLI over them. Orchestrates the existing tenant
+      connector in either direction and publishes the desired active side per hostname; never calls an edge.
+    review: maintainer
+    operator_visible: ''
+    semver: n/a
+    semver_reason: unreleased multitenant preview
+    gates:
+      - no-gate: >
+          Nothing exists yet. The lane's first gate: a scripted cohort of synthetic tenants runs every verb in
+          order against two local sites, each verb is idempotent when repeated, a crash between verbs leaves a
+          named state that the next run continues, and the forward and reverse followers never run at once.
+          Red controls: starting reverse follow while forward follow runs, and flipping without a clean
+          24-hour comparison, must each refuse.
+    blocks_on: []
+    evidence:
+      - docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md
+    notes: >
+      Owns the record schema, the one interface shared by the other legacy move lanes. Lane brief: local
+      artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-K.
+
+  - id: LMOVE-COMPARATOR
+    title: "Legacy move: read-only comparator of two Nightscout sites, with a repair verb"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: none yet (lane LM-D)
+    base: claude/lean-join-20261126@57ce4490f
+    state: not-started
+    blast_radius: >
+      A read-only tool shipped in the image: reads two sites over REST (entries, treatments, devicestatus,
+      profile, food, activity, settings) and the evaluator outputs, reports differences per collection and
+      window as a JSON receipt; repair re-exports one tenant's differing window through the loader.
+    review: maintainer
+    operator_visible: ''
+    semver: n/a
+    semver_reason: unreleased multitenant preview
+    gates:
+      - no-gate: >
+          Nothing exists yet. The lane's first gate follows the 2026-09-15 plan's section 6: a faithful copy is
+          green, and each deliberate break (a dropped value, a date shifted 1 ms, a number turned into a string,
+          null turned absent, a record deleted on one side, an edit to an old record on one side) is red.
+    blocks_on: []
+    evidence:
+      - docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md
+      - docs/40-migration/mongodb-to-postgres-hosted-2026-09-15.md
+    notes: >
+      Lane brief: local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-D.
+
+  - id: LMOVE-EDGE-REF
+    title: "Legacy move: route contract and a reference edge adapter in nightscout-deploy"
+    parcel: tenancy
+    repo: nightscout-deploy
+    branch: none yet (lane LM-E)
+    base: main@56dddb0
+    state: not-started
+    blast_radius: >
+      nightscout-deploy only: an edge that routes each public hostname to its legacy upstream or the
+      multitenant Service from the desired state the controller publishes, passes the public host to
+      multitenant, closes sockets on a flip, and answers its lookup from memory.
+    review: maintainer
+    operator_visible: ''
+    semver: n/a
+    semver_reason: deployment reference, unreleased
+    gates:
+      - no-gate: >
+          Nothing exists yet. The lane's first gate: with two hostnames, flipping one changes only that
+          hostname's upstream, open sockets to the old upstream close, the multitenant side receives the public
+          host, and the other hostname's requests are untouched. Red control: a flip that rewrites every
+          route must fail the gate.
+    blocks_on: []
+    evidence:
+      - docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md
+    notes: >
+      Provider-specific adapters are private and outside this queue. Lane brief: local
+      artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-E.
