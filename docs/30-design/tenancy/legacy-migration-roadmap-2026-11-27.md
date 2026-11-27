@@ -245,9 +245,31 @@ Properties the contract must keep (proposed):
 - **Socket stickiness:** a single legacy pod needs none. With several api or realtime replicas, a
   socket.io session needs a host or cookie hash at the edge, or a websocket-only transport.
 
-Read-derived from a survey of one provider's front end: the narrowest seam there is its existing
-hostname → backend lookup, which gains one field per hostname. No change to its per-tenant process
-manager is needed. The details stay in the local handoff.
+Read-derived from a survey of one provider's front end and operations records. The details stay in the
+local handoff:
+
+- **The seam:** the narrowest place is the provider's existing hostname → backend lookup, which gains
+  one field per hostname. Its per-tenant process manager does not change.
+- **The route to multitenant must not depend on per-tenant service-discovery registration.** In the
+  surveyed fleet, routine node replacement drops tenant registrations and nothing restores them, which
+  causes recurring outages. A route pointing at one multitenant Service has no per-tenant registration
+  to lose.
+- **Edges may rewrite `Host`.** An edge that rewrites the public host to an internal backend id must
+  send the public host, or a tenant id, in a header the multitenant deployment trusts by peer list.
+- **Client IP may already be lost** at a TLS-passthrough load balancer without the PROXY protocol.
+  Multitenant features keyed on client IP would see the edge, not the client.
+- **Pin images by digest.** Legacy fleets on floating tags upgrade silently on restart. The multitenant
+  deployment and the migration tools reference images by digest.
+- **Bring health and alerting along.** A fleet without metrics history or uptime checks learns of
+  outages from people. The migration's `status` endpoints, comparator receipts and the per-tenant
+  outage signal (`A7A-4`) are what tell operators a migrated tenant is healthy.
+- **The export may be the provider's first tested per-tenant restore.** Where backups are volume
+  snapshots with no tested restore, the loader's MongoDB export, loaded and compared, is also a
+  restore test. Keep its receipt.
+
+**Prior art in the surveyed fleet:** an earlier move from shared runners to one Deployment per tenant
+ran in batches of 10 with a pause between them, waited for each tenant to answer before relabelling,
+and had a rollback function. The controller's cohort verbs follow the same shape.
 
 ## 5. Tests that admit a migration wave, end state first
 
