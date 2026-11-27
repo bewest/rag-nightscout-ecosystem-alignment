@@ -979,3 +979,11 @@ The local runner exhausted its wall-clock budget after the last scenario event a
 |---|---|
 | Plan | Maintainer: join every predicted lean storage and strict-write change into one candidate, removals first, qualified once; bisect only if red. Lanes are reassigned to fresh chats from local `BRIEF-lean-endstate-20261126.md`; the Claude session owns the device-status tenant-day seal (`claude/devicestatus-seal-20261126`). Decisions: [declared-types-trusted](multitenancy-decisions.md#declared-types-trusted), [one-multitenant-layout](multitenancy-decisions.md#one-multitenant-layout), [client-corpus-reference](multitenancy-decisions.md#client-corpus-reference), [machinery-admission](multitenancy-decisions.md#machinery-admission). |
 | Measured | Lean freeze `22642341a`: entries 386 B/row, treatments 554 (current layout 1,273 / 1,606); treatments window via the view's `event_ms` 315/533 ms p50/p95 against 7.1/13.1 ms with typed columns and Node rebuild ([brief §9.1](storage-volume-from-scratch-brief-2026-11-25.md#91-measured-on-the-freeze-2026-11-26)). |
+
+### Fixture files per catalogue; preparation lanes F and A (2026-11-27 UTC)
+
+| Scope | Recorded outcome |
+|---|---|
+| Decision | Maintainer: [fixture-files-per-catalogue](multitenancy-decisions.md#fixture-files-per-catalogue) supersedes fresh-fixture-per-campaign. Basis (measured): the 10k fresh build took 4,645 s, against the condition of about 45 min. |
+| Plan | Lane F builds and restores the files; lane A audits every preparation stage between workers Ready and the start of load, records its time and the product property it protects, and proposes removals. Local `BRIEF-fixture-files-20261127.md`, `BRIEF-prep-audit-20261127.md`. Matched 1k p95 moves onto the files once lane F's 200-tenant restore passes. |
+| Rulings | Maintainer on the lane A audit: [drain-ends-on-condition](multitenancy-decisions.md#drain-ends-on-condition), [run-profiles-by-question](multitenancy-decisions.md#run-profiles-by-question), [p95-matched-on-fixture-files](multitenancy-decisions.md#p95-matched-on-fixture-files). Not started. |

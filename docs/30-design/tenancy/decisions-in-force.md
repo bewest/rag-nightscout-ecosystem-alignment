@@ -242,7 +242,10 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [nominal-clinical-write-age](multitenancy-decisions.md#nominal-clinical-write-age) — Qualify recent direct and connector writes on sites with retained history. Measure bulk historical recovery separately.
 - [fixture-attestation-witness](multitenancy-decisions.md#fixture-attestation-witness) — Restored or continued fixtures rely on their creation attestation plus indexed witnesses; any full digest runs after load.
 - [fixture-data-checksums](multitenancy-decisions.md#fixture-data-checksums) — Fixture PostgreSQL clusters are created with data checksums; production is a separate decision.
-- [fresh-fixture-per-campaign](multitenancy-decisions.md#fresh-fixture-per-campaign) — A bulk builder makes a fresh fixture per campaign once a 10k build measures under about 45 min; then archives, snapshots and continuation retire and gap fill is not built.
+- [fixture-files-per-catalogue](multitenancy-decisions.md#fixture-files-per-catalogue) — Build the fixture once per catalogue as checksummed CSV files and restore them with `COPY` per campaign; rebuild on a catalogue change, never migrate; no volume snapshots for now. Supersedes fresh-fixture-per-campaign.
+- [drain-ends-on-condition](multitenancy-decisions.md#drain-ends-on-condition) — Drain ends 120 s plus a margin after the last accepted write, not a fixed 300 s.
+- [run-profiles-by-question](multitenancy-decisions.md#run-profiles-by-question) — An unprimed storage-and-latency profile and a primed service-envelope profile; the smallest scale that answers the question.
+- [p95-matched-on-fixture-files](multitenancy-decisions.md#p95-matched-on-fixture-files) — Matched 1k p95 restores both arms from fixture files; no more API-seeded attempts.
 - [catchup-gate-short-confirmation](multitenancy-decisions.md#catchup-gate-short-confirmation) — The catch-up gate confirms over 30 s and keeps reporting backlog through the load.
 - [deadline-from-acceptance](multitenancy-decisions.md#deadline-from-acceptance) — The clinical deadline runs from acceptance; catch-up is per accepted input; no warm evidence in any gate.
 - [latency-objectives](multitenancy-decisions.md#latency-objectives) — p95 within 30 s at expected load is the planning objective; about 1 s the stretch; 120 s the clinical gate under overload.
