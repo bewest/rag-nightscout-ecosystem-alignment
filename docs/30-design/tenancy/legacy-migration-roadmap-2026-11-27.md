@@ -340,9 +340,19 @@ Next questions, one at a time, after the routing research:
    healthy operational state: every collection reconciled, alarm states matching and follower lag low
    throughout. A red comparison or an unhealthy component restarts the 24 hours; it does not extend them.
 
-8. **Default roles on import (open).** Single site keeps its seven shipping default roles (`admin`,
+8. ~~Default roles on import?~~ Maintainer, 2026-11-27: **seed the shipping defaults; supplied roles
+   win.** Background: Single site keeps its seven shipping default roles (`admin`,
    `denied`, `status-only`, `readable`, `careportal`, `devicestatus-upload`, `activity`;
    `lib/authorization/default-roles.js`) and seeds them at boot (`lib/authorization/storage.js:266`).
    A site's `auth_roles` may therefore hold them, or may hold edited copies. The import refuses a subject
-   whose role was not supplied. Proposed: the import seeds any shipping default role the site did not
-   supply, and a supplied role always wins. This matches single site.
+   whose role was not supplied. The import now seeds any shipping default role the site did not
+   supply, and a supplied role always wins, as on single site.
+9. **Keep or rotate the secret (answered by design).** The operator's tooling chooses per tenant:
+   - **Keep:** pass the legacy `API_SECRET` as `rootSecret` to provisioning and to the import. Every
+     secret, token and token URL keeps working.
+   - **Rotate:** the tooling generates a fresh random value and passes it the same way. Subject ids,
+     names and roles are kept, but every access token changes, because a token is derived from the root
+     secret and the subject id. Every uploader and follower is reconfigured once.
+   - **Not supported:** letting provisioning generate the secret and then importing. Provisioning stores
+     only the encrypted form and cannot return it, so the import would refuse on a root mismatch. The
+     tooling always supplies the value.
