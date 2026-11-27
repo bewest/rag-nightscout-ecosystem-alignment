@@ -208,6 +208,8 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 
 ### Event feed, evaluator and realtime
 
+- [evaluator-failed-cycle-backoff](multitenancy-decisions.md#evaluator-failed-cycle-backoff) — **2026-11-27**: a failed evaluation cycle retries with bounded backoff that still recovers inside the 120 s deadline; one log line on entering and leaving failure, a failure metric by reason and a gauge of failing tenants.
+- [dbsize-out-of-multitenant-initial](multitenancy-decisions.md#dbsize-out-of-multitenant-initial) — **2026-11-27**: multitenant does not offer `dbsize`; the evaluator never runs the whole-history statistic (reproduced 10.6 s on one 90-day tenant).
 - [d6](multitenancy-decisions.md#d6) — Clinical writes remain independent of notification delivery. [Writer-driven transport](multitenancy-decisions.md#writer-driven-transport-direction) supersedes the replication slot.
 - [single-host-streaming-first](multitenancy-decisions.md#single-host-streaming-first) — The November 16 UDS baseline and pgstream qualification retain their source scope. See the [current campaign](execution-log.md#candidate-5-qualification-and-nominal-discovery).
 - [single-evaluator-efficiency-priority](multitenancy-decisions.md#single-evaluator-efficiency-priority) — One evaluator's efficiency first (narrowed by [operable-architecture-first](multitenancy-decisions.md#operable-architecture-first): lower priority).
