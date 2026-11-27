@@ -1,0 +1,305 @@
+# From tenant-per-pod to multitenant: the adoption roadmap
+
+*Design proposal, 2026-11-27. **Proposed**, except the credential decision in section 3. The open
+questions are in section 7. Figures are labelled **measured** (with their evidence) or **read-derived**.
+Decisions it would change are named, not edited.*
+
+## 1. The objective
+
+A provider running one Nightscout pod and one MongoDB per family moves those families onto the
+multitenant deployment **without the family changing anything**. Uploaders, followers, watches and
+alarms continue to use the same URL and the same secret or token. Each family can be moved forward or
+back, one at a time, and with evidence that the new copy matches the old one before it serves.
+
+Capacity is a means, not the goal. The [5k nominal pass](execution-log.md) (2026-11-25) already covers
+the largest provider we know of. The 10k point measures headroom at 2× that size. It is a stretch
+benchmark and not on the adoption path.
+
+**Working method:** predict the end state, build it as one join, qualify it once, then back down and
+bisect only where the evidence disagrees ([predictable-fixes-then-test](multitenancy-decisions.md#predictable-fixes-then-test)).
+Velocity comes from components that do not need to know about each other. Each one can then be tested
+alone and replaced without coordinating with the others.
+
+## 2. Data volume: where the lean join leaves us
+
+Device status was the largest consumer: **58 % of today's bytes**, 2,396 B per document, 0.916 MB per
+tenant-day ([storage-volume brief §2](storage-volume-from-scratch-brief-2026-11-25.md#2-where-todays-bytes-go-measured)).
+The lean join addresses it in step **J4, the tenant-day seal**. Device status stays in ordinary rows for
+72 hours, then each tenant-day is sealed into one zstd-compressed row.
+
+| per tenant-day | current layout | lean join | single-site MongoDB |
+|---|---:|---:|---:|
+| entries | ≈0.37 MB | **0.111 MB** (386 B/row, measured on `22642341a`) | |
+| treatments | ≈0.29 MB | **0.101 MB** (554 B/row, measured) | |
+| device status, after the seal | 0.916 MB | **0.054 MB** (150.8 B/doc, measured on `611317e48`) | |
+| **total** | **≈1.57 MB** | **≈0.27 MB**, plus 72 h of unsealed device status | 0.24 (zstd) – 0.38 (snappy) |
+
+The current-layout entries and treatments figures are read-derived from the brief's per-row rates.
+
+**What remains uncertain, and how each item is settled:**
+
+1. **The documents are synthetic.** Looping documents repeat more than real ones, so these compressed
+   figures are a best case. *Settled by:* bytes per uploader type (Loop, AAPS, Trio, xDrip+, CGM only)
+   measured on real-shaped documents. Real data stays outside Git; only aggregates are committed.
+2. **Imported history makes string-id lookups slower.** A lookup by a string `_id` scans the tenant's
+   sealed days. That took 15 days at 11 ms p95, and is about 24× more arrays for a year (read-derived).
+   Legacy device status is mostly ObjectId-keyed, which looks up by its creation day. *Settled by:* the
+   same lookup on a tenant with a year of imported history.
+3. **Treatments view trap.** Filtering through the view's computed `event_ms` takes 315/533 ms p50/p95,
+   against 7/13 ms on typed columns with the document rebuilt in Node ([brief §9.1](storage-volume-from-scratch-brief-2026-11-25.md#91-measured-on-the-freeze-2026-11-26)).
+   *Settled by:* the matched 1k p95 comparison already prepared for the join.
+4. **The 72-hour hot window** is not yet in the bytes. At today's rate it adds roughly 3 × 0.916 MB per
+   active tenant, a fixed amount that does not grow with history (read-derived).
+
+After these four, volume is at single-site MongoDB parity. Further cuts, such as sealing entries and
+treatments past 90 days or tiering by age, are deferred and are not adoption gates.
+
+## 3. Credential continuity: feasible, one path missing
+
+**Read-derived** from the lean join worktree at `57ce4490f`.
+
+The shipping single-site token is `abbrev(name) + '-' + sha1(sha1(API_SECRET) + subject._id)[0..16]`
+(`lib/authorization/storage.js:289-290`). Multitenant already reproduces it exactly:
+
+- `lib/secrets/legacy-verifiers.js` `prepare()` stores fingerprints of the root secret's SHA-1 and
+  SHA-512 (the `api-secret` header forms). For each subject, it stores fingerprints of the same digest
+  and token at every prefix length from 16 to 40. `subjectToken()` derives the shipping token from the
+  root secret and the subject id.
+- Provisioning takes the root secret from the operator and encrypts it in the secrets component
+  (`lib/tenant-registry/provision.js:399-413`). The token prefix uses the shipping rule
+  (`provision.js:115`).
+
+**The gap:** subject ids are always generated. Provisioning uses
+`randomUUID().replaceAll('-', '')` (`provision.js:485-486`), and so does subject admin
+(`lib/subject-admin/postgres.js:131`). Legacy subjects have 24-hex ObjectId `_id`s. The verifier
+accepts them (`NAME = /^[A-Za-z0-9_-]{1,128}$/`), but nothing writes a supplied id.
+
+**What carrying over unchanged needs:**
+
+| piece | work |
+|---|---|
+| Root `API_SECRET` | none: provisioning already accepts the operator's value; the provider has it in the pod's environment |
+| Subjects with their legacy `_id`, name and notes | one trusted **credential import** step: supplied ids, legacy roles, verifiers prepared from the root, one audit row per subject |
+| Custom roles and Shiro permissions | imported as they are ([owner roles accept wildcards](multitenancy-decisions.md)) |
+| Issued JWTs (8 h) | not carried: they are signed with the tenant's derived key. Clients exchange the unchanged access token again, as they do when a JWT expires. Short-lived web sessions sign in again once |
+| `api-secret` header and socket secret forms | none: the SHA-1 and SHA-512 root verifiers cover them |
+
+**Decided 2026-11-27:** [legacy-move-credentials](multitenancy-decisions.md#legacy-move-credentials)
+amends [restore-identity-and-cloning](multitenancy-decisions.md#restore-identity-and-cloning). A
+legacy move carries the root secret, subject ids and roles unchanged. Cloning keeps its rule. The
+credential import is one trusted step with a gate that can fail: an access token from the legacy pod
+authenticates on the migrated tenant as the same subject with the same permissions. Red controls are
+a changed subject id and a changed root secret.
+
+## 4. Shadow migration: components and the one shared record
+
+The aim is loose coupling. Each concern is one component with one verb set, and the components share
+only a **per-tenant migration record** and the **edge route**. None of them calls another.
+
+```mermaid
+flowchart LR
+  subgraph Legacy pod
+    L[(MongoDB)] --- LP[Nightscout single-site]
+  end
+  subgraph Multitenant
+    MT[(PostgreSQL lean)] --- API[api / evaluator / realtime]
+  end
+  E[Edge: hostname → active side] --> LP
+  E --> API
+  LD[Loader: one-time bulk] -->|COPY| MT
+  L -.export.-> LD
+  F[Follower: vcpool connector] -->|pull, write via API| API
+  LP -.read.-> F
+  C[Comparator: read-only diff] -.-> LP
+  C -.-> API
+  R[(Migration record per tenant)]
+  LD --- R
+  F --- R
+  C --- R
+  E --- R
+```
+
+| component | one job | reuses | knows nothing about |
+|---|---|---|---|
+| **Loader** | one-time bulk population: a legacy source → the catalogue's CSV files → plain `COPY` | [fixture-files-per-catalogue](multitenancy-decisions.md#fixture-files-per-catalogue): capacity fixtures are already checksummed CSV files per layout restored with `COPY`. The loader is that restore with a different producer (a legacy source instead of the generator), so every capacity run exercises the migration load path | routing, follow-up sync |
+| **Credential import** | root secret, subjects, roles (section 3) | provisioning, legacy verifiers | data |
+| **Follower** | keep the inactive side current | the tenant connector (`lib/tenant-connector/frame.js`): nightscout-connect's Nightscout source joined to its Nightscout REST output. Both ends are just Nightscout URLs, so the same pairing runs legacy → multitenant (shadow) and multitenant → legacy (reverse, for rollback) | the loader; which side is active |
+| **Comparator** | replay the client corpus reads against both sides and diff, including evaluator outputs (pills, alarm states) | [client-corpus-reference](multitenancy-decisions.md#client-corpus-reference) and the HTTP differential | how either side stores data |
+| **Edge route** | send a tenant's hostname to exactly one active side | deployment ingress ([peer-list trust](multitenancy-decisions.md#deployment-ingress-peer-list-trust)) | data, credentials |
+| **Controller** | apply one verb to one tenant's record; every verb is idempotent and re-runnable | none: a thin state machine | component internals |
+
+**Per-tenant states.** Each transition is one verb and one record update:
+
+```
+enrolled → loaded → shadow (legacy active, MT following, MT notifications off)
+        → verified (comparator clean for a window)
+        → flipped (MT active, legacy fenced read-only, reverse follow on)
+        → retired (legacy pod stopped after the rollback window)
+suspend: from any state, stop the follower and the comparator; the active side is unchanged
+rollback: from flipped, route back to legacy after reverse sync has caught up
+```
+
+**Invariants the design depends on (product properties, not process):**
+
+1. **One active side per tenant, by route.** Clients reach a tenant only through the edge, which routes
+   each hostname to one side. The flip is a route change, as in a blue/green cutover, and no write fence
+   is built. Writes still in flight finish on the old side. The controller's ordering keeps them:
+   - the forward follower keeps running for a drain period after the flip;
+   - the comparator then confirms both sides match;
+   - only then does the reverse follower start.
+
+   Running the two followers in sequence, never at once, also prevents echoes. A v1 device-status POST
+   always inserts, so a record copied both ways would be stored twice.
+2. **One notifier per tenant.** The inactive side never sends Pushover, APNs, IFTTT or similar
+   notifications. Its evaluator still runs, so the comparator can diff its alarm states. Delivery is
+   enabled only at the flip, so a family never gets two alarms or none.
+3. **The record is the only shared state.** Components read it and the controller writes it. A
+   component crash leaves the tenant in a named state, and re-running the verb continues from there.
+
+### 4.1 Loader sources: one producer interface, three adapters
+
+The loader takes one input, a per-tenant stream of documents by collection. Where that stream comes
+from is an adapter, and the privilege choice is operator configuration, not design. Predictions are
+read-derived.
+
+| adapter | what it reads | completeness | speed and cost | privilege | predicted use |
+|---|---|---|---|---|---|
+| **MongoDB, per-tenant credentials** | the tenant's own database | complete: every stored field, `auth_subjects`/`auth_roles`, food, activity, settings | fast (server-side cursor) | least: one database | **default** for a provider moving its own fleet one tenant at a time |
+| **MongoDB, cluster-wide read role** | every tenant database | complete | fastest for a wave: one connection, many tenants | broad read; run only by the operator, from a short-lived Job | **bulk waves**; the same adapter as above with a different credential |
+| **Legacy REST** | API v1/v3 with the site's secret | API projections, no hard deletes; auth subjects only through the admin API | slowest for years of history | the site's own secret | sites without database access (self-hosted families moving in) and the **follower** |
+
+All three feed the same `COPY` files and the same comparator. A tenant loaded from MongoDB and
+compared through REST is the strongest check, because the two paths fail differently.
+
+### 4.2 The follower's blind spots, and why the comparator is needed
+
+The Nightscout source polls API v1 by date (`find[date][$gt]`, `externals/nightscout-connect/lib/sources/nightscout.js`).
+It therefore does **not** see edits or deletes of records older than its bookmark (read-derived). API v3
+`/history` by `srvModified` would see them. But legacy pods run v15.0.9, where BF-248 (a history reader
+can miss records at a page boundary, **reproduced**) is live. Prediction: the follower keeps new data
+current, and the comparator finds what it misses. A **repair** verb (a re-export of one tenant's
+differing window through the loader) closes the gap. No follower is trusted alone for the flip.
+
+### 4.3 Rollback: two mechanisms that reuse the same tools
+
+| | reverse follow | export replay |
+|---|---|---|
+| mechanism | after the flip, the follower runs multitenant → legacy | export the tenant's changes since the flip from multitenant, load into the legacy MongoDB |
+| new machinery | none: the same follower, pointed the other way | an export → MongoDB writer (the only piece not already built) |
+| rollback time | a route flip, once the follower has caught up (minutes) | export plus load (minutes to an hour per tenant, predicted) |
+| blind spots | the same as 4.2: edits and deletes of old records | none within the window; the export is complete |
+| operator confidence | the comparator runs in the reverse direction and shows "legacy is current" before rollback is offered | one command, one receipt |
+
+**Recommendation:** reverse follow is the rollback, and export replay is its repair, as in 4.2.
+Together they are one tool set used both ways. Rollback is offered only while the comparator reports
+the legacy side current. The rollback window is a few days, after which the legacy pod is retired.
+
+### 4.4 Operator ergonomics
+
+One command per verb, per tenant or per cohort: `enroll`, `load`, `follow`, `compare`, `flip`,
+`suspend`, `rollback`, `retire`, `status`. Each prints one receipt: state before and after, what it
+checked, and what to run next. `status` shows the whole cohort as a table: state, follower lag,
+comparator result and age, and active side. Confidence comes from the comparator's receipts, not
+from logs.
+
+### 4.4a Operable by an SRE from a debug pod
+
+Site reliability engineers expect to attach a debug pod in the namespace (`kubectl debug`, or a
+toolbox Deployment), `curl` each service, and use internal APIs to inspect or adjust state with
+confidence. This is idiomatic for cloud-native systems. Proposed consequences:
+
+- **Every migration verb is an internal HTTP operation first**, and the CLI is a thin client over it.
+  `curl` against the controller does what the CLI does and returns the same receipt as JSON.
+- **Each component answers `status` over HTTP.** That covers follower lag and bookmark, comparator
+  result and age, and the tenant's state and active side.
+- **The network-exposed internal listener is the Kubernetes setting.** The internal listener defaults to
+  a unix socket and trusts its network
+  ([internal-listener-ory-pattern](multitenancy-decisions.md#internal-listener-ory-pattern)). A debug
+  pod cannot reach a socket inside another pod. So the Kubernetes binding sets `host`/`port`, and access
+  is governed by NetworkPolicy plus the RBAC right to create pods in the namespace. A debug label
+  admits the toolbox; nothing else gains access.
+- **Open (read-derived):** internal listeners have no authentication of their own. Mutating operations
+  reached from a debug pod need an audit record naming the operator. Whether that comes from the
+  caller, from the toolbox's identity or from an operator token is a later question.
+
+### 4.5 The route: a contract, a reference implementation, a provider facade
+
+The controller never talks to an edge. It writes the desired **active side per hostname** to the
+migration record. An edge adapter reads that record and applies it. The reference adapter lives in
+nightscout-deploy, for labs and small operators. A provider replaces it with an adapter on its existing
+front end: an nginx upstream lookup, a backend-selection service or a Kubernetes Service. The
+contract, its tests and the reference are public. Provider-specific adapters are not.
+
+Properties the contract must keep (proposed):
+
+- **Per-hostname, atomic:** a flip changes one tenant and never touches another tenant's route.
+- **Sockets:** existing socket.io connections to the old side are closed at the flip, so clients
+  reconnect to the new side. They already reconnect after a restart.
+- **The same public name and TLS:** the hostname, certificate and URL stay the same. Only the upstream
+  changes.
+- **A cheap lookup:** edges that pick a backend with a per-request sub-request (for example nginx
+  `auth_request`) run it on every request, socket.io polling included. The route lookup must answer
+  from memory or a short cache.
+- **Tenant from the host:** multitenant resolves the tenant from `Host`, or from a header the edge sets,
+  trusted by [peer list](multitenancy-decisions.md#deployment-ingress-peer-list-trust).
+- **Socket stickiness:** a single legacy pod needs none. With several api or realtime replicas, a
+  socket.io session needs a host or cookie hash at the edge, or a websocket-only transport.
+
+Read-derived from a survey of one provider's front end: the narrowest seam there is its existing
+hostname → backend lookup, which gains one field per hostname. No change to its per-tenant process
+manager is needed. The details stay in the local handoff.
+
+## 5. Tests that admit a migration wave, end state first
+
+The full target runs in one pass. If it is red, back down to the failing component; a green pass needs
+no step-by-step evidence.
+
+1. **Migrated-tenant equivalence.** Load a legacy export, import credentials, run the comparator over
+   the client corpus, and check that the unchanged uploader and follower credentials authenticate. Red
+   controls: a value the BSON transform is known to mangle (Long, Decimal128), a subject with a wrong id,
+   and a planted extra record on one side.
+2. **Matched 1k p95, lean against current** (prepared; settles the view trap in section 2).
+3. **Real-shaped bytes per uploader type** (section 2, item 1).
+4. **A 5k nominal run with migration-shaped history** on the lean join: 30–90 days across the roster, a
+   tail of multi-year tenants, a migration cohort loading backlog while the rest are served, and an
+   evaluator restart during traffic.
+5. **The flip and the rollback under load.** Flip a cohort at the 5k point, then roll one back. Pass
+   means no accepted write lost or duplicated, and no alarm missed or sent twice.
+6. **Isolation and authorization under load**, plus the clinical [alarms-on gate](../../queue/README.md)
+   (`A7A-GATE`): a migrated family keeps every alarm it has today.
+
+The 10k benchmark runs on whatever candidate has passed 1–4. It never holds up a migration wave.
+
+## 6. What this changes in current plans (proposed)
+
+- **Critical path:** finish the lean join (J1–J6), then **in parallel** the credential import, the
+  loader source adapter on the fixture builder, the controller and record, and the comparator. The 10k
+  run moves off the critical path.
+- **Queue:** `BFQ-CAP02` (no loader, `not-started`) becomes the loader item, built on the fixture
+  builder. New items for the credential import, the controller and record, and the comparator, each
+  with a gate that can fail. To be added once the section 7 answers are in.
+- **Coordination:** one owner per component. The migration record's schema is the only interface
+  that needs agreement between lanes.
+
+## 7. Questions for the maintainer
+
+Asked 2026-11-27.
+
+| # | question | answer |
+|---|---|---|
+| 1 | Carry the root secret, subject ids and roles unchanged? | **Yes**, [legacy-move-credentials](multitenancy-decisions.md#legacy-move-credentials) |
+| 2 | Loader source? | **Open.** A provider can grant a cluster-wide role, per-tenant database credentials or REST. Section 4.1 proposes all three as adapters behind one producer interface, with per-tenant credentials as the default |
+| 3 | Rollback mechanism? | **Open.** It must be easy to operate and build confidence, and reverse sync and export replay are both acceptable. Section 4.3 proposes reverse follow as the rollback and export replay as its repair |
+| 4 | Who owns the per-tenant route? | **Open, under research.** It depends on how a provider's existing edge selects a tenant's backend. Section 4.5 proposes a contract with a simple reference implementation in nightscout-deploy, which a provider can replace with its own layers behind the same facade. Provider-specific findings stay in local handoffs, outside this public repository |
+
+Next questions, one at a time, after the routing research:
+
+5. ~~Write fence?~~ Maintainer, 2026-11-27: **route only** is the idiomatic and simpler choice, and
+   in-flight writes finishing on the old side do no harm. The controller's ordering covers them
+   (section 4, invariant 1).
+6. ~~First cohort and rollback window?~~ Maintainer, 2026-11-27: **staff-picked sites first, then
+   waves; a rollback window of 24–72 hours.** Once the evidence shows the design suits bulk multitenant
+   use, legacy resources are retired promptly, because keeping them costs resources and buys little. So
+   reverse follow only has to run for the window, and `retire` follows it by default.
+7. Should the comparator's clean window before a flip be a fixed period (for example 24 h with every
+   collection reconciled) or until the first full day after the load?
