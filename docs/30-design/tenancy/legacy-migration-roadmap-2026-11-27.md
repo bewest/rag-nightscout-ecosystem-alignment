@@ -322,5 +322,6 @@ Next questions, one at a time, after the routing research:
    waves; a rollback window of 24–72 hours.** Once the evidence shows the design suits bulk multitenant
    use, legacy resources are retired promptly, because keeping them costs resources and buys little. So
    reverse follow only has to run for the window, and `retire` follows it by default.
-7. Should the comparator's clean window before a flip be a fixed period (for example 24 h with every
-   collection reconciled) or until the first full day after the load?
+7. ~~Comparator clean window?~~ Maintainer, 2026-11-27: **a fixed 24 hours** after the load, given a
+   healthy operational state: every collection reconciled, alarm states matching and follower lag low
+   throughout. A red comparison or an unhealthy component restarts the 24 hours; it does not extend them.
