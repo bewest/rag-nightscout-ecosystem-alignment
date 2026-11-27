@@ -1,4 +1,7 @@
-"""Run the fixture Job in an already commissioned disposable capacity namespace."""
+"""Restore a built fixture (files baked into a fixture image) in an already commissioned disposable capacity namespace.
+
+The Job runs restore.cjs from the fixture image: sha256sum -c, plain COPY from the files, indexed and serving-role
+witnesses. It keeps the Job name `bulk-fixture` (the deploy binding's placementByWorkload key)."""
 import argparse
 import json
 import os
@@ -21,7 +24,7 @@ DIGEST = re.compile(r'[^\s@]+@sha256:[a-f0-9]{64}')
 PIN = re.compile(r'[a-f0-9]{40}')
 
 
-def request(inventory, roster, spec, source, consumer, uuid_handling, streams=1):
+def request(inventory, roster, spec, source, consumer, uuid_handling, streams=1, anchor=None, manifest_sha256=None):
     ns = inventory['namespace']
     if (inventory['profile'] != 'existing-capacity' or not ns.startswith('ns-synth-')
             or inventory['postgresDataChecksums']['enabled'] is not True):
@@ -37,14 +40,20 @@ def request(inventory, roster, spec, source, consumer, uuid_handling, streams=1)
     catchup_gate.query({'checkpoint': inventory['prefix'] + '_eval_checkpoint',
                         'writerDriven': {'lifecycle': inventory['prefix'] + '_control'},
                         'consumer': consumer}, 60)
-    if not 1 <= streams <= len(ids) - spec.get('unseededTailTenants', 0):
+    if not 1 <= streams <= 64:
         raise ValueError('BULK_FIXTURE_STREAMS')
     cfg = dict(namespace=ns, runId=inventory['runId'], prefix=inventory['prefix'], roster=ids,
                spec=spec, source={key: source[key] for key in ('core', 'deploy', 'harness')},
                consumer=consumer, uuidHandling=uuid_handling, streams=streams)
+    if anchor is not None:
+        cfg['anchorUnixMs'] = anchor
+    if manifest_sha256 is not None:
+        if not re.fullmatch('[0-9a-f]{64}', manifest_sha256):
+            raise ValueError('BULK_FIXTURE_MANIFEST_PIN')
+        cfg['manifestSha256'] = manifest_sha256
     keys = inventory.get('storageKeysNamespace')
     if keys is not None:
-        if not isinstance(keys, str) or not catchup_gate.NAME.fullmatch(keys) or streams != 1:
+        if not isinstance(keys, str) or not catchup_gate.NAME.fullmatch(keys):
             raise ValueError('BULK_FIXTURE_LEAN_BINDING')
         cfg['storageKeysNamespace'] = keys
     return cfg
@@ -165,10 +174,10 @@ def fetch(kube, sql, timeout=20):
 def run(a):
     read = lambda path: json.loads(Path(path).read_bytes())
     inventory, spec, source = read(a.inventory), read(a.spec), read(a.source)
-    cfg = request(inventory, read(a.roster), spec, source, a.consumer, a.uuid_handling, a.streams)
+    cfg = request(inventory, read(a.roster), spec, source, a.consumer, a.uuid_handling, a.streams, a.anchor, a.manifest_sha256)
     if not (DIGEST.fullmatch(a.image) or a.context.startswith('kind-') and a.image.startswith('kind.local/')):
         raise ValueError('BULK_FIXTURE_IMAGE_PIN')
-    if 'anchorUnixMs' in spec and not a.context.startswith('kind-'):
+    if a.anchor is not None and not a.context.startswith('kind-'):
         raise ValueError('BULK_FIXTURE_ANCHOR_MUST_BE_FRESH')
     if a.load_timeout < 1 or (a.catchup_timeout is not None and a.catchup_timeout <= 30):
         raise ValueError('BULK_FIXTURE_DEADLINE')
@@ -219,8 +228,8 @@ def run(a):
             not ok or record.get('streams') != cfg['streams'] or record.get('source') != cfg['source']
             or record.get('tenants') != len(cfg['roster']) or record.get('dataChecksums') != 'on'
             or record.get('storageKeysNamespace') != cfg.get('storageKeysNamespace')
-            or ('storageKeysNamespace' in cfg and
-                (record.get('walLevel') != 'minimal' or record.get('copyFreeze') is not True))):
+            or not re.fullmatch('[0-9a-f]{64}', str(record.get('fixture', {}).get('manifestSha256')))
+            or cfg.get('manifestSha256', record['fixture']['manifestSha256']) != record['fixture']['manifestSha256']):
         record.update(status='UNMEASURED', code='BULK_FIXTURE_LOAD_RECEIPT')
     if not ok or record.get('status') != 'LOADED':
         save(a.output, record)
@@ -271,7 +280,9 @@ def main():
     finish.add_argument('--load-only', action='store_true', help='Finish at LOADED for independent campaign catch-up')
     cli.add_argument('--cpu', default='500m')
     cli.add_argument('--memory', default='512Mi')
-    cli.add_argument('--streams', type=int, default=1)
+    cli.add_argument('--streams', type=int, default=4, help='Fixture files copied at once')
+    cli.add_argument('--anchor', type=int, help='kind only: restore with the history ending at this 5-minute grid point')
+    cli.add_argument('--manifest-sha256', help='The fixture MANIFEST.json digest the restore must find')
     cli.add_argument('--evidence-key')
     args = cli.parse_args()
     if args.output.exists() or not args.output.parent.is_dir():

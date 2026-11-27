@@ -14,7 +14,7 @@ import looping_history_v2 as history
 class BulkFixtureShards(unittest.TestCase):
     def test_four_streams_keep_global_ordinals_and_contents(self):
         tool = Path(__file__).parent
-        generator = tool / 'bulk-fixture' / 'generate.py'
+        generator = tool / 'fixture-files' / 'generate.py'
         env = dict(os.environ, PYTHONPATH=str(tool.parent / 'm7-joined'))
         spec = history.default_spec(1764000000000, seed=20261121, cgmOnlyPercent=25,
                                     deepHistoryTenants=1, deepHistoryDays=3, phaseSpreadMs=299000,

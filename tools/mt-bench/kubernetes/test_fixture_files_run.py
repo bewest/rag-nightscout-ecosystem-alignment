@@ -1,4 +1,4 @@
-"""Capacity admission records a bound LOADED receipt before evaluator catch-up."""
+"""Capacity admission records a bound LOADED restore receipt before evaluator catch-up."""
 
 import argparse
 import importlib.util
@@ -10,17 +10,18 @@ from unittest.mock import patch
 
 
 module = importlib.util.spec_from_file_location(
-    'bulk_fixture_run', Path(__file__).with_name('bulk-fixture') / 'run.py')
+    'fixture_files_run', Path(__file__).with_name('fixture-files') / 'run.py')
 fixture = importlib.util.module_from_spec(module)
 module.loader.exec_module(fixture)
 
 
-class BulkFixtureReceipts(unittest.TestCase):
-    def run_fixture(self, directory, *, catchup=None, postgres_changed=False, job_failed=False):
+class FixtureFilesRestoreReceipts(unittest.TestCase):
+    def run_fixture(self, directory, *, catchup=None, postgres_changed=False, job_failed=False, manifest=None, pinned=None):
         args = argparse.Namespace(context='capacity-test', consumer='evaluator-test-completed',
                                   image='registry.example.test/builder@sha256:' + 'a' * 64,
                                   load_timeout=600, catchup_timeout=catchup, cpu='500m', memory='512Mi',
-                                  uuid_handling=True, streams=1, evidence_key=None, output=directory/'receipt.json')
+                                  uuid_handling=True, streams=4, evidence_key=None, output=directory/'receipt.json',
+                                  anchor=None, manifest_sha256=pinned)
         source = {key: char * 40 for key, char in zip(('core', 'deploy', 'harness'), 'bcd')}
         namespace, rid = 'ns-synth-fixture', 'fixture-test'
         inputs = {
@@ -48,8 +49,9 @@ class BulkFixtureReceipts(unittest.TestCase):
             if command[0] == 'create':
                 return json.dumps({'metadata': created}) if value['kind'] == 'Job' else ''
             if command[0] == 'logs':
-                return json.dumps({'status': 'LOADED', 'source': source, 'streams': 1,
-                                   'tenants': 2, 'dataChecksums': 'on'})
+                return json.dumps({'status': 'LOADED', 'source': source, 'streams': 4,
+                                   'tenants': 2, 'dataChecksums': 'on',
+                                   'fixture': {'manifestSha256': manifest or 'e' * 64}})
             responses = {
                 'namespace': {'metadata': owned},
                 'statefulset': {'metadata': owned, 'spec': {'template': {
@@ -102,6 +104,16 @@ class BulkFixtureReceipts(unittest.TestCase):
     def test_existing_explicit_catchup_keeps_its_verified_receipt(self):
         with TemporaryDirectory() as directory:
             self.assertEqual(self.run_fixture(Path(directory), catchup=300)['status'], 'VERIFIED')
+
+    def test_a_receipt_without_the_pinned_manifest_is_not_loaded(self):
+        with TemporaryDirectory() as directory:
+            self.assertEqual(self.run_fixture(Path(directory), pinned='e' * 64)['status'], 'LOADED')
+        with TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(RuntimeError, 'BULK_FIXTURE_LOAD_RECEIPT'):
+                self.run_fixture(Path(directory), pinned='f' * 64)
+        with TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(RuntimeError, 'BULK_FIXTURE_LOAD_RECEIPT'):
+                self.run_fixture(Path(directory), manifest='not-a-digest')
 
     def test_replaced_postgres_pod_cannot_get_a_loaded_receipt(self):
         with TemporaryDirectory() as directory:

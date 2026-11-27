@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Build one fixture directory offline with its own scratch PostgreSQL 16 container (removed at the end).
+# usage: build-local.sh <tool image> <out dir (new)> <tenants> <shards> <spec.json> <source.json>
+# env: FIXTURE_PG_IMAGE (default postgres:16.15), FIXTURE_STORAGE_KEYS (default nsdemo_storagekeys; empty = document layout),
+#      FIXTURE_SCRATCH (data directory parent, default the out dir's parent), FIXTURE_ZSTD_LEVEL (default 3)
+set -euo pipefail
+tool=$1; out=$(realpath -m "$2"); tenants=$3; shards=$4; spec=$(realpath "$5"); source=$(realpath "$6")
+test ! -e "$out"
+scratch=${FIXTURE_SCRATCH:-$(dirname "$out")}
+name=fixture-build-$$; net=$name; pw=$(head -c16 /dev/urandom | od -An -tx1 | tr -d ' \n')
+data=$(mktemp -d "$scratch/.pgdata-XXXX")
+cleanup() { docker rm -f "$name" >/dev/null 2>&1 || true; docker network rm "$net" >/dev/null 2>&1 || true
+  docker run --rm -v "$data:/d" --entrypoint sh "${FIXTURE_PG_IMAGE:-postgres:16.15}" -c 'rm -rf /d/*' >/dev/null 2>&1 || true; rmdir "$data" 2>/dev/null || true; }
+trap cleanup EXIT
+docker network create "$net" >/dev/null
+docker run -d --name "$name" --network "$net" -v "$data:/var/lib/postgresql/data" --shm-size=1g -e POSTGRES_PASSWORD="$pw" \
+  -e POSTGRES_DB=nightscout_compose_test -e POSTGRES_INITDB_ARGS=--data-checksums "${FIXTURE_PG_IMAGE:-postgres:16.15}" \
+  -c fsync=off -c synchronous_commit=off -c full_page_writes=off -c wal_level=minimal -c max_wal_senders=0 \
+  -c max_connections=$((shards + 20)) -c shared_buffers=1GB >/dev/null
+for i in $(seq 90); do docker exec "$name" pg_isready -U postgres -d nightscout_compose_test >/dev/null 2>&1 && break; sleep 1; done
+sleep 2; docker exec "$name" pg_isready -U postgres -d nightscout_compose_test >/dev/null
+mkdir -p "$(dirname "$out")"
+req=$(mktemp); trap 'rm -f "$req"; cleanup' EXIT
+jq -n --arg pg "postgres://postgres:$pw@$name:5432/nightscout_compose_test" --arg out "/out/$(basename "$out")" --slurpfile spec "$spec" \
+  --slurpfile source "$source" --argjson n "$tenants" --argjson k "$shards" --arg keys "${FIXTURE_STORAGE_KEYS-nsdemo_storagekeys}" \
+  --argjson level "${FIXTURE_ZSTD_LEVEL:-3}" \
+  '{pgUrl:$pg, out:$out, spec:$spec[0], tenants:$n, shards:$k, storageKeysNamespace:(if $keys=="" then null else $keys end),
+    source:$source[0], level:$level}' > "$req"
+chmod 644 "$req"
+parent=$(dirname "$out"); base=$(basename "$out")
+docker run --rm --network "$net" --user "$(id -u):$(id -g)" -v "$parent:/out" -v "$req:/run/request.json:ro" \
+  --entrypoint sh "$tool" -c "cd /opt/fixture && node build.cjs /run/request.json" \
+  2> >(tee "$parent/$base.build.err" >&2) | tee "$parent/$base.build.json" &
+wait $!

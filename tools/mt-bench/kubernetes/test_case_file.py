@@ -29,12 +29,14 @@ def base():
                          'freshCopy': None}}
 
 
-def case(tmp, kind='paid', layout='document', builder_layout=None):
+def case(tmp, kind='paid', layout='document', builder_layout=None, fixture_tenants=None):
     tmp = Path(tmp)
     (tmp/'base.json').write_text(json.dumps(base()))
     receipt = {'reference': 'b@' + DIG('b'), 'imageId': DIG('c'), 'source': {'core': SHA('a'), 'deploy': SHA('d'), 'harness': SHA('e')}}
     if builder_layout:
         receipt['storageLayout'] = builder_layout
+    if fixture_tenants is not None:
+        receipt['tenants'] = fixture_tenants
     (tmp/'builder.json').write_text(json.dumps(receipt))
     c = {'version': 1, 'name': 'n', 'campaign': 'b1', 'caseName': 'ladder', 'base': str(tmp/'base.json'),
          'pins': {'core': {'checkout': '/core', 'commit': SHA('a')}, 'deploy': {'checkout': '/deploy', 'commit': SHA('d')},
@@ -47,7 +49,6 @@ def case(tmp, kind='paid', layout='document', builder_layout=None):
          'target': {'kind': kind}}
     if layout == 'lean':
         c['storageKeysNamespace'] = 'nsdemo_storagekeys'
-        c['freshCopy']['streams'] = 1
     if kind == 'paid':
         c['launch'] = {'context': 'ctx', 'ownerLabel': 'owner-1', 'appHourlyUsd': 0.75, 'pgHourlyUsd': 1.0, 'appCount': 3,
                        'pgCount': 1, 'ceilingUsd': 20, 'port': 18426, 'storeCapacityGiB': 64, 'pgTaint': 'k=v:NoSchedule'}
@@ -118,16 +119,23 @@ class CaseFile(unittest.TestCase):
         with self.assertRaisesRegex(case_file.CaseError, 'STORAGE_LAYOUT_BUILDER'):
             self.manifest(layout='document', builder_layout='lean')
 
-    def test_lean_layout_binds_the_storage_keys_namespace_and_one_stream(self):
+    def test_the_fixture_image_must_hold_the_case_roster_size(self):
+        self.assertTrue(self.manifest(fixture_tenants=1000))
+        with self.assertRaisesRegex(case_file.CaseError, 'CASE_FIXTURE_TENANTS'):
+            self.manifest(fixture_tenants=200)
+
+    def test_lean_layout_binds_the_storage_keys_namespace_with_any_stream_count(self):
         m = self.manifest(layout='lean', builder_layout='lean')
         self.assertEqual(m['standard']['caseDefaults']['binding']['storageKeysNamespace'], 'nsdemo_storagekeys')
         self.assertNotIn('storageKeysNamespace', self.manifest()['standard']['caseDefaults']['binding'])
-        for label, change, code in (('no namespace', lambda c: c.pop('storageKeysNamespace'), 'LEAN_STORAGE_KEYS'),
-                                    ('four streams', lambda c: c['freshCopy'].update(streams=4), 'LEAN_ONE_STREAM')):
-            c = case(self.tmp.name, layout='lean')
-            change(c)
-            with self.assertRaisesRegex(case_file.CaseError, code, msg=label):
-                case_file.validate(c)
+        c = case(self.tmp.name, layout='lean')
+        c.pop('storageKeysNamespace')
+        with self.assertRaisesRegex(case_file.CaseError, 'LEAN_STORAGE_KEYS'):
+            case_file.validate(c)
+        # Restored fixture files load lean heaps with several COPY streams (no COPY FREEZE single transaction).
+        c = case(self.tmp.name, layout='lean')
+        self.assertEqual(c['freshCopy']['streams'], 4)
+        case_file.validate(c)
         c = case(self.tmp.name)
         c['storageKeysNamespace'] = 'nsdemo_storagekeys'
         with self.assertRaisesRegex(case_file.CaseError, 'DOCUMENT_HAS_STORAGE_KEYS'):

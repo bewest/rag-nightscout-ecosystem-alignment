@@ -1,4 +1,8 @@
-"""Run and bind a fresh COPY fixture before the native load is released."""
+"""Restore and bind a built fixture (fixture-files, decision fixture-files-per-catalogue) before the native load is released.
+
+`image` is the fixture image: the selected application image, the restore tool and one built fixture directory whose
+key (generator spec without its anchor, roster size, layout and catalogue ledgers) the restore checks against the
+commissioned database. `streams` is the number of fixture files copied at once."""
 import json
 import math
 import re
@@ -78,6 +82,8 @@ def loaded(receipt, options, profile, source, uids, work_until, *, clock=None):
                     and duration(row['copySeconds']) and duration(row['indexSeconds'])
                     for row in receipt['collections'].values())
             and receipt['catalogue'] and receipt['dataChecksums'] == 'on'
+            and re.fullmatch('[0-9a-f]{64}', str(receipt.get('fixture', {}).get('manifestSha256')))
+            and type(receipt['fixture'].get('shiftMs')) is int and receipt['fixture']['shiftMs'] >= 0
             and receipt['isolation']['populatedControl'] is True
             and receipt['isolation']['unboundRows'] == receipt['isolation']['foreignRows'] == 0
             and type(receipt['pendingAtMs']) is int and receipt['pendingAtMs'] >= history['anchorUnixMs']
@@ -97,8 +103,8 @@ def require_catchup(record, tenants):
 
 
 def run(execute, options, profile, inventory, roster, source, completion, context, runtime):
-    """The builder writes its receipt beside the other controller evidence."""
-    builder = Path(__file__).parent / 'bulk-fixture' / 'run.py'
+    """The restore Job writes its receipt beside the other controller evidence."""
+    builder = Path(__file__).parent / 'fixture-files' / 'run.py'
     spec = runtime / 'fresh-copy-spec.json'
     pins = runtime / 'fresh-copy-source.json'
     output = runtime / 'fresh-copy-receipt.json'

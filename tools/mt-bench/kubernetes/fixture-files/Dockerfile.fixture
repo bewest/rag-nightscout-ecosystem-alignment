@@ -1,0 +1,4 @@
+# One built fixture directory on top of the tool image it was built and is restored with.
+ARG TOOL_IMAGE
+FROM ${TOOL_IMAGE}
+COPY --chown=root:root . /fixture/
