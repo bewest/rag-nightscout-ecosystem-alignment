@@ -126,7 +126,8 @@ class ViewerPrimeGrant(unittest.TestCase):
         self.assertEqual(prime()['seconds'], 420)
         case['workload']['logicalPollingClients'] = 0
         case['workload'].pop('viewerSetup')
-        self.assertEqual(prime()['seconds'], 0, 'a storage-and-latency case has no viewer prime')
+        case['phases']['viewerPrimeMeasuredMs'] = 513332
+        self.assertEqual(prime()['seconds'], 0, 'a storage-and-latency case has no viewer prime, measured or not')
         case['workload'].update(logicalPollingClients=13000)
         for bad in (True, 0, -1, '313332'):
             case['phases']['viewerPrimeMeasuredMs'] = bad

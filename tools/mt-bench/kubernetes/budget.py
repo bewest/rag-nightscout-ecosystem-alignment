@@ -103,7 +103,7 @@ def point(profile):
     sockets = viewer_sockets(workload, tenants)
     prime = {'seconds': viewer_prime_seconds(sockets),
              'from': {'sockets': sockets, 'planningSocketsPerSecond': round(VIEWER_PRIME_SOCKETS_PER_SECOND, 3)}}
-    if 'viewerPrimeMeasuredMs' in phases:
+    if 'viewerPrimeMeasuredMs' in phases and sockets:
         measured = phases['viewerPrimeMeasuredMs']
         if type(measured) is not int or measured <= 0:
             raise Refused('K8S_VIEWER_PRIME_MEASUREMENT')
