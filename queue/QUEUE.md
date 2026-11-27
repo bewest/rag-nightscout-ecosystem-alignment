@@ -31,17 +31,17 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 
 | | count |
 |---|---|
-| items | 425 |
+| items | 426 |
 | runnable gates | 462 |
-| explicit `no-gate:` markers | 420 |
+| explicit `no-gate:` markers | 421 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 420 of the 882 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 421 of the 883 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 85 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, BFQ-CAP02, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, BFQ-242, BFQ-243, BFQ-244, LMOVE-CRED-IMPORT, LMOVE-CONTROLLER, LMOVE-COMPARATOR, LMOVE-EDGE-REF, LMOVE-SETTINGS |
+| `not-started` | 86 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, BFQ-CAP02, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, BFQ-242, BFQ-243, BFQ-244, LMOVE-CRED-IMPORT, LMOVE-CONTROLLER, LMOVE-COMPARATOR, LMOVE-EDGE-REF, LMOVE-SETTINGS, LMOVE-VENDOR-SOURCES |
 | `in-progress` | 32 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, ARCH-SEAM-CONTRACT, ARCH-SEAM-COMPOSE, ARCH-SEAM-CONSOLIDATE, ST-VIEWS-PROFILE, ARCH-DERIVED-FRAME, MT-ENDPOINT-TRANSPORT, MT-API-FIXED-ROSTER, DEPLOY-TREE-HOME, DEPLOY-VAULT-AGENT, MT-BENCH-BASELINE, MT-REALTIME-SHARDING, MT-SCALE-UNBOUND, MT-EVALUATOR-PARTITION, DEPLOY-K8S-BINDING, MT-CAPACITY-FIXES, MT-TENANT-REGISTRY, MT-TENANT-LIVE-ADD, MT-REALTIME-SOCKET-CAP, MT-AUTHZ-COST, MT-D6-SLOT-READER, BFQ-247 |
 | `gate-not-met` | 4 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR, BFQ-248 |
 | `ready-to-push` | 3 | WS-LAB, BFQ-241, BFQ-246 |
@@ -8639,7 +8639,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 ## Multitenancy programme
 
-`parcel: tenancy` &mdash; 117 items
+`parcel: tenancy` &mdash; 118 items
 
 T3.0 and the DONE-EXCEPT remainders it amends, T4.3, T4.4, the four open §7a
 alarm-readiness items, and the seam branch refresh.
@@ -8763,6 +8763,7 @@ alarm-readiness items, and the seam branch refresh.
 | `LMOVE-COMPARATOR` | Legacy move: read-only comparator of two Nightscout sites, with a repair verb | `not-started` | `none yet (lane LM-D)` | n/a | 0 run + 1 no-gate |
 | `LMOVE-EDGE-REF` | Legacy move: route contract and a reference edge adapter in nightscout-deploy | `not-started` | `none yet (lane LM-E)` | n/a | 0 run + 1 no-gate |
 | `LMOVE-SETTINGS` | Legacy move: carry a site's settings, clinical at enroll and notification delivery at the flip | `not-started` | `none yet (lane LM-S)` | n/a | 0 run + 1 no-gate |
+| `LMOVE-VENDOR-SOURCES` | Legacy move: the connector pool admits nightscout-connect's vendor sources (Share, LibreLinkUp, CareLink, Glooko) | `not-started` | `none yet (lane LM-V)` | n/a | 0 run + 1 no-gate |
 
 ### `ST-PG` &mdash; Current-dev PostgreSQL entries adapter and real RLS proof
 
@@ -12485,6 +12486,34 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md`
 
 **Notes.** Report-first: settings with no multitenant home come back as maintainer decisions. Overlaps MT-TENANT-EXTENDED-SETTINGS. Lane brief: local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-S.
+
+### `LMOVE-VENDOR-SOURCES` &mdash; Legacy move: the connector pool admits nightscout-connect's vendor sources (Share, LibreLinkUp, CareLink, Glooko)
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `none yet (lane LM-V)` |
+| base | `claude/lean-join-20261126@57ce4490f` |
+| worktree | `-` |
+| semver | `n/a` |
+| review | maintainer |
+
+**Blast radius.** Multitenant connector pool only: lib/tenant-connector accepts CONNECT_SOURCE values other than nightscout (today config.js:109-119 refuses them), with per- tenant source secrets through the secrets component and the existing schedule, slice, suspend and refusal handling. The drivers already exist in nightscout- connect.
+
+**What an operator sees.** A family whose site pulls CGM data from Dexcom Share, LibreLinkUp, CareLink or Glooko keeps receiving it after moving to the multitenant service.
+
+**Why `n/a`.** unreleased multitenant preview
+
+**Gates.**
+
+- **NO GATE** &mdash; Nothing exists yet. The lane's first gate: for each admitted source, a synthetic upstream serving that vendor's documented shape is polled by the pool, and the tenant stores the same entries a single site running the same nightscout-connect driver stores. Red controls: a source the pool does not admit is refused with a named code, and a wrong vendor credential is reported through the connector inspection read, not silently skipped.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md`
+
+**Notes.** Critical path for the legacy move: many sites use vendor connectors (maintainer, 2026-11-27). Lane brief: local artifacts/handoffs/BRIEF-legacy- move-lanes-20261127.md, lane LM-V.
 
 ---
 

@@ -315,6 +315,9 @@ empty in registry mode reproduced) found the following:
   own discussion. Read-derived: it is request-driven (`POST /api/v2/notifications/loop`,
   `lib/api2/notifications-v2.js`, `lib/server/loop.js`), so it belongs to the api role with
   per-tenant APNs secrets, not to the evaluator.
+  **Decided (maintainer, 2026-11-27):** Loop APNs is an api action with per-tenant APNs secrets.
+  Key handling, connection pooling across tenants and BF-134 (an APNs connection left open per remote
+  command) come with its lane.
 
 ### 4.4 Operator ergonomics
 

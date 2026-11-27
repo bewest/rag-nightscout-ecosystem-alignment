@@ -28036,3 +28036,34 @@ items:
     notes: >
       Report-first: settings with no multitenant home come back as maintainer decisions. Overlaps
       MT-TENANT-EXTENDED-SETTINGS. Lane brief: local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-S.
+
+  - id: LMOVE-VENDOR-SOURCES
+    title: "Legacy move: the connector pool admits nightscout-connect's vendor sources (Share, LibreLinkUp, CareLink, Glooko)"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: none yet (lane LM-V)
+    base: claude/lean-join-20261126@57ce4490f
+    state: not-started
+    blast_radius: >
+      Multitenant connector pool only: lib/tenant-connector accepts CONNECT_SOURCE values other than nightscout
+      (today config.js:109-119 refuses them), with per-tenant source secrets through the secrets component and the
+      existing schedule, slice, suspend and refusal handling. The drivers already exist in nightscout-connect.
+    review: maintainer
+    operator_visible: >
+      A family whose site pulls CGM data from Dexcom Share, LibreLinkUp, CareLink or Glooko keeps receiving it
+      after moving to the multitenant service.
+    semver: n/a
+    semver_reason: unreleased multitenant preview
+    gates:
+      - no-gate: >
+          Nothing exists yet. The lane's first gate: for each admitted source, a synthetic upstream serving that
+          vendor's documented shape is polled by the pool, and the tenant stores the same entries a single site
+          running the same nightscout-connect driver stores. Red controls: a source the pool does not admit is
+          refused with a named code, and a wrong vendor credential is reported through the connector inspection
+          read, not silently skipped.
+    blocks_on: []
+    evidence:
+      - docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md
+    notes: >
+      Critical path for the legacy move: many sites use vendor connectors (maintainer, 2026-11-27). Lane brief:
+      local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-V.

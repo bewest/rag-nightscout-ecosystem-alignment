@@ -87,6 +87,7 @@ remaining admission criteria.
 | 1 | `LMOVE-CRED-IMPORT` | Legacy move: import a site's root secret, subjects with their original _id, and  | `not-started` | &mdash; |
 | 1 | `LMOVE-EDGE-REF` | Legacy move: route contract and a reference edge adapter in nightscout-deploy | `not-started` | &mdash; |
 | 1 | `LMOVE-SETTINGS` | Legacy move: carry a site's settings, clinical at enroll and notification delive | `not-started` | &mdash; |
+| 1 | `LMOVE-VENDOR-SOURCES` | Legacy move: the connector pool admits nightscout-connect's vendor sources (Shar | `not-started` | &mdash; |
 | 1 | `MT-AUTHZ-COST` | API authorization cost: permission snapshot, batched audit, bounded lifetime ses | `in-progress` | &mdash; |
 | 1 | `MT-BATCH-JOIN-1110` | Join the 2026-11-10 decision batch (eight lanes) onto #8898 and run full accepta | `in-flight-upstream` | &mdash; |
 | 1 | `MT-CAPACITY-FIXES` | Capacity campaign fixes: operator-set config size cap, realtime warm retry, boot | `in-progress` | &mdash; |
