@@ -18,6 +18,7 @@ import re
 import shlex
 import subprocess
 import sys
+import tempfile
 
 DOMAINS = ('entries', 'devicestatus', 'treatments', 'profile')
 ISO = re.compile(r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,3})?Z$')
@@ -29,20 +30,25 @@ def iso_ms(text):
     return round(datetime.datetime.fromisoformat(text.replace('Z', '+00:00')).timestamp() * 1000)
 
 
+def fetched(command, query):
+    """Run one query to completion into a temporary file, then read it: a remote exec stream that waits on a slow reader
+    times out (kubectl exec, 2026-11-27)."""
+    out = tempfile.TemporaryFile(mode='w+')
+    if subprocess.run(shlex.split(command), input=query, stdout=out, text=True).returncode != 0:
+        raise SystemExit('psql failed')
+    out.seek(0)
+    return out
+
+
 def rows(command, prefix, domain, ids):
     values = ','.join("'" + i + "'::uuid" for i in ids)
     query = f"""COPY (SELECT b.ord, (d.doc - ARRAY['srvCreated','srvModified'] - '_id')::text
       FROM unnest(ARRAY[{values}]) WITH ORDINALITY b(id, ord)
       JOIN "{prefix}_{domain}"."{domain}" d ON d.tenant_id=b.id ORDER BY b.ord) TO STDOUT;"""
-    proc = subprocess.Popen(shlex.split(command), stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1 << 20)
-    proc.stdin.write(query)
-    proc.stdin.close()
-    for line in proc.stdout:
+    for line in fetched(command, query):
         ordinal, doc = line.rstrip('\n').split('\t', 1)
         # COPY text format escapes backslashes; jsonb text holds no tab or newline.
         yield int(ordinal), json.loads(doc.replace('\\\\', '\\'))
-    if proc.wait() != 0:
-        raise SystemExit('psql failed for ' + domain)
 
 
 def sealed(command, prefix, keys, ids):
@@ -52,10 +58,7 @@ def sealed(command, prefix, keys, ids):
       FROM unnest(ARRAY[{values}]) WITH ORDINALITY b(id, ord)
       JOIN "{keys}".storage_tenant_keys k ON k.tenant_id=b.id
       JOIN "{prefix}_devicestatus".devicestatus_days d ON d.tenant=k.tenant_key ORDER BY b.ord, d.day) TO STDOUT;"""
-    proc = subprocess.Popen(shlex.split(command), stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1 << 20)
-    proc.stdin.write(query)
-    proc.stdin.close()
-    for line in proc.stdout:
+    for line in fetched(command, query):
         ordinal, body = line.rstrip('\n').split('\t', 1)
         text = subprocess.run(['zstd', '-dcq'], input=bytes.fromhex(body), stdout=subprocess.PIPE, check=True).stdout.decode()
         lines = text.split('\n')
@@ -67,8 +70,6 @@ def sealed(command, prefix, keys, ids):
             for key in ('srvCreated', 'srvModified', '_id'):
                 doc.pop(key, None)
             yield int(ordinal), doc
-    if proc.wait() != 0:
-        raise SystemExit('psql failed for sealed devicestatus')
 
 
 def merged(*streams):
