@@ -193,6 +193,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 
 ### Restore and recovery
 
+- [legacy-move-archive-contract](multitenancy-decisions.md#legacy-move-archive-contract) — **2026-11-27**: per-tenant archive contract owned by core; streaming COPY into staging, applied through product keys; initial import never deletes; fenced atomic window repair; closed device-status days written sealed; the harness shares only the format.
 - [restore-identity-and-cloning](multitenancy-decisions.md#restore-identity-and-cloning) — Restore keeps the original tenant id; cloning is a separate operation with new secrets.
 - [deleted-tenant-exact-artifact-first](multitenancy-decisions.md#deleted-tenant-exact-artifact-first) — Deleted-tenant recovery first uses the exact confirmed deletion artifact within retention.
 - [m5-bounded-snapshot-reconciliation](multitenancy-decisions.md#m5-bounded-snapshot-reconciliation) — Current-state recovery reconciles a bounded consistent snapshot (narrowed by [stream-fed-clinical-materializer](multitenancy-decisions.md#stream-fed-clinical-materializer)).
@@ -208,7 +209,6 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 
 ### Event feed, evaluator and realtime
 
-- [legacy-move-archive-contract](multitenancy-decisions.md#legacy-move-archive-contract) — **2026-11-27**: per-tenant archive contract owned by core; streaming COPY into staging, applied through product keys; initial import never deletes; fenced atomic window repair; closed device-status days written sealed; the harness shares only the format.
 - [evaluator-failed-cycle-backoff](multitenancy-decisions.md#evaluator-failed-cycle-backoff) — **2026-11-27**: a failed evaluation cycle retries with bounded backoff that still recovers inside the 120 s deadline; one log line on entering and leaving failure, a failure metric by reason and a gauge of failing tenants.
 - [dbsize-out-of-multitenant-initial](multitenancy-decisions.md#dbsize-out-of-multitenant-initial) — **2026-11-27**: multitenant does not offer `dbsize`; the evaluator never runs the whole-history statistic (reproduced 10.6 s on one 90-day tenant).
 - [d6](multitenancy-decisions.md#d6) — Clinical writes remain independent of notification delivery. [Writer-driven transport](multitenancy-decisions.md#writer-driven-transport-direction) supersedes the replication slot.
