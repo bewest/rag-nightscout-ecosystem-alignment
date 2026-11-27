@@ -28,9 +28,9 @@ def campaign_binding(manifest):
 
 def role_env(manifest):
     env = copy.deepcopy(campaign_binding(manifest)['roleEnv'])
-    for role in ('api', 'evaluator'):
-        if not env.get(role):
-            raise Mismatch('campaign roleEnv names no %s settings' % role)
+    # Only the evaluator must carry settings; the api role may have none (the resident window switch it carried is gone).
+    if not env.get('evaluator'):
+        raise Mismatch('campaign roleEnv names no evaluator settings')
     for role, entries in env.items():
         if any(e.get('name') == 'NS_EVALUATOR_RESIDENT_MAX' for e in entries):
             raise Mismatch('campaign roleEnv sets NS_EVALUATOR_RESIDENT_MAX for %s; the binding sizes it' % role)

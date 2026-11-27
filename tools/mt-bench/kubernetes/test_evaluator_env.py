@@ -8,7 +8,7 @@ SPEC = importlib.util.spec_from_file_location('evaluator_env', Path(__file__).pa
 env = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(env)
 
-EVALUATOR = [('NS_EVALUATOR_RESIDENT_WINDOW', '1'), ('NS_EVALUATOR_WINDOW_LEVERS', 'all'),
+EVALUATOR = [('NS_EVALUATOR_WINDOW_LEVERS', 'all'),
              ('NS_CONSUMER_PASS_PREREAD', 'true'), ('NS_EVALUATOR_ORDER', 'oldest-first'),
              ('NS_EVAL_FEWER_ROUNDTRIPS', '1'), ('NS_CONSUMER_ONE_SELECT', 'true'),
              ('NS_EVAL_RESIDENT_WORKING_SET', 'on'), ('NS_EVAL_ENCODE_DELTA', 'on'),
@@ -18,7 +18,7 @@ EVALUATOR = [('NS_EVALUATOR_RESIDENT_WINDOW', '1'), ('NS_EVALUATOR_WINDOW_LEVERS
 def manifest(evaluator=EVALUATOR):
     pairs = lambda rows: [{'name': n, 'value': v} for n, v in rows]
     return {'standard': {'caseDefaults': {'binding': {'roleEnv': {
-        'api': pairs([('NS_EVALUATOR_RESIDENT_WINDOW', '1')]), 'evaluator': pairs(evaluator), 'realtime': []}}}}}
+        'api': [], 'evaluator': pairs(evaluator), 'realtime': []}}}}}
 
 
 class EvaluatorEnv(unittest.TestCase):
@@ -37,6 +37,14 @@ class EvaluatorEnv(unittest.TestCase):
         bad = manifest(EVALUATOR + [('NS_EVALUATOR_RESIDENT_MAX', '96')])
         with self.assertRaises(env.Mismatch):
             env.binding_inputs(bad)
+
+    def test_api_may_carry_no_settings(self):
+        m = manifest()
+        self.assertEqual(env.binding_inputs(m)['roleEnv']['api'], [])
+
+    def test_empty_evaluator_refused(self):
+        with self.assertRaises(env.Mismatch):
+            env.binding_inputs(manifest([]))
 
     def test_missing_defaults_refused(self):
         with self.assertRaises(env.Mismatch):

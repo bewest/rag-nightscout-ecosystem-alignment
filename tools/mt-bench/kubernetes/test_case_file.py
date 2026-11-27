@@ -7,7 +7,7 @@ import unittest
 
 import case_file
 
-ENV = {'api': [{'name': 'NS_EVALUATOR_RESIDENT_WINDOW', 'value': '1'}],
+ENV = {'api': [],
        'evaluator': [{'name': 'NS_EVALUATOR_WINDOW_LEVERS', 'value': 'all'}, {'name': 'NS_EVAL_ENCODE_DELTA', 'value': 'on'}],
        'realtime': []}
 SHA = lambda c: c * 40
