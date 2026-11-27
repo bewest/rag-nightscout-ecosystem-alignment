@@ -145,13 +145,16 @@ flowchart LR
 **Per-tenant states.** Each transition is one verb and one record update:
 
 ```
-enrolled → loaded → shadow (legacy active; MT tenant paused, its vcpool connector following legacy)
+enrolled → loaded → shadow (route to legacy; MT tenant reachable only internally, no notification
+                            delivery settings; its vcpool connector following legacy)
         → verified (a clean comparison; the clean period is a setting, default 24 h, no minimum)
-        → flipped (route to MT, MT tenant unpaused, legacy Deployment scaled to 0, connector cleared)
+        → flipped (route to MT, legacy Deployment scaled to 0, notification settings applied, connector cleared)
         → retired (legacy Deployment, ConfigMap and database removed after the rollback window)
 suspend: from any state, stop the connector and the comparator; the active side is unchanged
-rollback: from flipped, pause the MT tenant, scale legacy to 1, one catch-up MT → legacy, compare,
-          route back
+rollback: from flipped, remove MT notification settings, scale legacy to 1, one catch-up MT → legacy,
+          compare, route back
+Activity state (active / paused / suspended) is the operator's business control. It is carried over
+from the legacy site and never toggled by these verbs.
 ```
 
 **Invariants the design depends on (product properties, not process):**
@@ -166,14 +169,12 @@ rollback: from flipped, pause the MT tenant, scale legacy to 1, one catch-up MT 
 
    Copying in one direction at a time also prevents echoes. A v1 device-status POST always inserts,
    so a record copied both ways would be stored twice.
-2. **One notifier per tenant, by lifecycle (revised 2026-11-27).** Only the active side's worker runs
-   alarms. During shadow, the multitenant tenant is **paused**: under
-   [activity-is-pause-suspend](multitenancy-decisions.md#activity-is-pause-suspend) uploads and
-   connector polling continue and the evaluator stops, so no alarm is computed or delivered. At the
-   flip, the legacy Deployment is scaled to 0, so its worker stops. Unpausing then lets the evaluator
-   recompute from current data before it publishes. Notification settings are imported at enroll with
-   the rest of the settings, and no other notification machinery is needed. The comparator computes
-   alarm state itself, so it does not need the multitenant evaluator running.
+2. **One notifier per tenant, by data (revised again 2026-11-27).** Only the active side holds
+   notification delivery settings (Pushover, APNs, IFTTT and similar). The shadow tenant gets clinical
+   settings at enroll and delivery settings only at the flip. Its evaluator may run (the comparator can
+   use its alarm state), but it has nothing to deliver through. At the flip the legacy Deployment is
+   scaled to 0. Rollback removes the delivery settings before legacy is scaled back up.
+   *An earlier revision used pause for shadow; withdrawn, see section 4.7.*
 3. **The record is the only shared state.** Components read it and the controller writes it. A
    component crash leaves the tenant in a named state, and re-running the verb continues from there.
 
@@ -224,9 +225,9 @@ Each step is an ordinary operation with one owner. Nothing new is coordinated be
 
 | step | owner | operation |
 |---|---|---|
-| shadow | controller | provision, import credentials and all settings, pause the tenant, set the tenant's `vcpool` connector configuration (source = legacy URL and secret) |
-| flip | controller, provider adapters | final comparison runs and must be clean → route the hostname to multitenant → scale the legacy Deployment to 0, keeping its ConfigMap and database → unpause → after the drain, clear the connector |
-| rollback | controller, provider adapters | pause the multitenant tenant → scale legacy to 1 → one catch-up multitenant → legacy (a one-shot command or Job) → compare → route back |
+| shadow | controller | provision, import credentials and clinical settings, carry the activity state, set the tenant's `vcpool` connector configuration (source = legacy URL and secret) |
+| flip | controller, provider adapters | final comparison runs and must be clean → route the hostname to multitenant → scale the legacy Deployment to 0, keeping its ConfigMap and database → apply notification delivery settings → after the drain, clear the connector |
+| rollback | controller, provider adapters | remove notification delivery settings → scale legacy to 1 → one catch-up multitenant → legacy (a one-shot command or Job) → compare → route back |
 | retire | provider adapter | after the 24–72 h window, delete the legacy Deployment and ConfigMap and drop its database |
 
 - **Follow runs in the connector pool.** Forward follow is the existing `vcpool` tenant connector,
@@ -241,14 +242,30 @@ Each step is an ordinary operation with one owner. Nothing new is coordinated be
 - **Follower subject:** nightscout-connect reuses one `nightscout-connect-reader` subject per source
   site, creating it once if needed (`externals/nightscout-connect/lib/sources/nightscout.js:147-180`).
   The comparator does not compare auth subjects.
-- **Open, read-derived:** a paused tenant refuses reads with 423, so a `vcpool` connector that starts
-  while its tenant is paused does not pull
-  ([connector-pause-gap-accepted](multitenancy-decisions.md#connector-pause-gap-accepted)), and the
-  comparator's reads would be refused too. Shadow therefore needs the narrow revisit option that
-  decision already names: a paused tenant admits reads from its own connector subject and from the
-  comparator's operator credential. Whether pause and suspend are wired on the current head
-  ([activity-adopted-semantics-wiring](multitenancy-decisions.md#activity-adopted-semantics-wiring)
-  said not yet on `8f3e3c60`) is checked by the controller lane.
+- *Withdrawn by section 4.7:* the open item about admitting reads to a paused shadow tenant. Shadow
+  no longer uses pause.
+
+### 4.7 Three independent controls (maintainer, 2026-11-27; supersedes the pause steps in 4.6)
+
+| control | used by | for | effect |
+|---|---|---|---|
+| activity: active, paused, suspended | operator (owner may pause) | business policy: subscription, quota, terms of use | unchanged ([activity-is-pause-suspend](multitenancy-decisions.md#activity-is-pause-suspend), [suspended-refusal-423](multitenancy-decisions.md#suspended-refusal-423)) |
+| legacy worker: Deployment replicas | provider adapter | migration | 0 means the legacy side does no work |
+| route: hostname → backend | edge (provider or reference) | migration, rarely changed | which side clients reach |
+
+- **Migration never toggles activity state.** It carries the legacy site's state over: a suspended site
+  stays suspended through load and flip, and a flip never unpauses. An operator can stop a tenant on
+  either side at any time (suspend on multitenant, scale to 0 on legacy) without touching the route or
+  the migration record.
+- **Shadow needs no refusal of client writes or reads.** The route keeps clients on legacy, so nothing
+  but the connector and the comparator reaches the multitenant tenant, on the internal address.
+- **Pause is not amended.** The read-admission exception discussed for shadow is not needed.
+- **Cost accepted:** shadow tenants' evaluators run for the clean period, at the ordinary per-tenant cost.
+- **Known edge:** a legacy site that is paused at migration time gives a paused multitenant tenant,
+  whose connector cannot read its resume point
+  ([connector-pause-gap-accepted](multitenancy-decisions.md#connector-pause-gap-accepted)). Load it,
+  then flip; it accepts no new writes worth following beyond uploads.
+- **Settings split:** clinical settings at enroll, notification delivery settings at the flip (lane LM-S).
 
 ### 4.4 Operator ergonomics
 
