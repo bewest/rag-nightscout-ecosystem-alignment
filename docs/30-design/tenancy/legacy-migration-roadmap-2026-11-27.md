@@ -319,6 +319,33 @@ empty in registry mode reproduced) found the following:
   Key handling, connection pooling across tenants and BF-134 (an APNs connection left open per remote
   command) come with its lane.
 
+### 4.9 Vendor sources at fleet scale (maintainer, 2026-11-27)
+
+- **Accepted:**
+  - CareLink tenants run on pool members with direct egress until nightscout-connect can take a proxy
+    agent (`CONNECTOR_SOURCE_PROXY_UNSUPPORTED` behind a proxy, reproduced with a synthetic proxy).
+  - Per-source poll intervals and back-off settings wait for evidence of throttling.
+- **Jitter is required.** Read-derived: the pool schedules each tenant's next poll at a fixed
+  `now + pollIntervalMs` and each retry at `now + retryMs` (`lib/tenant-connector/runtime.js:80,91`),
+  so tenants that start together poll together. The fix:
+  - a stable per-tenant phase offset (hashed tenant id);
+  - random jitter on every poll;
+  - back-off with jitter after a 429 or 5xx.
+  This is the same lesson as staggering restarts on shared egress IPs.
+- **Telemetry, so throttling is visible rather than guessed:** per pool member (one egress address), count
+  outcomes by source kind and class (`ok`, `429`, auth refused, `5xx`, timeout) in the existing connector
+  inspection read and metrics. A rising 429 share for one vendor on one member is the signal to act on.
+- **Spreading load across IP addresses is deployment.** Each pool member already sends through its own
+  egress proxy, so more members, or more egress proxies with their own addresses, spread a vendor's
+  requests. Building a rotating IP proxy pool is out of scope until the telemetry shows a need.
+- **Migration adds no connector on/off machinery.** Inbound client traffic follows the route; the legacy
+  side's own bridge or connect stops when its Deployment is scaled to 0. The vendor-source settings travel
+  in the delivery part of the tenant environment, so they are written by the same `applyDelivery` call at
+  the flip and removed by `removeDelivery` at rollback. Routing alone cannot do this, because vendor
+  polling is outbound. Pause cannot either, because a paused tenant's connectors keep polling
+  ([activity-is-pause-suspend](multitenancy-decisions.md#activity-is-pause-suspend)). Without that one
+  call, the family's vendor account would be polled from both sides for the whole shadow period.
+
 ### 4.4 Operator ergonomics
 
 One command per verb, per tenant or per cohort: `enroll`, `load`, `follow`, `compare`, `flip`,
