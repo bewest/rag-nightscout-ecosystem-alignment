@@ -245,7 +245,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [fixture-files-per-catalogue](multitenancy-decisions.md#fixture-files-per-catalogue) — Build the fixture once per catalogue as checksummed CSV files and restore them with `COPY` per campaign; rebuild on a catalogue change, never migrate; no volume snapshots for now. Supersedes fresh-fixture-per-campaign.
 - [drain-ends-on-condition](multitenancy-decisions.md#drain-ends-on-condition) — Drain ends 120 s plus a margin after the last accepted write, not a fixed 300 s.
 - [run-profiles-by-question](multitenancy-decisions.md#run-profiles-by-question) — An unprimed storage-and-latency profile and a primed service-envelope profile; the smallest scale that answers the question.
-- [p95-matched-on-fixture-files](multitenancy-decisions.md#p95-matched-on-fixture-files) — Matched 1k p95 restores both arms from fixture files; no more API-seeded attempts.
+- [p95-matched-cloud-dropped](multitenancy-decisions.md#p95-matched-cloud-dropped) — The matched 1k p95 cloud comparison is dropped; read latency is answered on the workstation, hardware by the 10k run.
 - [catchup-gate-short-confirmation](multitenancy-decisions.md#catchup-gate-short-confirmation) — The catch-up gate confirms over 30 s and keeps reporting backlog through the load.
 - [deadline-from-acceptance](multitenancy-decisions.md#deadline-from-acceptance) — The clinical deadline runs from acceptance; catch-up is per accepted input; no warm evidence in any gate.
 - [latency-objectives](multitenancy-decisions.md#latency-objectives) — p95 within 30 s at expected load is the planning objective; about 1 s the stretch; 120 s the clinical gate under overload.
