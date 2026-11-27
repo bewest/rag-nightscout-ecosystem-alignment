@@ -26,7 +26,7 @@
       "reference": "registry.digitalocean.com/staget1pal0/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15",
       "imageId": "sha256:21e7e1665c3dd2fdd80ebd9ce6d36fb160d6a4129683b315b6492a71d87bfda7"
     },
-    "controllerImage": null
+    "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:9ae62cd005745604d8749663f55949287c0a2319db85bbb5ec1384f301c3a171"
   },
   "storageLayout": "lean",
   "tenants": 200,
@@ -66,5 +66,9 @@
   "store": {
     "capacityGiB": 24
   },
-  "storageKeysNamespace": "nsdemo_storagekeys"
+  "storageKeysNamespace": "nsdemo_storagekeys",
+  "postgresSettings": {
+    "wal_level": "minimal",
+    "max_wal_senders": "0"
+  }
 }
