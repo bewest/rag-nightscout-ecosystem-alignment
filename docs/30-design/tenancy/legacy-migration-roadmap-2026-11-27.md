@@ -145,12 +145,13 @@ flowchart LR
 **Per-tenant states.** Each transition is one verb and one record update:
 
 ```
-enrolled → loaded → shadow (legacy active, MT following, MT notifications off)
-        → verified (comparator clean for a window)
-        → flipped (MT active, legacy fenced read-only, reverse follow on)
-        → retired (legacy pod stopped after the rollback window)
-suspend: from any state, stop the follower and the comparator; the active side is unchanged
-rollback: from flipped, route back to legacy after reverse sync has caught up
+enrolled → loaded → shadow (legacy active; MT tenant paused, its vcpool connector following legacy)
+        → verified (a clean comparison; the clean period is a setting, default 24 h, no minimum)
+        → flipped (route to MT, MT tenant unpaused, legacy Deployment scaled to 0, connector cleared)
+        → retired (legacy Deployment, ConfigMap and database removed after the rollback window)
+suspend: from any state, stop the connector and the comparator; the active side is unchanged
+rollback: from flipped, pause the MT tenant, scale legacy to 1, one catch-up MT → legacy, compare,
+          route back
 ```
 
 **Invariants the design depends on (product properties, not process):**
@@ -158,15 +159,21 @@ rollback: from flipped, route back to legacy after reverse sync has caught up
 1. **One active side per tenant, by route.** Clients reach a tenant only through the edge, which routes
    each hostname to one side. The flip is a route change, as in a blue/green cutover, and no write fence
    is built. Writes still in flight finish on the old side. The controller's ordering keeps them:
-   - the forward follower keeps running for a drain period after the flip;
-   - the comparator then confirms both sides match;
-   - only then does the reverse follower start.
+   - the forward follower keeps running for a drain period after the flip, then its configuration
+     is cleared;
+   - there is no continuous reverse follow (revised 2026-11-27, section 4.6). A one-time catch-up
+     runs only during a rollback.
 
-   Running the two followers in sequence, never at once, also prevents echoes. A v1 device-status POST
-   always inserts, so a record copied both ways would be stored twice.
-2. **One notifier per tenant.** The inactive side never sends Pushover, APNs, IFTTT or similar
-   notifications. Its evaluator still runs, so the comparator can diff its alarm states. Delivery is
-   enabled only at the flip, so a family never gets two alarms or none.
+   Copying in one direction at a time also prevents echoes. A v1 device-status POST always inserts,
+   so a record copied both ways would be stored twice.
+2. **One notifier per tenant, by lifecycle (revised 2026-11-27).** Only the active side's worker runs
+   alarms. During shadow, the multitenant tenant is **paused**: under
+   [activity-is-pause-suspend](multitenancy-decisions.md#activity-is-pause-suspend) uploads and
+   connector polling continue and the evaluator stops, so no alarm is computed or delivered. At the
+   flip, the legacy Deployment is scaled to 0, so its worker stops. Unpausing then lets the evaluator
+   recompute from current data before it publishes. Notification settings are imported at enroll with
+   the rest of the settings, and no other notification machinery is needed. The comparator computes
+   alarm state itself, so it does not need the multitenant evaluator running.
 3. **The record is the only shared state.** Components read it and the controller writes it. A
    component crash leaves the tenant in a named state, and re-running the verb continues from there.
 
@@ -196,6 +203,9 @@ differing window through the loader) closes the gap. No follower is trusted alon
 
 ### 4.3 Rollback: two mechanisms that reuse the same tools
 
+*Superseded 2026-11-27 by section 4.6: no continuous reverse follow. The table is kept as the reasoning
+that led there.*
+
 | | reverse follow | export replay |
 |---|---|---|
 | mechanism | after the flip, the follower runs multitenant → legacy | export the tenant's changes since the flip from multitenant, load into the legacy MongoDB |
@@ -207,6 +217,38 @@ differing window through the loader) closes the gap. No follower is trusted alon
 **Recommendation:** reverse follow is the rollback, and export replay is its repair, as in 4.2.
 Together they are one tool set used both ways. Rollback is offered only while the comparator reports
 the legacy side current. The rollback window is a few days, after which the legacy pod is retired.
+
+### 4.6 Flip, rollback and follow, as decided (maintainer, 2026-11-27)
+
+Each step is an ordinary operation with one owner. Nothing new is coordinated between the two sides.
+
+| step | owner | operation |
+|---|---|---|
+| shadow | controller | provision, import credentials and all settings, pause the tenant, set the tenant's `vcpool` connector configuration (source = legacy URL and secret) |
+| flip | controller, provider adapters | final comparison runs and must be clean → route the hostname to multitenant → scale the legacy Deployment to 0, keeping its ConfigMap and database → unpause → after the drain, clear the connector |
+| rollback | controller, provider adapters | pause the multitenant tenant → scale legacy to 1 → one catch-up multitenant → legacy (a one-shot command or Job) → compare → route back |
+| retire | provider adapter | after the 24–72 h window, delete the legacy Deployment and ConfigMap and drop its database |
+
+- **Follow runs in the connector pool.** Forward follow is the existing `vcpool` tenant connector,
+  which pulls an existing Nightscout site into its tenant (`MT-CONNECTOR-REVERSE`). The controller only
+  sets and clears its configuration. No follower loop runs in the admin process, so admin needs no
+  replica limit.
+- **Roles and subjects come from the legacy site's API v2,** the one path that works with or without
+  database access.
+- **The clean period is a setting** (default 24 h, no minimum; 0 means flip on the first clean
+  comparison after catch-up). The receipt states the period used. The flip step runs one final
+  comparison itself, and no age cutoff is configured.
+- **Follower subject:** nightscout-connect reuses one `nightscout-connect-reader` subject per source
+  site, creating it once if needed (`externals/nightscout-connect/lib/sources/nightscout.js:147-180`).
+  The comparator does not compare auth subjects.
+- **Open, read-derived:** a paused tenant refuses reads with 423, so a `vcpool` connector that starts
+  while its tenant is paused does not pull
+  ([connector-pause-gap-accepted](multitenancy-decisions.md#connector-pause-gap-accepted)), and the
+  comparator's reads would be refused too. Shadow therefore needs the narrow revisit option that
+  decision already names: a paused tenant admits reads from its own connector subject and from the
+  comparator's operator credential. Whether pause and suspend are wired on the current head
+  ([activity-adopted-semantics-wiring](multitenancy-decisions.md#activity-adopted-semantics-wiring)
+  said not yet on `8f3e3c60`) is checked by the controller lane.
 
 ### 4.4 Operator ergonomics
 
