@@ -218,9 +218,8 @@ confidence. This is idiomatic for cloud-native systems. Proposed consequences:
   pod cannot reach a socket inside another pod. So the Kubernetes binding sets `host`/`port`, and access
   is governed by NetworkPolicy plus the RBAC right to create pods in the namespace. A debug label
   admits the toolbox; nothing else gains access.
-- **Open (read-derived):** internal listeners have no authentication of their own. Mutating operations
-  reached from a debug pod need an audit record naming the operator. Whether that comes from the
-  caller, from the toolbox's identity or from an operator token is a later question.
+- **Out of scope (maintainer, 2026-11-27):** recording which operator made a change from a debug pod.
+  Access is governed by the cluster: NetworkPolicy and RBAC.
 
 ### 4.5 The route: a contract, a reference implementation, a provider facade
 
