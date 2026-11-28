@@ -251,6 +251,19 @@ def prepare(template_case, binding, profile_path, output, *, app_image, postgres
         raise k.Refused(report['code'], report['verdict']) from error
 
 
+def finish_control(output, selected_control, fresh_copy, stage_bounds):
+    """The last write of a case: the fresh COPY option and its preflight mode, the diagnostic stage bounds, and
+    lifecycle-input.json. One function so a test can render it without the jsonnet render."""
+    if fresh_copy is not None:
+        selected_control['freshCopy'] = fresh_copy
+        pre = k.document(output/'preflight.json')
+        pre['identity']['fixture']['mode'] = 'fresh-copy'
+        k.write(output/'preflight.json', pre)
+    if stage_bounds:
+        selected_control['stageBounds'] = stage_bounds   # diagnostic stop bounds (stage_bounds.py), not a gate
+    k.write(output/'lifecycle-input.json',selected_control)
+
+
 def _materialize(template_case, binding, profile_path, output, core, taint,
                  app_image, postgres_image, namespace_prefix, inspect, fixture=None, node_name=None, resources_file=None, binding_extra=None,
                  node_pool=None, writer_publication=None, next_points=(), controller_job=None, window_seconds=None,
@@ -481,14 +494,7 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
         selected_control['loadPoints'] = [point['workload']['pointId'] for point in profiles]
     if fixture:
         selected_control['fixture'] = fixture
-    if fresh_copy is not None:
-        selected_control['freshCopy'] = fresh_copy
-        pre = k.document(output/'preflight.json')
-        pre['identity']['fixture']['mode'] = 'fresh-copy'
-        k.write(output/'preflight.json', pre)
-    if stage_bounds:
-        selected_control['stageBounds'] = stage_bounds   # diagnostic stop bounds (stage_bounds.py), not a gate
-    k.write(output/'lifecycle-input.json',selected_control)
+    finish_control(output, selected_control, fresh_copy, stage_bounds)
     native_join.prepare_case(output,selection)
     instance = {'config':str(output/'native-run-template.json'),'render':str(output/'render.json'),
                 'inventory':str(output/'inventory.json'),'binding':str(binding)}

@@ -781,12 +781,8 @@ def execute(d, c, objects, client, load=False, recovery=False):
             work_until = k.timestamp(c['deadlines']['workUntil'])
             priming_began = time.monotonic()
             while not (out / '.window').exists():
-                bound_seconds = int(os.environ.get('NS_STAGE_BOUND_VIEWER_PRIMING', '0'))
-                if bound_seconds and time.monotonic() - priming_began > bound_seconds and process.poll() is None:
-                    import stage_bounds
-                    stage_bounds.write_stop(os.environ['NS_STAGE_STOP_DIR'], 'viewer-priming', bound_seconds,
-                                            time.monotonic() - priming_began, 'first frames not complete', str(out / 'viewer-prime.json'))
-                    raise stage_bounds.StageStop('viewer-priming', bound_seconds)
+                import stage_bounds
+                stage_bounds.priming_breached(os.environ, priming_began, process.poll() is None, str(out / 'viewer-prime.json'))
                 k.need(process.poll() is None and time.time() < work_until, 'PROBE_NOT_PRIMED', 'UNMEASURED')
                 time.sleep(.2)
             # A native k6 already in an operator-owned finite resource scope.

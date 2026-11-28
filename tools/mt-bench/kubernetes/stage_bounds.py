@@ -116,3 +116,36 @@ def cleanup_unless_held(directory, cleanup):
         (Path(directory) / 'held.json').write_text(json.dumps({'held': True, 'reason': 'stage-stop', 'releasedBy': 'supervisor deadline or stale heartbeat'}) + '\n')
         return None
     return cleanup()
+
+
+# The three call sites (attach.py, lifecycle.py, execute.py) are scripts; their bound logic lives here so it is tested.
+
+def stop_if_bound(stage, stop, remaining, directory, began, progress, receipt, clock=time.monotonic):
+    """After a command timed out: when the timeout was this stage's own bound (not the work deadline), record the stop and
+    raise StageStop; otherwise return and let the caller re-raise the timeout."""
+    if stage is not None and stop is not None and remaining == stop:
+        write_stop(directory, stage, stop, clock() - began, progress, receipt)
+        raise StageStop(stage, stop)
+
+
+def wait_commissioning(wait_job, declared, default_seconds, directory, clock=time.monotonic):
+    """The provision Job wait under the commissioning bound. `wait_job(name, seconds)` raises RuntimeError
+    K8S_JOB_DEADLINE_PROVISION at its own deadline."""
+    bound_seconds = (declared or {}).get('commissioning')
+    seconds = min(default_seconds, bound_seconds) if bound_seconds else default_seconds
+    began = clock()
+    try:
+        wait_job('provision', seconds)
+    except RuntimeError as stalled:
+        if bound_seconds and bound_seconds < default_seconds and str(stalled) == 'K8S_JOB_DEADLINE_PROVISION':
+            write_stop(directory, 'commissioning', bound_seconds, clock() - began, None, 'job/provision')
+            raise StageStop('commissioning', bound_seconds) from None
+        raise
+
+
+def priming_breached(environ, began, running, receipt, clock=time.monotonic):
+    """The viewer-priming wait (execute.py): after the bound, with the probe still running, record the stop and raise."""
+    bound_seconds = int(environ.get('NS_STAGE_BOUND_VIEWER_PRIMING', '0') or 0)
+    if bound_seconds and running and clock() - began > bound_seconds:
+        write_stop(environ['NS_STAGE_STOP_DIR'], 'viewer-priming', bound_seconds, clock() - began, 'first frames not complete', receipt)
+        raise StageStop('viewer-priming', bound_seconds)

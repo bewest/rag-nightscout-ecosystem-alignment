@@ -362,15 +362,7 @@ try:
     # Vault becomes Ready after the provision Job initializes it. The app
     # roles can then start independently of synthetic tenant creation.
     step('provision')
-    commissioning=(cfg.get('stageBounds') or {}).get('commissioning')
-    began_provision=time.monotonic()
-    try:
-        wait_job('provision', min(waits['provisionReadySeconds'], commissioning or waits['provisionReadySeconds']))
-    except RuntimeError as stalled:
-        if commissioning and str(stalled)=='K8S_JOB_DEADLINE_PROVISION' and commissioning<waits['provisionReadySeconds']:
-            stage_bounds.write_stop(live,'commissioning',commissioning,time.monotonic()-began_provision,None,'job/provision')
-            raise stage_bounds.StageStop('commissioning',commissioning) from None
-        raise
+    stage_bounds.wait_commissioning(wait_job, cfg.get('stageBounds'), waits['provisionReadySeconds'], live)
     if reuse and reuse.get('forward'):
         bootstrap = k(['logs', 'job/provision', '-n', ns, '-c', 'bootstrap'], private=True)
         put('fixture-forward.json', fixture_copy.migration_receipt(bootstrap, reuse['forward']))

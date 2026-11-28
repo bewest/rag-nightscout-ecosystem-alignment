@@ -188,3 +188,29 @@ class StandardCase(unittest.TestCase):
                     for shape in rate:
                         self.assertAlmostEqual(rate[shape], starting_rate[shape], places=6)
         self.assertEqual(checksums(), initial)
+
+
+class FinishControl(unittest.TestCase):
+    """The tail of a prepared case. The preflight's fresh-copy mode must be set whenever a fresh COPY is selected, with or
+    without diagnostic stage bounds (a mis-nested block once set it only with them; lifecycle_config then refused)."""
+
+    def run_finish(self, fresh_copy, stage_bounds):
+        import standard_case
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out/'preflight.json').write_text(json.dumps({'identity': {'fixture': {'mode': 'seed'}}}))
+            control = {'version': 1}
+            standard_case.finish_control(out, control, fresh_copy, stage_bounds)
+            return (json.loads((out/'preflight.json').read_text())['identity']['fixture']['mode'],
+                    json.loads((out/'lifecycle-input.json').read_text()))
+
+    def test_fresh_copy_sets_the_preflight_mode_with_and_without_stage_bounds(self):
+        for bounds in (None, {'restore': 797}):
+            mode, control = self.run_finish({'image': 'x'}, bounds)
+            self.assertEqual(mode, 'fresh-copy')
+            self.assertEqual(control.get('stageBounds'), bounds)
+            self.assertEqual(control['freshCopy'], {'image': 'x'})
+
+    def test_no_fresh_copy_leaves_the_preflight_alone(self):
+        mode, control = self.run_finish(None, {'catchup': 5})
+        self.assertEqual((mode, 'freshCopy' in control, control['stageBounds']), ('seed', False, {'catchup': 5}))

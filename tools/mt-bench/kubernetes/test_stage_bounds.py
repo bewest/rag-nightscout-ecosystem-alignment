@@ -67,6 +67,57 @@ class StalledStage(unittest.TestCase):
             self.assertFalse(sb.held(tmp))
 
 
+class CallSites(unittest.TestCase):
+    """H3 wiring: the helpers the three scripts call, and that each script calls them."""
+
+    def test_the_scripts_call_the_helpers(self):
+        here = Path(__file__).parent
+        for script, names in (('attach.py', ('stage_bounds.effective', 'stage_bounds.stop_if_bound')),
+                              ('lifecycle.py', ('stage_bounds.wait_commissioning', 'stage_bounds.cleanup_unless_held')),
+                              ('execute.py', ('stage_bounds.priming_breached',))):
+            text = (here / script).read_text()
+            for name in names:
+                self.assertIn(name, text, script)
+
+    def test_a_timeout_at_the_stage_bound_is_a_stop_and_one_at_the_work_deadline_is_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            sb.stop_if_bound('restore', 797, 900, tmp, 0, 'tail', 'log', clock=lambda: 5)   # the work deadline came first
+            sb.stop_if_bound(None, None, 900, tmp, 0, 'tail', 'log', clock=lambda: 5)
+            self.assertFalse((Path(tmp) / 'stage-stop.json').exists())
+            with self.assertRaises(sb.StageStop):
+                sb.stop_if_bound('restore', 797, 797, tmp, 0, 'tail', 'log', clock=lambda: 5)
+            doc = json.loads((Path(tmp) / 'stage-stop.json').read_bytes())
+            self.assertEqual((doc['stage'], doc['boundSeconds'], doc['lastProgress'], doc['receipt']), ('restore', 797, 'tail', 'log'))
+
+    def test_commissioning_stops_at_its_bound_but_not_at_the_default_window(self):
+        def stalled(name, seconds):
+            self.calls.append((name, seconds))
+            raise RuntimeError('K8S_JOB_DEADLINE_PROVISION')
+        self.calls = []
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(sb.StageStop):
+                sb.wait_commissioning(stalled, {'commissioning': 405}, 3600, tmp, clock=iter([0, 406]).__next__)
+            self.assertEqual(self.calls, [('provision', 405)])
+            self.assertEqual(json.loads((Path(tmp) / 'stage-stop.json').read_bytes())['stage'], 'commissioning')
+            (Path(tmp) / 'stage-stop.json').unlink()
+            for declared in (None, {'catchup': 5}, {'commissioning': 3600}):
+                with self.assertRaisesRegex(RuntimeError, 'K8S_JOB_DEADLINE_PROVISION'):
+                    sb.wait_commissioning(stalled, declared, 3600, tmp, clock=iter([0, 1]).__next__)
+            self.assertFalse((Path(tmp) / 'stage-stop.json').exists())
+            sb.wait_commissioning(lambda n, s: None, {'commissioning': 405}, 3600, tmp)
+
+    def test_viewer_priming_stops_after_its_bound_only_while_the_probe_runs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {'NS_STAGE_BOUND_VIEWER_PRIMING': '504', 'NS_STAGE_STOP_DIR': tmp}
+            sb.priming_breached(env, 0, True, 'p', clock=lambda: 503)
+            sb.priming_breached(env, 0, False, 'p', clock=lambda: 900)
+            sb.priming_breached({}, 0, True, 'p', clock=lambda: 9000)
+            self.assertFalse((Path(tmp) / 'stage-stop.json').exists())
+            with self.assertRaises(sb.StageStop):
+                sb.priming_breached(env, 0, True, 'p', clock=lambda: 505)
+            self.assertTrue(sb.held(tmp))
+
+
 class StorageStageList(unittest.TestCase):
     """H5: viewer priming only in the primed profile; the storage-latency stage list contains no priming stage."""
 

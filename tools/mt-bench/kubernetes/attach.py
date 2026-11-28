@@ -46,10 +46,8 @@ def execute(label,args,deadline=1800):
         try:
             result=subprocess.run([str(x) for x in args],stdout=f,stderr=subprocess.STDOUT,timeout=remaining)
         except subprocess.TimeoutExpired:
-            if stop is not None and remaining==stop:
-                # A diagnostic stop, not a verdict: report where the stage was and keep the namespace for diagnosis.
-                stage_bounds.write_stop(live,stage,stop,time.monotonic()-began,path.read_text(errors='replace')[-300:],str(path))
-                raise stage_bounds.StageStop(stage,stop) from None
+            # A diagnostic stop, not a verdict: report where the stage was and keep the namespace for diagnosis.
+            stage_bounds.stop_if_bound(stage,stop,remaining,live,began,path.read_text(errors='replace')[-300:],str(path))
             raise
     if result.returncode:
         if label == 'load' and point and phase_actors.scored_failure(packet):
