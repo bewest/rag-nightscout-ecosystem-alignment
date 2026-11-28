@@ -8,6 +8,13 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 
 ### Programme
 
+- [readiness-bar-3k-nominal](multitenancy-decisions.md#readiness-bar-3k-nominal) — **2026-11-28**: readiness is a 3k nominal run on the prepaid pair with cohort load and followers, plus depth at production memory; 10k is a headroom signal.
+- [schema-freeze-per-round](multitenancy-decisions.md#schema-freeze-per-round) — **2026-11-28**: one storage lane owns every catalogue change in a round; after the freeze, only measured defects change it.
+- [wave1-clean-sources-only](multitenancy-decisions.md#wave1-clean-sources-only) — **2026-11-28**: first staff wave moves clean, complete sources only; the platform refuses delivery and routing on a red load.
+- [migration-translation-bounded](multitenancy-decisions.md#migration-translation-bounded) — **2026-11-28**: B1, translate what writers and clients produce, refuse and list the rest; numeric `_id` stays refused.
+- [batch-write-deadline-separate](multitenancy-decisions.md#batch-write-deadline-separate) — **2026-11-28**: batch writes commit in bounded chunks under their own deadline; interactive writes keep 1 s.
+- [fixture-template-clone](multitenancy-decisions.md#fixture-template-clone) — **2026-11-28**: runs reset by cloning a per-catalogue template database; smaller scales restore a tenant prefix (after lane H measures it).
+- [forward-migrations-from-first-tenant](multitenancy-decisions.md#forward-migrations-from-first-tenant) — **2026-11-28**: from the first production tenant, catalogue changes ship as forward-only migrations.
 - [end-state-candidate](multitenancy-decisions.md#end-state-candidate) — **2026-11-28**: one end-state candidate joins every in-flight input and the predictable fixes; qualified once, bisect only if red.
 - [evidence-by-predictability](multitenancy-decisions.md#evidence-by-predictability) — **2026-11-28**: predictable changes need a targeted test with a red control; measurement only for what the code cannot predict.
 - [retired-layout-test-arms-deleted](multitenancy-decisions.md#retired-layout-test-arms-deleted) — **2026-11-28**: test arms against a retired layout are deleted, not repaired.
