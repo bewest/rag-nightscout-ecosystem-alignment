@@ -2,6 +2,7 @@
 # Build one fixture directory offline with its own scratch PostgreSQL 16 container (removed at the end).
 # usage: build-local.sh <tool image> <out dir (new)> <tenants> <shards> <spec.json> <source.json>
 # env: FIXTURE_PG_IMAGE (default postgres:16.15), FIXTURE_STORAGE_KEYS (default nsdemo_storagekeys; empty = document layout),
+#      FIXTURE_SETS (JSON of tenant sets as ordinal ranges, checked by the builder; default none),
 #      FIXTURE_SCRATCH (data directory parent, default the out dir's parent), FIXTURE_ZSTD_LEVEL (default 3)
 set -euo pipefail
 tool=$1; out=$(realpath -m "$2"); tenants=$3; shards=$4; spec=$(realpath "$5"); source=$(realpath "$6")
@@ -23,9 +24,9 @@ mkdir -p "$(dirname "$out")"
 req=$(mktemp); trap 'rm -f "$req"; cleanup' EXIT
 jq -n --arg pg "postgres://postgres:$pw@$name:5432/nightscout_compose_test" --arg out "/out/$(basename "$out")" --slurpfile spec "$spec" \
   --slurpfile source "$source" --argjson n "$tenants" --argjson k "$shards" --arg keys "${FIXTURE_STORAGE_KEYS-nsdemo_storagekeys}" \
-  --argjson level "${FIXTURE_ZSTD_LEVEL:-3}" \
+  --argjson level "${FIXTURE_ZSTD_LEVEL:-3}" --argjson sets "${FIXTURE_SETS:-null}" \
   '{pgUrl:$pg, out:$out, spec:$spec[0], tenants:$n, shards:$k, storageKeysNamespace:(if $keys=="" then null else $keys end),
-    source:$source[0], level:$level}' > "$req"
+    source:$source[0], level:$level} + (if $sets then {sets:$sets} else {} end)' > "$req"
 chmod 644 "$req"
 parent=$(dirname "$out"); base=$(basename "$out")
 docker run --rm --network "$net" --user "$(id -u):$(id -g)" -v "$parent:/out" -v "$req:/run/request.json:ro" \
