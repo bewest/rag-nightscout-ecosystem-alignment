@@ -71,7 +71,9 @@ invariant an agent writes stays *proposed* until the maintainer ratifies it.
 - Commit messages carry no trailers; the author is git's configured identity.
 - A cgm-remote-monitor fix branch merges `official/dev`, re-runs the affected tests and the full
   suite (the affected tier has missed shared-database interference), then
-  `tools/review/prcheck/prcheck.sh`. Bundle PRs by theme.
+  `tools/review/prcheck/prcheck.sh`. Bundle PRs by theme. A failing test that encodes a retired
+  decision is deleted, citing the decision, together with code only it exercised; retired code is
+  never restored to make a test pass.
 
 **Storage on this workstation:** new worktrees, run outputs and lane handoffs go on
 `/mnt/data/nightscout-workspace`, laid out by its `WORKSPACE-LAYOUT.txt`. If it is not mounted,
