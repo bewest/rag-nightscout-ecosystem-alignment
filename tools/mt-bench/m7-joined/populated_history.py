@@ -153,7 +153,7 @@ def post(port, tenant, rows, until, path='/api/v1/entries', *, host='127.0.0.1')
 
 
 def run(spec, tenants, base, sql, until, window_seconds, *, verify_only=False, post_batch=post, now=time.time,
-        bulk=None):
+        bulk=None, logical_devicestatus_count=None):
     """`bulk` (looping modes only): a seeder that writes the missing tenants' history some other way than
     HTTP (history_loader.StorageLoader); the readback that follows is the same."""
     validate(spec)
@@ -168,7 +168,7 @@ def run(spec, tenants, base, sql, until, window_seconds, *, verify_only=False, p
     require(bulk is None, 'BULK_UNSUPPORTED_MODE')
     if spec != BASELINE and spec['mode'] in SHAPES:
         return run_4w(spec, tenants, base, sql, until, window_seconds, verify_only=verify_only,
-                      post_batch=post_batch, now=now)
+                      post_batch=post_batch, now=now, logical_devicestatus_count=logical_devicestatus_count)
     require(spec != BASELINE and tenants and type(window_seconds) is int and window_seconds >= 0, 'INPUT')
     require(edge_base.ok(base, seeding=not verify_only), 'EDGE')
     port = urlsplit(base).port
@@ -413,7 +413,7 @@ def _tables(sql):
     return found
 
 
-def census_4w(sql, tables, at, horizon, device=DEVICE_4W):
+def census_4w(sql, tables, at, horizon, device=DEVICE_4W, logical_devicestatus_counts=None):
     fields = " || ',' || ".join(f"(doc->>'{k}')" for k in FIELDS)
     measured = collections.defaultdict(dict)
     for line in sql(f"""SELECT tenant_id::text, count(*), sum(pg_column_size(doc)),
@@ -426,7 +426,7 @@ def census_4w(sql, tables, at, horizon, device=DEVICE_4W):
     for line in sql(f"""SELECT tenant_id::text, count(*), sum(pg_column_size(doc)), sum((doc->'uploader'->>'battery')::bigint)
         FROM {tables['devicestatus']} WHERE doc->>'device'='openaps://{device}' GROUP BY tenant_id;""").splitlines():
         tenant, rows, size, battery = line.split('\t')
-        measured[tenant].update(devicestatus=int(rows), devicestatusBytes=int(size), dsBattery=int(battery))
+        measured[tenant].update(devicestatusHot=int(rows), devicestatusHotBytes=int(size), dsBatteryHot=int(battery))
     for line in sql(f"""SELECT tenant_id::text, count(*), sum(pg_column_size(doc)),
         round(coalesce(sum((doc->>'insulin')::numeric),0)*10), coalesce(sum((doc->>'carbs')::numeric),0)
         FROM {tables['treatments']} WHERE doc->>'enteredBy'='{device}' GROUP BY tenant_id;""").splitlines():
@@ -436,13 +436,49 @@ def census_4w(sql, tables, at, horizon, device=DEVICE_4W):
         WHERE doc->>'enteredBy'='{device}' GROUP BY tenant_id;""").splitlines():
         tenant, rows = line.split('\t')
         measured[tenant]['profile'] = int(rows)
+    for tenant, logical in (logical_devicestatus_counts or {}).items():
+        if logical == 0 and tenant not in measured:
+            continue
+        value = measured[tenant]
+        hot = value.pop('devicestatusHot', 0)
+        hot_bytes = value.pop('devicestatusHotBytes', 0)
+        hot_battery = value.pop('dsBatteryHot', 0)
+        require(type(logical) is int and logical >= hot, 'LOGICAL_COUNT')
+        value['devicestatus'] = logical
+        if logical == hot:
+            value.update(devicestatusBytes=hot_bytes, dsBattery=hot_battery)
+        else:
+            value['devicestatusUnavailable'] = {
+                'fields': ['devicestatusBytes', 'dsBattery'],
+                'reason': 'sealed documents are represented by the product logical count; aggregate bytes and battery are unavailable'
+            }
     return dict(measured)
 
 
 CHECKED_4W = ('entries', 'entriesMd5', 'devicestatus', 'dsBattery', 'treatments', 'insulinX10', 'carbs', 'profile')
 
 
-def run_4w(spec, tenants, base, sql, until, window_seconds, *, verify_only=False, post_batch=post, now=time.time):
+def _logical_devicestatus_count(base, tenant, device, until):
+    parsed = urlsplit(base)
+    require(parsed.scheme == 'http' and parsed.hostname and parsed.port, 'EDGE')
+    query = ('token=' + quote(tenant['token'], safe='') + '&find[device]=' + quote('openaps://' + device, safe=''))
+    conn = HTTPConnection(parsed.hostname, parsed.port, timeout=remaining(until, 120))
+    try:
+        conn.request('GET', '/api/v1/count/devicestatus/where?' + query)
+        response = conn.getresponse()
+        body = response.read()
+        require(response.status == 200, 'LOGICAL_COUNT_HTTP_' + str(response.status))
+        decoded = json.loads(body)
+        require(isinstance(decoded, list) and len(decoded) <= 1, 'LOGICAL_COUNT_REPLY')
+        value = 0 if not decoded else decoded[0].get('count')
+        require(type(value) is int and value >= 0, 'LOGICAL_COUNT_REPLY')
+        return value
+    finally:
+        conn.close()
+
+
+def run_4w(spec, tenants, base, sql, until, window_seconds, *, verify_only=False, post_batch=post, now=time.time,
+           logical_devicestatus_count=None):
     require(tenants and type(window_seconds) is int and window_seconds >= 0, 'INPUT')
     require(edge_base.ok(base, seeding=not verify_only), 'EDGE')
     port = urlsplit(base).port
@@ -454,17 +490,26 @@ def run_4w(spec, tenants, base, sql, until, window_seconds, *, verify_only=False
     roster = sorted(tenants, key=lambda row: row['host'])
     expected = {tenant['id']: expected_4w(anchor, i, days, device) for i, tenant in enumerate(roster)}
     tables = _tables(sql)
+    count_logical = logical_devicestatus_count or _logical_devicestatus_count
 
     def inspect():
         at = int(now() * 1000)
         horizon = max(window_seconds*1000, math.ceil(until*1000)-at if until is not None else 0)
         require(anchor <= at and at + horizon - anchor <= MAX_STALE_4W_MS, 'OUTSIDE_CLINICAL_WINDOW')
-        measured = census_4w(sql, tables, at, horizon, device)
+        logical_counts = {tenant['id']: count_logical(base, tenant, device, until) for tenant in roster}
+        measured = census_4w(sql, tables, at, horizon, device, logical_counts)
         require(measured.keys() <= expected.keys(), 'FOREIGN_TENANT')
         return at, measured
 
     def complete(tenant, value):
-        return all(value.get(k) == expected[tenant][k] for k in CHECKED_4W)
+        checked = CHECKED_4W if 'devicestatusUnavailable' not in value else tuple(k for k in CHECKED_4W if k != 'dsBattery')
+        return all(value.get(k) == expected[tenant][k] for k in checked)
+
+    def logical_value(value):
+        out = {k: value[k] for k in CHECKED_4W if k in value}
+        if 'devicestatusUnavailable' in value:
+            out['devicestatusUnavailable'] = value['devicestatusUnavailable']
+        return out
 
     at, measured = inspect()
     partial = [t for t, v in measured.items() if not complete(t, v)]
@@ -505,13 +550,21 @@ def run_4w(spec, tenants, base, sql, until, window_seconds, *, verify_only=False
     per_tenant = []
     for i, tenant in enumerate(roster):
         value = measured[tenant['id']]
-        logical.update((tenant['host'] + ':' + json.dumps({k: value[k] for k in CHECKED_4W}, sort_keys=True) + '\n').encode())
+        logical.update((tenant['host'] + ':' + json.dumps(logical_value(value), sort_keys=True) + '\n').encode())
         per_tenant.append(dict(ordinal=i, **value))
     total = lambda k: sum(r.get(k, 0) for r in per_tenant)
+    unavailable = [r['devicestatusUnavailable'] for r in per_tenant if 'devicestatusUnavailable' in r]
+    devicestatus_collection = dict(rows=total('devicestatus'),
+                                   storedDocBytes=None if unavailable else total('devicestatusBytes'))
+    if unavailable:
+        devicestatus_collection['unavailable'] = unavailable[0]
     return dict(version=1, history=spec, observedUnixMs=at, anchorAgeMs=at-anchor,
                 eligibilityThroughUnixMs=max(at+window_seconds*1000, math.ceil(until*1000) if until else 0),
                 measuredWindowSeconds=window_seconds, coldEntriesLookbackMs=LOOKBACK_MS,
                 rowsPerTenant=rows_per_tenant(spec), seededBatches=len(missing), logicalSha256=logical.hexdigest(),
                 rows=total('entries'), activeRows=total('activeRows'), storedDocBytes=total('entriesBytes'),
-                collections={k: dict(rows=total(k), storedDocBytes=total(k + 'Bytes')) for k in ('entries', 'devicestatus', 'treatments')},
+                collections={
+                    'entries': dict(rows=total('entries'), storedDocBytes=total('entriesBytes')),
+                    'devicestatus': devicestatus_collection,
+                    'treatments': dict(rows=total('treatments'), storedDocBytes=total('treatmentsBytes'))},
                 tenants=per_tenant)

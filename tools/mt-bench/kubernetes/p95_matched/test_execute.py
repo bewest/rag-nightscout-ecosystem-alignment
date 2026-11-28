@@ -1,7 +1,15 @@
 """Offline checks of execute.py helpers (no cluster)."""
+import importlib.util
+from pathlib import Path
 import unittest
 
-import execute
+
+# This directory also sits below kubernetes/execute.py.  Loading this sibling
+# as the top-level name ``execute`` poisons sys.modules for every Kubernetes
+# test collected after this file.
+_SPEC = importlib.util.spec_from_file_location('p95_matched_execute', Path(__file__).with_name('execute.py'))
+execute = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(execute)
 
 SAMPLE = '''# HELP process_cpu_seconds_total x
 process_cpu_seconds_total{role="evaluator"} 12.5
