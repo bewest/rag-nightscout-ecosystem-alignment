@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Local timing: restore one fixture directory into a fresh, locally commissioned PostgreSQL 16 container (removed at the end).
 # usage: restore-local.sh <tool image> <fixture dir> <out dir (new)> <streams> [spec.json]
-# env: FIXTURE_PG_IMAGE (default postgres:16.15), FIXTURE_STORAGE_KEYS (default nsdemo_storagekeys), FIXTURE_ANCHOR (target anchor ms),
+# env: FIXTURE_DOCKER_ARGS (extra docker run arguments), FIXTURE_PG_IMAGE (default postgres:16.15), FIXTURE_STORAGE_KEYS (default nsdemo_storagekeys), FIXTURE_ANCHOR (target anchor ms),
 #      FIXTURE_KEEP=1 keeps the database container (named in out/container) for inspection.
 set -euo pipefail
 tool=$1; fixture=$(realpath "$2"); out=$(realpath -m "$3"); streams=$4
@@ -19,7 +19,7 @@ docker run -d --name "$name" --network "$net" -v "$data:/var/lib/postgresql/data
 for i in $(seq 90); do docker exec "$name" pg_isready -U postgres -d nightscout_compose_test >/dev/null 2>&1 && break; sleep 1; done
 sleep 2; docker exec "$name" pg_isready -U postgres -d nightscout_compose_test >/dev/null
 printf '%s' "$pw" > "$out/postgres-password"
-run() { docker run --rm --network "$net" --user "$(id -u):$(id -g)" -v "$out:/run/out" -v "$fixture:/fixture:ro" -e FIXTURE_PG_HOST="$name" \
+run() { docker run --rm ${FIXTURE_DOCKER_ARGS:-} --network "$net" --user "$(id -u):$(id -g)" -v "$out:/run/out" -v "$fixture:/fixture:ro" -e FIXTURE_PG_HOST="$name" \
   -e FIXTURE_ADMIN_PASSWORD_FILE=/run/out/postgres-password -e FIXTURE_SERVING_URL_FILE=/run/out/ns_api_pg -e FIXTURE_REQUEST=/run/out/request.json \
   --entrypoint node "$tool" "$@"; }
 tenants=$(jq '.key.tenants' "$fixture/MANIFEST.json")

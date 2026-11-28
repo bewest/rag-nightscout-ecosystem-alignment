@@ -122,7 +122,7 @@ async function main () {
     delete history.anchorUnixMs;
     const key = { generator: history, tenants, layout: { prefix, storageKeysNamespace: storageKeysNamespace || null,
       domains: Object.fromEntries(c.DOMAINS.map(d => [d, { columns: domains[d].columns, lean: domains[d].lean, sealed: domains[d].sealed, ordered: domains[d].ordered }])) },
-    catalogue: ledgers, uuidHandling };
+    catalogue: ledgers, uuidHandling, ...(c.encoder() ? { encoder: c.encoder().VERSION } : {}) };
     const manifest = { version: 1, key, keySha256: c.digest(key), buildAnchorUnixMs: spec.anchorUnixMs, source: req.source,
       postgres: state.version, builtAt: new Date().toISOString(), shards, seededTenants: seeded, sets: req.sets ?? null, documents,
       files, tenants: people, buildSeconds: { ...timings, totalSeconds: (performance.now() - began) / 1000 } };

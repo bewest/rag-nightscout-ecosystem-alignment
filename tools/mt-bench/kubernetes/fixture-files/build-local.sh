@@ -3,6 +3,7 @@
 # usage: build-local.sh <tool image> <out dir (new)> <tenants> <shards> <spec.json> <source.json>
 # env: FIXTURE_PG_IMAGE (default postgres:16.15), FIXTURE_STORAGE_KEYS (default nsdemo_storagekeys; empty = document layout),
 #      FIXTURE_SETS (JSON of tenant sets as ordinal ranges, checked by the builder; default none),
+#      FIXTURE_DOCKER_ARGS (extra `docker run` arguments for the builder, e.g. a bind mount for a control),
 #      FIXTURE_SCRATCH (data directory parent, default the out dir's parent), FIXTURE_ZSTD_LEVEL (default 3)
 set -euo pipefail
 tool=$1; out=$(realpath -m "$2"); tenants=$3; shards=$4; spec=$(realpath "$5"); source=$(realpath "$6")
@@ -29,7 +30,7 @@ jq -n --arg pg "postgres://postgres:$pw@$name:5432/nightscout_compose_test" --ar
     source:$source[0], level:$level} + (if $sets then {sets:$sets} else {} end)' > "$req"
 chmod 644 "$req"
 parent=$(dirname "$out"); base=$(basename "$out")
-docker run --rm --network "$net" --user "$(id -u):$(id -g)" -v "$parent:/out" -v "$req:/run/request.json:ro" \
+docker run --rm ${FIXTURE_DOCKER_ARGS:-} --network "$net" --user "$(id -u):$(id -g)" -v "$parent:/out" -v "$req:/run/request.json:ro" \
   --entrypoint sh "$tool" -c "cd /opt/fixture && node build.cjs /run/request.json" \
   2> >(tee "$parent/$base.build.err" >&2) | tee "$parent/$base.build.json" &
 wait $!

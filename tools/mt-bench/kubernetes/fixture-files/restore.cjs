@@ -64,7 +64,8 @@ async function verifyFiles (cfg) {
 
 async function secondaryIndexes (db, heap) {
   return (await db.query(`SELECT indexrelid::regclass::text AS name, pg_get_indexdef(indexrelid) AS ddl
-    FROM pg_index WHERE indrelid=$1::regclass AND indisvalid AND indisready AND NOT indisunique
+    FROM pg_index WHERE indrelid=$1::regclass AND indisvalid AND indisready AND NOT indisprimary
+      AND NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conindid=indexrelid)
       AND NOT indisreplident AND NOT indisclustered ORDER BY indexrelid`, [heap])).rows;
 }
 
@@ -124,7 +125,7 @@ async function witness (db, domain, selection, byTenant, roster, storageKeysName
       (SELECT count(*)::int AS n FROM ${selection.heap} WHERE ${scoped}) d ORDER BY b.ord`;
   const result = await db.query(query, [roster]);
   const measured = [];
-  const cast = domain === 'entries' || selection.lean ? val => val === null ? null : Number(val) : val => val;
+  const cast = key === '"date"' || key === 'created_ms' ? val => val === null ? null : Number(val) : val => val;
   for (const row of result.rows) {
     const want = byTenant.get(row.id);
     c.requireThat(row.n === want.count && (!key || (cast(row.first) === want.first && cast(row.last) === want.last)),
@@ -192,6 +193,8 @@ async function main () {
     c.requireThat(canonical(catalogue) === canonical(manifest.key.catalogue), 'CATALOGUE');
     const { bindings, domains } = await c.domains(db, cfg.prefix, cfg.storageKeysNamespace);
     for (const d of c.DOMAINS) c.requireThat(canonical(domains[d].columns) === canonical(manifest.key.layout.domains[d].columns), 'LAYOUT');
+    // A fixture written by one encoder is not restored into a catalogue read by another (the version moves with the catalogue).
+    c.requireThat((manifest.key.encoder ?? null) === (c.encoder()?.VERSION ?? null), 'ENCODER_VERSION');
     const clock = c.relation(bindings.clock, 'tenant_write_clock');
     const lifecycle = c.relation(bindings.control, 'tenant_lifecycle_windows');
     const writer = c.app('lib/writer-driven');

@@ -54,6 +54,62 @@ async function ledgers (db, prefix, storageKeysNamespace) {
   return out;
 }
 
+// The core's catalogue encoder (S0-encoder, lib/storage/catalogue-encoder.js), when the application image carries one:
+// per heap `{ table, heap(namespace), columns, encode(doc, ctx) }`. The builder writes its output by column name, so a
+// catalogue change moves the fixture with the encoder and needs no hand-written layout here. An image without it keeps the
+// layout below (the round-3 base).
+function encoder () {
+  try { return app('lib/storage/catalogue-encoder'); } catch (error) {
+    if (error.code === 'MODULE_NOT_FOUND' && /catalogue-encoder/.test(error.message)) return null;
+    throw error;
+  }
+}
+
+// The heap's COPY columns in physical order: not dropped, not generated, not identity. They must be exactly the encoder's.
+function checkEncoderColumns (physical, wanted, domain) {
+  requireThat(Array.isArray(physical) && Array.isArray(wanted) && physical.length === wanted.length &&
+    physical.every((name, i) => name === wanted[i]), 'ENCODER_COLUMNS_' + domain.toUpperCase());
+}
+
+// One encoder value as COPY ... FORMAT csv text for its PostgreSQL column type.
+function arrayText (items, quote) { return '{' + items.map(item => item === null ? 'NULL' : quote(item)).join(',') + '}'; }
+function csvValue (value, type) {
+  if (value === null || value === undefined) return null;
+  if (Buffer.isBuffer(value)) return '\\x' + value.toString('hex');
+  if (Array.isArray(value)) {
+    return type === 'bytea[]' ? arrayText(value, item => '"\\\\x' + item.toString('hex') + '"')
+      : arrayText(value, item => '"' + String(item).replaceAll('\\', '\\\\').replaceAll('"', '\\"') + '"');
+  }
+  if (type === 'jsonb') return JSON.stringify(value);
+  return value;
+}
+
+// Each heap's published unique keys, checked on one tenant's rows before they are written. `entries` is [{ values, doc }].
+// A key with a `where` predicate on identifier skips an absent or empty identifier; `nullsDistinct` skips a null part; a
+// trigger key (device status) is checked on the document's own `_id` and identifier.
+function checkUnique (table, columns, keys, entries) {
+  const tenantFree = key => key.columns.filter(name => name !== 'tenant');
+  for (const key of keys) {
+    const seen = new Set();
+    for (const { values, doc } of entries) {
+      const part = name => {
+        const at = columns.indexOf(name);
+        if (at >= 0) return Buffer.isBuffer(values[at]) ? values[at].toString('hex') : values[at];
+        if (name === 'object_id') return String(doc._id);
+        if (name === 'identifier') return doc.identifier ?? null;
+        throw new Error('FIXTURE_FILES_UNIQUE_KEY_COLUMN');
+      };
+      const tuple = tenantFree(key).map(part);
+      const at = tenantFree(key).indexOf('identifier');
+      if (at >= 0 && (key.where || key.trigger) && (tuple[at] === null || tuple[at] === '')) continue;
+      if (key.nullsDistinct && tuple.some(x => x === null)) continue;
+      const id = JSON.stringify(tuple);
+      requireThat(!seen.has(id), 'UNIQUE_' + table.toUpperCase());
+      seen.add(id);
+    }
+  }
+}
+
 // Per clinical domain: the heap, its COPY columns in physical order and whether it is lean, ordered or sealed.
 async function domains (db, prefix, storageKeysNamespace) {
   const { bindings, catalogues } = selection(prefix, storageKeysNamespace);
@@ -68,6 +124,21 @@ async function domains (db, prefix, storageKeysNamespace) {
     // The insertion-ordinal layout is retired in the selected cores; refuse it rather than load it half-supported.
     const ordered = isOrderedCatalogue(catalogues[domain]);
     requireThat(!ordered, 'ORDERED_LAYOUT_UNSUPPORTED_' + domain.toUpperCase());
+    const enc = encoder();
+    if (enc && enc.heaps[domain]) {
+      // Encoder layout: integer tenant key, columns and values from the encoder, heap named by it.
+      const heapName = enc.heaps[domain].heap(namespace);
+      const found = (await db.query(`SELECT attname, format_type(atttypid,atttypmod) AS type FROM pg_attribute
+        WHERE attrelid=$1::regclass AND attnum>0 AND NOT attisdropped AND attgenerated='' AND attidentity='' ORDER BY attnum`, [heapName])).rows;
+      const physical = found.map(row => row.attname);
+      checkEncoderColumns(physical, enc.heaps[domain].columns, domain);
+      if (domain !== 'devicestatus') await app('lib/storage/lean-storage-binding').verify(db.query.bind(db), namespace, domain, bindings.storageKeys);
+      out[domain] = { namespace, heap: heapName, table: relation(namespace, domain), columns: [...enc.heaps[domain].columns],
+        lean: true, sealed: domain === 'devicestatus', ordered: false, encoded: true, tenantColumn: 'tenant',
+        types: Object.fromEntries(found.map(row => [row.attname, row.type])),
+        timeKey: domain === 'treatments' ? 'created_ms' : TIME_KEYS[domain] };
+      continue;
+    }
     const columns = lean
       ? ['tenant', ...app('lib/storage/lean-clinical-codec').columns[domain].map(col => col === '_id' ? 'tagged_id' : col)]
       : ['tenant_id', 'id_kind', 'doc'];
@@ -113,4 +184,4 @@ function checkSets (sets, tenants, unseededTail) {
   requireThat(imported === unseededTail, 'SETS_UNSEEDED_RANGE_IMPORT');
 }
 
-module.exports = { APP, checkSets, app, DOMAINS, TIME_KEYS, STEP_MS, digest, name, relation, requireThat, csv, selection, ledgers, domains, roster, deployEnv };
+module.exports = { APP, checkSets, encoder, checkEncoderColumns, csvValue, checkUnique, app, DOMAINS, TIME_KEYS, STEP_MS, digest, name, relation, requireThat, csv, selection, ledgers, domains, roster, deployEnv };

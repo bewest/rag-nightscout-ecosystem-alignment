@@ -486,6 +486,12 @@ class Catalog(Base):
 
 
 class StandardPhases(Base):
+    def test_the_supervisor_can_delete_the_trust_binding_of_a_held_case(self):
+        settings = {'template': '/template', 'core': '/core', 'binding': '/binding',
+                    'images': {'app': {'reference': 'app'}, 'postgres': {'reference': 'pg'}}, 'profile': {'workload': {'pointId': 'one'}}}
+        runner = campaign.StandardRunner(manifest(standard=settings), self.kube)
+        self.assertEqual(runner.cluster_scoped('c1-one-a1'), ('clusterrolebinding/ns-synth-c1-one-a1-vault-tokenreview',))
+
     def test_standalone_native_observation_preserves_the_launcher_outcome(self):
         import standard_case
         import time

@@ -64,6 +64,30 @@ function audit (doc, inside) {
   }
 }
 
+// One tenant's rows from the core's catalogue encoder. Labels are allocated in the build database first (the encoder's
+// ctx.label is synchronous), the unique keys are checked, and every value is written as COPY text for its column type.
+async function encodeTenant (db, pick, heap, enc, tenant, tenantKey, storageKeysNamespace, docs) {
+  const wanted = new Map();
+  const collect = { tenantKey, label: (kind, value) => { wanted.set(kind + '\0' + value, [kind, value]); return 1; } };
+  for (const doc of docs) heap.encode(doc, collect);
+  const keys = new Map();
+  if (wanted.size) {
+    const rows = [...wanted.values()];
+    const made = await db.query('INSERT INTO ' + c.relation(storageKeysNamespace, 'storage_labels') + ' (tenant_id, kind, value) ' +
+      'SELECT $1, k, v FROM unnest($2::text[], $3::text[]) AS x(k, v) ON CONFLICT DO NOTHING RETURNING kind, value, label_key',
+    [tenant, rows.map(r => r[0]), rows.map(r => r[1])]);
+    for (const row of made.rows) keys.set(row.kind + '\0' + row.value, row.label_key);
+    if (keys.size < wanted.size) {
+      const known = await db.query('SELECT kind, value, label_key FROM ' + c.relation(storageKeysNamespace, 'storage_labels') + ' WHERE tenant_id=$1', [tenant]);
+      for (const row of known.rows) keys.set(row.kind + '\0' + row.value, row.label_key);
+    }
+  }
+  const context = { tenantKey, label: (kind, value) => keys.get(kind + '\0' + value) };
+  const entries = docs.map(doc => ({ doc, values: heap.encode(doc, context) }));
+  c.checkUnique(heap.table, pick.columns, enc.UNIQUE_KEYS[heap.table] || [], entries);
+  return entries.map(({ values }) => c.csv(values.map((value, i) => c.csvValue(value, pick.types[pick.columns[i]]))));
+}
+
 async function main () {
   scope.setTenancyMode('multi');
   const job = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
@@ -77,11 +101,12 @@ async function main () {
   try {
     const { domains } = await c.domains(db, prefix, storageKeysNamespace);
     const leanWrite = c.app('lib/storage/lean-clinical-write');
+    const enc = c.encoder();
     const env = { uuidHandling };
     const floors = new Map();
     for (const domain of c.DOMAINS) {
       const pick = domains[domain];
-      const pack = pick.lean ? leanWrite(db, domain, { namespace: pick.namespace, storageKeysNamespace }).payload : null;
+      const pack = pick.lean && !pick.encoded ? leanWrite(db, domain, { namespace: pick.namespace, storageKeysNamespace }).payload : null;
       const file = domain + '.' + String(shard).padStart(3, '0') + '.csv.zst';
       const sink = compressed(path.join(out, file), level);
       const child = spawn('python3', ['-B', GENERATOR, domain], { stdio: ['pipe', 'pipe', 'inherit'] });
@@ -96,6 +121,7 @@ async function main () {
         expected += stride;
         const docs = normalize(domain, tenant, record.documents, env);
         let first = null, last = null, ordinal = 0;
+        const encodedDocs = [];
         const content = createHash('sha256');
         for (const doc of docs) {
           ordinal++;
@@ -113,14 +139,20 @@ async function main () {
           const stamp = (floors.get(tenant) ?? spec.anchorUnixMs) + 1;
           floors.set(tenant, stamp);
           doc.srvCreated = doc.srvModified = stamp;
-          if (!pick.lean) {
+          if (pick.encoded) {
+            encodedDocs.push(doc);
+          } else if (!pick.lean) {
             const row = encodeDocument(doc);
             const fields = [tenant, row.id_kind, JSON.stringify(row.doc)];
             if (pick.sealed) fields.push(dayOf(doc.created_at));
             await sink.write(c.csv(fields));
           }
         }
-        if (pick.lean) {
+        if (pick.encoded) {
+          for (const line of await encodeTenant(db, pick, enc.heaps[domain], enc, tenant, tenantKeys.get(tenant), storageKeysNamespace, encodedDocs)) {
+            await sink.write(line);
+          }
+        } else if (pick.lean) {
           await db.query("SELECT set_config('app.current_tenant_id',$1,false)", [tenant]);
           const packed = JSON.parse(await pack(docs));
           c.requireThat(packed.length === docs.length, 'LEAN_ROWS');

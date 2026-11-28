@@ -595,8 +595,10 @@ class StandardRunner:
         return self.s.get('namespacePrefix', 'ns-synth-') + rid
 
     def cluster_scoped(self, rid):
-        return ()   # lifecycle's own cleanup deletes the labelled cluster-scoped objects; the supervisor's absence
-        # check lists them by label and fails the attempt when any is left
+        # The lifecycle's own cleanup deletes the labelled cluster-scoped objects. When a stage stop holds the namespace
+        # (stage_bounds.py) the lifecycle does not, so the supervisor deletes the one it knows by name (lifecycle.py asserts
+        # this name); the absence check lists them by label and fails the attempt when any is left.
+        return ('clusterrolebinding/%s-vault-tokenreview' % self.namespace(rid),)
 
     def inspect(self, reference):
         """docker image inspect, answered from the manifest (the image is not on the controller's node)."""
