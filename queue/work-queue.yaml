@@ -11840,9 +11840,9 @@ items:
     title: CAP-02 - no importer, and no Mongo to PostgreSQL loader
     parcel: tenancy
     repo: cgm-remote-monitor
-    branch: none yet (lane LM-L, legacy move loader)
+    branch: claude/lmove-loader-20261127
     base: claude/lean-join-20261126@57ce4490f
-    state: not-started
+    state: in-progress
     ships_to_operators_today: false
     blast_radius: >
       One loader, plus whatever decides the BSON to jsonb transform. The
@@ -11874,6 +11874,7 @@ items:
       - docs/40-migration/mongodb-to-postgres-hosted-2026-09-15.md
       - docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md
     notes: >
+      2026-11-27: the legacy move loader is fixed on branch claude/lmove-loader-20261127 @ cd5958ccd (on b7b7c3123, session 1f, not pushed); handoff HANDOFF-lmove-loader-20261127.md. Below MongoDB 4.4 uses the REST adapter; partial imports are ok:false with the refused values listed (roadmap 4.10).
       2026-11-27: this is the legacy move loader (roadmap §4, §4.1). One producer interface with three source
       adapters (MongoDB per-tenant credentials, MongoDB cluster-wide read role, legacy REST) writing the lean
       catalogue's fixture files (decision fixture-files-per-catalogue), restored with plain COPY. The former
@@ -27950,6 +27951,7 @@ items:
     evidence:
       - docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md
     notes: >
+      2026-11-27 later: superseded in design by roadmap 4.10. LM-K2 (claude/lmove-steps-20261127 @ 27691bd69, on the join b7b7c3123) makes the steps independent with a runbook; its follow-up adds the connector subject, the flip order, generation advance in load and status --tsv.
       2026-11-27: fixed on branch claude/lmove-controller-20261127 (c2e68c78f..202285a62, not pushed); its gate is green in the lane (the legacy-move controller tests (R1b-R5), red before green, reproduced in lane containers). Awaits the legacy-move integration join.
       Owns the record schema, the one interface shared by the other legacy move lanes. Lane brief: local
       artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-K.
@@ -27979,6 +27981,7 @@ items:
       - docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md
       - docs/40-migration/mongodb-to-postgres-hosted-2026-09-15.md
     notes: >
+      2026-11-27 later: LM-K2 makes the comparator never compare delivery settings (5e568127a) and, in its follow-up, count null carbs/insulin from REST as absent.
       2026-11-27: fixed on branch claude/lmove-compare-20261127 (57ce4490f..67b6f5575, not pushed); its gate is green in the lane (tests/legacy-move-comparator{,.integration}.test.js, red before green, reproduced in lane containers). Awaits the legacy-move integration join.
       Lane brief: local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-D.
 
@@ -28070,6 +28073,7 @@ items:
     evidence:
       - docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md
     notes: >
+      2026-11-27 later: pacing and outcome telemetry a8810843b; LM-K2 (27691bd69) runs the vendor source named in the tenant environment, so delivery-on starts polling.
       2026-11-27: fixed on branch claude/lmove-vendor-20261127 (57ce4490f..91e3d9c2e, not pushed); its gate is green in the lane (tests/tenant-connector-vendor.test.js, red before green, reproduced in lane containers). Awaits the legacy-move integration join.
       Critical path for the legacy move: many sites use vendor connectors (maintainer, 2026-11-27). Lane brief:
       local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-V.

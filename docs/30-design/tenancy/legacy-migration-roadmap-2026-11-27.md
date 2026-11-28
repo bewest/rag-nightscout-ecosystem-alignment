@@ -1,8 +1,20 @@
 # From tenant-per-pod to multitenant: the adoption roadmap
 
-*Design proposal, 2026-11-27. **Proposed**, except the credential decision in section 3. The open
-questions are in section 7. Figures are labelled **measured** (with their evidence) or **read-derived**.
-Decisions it would change are named, not edited.*
+*Design record, 2026-11-27. Maintainer rulings are marked in each section; the rest is proposed.
+Figures are labelled **measured** (with their evidence) or **read-derived**.*
+
+**Read this first: the current design.** Sections were added in decision order, and later ones
+supersede earlier ones:
+- **Steps and runbook:** section 4.10 (independent steps composed by the platform). Its "Rulings
+  after LM-K2" give the flip and rollback order.
+- **Controls:** section 4.7 (activity, legacy worker and route are independent).
+- **Settings:** section 4.8 (per-tenant environment, census signals).
+- **Vendor sources:** section 4.9 (jitter and telemetry).
+- **Credentials:** section 3.
+- **Superseded:** the state list and invariant 1 in section 4, section 4.3 (continuous reverse
+  follow), the pause steps in 4.6, and the example flip and rollback early in 4.10.
+- **Lane branches and results:** the [execution log](execution-log.md) entry "Legacy move lanes
+  joined and rehearsed" and the queue items `LMOVE-*` and `BFQ-CAP02`.
 
 ## 1. The objective
 
@@ -106,6 +118,10 @@ a changed subject id and a changed root secret.
   roles (see section 7, question 8).
 
 ## 4. Shadow migration: components and the one shared record
+
+*The component split below stands. The per-tenant state list and invariant 1's follower sequencing are
+superseded by section 4.10. There is no controller state machine; steps are independent, and the record
+shows state for `status`.*
 
 The aim is loose coupling. Each concern is one component with one verb set, and the components share
 only a **per-tenant migration record** and the **edge route**. None of them calls another.
@@ -515,16 +531,24 @@ no step-by-step evidence.
 
 The 10k benchmark runs on whatever candidate has passed 1–4. It never holds up a migration wave.
 
-## 6. What this changes in current plans (proposed)
+## 6. What this changes in current plans
 
-- **Critical path:** finish the lean join (J1–J6), then **in parallel** the credential import, the
-  loader source adapter on the fixture builder, the controller and record, and the comparator. The 10k
-  run moves off the critical path.
-- **Queue:** `BFQ-CAP02` (no loader, `not-started`) becomes the loader item, built on the fixture
-  builder. New items for the credential import, the controller and record, and the comparator, each
-  with a gate that can fail. To be added once the section 7 answers are in.
-- **Coordination:** one owner per component. The migration record's schema is the only interface
-  that needs agreement between lanes.
+- **Critical path (current):**
+  1. The candidate integration freeze (session 1f, lane I) takes the legacy-move join
+     `claude/lmove-join-20261127` @ `b7b7c3123`.
+  2. The next join adds LM-K2 (`claude/lmove-steps-20261127`: independent steps, connector subject,
+     runbook) and LM-L (`claude/lmove-loader-20261127` @ `cd5958ccd`).
+  3. A container rehearsal follows the runbook with the real loader, then a staff cohort.
+  
+  The 10k run is off the critical path.
+- **Queue:** `LMOVE-CRED-IMPORT`, `LMOVE-CONTROLLER`, `LMOVE-COMPARATOR`, `LMOVE-EDGE-REF`,
+  `LMOVE-SETTINGS`, `LMOVE-VENDOR-SOURCES` and `BFQ-CAP02` (the loader).
+- **Coordination:** one owner per component. The interfaces are the receipt, the routes contract, the
+  tool flags and the settings port (local brief, "Shared contracts" and "Coordinator rulings").
+- **Not yet planned:**
+  - Loop APNs as an api action with per-tenant secrets (section 4.8);
+  - notification delivery for Pushover, IFTTT and webhook (few sites);
+  - CareLink behind an egress proxy (section 4.9).
 
 ## 7. Questions for the maintainer
 

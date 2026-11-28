@@ -41,8 +41,8 @@ A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It r
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 80 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, BFQ-CAP02, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, BFQ-242, BFQ-243, BFQ-244 |
-| `in-progress` | 38 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, ARCH-SEAM-CONTRACT, ARCH-SEAM-COMPOSE, ARCH-SEAM-CONSOLIDATE, ST-VIEWS-PROFILE, ARCH-DERIVED-FRAME, MT-ENDPOINT-TRANSPORT, MT-API-FIXED-ROSTER, DEPLOY-TREE-HOME, DEPLOY-VAULT-AGENT, MT-BENCH-BASELINE, MT-REALTIME-SHARDING, MT-SCALE-UNBOUND, MT-EVALUATOR-PARTITION, DEPLOY-K8S-BINDING, MT-CAPACITY-FIXES, MT-TENANT-REGISTRY, MT-TENANT-LIVE-ADD, MT-REALTIME-SOCKET-CAP, MT-AUTHZ-COST, MT-D6-SLOT-READER, BFQ-247, LMOVE-CRED-IMPORT, LMOVE-CONTROLLER, LMOVE-COMPARATOR, LMOVE-EDGE-REF, LMOVE-SETTINGS, LMOVE-VENDOR-SOURCES |
+| `not-started` | 79 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, BFQ-242, BFQ-243, BFQ-244 |
+| `in-progress` | 39 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, ARCH-SEAM-CONTRACT, ARCH-SEAM-COMPOSE, ARCH-SEAM-CONSOLIDATE, ST-VIEWS-PROFILE, ARCH-DERIVED-FRAME, MT-ENDPOINT-TRANSPORT, MT-API-FIXED-ROSTER, DEPLOY-TREE-HOME, DEPLOY-VAULT-AGENT, MT-BENCH-BASELINE, MT-REALTIME-SHARDING, MT-SCALE-UNBOUND, MT-EVALUATOR-PARTITION, DEPLOY-K8S-BINDING, MT-CAPACITY-FIXES, MT-TENANT-REGISTRY, MT-TENANT-LIVE-ADD, MT-REALTIME-SOCKET-CAP, MT-AUTHZ-COST, MT-D6-SLOT-READER, BFQ-247, LMOVE-CRED-IMPORT, LMOVE-CONTROLLER, LMOVE-COMPARATOR, LMOVE-EDGE-REF, LMOVE-SETTINGS, LMOVE-VENDOR-SOURCES |
 | `gate-not-met` | 4 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR, BFQ-248 |
 | `ready-to-push` | 3 | WS-LAB, BFQ-241, BFQ-246 |
 | `blocked` | 12 | T31-REM, T33-REM, A7A-GATE, ID-VALIDATE, ID-V1-LOOKUP, BFQ-72, BFQ-52, BFQ-66, BFQ-154, BFQ-161, BFQ-164, BFQ-245 |
@@ -8700,7 +8700,7 @@ alarm-readiness items, and the seam branch refresh.
 | `ID-RESEND-SWITCH` | A site setting plus per-client D20 quirks that opt a client into keep-first or refuse for a re-send with changed fields | `not-started` | `-` | minor | 0 run + 1 no-gate |
 | `DISPLAY-MEAL-GROUP` | Show a bolus and its carbs as one meal in the display layer; storage de-duplication collapses only true re-sends | `not-started` | `-` | minor | 0 run + 1 no-gate |
 | `BFQ-66` | BF-66 - the deployment's own tokens fail its own tenant check | `blocked` | `crm-seam` | n/a | 0 run + 2 no-gate |
-| `BFQ-CAP02` | CAP-02 - no importer, and no Mongo to PostgreSQL loader | `not-started` | `none yet (lane LM-L, legacy move loader)` | n/a | 0 run + 2 no-gate |
+| `BFQ-CAP02` | CAP-02 - no importer, and no Mongo to PostgreSQL loader | `in-progress` | `claude/lmove-loader-20261127` | n/a | 0 run + 2 no-gate |
 | `ST-FILTER-READS` | Storage interface, first PR: the filter tree and interface methods under API v3's adapter (ST-FILTER), and API v1 reads through them (ST-READS), with no v1 answer changed | `merged-upstream` | `feat/storage-filter` | patch | 1 run + 1 no-gate |
 | `ST-WRITES` | Storage interface, second PR: API v1, authorization storage and socket writes through the interface, each labelled by source; #8854's boundary check fails a write that skips the interface | `merged-upstream` | `feat/storage-writes` | patch | 1 run + 1 no-gate |
 | `ST-COUNT-ONEPATH` | API v1 count only through the storage interface: lib/server/aggregate.js loses its constructor pipeline hook and no-store path | `merged-upstream` | `feat/storage-count-onepath` | patch | 2 run |
@@ -10492,9 +10492,9 @@ alarm-readiness items, and the seam branch refresh.
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `in-progress` |
 | repo | `cgm-remote-monitor` |
-| branch | `none yet (lane LM-L, legacy move loader)` |
+| branch | `claude/lmove-loader-20261127` |
 | base | `claude/lean-join-20261126@57ce4490f` |
 | worktree | `-` |
 | semver | `n/a` |
@@ -10519,7 +10519,7 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/40-migration/mongodb-to-postgres-hosted-2026-09-15.md`
 - `docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md`
 
-**Notes.** 2026-11-27: this is the legacy move loader (roadmap §4, §4.1). One producer interface with three source adapters (MongoDB per-tenant credentials, MongoDB cluster-wide read role, legacy REST) writing the lean catalogue's fixture files (decision fixture-files-per-catalogue), restored with plain COPY. The former blockers are done, closed or merged-upstream; the schema target is the lean join. Earlier notes follow. §1c, so it is neither §1 nor §1b. ships_to_operators_today is false because an operator on today's release sees nothing - the capability is needed by hosted-tenant onboarding, which does not exist yet. The execution plan lists per-tenant EXPORT under "Endpoints (proposed, to be argued)" although it is implemented, and says nothing about import, so the asymmetry is invisible to a reader of either document. Prior art for the rehearsal shape, and not the missing piece - tools/rehearse- database-upgrade.py:76. Waits on WRITE-CONTRACT (2026-09-27): the loader runs every imported document through the same write step as a live write, with OID- MIGRATION's rules for twins, so an imported record and a written one cannot differ (execution plan section 4.1).
+**Notes.** 2026-11-27: the legacy move loader is fixed on branch claude/lmove- loader-20261127 @ cd5958ccd (on b7b7c3123, session 1f, not pushed); handoff HANDOFF-lmove-loader-20261127.md. Below MongoDB 4.4 uses the REST adapter; partial imports are ok:false with the refused values listed (roadmap 4.10). 2026-11-27: this is the legacy move loader (roadmap §4, §4.1). One producer interface with three source adapters (MongoDB per-tenant credentials, MongoDB cluster-wide read role, legacy REST) writing the lean catalogue's fixture files (decision fixture-files-per-catalogue), restored with plain COPY. The former blockers are done, closed or merged-upstream; the schema target is the lean join. Earlier notes follow. §1c, so it is neither §1 nor §1b. ships_to_operators_today is false because an operator on today's release sees nothing - the capability is needed by hosted-tenant onboarding, which does not exist yet. The execution plan lists per-tenant EXPORT under "Endpoints (proposed, to be argued)" although it is implemented, and says nothing about import, so the asymmetry is invisible to a reader of either document. Prior art for the rehearsal shape, and not the missing piece - tools/rehearse- database-upgrade.py:76. Waits on WRITE-CONTRACT (2026-09-27): the loader runs every imported document through the same write step as a live write, with OID- MIGRATION's rules for twins, so an imported record and a written one cannot differ (execution plan section 4.1).
 
 ### `ST-FILTER-READS` &mdash; Storage interface, first PR: the filter tree and interface methods under API v3's adapter (ST-FILTER), and API v1 reads through them (ST-READS), with no v1 answer changed
 
@@ -12400,7 +12400,7 @@ alarm-readiness items, and the seam branch refresh.
 
 - `docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md`
 
-**Notes.** 2026-11-27: fixed on branch claude/lmove-controller-20261127 (c2e68c78f..202285a62, not pushed); its gate is green in the lane (the legacy- move controller tests (R1b-R5), red before green, reproduced in lane containers). Awaits the legacy-move integration join. Owns the record schema, the one interface shared by the other legacy move lanes. Lane brief: local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-K.
+**Notes.** 2026-11-27 later: superseded in design by roadmap 4.10. LM-K2 (claude/lmove- steps-20261127 @ 27691bd69, on the join b7b7c3123) makes the steps independent with a runbook; its follow-up adds the connector subject, the flip order, generation advance in load and status --tsv. 2026-11-27: fixed on branch claude/lmove-controller-20261127 (c2e68c78f..202285a62, not pushed); its gate is green in the lane (the legacy-move controller tests (R1b-R5), red before green, reproduced in lane containers). Awaits the legacy-move integration join. Owns the record schema, the one interface shared by the other legacy move lanes. Lane brief: local artifacts/handoffs/BRIEF-legacy-move- lanes-20261127.md, lane LM-K.
 
 ### `LMOVE-COMPARATOR` &mdash; Legacy move: read-only comparator of two Nightscout sites, with a repair verb
 
@@ -12429,7 +12429,7 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md`
 - `docs/40-migration/mongodb-to-postgres-hosted-2026-09-15.md`
 
-**Notes.** 2026-11-27: fixed on branch claude/lmove-compare-20261127 (57ce4490f..67b6f5575, not pushed); its gate is green in the lane (tests/legacy-move-comparator{,.integration}.test.js, red before green, reproduced in lane containers). Awaits the legacy-move integration join. Lane brief: local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-D.
+**Notes.** 2026-11-27 later: LM-K2 makes the comparator never compare delivery settings (5e568127a) and, in its follow-up, count null carbs/insulin from REST as absent. 2026-11-27: fixed on branch claude/lmove-compare-20261127 (57ce4490f..67b6f5575, not pushed); its gate is green in the lane (tests/legacy-move-comparator{,.integration}.test.js, red before green, reproduced in lane containers). Awaits the legacy-move integration join. Lane brief: local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-D.
 
 ### `LMOVE-EDGE-REF` &mdash; Legacy move: route contract and a reference edge adapter in nightscout-deploy
 
@@ -12513,7 +12513,7 @@ alarm-readiness items, and the seam branch refresh.
 
 - `docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md`
 
-**Notes.** 2026-11-27: fixed on branch claude/lmove-vendor-20261127 (57ce4490f..91e3d9c2e, not pushed); its gate is green in the lane (tests/tenant-connector-vendor.test.js, red before green, reproduced in lane containers). Awaits the legacy-move integration join. Critical path for the legacy move: many sites use vendor connectors (maintainer, 2026-11-27). Lane brief: local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-V.
+**Notes.** 2026-11-27 later: pacing and outcome telemetry a8810843b; LM-K2 (27691bd69) runs the vendor source named in the tenant environment, so delivery-on starts polling. 2026-11-27: fixed on branch claude/lmove-vendor-20261127 (57ce4490f..91e3d9c2e, not pushed); its gate is green in the lane (tests/tenant-connector-vendor.test.js, red before green, reproduced in lane containers). Awaits the legacy-move integration join. Critical path for the legacy move: many sites use vendor connectors (maintainer, 2026-11-27). Lane brief: local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-V.
 
 ---
 
