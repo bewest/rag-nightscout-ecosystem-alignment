@@ -1,0 +1,287 @@
+{
+  "campaign": "b10nov25",
+  "caseDeadlineSeconds": 7466,
+  "cases": [
+    {
+      "name": "ladder"
+    }
+  ],
+  "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:74f297291dd67a08370d239da5d8a9246cc809a6db857d6754fad22429958cb1",
+  "controllerNodeSelector": {
+    "doks.digitalocean.com/node-pool": "b10nov25-app"
+  },
+  "controllerPortRange": [
+    10000,
+    65535
+  ],
+  "controllerResources": {
+    "limits": {
+      "cpu": "4000m",
+      "memory": "10Gi"
+    },
+    "requests": {
+      "cpu": "4000m",
+      "memory": "6Gi"
+    }
+  },
+  "heartbeatGraceSeconds": 900,
+  "maxAttempts": 1,
+  "nodePools": [
+    "b10nov25-app",
+    "b10nov25-pg"
+  ],
+  "observerLogCapBytes": 67108864,
+  "pullSecret": "registry-b5nov25",
+  "runner": "standard",
+  "standard": {
+    "binding": "/mnt/data/nightscout-workspace/worktrees/deploy/5k-render-20261125",
+    "caseDefaults": {
+      "binding": {
+        "apiReplicas": 6,
+        "edge": {
+          "port": 8080,
+          "serviceType": "ClusterIP",
+          "workerConnections": 16384,
+          "workerProcesses": 8
+        },
+        "inputTransport": "writer-driven",
+        "labMetrics": {
+          "enabled": true
+        },
+        "migration": {
+          "largestRelationBytes": 107374182400
+        },
+        "migrationStatementTimeoutMs": 600000,
+        "pools": {
+          "api": 8
+        },
+        "postgresNode": {
+          "nodeSelector": {
+            "doks.digitalocean.com/node-pool": "b10nov25-pg"
+          },
+          "taint": {
+            "key": "nominal-pg",
+            "value": "only"
+          }
+        },
+        "postgresSizing": "10k",
+        "resources": {
+          "api": {
+            "requests": {
+              "cpu": "1000m",
+              "memory": "1408Mi"
+            }
+          },
+          "evaluator": {
+            "requests": {
+              "cpu": "700m",
+              "memory": "2903Mi"
+            }
+          },
+          "k6": {
+            "requests": {
+              "cpu": "400m",
+              "memory": "1280Mi"
+            }
+          },
+          "realtime": {
+            "requests": {
+              "cpu": "700m",
+              "memory": "1623Mi"
+            }
+          }
+        },
+        "roleEnv": {
+          "api": [],
+          "evaluator": [
+            {
+              "name": "NS_EVALUATOR_WINDOW_LEVERS",
+              "value": "all"
+            },
+            {
+              "name": "NS_CONSUMER_PASS_PREREAD",
+              "value": "true"
+            },
+            {
+              "name": "NS_EVALUATOR_ORDER",
+              "value": "oldest-first"
+            },
+            {
+              "name": "NS_EVAL_FEWER_ROUNDTRIPS",
+              "value": "1"
+            },
+            {
+              "name": "NS_CONSUMER_ONE_SELECT",
+              "value": "true"
+            },
+            {
+              "name": "NS_EVAL_RESIDENT_WORKING_SET",
+              "value": "on"
+            },
+            {
+              "name": "NS_EVAL_ENCODE_DELTA",
+              "value": "on"
+            },
+            {
+              "name": "NS_EVAL_CANONICAL_PREPASS",
+              "value": "1"
+            }
+          ],
+          "realtime": []
+        },
+        "slices": {
+          "evaluator": 32,
+          "realtime": 8
+        }
+      },
+      "nodePool": "b10nov25-app"
+    },
+    "core": "/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/5k-render-20261125",
+    "fixture": {
+      "action": "reuse",
+      "postgresSize": "100Gi",
+      "seed": "plancap",
+      "snapshotClass": "do-block-storage",
+      "storageClass": "do-block-storage"
+    },
+    "images": {
+      "app": {
+        "core": "ea2ea0a52e46e53fcf1beadf30c37680a4548f2e",
+        "deploy": "2467d3a986385eda8634f4a5e8486e9226c42816",
+        "imageId": "sha256:3d97167a5eac8bcbba6d5c418d1fc1dfbfe2e687c1eae9a77cdb7db13f6b7628",
+        "reference": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:255a97ac92338a752b477219bf4e3d03e46bcdedcfa25ad44feb3d2fd9da15eb"
+      },
+      "postgres": {
+        "imageId": "sha256:21e7e1665c3dd2fdd80ebd9ce6d36fb160d6a4129683b315b6492a71d87bfda7",
+        "reference": "registry.digitalocean.com/staget1pal0/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15"
+      }
+    },
+    "namespacePrefix": "nominal-",
+    "profile": {
+      "basis": "Standalone 10k-active point on the qualified looping-v2 10k fixture. Seven ordinary scenarios over 40 minutes.",
+      "capacityAcceptance": "NOT_GRANTED",
+      "history": {
+        "anchorUnixMs": 1795626000000,
+        "cgmOnlyPercent": 20,
+        "cgmOnlyWithoutProfilePercent": 50,
+        "deepHistoryDays": 90,
+        "deepHistoryTenants": 5,
+        "mode": "synthetic-history-looping-2d-v2",
+        "phaseSpreadMs": 299000,
+        "seed": 20261121
+      },
+      "kind": "k8s-m7-workload-profile",
+      "name": "active-10000",
+      "phases": {
+        "accessSetupSeconds": 60,
+        "cleanupSeconds": 600,
+        "primerOptions": {
+          "concurrency": 32,
+          "maxTenants": 20000
+        },
+        "reconnectBurstClients": 0,
+        "restart": false,
+        "viewerPrimeMeasuredMs": 838908,
+        "workSeconds": 5966
+      },
+      "population": {
+        "hotFactor": 1,
+        "ordinaryRosterTenants": 10000,
+        "provisionedTenants": 10000
+      },
+      "referencePins": {
+        "bindingCommit": "2467d3a986385eda8634f4a5e8486e9226c42816",
+        "core": "ea2ea0a52e46e53fcf1beadf30c37680a4548f2e",
+        "deploy": "2467d3a986385eda8634f4a5e8486e9226c42816"
+      },
+      "version": 1,
+      "workload": {
+        "catchupGate": {
+          "deadlineSeconds": 1200,
+          "pollSeconds": 30,
+          "windowSeconds": 30
+        },
+        "drainObservation": {
+          "roundSeconds": 90,
+          "sqlMaxBytes": 16777216
+        },
+        "driverHeadroom": 11,
+        "driverPlan": {
+          "maxTraceBytes": 134217728,
+          "maxTraceRows": 11000000,
+          "observer": "scheduling-v1",
+          "scenarios": {
+            "r_devicestatus": {
+              "gracefulStopSeconds": 30
+            },
+            "r_sgv": {
+              "gracefulStopSeconds": 30
+            },
+            "r_status": {
+              "gracefulStopSeconds": 30
+            },
+            "r_treatments": {
+              "gracefulStopSeconds": 30
+            },
+            "w_devicestatus": {
+              "gracefulStopSeconds": 30
+            },
+            "w_sgv": {
+              "gracefulStopSeconds": 30
+            },
+            "w_treatments_v3": {
+              "gracefulStopSeconds": 30
+            }
+          },
+          "version": 1
+        },
+        "driverShape": "looping-v2",
+        "jwtSetupConcurrency": 16,
+        "latencyObservation": "offline-v1",
+        "loadSeconds": 2400,
+        "logicalPollingClients": 26000,
+        "pointId": "active-10000",
+        "probeEveryMs": 300000,
+        "setupSeconds": 382,
+        "viewerSetup": {
+          "mix": {
+            "seed": 20261123,
+            "shares": [
+              [
+                0,
+                10
+              ],
+              [
+                1,
+                20
+              ],
+              [
+                2,
+                40
+              ],
+              [
+                4,
+                20
+              ],
+              [
+                8,
+                10
+              ]
+            ]
+          }
+        },
+        "workloadMix": "realistic-v1",
+        "workloadScale": 1.0
+      }
+    },
+    "template": "/mnt/data/nightscout-workspace/artifacts/5k-render-20261125/template"
+  },
+  "store": {
+    "addressing": "path",
+    "bucket": "b10nov25",
+    "capacityBytes": 68719476736,
+    "endpoint": "http://s3.b10nov25-store.svc.cluster.local:8333",
+    "region": "us-east-1"
+  },
+  "version": 1
+}

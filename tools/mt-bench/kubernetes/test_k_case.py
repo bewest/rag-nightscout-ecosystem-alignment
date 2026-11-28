@@ -97,3 +97,35 @@ class KCase(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class KBase(unittest.TestCase):
+    """The clean K base (k-base/campaign.json): the candidate 10k-readiness base minus its retired time-only drain
+    (source sha256 261332a8fed17c81ab6d4945432b8474b7dc1921054d777705f7a7b4962fef0c, `drainSeconds: 300` removed)."""
+    BASE = Path(__file__).parent / 'k-base/campaign.json'
+
+    def test_the_base_has_no_drain_window_and_a_looping_catch_up_workload(self):
+        w = json.loads(self.BASE.read_bytes())['standard']['profile']['workload']
+        self.assertNotIn('drainSeconds', w)
+        self.assertIn(w['driverShape'], ('looping-v1', 'looping-v2'))
+        self.assertIsNotNone(w['catchupGate'])
+
+    def test_a_k_case_builds_from_it_where_the_old_base_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            c = k_case(tmp, tenants=3000, sets={'served': [[0, 2700]], 'follower': [[2700, 3000]]},
+                       k3={'count': 300, 'cadenceSeconds': 300})
+            c['base'] = str(self.BASE)
+            c['workload'] = {'loadSeconds': 600}
+            builder = Path(tmp) / 'builder.json'
+            receipt = json.loads(builder.read_bytes())
+            receipt['tenants'] = 3000
+            builder.write_text(json.dumps(receipt))
+            m = case_file.build_manifest(c, check_git=False)
+            self.assertNotIn('drainSeconds', m['standard']['profile']['workload'])
+            self.assertEqual(m['standard']['profile']['population']['ordinaryRosterTenants'], 2700)
+            old = json.loads(self.BASE.read_bytes())
+            old['standard']['profile']['workload']['drainSeconds'] = 300
+            (Path(tmp) / 'old.json').write_text(json.dumps(old))
+            c['base'] = str(Path(tmp) / 'old.json')
+            with self.assertRaisesRegex(case_file.CaseError, 'CASE_DRAIN_SECONDS_IN_BASE'):
+                case_file.build_manifest(c, check_git=False)
