@@ -30,6 +30,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [tie-order-strings-first](multitenancy-decisions.md#tie-order-strings-first) — String `_id`s sort before ObjectIds (MongoDB order); a binary `_id` encoding tags both kinds (not started).
 - [resend-duplicate-winner](multitenancy-decisions.md#resend-duplicate-winner) — Keep distinct treatments sharing a fallback key. A v1 resend updates the single-site winner, the earlier insertion when identifier and date also tie.
 - [strict-clinical-dates](multitenancy-decisions.md#strict-clinical-dates) — From 16.0.0, both modes store `date` as epoch milliseconds. API v3 keeps its documented input conversions and offset handling. Invalid time fields are refused, allowing storage to drop type bracketing.
+- [fractional-epoch-date](multitenancy-decisions.md#fractional-epoch-date) — **2026-11-28**: a fractional entry `date` (NightscoutKit/Loop) is accepted and stored exactly in both modes; multitenant column `double precision` (not started).
 - [storage-index-set-from-use-cases](multitenancy-decisions.md#storage-index-set-from-use-cases) — Indexes chosen from real queries, not MongoDB's list; four per collection plus treatments' eventType (not started).
 - [typed-core-extras](multitenancy-decisions.md#typed-core-extras) — Entries and treatments: typed columns plus an `extras` jsonb; whole-document jsonb goes (not started).
 - [integer-tenant-key](multitenancy-decisions.md#integer-tenant-key) — 4-byte tenant key inside an installation, mapped from the registry uuid (not started).
