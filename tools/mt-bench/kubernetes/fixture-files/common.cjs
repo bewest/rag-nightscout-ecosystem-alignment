@@ -92,4 +92,25 @@ function roster (count) {
   return rows.sort((a, b) => a.host < b.host ? -1 : a.host > b.host ? 1 : 0);
 }
 
-module.exports = { APP, app, DOMAINS, TIME_KEYS, STEP_MS, digest, name, relation, requireThat, csv, selection, ledgers, domains, roster, deployEnv };
+// The K case's tenant sets as ordinal ranges [start, end) over the host-ordered roster: served and follower are seeded
+// (inside the seeded prefix), the import set is the empty, commissioned tail the spec leaves unseeded; no two overlap.
+function checkSets (sets, tenants, unseededTail) {
+  const seeded = tenants - unseededTail;
+  const names = ['served', 'follower', 'import'];
+  requireThat(sets && typeof sets === 'object' && Object.keys(sets).every(k => names.includes(k)) && sets.served, 'SETS_FIELDS');
+  const taken = [];
+  for (const name of names) {
+    for (const range of sets[name] ?? []) {
+      requireThat(Array.isArray(range) && range.length === 2 && range.every(Number.isSafeInteger) && range[0] < range[1] &&
+        range[0] >= 0 && range[1] <= tenants, 'SETS_RANGE_' + name.toUpperCase());
+      requireThat(name === 'import' ? range[0] >= seeded : range[1] <= seeded, 'SETS_UNSEEDED_RANGE_' + name.toUpperCase());
+      taken.push([range[0], range[1]]);
+    }
+  }
+  taken.sort((a, b) => a[0] - b[0]);
+  requireThat(taken.every((r, i) => i === 0 || taken[i - 1][1] <= r[0]), 'SETS_OVERLAP');
+  const imported = (sets.import ?? []).reduce((n, [a, b]) => n + b - a, 0);
+  requireThat(imported === unseededTail, 'SETS_UNSEEDED_RANGE_IMPORT');
+}
+
+module.exports = { APP, checkSets, app, DOMAINS, TIME_KEYS, STEP_MS, digest, name, relation, requireThat, csv, selection, ledgers, domains, roster, deployEnv };

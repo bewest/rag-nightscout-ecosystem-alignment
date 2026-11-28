@@ -61,6 +61,7 @@ async function main () {
   c.requireThat(Number.isSafeInteger(tenants) && tenants >= 2 && Number.isSafeInteger(shards) && shards >= 1, 'SIZE');
   c.requireThat(['core', 'deploy', 'harness'].every(key => PIN.test(req.source?.[key] || '')), 'SOURCE');
   const seeded = tenants - (spec.unseededTailTenants || 0);
+  if (req.sets) c.checkSets(req.sets, tenants, spec.unseededTailTenants || 0);
   c.requireThat(seeded >= 1 && shards <= seeded, 'SEEDED_ROSTER');
   fs.mkdirSync(out, { recursive: false });
   const work = fs.mkdtempSync(path.join(out, '.work-'));
@@ -123,7 +124,7 @@ async function main () {
       domains: Object.fromEntries(c.DOMAINS.map(d => [d, { columns: domains[d].columns, lean: domains[d].lean, sealed: domains[d].sealed, ordered: domains[d].ordered }])) },
     catalogue: ledgers, uuidHandling };
     const manifest = { version: 1, key, keySha256: c.digest(key), buildAnchorUnixMs: spec.anchorUnixMs, source: req.source,
-      postgres: state.version, builtAt: new Date().toISOString(), shards, seededTenants: seeded, documents,
+      postgres: state.version, builtAt: new Date().toISOString(), shards, seededTenants: seeded, sets: req.sets ?? null, documents,
       files, tenants: people, buildSeconds: { ...timings, totalSeconds: (performance.now() - began) / 1000 } };
     fs.writeFileSync(path.join(out, 'MANIFEST.json'), JSON.stringify(manifest) + '\n');
     const sums = [...files.map(f => f.sha256 + '  ' + f.name), (await sha256(path.join(out, 'MANIFEST.json'))) + '  MANIFEST.json'];
