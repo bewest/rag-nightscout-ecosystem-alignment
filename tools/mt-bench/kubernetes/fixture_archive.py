@@ -232,7 +232,8 @@ def readback(manifest, tenants, sql, now=time.time):
     """The seed's own readback (populated_history.run, verify only) against an opened copy."""
     import populated_history
     spec = manifest['provenance']['history']
-    receipt = populated_history.run(spec, tenants, 'http://127.0.0.1:9', sql, None, 0, verify_only=True, now=now)
+    receipt = populated_history.run(spec, tenants, 'http://127.0.0.1:9', sql, None, 0, verify_only=True, now=now,
+                                    archived_sql_readback=True)
     need(receipt['logicalSha256'] == manifest['provenance']['historyLogicalSha256'], 'READBACK_MISMATCH')
     if 'continuation' in spec:
         import history_continuation

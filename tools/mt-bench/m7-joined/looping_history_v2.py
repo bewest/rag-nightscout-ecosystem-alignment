@@ -577,13 +577,15 @@ def describe(spec, tenants=10_000):
 
 # ------------------------------------------------------------------ seed and readback
 
-def census(sql, tables, at, horizon):
-    return v1.census_for(sql, tables, at, horizon, DEVICE, DS_DEVICES)
+def census(sql, tables, at, horizon, *, logical_counts=None):
+    return v1.census_for(sql, tables, at, horizon, DEVICE, DS_DEVICES, logical_counts=logical_counts)
 
 
-def run(spec, tenants, base, sql, until, window_seconds, *, verify_only=False, post_batch=h.post, now=time.time, bulk=None):
+def run(spec, tenants, base, sql, until, window_seconds, *, verify_only=False, post_batch=h.post, now=time.time, bulk=None,
+        logical_devicestatus_count=None):
     return v1.seed_and_verify(sys.modules[__name__], spec, tenants, base, sql, until, window_seconds,
-                              verify_only=verify_only, post_batch=post_batch, now=now, bulk=bulk)
+                              verify_only=verify_only, post_batch=post_batch, now=now, bulk=bulk,
+                              logical_devicestatus_count=logical_devicestatus_count)
 
 
 if __name__ == '__main__':

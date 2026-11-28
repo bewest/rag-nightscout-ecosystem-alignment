@@ -46,7 +46,7 @@ class FourWeeks(unittest.TestCase):
     def fixture(self, **changes):
         options = dict(spec=self.spec, tenants=self.tenants, base='http://127.0.0.1:8000',
                        sql=self.sql, until=None, window_seconds=300, post_batch=self.save,
-                       logical_devicestatus_count=lambda base, tenant, device, until:
+                       logical_devicestatus_count=lambda base, tenant, devices, first_ms, until:
                            len(self.store.get(tenant['id'], {}).get('/api/v1/devicestatus', [])))
         return h.run(**(options | changes))
 
@@ -103,8 +103,10 @@ class FourWeeks(unittest.TestCase):
         key = self.tenants[0]['id']
         sealed = len(self.store[key]['/api/v1/devicestatus']) - 288
 
-        def logical(base, tenant, device, until):
-            return len(self.store[tenant['id']]['/api/v1/devicestatus'])
+        def logical(base, tenant, devices, first_ms, until):
+            self.assertEqual(first_ms, self.anchor - (h.DAYS_4W * 288 - 1) * h.STEP_MS)
+            return sum(doc['created_at'] >= h._iso(first_ms)
+                       for doc in self.store[tenant['id']]['/api/v1/devicestatus'])
 
         original_sql = self.sql
         def hot_only(query):

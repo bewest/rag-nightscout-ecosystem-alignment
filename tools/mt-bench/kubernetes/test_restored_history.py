@@ -35,6 +35,11 @@ class Store:
         rows = body if isinstance(body, list) else [body]
         self.docs.setdefault(tenant['id'], {}).setdefault(path, []).extend(copy.deepcopy(rows))
 
+    def count_devicestatus(self, base, tenant, devices, first_ms, until):
+        docs = self.docs.get(tenant['id'], {}).get('/api/v1/devicestatus', [])
+        first = h._iso(first_ms)
+        return sum(doc['device'] in devices and doc['created_at'] >= first for doc in docs)
+
     def sql(self, query):
         self.queries.append(query)
         if 'FROM pg_class' in query:
@@ -68,7 +73,8 @@ class RestoredHistory(unittest.TestCase):
                        for i in range(12)]
         cls.seeded = Store()
         cls.digest = h.run(cls.spec, cls.tenants, 'http://127.0.0.1:8000', cls.seeded.sql, None, 300,
-                           post_batch=cls.seeded.save)['logicalSha256']
+                           post_batch=cls.seeded.save,
+                           logical_devicestatus_count=cls.seeded.count_devicestatus)['logicalSha256']
 
     def setUp(self):
         self.store = Store()
@@ -83,7 +89,8 @@ class RestoredHistory(unittest.TestCase):
             self.limits.append(timeout)
             return self.store.sql(query)
         with unittest.mock.patch.object(k, 'sql', sql), \
-                unittest.mock.patch.object(execute, 'roster', return_value=self.tenants):
+                unittest.mock.patch.object(execute, 'roster', return_value=self.tenants), \
+                unittest.mock.patch.object(h, '_logical_devicestatus_count', self.store.count_devicestatus):
             return experiment.history_receipt(None, self.c, None, None)
 
     def identity(self):

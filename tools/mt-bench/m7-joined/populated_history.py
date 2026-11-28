@@ -11,7 +11,7 @@ import re
 import sys
 from threading import Event
 import time
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, urlencode, urlsplit
 
 import edge_base
 
@@ -153,9 +153,10 @@ def post(port, tenant, rows, until, path='/api/v1/entries', *, host='127.0.0.1')
 
 
 def run(spec, tenants, base, sql, until, window_seconds, *, verify_only=False, post_batch=post, now=time.time,
-        bulk=None, logical_devicestatus_count=None):
+        bulk=None, logical_devicestatus_count=None, archived_sql_readback=False):
     """`bulk` (looping modes only): a seeder that writes the missing tenants' history some other way than
-    HTTP (history_loader.StorageLoader); the readback that follows is the same."""
+    HTTP (history_loader.StorageLoader); the readback that follows is the same.
+    Archived SQL readback is for the stopped fixture importer, which has no tenant edge."""
     validate(spec)
     if 'continuation' in spec:
         import history_continuation
@@ -163,8 +164,12 @@ def run(spec, tenants, base, sql, until, window_seconds, *, verify_only=False, p
         return history_continuation.run(spec, tenants, base, sql, until, window_seconds,
                                         verify_only=verify_only, post_batch=post_batch, now=now)
     if is_looping(spec):
+        require(not archived_sql_readback or verify_only, 'ARCHIVED_READBACK_REQUIRES_VERIFY_ONLY')
+        readback = {}
+        if spec['mode'] == MODE_LOOPING_V2 and not archived_sql_readback:
+            readback['logical_devicestatus_count'] = logical_devicestatus_count or _logical_devicestatus_count
         return _looping(spec['mode']).run(spec, tenants, base, sql, until, window_seconds, verify_only=verify_only,
-                              post_batch=post_batch, now=now, bulk=bulk)
+                              post_batch=post_batch, now=now, bulk=bulk, **readback)
     require(bulk is None, 'BULK_UNSUPPORTED_MODE')
     if spec != BASELINE and spec['mode'] in SHAPES:
         return run_4w(spec, tenants, base, sql, until, window_seconds, verify_only=verify_only,
@@ -401,8 +406,9 @@ def expected_4w(anchor, ordinal, days=DAYS_4W, device=DEVICE_4W):
 
 
 def _tables(sql):
+    # The lean clinical layout presents the same census columns through views.
     raw = sql("""SELECT c.relname, n.nspname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
-        WHERE (c.relkind IN ('r','p') OR (c.relkind='v' AND c.relname='devicestatus'))
+        WHERE c.relkind IN ('r','p','v')
           AND n.nspname LIKE 'nsdemo%' AND c.relname IN ('entries','devicestatus','treatments','profile');""")
     found = {}
     for line in raw.splitlines():
@@ -436,7 +442,12 @@ def census_4w(sql, tables, at, horizon, device=DEVICE_4W, logical_devicestatus_c
         WHERE doc->>'enteredBy'='{device}' GROUP BY tenant_id;""").splitlines():
         tenant, rows = line.split('\t')
         measured[tenant]['profile'] = int(rows)
-    for tenant, logical in (logical_devicestatus_counts or {}).items():
+    apply_logical_devicestatus_counts(measured, logical_devicestatus_counts or {})
+    return dict(measured)
+
+
+def apply_logical_devicestatus_counts(measured, counts):
+    for tenant, logical in counts.items():
         if logical == 0 and tenant not in measured:
             continue
         value = measured[tenant]
@@ -452,24 +463,28 @@ def census_4w(sql, tables, at, horizon, device=DEVICE_4W, logical_devicestatus_c
                 'fields': ['devicestatusBytes', 'dsBattery'],
                 'reason': 'sealed documents are represented by the product logical count; aggregate bytes and battery are unavailable'
             }
-    return dict(measured)
 
 
 CHECKED_4W = ('entries', 'entriesMd5', 'devicestatus', 'dsBattery', 'treatments', 'insulinX10', 'carbs', 'profile')
 
 
-def _logical_devicestatus_count(base, tenant, device, until):
+def _logical_devicestatus_count(base, tenant, devices, first_ms, until):
     parsed = urlsplit(base)
     require(parsed.scheme == 'http' and parsed.hostname and parsed.port, 'EDGE')
-    query = ('token=' + quote(tenant['token'], safe='') + '&find[device]=' + quote('openaps://' + device, safe=''))
+    query = [('token', tenant['token']), ('find[created_at][$gte]', _iso(first_ms))]
+    if len(devices) == 1:
+        query.append(('find[device]', devices[0]))
+    else:
+        query.extend(('find[device][$in][]', device) for device in devices)
     conn = HTTPConnection(parsed.hostname, parsed.port, timeout=remaining(until, 120))
     try:
-        conn.request('GET', '/api/v1/count/devicestatus/where?' + query)
+        conn.request('GET', '/api/v1/count/devicestatus/where?' + urlencode(query), headers={'Host': tenant['host']})
         response = conn.getresponse()
         body = response.read()
         require(response.status == 200, 'LOGICAL_COUNT_HTTP_' + str(response.status))
         decoded = json.loads(body)
-        require(isinstance(decoded, list) and len(decoded) <= 1, 'LOGICAL_COUNT_REPLY')
+        require(isinstance(decoded, list) and len(decoded) <= 1
+                and (not decoded or isinstance(decoded[0], dict)), 'LOGICAL_COUNT_REPLY')
         value = 0 if not decoded else decoded[0].get('count')
         require(type(value) is int and value >= 0, 'LOGICAL_COUNT_REPLY')
         return value
@@ -486,6 +501,7 @@ def run_4w(spec, tenants, base, sql, until, window_seconds, *, verify_only=False
             and len({row['host'] for row in tenants}) == len(tenants), 'ROSTER')
     anchor = spec['anchorUnixMs']
     days, device = SHAPES[spec['mode']]
+    oldest = anchor - (days * 288 - 1) * STEP_MS
     workers, batch = seed_limits()
     roster = sorted(tenants, key=lambda row: row['host'])
     expected = {tenant['id']: expected_4w(anchor, i, days, device) for i, tenant in enumerate(roster)}
@@ -496,7 +512,7 @@ def run_4w(spec, tenants, base, sql, until, window_seconds, *, verify_only=False
         at = int(now() * 1000)
         horizon = max(window_seconds*1000, math.ceil(until*1000)-at if until is not None else 0)
         require(anchor <= at and at + horizon - anchor <= MAX_STALE_4W_MS, 'OUTSIDE_CLINICAL_WINDOW')
-        logical_counts = {tenant['id']: count_logical(base, tenant, device, until) for tenant in roster}
+        logical_counts = {tenant['id']: count_logical(base, tenant, ('openaps://' + device,), oldest, until) for tenant in roster}
         measured = census_4w(sql, tables, at, horizon, device, logical_counts)
         require(measured.keys() <= expected.keys(), 'FOREIGN_TENANT')
         return at, measured
@@ -518,7 +534,6 @@ def run_4w(spec, tenants, base, sql, until, window_seconds, *, verify_only=False
     if missing:
         require(not verify_only, 'RESTORED_ROWS_MISSING')
         ids = ','.join("'" + t['id'] + "'" for _, t in missing)
-        oldest = anchor - (days * 288 - 1) * STEP_MS
         collisions = sql(f"""SELECT DISTINCT tenant_id::text FROM {tables['entries']}
             WHERE tenant_id::text IN ({ids}) AND doc->>'type'='sgv' AND doc->>'device' IS DISTINCT FROM '{device}'
               AND jsonb_typeof(doc->'date')='number' AND (doc->>'date')::bigint BETWEEN {oldest} AND {anchor};""").splitlines()

@@ -392,8 +392,14 @@ class HistoryV2(unittest.TestCase):
 
     def fixture(self, **changes):
         options = dict(spec=self.spec, tenants=self.tenants, base='http://127.0.0.1:8000', sql=self.sql, until=None,
-                       window_seconds=300, post_batch=self.save)
+                       window_seconds=300, post_batch=self.save,
+                       logical_devicestatus_count=self.count_devicestatus)
         return h.run(**(options | changes))
+
+    def count_devicestatus(self, base, tenant, devices, first_ms, until):
+        docs = self.store.get(tenant['id'], {}).get('/api/v1/devicestatus', [])
+        first = h._iso(first_ms)
+        return sum(doc['device'] in devices and doc['created_at'] >= first for doc in docs)
 
     def red(self, test, *patches):
         with unittest.mock.patch.multiple(V, **dict(patches)):
@@ -557,6 +563,33 @@ class HistoryV2(unittest.TestCase):
             self.assertEqual(len(keys), len(set(keys)))
         share = {k: V.identity_share(self.sample(k)) for k in L.KINDS}
         self.assertTrue(share['loop'] < 0.01 and share['trio'] < 0.025 and share['aaps'] == 0, share)
+
+    def test_sealed_readback_uses_edge_count_and_marks_aggregates_unavailable(self):
+        tenant = self.tenants[0]
+        spec = dict(self.spec, phaseSpreadMs=299_000, deepHistoryTenants=1, deepHistoryDays=4, cgmOnlyPercent=0)
+        options = dict(tenants=[tenant], spec=spec)
+        self.fixture(**options)
+        docs = self.store[tenant['id']]['/api/v1/devicestatus']
+
+        def hot_sql(query):
+            if '"nsdemo_devicestatus"."devicestatus"' not in query:
+                return self.sql(query)
+            doc = docs[-1]
+            return f"{tenant['id']}\t1\t{len(json.dumps(doc))}\t{doc['uploader']['battery']}"
+
+        def count(base, row, devices, first_ms, until):
+            self.assertEqual(h._iso(first_ms), docs[0]['created_at'])
+            return self.count_devicestatus(base, row, devices, first_ms, until)
+
+        with unittest.mock.patch.object(h, '_logical_devicestatus_count', count):
+            receipt = self.fixture(**options, verify_only=True, sql=hot_sql, logical_devicestatus_count=None)
+        self.assertEqual(receipt['tenants'][0]['devicestatus'], len(docs))
+        self.assertNotIn('dsBattery', receipt['tenants'][0])
+        self.assertIsNone(receipt['collections']['devicestatus']['storedDocBytes'])
+        self.assertIsNone(receipt['roles']['deep']['devicestatus']['storedDocBytes'])
+        with self.assertRaisesRegex(ValueError, 'M7_HISTORY_READBACK_MISMATCH'):
+            self.fixture(**options, verify_only=True, sql=hot_sql,
+                         logical_devicestatus_count=lambda *args: len(docs) - 1)
 
     def test_seed_readback_restore_and_mismatch(self):
         receipt = self.fixture()

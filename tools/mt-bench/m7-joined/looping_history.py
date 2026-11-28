@@ -516,8 +516,9 @@ def census(sql, tables, at, horizon):
     return census_for(sql, tables, at, horizon, DEVICE, DS_DEVICES)
 
 
-def census_for(sql, tables, at, horizon, DEVICE, DS_DEVICES):
-    """Per-tenant rows, bytes and checked sums of one looping mode's marker (v1 or v2)."""
+def census_for(sql, tables, at, horizon, DEVICE, DS_DEVICES, *, logical_counts=None):
+    """Per-tenant marker census. Live looping-v2 supplies counts from the tenant edge.
+    SQL-only callers use the original hot fixture census for historical readback."""
     fields = " || ',' || ".join(f"(doc->>'{k}')" for k in h.FIELDS)
     measured = collections.defaultdict(dict)
     for line in sql(f"""SELECT tenant_id::text, count(*), sum(pg_column_size(doc)),
@@ -531,7 +532,13 @@ def census_for(sql, tables, at, horizon, DEVICE, DS_DEVICES):
     for line in sql(f"""SELECT tenant_id::text, count(*), sum(pg_column_size(doc)), sum((doc->'uploader'->>'battery')::bigint)
         FROM {tables['devicestatus']} WHERE doc->>'device' IN ({devices}) GROUP BY tenant_id;""").splitlines():
         tenant, rows, size, battery = line.split('\t')
-        measured[tenant].update(devicestatus=int(rows), devicestatusBytes=int(size), dsBattery=int(battery))
+        if logical_counts is None:
+            measured[tenant].update(devicestatus=int(rows), devicestatusBytes=int(size), dsBattery=int(battery))
+        else:
+            measured[tenant].update(devicestatusHot=int(rows), devicestatusHotBytes=int(size), dsBatteryHot=int(battery))
+    if logical_counts is not None:
+        require(measured.keys() <= logical_counts.keys(), 'FOREIGN_TENANT')
+        h.apply_logical_devicestatus_counts(measured, logical_counts)
     for line in sql(f"""SELECT tenant_id::text, count(*), sum(pg_column_size(doc)),
         round(coalesce(sum((doc->>'insulin')::numeric),0)*100), coalesce(sum((doc->>'carbs')::numeric),0)
         FROM {tables['treatments']} WHERE doc->>'enteredBy'='{DEVICE}' GROUP BY tenant_id;""").splitlines():
@@ -577,7 +584,7 @@ def run(spec, tenants, base, sql, until, window_seconds, *, verify_only=False, p
 
 
 def seed_and_verify(g, spec, tenants, base, sql, until, window_seconds, *, verify_only=False, post_batch=h.post,
-                    now=time.time, bulk=None):
+                    now=time.time, bulk=None, logical_devicestatus_count=None):
     """Seed through the API and read back, for a looping generator module `g` (this one or looping_history_v2)."""
     g.validate(spec)
     require(tenants and type(window_seconds) is int and window_seconds >= 0, 'INPUT')
@@ -597,12 +604,20 @@ def seed_and_verify(g, spec, tenants, base, sql, until, window_seconds, *, verif
     seeded_ids = {row['id'] for row in roster[:seeded]}
     empty_ids = {row['id'] for row in roster[seeded:]}
     tables = h._tables(sql)
+    oldest = anchor - (max(g.DAYS, spec['deepHistoryDays'], spec.get('historyDays', 0)) * g.CYCLES_PER_DAY - 1) * STEP_MS
+    first_ms = min(anchor - phase_ms(spec, i) - (g.days_for(spec, role[i]) * g.CYCLES_PER_DAY - 1) * STEP_MS
+                   for i in range(seeded))
 
     def inspect():
         at = int(now() * 1000)
         horizon = max(window_seconds*1000, math.ceil(until*1000)-at if until is not None else 0)
         require(anchor <= at and at + horizon - anchor <= h.MAX_STALE_4W_MS, 'OUTSIDE_CLINICAL_WINDOW')
-        measured = g.census(sql, tables, at, horizon)
+        counts = {}
+        if logical_devicestatus_count is not None:
+            counts['logical_counts'] = {
+                t['id']: logical_devicestatus_count(base, t, g.DS_DEVICES, first_ms, until) for t in roster
+            }
+        measured = g.census(sql, tables, at, horizon, **counts)
         require(not empty_ids.intersection(measured), 'UNSEEDED_TENANT_HAS_HISTORY')
         require(measured.keys() <= {t['id'] for t in roster}, 'FOREIGN_TENANT')
         return at, measured
@@ -618,7 +633,8 @@ def seed_and_verify(g, spec, tenants, base, sql, until, window_seconds, *, verif
 
     def complete(i, value):
         want = expect(i)
-        return all(value.get(k, 0) == want[k] for k in g.CHECKED)
+        fields = g.CHECKED if 'devicestatusUnavailable' not in value else tuple(k for k in g.CHECKED if k != 'dsBattery')
+        return all(value.get(k, 0) == want[k] for k in fields)
 
     index = {t['id']: i for i, t in enumerate(roster)}
     require(all(complete(index[t], v) for t, v in measured.items()), 'READBACK_MISMATCH')
@@ -626,7 +642,6 @@ def seed_and_verify(g, spec, tenants, base, sql, until, window_seconds, *, verif
     if missing:
         require(not verify_only, 'RESTORED_ROWS_MISSING')
         ids = ','.join("'" + t['id'] + "'" for _, t in missing)
-        oldest = anchor - (max(g.DAYS, spec['deepHistoryDays'], spec.get('historyDays', 0)) * g.CYCLES_PER_DAY - 1) * STEP_MS
         collisions = sql(f"""SELECT DISTINCT tenant_id::text FROM {tables['entries']}
             WHERE tenant_id::text IN ({ids}) AND doc->>'type'='sgv' AND doc->>'device' IS DISTINCT FROM '{g.DEVICE}'
               AND jsonb_typeof(doc->'date')='number' AND (doc->>'date')::bigint BETWEEN {oldest} AND {anchor};""").splitlines()
@@ -671,14 +686,25 @@ def seed_and_verify(g, spec, tenants, base, sql, until, window_seconds, *, verif
     per_tenant = []
     for i, tenant in enumerate(roster):
         value = measured.get(tenant['id'], {})
-        logical.update((tenant['host'] + ':' + json.dumps({k: value.get(k, 0) for k in g.CHECKED}, sort_keys=True) + '\n').encode())
+        checked = {k: value.get(k, 0) for k in g.CHECKED}
+        if 'devicestatusUnavailable' in value:
+            del checked['dsBattery']
+            checked['devicestatusUnavailable'] = value['devicestatusUnavailable']
+        logical.update((tenant['host'] + ':' + json.dumps(checked, sort_keys=True) + '\n').encode())
         per_tenant.append(dict(ordinal=i, role=role[i] if i < seeded else 'unseeded', **value))
     total = lambda k, rows=per_tenant: sum(r.get(k, 0) for r in rows)
+    def collections(rows):
+        result = {c: dict(rows=total(c, rows), storedDocBytes=total(c + 'Bytes', rows))
+                  for c in ('entries', 'devicestatus', 'treatments', 'profile')}
+        unavailable = next((row['devicestatusUnavailable'] for row in rows if 'devicestatusUnavailable' in row), None)
+        if unavailable:
+            result['devicestatus'].update(storedDocBytes=None, unavailable=unavailable)
+        return result
+
     by_role = {}
     for r in sorted({p['role'] for p in per_tenant}):
         rows = [p for p in per_tenant if p['role'] == r]
-        by_role[r] = dict(tenants=len(rows), **{c: dict(rows=total(c, rows), storedDocBytes=total(c + 'Bytes', rows))
-                                                 for c in ('entries', 'devicestatus', 'treatments', 'profile')})
+        by_role[r] = dict(tenants=len(rows), **collections(rows))
     return dict(version=1, history=spec, observedUnixMs=at, anchorAgeMs=at-anchor,
                 eligibilityThroughUnixMs=max(at+window_seconds*1000, math.ceil(until*1000) if until else 0),
                 measuredWindowSeconds=window_seconds, coldEntriesLookbackMs=h.LOOKBACK_MS,
@@ -686,9 +712,7 @@ def seed_and_verify(g, spec, tenants, base, sql, until, window_seconds, *, verif
                                    if r == 'unseeded' else g.rows_per_tenant(spec, r)) for r in by_role},
                 seededBatches=len(missing), logicalSha256=logical.hexdigest(),
                 rows=total('entries'), activeRows=total('activeRows'), storedDocBytes=total('entriesBytes'),
-                collections={k: dict(rows=total(k), storedDocBytes=total(k + 'Bytes'))
-                             for k in ('entries', 'devicestatus', 'treatments', 'profile')},
-                roles=by_role, tenants=per_tenant)
+                collections=collections(per_tenant), roles=by_role, tenants=per_tenant)
 
 
 def main():
