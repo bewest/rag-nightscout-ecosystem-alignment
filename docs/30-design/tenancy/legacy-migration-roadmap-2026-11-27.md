@@ -368,11 +368,9 @@ platform's orchestration chains them: a script, a Job, a workflow, or an SRE run
   verified state, catch-up only inside rollback, clean-period streaks) become signals in `status` and
   in the receipts. `status` shows the active side, whether delivery is on for each side, follower lag
   and the last comparison, so a query can catch problems such as "delivery on both sides".
-- **Example flip:** compare → route to multitenant → curl the hostname and see multitenant answer →
-  legacy inactive → delivery on → follow off. There is no 502 window: legacy serves until the route has
-  switched.
-- **Example rollback:** delivery off → legacy active → catch-up (if wanted) → route to legacy. For a
-  vendor-source tenant, legacy pulls the vendor's readings again; a comparison is a signal, not a gate.
+- **Example flip:** *superseded by the order in "Rulings after LM-K2" below.*
+- **Example rollback:** *superseded by the order in "Rulings after LM-K2" below.* For a vendor-source
+  tenant, legacy pulls the vendor's readings again; a comparison is a signal, not a gate.
 - **The comparator covers clinical data and settings only.** Delivery settings are never compared,
   because shadow deliberately has none.
 - **Vendor sources are read from the tenant environment by the connector pool**, as a single site's
@@ -398,6 +396,24 @@ platform's orchestration chains them: a script, a Job, a workflow, or an SRE run
     active side, follower lag, comparator result and age, and whether the last receipt was ok;
   - a batch is `xargs -P N` over the list.
   The runbook shows this pattern.
+- **Rulings after LM-K2 (maintainer, 2026-11-27):**
+  - **Connectors write as a per-tenant connector subject** holding read and create, never the root
+    secret. This is the single-site pattern: nightscout-connect uses the API secret once to create or
+    reuse its own subject, then works with that subject's token
+    (`externals/nightscout-connect/lib/sources/nightscout.js:147-180`).
+  - **Retire has no route check.** Whether a hostname routes to legacy is the edge's concern. `status`
+    already flags "routed to an inactive legacy", and the runbook checks it before `retire`.
+  - **Flip order: make the new side active, switch the route, then deactivate the old side.**
+    1. `compare`
+    2. `delivery-on` (multitenant active; nothing is routed to it yet)
+    3. `route-multitenant`, then check the hostname answers from multitenant
+    4. `legacy-inactive`
+    5. `follow-off`
+    
+    Both sides may alarm between steps 2 and 4: a duplicate alarm for minutes, never a missing one.
+    Rollback mirrors it: `legacy-active`, `catch-up`, `route-legacy` with its check, `delivery-off`.
+  - **Rollback ends at `delivery-off`.** To shadow again for a later flip, the operator runs the
+    ordinary `follow-on` step from the shadow section; rollback does not include it.
 - **Timing:** the candidate being frozen in session 1f carries the bundled controller unchanged. The
   migration tooling is opt-in and changes no existing tenant. A follow-up lane (LM-K2) makes the steps
   independent.
