@@ -483,11 +483,11 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
         selected_control['fixture'] = fixture
     if fresh_copy is not None:
         selected_control['freshCopy'] = fresh_copy
-    if stage_bounds:
-        selected_control['stageBounds'] = stage_bounds   # diagnostic stop bounds (stage_bounds.py), not a gate
         pre = k.document(output/'preflight.json')
         pre['identity']['fixture']['mode'] = 'fresh-copy'
         k.write(output/'preflight.json', pre)
+    if stage_bounds:
+        selected_control['stageBounds'] = stage_bounds   # diagnostic stop bounds (stage_bounds.py), not a gate
     k.write(output/'lifecycle-input.json',selected_control)
     native_join.prepare_case(output,selection)
     instance = {'config':str(output/'native-run-template.json'),'render':str(output/'render.json'),
