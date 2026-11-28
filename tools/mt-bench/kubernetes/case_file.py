@@ -27,6 +27,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / 'm7-joined'), str(HERE / 'connectors')]
 import stage_bounds
 import tenant_sets
+import rolling_restart
 TARGETS = ('paid', 'prepaid', 'kind')
 LAYOUTS = ('document', 'lean')
 SHA = re.compile(r'[0-9a-f]{40}')
@@ -36,7 +37,7 @@ HOST_LABEL = 'kubernetes.io/hostname'
 POOL_LABEL = 'doks.digitalocean.com/node-pool'
 TOP = {'version', 'name', 'campaign', 'caseName', 'base', 'pins', 'storageLayout', 'tenants', 'slices', 'apiReplicas',
        'pools', 'postgresSizing', 'resources', 'controllerResources', 'postgresSettings', 'evaluator', 'workload', 'population', 'freshCopy', 'store', 'target', 'launch', 'notes', 'storageKeysNamespace',
-       'runProfile', 'sets', 'k3', 'stageBounds', 'catalogue'}
+       'runProfile', 'sets', 'k3', 'stageBounds', 'catalogue', 'rollingRestart'}
 # Decision run-profiles-by-question: a storage-and-latency case primes no viewer sockets (and has no priming stage);
 # a service-envelope case primes the base manifest's viewers. The default keeps today's primed case.
 RUN_PROFILES = ('storage-latency', 'service-envelope')
@@ -142,6 +143,12 @@ def validate(case):
             stage_bounds.validate(case['stageBounds'])
         except ValueError:
             need(False, 'CASE_STAGE_BOUNDS')
+    if 'rollingRestart' in case:
+        try:
+            rolling_restart.validate(case['rollingRestart'])
+        except ValueError:
+            need(False, 'CASE_ROLLING_RESTART')
+        need(case.get('runProfile', 'service-envelope') == 'service-envelope', 'CASE_ROLLING_RESTART_NEEDS_VIEWERS')
     if k_case(case):
         validate_k(case)
     else:
@@ -242,6 +249,12 @@ def build_manifest(case, *, check_git=True):
     if run_profile == 'storage-latency':
         profile['workload']['logicalPollingClients'] = 0
         profile['workload'].pop('viewerSetup', None)
+    if 'rollingRestart' in case:
+        # The measured window is the case's loadSeconds; the load runs on for the restart segment (plan section 9).
+        need(type(profile['workload'].get('loadSeconds')) is int, 'CASE_ROLLING_RESTART_LOAD_SECONDS')
+        spec = dict(case['rollingRestart'], windowSeconds=profile['workload']['loadSeconds'])
+        profile['workload']['rollingRestart'] = spec
+        profile['workload']['loadSeconds'] += spec['segmentSeconds']
     if k_case(case):
         need(profile['workload'].get('driverShape') in ('looping-v1', 'looping-v2'), 'CASE_SETS_REQUIRE_LOOPING_DRIVER')
         need(profile['workload'].get('catchupGate') is not None, 'CASE_K_CATCHUP_GATE')

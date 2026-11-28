@@ -759,6 +759,7 @@ def execute(d, c, objects, client, load=False, recovery=False):
     midpoint = None
     cancel = threading.Event()
     midpoint_failure = []
+    restarter = None
     def capture_midpoint():
         while not cancel.wait(.1):
             if (out / '.window').exists():
@@ -810,6 +811,9 @@ def execute(d, c, objects, client, load=False, recovery=False):
                 ordinary = looping_driver.annotate(c['history'], tenants, ordinary)
             env['TENANTS_FILE'] = str(jwt_tenants.write(out / 'k6-tenants.private.json', ordinary))
             load_process_started = time.time()
+            if settings.get('rollingRestart'):
+                import rolling_restart
+                restarter = rolling_restart.start(settings['rollingRestart'], client, out, cancel)
             if 'driverPlan' in settings:
                 if c.get('nativeLoad') is not None:
                     import native_join
@@ -843,6 +847,14 @@ def execute(d, c, objects, client, load=False, recovery=False):
                 k.write(out/'probe-exit.json', {'verdict':'UNMEASURED', 'code':'K8S_PROBE_DRAIN_DEADLINE',
                                                 'returncode':process.returncode})
             reported = probe_drain(out / 'probe.json')
+            if restarter is not None:
+                restarter.join(timeout=60)
+                try:
+                    window = json.loads((out / 'probe.json').read_bytes()).get('window')
+                except (OSError, ValueError):
+                    window = None
+                import rolling_restart
+                rolling_restart.finish(out, window)
             drain_end_ms = max(drain_end_ms, reported.get('endMs', 0))
             # Observers and the stored-write reconciliation close at the probe's drain end, on the monotonic clock.
             drain_end = time.monotonic() + (drain_end_ms / 1000 - time.time())
