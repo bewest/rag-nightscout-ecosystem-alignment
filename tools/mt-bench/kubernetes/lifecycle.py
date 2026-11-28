@@ -14,6 +14,7 @@ import candidate
 import run_cleanup
 import scheduling
 import fixture_copy
+import stage_bounds
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "m7-joined"))
 from auto_catalog import auto_catalog
 import point_results
@@ -361,7 +362,15 @@ try:
     # Vault becomes Ready after the provision Job initializes it. The app
     # roles can then start independently of synthetic tenant creation.
     step('provision')
-    wait_job('provision', waits['provisionReadySeconds'])
+    commissioning=(cfg.get('stageBounds') or {}).get('commissioning')
+    began_provision=time.monotonic()
+    try:
+        wait_job('provision', min(waits['provisionReadySeconds'], commissioning or waits['provisionReadySeconds']))
+    except RuntimeError as stalled:
+        if commissioning and str(stalled)=='K8S_JOB_DEADLINE_PROVISION' and commissioning<waits['provisionReadySeconds']:
+            stage_bounds.write_stop(live,'commissioning',commissioning,time.monotonic()-began_provision,None,'job/provision')
+            raise stage_bounds.StageStop('commissioning',commissioning) from None
+        raise
     if reuse and reuse.get('forward'):
         bootstrap = k(['logs', 'job/provision', '-n', ns, '-c', 'bootstrap'], private=True)
         put('fixture-forward.json', fixture_copy.migration_receipt(bootstrap, reuse['forward']))
@@ -467,9 +476,10 @@ finally:
         put('scheduling-unavailable.json', {'status':'UNMEASURED','reason':type(error).__name__})
     if nsuid or trustuid:
         try:
-            result=run_cleanup.cleanup(lambda argv:command(rpc+argv,timeout=min(150,max(1,cleanup-time.time()-2))).decode(),ns,rid,
-                                       scoped=run_cleanup.FIXTURE_SCOPED if reuse else run_cleanup.CLUSTER_SCOPED)
-            put('absence.json',{**result,'namespaceUid':nsuid,'trustUid':trustuid,'verifiedAt':timestamp()})
+            # A stage that stopped at its bound keeps the namespace for diagnosis; the supervisor's deadline deletes it.
+            result=stage_bounds.cleanup_unless_held(live,lambda:run_cleanup.cleanup(lambda argv:command(rpc+argv,timeout=min(150,max(1,cleanup-time.time()-2))).decode(),ns,rid,
+                                       scoped=run_cleanup.FIXTURE_SCOPED if reuse else run_cleanup.CLUSTER_SCOPED))
+            if result is not None:put('absence.json',{**result,'namespaceUid':nsuid,'trustUid':trustuid,'verifiedAt':timestamp()})
         except run_cleanup.CleanupFailed as error:cleanup_errors.append({'scope':'absence','code':'K8S_CLEANUP_LEFTOVER','leftovers':error.leftovers})
         except Exception as error:cleanup_errors.append({'scope':'cleanup','code':type(error).__name__})
     if (live/'native-unit.json').exists():

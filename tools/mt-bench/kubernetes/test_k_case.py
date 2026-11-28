@@ -1,0 +1,99 @@
+"""H8 K profile: sets, k3, stageBounds, the catalogue pin and the refusals before workload entry; H9 sets in the case."""
+import copy
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+import case_file
+import standard_case
+import test_case_file as tc
+
+LEDGERS = {kind: format(i + 1, '064x') for i, kind in enumerate(('entries', 'treatments', 'devicestatus', 'profile'))}
+SETS = {'served': [[0, 900]], 'follower': [[900, 1000]]}
+
+
+def k_case(tmp, **changes):
+    c = tc.case(tmp)
+    c['workload'] = {'driverShape': 'looping-v2', 'catchupGate': {'deadlineSeconds': 296}, 'loadSeconds': 600}
+    c.update(sets=copy.deepcopy(SETS), k3={'count': 100, 'cadenceSeconds': 300}, catalogue=dict(LEDGERS),
+             stageBounds={'restore': 797, 'catchup': 296})
+    c.update(changes)
+    builder = Path(tmp) / 'builder.json'
+    receipt = json.loads(builder.read_bytes())
+    receipt['catalogue'] = dict(LEDGERS)
+    builder.write_text(json.dumps(receipt))
+    return c
+
+
+class KCase(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+
+    def build(self, **changes):
+        return case_file.build_manifest(k_case(self.tmp.name, **changes), check_git=False)
+
+    def refuses(self, code, **changes):
+        with self.assertRaisesRegex(case_file.CaseError, code):
+            self.build(**changes)
+
+    def test_a_k_case_carries_the_sets_the_bounds_and_the_follower_share(self):
+        m = self.build()
+        profile = m['standard']['profile']
+        self.assertEqual(profile['population']['sets'], SETS)
+        self.assertEqual((profile['population']['ordinaryRosterTenants'], profile['population']['connectorShare']), (900, 0.1))
+        self.assertEqual(m['standard']['stageBounds'], {'restore': 797, 'catchup': 296})
+        self.assertEqual(profile['workload']['runProfile'], 'service-envelope')
+        group = standard_case.connector_group(profile)
+        self.assertEqual((group['order'], group['sets']), ('host', SETS), 'the connector group is the follower set, in host order')
+
+    def test_sets_that_overlap_or_leave_the_roster_are_refused_at_validation(self):
+        self.refuses('CASE_SETS_OVERLAP', sets={'served': [[0, 901]], 'follower': [[900, 1000]]})
+        self.refuses('CASE_SETS_OUT_OF_RANGE_FOLLOWER', sets={'served': [[0, 900]], 'follower': [[900, 1001]]})
+        self.refuses('CASE_SETS_SERVED_NOT_PREFIX', sets={'served': [[1, 900]], 'follower': [[900, 1000]]})
+
+    def test_the_follower_count_is_the_follower_set(self):
+        self.refuses('CASE_K3_COUNT_IS_THE_FOLLOWER_SET', k3={'count': 300, 'cadenceSeconds': 300})
+        self.refuses('CASE_K3', k3={'count': 100})
+
+    def test_a_catalogue_or_checksum_mismatch_is_refused_before_workload_entry(self):  # control (a)
+        other = dict(LEDGERS, entries='f' * 64)
+        self.refuses('CASE_CATALOGUE_MISMATCH', catalogue=other)
+        self.refuses('CASE_CATALOGUE', catalogue={'entries': 'short'})
+
+    def test_a_warm_up_storage_request_before_the_window_is_refused(self):  # control (b)
+        for key in ('warmupSeconds', 'cacheWarmUp'):
+            self.refuses('CASE_WARMUP_BEFORE_WINDOW', workload={'driverShape': 'looping-v2', 'catchupGate': {}, key: 60})
+
+    def test_a_time_only_drain_is_refused_not_dropped(self):  # control (c)
+        self.refuses('CASE_DRAIN_SECONDS', workload={'driverShape': 'looping-v2', 'catchupGate': {}, 'drainSeconds': 300})
+        # a K base that still carries the retired window is refused too
+        base = Path(self.tmp.name) / 'base.json'
+        c = k_case(self.tmp.name)
+        doc = json.loads(base.read_bytes())
+        doc['standard']['profile']['workload']['drainSeconds'] = 300
+        base.write_text(json.dumps(doc))
+        with self.assertRaisesRegex(case_file.CaseError, 'CASE_DRAIN_SECONDS_IN_BASE'):
+            case_file.build_manifest(c, check_git=False)
+        # a case without sets keeps today's behaviour: the old window is dropped
+        plain = case_file.build_manifest(tc.case(self.tmp.name), check_git=False)
+        self.assertNotIn('drainSeconds', plain['standard']['profile']['workload'])
+
+    def test_a_k_case_runs_the_service_envelope_with_looping_driver_and_catch_up(self):
+        self.refuses('CASE_K_RUN_PROFILE', runProfile='storage-latency')
+        self.refuses('CASE_SETS_REQUIRE_LOOPING_DRIVER', workload={'catchupGate': {}})
+        self.refuses('CASE_K_CATCHUP_GATE', workload={'driverShape': 'looping-v2'})
+
+    def test_k_fields_need_sets_and_bounds_are_stages(self):
+        c = tc.case(self.tmp.name)
+        c['k3'] = {'count': 1, 'cadenceSeconds': 300}
+        with self.assertRaisesRegex(case_file.CaseError, 'CASE_K_FIELD_WITHOUT_SETS'):
+            case_file.validate(c)
+        self.refuses('CASE_STAGE_BOUNDS', stageBounds={'window': 10})
+        # k2 (the cohort case) is a track-2 field and is not accepted yet
+        self.refuses('CASE_UNKNOWN_FIELD:k2', k2={})
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -53,6 +53,39 @@ class Selection(unittest.TestCase):
         self.assertTrue(all(o['metadata']['labels']['nightscout.org/run-id'] == 'r1' for o in objs))
 
 
+class FollowerSets(unittest.TestCase):
+    """H9: the follower group is `sets.follower` (ordinals over the roster in host order), disjoint from served."""
+
+    def pop(self, sets, ordinary, share, n=20):
+        return {'provisionedTenants': n, 'ordinaryRosterTenants': ordinary, 'connectorShare': share, 'sets': sets}
+
+    def test_followers_are_the_named_ordinals_in_host_order_not_the_roster_tail(self):
+        rows = roster(20)
+        pop = self.pop({'served': [[0, 2]], 'follower': [[2, 5]]}, 2, 0.15)
+        chosen = connectors.select(rows, pop, 'host')
+        by_host = sorted(rows, key=lambda r: r['host'])
+        self.assertEqual([r['host'] for r in chosen], [r['host'] for r in by_host[2:5]])
+        self.assertEqual([r['site'] for r in chosen], ['s0', 's1', 's2'])
+        tail = connectors.select(rows, {'provisionedTenants': 20, 'ordinaryRosterTenants': 17, 'connectorShare': 0.15}, 'host')
+        self.assertNotEqual([r['host'] for r in chosen], [r['host'] for r in tail], 'without sets the tail is taken, as before')
+
+    def test_the_served_and_follower_sets_never_overlap(self):
+        # An overlapping, out-of-range or non-prefix set is refused at validation, before any workload entry.
+        for sets, code in (({'served': [[0, 10]], 'follower': [[9, 12]]}, 'SETS_OVERLAP'),
+                           ({'served': [[0, 10]], 'follower': [[18, 21]]}, 'SETS_OUT_OF_RANGE_FOLLOWER'),
+                           ({'served': [[1, 10]], 'follower': [[10, 12]]}, 'SETS_SERVED_NOT_PREFIX'),
+                           ({'served': [[0, 10]], 'follower': [[12, 14], [13, 15]]}, 'SETS_OVERLAP'),
+                           ({'follower': [[10, 12]]}, 'SETS_FIELDS')):
+            with self.assertRaisesRegex(ValueError, code):
+                connectors.validate(self.pop(sets, 10, 0.1))
+
+    def test_the_counts_must_match_the_sets(self):
+        with self.assertRaisesRegex(ValueError, 'SETS_FOLLOWER_SHARE'):
+            connectors.validate(self.pop({'served': [[0, 10]], 'follower': [[10, 13]]}, 10, 0.1))
+        with self.assertRaisesRegex(ValueError, 'SETS_SERVED_ORDINARY'):
+            connectors.validate(self.pop({'served': [[0, 10]], 'follower': [[10, 12]]}, 11, 0.1))
+
+
 class Profile(unittest.TestCase):
     def base(self):
         p = json.loads((HERE.parent / 'workloads' / 'small.json').read_text())

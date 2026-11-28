@@ -24,7 +24,9 @@ import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parent / 'm7-joined')]
+sys.path[:0] = [str(HERE), str(HERE.parent / 'm7-joined'), str(HERE / 'connectors')]
+import stage_bounds
+import tenant_sets
 TARGETS = ('paid', 'prepaid', 'kind')
 LAYOUTS = ('document', 'lean')
 SHA = re.compile(r'[0-9a-f]{40}')
@@ -34,10 +36,19 @@ HOST_LABEL = 'kubernetes.io/hostname'
 POOL_LABEL = 'doks.digitalocean.com/node-pool'
 TOP = {'version', 'name', 'campaign', 'caseName', 'base', 'pins', 'storageLayout', 'tenants', 'slices', 'apiReplicas',
        'pools', 'postgresSizing', 'resources', 'controllerResources', 'postgresSettings', 'evaluator', 'workload', 'population', 'freshCopy', 'store', 'target', 'launch', 'notes', 'storageKeysNamespace',
-       'runProfile'}
+       'runProfile', 'sets', 'k3', 'stageBounds', 'catalogue'}
 # Decision run-profiles-by-question: a storage-and-latency case primes no viewer sockets (and has no priming stage);
 # a service-envelope case primes the base manifest's viewers. The default keeps today's primed case.
 RUN_PROFILES = ('storage-latency', 'service-envelope')
+
+
+# A K case (round 3) is one with `sets`: the served and follower tenants of one frozen 3k run. Its refusals happen at
+# validation, before the workload is entered.
+WARMUP = re.compile('warm', re.I)
+
+
+def k_case(case):
+    return 'sets' in case
 
 
 LAUNCH_FIELDS = {'context', 'ownerLabel', 'appHourlyUsd', 'pgHourlyUsd', 'appCount', 'pgCount', 'ceilingUsd', 'port',
@@ -123,7 +134,39 @@ def validate(case):
         need('storeStorageClass' not in target or NAME.fullmatch(target['storeStorageClass']), 'CASE_KIND_STORE_CLASS')
         need('pullSecretSource' not in target or (isinstance(target['pullSecretSource'], dict)
              and set(target['pullSecretSource']) == {'namespace', 'name'}), 'CASE_KIND_PULL_SECRET_SOURCE')
+    # The workload may never carry the retired time-only drain (decision drain-ends-on-condition); a case refuses it
+    # instead of dropping it silently.
+    need('drainSeconds' not in case.get('workload', {}), 'CASE_DRAIN_SECONDS')
+    if 'stageBounds' in case:
+        try:
+            stage_bounds.validate(case['stageBounds'])
+        except ValueError:
+            need(False, 'CASE_STAGE_BOUNDS')
+    if k_case(case):
+        validate_k(case)
+    else:
+        need('k3' not in case and 'catalogue' not in case, 'CASE_K_FIELD_WITHOUT_SETS')
     return case
+
+
+def validate_k(case):
+    """The K profile (service-envelope): disjoint served and follower sets inside the roster, a follower count that is the
+    follower set, no warm-up before the window and no time-only drain."""
+    try:
+        parsed = tenant_sets.validate(case['sets'], case['tenants'])
+    except ValueError as error:
+        raise CaseError('CASE_' + str(error)[len('K8S_'):]) from error
+    need(case.get('runProfile', 'service-envelope') == 'service-envelope', 'CASE_K_RUN_PROFILE')
+    k3 = case.get('k3')
+    need(isinstance(k3, dict) and set(k3) == {'count', 'cadenceSeconds'}
+         and all(type(v) is int and v > 0 for v in k3.values()), 'CASE_K3')
+    need(k3['count'] == tenant_sets.size(parsed['follower']), 'CASE_K3_COUNT_IS_THE_FOLLOWER_SET')
+    # (b) a warm-up storage request before the window: the workload is catch-up, connection setup, the window.
+    workload = case.get('workload', {})
+    need(not any(WARMUP.search(key) for key in workload), 'CASE_WARMUP_BEFORE_WINDOW')
+    catalogue = case.get('catalogue')
+    need(isinstance(catalogue, dict) and catalogue and all(isinstance(k, str) and re.fullmatch('[0-9a-f]{64}', str(v))
+         for k, v in catalogue.items()), 'CASE_CATALOGUE')
 
 
 def load(path):
@@ -182,6 +225,14 @@ def build_manifest(case, *, check_git=True):
     pop = profile['population']
     pop['provisionedTenants'] = pop['ordinaryRosterTenants'] = case['tenants']
     pop.update(case.get('population', {}))
+    if k_case(case):
+        # Served and follower tenants are named sets of the roster in host order (connectors.py reads sets.follower,
+        # not the roster tail); the ordinary roster is the served prefix and the connector share is the follower set.
+        parsed = tenant_sets.validate(case['sets'], case['tenants'])
+        pop.update(sets=copy.deepcopy(case['sets']), ordinaryRosterTenants=tenant_sets.size(parsed['served']),
+                   connectorShare=tenant_sets.size(parsed['follower']) / case['tenants'])
+        # (c) a K case starts from a base that has no time-only drain; it is refused, not dropped.
+        need('drainSeconds' not in profile['workload'], 'CASE_DRAIN_SECONDS_IN_BASE')
     # Base manifests written before decision drain-ends-on-condition carry the retired fixed window.
     profile['workload'].pop('drainSeconds', None)
     profile['workload'].update(case.get('workload', {}))
@@ -191,6 +242,11 @@ def build_manifest(case, *, check_git=True):
     if run_profile == 'storage-latency':
         profile['workload']['logicalPollingClients'] = 0
         profile['workload'].pop('viewerSetup', None)
+    if k_case(case):
+        need(profile['workload'].get('driverShape') in ('looping-v1', 'looping-v2'), 'CASE_SETS_REQUIRE_LOOPING_DRIVER')
+        need(profile['workload'].get('catchupGate') is not None, 'CASE_K_CATCHUP_GATE')
+    if 'stageBounds' in case:
+        s['stageBounds'] = dict(case['stageBounds'])
     base_tenants = read(case['base'])['standard']['profile']['population']['provisionedTenants']
     # Binding: slices, api, pools, sizing; the evaluator and api roleEnv come from the campaign case defaults.
     binding = s['caseDefaults']['binding']
@@ -221,6 +277,10 @@ def build_manifest(case, *, check_git=True):
     need(layout == case['storageLayout'], 'CASE_STORAGE_LAYOUT_BUILDER:' + layout)
     # A fixture image (fixture-files) is built for one roster size; its restore refuses any other.
     need(builder.get('tenants', case['tenants']) == case['tenants'], 'CASE_FIXTURE_TENANTS')
+    if k_case(case):
+        # (a) the fixture's catalogue ledgers are the ones the case was frozen with (the freeze notice's digests); the
+        # restore itself refuses a database whose ledgers differ (restore.cjs FIXTURE_FILES_CATALOGUE).
+        need(builder.get('catalogue') == case['catalogue'], 'CASE_CATALOGUE_MISMATCH')
     if check_git:
         subprocess.run(['git', '-C', str(HERE), 'merge-base', '--is-ancestor', source['harness'], pins['harness']], check=True)
     s['freshCopy'] = options = fresh_options(case, builder, s.get('freshCopy'))

@@ -40,6 +40,7 @@ import time
 HERE = Path(__file__).resolve().parent
 sys.path.append(str(HERE.parent / 'm7-joined'))
 import case_supervisor
+import stage_bounds
 import evidence_store
 import packet_seal
 import run_cleanup
@@ -420,7 +421,10 @@ class Controller:
         finally:
             stop.set()
             watcher.join(timeout=60)
-        cleanup = self.await_cleanup(rid, ns, released=True)
+        # A stage that stopped at its bound asks to keep its namespace: not released, so the supervisor acts on the
+        # stale heartbeat or the case deadline, whichever comes first.
+        held = stage_bounds.held(directory / 'runtime')
+        cleanup = self.await_cleanup(rid, ns, released=not held)
         directory.mkdir(parents=True, exist_ok=True)
         # Siblings the existing path writes next to the case (<rid>.failed-*/prepare-error.json, <rid>.inputs) belong
         # to this attempt's evidence too.
@@ -667,7 +671,7 @@ class StandardRunner:
                                            postgres_size=fixture.get('postgresSize'), launch=self.refuse_seed, **options)
         else:
             prepared = standard_case.prepare(Path(self.s['template']), Path(self.s['binding']), profile, directory,
-                                             fresh_copy=self.s.get('freshCopy'), **options)
+                                             fresh_copy=self.s.get('freshCopy'), stage_bounds=self.s.get('stageBounds'), **options)
         (inputs / 'preparation.json').write_bytes(jdump(prepared))
         if o.get('prepareOnly') or self.s.get('prepareOnly'):
             return {'state': 'scored', 'verdict': 'PREPARED', 'reason': 'prepare-only'}

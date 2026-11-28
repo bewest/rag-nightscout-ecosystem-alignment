@@ -362,6 +362,23 @@ class ControllerRuns(Base):
         self.assertNotIn('ns-c1-one-a1', self.kube.namespaces)
         self.assertEqual(done['one']['attempts'][0]['cleanup'], 'CLEANED')
 
+    def test_a_stage_that_stopped_at_its_bound_keeps_its_namespace_for_the_supervisor(self):
+        """H3: stage-stop.json with hold means the case is not released, so the supervisor (stale heartbeat or deadline)
+        decides; the namespace is still present when the controller stops waiting."""
+        class Stopped(Runner):
+            def run(self, case, rid, ns, directory, deadline):
+                outcome = Runner.run(self, case, rid, ns, directory, deadline)
+                (directory / 'runtime').mkdir(parents=True, exist_ok=True)
+                (directory / 'runtime/stage-stop.json').write_text(json.dumps({'stage': 'catchup', 'hold': True}))
+                return dict(outcome, state='failed')
+        campaign.RUNNERS['fake'] = Stopped
+        m = manifest(runner='fake', cases=[{'name': 'one'}], heartbeatGraceSeconds=0)
+        done = campaign.Controller(m, self.store, self.kube, workdir=self.tmp / 'work', sleep=lambda s: None,
+                                   heartbeat_seconds=0.05, sync_seconds=0, supervisor_wait=1, pod='pod-1').run()
+        self.assertFalse([c for c in self.kube.calls if c[:1] == ['annotate'] and 'nightscout.org/case-released=true' in c])
+        self.assertIn('ns-c1-one-a1', self.kube.namespaces)
+        self.assertEqual(done['one']['attempts'][0]['cleanup'], 'UNCONFIRMED')
+
     def test_attempts_are_bounded(self):
         self.store.put(campaign.case_prefix('c1', 'one') + 'status.json', json.dumps(
             {'case': 'one', 'state': 'running', 'attempts': [

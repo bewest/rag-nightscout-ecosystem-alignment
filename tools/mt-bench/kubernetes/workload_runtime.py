@@ -61,7 +61,7 @@ def connector_ids(c, tenants):
     sys.path.insert(0, str(Path(__file__).resolve().parent / 'connectors'))
     import connectors
     population = {'provisionedTenants': len(tenants), 'ordinaryRosterTenants': c['connectors']['ordinaryRosterTenants'],
-                  'connectorShare': c['connectors']['share']}
+                  'connectorShare': c['connectors']['share'], **({'sets': c['connectors']['sets']} if 'sets' in c['connectors'] else {})}
     return {row['id'] for row in connectors.select(tenants, population, c['connectors'].get('order'))}
 
 

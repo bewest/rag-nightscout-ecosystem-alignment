@@ -97,7 +97,7 @@ def plan(c, tenants, now=None):
     """The connector tenants and the three Secret payloads (private) for this run."""
     selected = c['connectors']
     population = {'provisionedTenants': len(tenants), 'ordinaryRosterTenants': selected['ordinaryRosterTenants'],
-                  'connectorShare': selected['share']}
+                  'connectorShare': selected['share'], **({'sets': selected['sets']} if 'sets' in selected else {})}
     rows = [dict(r, dataToken=r.get('dataToken') or r['token']) for r in tenants]
     chosen = connectors.select(rows, population, selected.get('order'))
     connectors.need(chosen, 'NO_CONNECTOR_TENANTS')

@@ -57,7 +57,7 @@ def render(case, out, controller_image=None):
         app_image=s['images']['app']['reference'], postgres_image=s['images']['postgres']['reference'],
         binding_extra=out/'binding.json', inspect=runner.inspect, node_pool=d.get('nodePool'), node_name=d.get('nodeName'),
         controller_job=(campaign.CONTROL_NS, campaign.controller_name(m)), window_seconds=window,
-        fresh_copy=s['freshCopy'])
+        fresh_copy=s['freshCopy'], stage_bounds=s.get('stageBounds'))
     observed = preflight.case(directory, port_range=m['controllerPortRange'], window_seconds=window)
     save(out/'case-preflight.json', observed)
     if observed['verdict'] != 'PASS':

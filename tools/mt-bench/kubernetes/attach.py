@@ -28,14 +28,29 @@ cfg['driver']['coreRepository']=str(core)
 k6=Path(control['k6'])
 cfg['driver'].update(k6=str(k6),k6Sha256=sha(k6));cfg['readonlyGuard']=str(Path(control['readonlyGuard']))
 cfg.update(context=e['context'],runId=e['runId'],namespace=ns,tenants=e['tenantCount'],deadlines={k:v.replace('+00:00','Z') for k,v in dl.items()})
+import stage_bounds
+STAGE_BOUNDS=control.get('stageBounds') or {}
+if STAGE_BOUNDS.get('viewer-priming'):
+    # execute.py waits for the viewers' first frames; its bound and the stop's directory travel in the environment.
+    os.environ.update(NS_STAGE_BOUND_VIEWER_PRIMING=str(STAGE_BOUNDS['viewer-priming']),NS_STAGE_STOP_DIR=str(live))
 def execute(label,args,deadline=1800):
     path=live/(label+'.log')
+    stage,stop=stage_bounds.effective(label,STAGE_BOUNDS)
+    if stop is not None:deadline=min(deadline,stop)
     remaining=min(deadline,until-time.time())
     if remaining<=0:raise RuntimeError('ATTACH_WORK_DEADLINE')
     write(live/(label+'-command-bound.json'), {'requestedSeconds':deadline, 'effectiveSeconds':remaining,
           'originalWorkUntil':dl['workUntil'], 'safetyMarginSeconds':5})
+    began=time.monotonic()
     with path.open('xb') as f:
-        result=subprocess.run([str(x) for x in args],stdout=f,stderr=subprocess.STDOUT,timeout=remaining)
+        try:
+            result=subprocess.run([str(x) for x in args],stdout=f,stderr=subprocess.STDOUT,timeout=remaining)
+        except subprocess.TimeoutExpired:
+            if stop is not None and remaining==stop:
+                # A diagnostic stop, not a verdict: report where the stage was and keep the namespace for diagnosis.
+                stage_bounds.write_stop(live,stage,stop,time.monotonic()-began,path.read_text(errors='replace')[-300:],str(path))
+                raise stage_bounds.StageStop(stage,stop) from None
+            raise
     if result.returncode:
         if label == 'load' and point and phase_actors.scored_failure(packet):
             return path

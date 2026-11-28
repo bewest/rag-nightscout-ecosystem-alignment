@@ -66,8 +66,11 @@ def connector_group(profile):
     if not population.get('connectorShare'):
         return None
     looping = profile['workload'].get('driverShape') in ('looping-v1', 'looping-v2')
-    return {'share': population['connectorShare'], 'order': 'host' if looping else 'roster',
-            'timing': population.get('connectorTiming', 'aid-v1')}
+    group = {'share': population['connectorShare'], 'order': 'host' if looping else 'roster',
+             'timing': population.get('connectorTiming', 'aid-v1')}
+    if 'sets' in population:
+        group['sets'] = population['sets']   # the follower group is sets.follower, not the roster tail
+    return group
 
 
 def continuation_capture(catalog, child, target_core):
@@ -220,7 +223,7 @@ def _launch(bound):
 def prepare(template_case, binding, profile_path, output, *, app_image, postgres_image=None,
             namespace_prefix=NAMESPACE_PREFIX, core=None, taint=None, inspect=None, fixture=None, node_name=None, resources_file=None, binding_extra=None,
             node_pool=None, writer_publication=None, next_points=(), controller_job=None, window_seconds=None,
-            fresh_copy=None):
+            fresh_copy=None, stage_bounds=None):
     output = output.resolve()
     inputs = (template_case, binding)
     k.need(all(not output.is_relative_to(path.resolve()) for path in inputs),
@@ -232,7 +235,7 @@ def prepare(template_case, binding, profile_path, output, *, app_image, postgres
     try:
         return _materialize(template_case,binding,profile_path,output,core,taint,
                             app_image,postgres_image,namespace_prefix,inspect,fixture,node_name,resources_file,binding_extra,
-                            node_pool,writer_publication,next_points,controller_job,window_seconds,fresh_copy)
+                            node_pool,writer_publication,next_points,controller_job,window_seconds,fresh_copy,stage_bounds)
     except Exception as error:
         failed = output.with_name(output.name+'.failed-'+str(time.time_ns()))
         output.rename(failed)
@@ -251,7 +254,7 @@ def prepare(template_case, binding, profile_path, output, *, app_image, postgres
 def _materialize(template_case, binding, profile_path, output, core, taint,
                  app_image, postgres_image, namespace_prefix, inspect, fixture=None, node_name=None, resources_file=None, binding_extra=None,
                  node_pool=None, writer_publication=None, next_points=(), controller_job=None, window_seconds=None,
-                 fresh_copy=None):
+                 fresh_copy=None, stage_bounds=None):
     template_case = template_case.resolve()
     binding = binding.resolve()
     output = output.resolve()
@@ -480,6 +483,8 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
         selected_control['fixture'] = fixture
     if fresh_copy is not None:
         selected_control['freshCopy'] = fresh_copy
+    if stage_bounds:
+        selected_control['stageBounds'] = stage_bounds   # diagnostic stop bounds (stage_bounds.py), not a gate
         pre = k.document(output/'preflight.json')
         pre['identity']['fixture']['mode'] = 'fresh-copy'
         k.write(output/'preflight.json', pre)
