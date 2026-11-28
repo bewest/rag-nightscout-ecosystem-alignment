@@ -379,6 +379,25 @@ platform's orchestration chains them: a script, a Job, a workflow, or an SRE run
   connect plugin reads its own environment. One source of truth, and "delivery on" also starts vendor
   polling.
 - **Refusal code first for 5xx only**, as built.
+- **Loader rulings (maintainer, 2026-11-27, relayed by the candidate coordinator):**
+  - **Old MongoDB:** a source below MongoDB 4.4 moves over the REST adapter. Most sites are expected
+    to be at 4.4 or newer. The REST limit stands: a record without a readable time is not fetched. In a
+    fleet that shares one MongoDB server, one `db.version()` answers for every tenant; only fleets with
+    a server per tenant need a per-site count.
+  - **Partial imports:** a partial import is acceptable. Refused values are listed and the receipt
+    says `ok:false`. The list persists in the stored `load` receipt in the migration record, served by
+    `status` over HTTP (section 4.4a), not only in a file inside a pod.
+  - **Generation:** `load` also makes the loaded data's generation usable, through the restore
+    maintenance window (`lib/tenant-lifecycle/maintenance-window.js`), verified before relying on it.
+- **Operator workflow: bash pipelines over lists (maintainer, 2026-11-27).** Collect tenants or
+  settings into a newline or TSV file, run one batch of steps per tenant, inspect and validate, then
+  move to the next batch. So:
+  - every step takes one tenant and exits non-zero when refused;
+  - it prints its receipt as one JSON line, so jq works;
+  - `status --tsv` reads a cohort or a tenant list from stdin and prints the columns tenant, state,
+    active side, follower lag, comparator result and age, and whether the last receipt was ok;
+  - a batch is `xargs -P N` over the list.
+  The runbook shows this pattern.
 - **Timing:** the candidate being frozen in session 1f carries the bundled controller unchanged. The
   migration tooling is opt-in and changes no existing tenant. A follow-up lane (LM-K2) makes the steps
   independent.
