@@ -32,6 +32,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [legacy-move-identity-rules](multitenancy-decisions.md#legacy-move-identity-rules) — **2026-11-28**: derived stable ObjectIds, merge in staging, refuse missing clinical collections, list missing others.
 - [id-kind-number-removed](multitenancy-decisions.md#id-kind-number-removed) — **2026-11-28**: no numeric id kind in any multitenant catalogue; other collections' string kind waits for round 4.
 - [forward-migration-baseline](multitenancy-decisions.md#forward-migration-baseline) — **2026-11-28**: freeze builders and squash once at the first staff wave; later changes are new migrations under a prefix test.
+- [performance-track-first](multitenancy-decisions.md#performance-track-first) — **2026-11-28**: track 1 (storage, operational fixes, freeze, 3k nominal run with followers and a rolling restart, volume report, sizing model) before track 2 (migration, cohort load, operations).
 - [connector-nightscout-source-single-site-parity](multitenancy-decisions.md#connector-nightscout-source-single-site-parity) — **2026-11-28**: a Nightscout source in a tenant's settings runs in the connector pool as on a single site, its API secret in the tenant's Vault (not started).
 
 ### Data model, storage and isolation
