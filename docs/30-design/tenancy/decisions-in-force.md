@@ -6,6 +6,12 @@ The original November 18 review indexed the anchored rows at `a0a8c3956d`. Subse
 
 Rows marked **deferred** or **proposed** record a direction that is not yet adopted behavior.
 
+### Programme
+
+- [end-state-candidate](multitenancy-decisions.md#end-state-candidate) — **2026-11-28**: one end-state candidate joins every in-flight input and the predictable fixes; qualified once, bisect only if red.
+- [evidence-by-predictability](multitenancy-decisions.md#evidence-by-predictability) — **2026-11-28**: predictable changes need a targeted test with a red control; measurement only for what the code cannot predict.
+- [retired-layout-test-arms-deleted](multitenancy-decisions.md#retired-layout-test-arms-deleted) — **2026-11-28**: test arms against a retired layout are deleted, not repaired.
+
 ### Data model, storage and isolation
 
 - [d1](multitenancy-decisions.md#d1) — Multitenant service is the design target; self-hosted single-tenant stays first-class permanently.
@@ -209,6 +215,8 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 
 ### Event feed, evaluator and realtime
 
+- [checkpoint-completion-no-row-lock-across-client-work](multitenancy-decisions.md#checkpoint-completion-no-row-lock-across-client-work) — **2026-11-28**: evaluator completion writes with one conditional UPDATE; no checkpoint row lock across client work (not started).
+- [commit-unknown-503](multitenancy-decisions.md#commit-unknown-503) — **2026-11-28**: a lost COMMIT reply answers 503 `STORAGE_COMMIT_UNKNOWN`; no server retry; resend matching makes the client resend safe (not started).
 - [evaluator-failed-cycle-backoff](multitenancy-decisions.md#evaluator-failed-cycle-backoff) — **2026-11-27**: a failed evaluation cycle retries with bounded backoff that still recovers inside the 120 s deadline; one log line on entering and leaving failure, a failure metric by reason and a gauge of failing tenants.
 - [dbsize-out-of-multitenant-initial](multitenancy-decisions.md#dbsize-out-of-multitenant-initial) — **2026-11-27**: multitenant does not offer `dbsize`; the evaluator never runs the whole-history statistic (reproduced 10.6 s on one 90-day tenant).
 - [d6](multitenancy-decisions.md#d6) — Clinical writes remain independent of notification delivery. [Writer-driven transport](multitenancy-decisions.md#writer-driven-transport-direction) supersedes the replication slot.
