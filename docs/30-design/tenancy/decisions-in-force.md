@@ -34,7 +34,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [forward-migration-baseline](multitenancy-decisions.md#forward-migration-baseline) — **2026-11-28**: freeze builders and squash once at the first staff wave; later changes are new migrations under a prefix test.
 - [performance-track-first](multitenancy-decisions.md#performance-track-first) — **2026-11-28**: track 1 (storage, operational fixes, freeze, 3k nominal run with followers and a rolling restart, volume report, sizing model) before track 2 (migration, cohort load, operations).
 - [devicestatus-created-at-canonical](multitenancy-decisions.md#devicestatus-created-at-canonical) — **2026-11-28**: canonical device-status `created_at` on every write and in the move; `event_ms`, the follower-exception index and the infinity day go.
-- [entries-date-always-present](multitenancy-decisions.md#entries-date-always-present) — **2026-11-28**: every entries row has a `date` (derived when absent); the explicit-sysTime index and the dateless compiler path go.
+- [entries-date-always-present](multitenancy-decisions.md#entries-date-always-present) — **2026-11-28**: every entries row has a `date` (derived from `sysTime`/`dateString`, else server time as v1, socket included); the explicit-sysTime index and the dateless compiler path go.
 - [connector-nightscout-source-single-site-parity](multitenancy-decisions.md#connector-nightscout-source-single-site-parity) — **2026-11-28**: a Nightscout source in a tenant's settings runs in the connector pool as on a single site, its API secret in the tenant's Vault (not started).
 
 ### Data model, storage and isolation
