@@ -11,6 +11,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [end-state-candidate](multitenancy-decisions.md#end-state-candidate) — **2026-11-28**: one end-state candidate joins every in-flight input and the predictable fixes; qualified once, bisect only if red.
 - [evidence-by-predictability](multitenancy-decisions.md#evidence-by-predictability) — **2026-11-28**: predictable changes need a targeted test with a red control; measurement only for what the code cannot predict.
 - [retired-layout-test-arms-deleted](multitenancy-decisions.md#retired-layout-test-arms-deleted) — **2026-11-28**: test arms against a retired layout are deleted, not repaired.
+- [connector-nightscout-source-single-site-parity](multitenancy-decisions.md#connector-nightscout-source-single-site-parity) — **2026-11-28**: a Nightscout source in a tenant's settings runs in the connector pool as on a single site, its API secret in the tenant's Vault (not started).
 
 ### Data model, storage and isolation
 
