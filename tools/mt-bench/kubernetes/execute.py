@@ -1030,7 +1030,9 @@ def accepted_writes(out, c, values, metrics=None):
                                                probe_ordinary_only=out.name == 'load' and workload_runtime.partial_looping(c),
                                                probe_ledger=c.get('workload', {}).get('probeLedger'))
     k.need(known, 'ACCEPTED_WRITE_UNMEASURED', 'UNMEASURED')
-    k.need(counts.get('uncertain') == 0 and counts.get('accepted') == counts.get('stored'),
+    import rolling_restart
+    rolling_restart.segment_signals(out)
+    k.need((counts.get('uncertain') == 0 or rolling_restart.window_clean(out)) and counts.get('accepted') == counts.get('stored'),
            'WORKLOAD_WRITE_UNCERTAIN', 'UNMEASURED')
     ledger = k.document(out / 'probe-accounting.json')
     k.need(sum(r['accepted'] for r in ledger['byTenant'].values()) > 0 and all(r['uncertain'] == r['refused'] == r['pending'] == 0 for r in ledger['byTenant'].values()), 'ACCEPTED_WRITE_UNMEASURED', 'UNMEASURED')
@@ -1052,7 +1054,11 @@ def load_checks(out, c=None):
         k.write(out / 'load-functional.json', value)
     k.need(all(type(row['attempts']) is int and row['attempts'] > 0 for row in http['shapes'].values()),
            'SCENARIO_SHAPE_UNMEASURED', 'UNMEASURED')
-    k.need(http['httpVerdict'] == 'PASS' and all(row['httpVerdict'] == 'PASS' for row in http['shapes'].values()),
+    # A rolling-restart segment (rolling_restart.py): restart-time 5xx are reported signals; the accounting judges the measured window.
+    import rolling_restart
+    rolling_restart.segment_signals(out)
+    judged_on_window = rolling_restart.window_clean(out)
+    k.need(judged_on_window or (http['httpVerdict'] == 'PASS' and all(row['httpVerdict'] == 'PASS' for row in http['shapes'].values())),
            'SCENARIO_HTTP_FAILED', 'FAIL' if http['httpVerdict'] == 'FAIL' else 'UNMEASURED')
     return value
 

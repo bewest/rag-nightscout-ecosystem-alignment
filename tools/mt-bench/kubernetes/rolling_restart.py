@@ -169,3 +169,53 @@ def finish(out, probe_window):
         'note': 'client-observed disconnects over the whole probe; a socket.io client reconnects on its own'}
     path.write_text(json.dumps(doc, indent=2) + '\n')
     return doc
+
+
+def segment_signals(out):
+    """Split the run's unexpected HTTP responses and uncertain writes into the measured window and the restart segment
+    (K decision 2026-11-28: restart-time 502/504 and uncertain writes are reported signals, the decided gates judge the case).
+    Reads the driver's request trace (k6-scheduling.csv.gz) and the write ledger (write-outcomes.jsonl) in <out>; writes the
+    result into rolling-restart.json under `segmentSignals`. Returns None when the restart did not start."""
+    import csv
+    import gzip
+    path = Path(out) / 'rolling-restart.json'
+    try:
+        doc = json.loads(path.read_bytes())
+    except (OSError, ValueError):
+        return None
+    began = doc.get('restartStartedAt')
+    if began is None:
+        return None
+    cut = began * 1000
+    http = {'window': {'unexpected': 0, 'statuses': {}}, 'segment': {'unexpected': 0, 'statuses': {}}}
+    trace = Path(out) / 'k6-scheduling.csv.gz'
+    if trace.is_file():
+        with gzip.open(trace, 'rt', newline='') as stream:
+            for row in csv.DictReader(stream):
+                if row['metric_name'] != 'http_reqs' or row['expected_response'] != 'false':
+                    continue
+                side = http['segment' if int(row['timestamp']) >= cut else 'window']
+                side['unexpected'] += 1
+                side['statuses'][row['status']] = side['statuses'].get(row['status'], 0) + 1
+    writes = {'window': {'uncertain': 0}, 'segment': {'uncertain': 0}}
+    ledger = Path(out) / 'write-outcomes.jsonl'
+    if ledger.is_file():
+        for line in ledger.read_text().splitlines():
+            row = json.loads(line)
+            if row[4] == 'uncertain':
+                writes['segment' if row[2] >= cut else 'window']['uncertain'] += 1
+    doc['segmentSignals'] = {'basis': 'k6-scheduling.csv.gz http_reqs with expected_response false; write-outcomes.jsonl outcome uncertain; split at restartStartedAt',
+                             'traceRead': trace.is_file(), 'ledgerRead': ledger.is_file(), 'http': http, 'writes': writes}
+    path.write_text(json.dumps(doc, indent=2) + '\n')
+    return doc['segmentSignals']
+
+
+def window_clean(out):
+    """True when a restart segment ran, both of its sources were read, and the measured window holds no unexpected response and no
+    uncertain write: the existing accounting then judges the window and the segment is only reported. False otherwise."""
+    try:
+        signals = json.loads((Path(out) / 'rolling-restart.json').read_bytes()).get('segmentSignals')
+    except (OSError, ValueError):
+        return False
+    return bool(signals and signals['traceRead'] and signals['ledgerRead']
+                and signals['http']['window']['unexpected'] == 0 and signals['writes']['window']['uncertain'] == 0)

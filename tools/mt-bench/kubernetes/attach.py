@@ -108,7 +108,10 @@ try:
             job_uid = phase_actors.owned_uid(api, 'job', 'k6', e['runId'])
     inside = None
     plan_file = runtime/'connectors'/'connector-plan.private.json'
-    if cfg.get('connectors') and sys.argv[2:] != ['--seed-history']:
+    # A fresh COPY case enters its connectors later, by the connector-entry Job (connectors/stage.py start, in the load stage after
+    # the restore, the catch-up gate and the access witness): followers start against a populated database, and the restore
+    # never meets rows a connector wrote. The reader path (below) enters them before the restore and is for seeded fixtures.
+    if cfg.get('connectors') and sys.argv[2:] != ['--seed-history'] and 'freshCopy' not in control:
         # vcpool connectors: entered once, in the reader, where the roster's root secrets live (connectors/stage.py).
         sys.path.insert(0, str(K/'connectors'))
         import stage as connector_stage
@@ -170,7 +173,7 @@ try:
     cfg['completion'] = fixture.completion(kub,cfg['roles'],pair,selected['appImageId'],k.instrument()['sha256'])
     if 'freshCopy' in control:
         import fresh_copy
-        if cfg.get('connectors') or read(runtime/'fixture.json')['reuse'] == 'reused':
+        if read(runtime/'fixture.json')['reuse'] == 'reused':
             raise ValueError('K8S_FRESH_COPY_FIXTURE_SCOPE')
         native = subprocess.check_output(kub + ['get', 'job', 'k6', '-o', 'json'], timeout=15)
         job = json.loads(native)

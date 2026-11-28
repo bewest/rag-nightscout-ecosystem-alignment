@@ -115,6 +115,50 @@ class Restart(unittest.TestCase):
             self.assertEqual(doc['roles'][0]['status'], 'UNMEASURED')
 
 
+class SegmentSignals(unittest.TestCase):
+    """K decision: restart-time 5xx and uncertain writes are signals; the measured window is still judged."""
+
+    def write(self, tmp, began, rows, writes, trace=True):
+        import csv
+        import gzip
+        (Path(tmp) / 'rolling-restart.json').write_text(json.dumps({'restartStartedAt': began, 'roles': []}))
+        if trace:
+            with gzip.open(Path(tmp) / 'k6-scheduling.csv.gz', 'wt', newline='') as f:
+                w = csv.writer(f)
+                w.writerow(['metric_name', 'timestamp', 'metric_value', 'check', 'error_code', 'expected_response', 'status'])
+                for at, expected, status in rows:
+                    w.writerow(['http_reqs', at, 1, '', '', expected, status])
+                w.writerow(['data_sent', 1, 0, '', '', '', ''])
+        (Path(tmp) / 'write-outcomes.jsonl').write_text(''.join(
+            json.dumps(['t', 'devicestatus', at, '', outcome, 'ABSENT']) + '\n' for at, outcome in writes))
+
+    def test_failures_after_the_restart_start_are_the_segments_not_the_windows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.write(tmp, 1000, [(900000, 'true', '200'), (1000500, 'false', '502'), (1001000, 'false', '504')],
+                       [(900000, 'accepted'), (1000600, 'uncertain')])
+            signals = rr.segment_signals(tmp)
+            self.assertEqual(signals['http']['segment'], {'unexpected': 2, 'statuses': {'502': 1, '504': 1}})
+            self.assertEqual((signals['http']['window']['unexpected'], signals['writes']['segment']['uncertain']), (0, 1))
+            self.assertTrue(rr.window_clean(tmp))
+
+    def test_a_failure_inside_the_window_still_fails_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.write(tmp, 1000, [(500000, 'false', '502')], [])
+            rr.segment_signals(tmp)
+            self.assertFalse(rr.window_clean(tmp))
+        with tempfile.TemporaryDirectory() as tmp:
+            self.write(tmp, 1000, [], [(500000, 'uncertain')])
+            rr.segment_signals(tmp)
+            self.assertFalse(rr.window_clean(tmp))
+
+    def test_unread_sources_never_clear_the_window(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.write(tmp, 1000, [], [], trace=False)
+            rr.segment_signals(tmp)
+            self.assertFalse(rr.window_clean(tmp))
+        self.assertFalse(rr.window_clean('/nonexistent'))
+
+
 class CaseField(unittest.TestCase):
     def build(self, **changes):
         with tempfile.TemporaryDirectory() as tmp:
