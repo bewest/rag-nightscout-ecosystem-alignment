@@ -620,67 +620,6 @@ wipe even after a partial failure. Their structural/target/connection assessment
 remains UNMEASURED; metadata capture never grants clinical acceptance. There is
 no public flag to bypass admission or resource ownership.
 
-### Stream materializer discriminators
-
-These focused controls import the application and deployment modules from explicit
-worktrees. They do not launch a service or establish deployed recovery, clinical
-equivalence, or an operating envelope.
-
-```bash
-node tools/mt-bench/m7-joined/materializer-default-control.cjs "$CORE_WORKTREE" "$DEPLOY_WORKTREE"
-node tools/mt-bench/m7-joined/materializer-row-control.cjs "$CORE_WORKTREE" "$NATIVE_DECODER_JSONL"
-```
-
-The default control checks the maintained route and wire exports without a route
-override: all six clinical tables enter the decoder, XIDs are enabled, delivery
-is serial and strict, and output checkpoints do not feed clinical intake. Its
-controls remove clinical routes, XIDs and one decoder table filter. Restored
-exports must pass after each failure.
-
-The row control consumes retained synthetic wal2json payloads from a native
-PostgreSQL fixture with the candidate clinical storage-size migration. It keeps
-JSONB text, omitted unchanged TOAST documents, physical size updates and delete
-identities as emitted. The capture must contain an insert, ordinal-only update,
-clinical update and delete in separate transactions, followed by an eight-row
-COPY cohort with a shared LSN. No fixture values are normalized into the target
-contract. It checks coherent XID sealing, serialization/cache-loss boundaries,
-future cohorts across bootstrap, extensions, storage-size propagation and exact
-row coverage. A mocked SQL commit boundary exercises the actual receiver and
-clinical receipt module: raw ACK waits for COMMIT, a failed COMMIT refuses the
-receipt, and raw intake does not execute clinical I/O. Actual replay bootstrap
-must retain invalid-row storage bytes and history while excluding those rows
-from clinical output. An actual-runtime timer cycle must acquire newly observed
-input before marking that version completed. The actual scheduler must let a
-newly addressed neighbor use a free slot while another tenant is held, preserve
-per-tenant serialization, retain input arriving during evaluation, and keep an
-unrelated tenant wake from accelerating a failed tenant retry. Recovery pages
-must advance while an earlier tenant is held. Known row/byte overflow commits a
-bounded non-ready gap before ACK; the input cache is evicted, its sealed
-checkpoint column stays unchanged, and only successful bounded bootstrap clears
-the gap. Mocked SQL checks that gap persistence replaces old cache metadata.
-Full and compact receipt states must enforce the same exact byte boundary.
-The actual migration inspector must preserve standard-to-ordered upgrades with
-the single reviewed common storage-size tail; unknown or changed history,
-missing ordinary prefixes, duplicate rows and forged typed SQL still refuse.
-Actual-source mutations drop same-LSN rows, deletes or XID
-isolation, restore the invalid-row bootstrap filter, remove the timer coverage
-guard, restore the held-tenant batch barrier, clear every tenant retry on one
-wake, block recovery paging on held work, undercount metadata bytes, mark a gap
-ready, retain stale cache metadata, disable exact size-tail commutation, or
-remove the raw receipt await; each must fail for its named symptom before restoration passes.
-
-Earliest-due lookup controls use the actual scheduler with a held metadata query.
-Neighbors complete while one query is in flight; a newly earlier deadline must
-survive the follow-up. Sharing omission must increase lookup concurrency, and
-lost follow-up must retain the wrong deadline. A removal queued as the query
-settles must leave the remaining tenant's timer armed. A postponed ownership
-clear must make that same case fail. These controls measure scheduling/call
-boundaries, not native SQL cost or a capacity ceiling.
-
-Capture originals stay outside Git. Retain the executed probe, schema/source
-identity and checksum beside the capture. These controls preserve source-level
-boundary evidence; the integrator owns the final joined runtime acceptance.
-
 ## Single-host qualification allocation
 
 ### Authored resource and nginx allocations
