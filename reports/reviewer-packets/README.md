@@ -51,6 +51,7 @@ repository.
 | [`MT-PERF-EVALUATOR`](mt-perf-evaluator-codex-perf-evaluator-20261110.md) | &mdash; | `in-flight-upstream` | Evaluator works on change: per-member change query and due-time timers replace the per-tenant poll |
 | [`MT-PERF-REALTIME`](mt-perf-realtime-codex-perf-realtime-20261110.md) | &mdash; | `in-flight-upstream` | Realtime publishes on change; event-driven authorization; queued connects under pool pressure |
 | [`MT-POOL-PRIMITIVE`](mt-pool-primitive-codex-pool-primitive-20261110.md) | &mdash; | `in-flight-upstream` | Shared pool-membership primitive (pool kind, member count, ordinal, ring slice) for evaluator and vcpool |
+| [`MT-R4-PAID-3K-APPROVAL`](mt-r4-paid-3k-approval.md) | &mdash; | `needs-decision` | Round 4 to track 2: approve the shape of the paid 3k readiness run (venue, budget ceiling, stop point) |
 | [`MT-ROOT-ADMIN-PARITY`](mt-root-admin-parity-codex-root-admin-parity-20261110.md) | &mdash; | `in-flight-upstream` | Multitenant tenant API_SECRET gets single-site admin parity: subjects, roles, admin tools |
 | [`MT-TENANT-EXTENDED-SETTINGS`](mt-tenant-extended-settings-codex-tenant-extended-settings-20261110.md) | &mdash; | `in-flight-upstream` | Tenant environment carries plugin extended settings so the stale-data alarm can be enabled (BF-232) |
 | [`MT-VAULT-TOKEN-FILE`](mt-vault-token-file-codex-vault-token-file-20261109.md) | &mdash; | `in-flight-upstream` | M6c: read the Vault token from a sink file per call (Vault Agent compatibility) |

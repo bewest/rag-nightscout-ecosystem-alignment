@@ -28496,3 +28496,32 @@ items:
       - docs/30-design/tenancy/multitenancy-decisions.md
     notes: >
       round4-storage-split (pruning), architecture-justified-removal. S4a merges it after P1.
+
+  - id: MT-R4-PAID-3K-APPROVAL
+    title: "Round 4 to track 2: approve the shape of the paid 3k readiness run (venue, budget ceiling, stop point)"
+    parcel: tenancy
+    repo: rag-nightscout-ecosystem-alignment
+    branch: ""
+    base: main@05bf0c3480
+    state: needs-decision
+    blast_radius: >
+      No code. A spending approval for paid dedicated nodes; K4 fills in the figures from the round-4 freeze.
+    review: maintainer
+    operator_visible: ""
+    semver: n/a
+    semver_reason: unreleased multitenant preview
+    register: []
+    gates:
+      - no-gate: >
+          A decision, not a property. K4 proposes the plan (C5(4)): paid dedicated nodes for the 3k readiness case
+          (deep slice, followers, rolling restart, the C5(1) gates, two runs from fresh restores) with time, budget,
+          ceiling and stop point. Nothing is spent before approval.
+    blocks_on: []
+    evidence:
+      - docs/30-design/tenancy/contracts.md
+      - docs/30-design/tenancy/execution-log.md
+    notes: >
+      Gate into track 2: migration (lane M) and day-2 operations start once good 3k runs are observed
+      (performance-track-first; round4-storage-before-track2). Raised before the round-4 freeze so K4's proposal goes
+      straight to a run. Agreeing the shape now (venue, ceiling, stop point) is the decision; K4's figures fill it.
+      Local inputs: PLAN-K-paid-3k-20261129.md (withdrawn, K4 input only), BRIEF-H4K4-round4-fixture-campaign-20261129.md.

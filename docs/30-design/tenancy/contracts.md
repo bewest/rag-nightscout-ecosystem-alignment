@@ -179,7 +179,10 @@ single-site MongoDB behaviour is unchanged.*
   - **(new, approved)** The check in `typed-core-extras` and `round4-storage-scope` that v1/v3 p95 and the evaluator
     window stay at or under round 3's is a reported signal, not a gate (as `display-latency-levels` and
     `cohort-independent-statements` make times signals); C3(2) page counts are the check.
-  - Lane M's declarations.
+  - *Closed 2026-11-29 (maintainer, before dispatch):* lane M's declarations. Round 4 needs none: the legacy move's
+    control tables are their own catalogue (`lib/legacy-move/postgres-candidate.json`), its import staging tables are
+    session-local, canonical `created_at` is C1(1) and identity is C4. Lane M is track 2; a catalogue need it finds
+    goes into a later round's catalogue (`prerelease-schema-in-place`).
 
 ## <a id="c4-record-identity-writes"></a>C4 — Record identity and the write contract
 
@@ -340,6 +343,11 @@ single-site MongoDB behaviour is unchanged.*
    - None for removals, **except** removing a mechanism that protects restore fencing, one writer per tenant, the
      clinical deadline, isolation or authorization: that removal keeps a break-it control
      (`architecture-justified-removal`).
+   - *Clarified 2026-11-29 (maintainer):* deleting a retired branch that a protected path no longer takes is an ordinary
+     removal, not the removal of a protecting mechanism. Example: the pool-topology branch of catalogue selection
+     (`lib/tenant-operations/selected-platform.js:85-117` at core `624dc5852`), beside the native-selection branch
+     restore uses. The generation fence stays (the native branch takes its constraint from `generation-domain`), and
+     the existing restore tests, run as affected tests, are the check.
 5. **Removal is part of the round.** Retired code, tests, catalogues, harness paths, worktrees and images are pruned.
    A retired-names smoke check keeps them out, listing *paths* where a word is still live (for example
    `lib/pgstream/typed-checkpoint.js` is live).
