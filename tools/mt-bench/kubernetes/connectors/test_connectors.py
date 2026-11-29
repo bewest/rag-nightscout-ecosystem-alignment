@@ -469,3 +469,22 @@ class SweepRows(unittest.TestCase):
         sweeps = [{'t': 'sweep', 'at': i, 'reads': 6, 'rows': n} for i, n in enumerate((90, 12, 6, 7))]
         self.assertEqual(stage.sweep_rows(sweeps), {'sweeps': 4, 'readsPerSweep': 6, 'first': 90, 'last': 7, 'p50': 12, 'max': 90})
         self.assertIsNone(stage.sweep_rows([{'t': 'sweep', 'at': 1, 'reads': 6}]))
+
+
+class Placement(unittest.TestCase):
+    def test_the_upstream_and_scorer_run_where_vcpool_may_run_and_pull_with_its_secret(self):
+        import stage
+        affinity = {'nodeAffinity': {'requiredDuringSchedulingIgnoredDuringExecution': {'nodeSelectorTerms': [
+            {'matchExpressions': [{'key': 'kubernetes.io/hostname', 'operator': 'In', 'values': ['a', 'b']}]}]}}}
+        vcpool = {'spec': {'template': {'spec': {'affinity': affinity, 'imagePullSecrets': [{'name': 'registry-x'}],
+                                                 'nodeSelector': {}, 'containers': []}}}}
+        call = lambda argv, data=None, read=True, timeout=None: json.dumps(vcpool).encode()
+        objects = connectors.manifests('ns', 'img@sha256:' + '0' * 64, 0)
+        stage.place_like_vcpool(call, objects)
+        deployments = [o for o in objects if o['kind'] == 'Deployment']
+        self.assertEqual(len(deployments), 2)
+        for d in deployments:
+            spec = d['spec']['template']['spec']
+            self.assertEqual(spec['affinity'], affinity)
+            self.assertEqual(spec['imagePullSecrets'], [{'name': 'registry-x'}])
+            self.assertNotIn('nodeSelector', spec)
