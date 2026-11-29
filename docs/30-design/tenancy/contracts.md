@@ -126,7 +126,7 @@ single-site MongoDB behaviour is unchanged.*
 - **Open:**
   - The exact field lists for delivery anchors and computed results (RT4 and EV4).
   - The window role's name and declaration (S4a step 1).
-  - The jitter bound for reconnect storms.
+  - The jitter bound for reconnect storms: RT4 proposes it with its basis.
 
 ## <a id="c3-storage-catalogue"></a>C3 — Storage catalogue invariants
 
@@ -395,4 +395,5 @@ single-site MongoDB behaviour is unchanged.*
 - **Consolidates:** `stateful-evaluator-resident-window`, `evaluator-memory-round4`,
   `evaluator-residency-measure-then-cap`, `evaluator-switches-adopted` (mechanism half), `evaluator-scaling-strategy`,
   `dbsize-out-of-multitenant-initial`, `evaluator-settings-safety-net`.
-- **Open:** the non-resident cost (EV4, on S4b's head).
+- **Open:** the non-resident cost, measured by EV4 on the integrated head after the projection removal of C2(2)
+  (corrected 2026-11-29: `evaluator-residency-measure-then-cap` said S4b's head, before the frame left the checkpoint).

@@ -28227,9 +28227,9 @@ items:
     title: "Round 4 (C1): the evaluator keeps only the output frame's hash after the durable commit"
     parcel: tenancy
     repo: cgm-remote-monitor
-    branch: claude/round4-evaluator-memory
+    branch: claude/round4-evaluator-memory-20261129
     base: claude/round3-phase2-20261128@38be3da67e4ab9294c3813b9a13b876c3cf5685a
-    state: not-started
+    state: in-progress
     blast_radius: >
       lib/pgstream/typed-checkpoint.js (stored output, content digest, frame_at, retained/deliveryRetained, physical(),
       delivery branch) and tenant-projection-evaluator.js (includeFrame, frameText, kept). Amended 2026-11-29 by
@@ -28250,16 +28250,16 @@ items:
     evidence:
       - docs/30-design/tenancy/multitenancy-decisions.md
     notes: >
-      evaluator-memory-round4 (maintainer, 2026-11-29). Lane EV4, local BRIEF-EV4-evaluator-memory-20261129.md; basis
+      Status 2026-11-29: C1 built on claude/round4-evaluator-memory-20261129 33080ae25 (lane EV4, local, not pushed); it now needs rework under realtime-window-read-ordered (contracts C2(2), C8(1)): the frame leaves the stored output and the digest in EV4 phase B, landing with MT-R4-RT-WINDOW. evaluator-memory-round4 (maintainer, 2026-11-29). Lane EV4, local BRIEF-EV4-evaluator-memory-20261129.md; basis
       EM section 4 C1 (read-derived, 0.3-0.5 MiB per resident).
 
   - id: MT-R4-EV-DS-COPY
     title: "Round 4 (C2): one copy of each device status in the evaluator's resident window"
     parcel: tenancy
     repo: cgm-remote-monitor
-    branch: claude/round4-evaluator-memory
+    branch: claude/round4-evaluator-memory-20261129
     base: claude/round3-phase2-20261128@38be3da67e4ab9294c3813b9a13b876c3cf5685a
-    state: not-started
+    state: in-progress
     blast_radius: >
       tenant-projection-evaluator.js (the device-status exclusion at :221) and the resident-window differential
       helper. No catalogue change.
@@ -28277,7 +28277,7 @@ items:
     evidence:
       - docs/30-design/tenancy/multitenancy-decisions.md
     notes: >
-      evaluator-memory-round4. Part (a) built on claude/round4-evaluator-memory-20261129 c0c460d82 (lane EV4,
+      Status 2026-11-29: Part (a) built at c0c460d82 (local, not pushed); joins at the S4a integration step (C7(1)). evaluator-memory-round4. Part (a) built on claude/round4-evaluator-memory-20261129 c0c460d82 (lane EV4,
       local). Part (b) not built (maintainer 2026-11-29): the census found a routine in-window deleter, the
       nightscout-connect Glooko checkpoint (corpus connect-glooko-checkpoint-delete-devicestatus). Basis EM section 4 C2 (0.4-0.8 MiB per looping resident,
       read-derived).
@@ -28286,9 +28286,9 @@ items:
     title: "Round 4: the four evaluator performance switches become the only path"
     parcel: tenancy
     repo: cgm-remote-monitor
-    branch: claude/round4-evaluator-memory
+    branch: claude/round4-evaluator-memory-20261129
     base: claude/round3-phase2-20261128@38be3da67e4ab9294c3813b9a13b876c3cf5685a
-    state: not-started
+    state: in-progress
     blast_radius: >
       Evaluator off-paths and switches NS_EVAL_RESIDENT_WORKING_SET, NS_EVAL_ENCODE_DELTA, NS_EVALUATOR_WINDOW_LEVERS,
       NS_EVAL_CANONICAL_PREPASS; on/off differential tests evaluator-hotspots, -acquisition-delta,
@@ -28307,7 +28307,7 @@ items:
     evidence:
       - docs/30-design/tenancy/multitenancy-decisions.md
     notes: >
-      evaluator-switches-adopted. Lane EV4 phase 2 (local brief). NS_EVALUATOR_RESIDENT_MAX stays; its value comes
+      Status 2026-11-29: Built at 150d0412d, the branch head (local, not pushed); joins at the S4a integration step (C7(1)). evaluator-switches-adopted. Lane EV4 phase 2 (local brief). NS_EVALUATOR_RESIDENT_MAX stays; its value comes
       from MT-R4-EV-PLAN.
 
   - id: MT-R4-LATE-STAMP
