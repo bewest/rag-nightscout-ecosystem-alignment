@@ -43,6 +43,8 @@ class TerminalEvidence(unittest.TestCase):
                 return point
 
             def read_postgres(*args, timeout=None):
+                if 'storage_tenant_keys' in args[-1]:
+                    return '\tf\n'   # the device-status layout read (adapter.devicestatus_layout): document layout
                 # The run-marker census reads whole tables: it carries the table read limit.
                 self.assertGreater(timeout, 20)
                 if not missing_response:

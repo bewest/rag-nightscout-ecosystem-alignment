@@ -44,6 +44,8 @@ class ScaleReads(unittest.TestCase):
             d = self.packet(name)
             limits = []
             def call(argv, **kw):
+                if b'storage_tenant_keys' in kw.get('data', b''):
+                    return b'\tf\n'   # the device-status layout read: document layout
                 limits.append(kw.get('timeout'))
                 return b''
             self.client.call = call
