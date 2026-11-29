@@ -28103,48 +28103,53 @@ items:
       - docs/30-design/tenancy/execution-log.md
     notes: >
       Applies leakproof-btree-lookups (proposed): a path that cannot use a leakproof b-tree is a named, counted
-      exception. Lands before MT-R4-DS-KEY-TABLE so the miss rate is observed, not assumed; the counter goes
+      exception. Lands before MT-R4-DS-ID-LOOKUP so the miss rate is observed, not assumed; the counter goes
       away with the fallback. Scan review 2026-11-28 (lane S audit, lane G report under
       artifacts/storage-round3-S-20261128/, local).
 
-  - id: MT-R4-DS-KEY-TABLE
-    title: "Round 4: device-status identity through a b-tree key table (tenant, id) -> day, replacing the hint machinery"
+  - id: MT-R4-DS-ID-LOOKUP
+    title: "Round 4: device-status identity lookup without depth-growing scans (definer lookup over GIN first, b-tree key table as fallback)"
     parcel: tenancy
     repo: cgm-remote-monitor
-    branch: claude/round4-devicestatus-keys
+    branch: claude/round4-devicestatus-id-lookup
     base: claude/round3-phase2-20261128@38be3da67e4ab9294c3813b9a13b876c3cf5685a
     state: not-started
     blast_radius: >
-      Device-status catalogue (one key table for ObjectId _id and one key for string identifier, b-tree, leakproof
-      equality), the seal, thaw, import, legacy-move and restore writers, and lib/storage/devicestatus-days.js
-      lookups. Removes: the hinted-day read, the hot-id shortcut, the unhinted ids/identifiers fallback scan and the
-      devicestatus_days_identifiers GIN (lib/storage/devicestatus-sealing.js:101). Round 4 catalogue lane only
-      (schema-freeze-per-round).
-    review: maintainer; storage lane
+      First choice (B): one SECURITY DEFINER function in the tenant-registry pattern that reads the tenant from
+      app.current_tenant_id, searches gin (ids) / gin (identifiers) on devicestatus_days without row-level security and
+      returns day keys only; the existing row-level-security read then fetches the day. Catalogue: re-add gin (ids),
+      keep gin (identifiers), add the function and its grants. Fallback (only if B fails its isolation review or the
+      maintainer rejects its measured write cost): a b-tree key table (tenant, id) -> day written by seal, thaw, import,
+      legacy move and restore. Either way lib/storage/devicestatus-days.js loses the hinted-day read, the hot-id
+      shortcut and the unhinted fallback scan. Round-4 catalogue lane only (schema-freeze-per-round).
+    review: maintainer; storage lane; an isolation review of the definer function by a reviewer who did not write it
     operator_visible: ''
     semver: n/a
     semver_reason: unreleased multitenant preview
     register: []
     gates:
       - no-gate: >
-          UNMEASURED. Instrument: lane S's scan audit (audit.cjs) at 2 d / 14 d / 2,190 d, device-status rows: every
-          _id and identifier read, DELETE, socket dbUpdate and dbRemove, including hint-miss and absent cases, flat with
-          depth for the api role, the key index in the plan. Control: drop the key index and the miss rows must grow
-          with depth again. Report key-table size per tenant-day and seal/thaw WAL against lane G's figures (signals,
-          not gates).
+          UNMEASURED. Instruments to build. (1) Pages: lane S's scan audit (audit.cjs) at 2 d / 14 d / 2,190 d over every
+          device-status _id and identifier read, DELETE, socket dbUpdate and dbRemove, including hint-miss and absent
+          cases: flat with depth for the api role. Control: drop the index (or the function) and the miss rows must grow
+          again. (2) Isolation: the function called with tenant A bound returns nothing for tenant B's ids; called with
+          no tenant bound it returns nothing; it returns no clinical columns; the existing isolation witness passes.
+          Controls: a variant taking the tenant as a parameter, or reading without the tenant predicate, must fail.
+          Size, seal and thaw WAL are reported signals, compared with lane G's figures.
     blocks_on: [MT-R4-SCAN-COUNTER]
     evidence:
       - docs/30-design/tenancy/storage-layout-proposal-2026-11-23.md
       - docs/30-design/tenancy/execution-log.md
     notes: >
-      Applies leakproof-btree-lookups (proposed) and amends devicestatus-identity-day-bound when it lands. Basis:
-      lane D2 2026-11-24 (storage-layout-proposal section 9, "the working design uses a btree on (tenant_id, key)"),
-      lane G 2026-11-28 (GIN on ids or identifiers unusable by the api role under FORCE ROW LEVEL SECURITY; hint
-      misses about 6.7k pages per scan, socket dbUpdate 32,274, at 2,190 d; owner role 2-15 pages through an index).
-      Predicted size (arithmetic, not measured): about 10 KB index plus 15 KB heap per tenant-day, about +10 % on
-      0.26 MB. Keeps d3. Alternatives weighed (only-mismatched keys, SECURITY DEFINER lookup, dropping row-level
-      security, LEAKPROOF arrayoverlap, unpacking device status) in the 2026-11-28 session; key table chosen for
-      predictability and removal of custom machinery.
+      Applies leakproof-btree-lookups (proposed, form 2 first) and amends devicestatus-identity-day-bound when it
+      lands. Basis: lane G 2026-11-28 (reproduced at 38be3da67): under FORCE ROW LEVEL SECURITY the api role never
+      uses gin (ids) or gin (identifiers); hint misses about 6.7k pages per scan, socket dbUpdate 32,274, at 2,190 d;
+      the owner role 2-15 pages through gin (ids); gin (ids) 20.8 KB per tenant-day (+7.6 %), +11 % WAL on a thaw and
+      reseal, +65 % on the seal job's day. Lane D2 2026-11-24 found the same RLS limit (storage-layout-proposal
+      section 9). Maintainer, 2026-11-28: definer lookup preferred over a new key table (measured cost, no new
+      writers, established pattern); dropping row-level security on the table for the api role was weighed and not
+      taken (D3; postgres-connection.js refuses BYPASSRLS). Before building, the lane checks the decision rows and
+      storage-layout-proposal for prior findings on its mechanism.
 
   - id: MT-R4-V3-DEFAULT-SORT
     title: "Round 4: v3 search without a sort orders by the collection's date field, both modes"

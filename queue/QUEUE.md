@@ -41,7 +41,7 @@ A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It r
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 83 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, BFQ-242, BFQ-243, BFQ-244, MT-R4-SCAN-COUNTER, MT-R4-DS-KEY-TABLE, MT-R4-V3-DEFAULT-SORT, MT-R4-DS-HISTORY |
+| `not-started` | 83 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, BFQ-242, BFQ-243, BFQ-244, MT-R4-SCAN-COUNTER, MT-R4-DS-ID-LOOKUP, MT-R4-V3-DEFAULT-SORT, MT-R4-DS-HISTORY |
 | `in-progress` | 39 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, ARCH-SEAM-CONTRACT, ARCH-SEAM-COMPOSE, ARCH-SEAM-CONSOLIDATE, ST-VIEWS-PROFILE, ARCH-DERIVED-FRAME, MT-ENDPOINT-TRANSPORT, MT-API-FIXED-ROSTER, DEPLOY-TREE-HOME, DEPLOY-VAULT-AGENT, MT-BENCH-BASELINE, MT-REALTIME-SHARDING, MT-SCALE-UNBOUND, MT-EVALUATOR-PARTITION, DEPLOY-K8S-BINDING, MT-CAPACITY-FIXES, MT-TENANT-REGISTRY, MT-TENANT-LIVE-ADD, MT-REALTIME-SOCKET-CAP, MT-AUTHZ-COST, MT-D6-SLOT-READER, BFQ-247, LMOVE-CRED-IMPORT, LMOVE-CONTROLLER, LMOVE-COMPARATOR, LMOVE-EDGE-REF, LMOVE-SETTINGS, LMOVE-VENDOR-SOURCES |
 | `gate-not-met` | 4 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR, BFQ-248 |
 | `ready-to-push` | 3 | WS-LAB, BFQ-241, BFQ-246 |
@@ -8765,7 +8765,7 @@ alarm-readiness items, and the seam branch refresh.
 | `LMOVE-SETTINGS` | Legacy move: carry a site's settings, clinical at enroll and notification delivery at the flip | `in-progress` | `claude/lmove-settings-20261127` | n/a | 0 run + 1 no-gate |
 | `LMOVE-VENDOR-SOURCES` | Legacy move: the connector pool admits nightscout-connect's vendor sources (Share, LibreLinkUp, CareLink, Glooko) | `in-progress` | `claude/lmove-vendor-20261127` | n/a | 0 run + 1 no-gate |
 | `MT-R4-SCAN-COUNTER` | Round 4: count every ruled fallback scan on the multitenant serving path, by reason | `not-started` | `claude/round4-scan-counter` | n/a | 0 run + 1 no-gate |
-| `MT-R4-DS-KEY-TABLE` | Round 4: device-status identity through a b-tree key table (tenant, id) -> day, replacing the hint machinery | `not-started` | `claude/round4-devicestatus-keys` | n/a | 0 run + 1 no-gate |
+| `MT-R4-DS-ID-LOOKUP` | Round 4: device-status identity lookup without depth-growing scans (definer lookup over GIN first, b-tree key table as fallback) | `not-started` | `claude/round4-devicestatus-id-lookup` | n/a | 0 run + 1 no-gate |
 | `MT-R4-V3-DEFAULT-SORT` | Round 4: v3 search without a sort orders by the collection's date field, both modes | `not-started` | `claude/v3-default-sort-date-field` | minor | 0 run + 1 no-gate |
 | `MT-R4-DS-HISTORY` | Round 4: v3 device-status /history bounded by the page, from the epoch and after a restore | `not-started` | `claude/round4-devicestatus-history` | n/a | 0 run + 1 no-gate |
 
@@ -12545,22 +12545,22 @@ alarm-readiness items, and the seam branch refresh.
 
 - `docs/30-design/tenancy/execution-log.md`
 
-**Notes.** Applies leakproof-btree-lookups (proposed): a path that cannot use a leakproof b-tree is a named, counted exception. Lands before MT-R4-DS-KEY-TABLE so the miss rate is observed, not assumed; the counter goes away with the fallback. Scan review 2026-11-28 (lane S audit, lane G report under artifacts/storage- round3-S-20261128/, local).
+**Notes.** Applies leakproof-btree-lookups (proposed): a path that cannot use a leakproof b-tree is a named, counted exception. Lands before MT-R4-DS-ID-LOOKUP so the miss rate is observed, not assumed; the counter goes away with the fallback. Scan review 2026-11-28 (lane S audit, lane G report under artifacts/storage- round3-S-20261128/, local).
 
-### `MT-R4-DS-KEY-TABLE` &mdash; Round 4: device-status identity through a b-tree key table (tenant, id) -> day, replacing the hint machinery
+### `MT-R4-DS-ID-LOOKUP` &mdash; Round 4: device-status identity lookup without depth-growing scans (definer lookup over GIN first, b-tree key table as fallback)
 
 | | |
 |---|---|
 | state (claimed) | `not-started` |
 | repo | `cgm-remote-monitor` |
-| branch | `claude/round4-devicestatus-keys` |
+| branch | `claude/round4-devicestatus-id-lookup` |
 | base | `claude/round3-phase2-20261128@38be3da67e4ab9294c3813b9a13b876c3cf5685a` |
 | worktree | `-` |
 | semver | `n/a` |
-| review | maintainer; storage lane |
+| review | maintainer; storage lane; an isolation review of the definer function by a reviewer who did not write it |
 | blocks on | `MT-R4-SCAN-COUNTER` |
 
-**Blast radius.** Device-status catalogue (one key table for ObjectId _id and one key for string identifier, b-tree, leakproof equality), the seal, thaw, import, legacy-move and restore writers, and lib/storage/devicestatus-days.js lookups. Removes: the hinted-day read, the hot-id shortcut, the unhinted ids/identifiers fallback scan and the devicestatus_days_identifiers GIN (lib/storage/devicestatus-sealing.js:101). Round 4 catalogue lane only (schema-freeze-per-round).
+**Blast radius.** First choice (B): one SECURITY DEFINER function in the tenant-registry pattern that reads the tenant from app.current_tenant_id, searches gin (ids) / gin (identifiers) on devicestatus_days without row-level security and returns day keys only; the existing row-level-security read then fetches the day. Catalogue: re-add gin (ids), keep gin (identifiers), add the function and its grants. Fallback (only if B fails its isolation review or the maintainer rejects its measured write cost): a b-tree key table (tenant, id) -> day written by seal, thaw, import, legacy move and restore. Either way lib/storage/devicestatus-days.js loses the hinted-day read, the hot-id shortcut and the unhinted fallback scan. Round-4 catalogue lane only (schema- freeze-per-round).
 
 **What an operator sees.** _Nothing. No operator-visible change._
 
@@ -12568,14 +12568,14 @@ alarm-readiness items, and the seam branch refresh.
 
 **Gates.**
 
-- **NO GATE** &mdash; UNMEASURED. Instrument: lane S's scan audit (audit.cjs) at 2 d / 14 d / 2,190 d, device-status rows: every _id and identifier read, DELETE, socket dbUpdate and dbRemove, including hint-miss and absent cases, flat with depth for the api role, the key index in the plan. Control: drop the key index and the miss rows must grow with depth again. Report key-table size per tenant-day and seal/thaw WAL against lane G's figures (signals, not gates).
+- **NO GATE** &mdash; UNMEASURED. Instruments to build. (1) Pages: lane S's scan audit (audit.cjs) at 2 d / 14 d / 2,190 d over every device-status _id and identifier read, DELETE, socket dbUpdate and dbRemove, including hint-miss and absent cases: flat with depth for the api role. Control: drop the index (or the function) and the miss rows must grow again. (2) Isolation: the function called with tenant A bound returns nothing for tenant B's ids; called with no tenant bound it returns nothing; it returns no clinical columns; the existing isolation witness passes. Controls: a variant taking the tenant as a parameter, or reading without the tenant predicate, must fail. Size, seal and thaw WAL are reported signals, compared with lane G's figures.
 
 **Evidence.**
 
 - `docs/30-design/tenancy/storage-layout-proposal-2026-11-23.md`
 - `docs/30-design/tenancy/execution-log.md`
 
-**Notes.** Applies leakproof-btree-lookups (proposed) and amends devicestatus-identity- day-bound when it lands. Basis: lane D2 2026-11-24 (storage-layout-proposal section 9, "the working design uses a btree on (tenant_id, key)"), lane G 2026-11-28 (GIN on ids or identifiers unusable by the api role under FORCE ROW LEVEL SECURITY; hint misses about 6.7k pages per scan, socket dbUpdate 32,274, at 2,190 d; owner role 2-15 pages through an index). Predicted size (arithmetic, not measured): about 10 KB index plus 15 KB heap per tenant-day, about +10 % on 0.26 MB. Keeps d3. Alternatives weighed (only-mismatched keys, SECURITY DEFINER lookup, dropping row-level security, LEAKPROOF arrayoverlap, unpacking device status) in the 2026-11-28 session; key table chosen for predictability and removal of custom machinery.
+**Notes.** Applies leakproof-btree-lookups (proposed, form 2 first) and amends devicestatus-identity-day-bound when it lands. Basis: lane G 2026-11-28 (reproduced at 38be3da67): under FORCE ROW LEVEL SECURITY the api role never uses gin (ids) or gin (identifiers); hint misses about 6.7k pages per scan, socket dbUpdate 32,274, at 2,190 d; the owner role 2-15 pages through gin (ids); gin (ids) 20.8 KB per tenant-day (+7.6 %), +11 % WAL on a thaw and reseal, +65 % on the seal job's day. Lane D2 2026-11-24 found the same RLS limit (storage-layout-proposal section 9). Maintainer, 2026-11-28: definer lookup preferred over a new key table (measured cost, no new writers, established pattern); dropping row-level security on the table for the api role was weighed and not taken (D3; postgres-connection.js refuses BYPASSRLS). Before building, the lane checks the decision rows and storage-layout-proposal for prior findings on its mechanism.
 
 ### `MT-R4-V3-DEFAULT-SORT` &mdash; Round 4: v3 search without a sort orders by the collection's date field, both modes
 
