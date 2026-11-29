@@ -56,6 +56,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [round4-storage-split](multitenancy-decisions.md#round4-storage-split) — **2026-11-29**: S4a owns the catalogue and integrates round 4; S4b the Node rebuild; S4c bounded reads and the scan counter; one freeze; pruning and a retired-names smoke check are part of the round.
 - [round3-paid-run-skipped](multitenancy-decisions.md#round3-paid-run-skipped) — **2026-11-29**: no paid run on the round-3 freeze; the first paid run is round 4's 3k case and 5k → 10k benchmark.
 - [write-volume-before-round4-freeze](multitenancy-decisions.md#write-volume-before-round4-freeze) — **2026-11-29**: lane WV attributes WAL per request and tenant-day and checks a statement-cost model before the round-4 freeze; WAL is a signal.
+- [devicestatus-row-locality-bounded](multitenancy-decisions.md#devicestatus-row-locality-bounded) — **2026-11-29**: S4a sweeps device status early, beside P1; reads bounded by examined rows (about one page per row at most) are a counted exception; only growth beyond that stops the lane; no locality machinery in round 4.
 - [k-ladder-before-paid](multitenancy-decisions.md#k-ladder-before-paid) — **2026-11-29**: no paid run yet; a minimum ladder on workstation kind (KL) and the prepaid pair (KP) plus read-only evaluator memory (EM) shows repeatable scaling first, then a paid plan with a budget. The 1k shake-out did not fit: rendered requests are 7.2 cores and 18.7 GiB against 4.4 cores and 7.5 GiB free.
 
 ### Data model, storage and isolation
