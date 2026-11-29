@@ -205,9 +205,33 @@ def scorer_generation(call):
     return rows[0]
 
 
+COUNTERS_FILE = 'upstream-counters.jsonl'
+COUNTERS_SCRIPT = ("require('http').get('http://127.0.0.1:%d/healthz',r=>{let b='';r.on('data',d=>b+=d);"
+                   "r.on('end',()=>process.stdout.write(b))}).on('error',()=>process.exit(1))")
+
+
+def upstream_counters(call, out, clock=time.time):
+    """Append the synthetic upstream's cumulative request counters (upstream.cjs /healthz: requests, refused, served) to
+    <out>/upstream-counters.jsonl with the controller time of the read. Two reads bracket the scored window; their
+    difference is the connectors' requests to their source (a K receipt signal). Best effort: a failed read is a line
+    with an error, never a stop."""
+    at = clock()
+    try:
+        raw = call(['exec', 'deployment/' + connectors.UPSTREAM, '--', 'node', '-e', COUNTERS_SCRIPT % connectors.PORT], read=True)
+        value = json.loads(raw)
+        row = {k: value[k] for k in ('requests', 'refused', 'served')}
+    except Exception as error:
+        row = {'error': type(error).__name__}
+    row['at'] = round((at + clock()) / 2, 3)
+    with (out / COUNTERS_FILE).open('a') as stream:
+        stream.write(json.dumps(row, sort_keys=True) + '\n')
+    return row
+
+
 def _record(call, c, p, out, node):
     # Scored from here: the upstream serves and the scorer is ready.
     ready(call, 'connector-score')
+    upstream_counters(call, out)
     window_start = int(time.time() * 1000)
     entered = c['connectors'].get('previousEntryMs', window_start)
     record = {'version': 1, 'tenants': len(p['tenants']), 'timing': connectors.timing_of(c), 'entryNode': node, 'entry': 'fixture-reader' if c['connectors'].get('planFile') else 'job',
@@ -223,6 +247,7 @@ def _record(call, c, p, out, node):
 
 
 def collect(call, c, out, until=None, miss_after_seconds=360):
+    upstream_counters(call, out)
     try:
         record = json.loads((out / 'connectors.json').read_text())
         start = record.get('scoreFromMs', record['enteredAt'])

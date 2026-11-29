@@ -11,6 +11,25 @@ is green. It is a receipt, not a gate: the three decided gates stay with the ass
     packet/load/setup-window.json, viewer-prime.json   ready (first frames, driver JWT setup)
     packet/load/window.json      window start and end
     packet/load/drain.json       drain end (the condition drain)
+
+Signals, per load point (runtime/points/<id>/packet/load in points mode, else runtime/packet/load), each from one producer
+file, `UNMEASURED` with a reason when that file is absent or holds nothing inside the point's window. The window is the
+controller's measured load window (window.json loadStartedAt to loadEndedAt), cut at rolling-restart.json restartStartedAt
+when a restart segment ran, so the restart is not in the steady figures.
+  roleUsage        <case>/observer/samples.jsonl (case_observer, kubectl top pods --containers): CPU millicores and working
+                   set per container name summed over its pods per sample (api, evaluator, realtime, vcpool = connector,
+                   postgres = PostgreSQL CPU and memory, the exporter and others as they appear)
+  blockReads       <load>/metrics-tsdb.tar via metrics-snapshot.json (labMetrics; postgres_exporter pg_stat_database):
+                   increase of blks_read and blks_hit per database over the window
+  connections      the same snapshot: pg_stat_database_numbackends per database, max and mean over the window
+  wal              <load>/wal-lsn.jsonl (wal_lsn.py): an LSN difference, pg_current_wal_lsn() read by the controller
+                   every 10 s; the exporter has no pg_stat_wal
+  connectorPolls   <load>/upstream-counters.jsonl (connectors/stage.py): the synthetic upstream's request counter read
+                   when scoring starts and at collection; requests to the source, not a per-connector poll count
+  followerLag      <load>/connector-score.json (connectors/score.cjs): per upstream record, source availability (its
+                   timestamp) to stored (the tenant API's srvCreated), and to first sight by the scorer (poll period
+                   resolution); its window is the scorer's, scoring start to collection, restart segment included
+  importThroughput NO-INSTRUMENT (track 2, K-cohort)
 """
 import hashlib
 import json
@@ -21,7 +40,11 @@ import tenant_sets
 
 UNMEASURED = {'verdict': 'UNMEASURED'}
 NO_INSTRUMENT = {'verdict': 'NO-INSTRUMENT'}
-SIGNALS = ('wal', 'blockReads', 'connections', 'importThroughput', 'followerLag')
+SIGNALS = ('roleUsage', 'blockReads', 'connections', 'wal', 'connectorPolls', 'followerLag', 'importThroughput')
+BLOCKS = {'blksRead': 'sum by (datname) (increase(pg_stat_database_blks_read[{w}s]))',
+          'blksHit': 'sum by (datname) (increase(pg_stat_database_blks_hit[{w}s]))'}
+CONNECTIONS = {'max': 'max by (datname) (max_over_time(pg_stat_database_numbackends[{w}s]))',
+               'mean': 'max by (datname) (avg_over_time(pg_stat_database_numbackends[{w}s]))'}
 
 
 def sha256(path):
@@ -94,7 +117,158 @@ def assessors(runtime, served_ids, judge):
                            for name, c in product.get('components', {}).items()}}
 
 
-def build(case, runtime, roster, *, evidence_id, judge, heads=None):
+def unmeasured(reason):
+    return {'verdict': 'UNMEASURED', 'reason': reason}
+
+
+def load_dirs(runtime):
+    """[(pointId or None, load directory)] in run order."""
+    runtime = Path(runtime)
+    control = read(runtime.parent / 'lifecycle-input.json') or {}
+    points = control.get('loadPoints') or []
+    if points:
+        return [(point, runtime / 'points' / point / 'packet' / 'load') for point in points]
+    return [(None, runtime / 'packet' / 'load')]
+
+
+def steady_window(load):
+    window = read(load / 'window.json') or {}
+    start, end = window.get('loadStartedAt'), window.get('loadEndedAt')
+    if not (isinstance(start, (int, float)) and isinstance(end, (int, float)) and end > start):
+        return None
+    restart = read(load / 'rolling-restart.json') or {}
+    cut = restart.get('restartStartedAt')
+    basis = 'controller load window'
+    if isinstance(cut, (int, float)) and start < cut < end:
+        end, basis = cut, 'controller load window, cut at the rolling restart'
+    return {'basis': basis, 'start': start, 'end': end, 'seconds': round(end - start, 3)}
+
+
+def role_usage(samples, window):
+    import case_observer as o
+    from datetime import datetime
+    if not Path(samples).is_file():
+        return unmeasured('no observer/samples.jsonl')
+    roles, used = {}, 0
+    for line in Path(samples).read_text().splitlines():
+        try:
+            row = json.loads(line)
+            at = datetime.fromisoformat(row['at']).timestamp()
+        except (ValueError, KeyError, TypeError):
+            continue
+        if not row.get('podUsage') or not window['start'] <= at < window['end']:
+            continue
+        used += 1
+        total = {}
+        for entry in row['podUsage']:
+            fields = entry.split()
+            if len(fields) < 4:
+                continue
+            cell = total.setdefault(fields[1], [0.0, 0.0, 0])
+            cell[0] += o.mc(fields[2])
+            cell[1] += o.mib(fields[3])
+            cell[2] += 1
+        for container, (cpu, memory, pods) in total.items():
+            cell = roles.setdefault(container, {'cpuMillicores': [], 'workingSetMiB': [], 'pods': []})
+            cell['cpuMillicores'].append(cpu)
+            cell['workingSetMiB'].append(memory)
+            cell['pods'].append(pods)
+    if not used:
+        return unmeasured('no usage sample inside the window')
+    return {'verdict': 'OBSERVED', 'samples': used, 'source': 'kubectl top pods --containers (metrics-server)',
+            'byContainer': {c: {'podsMax': max(v['pods']), 'cpuMillicores': o.distribution(v['cpuMillicores']),
+                                'workingSetMiB': o.distribution(v['workingSetMiB'])} for c, v in sorted(roles.items())}}
+
+
+def prometheus(load, window, local):
+    receipt = read(load / 'metrics-snapshot.json')
+    if receipt is None:
+        return (unmeasured('no metrics-snapshot.json (labMetrics off or no load stage)'),) * 2
+    if receipt.get('verdict') != 'OBSERVED' or not (load / receipt.get('file', 'metrics-tsdb.tar')).is_file():
+        return (unmeasured('metrics snapshot ' + str(receipt.get('code') or 'file absent')),) * 2
+    w = max(1, int(window['end'] - window['start']))
+    try:
+        server = local(load / receipt.get('file', 'metrics-tsdb.tar'))
+        try:
+            def run(queries):
+                out = {}
+                for name, expr in queries.items():
+                    for row in server.query(expr.format(w=w), window['end']):
+                        out.setdefault(row['labels'].get('datname', ''), {})[name] = row['value']
+                return out
+            blocks, connections = run(BLOCKS), run(CONNECTIONS)
+        finally:
+            server.close()
+    except Exception as error:   # an unread snapshot is a gap, never a pass
+        return (unmeasured('local Prometheus ' + type(error).__name__),) * 2
+    common = {'snapshotSha256': receipt.get('sha256'), 'windowSeconds': w}
+    return ({'verdict': 'OBSERVED', 'source': 'postgres_exporter pg_stat_database_blks_read/blks_hit, increase over the window',
+             'byDatabase': blocks, **common} if blocks else unmeasured('no pg_stat_database series in the snapshot'),
+            {'verdict': 'OBSERVED', 'source': 'postgres_exporter pg_stat_database_numbackends, max and mean over the window',
+             'byDatabase': connections, **common} if connections else unmeasured('no pg_stat_database series in the snapshot'))
+
+
+def connector_polls(path):
+    path = Path(path)
+    if not path.is_file():
+        return unmeasured('no upstream-counters.jsonl')
+    rows = []
+    for line in path.read_text().splitlines():
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(row.get('requests'), int):
+            rows.append(row)
+    if len(rows) < 2 or rows[-1]['at'] <= rows[0]['at']:
+        return unmeasured('fewer than two upstream counter reads')
+    first, last = rows[0], rows[-1]
+    seconds = last['at'] - first['at']
+    return {'verdict': 'OBSERVED', 'source': 'synthetic upstream /healthz counters, scoring start to collection',
+            'requests': last['requests'] - first['requests'], 'refused': last['refused'] - first['refused'],
+            'served': last['served'] - first['served'], 'seconds': round(seconds, 3),
+            'requestsPerSecond': round((last['requests'] - first['requests']) / seconds, 3),
+            'scope': 'every connector request to its source (records and authorization), window and restart segment and drain'}
+
+
+def follower_lag(path):
+    score = read(path)
+    if score is None:
+        return unmeasured('no connector-score.json')
+    if score.get('kind') != 'vcpool-connector-score':
+        return unmeasured('connector score ' + str(score.get('code') or score.get('verdict')))
+    return {'verdict': 'OBSERVED',
+            'definition': 'per upstream record: stored = srvCreated - availability (record timestamp); visible = first sight '
+                          'by the scorer - availability (resolution: the scorer poll period)',
+            'window': score.get('window'), 'live': score.get('live'), 'misses': score.get('misses'), 'late': score.get('late'),
+            'duplicates': score.get('duplicates'), 'scorerVerdict': score.get('verdict')}
+
+
+def point_signals(case_dir, load, local):
+    window = steady_window(load)
+    if window is None:
+        return {'window': unmeasured('no window.json'), **{name: unmeasured('no window.json') for name in SIGNALS
+                                                               if name != 'importThroughput'},
+                'importThroughput': NO_INSTRUMENT}
+    import wal_lsn
+    blocks, connections = prometheus(load, window, local)
+    return {'window': window,
+            'roleUsage': role_usage(Path(case_dir) / 'observer' / 'samples.jsonl', window),
+            'blockReads': blocks, 'connections': connections,
+            'wal': wal_lsn.over(load / wal_lsn.FILE, window['start'], window['end']),
+            'connectorPolls': connector_polls(load / 'upstream-counters.jsonl'),
+            'followerLag': follower_lag(load / 'connector-score.json'),
+            'importThroughput': NO_INSTRUMENT}
+
+
+def signals(runtime, local=None):
+    if local is None:
+        import case_observer
+        local = case_observer.LocalPrometheus
+    return [{'pointId': point, **point_signals(Path(runtime).parent, load, local)} for point, load in load_dirs(runtime)]
+
+
+def build(case, runtime, roster, *, evidence_id, judge, heads=None, local=None):
     """The receipt of one sealed K case. `roster` is the commissioned roster rows (id, host)."""
     case_file.need(case_file.k_case(case), 'CASE_RECEIPT_ONLY_FOR_K')
     pins = case['pins']
@@ -117,6 +291,6 @@ def build(case, runtime, roster, *, evidence_id, judge, heads=None):
         'sets': sets_section(case, roster),
         'transitions': transitions(runtime),
         'assessors': assessors(runtime, member_ids(roster, parsed['served']), judge),
-        # No producer is wired here: K reads WAL, block reads, connections and lag from the run's own observer files.
-        'signals': {name: NO_INSTRUMENT for name in SIGNALS},
+        # Per load point, in run order; signals only, no thresholds (no-invented-gates).
+        'signals': signals(runtime, local),
     }

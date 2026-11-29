@@ -760,6 +760,7 @@ def execute(d, c, objects, client, load=False, recovery=False):
     cancel = threading.Event()
     midpoint_failure = []
     restarter = None
+    wal = None
     def capture_midpoint():
         while not cancel.wait(.1):
             if (out / '.window').exists():
@@ -779,6 +780,9 @@ def execute(d, c, objects, client, load=False, recovery=False):
         midpoint = threading.Thread(target=capture_midpoint, daemon=True)
         midpoint.start()
         if load:
+            # WAL over the window, a K receipt signal (wal_lsn.py): LSN reads while the load runs.
+            import wal_lsn
+            wal = wal_lsn.Sampler(lambda query: k.sql(d, c, objects, query, client), out).start()
             work_until = k.timestamp(c['deadlines']['workUntil'])
             priming_began = time.monotonic()
             while not (out / '.window').exists():
@@ -879,6 +883,8 @@ def execute(d, c, objects, client, load=False, recovery=False):
                                             'returncode':process.returncode})
         writers_ended = time.time()
         finish_backlog_sampler(out, backlog)
+        if wal is not None:
+            wal.stop()
         if identity_run:
             capture_identities(stage_since_ms(out))
         if load:
@@ -923,6 +929,8 @@ def execute(d, c, objects, client, load=False, recovery=False):
         cancel.set()
         stop_process(process)
         finish_backlog_sampler(out, backlog)
+        if wal is not None:
+            wal.stop()
         if observer is not None:
             observer.close()
         log.close()

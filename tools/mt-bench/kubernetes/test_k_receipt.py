@@ -36,7 +36,11 @@ class Receipt(unittest.TestCase):
         r = self.build()
         self.assertEqual({v['verdict'] for v in r['transitions'].values()}, {'UNMEASURED'})
         self.assertEqual(r['assessors'], k_receipt.UNMEASURED)
-        self.assertEqual({v['verdict'] for v in r['signals'].values()}, {'NO-INSTRUMENT'})
+        (point,) = r['signals']
+        self.assertEqual(point['pointId'], None)
+        self.assertEqual({k: v['verdict'] for k, v in point.items() if k != 'pointId'},
+                         {**{name: 'UNMEASURED' for name in k_receipt.SIGNALS}, 'window': 'UNMEASURED',
+                          'importThroughput': 'NO-INSTRUMENT'})
         self.assertEqual(self.seen, [])
 
     def test_transitions_sets_identity_and_assessors_restricted_to_the_served_set(self):
@@ -63,6 +67,97 @@ class Receipt(unittest.TestCase):
         (self.runtime / 'packet/load').mkdir(parents=True)
         r = k_receipt.build(self.case, self.runtime, roster(1000), evidence_id='ev-1', judge=lambda *a: 1 / 0)
         self.assertEqual(r['assessors'], {'verdict': 'UNMEASURED', 'code': 'ZeroDivisionError'})
+
+
+class FakePrometheus:
+    calls = []
+
+    def __init__(self, archive):
+        FakePrometheus.calls.append(Path(archive).name)
+
+    def query(self, expr, at):
+        value = {'blks_read': 40.0, 'blks_hit': 960.0, 'numbackends': 12.0}
+        name = next(k for k in value if k in expr)
+        return [{'labels': {'datname': 'nightscout_compose_test'}, 'value': value[name]}]
+
+    def close(self):
+        pass
+
+
+def iso(seconds):
+    from datetime import datetime, timezone
+    return datetime.fromtimestamp(seconds, timezone.utc).isoformat()
+
+
+class Signals(unittest.TestCase):
+    """Each signal from its one producer file; the red control removes one file and sees only that field UNMEASURED."""
+    PRODUCERS = {'roleUsage': '../observer/samples.jsonl', 'blockReads': 'metrics-snapshot.json',
+                 'wal': 'wal-lsn.jsonl', 'connectorPolls': 'upstream-counters.jsonl', 'followerLag': 'connector-score.json'}
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.runtime = Path(self.tmp.name) / 'runtime'
+
+    def point(self, load, start=1000.0, end=1600.0, restart=None):
+        put(load / 'window.json', {'loadStartedAt': start, 'loadEndedAt': end})
+        if restart:
+            put(load / 'rolling-restart.json', {'restartStartedAt': restart})
+        put(load / 'metrics-snapshot.json', {'verdict': 'OBSERVED', 'file': 'metrics-tsdb.tar', 'sha256': 'c' * 64})
+        (load / 'metrics-tsdb.tar').write_bytes(b'tar')
+        (load / 'wal-lsn.jsonl').write_text(''.join(json.dumps(r) + '\n' for r in (
+            {'at': start - 5, 'lsn': '0/0'}, {'at': start + 5, 'lsn': '0/1000'}, {'at': start + 15, 'error': 'Refused'},
+            {'at': end - 5, 'lsn': '1/1000'}, {'at': end + 5, 'lsn': '2/0'})))
+        (load / 'upstream-counters.jsonl').write_text(''.join(json.dumps(r) + '\n' for r in (
+            {'at': start, 'requests': 10, 'refused': 0, 'served': 5}, {'at': start + 100, 'requests': 310, 'refused': 1, 'served': 905})))
+        put(load / 'connector-score.json', {'kind': 'vcpool-connector-score', 'verdict': 'PASS', 'window': {'from': 1},
+                                            'live': {'scored': 9, 'stored': {'p95': 300000}}, 'misses': 0, 'late': 0, 'duplicates': 0})
+        samples = self.runtime.parent / 'observer' / 'samples.jsonl'
+        samples.parent.mkdir(parents=True, exist_ok=True)
+        with samples.open('a') as out:
+            for at in (start + 10, start + 20, end + 50):
+                out.write(json.dumps({'at': iso(at), 'podUsage': ['api-a api 100m 200Mi', 'api-b api 300m 100Mi',
+                                                                  'postgres-0 postgres 2 1Gi', 'vcpool-0 vcpool 5m 50Mi']}) + '\n')
+
+    def signals(self):
+        return k_receipt.signals(self.runtime, local=FakePrometheus)
+
+    def test_every_producer_present_is_observed(self):
+        self.point(self.runtime / 'packet/load')
+        (s,) = self.signals()
+        self.assertEqual({k: v['verdict'] for k, v in s.items() if k not in ('pointId', 'window')},
+                         {**{name: 'OBSERVED' for name in k_receipt.SIGNALS}, 'importThroughput': 'NO-INSTRUMENT'})
+        usage = s['roleUsage']
+        self.assertEqual(usage['samples'], 2, 'a sample outside the window is not counted')
+        self.assertEqual((usage['byContainer']['api']['podsMax'], usage['byContainer']['api']['cpuMillicores']['median']), (2, 400.0))
+        self.assertEqual(usage['byContainer']['postgres']['cpuMillicores']['median'], 2000.0)
+        self.assertEqual(s['wal']['bytes'], (1 << 32), 'first to last good sample inside the window')
+        self.assertEqual(s['blockReads']['byDatabase']['nightscout_compose_test'], {'blksRead': 40.0, 'blksHit': 960.0})
+        self.assertEqual(s['connections']['byDatabase']['nightscout_compose_test']['max'], 12.0)
+        self.assertEqual((s['connectorPolls']['requests'], s['connectorPolls']['requestsPerSecond']), (300, 3.0))
+        self.assertEqual(s['followerLag']['live']['stored']['p95'], 300000)
+
+    def test_removing_one_producer_makes_only_its_field_unmeasured(self):
+        for field, name in self.PRODUCERS.items():
+            with self.subTest(field=field):
+                root = Path(self.tmp.name) / field
+                self.runtime = root / 'runtime'
+                load = self.runtime / 'packet/load'
+                self.point(load)
+                (root / 'observer/samples.jsonl' if field == 'roleUsage' else load / name).unlink()
+                (s,) = self.signals()
+                gone = {field} | ({'connections'} if field == 'blockReads' else set())
+                self.assertEqual({k for k, v in s.items() if isinstance(v, dict) and v.get('verdict') == 'UNMEASURED'}, gone)
+
+    def test_each_point_has_its_own_signals_and_the_restart_is_cut_from_the_window(self):
+        put(Path(self.tmp.name) / 'lifecycle-input.json', {'loadPoints': ['k1k', 'k3k']})
+        self.point(self.runtime / 'points/k1k/packet/load', 1000.0, 1600.0)
+        self.point(self.runtime / 'points/k3k/packet/load', 2000.0, 3000.0, restart=2600.0)
+        first, last = self.signals()
+        self.assertEqual((first['pointId'], last['pointId']), ('k1k', 'k3k'))
+        self.assertEqual((last['window']['end'], last['window']['seconds']), (2600.0, 600.0))
+        self.assertEqual(first['roleUsage']['samples'], 2)
+        self.assertEqual(last['wal']['verdict'], 'UNMEASURED', 'one LSN sample before the cut: no difference')
 
 
 if __name__ == '__main__':
