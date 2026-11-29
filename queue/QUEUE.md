@@ -31,17 +31,17 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 
 | | count |
 |---|---|
-| items | 430 |
+| items | 433 |
 | runnable gates | 462 |
-| explicit `no-gate:` markers | 425 |
+| explicit `no-gate:` markers | 428 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 425 of the 887 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 428 of the 890 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 82 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, BFQ-242, BFQ-243, BFQ-244, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-DS-HISTORY |
+| `not-started` | 85 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, BFQ-242, BFQ-243, BFQ-244, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-DS-HISTORY, MT-R4-EV-FRAME, MT-R4-EV-DS-COPY, MT-R4-EV-PLAN |
 | `in-progress` | 39 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, ARCH-SEAM-CONTRACT, ARCH-SEAM-COMPOSE, ARCH-SEAM-CONSOLIDATE, ST-VIEWS-PROFILE, ARCH-DERIVED-FRAME, MT-ENDPOINT-TRANSPORT, MT-API-FIXED-ROSTER, DEPLOY-TREE-HOME, DEPLOY-VAULT-AGENT, MT-BENCH-BASELINE, MT-REALTIME-SHARDING, MT-SCALE-UNBOUND, MT-EVALUATOR-PARTITION, DEPLOY-K8S-BINDING, MT-CAPACITY-FIXES, MT-TENANT-REGISTRY, MT-TENANT-LIVE-ADD, MT-REALTIME-SOCKET-CAP, MT-AUTHZ-COST, MT-D6-SLOT-READER, BFQ-247, LMOVE-CRED-IMPORT, LMOVE-CONTROLLER, LMOVE-COMPARATOR, LMOVE-EDGE-REF, LMOVE-SETTINGS, LMOVE-VENDOR-SOURCES |
 | `gate-not-met` | 4 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR, BFQ-248 |
 | `ready-to-push` | 3 | WS-LAB, BFQ-241, BFQ-246 |
@@ -8639,7 +8639,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 ## Multitenancy programme
 
-`parcel: tenancy` &mdash; 122 items
+`parcel: tenancy` &mdash; 125 items
 
 T3.0 and the DONE-EXCEPT remainders it amends, T4.3, T4.4, the four open §7a
 alarm-readiness items, and the seam branch refresh.
@@ -8768,6 +8768,9 @@ alarm-readiness items, and the seam branch refresh.
 | `MT-R4-DS-ID-LOOKUP` | Round 4, conditional on MT-R4-SCAN-COUNTER: device-status identity lookup without depth-growing scans (definer lookup over GIN first, key table as fallback) | `closed` | `claude/round4-devicestatus-id-lookup` | n/a | 0 run + 1 no-gate |
 | `MT-R4-V3-DEFAULT-SORT` | Round 4: v3 search without a sort orders by the collection's date field, both modes | `not-started` | `claude/v3-default-sort-date-field` | minor | 0 run + 1 no-gate |
 | `MT-R4-DS-HISTORY` | Round 4: v3 device-status /history bounded by the page, from the epoch and after a restore | `not-started` | `claude/round4-devicestatus-history` | n/a | 0 run + 1 no-gate |
+| `MT-R4-EV-FRAME` | Round 4 (C1): the evaluator keeps only the output frame's hash after the durable commit | `not-started` | `claude/round4-evaluator-memory` | n/a | 0 run + 1 no-gate |
+| `MT-R4-EV-DS-COPY` | Round 4 (C2): one copy of each device status in the evaluator's resident window | `not-started` | `claude/round4-evaluator-memory` | n/a | 0 run + 1 no-gate |
+| `MT-R4-EV-PLAN` | Round 4 (C3): evaluator memory planned from median use and the live set | `not-started` | `claude/round4-evaluator-plan` | n/a | 0 run + 1 no-gate |
 
 ### `ST-PG` &mdash; Current-dev PostgreSQL entries adapter and real RLS proof
 
@@ -12632,6 +12635,90 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/tenancy/execution-log.md`
 
 **Notes.** Found in the 2026-11-28 scan review (read-derived): from the epoch every sealed day qualifies (about 2,186 bodies per page at 6 years, paging roughly quadratic); after a bulk restore every day's max_srv_modified is the restore time, so even history/now-1h decodes the whole sealed history. AAPS incremental sync uses this route. Entries and treatments history are bounded. Not covered by v3-default-sort-date-field (history always sorts by srvModified).
+
+### `MT-R4-EV-FRAME` &mdash; Round 4 (C1): the evaluator keeps only the output frame's hash after the durable commit
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/round4-evaluator-memory` |
+| base | `claude/round3-phase2-20261128@38be3da67e4ab9294c3813b9a13b876c3cf5685a` |
+| worktree | `-` |
+| semver | `n/a` |
+| review | maintainer |
+
+**Blast radius.** lib/server/serve/typed-checkpoint.js retained() and tenant-projection- evaluator.js (state.last and kept). The stored frame, digest and realtime reads (realtime-output.js) are unchanged.
+
+**What an operator sees.** _Nothing. No operator-visible change._
+
+**Why `n/a`.** unreleased multitenant preview
+
+**Gates.**
+
+- **NO GATE** &mdash; UNMEASURED. Instrument to build: output bytes, digest and stored frame identical over the evaluator suite; a changed frame is never taken as unchanged. Control: a wrong kept hash must fall back to physical() (a signal) and a changed frame compared as equal must fail. Saving per resident from a local forced-GC sample is a signal.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/multitenancy-decisions.md`
+
+**Notes.** evaluator-memory-round4 (maintainer, 2026-11-29). Lane EV4, local BRIEF- EV4-evaluator-memory-20261129.md; basis EM section 4 C1 (read-derived, 0.3-0.5 MiB per resident).
+
+### `MT-R4-EV-DS-COPY` &mdash; Round 4 (C2): one copy of each device status in the evaluator's resident window
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/round4-evaluator-memory` |
+| base | `claude/round3-phase2-20261128@38be3da67e4ab9294c3813b9a13b876c3cf5685a` |
+| worktree | `-` |
+| semver | `n/a` |
+| review | maintainer; round-4 storage lane told of the window read part b adds |
+
+**Blast radius.** tenant-projection-evaluator.js (the device-status exclusion at :221), resident-window.js (self-check fit, row.text), window-mark.js unbounded() on an in-window device-status delete (part b). No catalogue change.
+
+**What an operator sees.** _Nothing. No operator-visible change._
+
+**Why `n/a`.** unreleased multitenant preview
+
+**Gates.**
+
+- **NO GATE** &mdash; UNMEASURED. Instrument to build: output byte-identical under stateful-evaluator-resident-window. Controls: the self-check must fail when a shared status diverges (a); an in-window device-status delete not marked unbounded must fail, and a self-check that does not fit must fail (b).
+
+**Evidence.**
+
+- `docs/30-design/tenancy/multitenancy-decisions.md`
+
+**Notes.** evaluator-memory-round4. Part (a) starts on the freeze line. Part (b) is built after a client census of in-window device-status deletes (read-derived so far: admin cleanup and API v3 DELETE); a routine client deleter brings it back to the maintainer. Basis EM section 4 C2 (0.4-0.8 MiB per looping resident, read- derived).
+
+### `MT-R4-EV-PLAN` &mdash; Round 4 (C3): evaluator memory planned from median use and the live set
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `nightscout-deploy` |
+| branch | `claude/round4-evaluator-plan` |
+| base | `6af2c0a602731408d32bb9cedfa4a1b85ff98007` |
+| worktree | `-` |
+| semver | `n/a` |
+| review | maintainer |
+
+**Blast radius.** bindings/kubernetes/lib/ns/connection-budget.libsonnet evaluatorMemory baseMiB, perResidentMiB, heapHeadroom and residentMax sizing; deploy defaults only, no new parameter.
+
+**What an operator sees.** Evaluator memory requests and the Node heap ceiling in the rendered deployment change.
+
+**Why `n/a`.** unreleased multitenant preview
+
+**Gates.**
+
+- **NO GATE** &mdash; UNMEASURED. Inputs come from the K ladder (KL, KP): median per-point evaluator use, resident count per pod, heap/RSS and peak/mean ratios. EM's confirm rules (mean at or under 0.7x request, intercept at or under about 400 MiB, slope 2-3.5 MiB) must hold before the refit; a refuting figure stops the item. Requests stay signals; no limit is set.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/multitenancy-decisions.md`
+
+**Notes.** evaluator-memory-round4; applies requests-typical-scheduler-decides. Measured basis: 1.49x mean use at 5k (EM, local). Starts when KL and KP report.
 
 ---
 
