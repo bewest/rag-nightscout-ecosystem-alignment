@@ -5,11 +5,19 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),http
 (async()=>{
  const target=path.resolve(process.argv[2]),d=path.dirname(target),realRequire=createRequire(target),o=realRequire('./completed-oracle.cjs');
  const unavailable=process.argv[3]==='sql-unavailable';
- const capacity=['capacity-off','capacity-on'].includes(process.argv[3]);
+ const interruptPrime=process.argv[3]==='interrupt-prime';
+ const capacity=['capacity-off','capacity-on','capacity-late'].includes(process.argv[3]);
+ // late: a probe write accepted after the controller's drain end moves the probe's own end out (drain-ends-on-condition).
+ const late=process.argv[3]==='capacity-late';
+ // refuse-handshake: the first handshake of tenant A is refused (connect_error) and the stock client retries it.
+ const refuseHandshake=process.argv[3]==='refuse-handshake';
+ // bounded: one handshake in flight, so B opens only after A's first frame.
+ const bounded=process.argv[3]==='bounded';
+ const order=[];
  const writer=capacity||process.argv[3]==='writer-driven';
  const witnessSql=process.argv[3]==='capacity-off'?'off':'on';
- const frameLedger=path.join(d,'frames-'+witnessSql+'.jsonl');
- const drainDeadline=path.join(d,'control-drain-'+witnessSql);
+ const frameLedger=path.join(d,'frames-'+process.argv[3]+'.jsonl');
+ const drainDeadline=path.join(d,'control-drain-'+process.argv[3]);
  let drainEndMs;
  const identity=['12345',1,'synthetic'];
  const ids=['11111111-1111-4111-8111-111111111111','22222222-2222-4222-8222-222222222222'];
@@ -49,14 +57,37 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),http
  const io=(url,options)=>{
    assert.deepEqual(Array.from(options.transports),['websocket','polling']);
    const tenant=tenants.find(t=>t.host===new URL(url).hostname),s=new EventEmitter();s.id='synthetic-transport-'+tenant.id;s.tenant=tenant.id;s.deliver=s.emit.bind(s);s.close=()=>{};s.io={engine:{transport:{name:'websocket'}}};
-   s.emit=(event,...args)=>{if(event==='authorize'){queueMicrotask(()=>s.deliver('dataUpdate',{sgvs:[]}));return true;}return s.deliver(event,...args);};
-   sockets.push(s);queueMicrotask(()=>{s.connected=true;s.deliver('connect');});return s;
+   s.emit=(event,...args)=>{
+     if(event!=='authorize')return s.deliver(event,...args);
+     queueMicrotask(()=>{
+       if(interruptPrime && tenant.id===ids[1]){
+         s.connected=false;
+         s.deliver('disconnect','io server disconnect');
+         process.kill(process.pid,'SIGTERM');
+       }else{order.push('frame:'+tenant.id);s.deliver('dataUpdate',{sgvs:[]});}
+     });
+     return true;
+   };
+   order.push('open:'+tenant.id);
+   const refused=refuseHandshake&&tenant.id===ids[0]&&!sockets.some(x=>x.tenant===tenant.id);
+   sockets.push(s);
+   queueMicrotask(()=>{
+     if(refused){s.deliver('connect_error',Error('xhr poll error'));setTimeout(()=>{s.connected=true;s.deliver('connect');},20);}
+     else{s.connected=true;s.deliver('connect');}
+   });
+   return s;
  };
  fs.writeFileSync(path.join(d,'tenants.json'),JSON.stringify(tenants));
- const argv=['node',target,'--base','http://127.0.0.1:'+server.address().port,'--tenants',path.join(d,'tenants.json'),'--runid','synthetic-pipeline','--per','1','--clients','2','--viewerSetup',JSON.stringify({opensPerSecond:100,transport:'websocket-first',scenario:'ordinary',stallSeconds:3}),'--probeEvery','1','--maxWrites','2','--restart','0','--out',path.join(d,'probe.json'),'--signal',path.join(d,'.window')];
+ const argv=['node',target,'--base','http://127.0.0.1:'+server.address().port,'--tenants',path.join(d,'tenants.json'),'--runid','synthetic-pipeline','--per','1','--clients','2','--viewerSetup',JSON.stringify({inFlight:bounded?1:64,transport:'websocket-first',scenario:'ordinary',stallSeconds:3}),'--probeEvery','1','--maxWrites','2','--restart','0','--out',path.join(d,'probe.json'),'--signal',path.join(d,'.window')];
+ if(interruptPrime){
+   const owners=path.join(d,'viewer-owners.json');
+   fs.writeFileSync(owners,JSON.stringify({rule:'sha256-modulo-v1',members:4,byTenant:{[ids[0]]:0,[ids[1]]:3}}));
+   argv.push('--viewerOwners',owners);
+ }
  const child={execFile(exe,args,opts,callback){assert.equal(exe,'synthetic-python');assert.equal(args[1],'clinical-sql');assert.equal(opts.timeout,60000);queries++;return {stdin:{end(query){assert(query.startsWith('SELECT '));if(writer&&query.includes('json_object_agg')){setImmediate(()=>callback(null,JSON.stringify({identity,tenants:Object.fromEntries(ids.map(id=>[id,['1','0']]))})));return;}if(unavailable){setImmediate(()=>callback(Object.assign(Error('observer unavailable'),{code:1}),'',''));return;}setImmediate(()=>callback(null,ids.filter(id=>query.includes("'"+id+"'")).map(row).filter(Boolean).map(r=>JSON.stringify(r)).join('\n')));}}};}};
  if(capacity){
    argv.push('--witnessSql',witnessSql,'--frameLedger',frameLedger,'--viewerDrainUntil',drainDeadline);
+   if(late)argv.push('--drainAfterAcceptMs','900');
    drainEndMs=Date.now()+450;
    fs.writeFileSync(drainDeadline,String(drainEndMs));
  }
@@ -64,14 +95,23 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),http
  try{
    await new Promise((resolve,reject)=>{
      watchdog=setTimeout(()=>reject(Error('SYNTHETIC_PROBE_TIMEOUT')),10000);
-     const fakeProcess={argv,hrtime:process.hrtime,env:{M7_RUN_PURPOSE:'discovery',M7_COMPLETION_SOURCE:JSON.stringify(config),K8S_PYTHON:'synthetic-python',K8S_ADAPTER:'synthetic-adapter',K8S_RUN_DIRECTORY:d},once(){},exit(code){code?reject(Error('GENERATED_PROBE_EXIT_'+code)):resolve();}};
+     const fakeProcess={argv,hrtime:process.hrtime,env:{M7_RUN_PURPOSE:'discovery',M7_COMPLETION_SOURCE:JSON.stringify(config),K8S_PYTHON:'synthetic-python',K8S_ADAPTER:'synthetic-adapter',K8S_RUN_DIRECTORY:d},
+       pid:process.pid,kill:process.kill.bind(process),once:process.once.bind(process),off:process.off.bind(process),
+       exit(code){code?reject(Error('GENERATED_PROBE_EXIT_'+code)):resolve();}};
      const require_=name=>name==='socket.io-client'?{io}:name==='node:child_process'?child:realRequire(name);
      const context={require:require_,process:fakeProcess,console:{log(){},error:reject},__dirname:d,Buffer,URL,performance,setTimeout:(f,ms)=>setTimeout(f,capacity&&ms<1000?ms:Math.min(ms,10)),clearTimeout,setImmediate};
      vm.runInNewContext(fs.readFileSync(target,'utf8'),context,{filename:target});
    });
    const probe=JSON.parse(fs.readFileSync(path.join(d,'probe.json'))),ledger=JSON.parse(fs.readFileSync(path.join(d,'probe-accounting.json')));
-   assert.deepEqual(probe.viewerSetup.initial,{connected:2,firstFrames:2,transports:{websocket:2}});
-   if(capacity){
+   assert.deepEqual(probe.viewerSetup.initial,{connected:2,firstFrames:2,transports:{websocket:2},
+     handshakeErrors:refuseHandshake?1:0,retriedSockets:refuseHandshake?1:0});
+   assert.equal(probe.viewerSetup.inFlightPeak,bounded?1:2);
+   if(bounded)assert.deepEqual(order.slice(0,4),['open:'+ids[0],'frame:'+ids[0],'open:'+ids[1],'frame:'+ids[1]]);
+   if(late){
+     assert(probe.drain.lastAcceptedMs+900>drainEndMs,'the synthetic write is accepted late enough to matter');
+     assert.equal(probe.viewerDrainEndMs,probe.drain.lastAcceptedMs+900);
+     assert.equal(probe.drain.endMs,probe.viewerDrainEndMs);
+   }else if(capacity){
      assert.equal(probe.viewerDrainEndMs,drainEndMs);
      const frames=fs.readFileSync(frameLedger,'utf8').trim().split('\n').map(row=>JSON.parse(row));
      assert(frames.some(frame=>frame.keys.entries.includes(1234)));

@@ -3,6 +3,7 @@ import copy
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import signal
 import subprocess
 import sys
 import tempfile
@@ -191,13 +192,10 @@ class Adapter(unittest.TestCase):
                 return b'0\t0\n' if 'synthetic-compose-demo' in kw['data'].decode() else b'1\t1\tnightscout_compose_test\n'
             self.client.call = call
             observed = k.observe_sql(d, self.c, self.objects, d/'independent', self.client)
-            self.assertEqual((observed['seedCensus'], observed['storedRows'], observed['storedTenants']), ('OBSERVED', 0, 0))
+            self.assertNotIn('storedRows', observed)
             self.assertEqual(observed['dataCredentials'], 'UNMEASURED')
             self.assertEqual(observed['setupJobs']['Job/primer']['condition'], 'Failed')
             self.assertEqual(k.document(d/'independent/after.json')['retiredJobs']['primer-old'], value)
-            # Redispatching an ordinary SQL operation still uses the full baseline.
-            with self.assertRaisesRegex(k.Refused, 'POD_ROSTER_CHANGED'):
-                k.sql(d, self.c, self.objects, 'SELECT 1;', self.client)
         for field, change in [('condition', 'FailureTarget'), ('reason', 'UnknownFailure'),
                               ('active', 1)]:
             target, key, code = {
@@ -301,6 +299,37 @@ class Adapter(unittest.TestCase):
             self.assertEqual(k.sql(d,self.c,self.objects,'SELECT 1;',self.client),'1\n')
             with self.assertRaisesRegex(k.Refused,'SQL_READ_ONLY'):k.sql(d,self.c,self.objects,'DELETE FROM synthetic;',self.client)
 
+    def test_replaced_deployment_replicas_pair_in_name_order_and_other_ambiguity_is_refused(self):
+        row = lambda w: {'workload': w}
+        before = {'api-a-1': row('Deployment/api'), 'api-a-2': row('Deployment/api'), 'realtime-0': row('StatefulSet/realtime'),
+                  'x-1': row('StatefulSet/x'), 'x-2': row('StatefulSet/x')}
+        now = {'api-b-1': row('Deployment/api'), 'api-b-2': row('Deployment/api'), 'realtime-0': row('StatefulSet/realtime')}
+        self.assertEqual(k.predecessor(before, now, 'Deployment/api'), 'api-a-1')
+        self.assertEqual(k.predecessor({'api-a-2': row('Deployment/api')}, now, 'Deployment/api'), 'api-a-2')
+        for workload in ('StatefulSet/x', 'Deployment/none'):
+            with self.assertRaisesRegex(k.Refused, 'POD_TRANSITION_UNATTRIBUTABLE'):
+                k.predecessor(before, now, workload)
+
+    def test_bounded_storage_counts_use_the_readonly_transport(self):
+        with tempfile.TemporaryDirectory() as name:
+            d = Path(name)
+            k.write(d/'observation.initial.json', self.green())
+            # The layout read first (the document layout: no storage keys, no sealed days), then the counts.
+            with patch.object(self.client, 'call', create=True, side_effect=[b'\tf\n', b'']) as call:
+                self.assertEqual(k.stored(d, self.c, self.objects, 'test-run', self.client, since_ms=1000), {})
+                layout, counts = [c.kwargs['data'] for c in call.call_args_list]
+                self.assertIn(b'storage_tenant_keys', layout)
+                self.assertTrue(counts.startswith(b'BEGIN READ ONLY;'))
+                self.assertIn(b'WITH RECURSIVE', counts)
+                self.assertNotIn(b'devicestatus_rows', counts)
+            # The tenant-day layout reads device status from its rows by storage tenant key.
+            with patch.object(self.client, 'call', create=True,
+                              side_effect=[b'nsdemo_storagekeys.storage_tenant_keys\tt\n', b'0\n', b'']) as call:
+                self.assertEqual(k.stored(d, self.c, self.objects, 'test-run', self.client, since_ms=1000), {})
+                counts = call.call_args_list[-1].kwargs['data']
+                self.assertIn(b'FROM nsdemo_devicestatus.devicestatus_rows e WHERE e.tenant=t.k', counts)
+                self.assertIn(b'FROM nsdemo_storagekeys.storage_tenant_keys', counts)
+
     def test_generated_probe_and_workload_actual_callbacks(self):
         with tempfile.TemporaryDirectory() as name:
             target=Path(name)/'probe.cjs';metadata=k.generate_probe(target)
@@ -313,12 +342,38 @@ class Adapter(unittest.TestCase):
             self.assertIn('rawRow:e.rawRow',source)
             native=subprocess.run(['node',str(HERE/'probe.test.cjs'),str(target)],capture_output=True,text=True,timeout=15)
             self.assertEqual(native.returncode,0,native.stderr)
-            for mode in ('sql-unavailable', 'restored', 'writer-driven', 'capacity-off', 'capacity-on'):
+            for mode in ('sql-unavailable', 'restored', 'writer-driven', 'capacity-off', 'capacity-on', 'capacity-late',
+                         'refuse-handshake', 'bounded'):
                 result = subprocess.run(['node', str(HERE/'probe.test.cjs'), str(target), mode],
                                         capture_output=True, text=True, timeout=15)
                 self.assertEqual(result.returncode, 0, result.stderr)
             work=Path(name)/'workload.js';record=k.workload.generate(k.ROOT,work)
             self.assertEqual(record['adaptedSha256'],k.digest(work))
+
+    def test_interrupted_viewer_setup_preserves_stock_socket_state(self):
+        with tempfile.TemporaryDirectory() as name:
+            directory = Path(name)
+            target = directory / 'probe.cjs'
+            k.generate_probe(target)
+            result = subprocess.run(['node', str(HERE/'probe.test.cjs'), str(target), 'interrupt-prime'],
+                                    capture_output=True, text=True, timeout=15)
+            self.assertEqual(result.returncode, -signal.SIGTERM, result.stderr)
+            setup = json.loads((directory/'probe.json').read_text())['viewerSetup']
+            self.assertEqual(setup['status'], 'INCOMPLETE')
+            self.assertEqual(setup['code'], 'M7_VIEWER_SETUP_INTERRUPTED')
+            self.assertEqual((setup['exchanged'], setup['opened'], setup['initial']['connected']), (2, 2, 2))
+            self.assertEqual((setup['initial']['firstFrames'], setup['connectedAtStop']), (1, 1))
+            self.assertEqual(setup['reasons'], {'io server disconnect': 1})
+            self.assertGreaterEqual(setup['elapsedMs'], setup['lastProgressElapsedMs'])
+            detail = json.loads((directory / setup['firstFrameEvidence']).read_text())
+            self.assertEqual((detail['status'], detail['code']), (setup['status'], setup['code']))
+            self.assertEqual([(row['tenant'], row['owner'], row['firstSocket']) for row in detail['tenants']],
+                             [(A, 0, 0), (B, 3, 1)])
+            self.assertGreaterEqual(detail['tenants'][0]['initialFirstFrameMs'][0], 0)
+            self.assertEqual(detail['tenants'][1]['initialFirstFrameMs'], [None])
+            self.assertEqual([(owner['requested'], owner['initialFirstFrames']) for owner in detail['byOwner']],
+                             [(1, 1), (0, 0), (0, 0), (1, 0)])
+            self.assertFalse((directory/'.window').exists())
 
     def test_native_finite_process_control_and_restore(self):
         self.assertEqual(execute.finite(self.c,[sys.executable,'-c',"print('green')"],seconds=2).strip(),b'green')
@@ -347,9 +402,8 @@ class Adapter(unittest.TestCase):
         observations[0]['outcome']='error'
         with self.assertRaisesRegex(k.Refused,'POLICY_POSITIVE_CONTROL_UNMEASURED'):criterion()
         observations[0]['outcome']='connected';criterion()
-        observations[1]['outcome']='error'
-        with self.assertRaisesRegex(k.Refused,'POLICY_REFUSAL_UNMEASURED'):criterion()
-        observations[1]['outcome']='timeout';criterion()
+        # Any refusal that is not a connection holds the property (a reset is as closed as a timeout).
+        observations[1]['outcome']='error';criterion()
 
     def test_private_admin_policy_uses_waiting_primer_and_exact_api_container(self):
         with tempfile.TemporaryDirectory() as name:

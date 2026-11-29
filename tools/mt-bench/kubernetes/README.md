@@ -29,8 +29,7 @@ jq -n --slurpfile p "$K/workloads/realistic-1000.json" \
   --arg binding "$BINDING_COMMIT" --arg pg "$POSTGRES_CONFIG_ID" \
   '{version:1,kind:"k8s-frozen-experiment",sourceReceipt:{path:$source,sha256:$ss},
     buildReceipt:{path:$build,sha256:$bs},bindingCommit:$binding,postgresImageId:$pg,
-    profile:($p[0] | del(.referencePins) | .workload.setupSeconds=360 |
-             .workload.drainSeconds=180)}' > "$NEW_MANIFEST"
+    profile:($p[0] | del(.referencePins) | .workload.setupSeconds=360)}' > "$NEW_MANIFEST"
 python3 -B "$K/experiment.py" describe "$NEW_MANIFEST"
 ```
 
@@ -184,11 +183,7 @@ The access witness checks both own-token exchanges, both cross-tenant refusals, 
 
 For an independent database observation within the original work deadline, run
 `adapter.py observe-sql PACKET NEW_DIRECTORY`. It checks the candidate database
-epoch, requires the original Ready PostgreSQL Pod, and counts the source
-primer's stored seed rows and distinct tenants. That count reads every stored
-entry, so it runs apart from the epoch read under a fixed 10 s server-side
-limit; past it `seedCensus`, `storedRows` and `storedTenants` are `UNMEASURED`
-and the rest of the observation is kept. Setup Pod retirement requires the
+epoch and requires the original Ready PostgreSQL Pod. Setup Pod retirement requires the
 original Job UID, recognized terminal condition and original Pod controller
 identity. Before/after captures retain serving Pod UIDs, Job failure and last
 observed exit codes. Missing exits stay UNMEASURED. Full workload admission
@@ -204,14 +199,26 @@ limits. Each attempt owns its result directory. For concurrent fixtures, use
 commissioning preflight reference. The matrix checks aggregate fit and records
 each fixture's independent outcome.
 
-Change `population`, `logicalPollingClients`, `workloadScale`, `loadSeconds`,
-`setupSeconds` and `drainSeconds` in the stable workload definition to select
-another point. `setupSeconds` begins with ordinary driver JWT setup.
+Change `population`, `logicalPollingClients`, `workloadScale`, `loadSeconds` and
+`setupSeconds` in the stable workload definition to select another point. A case file's
+`runProfile` selects `storage-latency` (no viewer sockets, no priming stage) or
+`service-envelope` (the declared viewers, primed; the default), per decision run-profiles-by-question. `setupSeconds` begins with ordinary driver JWT setup.
+During discovery, `viewer-prime.json` records the elapsed milliseconds to the first stock
+frame for each planned socket, with separate initial and reconnect observations. A null
+entry means the probe has yet to observe that socket's first frame. Tenant rows identify
+the first socket index and the expected realtime owner under the rendered slice count.
+Each ordinal has its own requested and received counts, including empty ordinals. The
+probe checkpoints progress during the ramp, on SIGTERM and at completion. After a lost
+controller the interrupted campaign seal contains the last uploaded checkpoint.
+
 Viewer priming uses the separately configurable `workload.viewerSetup`
-progress wait and connection ramp. The [runner guide](../m7-joined/RUNNER.md#phase-clocks-and-local-discovery-to-completion)
+progress wait; it keeps a fixed number of handshakes in flight (`viewer_plan.HANDSHAKES_IN_FLIGHT`)
+instead of an open rate, and counts refused handshakes the stock client retries. The [runner guide](../m7-joined/RUNNER.md#phase-clocks-and-local-discovery-to-completion)
 describes the equivalent local `viewer-setup` fields. Commission and recovery
 use polling for stock display coverage. The entered work cutoff bounds both actors.
-`drainSeconds` bounds the final wait. The clinical deadline is 120 seconds from input acceptance. Every accepted input that owes clinical work must have durable output by the end of drain. The frame recorder retains its overflow refusal.
+The drain ends 150 seconds (the 120-second clinical deadline plus a 30-second margin) after the last
+accepted write (decision drain-ends-on-condition); `load/drain.json` records its start, the last
+accepted probe write and its end. The clinical deadline is 120 seconds from input acceptance. Every accepted input that owes clinical work must have durable output by the end of drain. The frame recorder retains its overflow refusal.
 
 Read `experiment/result.json`, `load/failure.json` when present, and
 `experiment/observations/reduction.json` before fixture cleanup. These retain
@@ -982,6 +989,61 @@ rescore --metrics-load LOAD_DIR` adds them beside the HTTP accounting. An image 
 `NO-INSTRUMENT`, never zero. The figures are reported beside the verdicts and do not change them.
 [Capacity and comparison modes](workloads/README.md)
 
+### Budgets and the offline preflight
+
+Every time and size budget of a campaign is derived from its plan (`budget.py`) and refused offline before
+anything is created:
+
+```sh
+python3 -B tools/mt-bench/kubernetes/campaign.py preflight MANIFEST [--at TIME] [--images]
+python3 -B tools/mt-bench/kubernetes/preflight.py case CASE_DIRECTORY     # a prepared or collected case
+python3 -B tools/mt-bench/kubernetes/preflight.py prepull MANIFEST --case CASE_DIRECTORY
+```
+
+A point's native work grant is attach + the catch-up gate's deadline + viewer prime (sockets over the open
+rate) + JWT setup (tenants over the concurrency, at the measured exchange time) + load + drain + export; the
+case's grant adds the template's platform allowance. Set `phases.viewerPrimeMeasuredMs` to the measured elapsed milliseconds for all first frames at the planned socket count. The grant takes the larger of the rate estimate and that duration plus 25%. `phases.workSeconds` is written from it, not authored.
+The refusals are `K8S_GRANT_AFTER_FIXTURE_ELIGIBILITY` (a restored fixture leaves its clinical window before
+the grant ends), `K8S_GRANT_EXCEEDS_CONTROLLER_WINDOW` (`caseDeadlineSeconds`), `K8S_JWT_SETUP_WINDOW_TOO_SHORT`
+(an authored `setupSeconds` below the need), `K8S_VIEWER_SOURCE_PORTS` (sockets from one source to one edge
+address above 60% of `controllerPortRange`), `K8S_FORWARD_MIGRATION_BUDGET_UNDECLARED` (a forward restore
+without binding `migration.largestRelationBytes`), `K8S_EVIDENCE_STORE_TOO_SMALL` (`store.capacityBytes`
+below the trace and log bounds plus preallocation) and the workstation checks (`TMPDIR` at most 60 characters,
+free space). `campaign.py apply` runs the same preflight first. A plan sets the catch-up deadline
+(`workload.catchupGate.deadlineSeconds`, default 3600) to what it is prepared to wait: the grant carries
+the whole of it. The gate admits load after a 30 s confirmation at baseline
+([catchup-gate-short-confirmation](../../../docs/30-design/tenancy/multitenancy-decisions.md#catchup-gate-short-confirmation));
+the load stage keeps reading the same snapshot, with the oldest pending age, through load and drain and reports
+recurring backlog in `load/catchup-backlog.json` and the reduction's `catchup.afterAdmission`. It is a field,
+never a stop. The preflight reports each point's effective gate inputs (`catchupGate`).
+
+A seed records `SHOW data_checksums` in its fixture manifest (`dataChecksums`) before PostgreSQL stops; an
+archive import records the imported copy's answer. A restore never refuses on it: it labels the fixture `ON`,
+`OFF` or `UNRECORDED` (`fixture-data-checksums.json`, `restoredFixture.dataChecksums`). The
+deploy binding initialises lab and capacity clusters with checksums
+([fixture-data-checksums](../../../docs/30-design/tenancy/multitenancy-decisions.md#fixture-data-checksums)). `jwtSetupConcurrency` and `setupSeconds` are derived when the plan leaves them out.
+`--images` asks each registry for the manifests (`crane manifest`); `prepull` renders a DaemonSet that pulls
+every image onto the campaign's node pools.
+`preflight.py mirror MANIFEST --case CASE_DIRECTORY` lists each image pulled from outside the private registry,
+its private target and the `crane copy` command (printed, never run); after mirroring,
+`preflight.py case --require-private-images` refuses any that remain.
+
+A case that seeds its own history (no fixture restore) is also granted the seed (`budget.seed`), from the
+planned document count. A storage replay (`phases.seedWriter: api-replay-v1`, or a case directory with
+`storage-case.json`) gets its writes at 110.7 documents/s, 60 s for the indexed witness that verifies it
+before load (per-tenant, per-domain row counts and first and last time keys on `(tenant_id, "date")` and
+`(tenant_id, created_at)`, against the seed's own batches) and, after the load, the census of every seeded
+row at 1,213 documents/s (`experiment/fixture-attestation.json`: `PASS`, `FAIL`, or `UNMEASURED` when the
+grant ends first). Any other fresh history gets that census before load; its write time is not measured and
+stays in the template allowance. Both rates are one run's (`sp-cand-60d-b`, 405,181 documents) times 1.25;
+`phases.seedWriteSeconds` and `phases.seedCensusSeconds` replace them. `preflight.py case` refuses
+`K8S_SEED_GRANT_TOO_SHORT` when the grant outside the points is shorter than the seed, and
+`--seed-census-before-load` replays a storage case prepared before 2026-11-25, whose census preceded the load.
+
+The controller observes its own case (`case_observer.observe`, `<case>/observer` in the uploaded evidence):
+placement, Pod and node usage, requested role logs capped by `observerLogCapBytes` (64 MiB per container),
+and the controller Pod's TCP sockets, port range and memory. A workstation launches and collects.
+
 ### Cluster-resident campaigns
 
 `campaign.py` runs a whole campaign inside the cluster so that a workstation reboot, a network loss or
@@ -1035,6 +1097,10 @@ SQL reader settings from the running roles. The namespace stays with its owner. 
 uses the ordinary observe, access and bounded run commands. Four bound native snapshot/clone claims
 identify restored fixture reuse.
 
+To load a fresh capacity namespace, restore a fixture built once per catalogue from
+[fixture files](fixture-files/README.md). Its receipt includes indexed readback and
+serving-role isolation; evaluator catch-up is the campaign's own gate.
+
 To reuse a fixture across fresh standard namespaces, add `--fixture reuse` to `experiment.py
 standard`. The harness computes the fixture key (`m7-joined/fixture_catalog.py`: tenant count,
 `--fixture-seed NAME`, the core migrations tree at the image's core commit, the application and
@@ -1056,3 +1122,18 @@ different evaluator replica counts. Cleanup deletes the namespace and the run's
 labelled contents; `fixture_copy.py delete DIR CONTEXT` ends the fixture (the CSI driver deletes
 the provider snapshots) and retires its catalog entry. `python3 m7-joined/fixture_catalog.py list`
 shows the catalog. Snapshots and restored volumes are billed storage.
+
+A fixture built with `history_continuation.derive` carries the `calendar-append-v1` recipe in
+its child key. It reuses the parent's registered physical handles and logical digest, seeks the
+terminal SGV for each tenant and refuses an already occupied tail before posting. The two-day
+synthetic warm-up, requested cycles and calendar-based treatment identities give shallow and deep
+parents the same new payload for the same roster, seed and timestamps. A capture reads every
+appended domain back and compares the authored payloads, including nested values and the v1
+treatment UUID mapping. Its clinical coverage combines the attested parent grid and the observed tail.
+
+This fast check can detect loss of a terminal SGV. An interior deletion is checked when importing
+an archive, where the independent parent census recomputes the original counts, SGV signatures and
+checked sums against its signed digest. Mutable child data between the two terminal checks has no
+continuous full-parent audit. An unversioned child key keeps the original series and public
+signatures. Rebuilding or importing that historical child regenerates from its first cycle.
+Routine traffic restores use the registered child attestation.

@@ -39,46 +39,13 @@ class ScaleReads(unittest.TestCase):
             self.assertIsNone(re.search(r"k\.document\([^)\n]*probe\.json", (HERE/source).read_text()),
                               source + ' reads probe.json under the configuration bound')
 
-    def test_seed_census_past_its_limit_keeps_the_epoch_observation(self):
-        with tempfile.TemporaryDirectory() as name:
-            d = self.packet(name)
-            reads = []
-            def call(argv, **kw):
-                query = kw['data'].decode()
-                reads.append((query, kw.get('timeout')))
-                if 'synthetic-compose-demo' in query:
-                    # The count ran past its limit (statement_timeout or the client limit).
-                    raise k.Refused('K8S_OBSERVATION_LOST', 'UNMEASURED')
-                return b'7000000000000000001\t1\tnightscout_compose_test\n'
-            self.client.call = call
-            observed = k.observe_sql(d, self.c, self.objects, d/'independent', self.client)
-            self.assertEqual(observed['verdict'], 'OBSERVED')
-            self.assertEqual(observed['nativeSource'], {'system_id': '7000000000000000001', 'timeline': 1, 'database': 'nightscout_compose_test'})
-            self.assertEqual((observed['seedCensus'], observed['seedCensusCode'], observed['storedRows'], observed['storedTenants']),
-                             ('UNMEASURED', 'K8S_SEED_CENSUS_BOUND', 'UNMEASURED', 'UNMEASURED'))
-            self.assertEqual(k.document(d/'independent/result.json'), observed)
-            # The epoch read touches no tenant table; the seed count carries its own server-side limit.
-            epoch, seed = reads
-            self.assertNotIn('nsdemo_entries', epoch[0])
-            self.assertIn('SET LOCAL statement_timeout=%d;' % (k.SEED_CENSUS_SECONDS * 1000), seed[0])
-            self.assertLessEqual(seed[1], 20)
-
-    def test_seed_census_does_not_absorb_another_refusal(self):
-        with tempfile.TemporaryDirectory() as name:
-            d = self.packet(name)
-            def call(argv, **kw):
-                if 'synthetic-compose-demo' in kw['data'].decode():
-                    raise k.Refused('K8S_WORK_DEADLINE', 'UNMEASURED')
-                return b'1\t1\tnightscout_compose_test\n'
-            self.client.call = call
-            with self.assertRaisesRegex(k.Refused, 'K8S_WORK_DEADLINE'):
-                k.observe_sql(d, self.c, self.objects, d/'independent', self.client)
-
     def test_run_marker_census_has_the_table_read_limit(self):
         with tempfile.TemporaryDirectory() as name:
             d = self.packet(name)
             limits = []
             def call(argv, **kw):
+                if b'storage_tenant_keys' in kw.get('data', b''):
+                    return b'\tf\n'   # the device-status layout read: document layout
                 limits.append(kw.get('timeout'))
                 return b''
             self.client.call = call

@@ -90,6 +90,16 @@ def hold_reader(run, job, inventory, cutoff, clock=time):
             'primerPods': len(rows), 'createdAt': clock.time()}
 
 
+def _keep_exits(kubectl, directory, job, reader):
+    """Record the reader's and the primer's exit reasons before the reader is deleted (a lean 1k build lost its
+    reader's reason: K8S_FIXTURE_POD_TERMINATED with no `lastState`). The capture never raises."""
+    import exit_capture
+    try:
+        exit_capture.capture(kubectl, directory, job=job['metadata']['name'], names=(reader,))
+    except Exception:  # noqa: BLE001 - evidence only; the caller is already failing
+        pass
+
+
 def read_roster(kubectl, job, inventory, directory, count, cutoff, location, held=None, inside=None):
     """`inside(kubectl, pod, rows)`, when given, runs while the reader still holds the roster (the
     vcpool connector entry, connectors/stage.py enter_in_reader); management credentials stay in the Pod."""
@@ -138,6 +148,10 @@ process.stdout.write(JSON.stringify({version: r.version, tenants}));"""
                     (v['spec'].get('dataSource') or {}).get('kind') in ('VolumeSnapshot', 'PersistentVolumeClaim') for v in volumes):
                 reuse = 'reused'
         return rows, reuse
+    except Exception:
+        # Before the delete below: the reason this reader or the primer ended is gone once the Pod is.
+        _keep_exits(kubectl, directory, job, name)
+        raise
     finally:
         # Kubernetes allocated this name for this reader. The owned namespace
         # cleanup remains the backstop if the API is unavailable.

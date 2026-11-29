@@ -13,7 +13,9 @@ What is compared, for every table that has a tenant_id column (data collections 
 - volatile values (allocated per run, never equal across two deployments): document `_id` and the
   v3 `identifier` the server mints for it, `srvCreated`/`srvModified`, the tables' own server-date and
   clock columns, row ids. For these the dump checks invariants instead (INVARIANTS below).
-Tables without tenant_id: row counts only (registry, catalogues), except the ones in `IGNORED_GLOBAL`.
+Tables without tenant_id contribute row counts only (registry, catalogues).
+Open-work counts are observations alongside the comparison. A null realtime open-work count
+means the selected checkpoint schema lacks the durable receipt columns.
 
 Red controls (`compare --control`): the comparison is re-run with one API-added field dropped from one
 document, or one side-table row removed, in B's dump; each must turn the verdict to FAIL.
@@ -59,7 +61,8 @@ def psql(d, sql, database):
 def tenant_tables(d, database):
     rows = psql(d, """SELECT n.nspname, c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
         JOIN pg_attribute t ON t.attrelid=c.oid AND t.attname='tenant_id' AND NOT t.attisdropped
-        WHERE c.relkind IN ('r','p') AND n.nspname NOT IN ('pg_catalog','information_schema')
+        WHERE (c.relkind IN ('r','p') OR (c.relkind='v' AND c.relname='devicestatus'))
+          AND n.nspname NOT IN ('pg_catalog','information_schema')
           AND NOT c.relispartition ORDER BY 1,2;""", database)
     return [tuple(line.split('\t')) for line in rows.splitlines() if line]
 
@@ -95,6 +98,7 @@ VOLATILE_BY_RELATION = {
     # generated from doc.srvModified; the stored size of a jsonb whose _id and server dates are random
     # (checked equal to pg_column_size(doc) in every row by `invariants`)
     '*': {'srvModified', 'storage_bytes'},
+    'devicestatus': {'logical_bytes'},
     # evaluator work row: the pending mark is cleared by the evaluator; its output, cycle counts and
     # lag histogram depend on when cycles ran. The output itself is compared by `evaluator_outputs`.
     'tenant_consumer_checkpoint': {'checkpoint', 'work_completed', 'work_observed', 'output_digest', 'projection',
@@ -114,7 +118,7 @@ def canonical_row(row, relation='*'):
     for k, v in row.items():
         if k == 'tenant_id':
             continue
-        if k == 'doc':
+        if k == 'doc' or (relation == 'devicestatus' and k == 'lookup_doc'):
             out[k] = volatile_doc(v)
         elif k in volatile or (k not in KEEP_COLUMN and VOLATILE_COLUMN.search(k)):
             out[k] = '<' + type(v).__name__ + '>'
@@ -234,15 +238,26 @@ def invariants(d, database, index):
             t, last, top = line.split('\t')
             if t in index:
                 out.setdefault(str(index[t]), {}).setdefault('ordinalCounters', {})[logical] = (top == '' or int(last) >= int(top))
-    pending = [nsp for nsp, rel in tenant_tables(d, database) if rel == 'tenant_consumer_checkpoint']
-    for nsp in pending:
-        q = (f'SELECT tenant_id::text, count(*) FILTER (WHERE work_pending_at IS NOT NULL) FROM "{nsp}".tenant_consumer_checkpoint GROUP BY 1;'
-             if nsp.endswith('eval_checkpoint') else
-             f'SELECT tenant_id::text, count(*) FILTER (WHERE output_completed IS DISTINCT FROM output_target) FROM "{nsp}".tenant_consumer_checkpoint GROUP BY 1;')
+    for nsp, rel in tenant_tables(d, database):
+        if rel != 'tenant_consumer_checkpoint':
+            continue
+        table = f'"{nsp}"."{rel}"'
+        if nsp.endswith('eval_checkpoint'):
+            count = 'count(*) FILTER (WHERE work_pending_at IS NOT NULL)'
+        else:
+            receipt_columns = psql(d, f"""
+                SELECT count(*) FROM pg_attribute WHERE attrelid='{table}'::regclass
+                AND attname IN ('output_completed', 'output_target') AND NOT attisdropped;
+            """, database).strip()
+            # The successor retains checkpoint rows but retires durable delivery receipts.
+            count = ('count(*) FILTER (WHERE output_completed IS DISTINCT FROM output_target)'
+                     if receipt_columns == '2' else 'NULL::bigint')
+        q = f'SELECT tenant_id::text, {count} FROM {table} GROUP BY 1;'
         for line in psql(d, q, database).splitlines():
-            t, open_ = line.split('\t')
+            t, open_work = line.split('\t')
             if t in index:
-                out.setdefault(str(index[t]), {})['openWork:' + nsp.split('_', 1)[-1]] = int(open_)
+                out.setdefault(str(index[t]), {})['openWork:' + nsp.split('_', 1)[-1]] = (
+                    int(open_work) if open_work else None)
     clock = tables.get('tenant_write_clock')
     if clock:
         for line in psql(d, f'SELECT tenant_id::text, last_stamp FROM "{clock}".tenant_write_clock;', database).splitlines():

@@ -18,9 +18,12 @@ import hashlib
 import json
 import math
 import secrets as token_source
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import tenant_sets  # noqa: E402
 SCRIPTS = ('upstream.cjs', 'score.cjs')
 SOURCE_ID = 'nightscout'
 COLLECTIONS = ['entries', 'treatments', 'devicestatus']
@@ -39,11 +42,27 @@ def count(provisioned, share):
     return int(math.floor(share * provisioned + 0.5))
 
 
+def follower_ranges(population):
+    """The follower ranges of `population.sets` (tenant_sets.py), or None when the profile has no sets."""
+    if 'sets' not in population:
+        return None
+    return tenant_sets.validate(population['sets'], population['provisionedTenants'])['follower']
+
+
 def validate(population):
-    """Profile check: the connector tenants are outside the ordinary (uploader) roster."""
+    """Profile check: the connector tenants are outside the ordinary (uploader) roster. With `population.sets` the
+    follower group is exactly that set (disjoint from served, checked here); without it, the roster tail."""
     share = population.get('connectorShare', 0)
     n, ordinary = population['provisionedTenants'], population['ordinaryRosterTenants']
+    sets = None
+    try:
+        sets = tenant_sets.validate(population['sets'], n) if 'sets' in population else None
+    except ValueError as error:
+        raise ValueError('K8S_CONNECTORS_' + str(error)[len('K8S_'):]) from error
     k = count(n, share)
+    if sets is not None:
+        need(ordinary <= tenant_sets.size(sets['served']), 'SETS_SERVED_ORDINARY')   # a point may serve a prefix of the served set
+        need(tenant_sets.size(sets['follower']) == k, 'SETS_FOLLOWER_SHARE')
     need(n - ordinary >= k, 'CONNECTOR_TENANTS_RECEIVE_ORDINARY_WRITES')
     need(population.get('connectorTiming', 'aid-v1') in TIMINGS, 'CONNECTOR_TIMING')
     return k
@@ -56,6 +75,11 @@ def select(roster, population, order=None):
     k = validate(population)
     need(len(roster) == population['provisionedTenants'], 'ROSTER')
     need(order in (None, 'roster', 'host'), 'CONNECTOR_ORDER')
+    follower = follower_ranges(population)
+    if follower is not None:
+        # sets.follower: ordinals over the roster in host order, never the roster tail.
+        by_host = sorted(roster, key=lambda row: row['host'])
+        return [dict(by_host[i], site='s%d' % n) for n, i in enumerate(tenant_sets.ordinals(follower))] if k else []
     rows = sorted(roster, key=lambda row: row['host']) if order == 'host' else list(roster)
     return [dict(row, site='s%d' % i) for i, row in enumerate(rows[len(rows) - k:])] if k else []
 

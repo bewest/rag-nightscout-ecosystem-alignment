@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: s3-data, namespace: c5nom-store, labels: {lane: paid-c5-20261124}}
+spec: {accessModes: [ReadWriteOnce], storageClassName: do-block-storage, resources: {requests: {storage: 20Gi}}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: s3, namespace: c5nom-store, labels: {lane: paid-c5-20261124}}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: s3}}
+  template:
+    metadata: {labels: {app: s3}}
+    spec:
+      nodeSelector: {doks.digitalocean.com/node-pool: c5nom-app}
+      containers:
+      - name: weed
+        image: chrislusf/seaweedfs:3.97
+        args: ["server", "-dir=/data", "-s3", "-s3.port=8333", "-s3.config=/etc/s3/s3.json"]
+        ports: [{containerPort: 8333}]
+        resources: {requests: {cpu: 200m, memory: 512Mi}}
+        volumeMounts: [{name: conf, mountPath: /etc/s3}, {name: data, mountPath: /data}]
+      volumes:
+      - {name: conf, secret: {secretName: s3conf}}
+      - {name: data, persistentVolumeClaim: {claimName: s3-data}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: s3, namespace: c5nom-store, labels: {lane: paid-c5-20261124}}
+spec:
+  selector: {app: s3}
+  ports: [{port: 8333, targetPort: 8333}]

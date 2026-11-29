@@ -87,7 +87,7 @@ class StandardCase(unittest.TestCase):
             root = Path(work)
             profile = k.document(paths['PROFILE'])
             profile['proposedEnvelope'] = {'clusterLimits':{'invalid':0}, 'nativeLimits':{'millicpus':1,'memoryBytes':1}}
-            profile['workload'].update(loadSeconds=600, drainSeconds=300)
+            profile["workload"].update(loadSeconds=600)
             selected = root/'profile.json'
             for i, (tenants, scale) in enumerate(((1000, 1), (3000, 1/3))):
                 output = root/('standard-test-'+str(i))
@@ -110,6 +110,14 @@ class StandardCase(unittest.TestCase):
                     self.assertEqual(json.loads(both.stderr)['code'],'K8S_STANDARD_NODE_NAME_OR_POOL')
                     for failed in root.glob(output.name+'.failed-*'):
                         shutil.rmtree(failed)
+                overrides = {}
+                if i == 1:
+                    overrides = {'k6': {'requests': {'cpu': '200m', 'memory': '576Mi'}},
+                                 'artifact-exporter': {'requests': {'memory': '20Mi'}, 'limits': {'memory': '48Mi'}},
+                                 'wait-for-jobs': {'requests': {'cpu': '20m'}}}
+                    writer_budget = root/'resources.json'
+                    k.write(writer_budget, overrides)
+                    cmd += ['--resources', writer_budget]
                 result = json.loads(subprocess.check_output(cmd + taint + pool))
                 self.assertFalse(result['runtimeStarted'])
                 self.assertEqual(result['identity']['fixture']['history'], profile['history'])
@@ -165,7 +173,11 @@ class StandardCase(unittest.TestCase):
                                     self.assertEqual(actor[probe]['httpGet'], {'path':endpoint, 'port':'int-role'})
                 declared = k.document(paths['BINDING']/'bindings/kubernetes/lib/ns/typical-requests.json')
                 for actor in job['spec']['template']['spec']['containers']+job['spec']['template']['spec']['initContainers']:
-                    self.assertEqual(actor['resources'], {'requests':declared[actor['name']]})
+                    override = overrides.get(actor['name'], {})
+                    expected = {'requests': {**declared[actor['name']], **override.get('requests', {})}}
+                    if 'limits' in override:
+                        expected['limits'] = override['limits']
+                    self.assertEqual(actor['resources'], expected)
                 checked = json.loads(subprocess.check_output(cli+['launch', result['configuration'], '--prepare-only']))
                 self.assertFalse(checked['runtimeStarted'])
                 summary = json.loads(subprocess.check_output(cli+['describe',output/'intent.json']))
@@ -176,3 +188,29 @@ class StandardCase(unittest.TestCase):
                     for shape in rate:
                         self.assertAlmostEqual(rate[shape], starting_rate[shape], places=6)
         self.assertEqual(checksums(), initial)
+
+
+class FinishControl(unittest.TestCase):
+    """The tail of a prepared case. The preflight's fresh-copy mode must be set whenever a fresh COPY is selected, with or
+    without diagnostic stage bounds (a mis-nested block once set it only with them; lifecycle_config then refused)."""
+
+    def run_finish(self, fresh_copy, stage_bounds):
+        import standard_case
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out/'preflight.json').write_text(json.dumps({'identity': {'fixture': {'mode': 'seed'}}}))
+            control = {'version': 1}
+            standard_case.finish_control(out, control, fresh_copy, stage_bounds)
+            return (json.loads((out/'preflight.json').read_text())['identity']['fixture']['mode'],
+                    json.loads((out/'lifecycle-input.json').read_text()))
+
+    def test_fresh_copy_sets_the_preflight_mode_with_and_without_stage_bounds(self):
+        for bounds in (None, {'restore': 797}):
+            mode, control = self.run_finish({'image': 'x'}, bounds)
+            self.assertEqual(mode, 'fresh-copy')
+            self.assertEqual(control.get('stageBounds'), bounds)
+            self.assertEqual(control['freshCopy'], {'image': 'x'})
+
+    def test_no_fresh_copy_leaves_the_preflight_alone(self):
+        mode, control = self.run_finish(None, {'catchup': 5})
+        self.assertEqual((mode, 'freshCopy' in control, control['stageBounds']), ('seed', False, {'catchup': 5}))

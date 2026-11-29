@@ -45,7 +45,9 @@ class FourWeeks(unittest.TestCase):
 
     def fixture(self, **changes):
         options = dict(spec=self.spec, tenants=self.tenants, base='http://127.0.0.1:8000',
-                       sql=self.sql, until=None, window_seconds=300, post_batch=self.save)
+                       sql=self.sql, until=None, window_seconds=300, post_batch=self.save,
+                       logical_devicestatus_count=lambda base, tenant, devices, first_ms, until:
+                           len(self.store.get(tenant['id'], {}).get('/api/v1/devicestatus', [])))
         return h.run(**(options | changes))
 
     def test_row_counts_per_collection(self):
@@ -95,6 +97,41 @@ class FourWeeks(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'OUTSIDE_CLINICAL_WINDOW'):
                 self.fixture(now=lambda: clock, verify_only=True)
         self.assertEqual(self.fixture(verify_only=True)['seededBatches'], 0)
+
+    def test_sealed_logical_count_is_authoritative_and_missing_day_is_red(self):
+        receipt = self.fixture()
+        key = self.tenants[0]['id']
+        sealed = len(self.store[key]['/api/v1/devicestatus']) - 288
+
+        def logical(base, tenant, devices, first_ms, until):
+            self.assertEqual(first_ms, self.anchor - (h.DAYS_4W * 288 - 1) * h.STEP_MS)
+            return sum(doc['created_at'] >= h._iso(first_ms)
+                       for doc in self.store[tenant['id']]['/api/v1/devicestatus'])
+
+        original_sql = self.sql
+        def hot_only(query):
+            result = original_sql(query)
+            if '"nsdemo_devicestatus"' not in query or not result:
+                return result
+            rows = []
+            for line in result.splitlines():
+                tenant, count, size, battery = line.split('\t')
+                if tenant == key:
+                    count = str(int(count) - sealed)
+                    size = str(max(0, int(size) // 28))
+                    battery = str(max(0, int(battery) // 28))
+                rows.append('\t'.join((tenant, count, size, battery)))
+            return '\n'.join(rows)
+
+        restored = self.fixture(verify_only=True, sql=hot_only, logical_devicestatus_count=logical)
+        tenant = next(row for row in restored['tenants'] if row['ordinal'] == 0)
+        self.assertEqual(tenant['devicestatus'], 8064)
+        self.assertEqual(tenant['devicestatusUnavailable']['fields'], ['devicestatusBytes', 'dsBattery'])
+        self.assertIsNone(restored['collections']['devicestatus']['storedDocBytes'])
+        self.store[key]['/api/v1/devicestatus'] = self.store[key]['/api/v1/devicestatus'][288:]
+        with self.assertRaisesRegex(ValueError, 'M7_HISTORY_READBACK_MISMATCH'):
+            self.fixture(verify_only=True, sql=hot_only, logical_devicestatus_count=logical)
+        self.assertNotEqual(receipt['logicalSha256'], restored['logicalSha256'])
 
     def test_own_fixture_key_and_validation(self):
         h.validate(self.spec)

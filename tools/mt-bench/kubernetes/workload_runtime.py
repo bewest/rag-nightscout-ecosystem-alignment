@@ -8,6 +8,21 @@ import viewer_plan
 SHAPES = dict(w_sgv=1, w_devicestatus=1, w_treatments_v3=1,
               r_sgv=5, r_devicestatus=1, r_treatments=1, r_status=1)
 SELECTORS = ('OFFERED_RPS', 'M7_WORKLOAD_MIX', 'M7_WORKLOAD_SCALE')
+# Drain (decision drain-ends-on-condition): it ends 120 s (each write's clinical deadline) plus a margin after
+# the last accepted write. The margin covers the last witness poll and frame flush after a deadline.
+CLINICAL_DEADLINE_SECONDS = 120
+DRAIN_MARGIN_SECONDS = 30
+DRAIN_AFTER_ACCEPT_SECONDS = CLINICAL_DEADLINE_SECONDS + DRAIN_MARGIN_SECONDS
+# A probe write sent just before the drain starts is answered within the probe's request timeout.
+PROBE_WRITE_TIMEOUT_SECONDS = 30
+# Run profiles (decision run-profiles-by-question): a storage-and-latency case primes no viewer sockets;
+# a service-envelope case primes the declared viewers.
+RUN_PROFILES = ('storage-latency', 'service-envelope')
+
+
+def drain_bound_seconds():
+    """The longest drain: a probe write answered at its timeout, then the drain after it."""
+    return PROBE_WRITE_TIMEOUT_SECONDS + DRAIN_AFTER_ACCEPT_SECONDS
 
 
 def ordinary_count(provisioned, selected, need):
@@ -46,7 +61,7 @@ def connector_ids(c, tenants):
     sys.path.insert(0, str(Path(__file__).resolve().parent / 'connectors'))
     import connectors
     population = {'provisionedTenants': len(tenants), 'ordinaryRosterTenants': c['connectors']['ordinaryRosterTenants'],
-                  'connectorShare': c['connectors']['share']}
+                  'connectorShare': c['connectors']['share'], **({'sets': c['connectors']['sets']} if 'sets' in c['connectors'] else {})}
     return {row['id'] for row in connectors.select(tenants, population, c['connectors'].get('order'))}
 
 
@@ -81,8 +96,8 @@ def viewer_roster(c, tenants, need):
 
 def validate(w, need, tenants=None):
     need(isinstance(w, dict) and set(w) <= {'loadSeconds', 'offeredRps', 'workloadMix',
-         'workloadScale', 'logicalPollingClients', 'viewerSetup', 'probeEveryMs', 'hotFactor', 'pointId', 'setupSeconds', 'drainSeconds',
-         'driverPlan', 'driverShards', 'driverHeadroom', 'jwtSetupConcurrency', 'probeLedger','evaluatorProgressBudget','drainObservation','latencyObservation','driverShape','catchupGate'}, 'WORKLOAD_FIELDS')
+         'workloadScale', 'logicalPollingClients', 'viewerSetup', 'probeEveryMs', 'hotFactor', 'pointId', 'setupSeconds', 'runProfile',
+         'driverPlan', 'driverShards', 'driverHeadroom', 'jwtSetupConcurrency', 'probeLedger','evaluatorProgressBudget','drainObservation','latencyObservation','driverShape','catchupGate','rollingRestart'}, 'WORKLOAD_FIELDS')
     # looping-v1/looping-v2 (m7-joined/looping_driver.py): realistic-v1 cadence, writes shaped like the looping
     # fixture (v1) or the AID client model (v2).
     need('driverShape' not in w or (w['driverShape'] in ('looping-v1', 'looping-v2') and w.get('workloadMix') == REALISTIC_MIX
@@ -104,8 +119,8 @@ def validate(w, need, tenants=None):
     need(tenants is None or workload_inputs.population_fits(tenants, w.get('hotFactor', 1)),
          'WORKLOAD_POPULATION_ARRAY_LIMIT')
     need(workload_inputs.concurrency(w.get('jwtSetupConcurrency', 1)), 'WORKLOAD_JWT_SETUP_CONCURRENCY')
-    for key, default in (('setupSeconds', 310), ('drainSeconds', 120)):
-        need(workload_inputs.seconds(w.get(key, default)), 'PHASE_WINDOW:' + key)
+    need(workload_inputs.seconds(w.get('setupSeconds', 310)), 'PHASE_WINDOW:setupSeconds')
+    need(w.get('runProfile', 'service-envelope') in RUN_PROFILES, 'WORKLOAD_RUN_PROFILE')
     if 'drainObservation' in w:
         import phase_windows
         try:phase_windows.observation_override(w['drainObservation'])
@@ -130,6 +145,13 @@ def validate(w, need, tenants=None):
         need(workload_inputs.shard_count(w.get('driverShards', 1), tenants), 'DRIVER_SHARDS')
         driver.configuration(w['driverPlan'], w)
         need(set(w['driverPlan']['scenarios']) == set(SHAPES), 'DRIVER_SEVEN_SHAPES_REQUIRED')
+    if 'rollingRestart' in w:
+        import rolling_restart
+        try:
+            rolling_restart.validate(w['rollingRestart'])
+        except ValueError:
+            need(False, 'WORKLOAD_ROLLING_RESTART')
+        need(w['rollingRestart'].get('windowSeconds', 0) + w['rollingRestart']['segmentSeconds'] == w['loadSeconds'], 'WORKLOAD_ROLLING_RESTART_WINDOW')
     if 'catchupGate' in w:
         import catchup_gate
         try:

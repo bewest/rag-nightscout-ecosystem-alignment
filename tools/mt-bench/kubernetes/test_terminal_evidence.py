@@ -43,6 +43,8 @@ class TerminalEvidence(unittest.TestCase):
                 return point
 
             def read_postgres(*args, timeout=None):
+                if 'storage_tenant_keys' in args[-1]:
+                    return '\tf\n'   # the device-status layout read (adapter.devicestatus_layout): document layout
                 # The run-marker census reads whole tables: it carries the table read limit.
                 self.assertGreater(timeout, 20)
                 if not missing_response:
@@ -106,8 +108,10 @@ class TerminalEvidence(unittest.TestCase):
     def test_healthy_terminal_decode(self):
         self.trial(ready=True)
 
-    def test_storage_control_cannot_promote_fail_or_query_after_expiry_and_identity_loss(self):
-        for reason in ('expired','denied','identity','foreign-count'):
+    def test_storage_control_cannot_promote_fail_or_query_after_expiry(self):
+        # The stored-write read no longer brackets itself with namespace observations (adapter.sql), so a
+        # namespace identity change is not one of its refusals; a foreign tenant in the counts still is.
+        for reason in ('expired','denied','foreign-count'):
             with self.subTest(reason=reason):
                 self.trial(storage=reason)
 

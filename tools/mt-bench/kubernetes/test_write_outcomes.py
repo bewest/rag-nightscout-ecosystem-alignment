@@ -1,0 +1,115 @@
+"""Document identity through a real PostgreSQL readback and normal final scoring."""
+import hashlib
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+
+import kube_adapter as k
+import write_outcomes as outcomes
+import accepted_inputs
+import test_writer_sql as writer
+from test_accepted_input_sql import AcceptedInputSql
+
+A = writer.TENANT
+B = '22222222-2222-4222-8222-222222222222'
+RUN = 'identity-test'
+
+
+@unittest.skipUnless(os.environ.get('C1_PG_BINDIR'), 'requires PostgreSQL single-user backend')
+class Identity(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.out = self.root/'load'
+        self.out.mkdir()
+        self.pg = AcceptedInputSql()
+        self.pg.setUp()
+        self.addCleanup(self.pg.doCleanups)
+        self.config = {**writer.CONFIG, 'entries':'nsdemo_entries','writerDriven':{
+            'lifecycle':'lifecycle','treatments':'nsdemo_treatments','devicestatus':'nsdemo_devicestatus'}, 'checkpoint':'checkpoint'}
+        self.pg.run_sql(f"""
+        CREATE SCHEMA syn_clock;
+        CREATE TABLE syn_clock.tenant_write_clock(tenant_id uuid, last_stamp bigint);
+        CREATE SCHEMA nsdemo_profile;
+        CREATE TABLE nsdemo_profile.profile(tenant_id uuid,doc jsonb);
+        ALTER TABLE nsdemo_entries.entries ADD COLUMN date bigint GENERATED ALWAYS AS ((doc->>'date')::bigint) STORED;
+        ALTER TABLE nsdemo_treatments.treatments ADD COLUMN created_at text GENERATED ALWAYS AS (doc->>'created_at') STORED;
+        ALTER TABLE nsdemo_devicestatus.devicestatus ADD COLUMN created_at text GENERATED ALWAYS AS (doc->>'created_at') STORED;
+        INSERT INTO syn_clock.tenant_write_clock VALUES ('{A}',100),('{B}',100);
+        INSERT INTO lifecycle.tenant_lifecycle_windows VALUES ('{A}',1,'active'),('{B}',1,'active');
+        """)
+        self.before, self.end = accepted_inputs.writer_queries(self.config,RUN,inputs=outcomes.sql_inputs(0))
+        self.capture('write-baseline.json',self.before)
+        digest = hashlib.sha256(json.dumps(['evaluator-work-v2','checkpoint','evaluator-syn',*accepted_inputs.LIFECYCLE_CODEC],
+                                           separators=(',',':')).encode()).hexdigest()
+        row = writer.completed_row(checkpoint=105,observed=910,completed=910,restore=1,result_generation=1,digest=digest)
+        cols = 'tenant_id,consumer,checkpoint,work_observed,work_completed,work_version,contract_digest,work_enabled,projection,output_revision,output_identity,output_digest,output_restore_generation'
+        row = row.replace('syn_checkpoint.tenant_consumer_checkpoint VALUES', f'checkpoint.tenant_consumer_checkpoint({cols}) VALUES')
+        self.pg.run_sql(row + row.replace(A,B) + "UPDATE syn_clock.tenant_write_clock SET last_stamp=105;")
+        tx = [{'created_at':'2026-11-24T00:00:00.000Z','eventType':detail,'enteredBy':RUN,'srvModified':stamp}
+              for detail,stamp in [('Temp Basal',101),('Correction Bolus',102)]]
+        for doc in tx:
+            self.insert(A,'treatments',doc)
+        self.insert(A,'entries',{'date':2,'device':RUN+'-probe','srvModified':103})
+        self.insert(B,'entries',{'date':3,'device':RUN,'srvModified':104})
+        self.capture('write-readback.jsonl',self.end)
+        (self.out/'runid').write_text(RUN)
+        k.write(self.root/'run.json',{'pins':{},'workload':{'logicalPollingClients':2}})
+        k.write(self.out/'before.json',{'namespace':{'uid':'owned'}})
+        ms=outcomes.key_ms('treatments',tx[0]['created_at'])
+        batch=[[str(ms),d['eventType']] for d in tx]
+        events = [dict(event='m7-input-accepted',tenant=A,domain='treatments',key=str(ms),documents=batch,acceptedAtMs=1000),
+                  dict(event='m7-input-uncertain',tenant=B,domain='entries',key='3',documents=[['3','']],responseAtMs=1000)]
+        self.write_lines('k6.log',[{'msg':json.dumps({**e,'run':RUN,'requestToAcceptanceMs':5})} for e in events])
+        self.write_lines('probe-writes.jsonl',[dict(tenant=A,domain='probe',key='2',run=RUN,outcome=s,startedAtMs=995,responseAtMs=1000 if s=='accepted' else None)
+                                                for s in ('pending','accepted')])
+        k.write(self.out/'probe-accounting.json',dict(admissionsClosed=True,byTenant={A:dict(accepted=1)}))
+        k.write(self.out/'k6-summary.json',{'metrics':{key:{'count':v} for key,v in dict(
+            writes_ok=1,writes_uncertain=1,writes_refused=0,writes_ok_documents=2,writes_uncertain_documents=1).items()}})
+        k.write(self.out/'probe.json',{'viewerBindings':[{'tenant':A,'socket':i} for i in range(2)]})
+        self.frames = [dict(event='viewer-frame',run=RUN,version=2,tenant=A,socket=i,atMs=140000,keys={},
+                            documents={'probe':[[2,'']],'treatments':[[ms,d['eventType']] for d in tx]}) for i in range(2)]
+        self.write_lines('viewer-frames.jsonl',self.frames)
+        k.write(self.root/'access.json',dict(verdict='PASS',records=[]))
+
+    def insert(self,tenant,domain,doc):
+        self.pg.run_sql(f"INSERT INTO nsdemo_{domain}.{domain}(tenant_id,doc) VALUES ('{tenant}','{json.dumps(doc)}');")
+
+    def capture(self,name,sql):
+        rows = self.pg.copy(sql.strip().removesuffix(';'))
+        self.write_lines(name,rows)
+        path = self.out/name
+        k.write(self.out/(name+'.receipt.json'),dict(run=RUN,pins={},namespaceUid='owned',sha256=k.digest(path)))
+
+    def write_lines(self,name,rows):
+        (self.out/name).write_text(''.join(json.dumps(r)+'\n' for r in rows))
+
+    def test_fenced_coalesced_output_and_controlled_losses(self):
+        def score(): return outcomes.score(self.out)
+        good = score()
+        self.assertEqual(good['verdict'],'PASS',good)
+        self.assertEqual(good['documentCounts']['durable'],{'COVERED':4})
+        self.assertEqual(good['documentCounts']['slots'],{'expected':6,'delivered':6})
+        self.assertEqual(good['documentCounts']['viewer']['UNVIEWED'],1)
+        # A frame containing one of two same-time treatments cannot cover its sibling.
+        self.frames[1]['documents']['treatments'].pop()
+        self.write_lines('viewer-frames.jsonl',self.frames)
+        self.assertIn('expected-viewer-delivery-missing',score()['failures'])
+        self.frames[1]['atMs']=120997  # 120 s since send; still short of 120 s since the server response.
+        self.write_lines('viewer-frames.jsonl',self.frames)
+        self.assertNotIn('expected-viewer-delivery-missing',score()['failures'])
+        self.assertIn('viewer-observation-censored',score()['unknowns'])
+        self.pg.run_sql(f"DELETE FROM nsdemo_entries.entries WHERE tenant_id='{A}';")
+        self.capture('write-readback.jsonl',self.end)
+        self.assertIn('acknowledged-document-absent',score()['failures'])
+        self.pg.run_sql("UPDATE checkpoint.tenant_consumer_checkpoint SET output_restore_generation=2;")
+        self.capture('write-readback.jsonl',self.end)
+        self.assertIn('durable-coverage-unmeasured',score()['unknowns'])
+        print('fresh synthetic reducer control:',json.dumps(good,separators=(',',':')))
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -15,8 +15,10 @@ import subprocess
 import sys
 import time
 
+import budget
 import experiment
 import fixture_copy
+import fresh_copy as copy_fixture
 import frozen
 import kube_adapter as k
 import lifecycle_config as lc
@@ -64,8 +66,40 @@ def connector_group(profile):
     if not population.get('connectorShare'):
         return None
     looping = profile['workload'].get('driverShape') in ('looping-v1', 'looping-v2')
-    return {'share': population['connectorShare'], 'order': 'host' if looping else 'roster',
-            'timing': population.get('connectorTiming', 'aid-v1')}
+    group = {'share': population['connectorShare'], 'order': 'host' if looping else 'roster',
+             'timing': population.get('connectorTiming', 'aid-v1')}
+    if 'sets' in population:
+        group['sets'] = population['sets']   # the follower group is sets.follower, not the roster tail
+    return group
+
+
+def continuation_capture(catalog, child, target_core):
+    """Restore the recorded parent read-only, then write a separately keyed capture from its cloned claims."""
+    import fixture_catalog
+    import history_continuation
+    child_key = child['key']
+    spec = child_key['history']
+    parent_digest = spec['continuation']['parentCatalogDigest']
+    entry = catalog.entries().get(parent_digest)
+    k.need(entry is not None and fixture_catalog.digest(entry['key']) == parent_digest, 'CONTINUATION_PARENT_CATALOG')
+    record = catalog.lookup(entry['key'], 'kubernetes')
+    k.need(record is not None, 'CONTINUATION_PARENT_UNAVAILABLE')
+    manifest = fixture_copy.read_manifest(record['directory'])
+    parent_key = dict(child_key, history=history_continuation.parent_spec(spec))
+    k.need(manifest.get('key') == entry['key'] and manifest['fixtureId'] == record['identity']['fixtureId']
+           and manifest['handles'] == record['identity'].get('providerSnapshots')
+           and fixture_copy.same_fixture_data(entry['key'], parent_key), 'CONTINUATION_PARENT_MISMATCH')
+    chosen = fixture_copy.selection('restore', record['directory'])
+    child = dict(child, snapshotNames={part: 'child-' + name for part, name in fixture_copy.SNAPSHOTS.items()})
+    origin = fixture_copy.bootstrap_origin(manifest, record)
+    if origin is not None and origin != target_core:
+        child['bootstrapSeedCore'] = origin
+    chosen.update(key=parent_key, digest=parent_digest, captureAs=child,
+                  parentSnapshotHandles=record['identity']['providerSnapshots'])
+    if parent_key != entry['key']:
+        chosen['forward'] = fixture_copy.forward_selection(manifest, origin, target_core)
+    fixture_copy.check_history_source(chosen, spec, manifest)
+    return chosen
 
 
 def point_profiles(first, following):
@@ -147,16 +181,22 @@ def keyed(action, template_case, binding, profile_path, output, *, seed='default
                        'FIXTURE_CATALOG_MANIFEST_MISMATCH')
                 if fixture_copy.can_migrate_forward(repository, manifest.get('coreCommit'), target):
                     hit, lookup = record, 'forward'
-                    forward = {'sourceKey': source_key, 'seededFrom': manifest['coreCommit'], 'target': target}
+                    origin = fixture_copy.bootstrap_origin(manifest, record)
+                    k.need(origin == manifest['coreCommit'] or
+                           fixture_copy.can_migrate_forward(repository, origin, manifest['coreCommit']), 'FIXTURE_FORWARD_ANCESTRY')
+                    forward = fixture_copy.forward_selection(manifest, origin, target)
                     break
     if not hit:
         seed_case = output if action == 'build' else output.with_name(output.name + '-seed')
         directory = catalog.reserve(key, 'kubernetes')
         try:
-            chosen = fixture_copy.selection('seed', directory, storage_class, snapshot_class, postgres_size)
+            chosen = dict(fixture_copy.selection('seed', directory, storage_class, snapshot_class, postgres_size), key=key)
+            if (key.get('history') or {}).get('continuation'):
+                image = resolve_image(options['app_image'], options.get('inspect'))
+                chosen = continuation_capture(catalog, chosen, image['core'])
             # A seed has no load stage; the writer volume is reserved for the traffic case.
-            seed_options = {key: value for key, value in options.items() if key not in ('writer_publication', 'next_points')}
-            prepare(template_case, binding, profile_path, seed_case, fixture={**chosen, 'key': key}, **seed_options)
+            seed_options = {key: value for key, value in options.items() if key not in ('writer_publication', 'next_points', 'window_seconds')}
+            prepare(template_case, binding, profile_path, seed_case, fixture=chosen, **seed_options)
             (launch or _launch)(seed_case/'lifecycle-bound.json')
             manifest = fixture_copy.read_manifest(directory)
         except BaseException as error:
@@ -182,7 +222,8 @@ def _launch(bound):
 
 def prepare(template_case, binding, profile_path, output, *, app_image, postgres_image=None,
             namespace_prefix=NAMESPACE_PREFIX, core=None, taint=None, inspect=None, fixture=None, node_name=None, resources_file=None, binding_extra=None,
-            node_pool=None, writer_publication=None, next_points=(), controller_job=None):
+            node_pool=None, writer_publication=None, next_points=(), controller_job=None, window_seconds=None,
+            fresh_copy=None, stage_bounds=None):
     output = output.resolve()
     inputs = (template_case, binding)
     k.need(all(not output.is_relative_to(path.resolve()) for path in inputs),
@@ -194,7 +235,7 @@ def prepare(template_case, binding, profile_path, output, *, app_image, postgres
     try:
         return _materialize(template_case,binding,profile_path,output,core,taint,
                             app_image,postgres_image,namespace_prefix,inspect,fixture,node_name,resources_file,binding_extra,
-                            node_pool,writer_publication,next_points,controller_job)
+                            node_pool,writer_publication,next_points,controller_job,window_seconds,fresh_copy,stage_bounds)
     except Exception as error:
         failed = output.with_name(output.name+'.failed-'+str(time.time_ns()))
         output.rename(failed)
@@ -210,9 +251,23 @@ def prepare(template_case, binding, profile_path, output, *, app_image, postgres
         raise k.Refused(report['code'], report['verdict']) from error
 
 
+def finish_control(output, selected_control, fresh_copy, stage_bounds):
+    """The last write of a case: the fresh COPY option and its preflight mode, the diagnostic stage bounds, and
+    lifecycle-input.json. One function so a test can render it without the jsonnet render."""
+    if fresh_copy is not None:
+        selected_control['freshCopy'] = fresh_copy
+        pre = k.document(output/'preflight.json')
+        pre['identity']['fixture']['mode'] = 'fresh-copy'
+        k.write(output/'preflight.json', pre)
+    if stage_bounds:
+        selected_control['stageBounds'] = stage_bounds   # diagnostic stop bounds (stage_bounds.py), not a gate
+    k.write(output/'lifecycle-input.json',selected_control)
+
+
 def _materialize(template_case, binding, profile_path, output, core, taint,
                  app_image, postgres_image, namespace_prefix, inspect, fixture=None, node_name=None, resources_file=None, binding_extra=None,
-                 node_pool=None, writer_publication=None, next_points=(), controller_job=None):
+                 node_pool=None, writer_publication=None, next_points=(), controller_job=None, window_seconds=None,
+                 fresh_copy=None, stage_bounds=None):
     template_case = template_case.resolve()
     binding = binding.resolve()
     output = output.resolve()
@@ -234,8 +289,8 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
     env = k.document(template_case/'environment.json')
     storage = binding_inputs['storage']
     k.need(storage['mode'] in ('disposable', 'existing-claim'), 'STANDARD_CASE_STORAGE')
-    if fixture:
-        # Reuse selected: operator-approved claims replace disposable storage.
+    if fixture or fresh_copy is not None:
+        # Use explicit owned claims for either a restore or a new COPY fixture.
         binding_inputs['storage'] = storage = fixture_copy.storage(storage)
     run['storageMode'] = storage['mode']
     selection = run.pop('nativeLoad')
@@ -245,9 +300,6 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
     resources = k.document(binding/'bindings/kubernetes/lib/ns/typical-requests.json')
     selection.pop('nodeName', None)
     selection.pop('tolerations', None)
-    selection['resources'] = {'requests': resources['k6']}
-    selection['exporterResources'] = {'requests': resources['artifact-exporter']}
-    selection['waiterResources'] = {'requests': resources['wait-for-jobs']}
     placement = {}
     if taint:
         key, equal, value = taint.partition('=')
@@ -269,10 +321,13 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
     phases = profile['phases']
     traffic = profile['workload']
     for point in profiles:
+        # The JWT setup concurrency and window are derived from the roster unless the plan authors them (budget.py).
         offer = point['workload']
+        offer.update(budget.effective(offer, point['population'].get(
+            'ordinaryRosterTenants', point['population']['provisionedTenants'])))
         grace = max(v.get('gracefulStopSeconds', 30) for v in offer['driverPlan']['scenarios'].values())
         selection['deadlineSeconds'] = max(selection['deadlineSeconds'],
-                                           offer.get('setupSeconds',310) + offer['loadSeconds'] + grace + 5)
+                                           offer['setupSeconds'] + offer['loadSeconds'] + grace + 5)
     app = resolve_image(app_image, inspect)
     postgres = resolve_image(postgres_image or binding_inputs['images']['postgres'], inspect)
     candidate = {'app': app['reference'], 'appImageId': app['imageId'],
@@ -289,7 +344,24 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
     source = frozen.source(intent)
     # Carry forward only the platform setup allowance, independently of the selected load duration.
     setup_allowance = env['workDeadlineSeconds'] - prior['profile']['phases']['workSeconds']
-    outer = sum(point['phases']['workSeconds'] for point in profiles) + setup_allowance
+    # The work grant is the sum of what the plan asks for (budget.py). It is refused here, offline, when it ends
+    # after the restored fixture stops being eligible or does not fit the controller's window.
+    restored = fixture is not None and fixture['mode'] == 'restore'
+    # A case that seeds its own history before load is granted the seed's writes and verification as well.
+    if fresh_copy is not None:
+        k.need(fixture is None, 'FRESH_COPY_SCOPE')
+        copy_fixture.validate(fresh_copy, profile, namespace_prefix)
+        seeded = copy_fixture.grant(fresh_copy)
+    else:
+        seeded = budget.seed(profile) if fixture is None else None
+    plan = budget.grant(profiles, setup_allowance, at=time.time(), window_seconds=window_seconds,
+                        history=profile.get('history') if restored else {}, seed=seeded)
+    k.write(output/'budget.json', plan)
+    for refusal in plan['refusals']:
+        raise k.Refused(refusal['code'], 'UNMEASURED')
+    for point, row in zip(profiles, plan['points']):
+        point['phases']['workSeconds'] = row['seconds']
+    outer = plan['workSeconds']
     tenants = profile['population']['provisionedTenants']
     images = {'app': candidate['app'], 'postgres': candidate['postgres']}
     binding_inputs.pop('resources', None)
@@ -310,6 +382,20 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
     if binding_extra:
         # Extra binding inputs (e.g. roleEnv on a binding that supports it), merged last.
         binding_inputs.update(k.document(Path(binding_extra)))
+    if fixture and fixture.get('forward'):
+        # A forward restore runs the candidate's schema migrations at provision. Their statement budget is derived
+        # by the binding from the declared size of the largest relation; without it the bootstrap default applies
+        # (a 13 GB relation needed 59.6 s against 10 s, paid ladder 2026-11-24).
+        k.need(type((binding_inputs.get('migration') or {}).get('largestRelationBytes')) is int,
+               'FORWARD_MIGRATION_BUDGET_UNDECLARED', 'UNMEASURED')
+    # The native load Job is appended after the deployment render. Apply the same
+    # named requests and explicit limits as the binding uses for its containers.
+    for name, field in (('k6', 'resources'), ('artifact-exporter', 'exporterResources'), ('wait-for-jobs', 'waiterResources')):
+        override = binding_inputs.get('resources', {}).get(name, {})
+        selected = {'requests': {**resources[name], **override.get('requests', {})}}
+        if override.get('limits') is not None:
+            selected['limits'] = override['limits']
+        selection[field] = selected
     k.write(output/'binding-inputs.json',binding_inputs)
     bundled = Path(control['toolsDirectory'])/'jsonnet-0.21.0/jsonnet'
     jsonnet = str(bundled) if bundled.is_file() else shutil.which('jsonnet')
@@ -351,8 +437,11 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
             key = fixture['key']
             if fixture.get('forward'):
                 forward = fixture['forward']
+                immediate = forward.get('sourceCore', forward['seededFrom'])
                 k.need(forward['target'] == app['core'] and
-                       fixture_copy.can_migrate_forward(core, forward['seededFrom'], app['core']), 'FIXTURE_FORWARD_ANCESTRY')
+                       fixture_copy.can_migrate_forward(core, immediate, app['core']) and
+                       ('sourceCore' not in forward or fixture_copy.can_migrate_forward(core, forward['seededFrom'], immediate)),
+                       'FIXTURE_FORWARD_ANCESTRY')
             k.need(key['tenants'] == tenants and key['transport'] == transport and
                    key.get('evaluatorSlices', 1) == (fixture_copy.evaluator_slices(inventory) if 'evaluatorSlices' in key else 1),
                    'FIXTURE_KEY_CASE_MISMATCH')
@@ -360,9 +449,18 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
         k.write(output/'stages/fixture-claims.json',
                 fixture_copy.render(jsonnet,library,namespace,run_id,fixture,tenants,candidate['postgres'],
                                     fixture_copy.evaluator_slices(inventory), transport))
-        if fixture['mode'] == 'seed':
+        if fixture['mode'] == 'restore':
+            # The restored fixture's data-checksum label (ON, OFF or UNRECORDED); a field, never a refusal.
+            k.write(output/'fixture-data-checksums.json', {'dataChecksums': fixture_copy.data_checksums_label(
+                fixture_copy.read_manifest(fixture['directory'])), 'decision': 'fixture-data-checksums'})
+        capture = fixture_copy.capture_target(fixture)
+        if capture:
             k.write(output/'stages/fixture-snapshots.json',
-                    fixture_copy.snapshot_objects(jsonnet,library,namespace,run_id,fixture))
+                    fixture_copy.snapshot_objects(jsonnet,library,namespace,run_id,capture))
+    if fresh_copy is not None:
+        k.write(output/'stages/fresh-copy-claims.json',
+                fixture_copy.render(jsonnet, binding/'bindings/kubernetes/lib', namespace, run_id,
+                                    copy_fixture.claims(fresh_copy, fixture_copy.SEED_SIZES)))
 
     k.write(output/'intent.json',intent)
     env.update(namespace=namespace,runId=run_id,images=images,tenantCount=tenants,sourceCommit=source['coreCommit'],
@@ -396,7 +494,7 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
         selected_control['loadPoints'] = [point['workload']['pointId'] for point in profiles]
     if fixture:
         selected_control['fixture'] = fixture
-    k.write(output/'lifecycle-input.json',selected_control)
+    finish_control(output, selected_control, fresh_copy, stage_bounds)
     native_join.prepare_case(output,selection)
     instance = {'config':str(output/'native-run-template.json'),'render':str(output/'render.json'),
                 'inventory':str(output/'inventory.json'),'binding':str(binding)}

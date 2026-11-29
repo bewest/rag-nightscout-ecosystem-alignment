@@ -581,10 +581,14 @@ without an explicit allocation keep their launch and qualification behavior.
 `statement_units.py <point>` reduces one point folder (the folder with
 `owner.json`) from its existing load bookends. It reports pg_stat_statements
 calls and execution time by role, per evaluator cycle (completed work plus
-completed time), per REST scenario request attempt and per realtime delivery
-completion, and the top statements. A realtime delivery is one completed tenant
-update, not one client frame. Readers shared between services stay unattributed;
-the superuser role includes collectors and is outside the totals. The role read
+completed time), per REST scenario request attempt and per measured realtime
+delivery completion, and the top statements. Legacy realtime bookends count
+completed tenant updates. Realtime inspection v6 reports stage entries,
+deadline expirations and inflight and queue gauges. Its statement reduction
+reports the realtime SQL totals with a null delivery count and ratios.
+`realtimeDeliveryEvidence` distinguishes missing coverage from a measured zero.
+Readers shared between services stay unattributed. The superuser role includes
+collectors and is outside the totals. The role read
 and the statement read run a measured gap apart while the system works, so the
 reducer requires summed statements to be within three times the role's mean
 rate over that gap; a larger disagreement refuses with
@@ -927,9 +931,10 @@ versus observed limits before comparing operating points.
 ### Phase clocks and local discovery to completion
 
 `viewer-setup` selects the Socket.IO connection scenario. The ordinary driver
-opens at most 50 viewers per second by default. It tries WebSocket first and
-permits polling fallback. For example, `{"opensPerSecond":20,"stallSeconds":90}`
-selects a slower ramp. Setup advances on successful tenant JWT exchanges,
+keeps at most `viewer_plan.HANDSHAKES_IN_FLIGHT` (64) viewers opened and waiting for
+their first frame, and opens the next as one completes; there is no open rate. It tries
+WebSocket first and permits polling fallback. For example, `{"stallSeconds":90}`
+selects a shorter no-progress interval. Setup advances on successful tenant JWT exchanges,
 first connections and first data frames for distinct viewers. A lack of
 progress for the selected interval (default 300 seconds) stops viewer setup.
 The operator's overall work deadline still applies. Select

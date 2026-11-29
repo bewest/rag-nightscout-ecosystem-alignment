@@ -51,7 +51,9 @@ PLURALS = {'StatefulSet': ('apps/v1', 'statefulsets'), 'Deployment': ('apps/v1',
            'NetworkPolicy': ('networking.k8s.io/v1', 'networkpolicies'),
            'Role': ('rbac.authorization.k8s.io/v1', 'roles'),
            'RoleBinding': ('rbac.authorization.k8s.io/v1', 'rolebindings'),
-           'ResourceQuota': ('v1', 'resourcequotas'), 'LimitRange': ('v1', 'limitranges')}
+           'ResourceQuota': ('v1', 'resourcequotas'), 'LimitRange': ('v1', 'limitranges'),
+           # Deploy 6af2c0a60: the api Deployment's PodDisruptionBudget, owned and cleaned like the rest.
+           'PodDisruptionBudget': ('policy/v1', 'poddisruptionbudgets')}
 
 
 class Refused(RuntimeError):
@@ -269,8 +271,29 @@ class Client:
     def __init__(self, c, run=subprocess.run):
         self.c, self.run = c, run
 
+    # An idempotent read (a kubectl get, or psql inside BEGIN READ ONLY) that is lost is asked again, with backoff,
+    # inside the same work deadline. One lost namespace GET ended a paid attempt before load (2026-11-24).
+    RETRY_PAUSES = (0.5, 2, 5)
+    RETRY_WITHIN_SECONDS = 30
+
     def call(self, args, *, data=None, read=True, cleanup=False, output_limit=32*1024*1024,
              response_sink=None, timeout=None, rows=None):
+        idempotent = rows is None and response_sink is None and (
+            read or isinstance(data, bytes) and data.startswith(b'BEGIN READ ONLY;'))
+        for pause in (*self.RETRY_PAUSES, None):
+            began = time.monotonic()
+            try:
+                return self._call(args, data=data, read=read, cleanup=cleanup, output_limit=output_limit,
+                                  response_sink=response_sink, timeout=timeout, rows=rows)
+            except Refused as error:
+                # A read that itself ran long (a statement at its limit) is not repeated: that is its answer.
+                if (pause is None or not idempotent or str(error) != 'K8S_OBSERVATION_LOST' or getattr(error, 'definite', False)
+                        or time.monotonic() - began > self.RETRY_WITHIN_SECONDS or deadline(self.c, cleanup) <= pause + 1):
+                    raise
+                getattr(self, 'sleep', time.sleep)(pause)
+
+    def _call(self, args, *, data=None, read=True, cleanup=False, output_limit=32*1024*1024,
+              response_sink=None, timeout=None, rows=None):
         c = self.c
         deadline(c, cleanup)
         prefix = [c['readonlyGuard']] if read else []
@@ -315,7 +338,11 @@ class Client:
             category = guarded_get_error(result.stdout) if read and args[:1] == ['get'] else None
             _lost(args, limit, 'exit', result.returncode, getattr(result, 'stderr', b'') or b'', data,
                   guarded_get_error=category)
-        need(result.returncode == 0, 'OBSERVATION_LOST', 'UNMEASURED')
+        if result.returncode:
+            error = Refused('K8S_OBSERVATION_LOST', 'UNMEASURED')
+            error.definite = (guarded_get_error(result.stdout) if read and args[:1] == ['get'] else None) in (
+                'NotFound', 'Forbidden', 'Unauthorized')
+            raise error
         return bounded_response() if raw is None else raw
 
     def get(self, kind, name=None, cleanup=False):
@@ -455,6 +482,16 @@ def completed_primer(c, baseline, job_uid):
     return {field: original[field] for field in ('name', 'uid', 'workload', 'nodeName')}
 
 
+def predecessor(before, now, workload):
+    """The baseline pod a new pod of WORKLOAD replaced: the one baseline pod of that workload that is gone. A Deployment's
+    replicas are interchangeable (a rolling restart of api replaces all of them, deploy 6af2c0a60 runs at least two), so
+    several gone pods pair with the new ones in name order; each pairing is recorded in actorTransitions. A StatefulSet
+    pod keeps its name and never needs one; any other ambiguity is refused."""
+    gone = sorted(key for key, row in before.items() if row['workload'] == workload and key not in now)
+    need(len(gone) == 1 or (len(gone) > 1 and workload.startswith('Deployment/')), 'POD_TRANSITION_UNATTRIBUTABLE', 'UNMEASURED')
+    return gone[0]
+
+
 def observe(c, by_key, client, baseline=None, *, cleanup=False, restarted_role=None, serving_sql=False, measure_actors=False):
     import native_join
     ns = client.get('namespace', c['namespace'], cleanup)
@@ -551,17 +588,14 @@ def observe(c, by_key, client, baseline=None, *, cleanup=False, restarted_role=N
         # the exact actor they sampled.
         baseline = {**baseline, 'pods': dict(baseline['pods'])}
         result['actorTransitions'] = []
-        for name, pod in result['pods'].items():
+        for name, pod in sorted(result['pods'].items()):
             workload = pod['workload']
             if not workload.startswith(('Deployment/', 'StatefulSet/')):
                 continue
             old = baseline['pods'].get(name)
             if old is None:
-                candidates = [(key, row) for key, row in baseline['pods'].items() if row['workload'] == workload
-                              and key not in result['pods']]
-                need(len(candidates) == 1, 'POD_TRANSITION_UNATTRIBUTABLE', 'UNMEASURED')
-                old_name, old = candidates[0]
-                del baseline['pods'][old_name]
+                old_name = predecessor(baseline['pods'], result['pods'], workload)
+                old = baseline['pods'].pop(old_name)
             need(old['workload'] == workload and old['controllerUid'] == pod['controllerUid'], 'POD_CONTROLLER')
             for container, current in pod['containers'].items():
                 previous = old['containers'][container]
@@ -677,12 +711,10 @@ def table_read_seconds(c):
 def sql(d, c, objects, query, client=None, timeout=None):
     need(isinstance(query, str) and query.strip().startswith('SELECT ') and len(query.encode()) < 131072, 'SQL_READ_ONLY')
     client = client or Client(c)
-    baseline = active_baseline(d)
-    before = observe(c, objects, client, baseline)
-    pod, container = selected_pod(c, before, 'postgres')
-    raw = postgres_read(client, pod, container, query, **({'timeout': timeout} if timeout else {}))
-    observe(c, objects, client, baseline)
-    return raw
+    # The PostgreSQL Pod of the recorded baseline. A read is not bracketed by two whole-namespace observations:
+    # they protected no product property and each one was a dozen more requests that could be lost.
+    pod, container = selected_pod(c, active_baseline(d), 'postgres')
+    return postgres_read(client, pod, container, query, **({'timeout': timeout} if timeout else {}))
 
 
 def postgres_read(client, pod, container, query, **options):
@@ -692,29 +724,8 @@ def postgres_read(client, pod, container, query, **options):
     return raw.decode()
 
 
-SEED_CENSUS_SECONDS = 10
-
-
-def seed_census(client, pod, container):
-    """Stored source-primer seed rows and their tenants. No index covers doc->>'device', so the
-    count reads every stored entry and its cost grows with tenants x history. It runs apart from
-    the epoch read under a fixed server-side limit; past it the counts are UNMEASURED and the
-    observation is kept. The serving-evidence capture that follows still judges the Pod."""
-    query = ('SET LOCAL statement_timeout=%d;\n' % (SEED_CENSUS_SECONDS * 1000) +
-             "SELECT count(*), count(DISTINCT tenant_id) FROM nsdemo_entries.entries WHERE doc->>'device'='synthetic-compose-demo';")
-    try:
-        fields = postgres_read(client, pod, container, query, timeout=SEED_CENSUS_SECONDS + 5).strip().split('\t')
-    except Refused as error:
-        if str(error) != 'K8S_OBSERVATION_LOST':
-            raise
-        return {'seedCensus': 'UNMEASURED', 'seedCensusCode': 'K8S_SEED_CENSUS_BOUND', 'seedCensusLimitSeconds': SEED_CENSUS_SECONDS,
-                'storedRows': 'UNMEASURED', 'storedTenants': 'UNMEASURED'}
-    need(len(fields) == 2 and all(n.isdigit() for n in fields), 'SQL_OBSERVATION_UNMEASURED', 'UNMEASURED')
-    return {'seedCensus': 'OBSERVED', 'storedRows': int(fields[0]), 'storedTenants': int(fields[1])}
-
-
 def observe_sql(d, c, objects, output, client):
-    """Fixed source seed aggregate, with separate terminal Job and serving evidence."""
+    """The database epoch, with separate terminal Job and serving evidence."""
     baseline = active_baseline(d)
     output = Path(output)
     output.mkdir(mode=0o700, exist_ok=False)
@@ -735,25 +746,110 @@ def observe_sql(d, c, objects, output, client):
     need(len(fields) == 3 and re.fullmatch('[0-9]{1,20}', fields[0]) and
          fields[1].isdigit() and int(fields[1]) > 0 and fields[2] == 'nightscout_compose_test',
          'SQL_OBSERVATION_UNMEASURED', 'UNMEASURED')
-    seed = seed_census(client, pod, container)
     _, _, after = capture()
     write(output / 'after.json', after)
     epoch = {'system_id': fields[0], 'timeline': int(fields[1]), 'database': fields[2]}
-    row = {'verdict': 'OBSERVED', 'scope': 'database epoch and serving evidence; stored source-primer seed rows when seedCensus is OBSERVED',
-           'runSha256': digest(d / 'run.json'), 'source': c['pins']['pair'], 'nativeSource': epoch, **seed,
+    row = {'verdict': 'OBSERVED', 'scope': 'database epoch and serving evidence',
+           'runSha256': digest(d / 'run.json'), 'source': c['pins']['pair'], 'nativeSource': epoch,
            'setupJobs': after['setupJobs'], 'dataCredentials': 'UNMEASURED', 'capacityAcceptance': 'NOT_GRANTED'}
     write(output / 'result.json', row)
     return row
 
 
-def stored(d, c, objects, runid, client=None):
+# Each domain's stored time column and its (tenant_id, time) index (core migrations/candidates/postgres-*-v1.json).
+STORED_TIME = {'entries': ('"date"', lambda ms: str(int(ms))),
+               'devicestatus': ('created_at', lambda ms: "'" + _iso_ms(ms) + "' COLLATE \"C\""),
+               'treatments': ('created_at', lambda ms: "'" + _iso_ms(ms) + "' COLLATE \"C\"")}
+
+
+def _iso_ms(ms):
+    return time.strftime('%Y-%m-%dT%H:%M:%S', time.gmtime(ms // 1000)) + '.%03dZ' % (ms % 1000)
+
+
+# Device status on the tenant-day layout (core migration 0103_devicestatus_tenant_days): hot rows in
+# devicestatus_rows keyed by an integer storage tenant key, older days sealed into devicestatus_days. The
+# devicestatus view's tenant_id is the session's bound tenant (app.current_tenant_id), right for the application,
+# which always binds one, and NULL for this harness's cross-tenant reader, which binds none. So the harness reads
+# the rows joined to the storage tenant keys they reference, not the view.
+DEVICESTATUS_ROWS = 'nsdemo_devicestatus.devicestatus_rows'
+DEVICESTATUS_DAYS = 'nsdemo_devicestatus.devicestatus_days'
+DEVICESTATUS_LAYOUT_QUERY = (
+    "SELECT coalesce((SELECT f.confrelid::regclass::text FROM pg_catalog.pg_constraint f "
+    "JOIN pg_catalog.pg_class r ON r.oid = f.confrelid WHERE f.conrelid = to_regclass('" + DEVICESTATUS_ROWS + "') "
+    "AND f.contype = 'f' AND r.relname = 'storage_tenant_keys' LIMIT 1), ''), to_regclass('" + DEVICESTATUS_DAYS + "') IS NOT NULL;")
+
+
+def devicestatus_layout(read, since_ms=None):
+    """The storage tenant keys relation device-status rows reference, or None on a layout whose devicestatus table
+    carries tenant_id itself. READ runs one read-only query and returns psql's unaligned text.
+
+    A sealed day is one compressed body per tenant and day; SQL cannot read a run marker inside it. Rows written
+    in the last 72 hours stay hot (lib/storage/devicestatus-sealing.js HOT_MS), so a run's own writes are rows.
+    The read is refused UNMEASURED when a sealed day could hold its documents: any sealed day at or after
+    SINCE_MS's UTC day, or, for a whole-table read, any sealed day at all."""
+    fields = read(DEVICESTATUS_LAYOUT_QUERY).rstrip('\n').split('\t')
+    need(len(fields) == 2 and fields[1] in ('t', 'f'), 'DEVICESTATUS_LAYOUT_UNREAD', 'UNMEASURED')
+    keys, days = fields
+    if not keys:
+        return None
+    need(re.fullmatch(r'[a-z][a-z0-9_]{0,62}\.storage_tenant_keys', keys) is not None, 'DEVICESTATUS_LAYOUT_KEYS')
+    if days == 't':
+        where = '' if since_ms is None else " WHERE day >= '" + _iso_ms(since_ms)[:10] + "'::date"
+        sealed = read('SELECT count(*) FROM ' + DEVICESTATUS_DAYS + where + ';').strip()
+        need(sealed == '0', 'DEVICESTATUS_SEALED_DAY_IN_READ', 'UNMEASURED')
+    return keys
+
+
+def tenant_rows(domain, devicestatus_keys=None):
+    """(tenants, table, column): a FROM item yielding each tenant as t.tenant_id (uuid) and t.k (the value of the
+    table's tenant column), the table holding the domain's rows, and that tenant column. Tenants are enumerated by
+    skip scan on the (tenant_id, time) index, or, for device status on the tenant-day layout, from the storage
+    tenant keys (one row per tenant)."""
+    if domain == 'devicestatus' and devicestatus_keys:
+        return '(SELECT tenant_id, tenant_key AS k FROM ' + devicestatus_keys + ')', DEVICESTATUS_ROWS, 'tenant'
+    table = 'nsdemo_' + domain + '.' + domain
+    return ('(WITH RECURSIVE t AS ((SELECT tenant_id FROM ' + table + ' ORDER BY tenant_id LIMIT 1) UNION ALL '
+            'SELECT (SELECT tenant_id FROM ' + table + ' WHERE tenant_id > t.tenant_id ORDER BY tenant_id LIMIT 1) '
+            'FROM t WHERE t.tenant_id IS NOT NULL) SELECT tenant_id, tenant_id AS k FROM t WHERE tenant_id IS NOT NULL)',
+            table, 'tenant_id')
+
+
+def stored_query(runid, since_ms=None, devicestatus_keys=None):
+    """Stored documents carrying this run's marker, per tenant and domain.
+
+    With SINCE_MS (the stage's start, less a margin) each count is one range read per tenant on that domain's
+    (tenant, time) index: every document a run writes is stamped at or after its start, so the read grows with
+    the run's writes and not with the history stored before it.
+    Without it, each count reads every stored document of its table. DEVICESTATUS_KEYS: devicestatus_layout()."""
     need(re.fullmatch('[a-z0-9-]{1,100}', runid) is not None, 'RUN_MARKER')
-    selects = [(kind, kind, field, suffix) for kind, field, suffix in [('entries', 'device', ''), ('devicestatus', 'device', ''), ('treatments', 'enteredBy', '')]]
-    selects += [('entries', 'probe', 'device', '-probe')]
-    query = '\nUNION ALL\n'.join("SELECT tenant_id::text,'" + result + "',count(*) FROM nsdemo_" + domain + '.' + domain + " WHERE doc->>'" + field + "'='" + runid + suffix + "' GROUP BY 1" for domain, result, field, suffix in selects) + ';'
+    selects = [('entries', 'device', [('entries', ''), ('probe', '-probe')]), ('devicestatus', 'device', [('devicestatus', '')]),
+               ('treatments', 'enteredBy', [('treatments', '')])]
+    parts = []
+    for domain, field, kinds in selects:
+        tenants, table, tenant_column = tenant_rows(domain, devicestatus_keys)
+        if since_ms is None:
+            if tenant_column == 'tenant_id':
+                parts += ["SELECT tenant_id::text,'" + result + "',count(*) FROM " + table + " WHERE doc->>'" + field + "'='" + runid +
+                          suffix + "' GROUP BY 1" for result, suffix in kinds]
+            else:
+                parts += ["SELECT t.tenant_id::text,'" + result + "',count(*) FROM " + table + ' e JOIN ' + tenants + ' t ON t.k=e.' +
+                          tenant_column + " WHERE e.doc->>'" + field + "'='" + runid + suffix + "' GROUP BY 1" for result, suffix in kinds]
+            continue
+        column, literal = STORED_TIME[domain]
+        counts = ','.join("count(*) FILTER (WHERE e.doc->>'" + field + "'='" + runid + suffix + "') AS n%d" % i
+                          for i, (_, suffix) in enumerate(kinds))
+        for i, (result, _) in enumerate(kinds):
+            parts.append("SELECT t.tenant_id::text,'" + result + "',c.n%d FROM " % i + tenants + ' t CROSS JOIN LATERAL (SELECT ' +
+                         counts + ' FROM ' + table + ' e WHERE e.' + tenant_column + '=t.k AND e.' + column + ' >= ' +
+                         literal(since_ms) + ') c WHERE c.n%d > 0' % i)
+    return '\nUNION ALL\n'.join(parts) + ';'
+
+
+def stored(d, c, objects, runid, client=None, since_ms=None):
+    client = client or Client(c)
+    keys = devicestatus_layout(lambda query: sql(d, c, objects, query, client), since_ms)
     values = {}
-    # Four counts by run marker, each over every stored document of its table.
-    for line in sql(d, c, objects, query, client, timeout=table_read_seconds(c)).splitlines():
+    for line in sql(d, c, objects, stored_query(runid, since_ms, keys), client, timeout=table_read_seconds(c)).splitlines():
         tenant, kind, count = line.split('\t')
         need(kind not in values.setdefault(tenant, {}), 'SQL_DUPLICATE_GROUP')
         values[tenant][kind] = int(count)

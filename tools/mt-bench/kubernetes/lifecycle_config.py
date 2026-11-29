@@ -17,7 +17,7 @@ FIELDS = {'version','caseDirectory','instrumentDirectory','alignmentCommit','can
           'toolsDirectory','snapshotDirectory','cacheAbsence','runTemplate','coreRepository',
           'k6','readonlyGuard','observerScript','nativeLimits','primerConcurrency','edgePort','pullSecretCommand','inputs',
           'startupWindowPreflight','primerOptionsPreflight',
-          'populationCeilingPreflight','schedulerPlacement','capturedSourceCommit','fixture','loadPoints'}
+          'populationCeilingPreflight','schedulerPlacement','capturedSourceCommit','fixture','loadPoints','freshCopy','stageBounds'}
 STAGES = ('namespace','cluster-trust','foundation','stores','provision','private-admin','primer','serving')
 
 def need(ok, code):
@@ -94,10 +94,23 @@ def fixture_config(path, capture=False):
     if not scheduler:
         files.append(reference(c['cacheAbsence']))
     d=Path(c['caseDirectory']);e=read(d/'environment.json');m=read(d/'intent.json');pre=read(d/'preflight.json')
+    if 'stageBounds' in c:
+        import stage_bounds
+        try:
+            stage_bounds.validate(c['stageBounds'])
+        except ValueError:
+            need(False, 'STAGE_BOUNDS')
+    if 'freshCopy' in c:
+        import fresh_copy
+        need(scheduler and 'fixture' not in c, 'FRESH_COPY_SCOPE')
+        fresh_copy.validate(c['freshCopy'], m['profile'], e['namespace'].removesuffix(e['runId']))
+        need(pre['identity']['fixture']['mode'] == 'fresh-copy', 'FRESH_COPY_PREFLIGHT')
+        claims = d/'stages/fresh-copy-claims.json'
+        need(claims.is_file(), 'FRESH_COPY_CLAIMS')
+        files.append(claims)
     if c.get('fixture', {}).get('mode') == 'restore':
         import fixture_copy
-        import populated_history as history
-        history.check_snapshot(m['profile']['history'], fixture_copy.read_manifest(c['fixture']['directory']))
+        fixture_copy.check_history_source(c['fixture'], m['profile']['history'], fixture_copy.read_manifest(c['fixture']['directory']))
     if 'loadPoints' in c:
         points = c['loadPoints']
         need(isinstance(points, list) and points and
@@ -148,7 +161,7 @@ def fixture_config(path, capture=False):
         for obj in stage_objects[stage]:
             rendered.append(obj)
             kind=obj['kind'];meta=obj['metadata']
-            need(kind in ('Namespace','ClusterRoleBinding','ConfigMap','Service','Secret','ServiceAccount','Role','RoleBinding','NetworkPolicy','ResourceQuota','LimitRange','Deployment','StatefulSet','Job'),'RESOURCE_UNSUPPORTED')
+            need(kind in ('Namespace','ClusterRoleBinding','ConfigMap','Service','Secret','ServiceAccount','Role','RoleBinding','NetworkPolicy','ResourceQuota','LimitRange','PodDisruptionBudget','Deployment','StatefulSet','Job'),'RESOURCE_UNSUPPORTED')
             need(kind in ('Namespace','ClusterRoleBinding') or meta['namespace']==e['namespace'],'STAGE_NAMESPACE')
             need(kind!='Service' or obj['spec'].get('type','ClusterIP')=='ClusterIP','NEW_BILLABLE_RESOURCE')
             if scheduler and kind in ('Deployment','StatefulSet','Job'):

@@ -165,3 +165,35 @@ test('upstream timing: aid-v1 (default) lands devicestatus and treatments a few 
   const wrong = score.summarize({ ...input, timing: 'aid-v1' }, lines, { from: enteredAt, until, missAfterMs: 360000 });
   assert.equal(wrong.verdict, 'FAIL');
 });
+
+test('poll: the read window starts at the history start for one miss-after window, then slides with the clock', async () => {
+  const os = require('node:os'), path = require('node:path');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'score-poll-'));
+  const file = path.join(dir, 'input.json');
+  const historyStartMs = 1_000_000;
+  fs.writeFileSync(file, JSON.stringify({ apiOrigin: 'http://api.test', historyStartMs,
+    tenants: [{ site: 's0', host: 't0.test', token: 'x' }] }));
+  let clock = historyStartMs + 3 * 3600000;
+  const recordAt = clock - 1000, lowers = [], lines = [];
+  const read = async (origin, host, route) => {
+    const q = new URL(route, origin).searchParams;
+    const lower = q.get('find[date][$gte]') ?? Date.parse(q.get('find[created_at][$gte]'));
+    lowers.push(Number(lower));
+    // One record in the window, stored twice in the first sweep: the duplicate is still reported.
+    const doc = { device: 'synthetic-upstream', date: recordAt, created_at: new Date(recordAt).toISOString(), _id: 'a', srvCreated: recordAt + 500 };
+    return { status: 200, body: lowers.length <= 3 ? [doc, { ...doc, _id: 'b' }] : [doc] };
+  };
+  const env = { SCORE_INPUT_FILE: file, SCORE_EVERY_MS: '10000', SCORE_MISS_AFTER_MS: '360000' };
+  const start = clock;
+  await score.poll(env, line => lines.push(line), { read, now: () => clock, wait: async ms => { clock += ms; }, sweeps: 40 });
+  const windowMs = 370000, kinds = 3;
+  const perSweep = Array.from({ length: 40 }, (_, i) => lowers[i * kinds]);
+  perSweep.forEach((lower, i) => {
+    const at = start + i * 10000;
+    assert.strictEqual(lower, at - start < windowMs ? historyStartMs : at - windowMs, 'sweep ' + i);
+  });
+  assert.ok(perSweep[39] > historyStartMs + 3 * 3600000, 'the lower bound advanced past the history start');
+  assert.ok(lines.some(l => l.t === 'pass' && l.duplicates), 'a duplicate within one read is still reported');
+  assert.strictEqual(lines.filter(l => l.t === 'seen').length, 6, 'first sightings once per document, not per read');
+  assert.strictEqual(lines.find(l => l.t === 'sweep').rows, 6);
+});

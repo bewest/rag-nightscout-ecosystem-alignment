@@ -1,0 +1,334 @@
+"""Join synthetic document identities to terminal SQL state and assigned viewer slots."""
+import argparse
+import json
+import re
+import subprocess
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import kube_adapter as k
+import accepted_inputs
+from latency_oracle import key_ms
+
+
+def sql_inputs(since, devicestatus_keys=None):
+    """Read new rows on tenant/time ranges. Each run marker and batch member survives the read.
+    DEVICESTATUS_KEYS: k.devicestatus_layout() (device status on the tenant-day layout is read from its rows)."""
+    parts = []
+    for domain, marker, key in (
+        ('entries', 'device', "doc->>'date'"), ('devicestatus', 'device', "doc->>'created_at'"),
+        ('treatments', 'enteredBy', "coalesce(doc->>'date',doc->>'created_at')"),
+        ('profile', 'enteredBy', "doc->>'mills'"),
+    ):
+        tenants, table, tenant_column = k.tenant_rows(domain, devicestatus_keys)
+        time_col, literal = k.STORED_TIME.get(domain, ("(doc->'startDate')", lambda ms: "to_jsonb('" + k._iso_ms(ms) + "'::text)"))
+        detail = "doc->>'eventType'" if domain == 'treatments' else "''"
+        markers = "('@run@','@run@-probe')" if domain == 'entries' else "('@run@')"
+        parts.append(f"""SELECT t.tenant_id, '{domain}' AS domain, d.doc->>'{marker}' AS marker,
+          json_build_array({key},{detail}) AS key, d.doc->'srvModified' AS stamp
+          FROM {tenants} t
+          CROSS JOIN LATERAL (SELECT doc FROM {table} WHERE {tenant_column}=t.k AND {time_col} >= {literal(since)}
+            AND doc->>'{marker}' IN {markers} OFFSET 0) d""")
+    return ' UNION ALL '.join(parts)
+
+
+def snapshot(d, out, c, objects, client, run, *, since=None):
+    baseline = k.active_baseline(d)
+    pod, container = k.selected_pod(c, baseline, 'postgres')
+    keys = None if since is None else k.devicestatus_layout(lambda query: k.postgres_read(client, pod, container, query), since)
+    before, end = accepted_inputs.writer_queries(c['completion'], run, inputs=sql_inputs(since, keys) if since is not None else None)
+    query = before if since is None else 'SELECT * FROM (' + end.rstrip().removesuffix(';') + ') AS observed;'
+    name = 'write-baseline.json' if since is None else 'write-readback.jsonl'
+    target = out / name
+    temp = target.with_suffix('.collecting')
+    # Fetch in batches and stream to disk. Only a successful psql exit seals
+    # the file, including an empty result from a valid source.
+    class Rows:
+        def run(self, argv, **kwargs):
+            with temp.open('xb') as stream:
+                result = subprocess.run(argv, **{**kwargs, 'stdout':stream})
+            return subprocess.CompletedProcess(argv, result.returncode, stdout=b'', stderr=result.stderr)
+    k.postgres_read(client, pod, container, query, timeout=k.table_read_seconds(c), rows=Rows())
+    temp.replace(target)
+    k.write(out/(name+'.receipt.json'), {'run':run, 'pins':c['pins'], 'namespaceUid':baseline['namespace']['uid'],
+                                         'sha256':k.digest(target)})
+
+
+def read(path, default=None):
+    if not path.is_file():
+        return default
+    return json.loads(path.read_bytes())
+
+
+def lines(path):
+    if path.is_file():
+        with path.open() as src:
+            for line in src:
+                yield json.loads(line)
+
+
+def issued(load, run):
+    writes = defaultdict(list)
+    requests = Counter()
+    legacy = False
+    for path in sorted(load.glob('k6-shard-*.log')) or [load/'k6.log']:
+        if not path.exists():
+            continue
+        with path.open() as src:
+            for line in src:
+                if not re.search(r'm7-(?:input|profile)-(?:accepted|uncertain|refused)', line):
+                    continue
+                match = re.search(r'\bmsg=("(?:[^"\\]|\\.)*")', line)
+                rec = json.loads(json.loads(match[1]) if match else json.loads(line)['msg'])
+                k.need(rec['run'] == run, 'IDENTITY_RUN_CHANGED')
+                outcome = rec['event'].split('-')[-1]
+                at = rec.get('responseAtMs', rec.get('acceptedAtMs'))
+                domain = rec['domain']
+                requests[outcome] += 1
+                if 'documents' not in rec:
+                    legacy = True
+                for key, detail in rec.get('documents', [[rec['key'], '']]):
+                    identity = (rec['tenant'], domain, key_ms(domain, str(key)), detail)
+                    writes[identity].append((outcome, at-rec['requestToAcceptanceMs'], at))
+    probes = {}
+    for rec in lines(load/'probe-writes.jsonl'):
+        k.need(rec['run'] == run, 'IDENTITY_RUN_CHANGED')
+        key = (rec['tenant'], 'probe', int(rec['key']), '')
+        if rec['outcome'] == 'pending':
+            k.need(key not in probes, 'DUPLICATE_PROBE_IDENTITY')
+        else:
+            k.need(probes.get(key) == ('pending',rec['startedAtMs'],None), 'PROBE_RESPONSE_WITHOUT_ATTEMPT')
+        probes[key] = (rec['outcome'],rec['startedAtMs'],rec.get('responseAtMs'))
+    for key, item in probes.items():
+        writes[key].append(item)
+    return writes, requests, Counter(outcome for outcome,_,_ in probes.values()), legacy
+
+
+def readback(load, run):
+    base = read(load/'write-baseline.json')
+    stored = defaultdict(list)
+    for name in ('write-baseline.json','write-readback.jsonl'):
+        path = load/name
+        if path.is_file():
+            receipt = read(load/(name+'.receipt.json'),{})
+            config = read(load.parent/'run.json',{})
+            stage = read(load/'before.json',{})
+            k.need(receipt.get('run') == run and receipt.get('pins') == config.get('pins') and
+                   receipt.get('namespaceUid') == stage.get('namespace',{}).get('uid') and
+                   receipt.get('sha256') == k.digest(path), 'WRITE_READBACK_CHANGED')
+    complete = False
+    for row in lines(load/'write-readback.jsonl'):
+        k.need(base and row['identity'] == base['identity'], 'WRITE_DATABASE_CHANGED')
+        complete = True
+        tenant = row['tenant']
+        if tenant is None:
+            continue
+        floor = base['tenants'].get(tenant)
+        for domain, marker, packed, stamp in row['inputs']:
+            key, detail = packed
+            k.need(marker in (run,run+'-probe') and (marker == run or domain == 'entries'), 'IDENTITY_RUN_CHANGED')
+            identity = (tenant, 'probe' if marker != run else domain, key_ms(domain, str(key)), detail)
+            covered = 'UNMEASURED'
+            if row.get('outputTenant') not in (None, tenant):
+                covered = 'FOREIGN_OUTPUT'
+            elif floor and str(row['generation']) == floor[0] and row['phase'] == 'active' and type(stamp) is int and int(floor[1]) < stamp <= row['clock'] and row['stateOK']:
+                if row['outputAbsent']:
+                    covered = 'MISSING'
+                elif row['outputOK'] and type(row['completed']) is int and type(row['observed']) is int:
+                    # An end-of-drain level that covers the whole observed window
+                    # covers every stored input in it, including coalesced writes.
+                    if stamp <= int(row['inputCheckpoint']) <= row['evaluated'] and stamp <= row['observed'] == row['completed']:
+                        covered = 'COVERED'
+                    elif row['evaluated'] < stamp:
+                        covered = 'MISSING'
+            stored[identity].append((stamp, covered, row['revision']))
+    return stored, complete
+
+
+def access_layers(packet):
+    access = read(packet/'access.json') or read(packet/'access-failure.json') or {}
+    def layer(row):
+        if row.get('responseLayer'):
+            return row['responseLayer']
+        if row['case'] == 'cross-token-socket':
+            if row.get('connected'):
+                return 'application-authorize-reply' if row.get('authorizeReply') else 'socket-observation'
+            if row.get('engineOpened') is False and (row.get('firstError') or {}).get('status'):
+                return 'http-before-engine-open'
+        if row['case'] == 'own-token-exchange' and row.get('status') == 200:
+            return 'application-exchange'
+        return 'http-response-origin-unverified' if row.get('status') else 'unobserved'
+    return {'verdict':access.get('verdict','UNMEASURED'), 'records':[
+        {'case':r['case'],'tenantIndex':r['tenantIndex'],'layer':layer(r),'status':r.get('status',(r.get('firstError') or {}).get('status'))}
+        for r in access.get('records',[])]}
+
+
+def frames(load, run, writes):
+    probe = read(load/'probe.json', {})
+    bindings = defaultdict(set)
+    slots = set()
+    for binding in probe.get('viewerBindings', []):
+        slot = binding['socket']
+        k.need(slot not in slots, 'DUPLICATE_VIEWER_SLOT')
+        slots.add(slot)
+        bindings[binding['tenant']].add(slot)
+    planned = read(load.parent/'run.json',{}).get('workload',{}).get('logicalPollingClients')
+    available = ('viewerBindings' in probe and len(slots) == planned and
+                 slots == set(range(len(slots))) and (load/'viewer-frames.jsonl').is_file())
+    received = defaultdict(set)
+    last_frame = {}
+    for row in lines(load/'viewer-frames.jsonl'):
+        k.need(row['run'] == run and row['version'] == 2, 'IDENTITY_FRAME_RUN_CHANGED')
+        slot, tenant, at = row['socket'], row['tenant'], row['atMs']
+        if 'viewerBindings' not in probe:
+            continue
+        k.need(slot in bindings[tenant], 'IDENTITY_VIEWER_BINDING_CHANGED')
+        last_frame[slot] = max(last_frame.get(slot,at), at)
+        keys = [(kind, key, '') for kind, values in row['keys'].items() for key in values]
+        keys.extend((kind, key, detail) for kind, values in row.get('documents',{}).items() for key,detail in values)
+        for kind, key, detail in keys:
+            ident = tenant, kind, key, detail
+            events = writes.get(ident)
+            # Unique run-marked identities do not need cross-Pod wall-clock ordering.
+            if events and len(events) == 1:
+                received[ident].add(slot)
+    return bindings, received, available, last_frame
+
+
+def count(metrics, name):
+    row = metrics.get(name,{})
+    return row.get('values',row).get('count')
+
+
+def score(load, rows_path=None):
+    run = (load/'runid').read_text().strip()
+    writes, ordinary, probes, legacy = issued(load, run)
+    stored, observed = readback(load, run)
+    assigned, received, view_observed, last_frame = frames(load, run, writes)
+    metrics = read(load/'k6-summary.json',{}).get('metrics',{})
+    probe_log = read(load/'probe-accounting.json',{})
+    probe_expected = Counter()
+    for row in probe_log.get('byTenant',{}).values():
+        probe_expected.update({k:row.get(k,0) for k in ('accepted','uncertain','refused','pending')})
+    expected = {outcome:count(metrics, name) for outcome, name in [
+        ('accepted','writes_ok'),('uncertain','writes_uncertain'),('refused','writes_refused')]}
+    # A partially retained summary can omit a global counter. The native
+    # driver emits the same outcome once on exactly one of these three shapes.
+    for outcome, value in expected.items():
+        if value is None:
+            parts = [count(metrics, f'm7_http_write_outcome{{http_shape:{shape},outcome:{outcome}}}')
+                     for shape in ('w_sgv','w_devicestatus','w_treatments_v3')]
+            if all(type(n) is int for n in parts):
+                expected[outcome] = sum(parts)
+    expected_documents = {s:count(metrics,'writes_'+ ('ok' if s=='accepted' else s)+'_documents') for s in ('accepted','uncertain')}
+    issues = set()
+    if not metrics or any(n is None or ordinary[s] != n for s,n in expected.items()):
+        issues.add('ordinary-response-identities-incomplete')
+    if not probe_log or not probe_log.get('admissionsClosed') or probes != probe_expected:
+        issues.add('probe-response-identities-incomplete')
+    if legacy:
+        issues.add('legacy-first-document-per-request')
+    if not observed:
+        issues.add('no-storage-identity-readback')
+    if not view_observed:
+        issues.add('viewer-binding-or-frame-ledger-missing')
+    window = read(load/'window.json',{})
+    # The in-cluster writer may have a clock offset from the viewer. Its
+    # termination was observed by this controller after every HTTP response.
+    native = window.get('driverTransport') == 'in-cluster-k6-service'
+    native_ended = window.get('loadProcessEndedAt')
+    totals = {stage:Counter() for stage in ('response','storage','durable','viewer','slots')}
+    ordinary_docs = Counter()
+    violated = set()
+    def emit(stream):
+        for ident in sorted(set(writes)|set(stored)):
+            tenant, domain, key, detail = ident
+            records, results = writes.get(ident,[]), stored.get(ident,[])
+            if len(records) > 1:
+                issues.add('ambiguous-issued-identity')
+            if len(results) > 1:
+                violated.add('duplicate-stored-identity')
+            outcome, _, responded = records[0] if len(records)==1 else ('AMBIGUOUS' if records else 'UNATTRIBUTED',None,None)
+            status = 'PRESENT' if len(results)==1 else 'DUPLICATE' if results else 'ABSENT' if observed else 'UNMEASURED'
+            durable = results[0][1] if len(results)==1 else 'UNMEASURED'
+            if domain != 'probe':
+                ordinary_docs.update(s for s,_,_ in records)
+            if outcome == 'UNATTRIBUTED' and results:
+                issues.add('storage-row-without-writer-identity')
+            if outcome == 'accepted' and status == 'ABSENT':
+                violated.add('acknowledged-document-absent')
+            if outcome == 'refused' and results:
+                violated.add('refused-document-stored')
+            if outcome in ('uncertain','pending') and not observed:
+                issues.add('uncertain-storage-unobserved')
+            if durable in ('FOREIGN_OUTPUT','MISSING'):
+                violated.add(durable.lower())
+            owes = outcome=='accepted' or bool(results)
+            if owes and durable == 'UNMEASURED':
+                issues.add('durable-coverage-unmeasured')
+            slots = assigned.get(tenant,set())
+            delivered = received.get(ident,set())
+            if not owes:
+                viewer = 'NO_CONFIRMED_WRITE' if status != 'UNMEASURED' else 'UNMEASURED'
+            elif not view_observed:
+                viewer = 'UNMEASURED'
+            elif not slots:
+                viewer = 'UNVIEWED'
+            elif slots == delivered:
+                viewer = 'DELIVERED'
+            else:
+                # Missing rows on a slot whose observation ended early remain
+                # censored. Do not turn a truncated ledger into a lost frame.
+                missed = slots-delivered
+                lower_bound = responded if domain == 'probe' or not native else (int(native_ended*1000) if native_ended else None)
+                if lower_bound is not None and any(last_frame.get(slot,0) >= lower_bound+120000 for slot in missed):
+                    viewer = 'MISSING'
+                    violated.add('expected-viewer-delivery-missing')
+                else:
+                    viewer = 'CENSORED'
+                    issues.add('viewer-observation-censored')
+            for stage,value in [('response',outcome),('storage',status),('durable',durable),('viewer',viewer)]:
+                totals[stage][value] += 1
+            if owes and view_observed:
+                totals['slots'].update(expected=len(slots),delivered=len(delivered))
+            if stream is not None:
+                stream.write(json.dumps([*ident,outcome,status,results[0] if len(results)==1 else None,
+                    viewer,sorted(slots),sorted(delivered)],separators=(',',':'))+'\n')
+    if rows_path:
+        with rows_path.open('w') as stream:
+            emit(stream)
+    else:
+        emit(None)
+    if any(n is not None and n != ordinary_docs[s] for s,n in expected_documents.items()):
+        issues.add('ordinary-document-identities-incomplete')
+    verdict = 'FAIL' if violated else 'UNMEASURED' if issues or not writes else 'PASS'
+    aggregate = read(load/'stored-counts.json')
+    by_domain = Counter()
+    for row in (aggregate or {}).values():
+        by_domain.update(row)
+    return {'version':1,'runId':run,'verdict':verdict,'storageCountsByDomain':dict(by_domain) if aggregate is not None else None,'failures':sorted(violated),'unknowns':sorted(issues),
+            'documentCounts':totals,'ordinaryRequests':{'recorded':ordinary,'reported':expected},
+            'ordinaryDocuments':{'recorded':ordinary_docs,'reported':expected_documents},
+            'probeRequests':{'recorded':probes,'reported':probe_expected},
+            'access':access_layers(load.parent)}
+
+
+def attach_access(result, packet):
+    """Use the last measured access check; preserve each independent load outcome."""
+    authority = access_layers(packet)
+    result['authority'] = authority
+    result.setdefault('loadVerdict', result.get('verdict','UNMEASURED'))
+    if 'FAIL' in (result['loadVerdict'], authority['verdict']):
+        result['verdict'] = 'FAIL'
+    elif authority['verdict'] != 'PASS':
+        result['verdict'] = 'UNMEASURED'
+    else:
+        result['verdict'] = result['loadVerdict']
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('load',type=Path)
+    p.add_argument('--rows',type=Path)
+    a = p.parse_args()
+    print(json.dumps(score(a.load,a.rows),indent=2))

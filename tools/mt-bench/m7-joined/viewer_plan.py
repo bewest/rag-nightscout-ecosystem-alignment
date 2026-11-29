@@ -5,17 +5,23 @@ import json
 from contract import require
 import workload_inputs
 
+# Handshakes in flight: sockets opened and still waiting for their first frame (the probe opens the next as
+# one completes). Core refreshes at most 2 tenants at a time per realtime process
+# (lib/server/serve/preview-realtime.js REFRESH_CONCURRENCY); 64 is four times the 16 refresh slots of the
+# 8-shard 10k topology, so every shard's slots stay busy while its queue stays short. A harness choice, not a
+# product limit; there is no core socket rate limit (decision realtime-no-socket-cap).
+HANDSHAKES_IN_FLIGHT = 64
+
+
 def setup(cadence, need=require):
     selected = cadence.get('viewerSetup', {})
     need(isinstance(selected, dict) and set(selected) <=
-         {'opensPerSecond', 'transport', 'scenario', 'stallSeconds', 'mix'}, 'M7_VIEWER_SETUP_FIELDS')
+         {'transport', 'scenario', 'stallSeconds', 'mix'}, 'M7_VIEWER_SETUP_FIELDS')
     if 'mix' in selected:
         check_mix(selected['mix'])
-    # The 50/s default also has a stock admission control. The prior 300 s
-    # prime window becomes a no-progress interval independent of population.
-    settings = {'opensPerSecond': 50, 'transport': 'websocket-first', 'scenario': 'ordinary',
+    # No fixed open rate: the probe keeps HANDSHAKES_IN_FLIGHT open at once; a no-progress interval is the stop.
+    settings = {'inFlight': HANDSHAKES_IN_FLIGHT, 'transport': 'websocket-first', 'scenario': 'ordinary',
                 'stallSeconds': 300, **selected}
-    need(workload_inputs.offered_rate(settings['opensPerSecond']), 'M7_VIEWER_OPEN_RATE')
     need(workload_inputs.seconds(settings['stallSeconds']), 'M7_VIEWER_STALL_SECONDS')
     need(settings['transport'] in ('websocket-first', 'polling'), 'M7_VIEWER_TRANSPORT')
     need(settings['scenario'] in ('ordinary', 'simultaneous-reconnect'), 'M7_VIEWER_SCENARIO')
@@ -87,13 +93,17 @@ def check(m,roster,probe,by_tenant):
     actual=probe.get('viewerBindings')
     require(isinstance(actual,list) and all(isinstance(row,dict) and set(row)=={'socket','tenant'} and type(row['socket']) is int for row in actual) and actual==bindings,'M7_VIEWER_BINDINGS')
     window=probe.get('window',{});prime=probe.get('prime',{})
-    require(all(type(row.get(key)) is int for row,key in [(prime,'sockets'),(prime,'primed'),(window,'sockets'),(window,'connectedAtEnd')]) and prime.get('sockets')==n and prime.get('primed')==n and window.get('sockets')==n and window.get('connectedAtEnd')==n,'M7_VIEWER_COUNTS')
+    # Every planned socket opened and received its first frame. A socket closed by the end of the window is
+    # reported, not refused: the frame count below is what fails when an accepted write did not reach a viewer.
+    require(all(type(row.get(key)) is int for row,key in [(prime,'sockets'),(prime,'primed'),(window,'sockets'),(window,'connectedAtEnd')]) and prime.get('sockets')==n and prime.get('primed')==n and window.get('sockets')==n and 0<=window.get('connectedAtEnd')<=n,'M7_VIEWER_COUNTS')
     require(isinstance(by_tenant,dict) and set(by_tenant)<=set(assigned) and all(type(v) is int and v>=0 for v in by_tenant.values()),'M7_VIEWER_WRITE_ROSTER')
     writes=window.get('writes',{})
-    require(type(writes.get('failed')) is int and type(writes.get('ok')) is int and writes.get('failed')==0 and writes.get('ok')==sum(by_tenant.values()),'M7_VIEWER_WRITE_COUNTS')
+    # Accepted writes only. A refused probe write is an HTTP result, scored by the HTTP stage; here it is reported.
+    require(type(writes.get('failed')) is int and writes['failed']>=0 and type(writes.get('ok')) is int and writes.get('ok')==sum(by_tenant.values()),'M7_VIEWER_WRITE_COUNTS')
     expected=sum(count*assigned[tenant] for tenant,count in by_tenant.items())
     require(type(window.get('expectedFrames')) is int and window['expectedFrames']==expected and type(window.get('deliveredFrames')) is int and window['deliveredFrames']==expected,'M7_VIEWER_FRAMES')
     scenario = probe.get('viewerSetup', {})
     return {'verdict':'PASS' if expected else 'NOT_EXERCISED',
             **{key:scenario[key] for key in ('scenario','transport') if key in scenario},
-            'logicalPollingClients':n,'expectedFrames':expected,'scope':'declared viewer bindings and accepted probe writes; stored/output/authority checked separately'}
+            'logicalPollingClients':n,'expectedFrames':expected,'refusedProbeWrites':writes['failed'],
+            'disconnectedAtEnd':n-window['connectedAtEnd'],'scope':'declared viewer bindings and accepted probe writes; stored/output/authority checked separately'}

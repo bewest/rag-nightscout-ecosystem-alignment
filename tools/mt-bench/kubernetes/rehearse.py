@@ -1,0 +1,300 @@
+#!/usr/bin/env python3
+"""Render, fit and run one case file (case_file.py) on its target.
+
+  rehearse.py render CASE.json OUT [--base-render DIR]   offline: manifest, case render, preflights, controller render
+  rehearse.py diff A_DIR B_DIR                           which rendered files differ (ignoring nothing)
+  rehearse.py fit OUT [--live CONTEXT]                   request fit of the rendered pods on the target's nodes
+  rehearse.py run CASE.json OUT --context C              prepaid or kind: store, controller, collection, retirement and absence
+
+`render` and `fit` without --live create nothing and call nothing. `fit --live` only reads (`kubectl get nodes`,
+`get pods -A`). `run` creates Kubernetes objects and exists for the live phase.
+"""
+import argparse
+import json
+import os
+import re
+from pathlib import Path
+import sys
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parent / 'm7-joined')]
+
+import case_file
+
+
+def save(path, value):
+    import campaign
+    Path(path).write_bytes(campaign.jdump(value) + b'\n')
+
+
+def render(case, out, controller_image=None):
+    """The offline render of a case file: the same files attempt 1's render wrote, derived from the case file only."""
+    import campaign
+    import preflight
+    import standard_case
+    from workloads import profile as workload_profile
+    out = Path(out)
+    if controller_image:
+        case = dict(case, pins=dict(case['pins'], controllerImage=controller_image))
+    out.mkdir(mode=0o700)
+    m = case_file.build_manifest(case)
+    campaign.validate(m)
+    s = m['standard']
+    save(out/'campaign.json', m)
+    save(out/'profile.json', s['profile'])
+    save(out/'binding.json', s['caseDefaults']['binding'])
+    plan = preflight.campaign(m, store_dir=str(out))
+    save(out/'campaign-preflight.json', plan)
+    if plan['verdict'] != 'PASS':
+        raise case_file.CaseError('CAMPAIGN_PREFLIGHT:' + json.dumps(plan['refusals']))
+    runner = campaign.StandardRunner(m, None)
+    rid = campaign.run_id(m, m['cases'][0]['name'], 1)
+    directory = out/rid
+    window = m['caseDeadlineSeconds'] - 300
+    d = s['caseDefaults']
+    standard_case.prepare(Path(s['template']), Path(s['binding']), out/'profile.json', directory,
+        core=Path(s['core']), namespace_prefix=s['namespacePrefix'],
+        app_image=s['images']['app']['reference'], postgres_image=s['images']['postgres']['reference'],
+        binding_extra=out/'binding.json', inspect=runner.inspect, node_pool=d.get('nodePool'), node_name=d.get('nodeName'),
+        controller_job=(campaign.CONTROL_NS, campaign.controller_name(m)), window_seconds=window,
+        fresh_copy=s['freshCopy'], stage_bounds=s.get('stageBounds'))
+    observed = preflight.case(directory, port_range=m['controllerPortRange'], window_seconds=window)
+    save(out/'case-preflight.json', observed)
+    if observed['verdict'] != 'PASS':
+        raise case_file.CaseError('CASE_PREFLIGHT:' + json.dumps(observed['refusals']))
+    claims = json.loads((directory/'stages/fresh-copy-claims.json').read_bytes())['items']
+    shape = json.loads((out/'profile.json').read_bytes())
+    rates = workload_profile.describe(shape)['shapeRequestsPerSecond']
+    save(out/'verify.json', dict(verdict='PASS', case=rid, viewer={'sockets': shape['workload']['logicalPollingClients']},
+         rates=rates, catchup=observed['catchupGate'], claims=len(claims), mode='fresh-copy',
+         builder=s['freshCopy']['image'], controller=m['controllerImage'], caseDeadlineSeconds=m['caseDeadlineSeconds'],
+         tenants=case['tenants'], slices=case['slices'], tenantsPerEvaluatorSlice=round(case_file.tenants_per_slice(case), 1),
+         target=case['target']['kind'], storageLayout=case['storageLayout'],
+         requestOverrides={k: case[k] for k in ('resources', 'controllerResources', 'postgresSettings') if k in case}))
+    save(out/'controller-render.json', campaign.render(m))
+    return m
+
+
+# Fields that follow the clock, the checkout or the output directory, not the inputs.
+VOLATILE = {'startsAt', 'workUntil', 'cleanupUntil', 'at', 'experimentSha256', 'alignmentCommit', 'instrumentDirectory',
+            'caseDirectory', 'sealedAt', 'generatedAt', 'nativeLoadCustodyFile', 'tenantsFile', 'commit', 'sha256', 'runSha256',
+            'storeFreeBytes', 'tmpdirFreeBytes', 'instrument'}
+HARNESS_TREE = re.compile(r'/worktrees/alignment/[^/"]+')
+
+
+def normalized(value, roots):
+    if isinstance(value, dict):
+        return {k: normalized(v, roots) for k, v in value.items() if k not in VOLATILE}
+    if isinstance(value, list):
+        return [normalized(v, roots) for v in value]
+    if isinstance(value, str):
+        for root in roots:
+            value = value.replace(str(root), '<out>')
+        return HARNESS_TREE.sub('/worktrees/alignment/<harness>', value)
+    return value
+
+
+STORE_PORT = 18426   # the evidence-store port-forward's local port unless `run --store-port` names another
+
+
+def kube_reader(context):
+    import subprocess
+
+    def read(*args):
+        return json.loads(subprocess.run(['kubectl', '--context', context, '--request-timeout=30s', *args, '-o', 'json'],
+                                         check=True, capture_output=True, text=True, timeout=60).stdout)
+    return read
+
+
+def fit(case, out, read):
+    """Request fit of a rendered case: on a prepaid target over its two named nodes, on a kind target over the cluster's
+    schedulable nodes. `read` answers `get nodes` and `get pods -A` only."""
+    import prepaid
+    need = case_file.need
+    kind = case['target']['kind']
+    need(kind in ('prepaid', 'kind'), 'FIT_TARGET_NOT_PREPAID_OR_KIND')
+    nodes_json = read('get', 'nodes')
+    names = ({case['target']['nodes'][k] for k in ('big', 'small')} if kind == 'prepaid'
+             else prepaid.schedulable_nodes(nodes_json))
+    need(names, 'FIT_NO_SCHEDULABLE_NODE')
+    rows = prepaid.planned(out, case, nodes=names)
+    free, detail = prepaid.free_capacity(nodes_json, read('get', 'pods', '-A'), set(names))
+    report = prepaid.fit(rows, free, detail)
+    report['case'] = case['name']
+    report['target'] = kind
+    report['readOnly'] = ['get nodes', 'get pods -A']
+    report['conservative'] = 'every pod of every stage counted as concurrent, including Jobs that finish before the load'
+    report['limits'] = ('a feasibility packing over free requests, not the scheduler\'s placement: floating pods may land '
+                        'elsewhere; on kind every node shares the host, so allocatable is the host, not a lane budget')
+    save(Path(out)/'fit.json', report)
+    return report
+
+
+def store_answers(port, urlopen=None):
+    """True when the evidence store answers HTTP on 127.0.0.1:port. A TCP accept is not enough: kubectl port-forward
+    listens before the store does (kind rehearsal, 2026-11-26). Shared by the rehearsal and the paid launcher."""
+    import urllib.error
+    import urllib.request
+    try:
+        (urlopen or urllib.request.urlopen)('http://127.0.0.1:%d/' % port, timeout=3).close()
+        return True
+    except urllib.error.HTTPError:
+        return True   # the store answered (an anonymous request is refused)
+    except (urllib.error.URLError, OSError):
+        return False
+
+
+class Forward:
+    """kubectl port-forward to the evidence store, for the workstation's apply, status, collect and close.
+
+    Ready means an HTTP answer from the store through the tunnel, not a local TCP accept: kubectl listens before the
+    store does, and a connection it cannot forward can end the port-forward (seen on kind, 2026-11-26). A dead
+    tunnel is restarted before each campaign.py call."""
+
+    def __init__(self, context, namespace, port, log=None, spawn=None, probe=None, sleep=None, seconds=180):
+        import subprocess
+        import time
+        self.argv = ['kubectl', '--context', context, '-n', namespace, 'port-forward', 'service/s3', '%d:8333' % port,
+                     '--address=127.0.0.1']
+        self.port, self.log, self.seconds = port, log, seconds
+        self.spawn = spawn or (lambda argv, out: subprocess.Popen(argv, stdout=out, stderr=out))
+        self.probe = probe or self.answers
+        self.sleep = sleep or time.sleep
+        self.process = None
+        self.starts = 0
+
+    def answers(self):
+        return store_answers(self.port)
+
+    def ensure(self):
+        import subprocess
+        for _ in range(self.seconds // 2):
+            if self.process is None or self.process.poll() is not None:
+                out = open(self.log, 'ab') if self.log else subprocess.DEVNULL
+                self.process = self.spawn(self.argv, out)
+                self.starts += 1
+            if self.probe():
+                return
+            self.sleep(2)
+        raise RuntimeError('STORE_FORWARD_NOT_READY')
+
+    start = ensure
+
+    def stop(self):
+        if self.process and self.process.poll() is None:
+            self.process.terminate()
+            self.process.wait(timeout=10)
+
+
+def shell(argv, data=None, env=None):
+    import subprocess
+    done = subprocess.run(argv, input=data, text=True, capture_output=True, timeout=900,
+                          env=dict(os.environ, **env) if env else None)
+    if done.returncode:
+        # The failing step's own message (campaign.py prints {"error": code} on stderr); never the input data.
+        raise RuntimeError('STEP_FAILED exit=%d argv=%s stderr=%s' % (done.returncode, argv[:6], done.stderr[-3000:]))
+    return done.stdout
+
+
+def run_prepaid(case, out, context, port=None):
+    """Live: the prepaid target (the store and controller on the two named nodes) or a kind target (a local kind
+    context, no request fit). Always retires what it created."""
+    import prepaid
+    import secrets
+    need = case_file.need
+    port = STORE_PORT if port is None else port
+    need(type(port) is int and 1024 <= port <= 65535, 'RUN_STORE_PORT')
+    kind = case['target']['kind']
+    need(kind in ('prepaid', 'kind'), 'RUN_TARGET_NOT_PREPAID_OR_KIND')
+    if kind == 'kind':
+        need(context.startswith('kind-') and {'storeNamespace', 'pullSecretSource'} <= set(case['target']), 'RUN_KIND_TARGET')
+        report = {'verdict': 'NOT-APPLICABLE', 'target': 'kind', 'context': context}
+    else:
+        report = fit(case, out, kube_reader(context))
+    env = {'NS_EVIDENCE_ENDPOINT': 'http://127.0.0.1:%d' % port, 'NS_EVIDENCE_BUCKET': case['campaign'],
+           'NS_EVIDENCE_ACCESS_KEY': secrets.token_hex(15), 'NS_EVIDENCE_SECRET_KEY': secrets.token_hex(32),
+           'NS_EVIDENCE_REGION': 'us-east-1', 'NS_EVIDENCE_ADDRESSING': 'path'}
+    forward = Forward(context, case['target']['storeNamespace'], port, log=Path(out)/'forward.log')
+
+    def sh(argv, data=None, env=None):
+        if 'campaign.py' in ' '.join(map(str, argv[:3])) and forward.process is not None:
+            forward.ensure()
+        return shell(argv, data, env)
+    return prepaid.run(case, out, context, sh, report, store_env=env, forward=forward)
+
+
+def diff(a, b, normalize=False, rename=None):
+    """Files of two renders that differ. With normalize, clock, checkout and output-directory fields are ignored and
+    each differing file reports the paths of the JSON values that differ."""
+    a, b = Path(a), Path(b)
+    back = lambda text: [text := text.replace(new, old) for old, new in rename or ()][-1] if rename else text
+    names = lambda d, mapped=False: {(back(str(p.relative_to(d))) if mapped else str(p.relative_to(d))): p
+                                     for p in d.rglob('*') if p.is_file()}
+    left_names, right_names = names(a), names(b, True)
+    rows = {'onlyA': sorted(set(left_names) - set(right_names)), 'onlyB': sorted(set(right_names) - set(left_names)),
+            'differ': []}
+    for name in sorted(set(left_names) & set(right_names)):
+        left, right = left_names[name].read_bytes(), right_names[name].read_bytes()
+        if not normalize:
+            if left != right:
+                rows['differ'].append(name)
+            continue
+        try:
+            one = normalized(json.loads(left), (a.resolve(),))
+            two = normalized(json.loads(right), (b.resolve(),))
+            if rename:
+                text = json.dumps(two)
+                for old, new in rename:
+                    text = text.replace(new, old)
+                two = json.loads(text)
+        except ValueError:
+            one, two = left.replace(str(a.resolve()).encode(), b'<out>'), right.replace(str(b.resolve()).encode(), b'<out>')
+            if one != two:
+                rows['differ'].append({'file': name, 'paths': ['<bytes>']})
+            continue
+        if one != two:
+            rows['differ'].append({'file': name, 'paths': paths(one, two)})
+    return rows
+
+
+def paths(a, b, prefix=''):
+    if isinstance(a, dict) and isinstance(b, dict):
+        out = []
+        for key in sorted(set(a) | set(b)):
+            out += paths(a.get(key, '<absent>'), b.get(key, '<absent>'), prefix + '/' + key)
+        return out
+    if isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
+        return [x for i, (u, v) in enumerate(zip(a, b)) for x in paths(u, v, '%s[%d]' % (prefix, i))]
+    return [] if a == b else [prefix]
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    s = p.add_subparsers(dest='action', required=True)
+    a = s.add_parser('render'); a.add_argument('case', type=Path); a.add_argument('out', type=Path)
+    a.add_argument('--controller-image', help='digest-pinned controller image (the case file may leave it null: the image is built from the commit that holds the case file)')
+    a = s.add_parser('fit'); a.add_argument('case', type=Path); a.add_argument('out', type=Path); a.add_argument('--live', metavar='CONTEXT', required=True, help='read-only: get nodes, get pods -A')
+    a = s.add_parser('run'); a.add_argument('case', type=Path); a.add_argument('out', type=Path); a.add_argument('--context', required=True)
+    a.add_argument('--store-port', type=int, default=STORE_PORT, help='local port of the evidence-store port-forward (default %(default)s); one per concurrent lane')
+    a = s.add_parser('diff'); a.add_argument('a', type=Path); a.add_argument('b', type=Path); a.add_argument('--normalize', action='store_true')
+    a.add_argument('--rename', metavar='OLD=NEW', help='B names NEW where A names OLD (campaign id, controller digest)', action='append', default=[])
+    args = p.parse_args(argv)
+    os.umask(0o077)
+    if args.action == 'render':
+        render(case_file.load(args.case), args.out, args.controller_image)
+        return 0
+    if args.action == 'run':
+        record = run_prepaid(case_file.load(args.case), args.out, args.context, port=args.store_port)
+        print(json.dumps(record, indent=1))
+        return 0 if (record.get('finalStatus') or {}).get('state') == 'scored' else 1
+    if args.action == 'fit':
+        report = fit(case_file.load(args.case), args.out, kube_reader(args.live))
+        print(json.dumps({k: report[k] for k in ('verdict', 'requested', 'free', 'deficit', 'nodes') if k in report}, indent=1))
+        return 0 if report['verdict'] == 'FIT' else 3
+    result = diff(args.a, args.b, args.normalize, [tuple(pair.split('=', 1)) for pair in args.rename])
+    print(json.dumps(result, indent=1))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -28,14 +28,27 @@ cfg['driver']['coreRepository']=str(core)
 k6=Path(control['k6'])
 cfg['driver'].update(k6=str(k6),k6Sha256=sha(k6));cfg['readonlyGuard']=str(Path(control['readonlyGuard']))
 cfg.update(context=e['context'],runId=e['runId'],namespace=ns,tenants=e['tenantCount'],deadlines={k:v.replace('+00:00','Z') for k,v in dl.items()})
+import stage_bounds
+STAGE_BOUNDS=control.get('stageBounds') or {}
+if STAGE_BOUNDS.get('viewer-priming'):
+    # execute.py waits for the viewers' first frames; its bound and the stop's directory travel in the environment.
+    os.environ.update(NS_STAGE_BOUND_VIEWER_PRIMING=str(STAGE_BOUNDS['viewer-priming']),NS_STAGE_STOP_DIR=str(runtime))
 def execute(label,args,deadline=1800):
     path=live/(label+'.log')
+    stage,stop=stage_bounds.effective(label,STAGE_BOUNDS)
+    if stop is not None:deadline=min(deadline,stop)
     remaining=min(deadline,until-time.time())
     if remaining<=0:raise RuntimeError('ATTACH_WORK_DEADLINE')
     write(live/(label+'-command-bound.json'), {'requestedSeconds':deadline, 'effectiveSeconds':remaining,
           'originalWorkUntil':dl['workUntil'], 'safetyMarginSeconds':5})
+    began=time.monotonic()
     with path.open('xb') as f:
-        result=subprocess.run([str(x) for x in args],stdout=f,stderr=subprocess.STDOUT,timeout=remaining)
+        try:
+            result=subprocess.run([str(x) for x in args],stdout=f,stderr=subprocess.STDOUT,timeout=remaining)
+        except subprocess.TimeoutExpired:
+            # A diagnostic stop, not a verdict: report where the stage was and keep the namespace for diagnosis.
+            stage_bounds.stop_if_bound(stage,stop,remaining,runtime,began,path.read_text(errors='replace')[-300:],str(path))
+            raise
     if result.returncode:
         if label == 'load' and point and phase_actors.scored_failure(packet):
             return path
@@ -95,8 +108,10 @@ try:
             job_uid = phase_actors.owned_uid(api, 'job', 'k6', e['runId'])
     inside = None
     plan_file = runtime/'connectors'/'connector-plan.private.json'
+    # vcpool connectors: entered once, in the reader, where the roster's root secrets live (connectors/stage.py). A fresh COPY case
+    # enters them after the restore (a second reader, below): followers start against a populated database and the restore never
+    # meets rows a connector wrote. (The connector-entry Job path leaves a Job pod the run's observations refuse, POD_ROSTER_CHANGED.)
     if cfg.get('connectors') and sys.argv[2:] != ['--seed-history']:
-        # vcpool connectors: entered once, in the reader, where the roster's root secrets live (connectors/stage.py).
         sys.path.insert(0, str(K/'connectors'))
         import stage as connector_stage
         def inside(kubectl, pod, rows):
@@ -107,7 +122,7 @@ try:
         tenants = read(roster)
         reuse = read(runtime/'fixture.json')['reuse']
     else:
-        tenants, reuse = fixture.read_roster(kub, primer, inventory, private, cfg['tenants'], until, location, held, inside)
+        tenants, reuse = fixture.read_roster(kub, primer, inventory, private, cfg['tenants'], until, location, held, None if 'freshCopy' in control else inside)
     if inside is not None and plan_file.is_file():
         cfg['connectors']['planFile'] = str(plan_file)
     if prior and cfg.get('connectors'):
@@ -118,9 +133,10 @@ try:
     if len(sys.argv) == 3 and sys.argv[2] == '--seed-history':
         pg = read(live/'latest-postgres.json')
         client = k.Client(cfg)
+        client.request_seconds = HISTORY_READ_SECONDS
         def sql(query):
             def uid():
-                return client.call(['get','pod',pg['name'],'-o','jsonpath={.metadata.uid}']).decode()
+                return client.call(['get','pod',pg['name'],'-o','jsonpath={.metadata.uid}'], timeout=20).decode()
             if uid() != pg['uid']:
                 raise RuntimeError('K8S_HISTORY_POSTGRES_CHANGED')
             # The history readback scans every stored document (about 2 min at 10k tenants); it gets
@@ -140,7 +156,10 @@ try:
         assert record.get('history') == m['profile']['history'], 'RESTORED_HISTORY_SPEC_CHANGED'
         cfg['restoredFixture'] = {'catalog': control['fixture'].get('digest'), 'fixtureId': record.get('fixtureId'),
                                   'historyLogicalSha256': record.get('historyLogicalSha256'),
-                                  'archiveSha256': (record.get('archive') or {}).get('sha256')}
+                                  'archiveSha256': (record.get('archive') or {}).get('sha256'),
+                                  'dataChecksums': __import__('fixture_copy').data_checksums_label(record)}
+        if 'continuation' in record:
+            cfg['restoredFixture']['continuation'] = record['continuation']
     cfg['tenantsFile'] = str(roster)
     if not prior:
         write(roster, tenants)
@@ -151,6 +170,40 @@ try:
     selected = control['candidate']
     pair = {'core':selected['coreCommit'], 'deploy':selected['deployCommit']}
     cfg['completion'] = fixture.completion(kub,cfg['roles'],pair,selected['appImageId'],k.instrument()['sha256'])
+    if 'freshCopy' in control and prior:
+        # A later point runs on the first point's restore: same database and roster, the first point's receipt, no second COPY.
+        import fresh_copy
+        first = read(runtime/'points'/control['loadPoints'][0]/'input.json')['freshCopy']
+        if first['rosterSha256'] != sha(roster) or list(fresh_copy.identity(kub, e['runId'])) != first['identity']:
+            raise ValueError('K8S_FRESH_COPY_DATABASE_OR_ROSTER_CHANGED')
+        cfg['freshCopy'] = first
+    elif 'freshCopy' in control:
+        import fresh_copy
+        if read(runtime/'fixture.json')['reuse'] == 'reused':
+            raise ValueError('K8S_FRESH_COPY_FIXTURE_SCOPE')
+        native = subprocess.check_output(kub + ['get', 'job', 'k6', '-o', 'json'], timeout=15)
+        job = json.loads(native)
+        if (job['metadata']['labels'].get('nightscout.org/run-id') != e['runId']
+                or job['spec'].get('suspend') is not True or job.get('status', {}).get('startTime')):
+            raise ValueError('K8S_FRESH_COPY_DRIVER_EARLY')
+        uids = fresh_copy.identity(kub, e['runId'])
+        if uids[0] != uid:
+            raise ValueError('K8S_FRESH_COPY_NAMESPACE_CHANGED')
+        options = control['freshCopy']
+        pins = dict(pair, harness=k.instrument()['commit'])
+        roster_sha = sha(roster)
+        result = fresh_copy.run(execute, options, m['profile'], d/'inventory.json', roster, pins,
+                                cfg['completion'], cfg['context'], live)
+        if fresh_copy.identity(kub, e['runId']) != uids or sha(roster) != roster_sha:
+            raise ValueError('K8S_FRESH_COPY_DATABASE_OR_ROSTER_CHANGED')
+        fresh_copy.loaded(result, options, m['profile'], pins, uids, until)
+        cfg['freshCopy'] = {'options': options, 'source': pins, 'rosterSha256': roster_sha,
+                            'receipt': result, 'identity': list(uids)}
+        if inside is not None:
+            # After the restore (first point only): a new reader pod holds the roster while the connectors are entered (the first reader is gone).
+            fixture.read_roster(kub, primer, inventory, runtime/'connector-reader', cfg['tenants'], until, location, None, inside)
+            k.need(plan_file.is_file(), 'CONNECTOR_PLAN_MISSING')
+            cfg['connectors']['planFile'] = str(plan_file)
     write(live/'input.json',cfg)
     execute('prepare',exp+['prepare',source/'intent.json',live/'instance.json',packet])
     execute('observe',ad+['observe',packet])
@@ -161,7 +214,21 @@ try:
     gate=m['profile']['workload'].get('catchupGate')
     if gate is not None:
         execute('catchup',ad+['catchup',packet],{**{'deadlineSeconds':3600},**(gate if isinstance(gate,dict) else {})}['deadlineSeconds']+120)
-    execute('access',ad+['access',packet],65)
+        if 'freshCopy' in control:
+            fresh_copy.require_catchup(read(packet/'catchup-gate.json'), len(tenants))
+    # The access witness before load. A witness that could not be observed (a timeout, a lost read) is an
+    # UNMEASURED field and is asked again after the drain; it does not stop a point that has been paid for.
+    # A wrong answer (verdict FAIL) stops it here.
+    def access(label):
+        try:
+            execute(label,ad+['access',packet],65)
+        except (RuntimeError,subprocess.TimeoutExpired):
+            failure=read(packet/'access-failure.json') if (packet/'access-failure.json').is_file() else {'verdict':'UNMEASURED','code':'K8S_ACCESS_BOUND'}
+            if failure.get('verdict')=='FAIL':raise
+            (live/'attachment-refusal.json').unlink(missing_ok=True)
+            return {'verdict':'UNMEASURED','code':failure.get('code')}
+        return {'verdict':read(packet/'access.json').get('verdict')}
+    witness=access('access')
     pre=read(source/'preflight.json');profile=m['profile']
     actor=cfg['driver']['hostId']
     assert actor==cfg['observer']['hostId']
@@ -173,6 +240,19 @@ try:
            'fixtures':[{'runId':e['runId'],'namespace':ns,'namespaceUid':uid,'runSha256':sha(packet/'run.json')}]}
     write(live/'grant.json',grant)
     execute('load',exp+['run',packet,live/'grant.json',sha(live/'grant.json')],until-time.time())
+    if witness['verdict']!='PASS':
+        for name in ('access.json','access-failure.json'):
+            if (packet/name).is_file():(packet/name).rename(packet/name.replace('.json','.before-load.json'))
+        try:
+            after = access('access-after-drain')
+            write(live/'access-rerun.json',{'beforeLoad':witness,'afterDrain':after})
+        finally:
+            import write_outcomes
+            target = packet/'experiment/result.json'
+            result = read(target)
+            if 'writeOutcomes' in result:
+                write_outcomes.attach_access(result,packet)
+                write(target,result)
     if point:
         record = read(packet/'load/native-load.json')
         marker = native_join.stage_runid(read(packet/'run.json'))

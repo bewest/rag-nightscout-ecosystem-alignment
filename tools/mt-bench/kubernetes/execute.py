@@ -380,17 +380,10 @@ def wait_for_catchup(d, out, c, objects, client, value, name='catchup', reuse=Tr
             record = dict(record, gatedBefore='access')
             k.write(out / (name + '.json'), record)
             return record
-    import catchup_gate, clinical_sql
+    import catchup_gate
     s = catchup_gate.settings(value)
-    sql = catchup_gate.query(c['completion'], s['overdueGraceSeconds'])
-    baseline = k.active_baseline(d)
-    def fetch():
-        pod, container = clinical_sql.observe(c, objects, client, baseline, continuity_verdict='UNMEASURED')
-        return k.postgres_read(client, pod, container, 'SET LOCAL statement_timeout=60000;\n' + sql, timeout=90)
-    progress = out / (name + '.jsonl')
-    def log(sample):
-        with progress.open('a') as f:
-            f.write(json.dumps(sample) + '\n')
+    fetch = catchup_fetch(d, c, objects, client, s)
+    log = jsonl_log(out / (name + '.jsonl'))
     try:
         record = catchup_gate.wait(fetch, s, log=log)
     except catchup_gate.NotCaughtUp as error:
@@ -398,6 +391,55 @@ def wait_for_catchup(d, out, c, objects, client, value, name='catchup', reuse=Tr
         raise k.Refused('K8S_CATCHUP_NOT_REACHED', 'UNMEASURED') from None
     k.write(out / (name + '.json'), record)
     return record
+
+
+def catchup_fetch(d, c, objects, client, s):
+    """One read-only snapshot of the catch-up gate's SQL (catchup_gate.query), bracketed by the namespace checks."""
+    import catchup_gate, clinical_sql
+    sql = catchup_gate.query(c['completion'], s['overdueGraceSeconds'])
+    baseline = k.active_baseline(d)
+    def fetch():
+        pod, container = clinical_sql.observe(c, objects, client, baseline, continuity_verdict='UNMEASURED')
+        return k.postgres_read(client, pod, container, 'SET LOCAL statement_timeout=60000;\n' + sql, timeout=90)
+    return fetch
+
+
+def jsonl_log(path):
+    def log(sample):
+        with path.open('a') as f:
+            f.write(json.dumps(sample) + '\n')
+    return log
+
+
+BACKLOG_RECORD = 'catchup-backlog'
+
+
+def start_backlog_sampler(d, out, c, objects, client, value, record):
+    """After admission, the gate's snapshot keeps being read through load and drain (decision
+    catchup-gate-short-confirmation). Recurring backlog is reported in OUT/catchup-backlog.json; never a stop."""
+    import catchup_gate
+    try:
+        s = catchup_gate.settings(value)
+        samples = (record or {}).get('samples') or []
+        admitted = next((x for x in samples if x.get('readAtMs') == (record or {}).get('caughtUpAtMs')), None)
+        return catchup_gate.Sampler(catchup_fetch(d, c, objects, client, s), s, admitted,
+                                    log=jsonl_log(out / (BACKLOG_RECORD + '.jsonl'))).start()
+    except Exception as error:
+        k.write(out / (BACKLOG_RECORD + '.json'), {'verdict': 'UNMEASURED', 'role': 'reported field, not a stop',
+                                                   'code': 'K8S_CATCHUP_BACKLOG_SAMPLER_UNAVAILABLE',
+                                                   'errorType': type(error).__name__})
+        return None
+
+
+def finish_backlog_sampler(out, sampler):
+    if sampler is None or (out / (BACKLOG_RECORD + '.json')).exists():
+        return
+    try:
+        value = sampler.stop()
+    except Exception as error:
+        value = {'verdict': 'UNMEASURED', 'role': 'reported field, not a stop',
+                 'code': 'K8S_CATCHUP_BACKLOG_UNMEASURED', 'errorType': type(error).__name__}
+    k.write(out / (BACKLOG_RECORD + '.json'), value)
 
 
 def capture_bookend(d, out, c, objects, client, name):
@@ -574,7 +616,6 @@ def policy_assess(observations):
     k.need(isinstance(observations,list) and len(observations)==3,'POLICY_OBSERVATION_UNMEASURED','UNMEASURED')
     k.need(observations[0].get('outcome')==observations[2].get('outcome')=='connected','POLICY_POSITIVE_CONTROL_UNMEASURED','UNMEASURED')
     k.need(observations[1].get('outcome')!='connected','OPERATOR_PLANE_EXPOSED')
-    k.need(observations[1].get('outcome')=='timeout','POLICY_REFUSAL_UNMEASURED','UNMEASURED')
     return {'verdict':'PASS','scope':'private admin TCP allowed/refused/allowed control on unchanged endpoints; no private admin API mutation'}
 
 
@@ -600,6 +641,15 @@ def policy(d, c, objects, client):
     k.need(result['adminServiceUid'],'POLICY_TARGET_UNMEASURED','UNMEASURED')
     k.write(d/'policy.json',result)
     return result
+
+
+def probe_drain(path):
+    """The probe's own drain end ({lastAcceptedMs, endMs}), or {} when it left none."""
+    try:
+        value = json.loads(path.read_bytes()).get('drain')
+    except (OSError, ValueError, AttributeError):
+        return {}
+    return {key: value[key] for key in ('lastAcceptedMs', 'endMs') if isinstance(value, dict) and type(value.get(key)) is int}
 
 
 def ordinary_load_window(c, log, started, ended):
@@ -645,19 +695,24 @@ def execute(d, c, objects, client, load=False, recovery=False):
     out.mkdir(mode=0o700)
     k.write(out / 'before.json', before)
     k.write(out / 'driver.json', readback)
+    backlog = None
     if load and settings.get('catchupGate') is not None:
-        wait_for_catchup(d, out, c, objects, client, settings["catchupGate"])
+        admitted = wait_for_catchup(d, out, c, objects, client, settings["catchupGate"])
+        backlog = start_backlog_sampler(d, out, c, objects, client, settings["catchupGate"], admitted)
     if load and c.get('connectors'):
         # vcpool connector tenants (connectors/stage.py): entered before the probe, scored at the end.
         sys.path.insert(0, str(k.HERE / 'connectors'))
         import stage as connector_stage
-        connector_stage.start(client.call, c, tenants, out)
+        inventory = json.loads((d / 'inventory.json').read_text())
+        placement = dict(inventory.get('placement') or {}, imagePullSecrets=inventory.get('imagePullSecrets') or [])
+        connector_stage.start(client.call, c, tenants, out, placement=placement)
     capture_bookend(d, out, c, objects, client, 'progress-before')
     runid = stage_runid(c, name)
     (out / 'runid').write_text(runid)
     node = c['driver']['node']
     viewer_workload = k.viewer_plan.stage_cadence(settings, load)
     probe_roster = c['tenantsFile']
+    rows = tenants
     if load and (workload_runtime.partial_looping(c) or c.get('connectors')):
         # The probe roster excludes the vcpool connector group (and, for partial looping, every tenant
         # outside the ordinary prefix); the delivery check reads the same roster.
@@ -668,13 +723,36 @@ def execute(d, c, objects, client, load=False, recovery=False):
             '--per', '2', '--clients', str(settings['logicalPollingClients']), *k.viewer_plan.setup_args(viewer_workload), '--window', str(settings['loadSeconds']),
             '--probeEvery', str(settings['probeEveryMs'] if load else 1000), '--restart', '0', '--evalTimeout', '120',
             '--out', str(out / 'probe.json'), '--signal', str(out / '.window')]
+    import plannable
+    role = c['roles']['realtime']
+    rendered = objects.get(role['workload'], {})
+    containers = rendered.get('spec', {}).get('template', {}).get('spec', {}).get('containers', [])
+    realtime = next((container for container in containers if container['name'] == role['container']), {})
+    count = next((var.get('value') for var in realtime.get('env', []) if var['name'] == 'NS_SLICE_COUNT'), None)
+    if count is not None:
+        members = int(count)
+        owners = out / 'viewer-owners.json'
+        k.write(owners, {'rule': 'sha256-modulo-v1', 'members': members,
+                         'byTenant': {row['id']: plannable.bucket(row['id'], members) for row in rows}})
+        argv += ['--viewerOwners', str(owners)]
     setup = settings.get('setupSeconds', 310)
     if not load:
         argv += ['--maxWrites', '2']
     mode = latency_observation(settings, c, load=load)
     offline_latency = mode != 'polling-sql-v1'
+    import progress_sql, write_outcomes
+    identity_run = load and progress_sql.writer_driven(c) and offline_latency
+    def capture_identities(since=None):
+        try:
+            write_outcomes.snapshot(d, out, c, objects, client, runid, since=since)
+        except Exception as error:
+            stage = 'baseline' if since is None else 'readback'
+            k.write(out/('write-'+stage+'-failure.json'), k.failure_evidence(error))
+    if identity_run:
+        capture_identities()
     if offline_latency:
         argv += ['--frameLedger', str(out / 'viewer-frames.jsonl'), '--viewerDrainUntil', str(out / '.restart'),
+                 '--drainAfterAcceptMs', str(1000 * workload_runtime.DRAIN_AFTER_ACCEPT_SECONDS),
                  '--witnessSql', 'off' if mode == 'offline-v1' else 'on']
     started = time.time()
     process = None
@@ -683,6 +761,8 @@ def execute(d, c, objects, client, load=False, recovery=False):
     midpoint = None
     cancel = threading.Event()
     midpoint_failure = []
+    restarter = None
+    wal = None
     def capture_midpoint():
         while not cancel.wait(.1):
             if (out / '.window').exists():
@@ -702,8 +782,14 @@ def execute(d, c, objects, client, load=False, recovery=False):
         midpoint = threading.Thread(target=capture_midpoint, daemon=True)
         midpoint.start()
         if load:
+            # WAL over the window, a K receipt signal (wal_lsn.py): LSN reads while the load runs.
+            import wal_lsn
+            wal = wal_lsn.Sampler(lambda query: k.sql(d, c, objects, query, client), out).start()
             work_until = k.timestamp(c['deadlines']['workUntil'])
+            priming_began = time.monotonic()
             while not (out / '.window').exists():
+                import stage_bounds
+                stage_bounds.priming_breached(os.environ, priming_began, process.poll() is None, str(out / 'viewer-prime.json'))
                 k.need(process.poll() is None and time.time() < work_until, 'PROBE_NOT_PRIMED', 'UNMEASURED')
                 time.sleep(.2)
             # A native k6 already in an operator-owned finite resource scope.
@@ -722,7 +808,7 @@ def execute(d, c, objects, client, load=False, recovery=False):
             import jwt_tenants
             ordinary = jwt_tenants.attach(ordinary, c['baseUrl'], settings.get('jwtSetupConcurrency', 1),
                                          deadline=min(time.time()+setup, work_until),
-                                         covers_until=int(time.time()) + settings['loadSeconds'] + settings.get('drainSeconds', 0) + 600)
+                                         covers_until=int(time.time()) + settings['loadSeconds'] + workload_runtime.drain_bound_seconds() + 600)
             if settings.get('driverShape') in ('looping-v1', 'looping-v2'):
                 # The seed's own roles (looping_history.roles over the provisioned roster in host order; v2 the same).
                 import looping_driver
@@ -731,6 +817,14 @@ def execute(d, c, objects, client, load=False, recovery=False):
                 ordinary = looping_driver.annotate(c['history'], tenants, ordinary)
             env['TENANTS_FILE'] = str(jwt_tenants.write(out / 'k6-tenants.private.json', ordinary))
             load_process_started = time.time()
+            if settings.get('rollingRestart'):
+                import rolling_restart
+                def settle():
+                    initial = k.document(d / 'observation.initial.json')
+                    after = k.observe(c, objects, client, initial, measure_actors=c.get('nativeLoad') is not None)
+                    k.write(d / 'restart.json', {'role': 'rolling-restart', 'status': 'OBSERVED', 'before': initial, 'after': after,
+                                                 'startedAt': time.time(), 'endedAt': time.time(), 'persistentRecovery': 'NOT_EXERCISED'})
+                restarter = rolling_restart.start(settings['rollingRestart'], client, out, cancel, settle)
             if 'driverPlan' in settings:
                 if c.get('nativeLoad') is not None:
                     import native_join
@@ -749,25 +843,38 @@ def execute(d, c, objects, client, load=False, recovery=False):
                           seconds=settings['loadSeconds'] + setup + 5, failures=midpoint_failure)
                 load_process_ended = time.time()
                 load_started, load_ended = ordinary_load_window(c, out / 'k6.log', load_process_started, load_process_ended)
-            drain_seconds = min(settings.get('drainSeconds', 120), k.deadline(c))
-            drain_end = time.monotonic() + drain_seconds
-            k.write(out / '.restart', int(1000 * (time.time() + drain_seconds)))
+            # Drain (decision drain-ends-on-condition): it ends DRAIN_AFTER_ACCEPT_SECONDS after the last accepted
+            # write. Every ordinary-driver write was answered before the driver returned (now). `.restart` stops
+            # the probe's writes; the probe extends its own end past any probe write accepted after this.
+            drain_started_ms = int(1000 * time.time())
+            drain_end_ms = drain_started_ms + 1000 * workload_runtime.DRAIN_AFTER_ACCEPT_SECONDS
+            k.write(out / '.restart', drain_end_ms)
         if load:
-            # The operator's remaining drain clock can censor outstanding witnesses.
-            requested = settings.get('drainSeconds', 120)
-            k.write(out / 'drain.json', {'requestedSeconds': requested, 'perWriteClinicalDeadlineSeconds': 120,
-                    'deadlineFrom': 'HTTP acceptance',
-                    'maximumObservableSeconds': min(requested, k.deadline(c)),
-                    'scope': 'remaining operator drain'})
             try:
-                # Offline viewers capture through the deadline itself. Allow them to flush the final
-                # probe receipt; frame acceptance stops at the original drain end.
-                flush = 5 if offline_latency else 0
-                wait_observed(process, min(k.deadline(c), max(0, drain_end - time.monotonic()) + flush), midpoint_failure)
+                # The probe ends itself (its last accepted write + the drain); only the case deadline bounds the wait.
+                wait_observed(process, k.deadline(c), midpoint_failure)
             except subprocess.TimeoutExpired:
                 stop_process(process)
-                k.write(out/'probe-exit.json', {'verdict':'UNMEASURED', 'code':'K8S_PROBE_DRAIN_WINDOW_EXHAUSTED',
+                k.write(out/'probe-exit.json', {'verdict':'UNMEASURED', 'code':'K8S_PROBE_DRAIN_DEADLINE',
                                                 'returncode':process.returncode})
+            reported = probe_drain(out / 'probe.json')
+            if restarter is not None:
+                restarter.join(timeout=60)
+                try:
+                    window = json.loads((out / 'probe.json').read_bytes()).get('window')
+                except (OSError, ValueError):
+                    window = None
+                import rolling_restart
+                rolling_restart.finish(out, window)
+            drain_end_ms = max(drain_end_ms, reported.get('endMs', 0))
+            # Observers and the stored-write reconciliation close at the probe's drain end, on the monotonic clock.
+            drain_end = time.monotonic() + (drain_end_ms / 1000 - time.time())
+            k.write(out / 'drain.json', {'rule': 'last accepted write + %d s' % workload_runtime.DRAIN_AFTER_ACCEPT_SECONDS,
+                    'perWriteClinicalDeadlineSeconds': workload_runtime.CLINICAL_DEADLINE_SECONDS,
+                    'marginSeconds': workload_runtime.DRAIN_MARGIN_SECONDS, 'deadlineFrom': 'HTTP acceptance',
+                    'startedAtMs': drain_started_ms, 'lastProbeAcceptedAtMs': reported.get('lastAcceptedMs'),
+                    'endAtMs': drain_end_ms, 'seconds': round((drain_end_ms - drain_started_ms) / 1000, 3),
+                    'scope': 'ordinary-driver writes answered before the drain started; probe writes from the probe'})
         else:
             wait_observed(process, k.deadline(c), midpoint_failure)
         if process.returncode != 0 and not (out/'probe-exit.json').exists():
@@ -777,6 +884,11 @@ def execute(d, c, objects, client, load=False, recovery=False):
             k.write(out/'probe-exit.json', {'verdict':'UNMEASURED', 'code':'K8S_PROBE_FAILED',
                                             'returncode':process.returncode})
         writers_ended = time.time()
+        finish_backlog_sampler(out, backlog)
+        if wal is not None:
+            wal.stop()
+        if identity_run:
+            capture_identities(stage_since_ms(out))
         if load:
             capture_storage(d, out, c, objects, client, runid, baseline['namespace']['uid'])
             try:
@@ -818,6 +930,9 @@ def execute(d, c, objects, client, load=False, recovery=False):
     finally:
         cancel.set()
         stop_process(process)
+        finish_backlog_sampler(out, backlog)
+        if wal is not None:
+            wal.stop()
         if observer is not None:
             observer.close()
         log.close()
@@ -874,11 +989,25 @@ def terminal_progress(d, out, c, objects, client, runid, load, namespace_uid):
         k.write(out / 'progress-after-failure.json', evidence)  # a figure, never a stop
 
 
+STORED_SINCE_MARGIN_SECONDS = 300
+
+
+def stage_since_ms(out):
+    """The earliest time a document of this stage can carry: the stage's first observation (before.json, written
+    before the probe or the driver starts), less a margin for the probe's back-dated writes (60 s) and clock skew.
+    None when the stage recorded no start, which reads every stored document as before."""
+    before = out / 'before.json'
+    if not before.is_file():
+        return None
+    at = k.document(before).get('observedAt')
+    return int((at - STORED_SINCE_MARGIN_SECONDS) * 1000) if isinstance(at, (int, float)) else None
+
+
 def capture_storage(d, out, c, objects, client, runid, namespace_uid):
     receipt = {'verdict':'UNMEASURED', 'runId':runid, 'namespaceUid':namespace_uid, 'pins':c['pins']}
     try:
         k.deadline(c)
-        values = k.stored(d, c, objects, runid, client)
+        values = k.stored(d, c, objects, runid, client, since_ms=stage_since_ms(out))
         tenants = {row['id'] for row in roster(c)}
         k.need(set(values)<=tenants and all(set(rows)<={'entries','devicestatus','treatments','probe'} and
                all(type(n) is int and n>=0 for n in rows.values()) for rows in values.values()), 'STORAGE_ROSTER_CHANGED')
@@ -916,7 +1045,9 @@ def accepted_writes(out, c, values, metrics=None):
                                                probe_ordinary_only=out.name == 'load' and workload_runtime.partial_looping(c),
                                                probe_ledger=c.get('workload', {}).get('probeLedger'))
     k.need(known, 'ACCEPTED_WRITE_UNMEASURED', 'UNMEASURED')
-    k.need(counts.get('uncertain') == 0 and counts.get('accepted') == counts.get('stored'),
+    import rolling_restart
+    rolling_restart.segment_signals(out)
+    k.need((counts.get('uncertain') == 0 or rolling_restart.window_clean(out)) and counts.get('accepted') == counts.get('stored'),
            'WORKLOAD_WRITE_UNCERTAIN', 'UNMEASURED')
     ledger = k.document(out / 'probe-accounting.json')
     k.need(sum(r['accepted'] for r in ledger['byTenant'].values()) > 0 and all(r['uncertain'] == r['refused'] == r['pending'] == 0 for r in ledger['byTenant'].values()), 'ACCEPTED_WRITE_UNMEASURED', 'UNMEASURED')
@@ -938,7 +1069,11 @@ def load_checks(out, c=None):
         k.write(out / 'load-functional.json', value)
     k.need(all(type(row['attempts']) is int and row['attempts'] > 0 for row in http['shapes'].values()),
            'SCENARIO_SHAPE_UNMEASURED', 'UNMEASURED')
-    k.need(http['httpVerdict'] == 'PASS' and all(row['httpVerdict'] == 'PASS' for row in http['shapes'].values()),
+    # A rolling-restart segment (rolling_restart.py): restart-time 5xx are reported signals; the accounting judges the measured window.
+    import rolling_restart
+    rolling_restart.segment_signals(out)
+    judged_on_window = rolling_restart.window_clean(out)
+    k.need(judged_on_window or (http['httpVerdict'] == 'PASS' and all(row['httpVerdict'] == 'PASS' for row in http['shapes'].values())),
            'SCENARIO_HTTP_FAILED', 'FAIL' if http['httpVerdict'] == 'FAIL' else 'UNMEASURED')
     return value
 
@@ -982,7 +1117,7 @@ def stored_writes(d, out, c, objects, client, runid):
         k.need(k.digest(out/'stored-counts.json') == readback.get('countsSha256'), 'STORAGE_READBACK_CHANGED')
         values = k.document(out/'stored-counts.json')
     else:
-        values = k.stored(d, c, objects, runid, client)
+        values = k.stored(d, c, objects, runid, client, since_ms=stage_since_ms(out))
         k.write(out/'stored-counts.json', values)
     native = out/'native-load.json'
     if native.is_file() and k.document(native).get('writerContinuity') == 'UNMEASURED':
@@ -1042,6 +1177,15 @@ def assess_stage(d, out, c, objects, client):
         if (out/name).is_file():
             prior = k.document(out/name)
             errors.append(k.Refused(prior['code'], prior['verdict']))
+    import progress_sql
+    outcomes = None
+    if out.name == 'load' and progress_sql.writer_driven(c) and latency_observation(c.get('workload',{}), c) != 'polling-sql-v1':
+        # The write ledger first: stored_writes and load_checks split a rolling restart's uncertain writes and 5xx into the
+        # window and the segment (rolling_restart.window_clean), and that split needs write-outcomes.jsonl to exist.
+        import write_outcomes
+        held = len(errors)
+        outcomes = measure(lambda: write_outcomes.score(out, out/'write-outcomes.jsonl'))
+        deferred, errors[held:] = errors[held:], []
     summary = {'version': 1, 'runId': runid, 'pins': c['pins'], 'storedWrites': measure(lambda: stored_writes(d, out, c, objects, client, runid)),
                'clinical': measure(clinical), 'frames': measure(delivery),
                'evaluatorProgress': measure(lambda: assess_progress(out, c, ids)), 'outcomeGate': measure(gate),
@@ -1049,6 +1193,12 @@ def assess_stage(d, out, c, objects, client):
                'loadFunctionalChecks': measure(lambda: load_checks(out, c)) if out.name == 'load' else 'NOT_SELECTED',
                'authority': 'UNMEASURED until access.json', 'performance': 'signals only; no promotion threshold',
                'capacityAcceptance': 'NOT_GRANTED'}
+    if outcomes is not None:
+        summary['writeOutcomes'] = outcomes
+        errors.extend(deferred)
+        state = outcomes.get('verdict','UNMEASURED')
+        if state != 'PASS':
+            errors.append(k.Refused('K8S_WRITE_OUTCOMES_'+state, state))
     summary['clinical'].update(clinical_detail)
     if out.name == 'load' and 'code' in summary['loadFunctionalChecks'] and (out/'load-functional.json').is_file():
         summary['loadFunctionalChecks'] = {**k.document(out/'load-functional.json'), **summary['loadFunctionalChecks']}

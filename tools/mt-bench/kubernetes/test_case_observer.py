@@ -146,6 +146,113 @@ class Observer(unittest.TestCase):
         self.assertEqual(records['evaluator-0']['starts'], 1)
 
 
+TERMINATED = {'exitCode': 78, 'reason': 'Error', 'signal': None, 'startedAt': '2026-11-26T04:00:00Z',
+              'finishedAt': '2026-11-26T04:05:00Z'}
+
+
+class Exits(Fake):
+    """Fake kubectl whose api container restarts after the first sample, realtime fails to give its log."""
+
+    def __init__(self):
+        super().__init__({})
+        self.calls = []
+        self.samples = 0
+
+    def __call__(self, *args, timeout=12):
+        if args[:2] == ('get', 'pods'):
+            self.samples += 1
+            if self.samples == 2:
+                api = self.pods[2]['status']['containerStatuses'][0]
+                api.update(restartCount=1, lastState={'terminated': TERMINATED})
+                rt = pod('realtime-0', 'node-a', {'app': 'rt'}, ['realtime'])
+                rt['metadata']['uid'] = 'rt-uid'
+                rt['status']['containerStatuses'][0].update(restartCount=2, lastState={'terminated': dict(TERMINATED, exitCode=1)})
+                self.pods.append(rt)
+        if args[0] == 'logs':
+            self.calls.append(args)
+            if args[1] == 'realtime-0':
+                raise subprocess.CalledProcessError(1, 'kubectl', stderr='previous terminated container not found')
+            return '2026-11-26T04:04:59Z fatal: exit 78\n'
+        return super().__call__(*args, timeout=timeout)
+
+
+class RestartCapture(Observer):
+    def run_exits(self, samples=4, terminal_after=None):
+        self.n = getattr(self, 'n', 0) + 1
+        root = Path(self.tmp.name)/('exits%d' % self.n)
+        self.last_case = None
+        c = self.last_case = case(root, None)
+        fake, clock = Exits(), Clock(samples)
+        original = o.sample
+        sleeps = []
+
+        def no_slot(case_, kubectl, state):
+            stages = case_.runtime/'stages.json'
+            stages.write_text(json.dumps([{'stage': 'serving'}]))
+            row = original(case_, kubectl, state)
+            stages.write_text(json.dumps([{'stage': o.TRAFFIC}]))
+            if terminal_after and fake.samples >= terminal_after:
+                (case_.runtime/'terminal-pods.json').write_text('[]')
+            return row
+        o.sample = no_slot
+        real_sleep = clock.sleep
+        clock.sleep = lambda seconds: (sleeps.append(seconds), real_sleep(seconds))[1]
+        try:
+            o.observe(c, root/'out', interval=15, kubectl=fake, stop=lambda: clock.t >= samples * 15, clock=clock)
+        finally:
+            o.sample = original
+        return root/'out', fake, sleeps
+
+    def test_restart_saves_previous_log_and_last_termination_once(self):
+        out, fake, _ = self.run_exits()
+        rows = json.loads((out/'exits'/'exits.json').read_text())
+        by = {r['container']: r for r in rows}
+        self.assertEqual(sorted(by), ['api', 'realtime'])
+        self.assertEqual(by['api']['lastTerminated']['exitCode'], 78)
+        self.assertEqual(by['api']['lastTerminated']['reason'], 'Error')
+        self.assertEqual((by['api']['previousSeenCount'], by['api']['restartCount']), (0, 1))
+        self.assertIn('fatal: exit 78', (out/'exits'/by['api']['logFile']).read_text())
+        self.assertEqual(by['realtime']['restartCount'], 2)
+        self.assertEqual(by['realtime']['lastTerminated']['exitCode'], 1)
+        self.assertIn('not found', by['realtime']['logErrorText'])
+        self.assertNotIn('logFile', by['realtime'])
+        # Once per rise, bounded in size, and the unchanged evaluators never asked.
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(sorted(c[1] for c in fake.calls), ['api-5d-x', 'realtime-0'])
+        for call in fake.calls:
+            self.assertIn('--previous', call)
+            self.assertIn('--limit-bytes=%d' % o.EXIT_LOG_BYTES, call)
+        self.assertEqual(o.summarize(self.last_case, out)['containerExits'], rows)
+
+    def test_exits_are_captured_without_a_metrics_api(self):
+        # Kind has no Metrics API: `kubectl top` fails on every sample. The exit capture must not depend on it.
+        original = Exits.__call__
+        def no_metrics(fake, *args, timeout=12):
+            if args[0] == 'top':
+                raise subprocess.CalledProcessError(1, 'kubectl', stderr='Metrics API not available')
+            return original(fake, *args, timeout=timeout)
+        Exits.__call__ = no_metrics
+        try:
+            out, _, _ = self.run_exits()
+        finally:
+            Exits.__call__ = original
+        rows = json.loads((out/'exits'/'exits.json').read_text())
+        self.assertEqual(sorted(r['container'] for r in rows), ['api', 'realtime'])
+        samples = [json.loads(line) for line in (out/'samples.jsonl').read_text().splitlines()]
+        self.assertTrue(samples and all(r.get('podUsageError') == 'CalledProcessError' and 'error' not in r for r in samples))
+
+    def test_no_restart_leaves_no_exit_files(self):
+        c, out, fake = self.observe(None)
+        self.assertFalse((out/'exits').exists())
+
+    def test_samples_speed_up_once_the_controller_has_made_its_last_read(self):
+        _, _, slow = self.run_exits()
+        _, _, fast = self.run_exits(terminal_after=2)
+        self.assertTrue(all(x > 14 for x in slow))
+        self.assertIn(o.SWEEP_SECONDS, fast)
+        self.assertLess(max(fast[-1:]), 15)
+
+
 if __name__ == '__main__':
     unittest.main()
 

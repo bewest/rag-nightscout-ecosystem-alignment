@@ -152,7 +152,9 @@ single-site MongoDB behaviour is unchanged.*
    `(tenant, identifier)`; treatments add `(tenant, eventType, created time)`; entries add the partial
    `(tenant, sysTime text)` index for rows whose `sysTime` does not derive from `date`. Another index needs a query plan
    and `idx_scan` evidence from a capacity run. An index that duplicates a column or another index does not qualify.
-   The storage volume budget (1.2–2× MongoDB, indexes included) is a planning signal, not a gate.
+   The storage volume budget (1.2–2× MongoDB, indexes included) is a planning signal, not a gate. Storage is measured
+   on long-history tenants against single-site MongoDB Snappy for the same documents; short-history tenants and the
+   MongoDB zstd comparison are reported separately.
 6. **Machinery admission (both modes, product code and harness):** a new table, column, index, trigger, lock, role
    or parameter names the client or operator behaviour it serves; an addition of more than a few lines is put to the
    maintainer first. Retired machinery is not restored to make a test pass.
@@ -174,7 +176,7 @@ single-site MongoDB behaviour is unchanged.*
   `storage-volume-budget`, `integer-tenant-key`, `machinery-admission`, `invariants-ratified-by-maintainer`,
   `freeze-machinery-review`, `schema-freeze-per-round`, `prerelease-schema-in-place`, `forward-migration-baseline`,
   `forward-migrations-from-first-tenant`, `retired-layout-test-arms-deleted`, `id-kind-number-removed`,
-  `entries-systime-text-index`, `d2`; the catalogue clauses of `round4-storage-scope` and `round4-storage-split`.
+  `entries-systime-text-index`, `long-history-storage-acceptance`, `d2`; the catalogue clauses of `round4-storage-scope` and `round4-storage-split`.
 - **Open:**
   - **(new, approved)** The check in `typed-core-extras` and `round4-storage-scope` that v1/v3 p95 and the evaluator
     window stay at or under round 3's is a reported signal, not a gate (as `display-latency-levels` and

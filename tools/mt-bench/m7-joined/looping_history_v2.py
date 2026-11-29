@@ -102,6 +102,9 @@ def default_spec(anchor, **changes):
 
 
 def validate(spec):
+    if isinstance(spec, dict) and 'continuation' in spec:
+        import history_continuation
+        return history_continuation.validate(spec)
     require(isinstance(spec, dict) and spec.get('mode') == MODE and set(KEYS) <= set(spec) <= set(KEYS) | set(OPTIONAL_KEYS),
             'UNSUPPORTED')
     ints = all(type(spec[k]) is int for k in KEYS[1:] + tuple(k for k in OPTIONAL_KEYS if k in spec))
@@ -146,9 +149,9 @@ def seed_roles(spec, n):
     return [('cgm-only-no-profile' if i in bare else r) for i, r in enumerate(role)]
 
 
-def tenant_factory(spec, n):
+def tenant_factory(spec, n, *, series_cycles=None):
     role, bare = roles(spec, n), without_profile(spec, n)
-    return lambda i: Tenant(spec, i, role[i], profile=i not in bare)
+    return lambda i: Tenant(spec, i, role[i], profile=i not in bare, series_cycles=series_cycles)
 
 
 def days_for(spec, role):
@@ -164,7 +167,8 @@ def devicestatus_rows(kind_, n):
     if kind_ == 'trio':
         return 2 * n
     if kind_ == 'loop':
-        return n + sum(loop_extra(i) for i in range(n))
+        # cycle zero has an extra; each subsequent wrap of i*numerator modulo denominator adds one.
+        return n + (1 + (n - 1) * LOOP_EXTRA[0] // LOOP_EXTRA[1] if n else 0)
     return n
 
 
@@ -209,9 +213,9 @@ def _uuid(*parts):
 class Tenant(v1.Tenant):
     """v1's series (SGV, IOB, COB, battery, reservoir) over v2's treatments."""
 
-    def __init__(self, spec, ordinal, role, profile=True):
+    def __init__(self, spec, ordinal, role, profile=True, *, series_cycles=None):
         self.has_profile = profile or role != 'cgm-only'
-        super().__init__(spec, ordinal, role)
+        super().__init__(spec, ordinal, role, series_cycles=series_cycles)
 
     def _rng(self, *parts):
         return random.Random(':'.join(map(str, ('looping-v2', self.spec['seed'], self.ordinal) + parts)))
@@ -267,10 +271,10 @@ class Tenant(v1.Tenant):
         out.sort(key=lambda t: (t[0], t[1]))
         return out
 
-    def ds_stamps(self):
+    def ds_stamps(self, cycles=None):
         """(cycle index, offset ms, which) for every devicestatus row, in time order."""
         out = []
-        for i in range(self.n):
+        for i in (range(self.n) if cycles is None else cycles):
             if self.kind == 'trio':
                 out += [(i, 0, 'suggested'), (i, TRIO_ENACTED_DELAY_MS, 'enacted')]
             elif self.kind == 'loop':
@@ -299,8 +303,8 @@ class Tenant(v1.Tenant):
 
 # ------------------------------------------------------------------ documents
 
-def entries(t):
-    return [dict(r, device=DEVICE) for r in v1.entries(t)]
+def entries(t, cycles=None):
+    return [dict(r, device=DEVICE) for r in v1.entries(t, cycles)]
 
 
 def _loop_status(t, i, iso, which):
@@ -414,13 +418,17 @@ def profiles(t):
     return out
 
 
-def treatments(t):
+def treatments(t, cycles=None, *, calendar_ids=False):
     store = (profiles(t) or [{'store': _store(t, t._rng('profile', 0), 1)}])[-1]['store']
     out = []
     for c, kind_, insulin, carbs, extra in t.treatments:
+        if cycles is not None and c not in cycles:
+            continue
         stamp = t.stamp(c)
         iso = h._iso(stamp)
         ident = (t.spec['seed'], t.ordinal, c, kind_)
+        if calendar_ids:
+            ident = ('calendar-append-v1', t.spec['seed'], t.ordinal, stamp, kind_)
         doc = {'eventType': kind_, 'created_at': iso, 'enteredBy': DEVICE, 'utcOffset': 0}
         if insulin is not None:
             doc['insulin'] = insulin
@@ -569,13 +577,15 @@ def describe(spec, tenants=10_000):
 
 # ------------------------------------------------------------------ seed and readback
 
-def census(sql, tables, at, horizon):
-    return v1.census_for(sql, tables, at, horizon, DEVICE, DS_DEVICES)
+def census(sql, tables, at, horizon, *, logical_counts=None):
+    return v1.census_for(sql, tables, at, horizon, DEVICE, DS_DEVICES, logical_counts=logical_counts)
 
 
-def run(spec, tenants, base, sql, until, window_seconds, *, verify_only=False, post_batch=h.post, now=time.time, bulk=None):
+def run(spec, tenants, base, sql, until, window_seconds, *, verify_only=False, post_batch=h.post, now=time.time, bulk=None,
+        logical_devicestatus_count=None):
     return v1.seed_and_verify(sys.modules[__name__], spec, tenants, base, sql, until, window_seconds,
-                              verify_only=verify_only, post_batch=post_batch, now=now, bulk=bulk)
+                              verify_only=verify_only, post_batch=post_batch, now=now, bulk=bulk,
+                              logical_devicestatus_count=logical_devicestatus_count)
 
 
 if __name__ == '__main__':

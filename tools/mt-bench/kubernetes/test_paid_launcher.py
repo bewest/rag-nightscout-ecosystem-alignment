@@ -1,0 +1,229 @@
+"""The paid launcher takes a case file as its only input: admission, controller digest and pins derive from it.
+
+Offline: renders the 10k attempt-2 case with stand-in pins (core ea2ea0a52e, controller 4dad79c4) and runs the
+launcher's dry path. No provider, no cluster."""
+import json
+from pathlib import Path
+import shutil
+import socket
+import subprocess
+import tempfile
+import unittest
+
+import case_file
+import paid_launcher
+
+HERE = Path(__file__).resolve().parent
+CASES = HERE / 'rehearsal-cases'
+A2 = CASES / '10k-paid-attempt2.json'
+A1 = CASES / '10k-paid-attempt1-repro.json'
+CTRL4 = 'sha256:4dad79c4e55cc36125a95651245b405ffa51e804e964161906e9e1515005dcfc'
+CTRL1 = 'sha256:629f63f8b31b38cce025cec309aa1550c20d6c7aca9b03ab8772416eb0524567'
+PY = '/usr/bin/python3'
+# Attempt 1's admission.json, as it was.
+ATTEMPT1_ADMISSION = {
+    'campaign': 'b10nov25', 'caseName': 'ladder', 'namespacePrefix': 'ns-synth-', 'ownerLabel': 'fresh-10k-20261125',
+    'context': 'do-sfo2-do-helloworld', 'appPool': 'b10nov25-app', 'pgPool': 'b10nov25-pg',
+    'pgTaint': 'nominal-pg=only:NoSchedule', 'storeNamespace': 'b10nov25-store',
+    'storeEndpoint': 'http://s3.b10nov25-store.svc.cluster.local:8333', 'storeBucket': 'b10nov25',
+    'storeCapacityGiB': 64, 'pullSecret': 'registry-b10nov25', 'ceilingUsd': 20, 'appHourlyUsd': 0.75, 'pgHourlyUsd': 1.0,
+    'appCount': 3, 'pgCount': 1, 'port': 18426}
+NEEDS = [Path(json.loads(A2.read_text())['base']), Path(json.loads(A2.read_text())['pins']['builder']['receipt'])]
+
+
+def launcher(*args):
+    done = subprocess.run([PY, '-B', str(HERE / 'paid_launcher.py'), *map(str, args)], capture_output=True, text=True, timeout=300)
+    return done.returncode, done.stdout, done.stderr
+
+
+def in_lane(lane, code, check=True):
+    """Run code with the lane's own scripts on the path (fleet.py reads the lane's admission.json when imported)."""
+    done = subprocess.run([PY, '-B', '-c', 'import sys, json; sys.path.insert(0, %r)\n%s' % (str(lane), code)],
+                          capture_output=True, text=True, timeout=120, cwd=str(lane))
+    if check and done.returncode:
+        raise AssertionError(done.stderr[-2000:])
+    return done
+
+
+@unittest.skipUnless(all(p.is_file() for p in NEEDS), 'the 10k base manifest and builder receipt are not on this machine')
+class PaidLauncher(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp())
+        cls.lane = cls.tmp / 'lane'
+        cls.dry = launcher('dry', A2, cls.lane, '--controller-image', CTRL4)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def fresh(self, name):
+        return self.tmp / name
+
+    def test_dry_path_accepts_the_attempt_two_case(self):
+        code, out, err = self.dry
+        self.assertEqual(code, 0, err)
+        report = json.loads(out)
+        self.assertEqual((report['verdict'], report['campaign']), ('ACCEPT', 'b10nov26'))
+        self.assertTrue(report['controllerImage'].endswith(CTRL4))
+        adm = json.loads((self.lane / 'admission.json').read_text())
+        self.assertEqual((adm['appPool'], adm['pgPool'], adm['storeBucket']), ('b10nov26-app', 'b10nov26-pg', 'b10nov26'))
+        self.assertEqual(adm['pins']['core'], 'ea2ea0a52e46e53fcf1beadf30c37680a4548f2e')
+        self.assertTrue((self.lane / 'run.py').is_file())
+
+    def test_admission_derived_from_attempt_one_case_equals_attempt_ones_file(self):
+        # The derivation is faithful: the attempt-1 case file yields attempt 1's admission, field for field.
+        lane = self.fresh('a1')
+        code, _, err = launcher('prepare', A1, lane, '--controller-image', CTRL1)
+        self.assertEqual(code, 0, err)
+        got = json.loads((lane / 'admission.json').read_text())
+        for key, value in ATTEMPT1_ADMISSION.items():
+            self.assertEqual(got[key], value, key)
+
+    def test_attempt_one_admission_is_refused(self):
+        stale = self.fresh('stale.json')
+        stale.write_text(json.dumps(ATTEMPT1_ADMISSION))
+        code, _, err = launcher('dry', A2, self.fresh('l-stale'), '--controller-image', CTRL4, '--admission', stale)
+        self.assertEqual(code, 2)
+        self.assertIn('ADMISSION_MISMATCH', err)
+
+    def test_mismatched_controller_digest_is_refused(self):
+        code, _, err = launcher('dry', A2, self.fresh('l-ctrl-bad'), '--controller-image', 'sha256:' + '0' * 64)
+        self.assertEqual(code, 0, err)   # no digest in the case: whatever is supplied is the controller
+        # The same case with a controller already named, and a different one supplied.
+        pinned = json.loads(A2.read_text())
+        pinned['pins']['controllerImage'] = paid_launcher.controller_reference(CTRL4)
+        path = self.fresh('pinned.json')
+        path.write_text(json.dumps(pinned))
+        code, _, err = launcher('dry', path, self.fresh('l-ctrl-2'), '--controller-image', CTRL1)
+        self.assertEqual((code, err.strip()), (2, 'CONTROLLER_DIGEST_MISMATCH'))
+        # An admission written for a different controller than the render.
+        manifest = json.loads((self.lane / 'render/campaign.json').read_text())
+        case = paid_launcher.load_case(A2, CTRL4)
+        adm = json.loads((self.lane / 'admission.json').read_text())
+        paid_launcher.check_admission(adm, case, manifest)
+        adm['controllerImage'] = paid_launcher.controller_reference(CTRL1)
+        with self.assertRaisesRegex(paid_launcher.Refused, 'ADMISSION_MISMATCH:controllerImage'):
+            paid_launcher.check_admission(adm, case, manifest)
+        with self.assertRaisesRegex(paid_launcher.Refused, 'CONTROLLER_DIGEST_MISMATCH'):
+            paid_launcher.check_case(self.lane / 'render', manifest, adm)
+        with self.assertRaisesRegex(paid_launcher.Refused, 'CONTROLLER_IMAGE_REFERENCE'):
+            paid_launcher.controller_reference('sha256:abc')
+
+    def test_missing_case_and_missing_controller_are_refused(self):
+        code, _, err = launcher('dry', self.fresh('nope.json'), self.fresh('l-missing'), '--controller-image', CTRL4)
+        self.assertEqual((code, err.strip()), (2, 'CASE_MISSING'))
+        self.assertFalse(self.fresh('l-missing').exists())
+        code, _, err = launcher('dry', A2, self.fresh('l-nocontroller'))
+        self.assertEqual((code, err.strip()), (2, 'CONTROLLER_IMAGE_REQUIRED'))
+
+    def test_a_used_lane_is_refused(self):
+        code, _, err = launcher('prepare', A2, self.lane, '--controller-image', CTRL4)
+        self.assertEqual((code, err.strip()), (2, 'LANE_NOT_FRESH'))
+
+    def test_the_launch_scripts_name_no_attempt_one_file(self):
+        for name in paid_launcher.SCRIPTS:
+            text = (self.lane / name).read_text()
+            for stale in ('controller-load-only-final', 'b10nov25', '629f63f8', '5k-render-20261125', '5k-campaign-20261125',
+                          '10k-fresh-live-20261125/'):
+                self.assertNotIn(stale, text.replace('b5nov25', '') if name == 'prepull-template.json' else text, name + ' ' + stale)
+
+    # Store readiness: the store answers, not just the port.
+    def test_the_store_tunnel_check_needs_an_answer_not_an_open_port(self):
+        silent = socket.socket()
+        silent.bind(('127.0.0.1', 0))
+        silent.listen(8)   # accepts TCP connections in the kernel, never answers: kubectl before the store is up
+        self.addCleanup(silent.close)
+        port = silent.getsockname()[1]
+        lane = self.fresh('l-port')
+        shutil.copytree(self.lane, lane, ignore=shutil.ignore_patterns('render'))
+        admission = json.loads((lane / 'admission.json').read_text())
+        admission['port'] = port
+        (lane / 'admission.json').write_text(json.dumps(admission))
+        done = in_lane(lane, 'import run; print(json.dumps([run.port_in_use(), run.port_ready()]))')
+        self.assertEqual(json.loads(done.stdout), [True, False])
+
+    # Retirement timers: the arithmetic attempt 1 used (offline-controls/red-green.log) and the arming.
+    def test_timers_active_with_room_pass_and_each_defect_is_refused(self):
+        code = '''
+from datetime import datetime, timedelta, timezone
+import case_checks
+now = datetime(2026, 11, 26, 12, 0, tzinfo=timezone.utc)
+armed = {'retireAt': (now + timedelta(seconds=13526 + 1200 - 300 + 301)).isoformat()}
+def run(active, armed, deadline=13526 + 1200 - 300):
+    try:
+        case_checks.check_timers(lambda s: active[s], armed, now, deadline)
+        return 'PASS'
+    except ValueError as e:
+        return str(e)
+both = {'retire': True, 'hardstop': True}
+print(json.dumps([run(both, armed), run({'retire': True, 'hardstop': False}, armed),
+                  run({'retire': False, 'hardstop': True}, armed),
+                  run(both, {'retireAt': (now + timedelta(seconds=13526 + 1200 - 300 + 300)).isoformat()})]))
+'''
+        got = json.loads(in_lane(self.lane, code).stdout)
+        self.assertEqual(got, ['PASS', 'RETIREMENT_TIMERS_NOT_ACTIVE', 'RETIREMENT_TIMERS_NOT_ACTIVE', 'RETIREMENT_WINDOW_TOO_SHORT'])
+
+    def test_arming_sets_both_timers_and_refuses_a_bad_window_or_budget(self):
+        lane = self.fresh('l-arm')
+        shutil.copytree(self.lane, lane, ignore=shutil.ignore_patterns('render'))
+        code = '''
+from datetime import datetime, timedelta, timezone
+import fleet
+calls = []
+fleet.baseline = lambda: None
+fleet.save('opening.json', {'rates': {fleet.C['appPool']: 0.75, fleet.C['pgPool']: 1.0}})
+def cmd(args, timeout=90):
+    calls.append(args)
+    return 'active\\n' if args[:2] == ['systemctl', '--user'] else ''
+fleet.cmd = cmd
+def arm(delta):
+    for name in ('armed.json',):
+        (fleet.D / name).unlink(missing_ok=True)
+    calls.clear()
+    try:
+        fleet.arm((datetime.now(timezone.utc) + delta).isoformat())
+        return 'ARMED'
+    except AssertionError:
+        return 'REFUSED'
+out = {'ok': arm(timedelta(hours=5))}
+armed = fleet.read('armed.json')
+timers = [c for c in calls if c[0] == 'systemd-run']
+hard = datetime.fromisoformat(armed['absenceBy'])
+out['retire'] = (hard - datetime.fromisoformat(armed['retireAt'])).total_seconds()
+out['backup'] = (hard - datetime.fromisoformat(armed['backupAt'])).total_seconds()
+out['actions'] = [t[-1] for t in timers]
+out['cost'] = round(armed['maxFleetUsdWithReserve'], 4)
+out['too_long'] = arm(timedelta(hours=5, minutes=40))
+out['too_short'] = arm(timedelta(minutes=110))
+fleet.C['ceilingUsd'] = 15
+out['over_budget'] = arm(timedelta(hours=5))
+print(json.dumps(out))
+'''
+        got = json.loads(in_lane(lane, code).stdout.strip().splitlines()[-1])
+        self.assertEqual((got['ok'], got['retire'], got['backup'], got['actions']),
+                         ('ARMED', 1800, 900, ['teardown', 'retire-pools']))
+        self.assertAlmostEqual(got['cost'], 5 * 3.25 + 1.5, places=2)
+        self.assertEqual((got['too_long'], got['too_short'], got['over_budget']), ('REFUSED', 'REFUSED', 'REFUSED'))
+
+
+class StoreAnswers(unittest.TestCase):
+    def test_http_answer_or_refusal_is_ready_and_a_dead_or_silent_port_is_not(self):
+        import io
+        import urllib.error
+        import rehearse
+
+        def opener(result):
+            def urlopen(url, timeout):
+                if isinstance(result, Exception):
+                    raise result
+                return io.BytesIO()
+            return urlopen
+        self.assertTrue(rehearse.store_answers(1, opener(None)))
+        self.assertTrue(rehearse.store_answers(1, opener(urllib.error.HTTPError('u', 403, 'denied', {}, None))))
+        self.assertFalse(rehearse.store_answers(1, opener(ConnectionRefusedError())))
+        self.assertFalse(rehearse.store_answers(1, opener(urllib.error.URLError('reset'))))
+
+
+if __name__ == '__main__':
+    unittest.main()

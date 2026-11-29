@@ -40,11 +40,14 @@ import time
 HERE = Path(__file__).resolve().parent
 sys.path.append(str(HERE.parent / 'm7-joined'))
 import case_supervisor
+import stage_bounds
 import evidence_store
 import packet_seal
 import run_cleanup
 
 CONTROL_NS = 'bench-control'
+# Per Pod and container, for the role logs the in-controller observer follows (manifest observerLogCapBytes).
+OBSERVER_LOG_CAP_BYTES = 64 * 1024**2
 RUN_LABEL = run_cleanup.LABEL
 CAMPAIGN_LABEL = 'nightscout.org/campaign'
 FIXTURE_LABEL = 'nightscout.org/fixture'
@@ -85,6 +88,12 @@ def validate(m):
         need(NAME.fullmatch(n) and len(c) + len(n) + 5 <= 63, 'CASE_NAME')   # run id <c>-<n>-a<k> is a label value
     need(type(m.get('maxAttempts', 2)) is int and 1 <= m.get('maxAttempts', 2) <= 5, 'MAX_ATTEMPTS')
     need(type(m.get('caseDeadlineSeconds')) is int and m['caseDeadlineSeconds'] > 0, 'CASE_DEADLINE')
+    need(type(m.get('observerLogCapBytes', OBSERVER_LOG_CAP_BYTES)) is int and m.get('observerLogCapBytes', 1) > 0,
+         'OBSERVER_LOG_CAP')
+    if 'controllerPortRange' in m:
+        ports = m['controllerPortRange']
+        need(isinstance(ports, list) and len(ports) == 2 and all(type(p) is int for p in ports)
+             and 1024 <= ports[0] < ports[1] <= 65535, 'CONTROLLER_PORT_RANGE')
     store = m.get('store') or {}
     need(store.get('bucket') and NAME.fullmatch(store['bucket']) and store.get('endpoint'), 'STORE')
     need(not any(k in store for k in ('accessKey', 'secretKey', 'NS_EVIDENCE_ACCESS_KEY', 'NS_EVIDENCE_SECRET_KEY')),
@@ -232,6 +241,10 @@ def render(m):
                                         'env': env + [{'name': 'NS_CAMPAIGN_POD', 'valueFrom': {'fieldRef': {'fieldPath': 'metadata.name'}}}],
                                         'volumeMounts': mounts, 'resources': resources}],
                         'volumes': volumes}}}}
+    if 'controllerPortRange' in m:
+        low, high = m['controllerPortRange']
+        job['spec']['template']['spec']['securityContext'] = {
+            'sysctls': [{'name': 'net.ipv4.ip_local_port_range', 'value': f'{low} {high}'}]}
     items = [
         {'apiVersion': 'v1', 'kind': 'ServiceAccount', 'metadata': meta(name)},
         {'apiVersion': 'rbac.authorization.k8s.io/v1', 'kind': 'ClusterRole', 'metadata': meta(name, None), 'rules': rules},
@@ -249,6 +262,12 @@ def render(m):
 
 def apply(m, call, env=None, create_bucket=False, store=None):
     validate(m)
+    if standard_load(m):
+        # Every render-time refusal, before anything is created (preflight.py; the same report as `preflight`).
+        import preflight
+        refused = preflight.campaign(m)['refusals']
+        if refused:
+            raise Refused(refused[0]['code'])
     manifests = render(m)
     env = os.environ if env is None else env
     store = store or evidence_store.Store.from_env(dict(env, NS_EVIDENCE_ENDPOINT=m['store']['endpoint'],
@@ -402,7 +421,10 @@ class Controller:
         finally:
             stop.set()
             watcher.join(timeout=60)
-        cleanup = self.await_cleanup(rid, ns, released=True)
+        # A stage that stopped at its bound asks to keep its namespace: not released, so the supervisor acts on the
+        # stale heartbeat or the case deadline, whichever comes first.
+        held = stage_bounds.held(directory / 'runtime')
+        cleanup = self.await_cleanup(rid, ns, released=not held)
         directory.mkdir(parents=True, exist_ok=True)
         # Siblings the existing path writes next to the case (<rid>.failed-*/prepare-error.json, <rid>.inputs) belong
         # to this attempt's evidence too.
@@ -559,6 +581,11 @@ class StandardRunner:
             need(re.search(r'@sha256:[0-9a-f]{64}$', image.get('reference', '')) and
                  re.fullmatch(r'sha256:[0-9a-f]{64}', image.get('imageId', '')), 'STANDARD_IMAGE_' + role.upper())
         need(s.get('fixture', {}).get('action') in (None, 'reuse'), 'STANDARD_FIXTURE_ACTION')
+        if 'freshCopy' in s:
+            import fresh_copy
+            need('fixture' not in s and m['maxAttempts'] == 1, 'STANDARD_FRESH_COPY_SCOPE')
+            need(not any(row.get('options') for row in m['cases']), 'STANDARD_FRESH_COPY_OVERRIDES')
+            fresh_copy.validate(s['freshCopy'], s['profile'], s.get('namespacePrefix', 'ns-synth-'))
 
     def __init__(self, m, call):
         self.m, self.call, self.s = m, call, m['standard']
@@ -567,8 +594,10 @@ class StandardRunner:
         return self.s.get('namespacePrefix', 'ns-synth-') + rid
 
     def cluster_scoped(self, rid):
-        return ()   # lifecycle's own cleanup deletes the labelled cluster-scoped objects; the supervisor's absence
-        # check lists them by label and fails the attempt when any is left
+        # The lifecycle's own cleanup deletes the labelled cluster-scoped objects. When a stage stop holds the namespace
+        # (stage_bounds.py) the lifecycle does not, so the supervisor deletes the one it knows by name (lifecycle.py asserts
+        # this name); the absence check lists them by label and fails the attempt when any is left.
+        return ('clusterrolebinding/%s-vault-tokenreview' % self.namespace(rid),)
 
     def inspect(self, reference):
         """docker image inspect, answered from the manifest (the image is not on the controller's node)."""
@@ -577,6 +606,35 @@ class StandardRunner:
                 return {'Id': image['imageId'], 'Config': {'Labels': {
                     'org.opencontainers.image.revision': image.get('core'), 'org.nightscout.deploy.revision': image.get('deploy')}}}
         raise Refused('CAMPAIGN_IMAGE_NOT_IN_MANIFEST')
+
+    def launch_observed(self, directory, remaining, popen=subprocess.Popen):
+        """Launch the case and observe it from this Pod: placement, Pod and node usage, requested role logs and
+        this Pod's own sockets and memory go to <case>/observer, which is uploaded with the case's evidence.
+        The observation never decides the case: an observer error is a row in its own samples."""
+        import case_observer
+        process = popen([sys.executable, '-B', str(HERE / 'experiment.py'), 'launch', str(directory / 'lifecycle-bound.json')])
+        failure = []
+
+        def observe():
+            try:
+                case_observer.observe(case_observer.Case(directory), directory / 'observer',
+                                      cap=self.m.get('observerLogCapBytes', OBSERVER_LOG_CAP_BYTES),
+                                      stop=lambda: process.poll() is not None, local=case_observer.controller_sample)
+            except Exception as error:
+                failure.append(type(error).__name__)
+        observer = threading.Thread(target=observe, daemon=True)
+        observer.start()
+        try:
+            process.wait(timeout=remaining)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+            raise
+        finally:
+            observer.join(timeout=60)
+            if failure:
+                (directory / 'observer-failure.json').write_bytes(jdump({'error': failure[0]}))
+        return process
 
     def run(self, case, rid, ns, directory, deadline):
         import standard_case
@@ -592,7 +650,8 @@ class StandardRunner:
         options = dict(app_image=self.s['images']['app']['reference'], postgres_image=self.s['images']['postgres']['reference'],
                        namespace_prefix=self.s.get('namespacePrefix', 'ns-synth-'), core=Path(self.s['core']),
                        taint=o.get('taint'), node_name=o.get('nodeName'), node_pool=o.get('nodePool'),
-                       binding_extra=extra, inspect=self.inspect, controller_job=(CONTROL_NS, controller_name(self.m)))
+                       binding_extra=extra, inspect=self.inspect, controller_job=(CONTROL_NS, controller_name(self.m)),
+                       window_seconds=int(deadline - time.time()))
         next_profiles = o.get('nextPoints', [])
         need(isinstance(next_profiles, list), 'STANDARD_NEXT_POINTS')
         if next_profiles:
@@ -612,7 +671,8 @@ class StandardRunner:
                                            snapshot_class=fixture.get('snapshotClass', 'do-block-storage'),
                                            postgres_size=fixture.get('postgresSize'), launch=self.refuse_seed, **options)
         else:
-            prepared = standard_case.prepare(Path(self.s['template']), Path(self.s['binding']), profile, directory, **options)
+            prepared = standard_case.prepare(Path(self.s['template']), Path(self.s['binding']), profile, directory,
+                                             fresh_copy=self.s.get('freshCopy'), stage_bounds=self.s.get('stageBounds'), **options)
         (inputs / 'preparation.json').write_bytes(jdump(prepared))
         if o.get('prepareOnly') or self.s.get('prepareOnly'):
             return {'state': 'scored', 'verdict': 'PREPARED', 'reason': 'prepare-only'}
@@ -620,26 +680,22 @@ class StandardRunner:
             controller_resources(self.m)   # verify an apply host's explicit limits against the baked template
         remaining = deadline - time.time()
         need(remaining > 0, 'CASE_DEADLINE')
-        q = subprocess.run([sys.executable, '-B', str(HERE / 'experiment.py'), 'launch', str(directory / 'lifecycle-bound.json')],
-                           timeout=remaining)
+        q = self.launch_observed(directory, remaining)
         result = directory / ('result.json' if next_profiles else 'runtime/packet/experiment/result.json')
         if result.is_file():
             receipt = json.loads(result.read_bytes())
             verdict = receipt.get('stageVerdict' if next_profiles else 'verdict')
+            details = {}
+            complete = True
             if next_profiles:
                 points = [{key: point[key] for key in ('pointId', 'stageVerdict', 'packet', 'firstFailure') if key in point}
                           for point in receipt.get('points', [])]
-                # Preserve a product FAIL. A crashed launcher or an incomplete set cannot report a pass.
+                details['points'] = points
                 complete = len(points) == len(next_profiles) + 1
-                if verdict in ('PASS', 'OBSERVED') and (q.returncode or not complete):
-                    verdict = 'UNMEASURED'
-                return {'state': 'scored' if verdict in ('PASS', 'FAIL', 'OBSERVED') else 'UNMEASURED',
-                        'verdict': verdict, 'points': points, 'exitCode': q.returncode,
-                        'reason': (receipt.get('firstFailure') or {}).get('code')}
-
-            if verdict in ('PASS', 'FAIL'):
-                return {'state': 'scored', 'verdict': verdict, 'exitCode': q.returncode}
-            return {'state': 'UNMEASURED', 'verdict': verdict, 'exitCode': q.returncode,
+            if verdict in ('PASS', 'OBSERVED') and (q.returncode or not complete):
+                verdict = 'UNMEASURED'
+            return {'state': 'scored' if verdict in ('PASS', 'FAIL', 'OBSERVED') else 'UNMEASURED',
+                    'verdict': verdict, **details, 'exitCode': q.returncode,
                     'reason': (receipt.get('firstFailure') or {}).get('code')}
         return {'state': 'failed', 'exitCode': q.returncode, 'reason': 'no experiment result'}
 
@@ -795,7 +851,7 @@ def close(m, store, call):
     """Remove the campaign's controller objects, then delete the bucket, which must be empty (collect first)."""
     c, name = m['campaign'], controller_name(m)
     left = store.list('') if store.bucket_exists() else []
-    need(not left, 'BUCKET_NOT_EMPTY:%d' % len(left))
+    need(not left, 'BUCKET_NOT_EMPTY:%d:%s' % (len(left), ','.join(o['key'] for o in left[:8])))
     for argv in (['-n', CONTROL_NS, 'delete', 'job', '-l', CAMPAIGN_LABEL + '=' + c, '--ignore-not-found=true', '--cascade=foreground', '--wait=true'],
                  ['-n', CONTROL_NS, 'delete', 'configmap,secret,serviceaccount,role,rolebinding', '-l', CAMPAIGN_LABEL + '=' + c, '--ignore-not-found=true'],
                  ['delete', 'clusterrolebinding,clusterrole', '-l', CAMPAIGN_LABEL + '=' + c, '--ignore-not-found=true'],
@@ -909,6 +965,8 @@ def main(argv=None):
     s = p.add_subparsers(dest='action', required=True)
     a = s.add_parser('apply'); a.add_argument('manifest', type=Path); a.add_argument('--context'); a.add_argument('--create-bucket', action='store_true')
     a = s.add_parser('render'); a.add_argument('manifest', type=Path)
+    a = s.add_parser('preflight', help='every render-time refusal, offline (preflight.py campaign)')
+    a.add_argument('manifest', type=Path); a.add_argument('--at'); a.add_argument('--images', action='store_true')
     a = s.add_parser('controller'); a.add_argument('manifest', type=Path)
     for name in ('status', 'census', 'close'):
         a = s.add_parser(name); a.add_argument('manifest', type=Path, help='the campaign manifest (or the collected campaign.json)')
@@ -932,6 +990,11 @@ def main(argv=None):
     m = validate(json.loads(a.manifest.read_bytes()))
     if a.action == 'render':
         return render(m)
+    if a.action == 'preflight':
+        import preflight
+        report = preflight.campaign(m, at=a.at, images=a.images)
+        print(json.dumps(report, indent=1, sort_keys=True))
+        sys.exit(4 if report['refusals'] else 0)
     if a.action == 'apply':
         return apply(m, kubectl_caller(a.context), create_bucket=a.create_bucket, store=store_for(m))
     if a.action == 'controller':

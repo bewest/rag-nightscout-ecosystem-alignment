@@ -14,6 +14,7 @@ import candidate
 import run_cleanup
 import scheduling
 import fixture_copy
+import stage_bounds
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "m7-joined"))
 from auto_catalog import auto_catalog
 import point_results
@@ -353,12 +354,15 @@ try:
     if reuse:
         step('fixture claims');owned()
         uids.extend(fixture_copy.create(k,ns,objects('fixture-claims')));put('created.json',uids)
+    elif 'freshCopy' in cfg:
+        step('fresh COPY claims');owned()
+        uids.extend(fixture_copy.create(k,ns,objects('fresh-copy-claims')));put('created.json',uids)
     install('stores')
     install('provision')
     # Vault becomes Ready after the provision Job initializes it. The app
     # roles can then start independently of synthetic tenant creation.
     step('provision')
-    wait_job('provision', waits['provisionReadySeconds'])
+    stage_bounds.wait_commissioning(wait_job, cfg.get('stageBounds'), waits['provisionReadySeconds'], live)
     if reuse and reuse.get('forward'):
         bootstrap = k(['logs', 'job/provision', '-n', ns, '-c', 'bootstrap'], private=True)
         put('fixture-forward.json', fixture_copy.migration_receipt(bootstrap, reuse['forward']))
@@ -369,8 +373,9 @@ try:
     workload_ready('serving')
     install('primer')
     # A seed that writes populated history reads the roster too (attach --seed-history).
-    seeds_history = bool(reuse) and reuse['mode']=='seed' and intent['profile']['history'] != history.BASELINE
-    if intent['primerLocation']=='claim' and (not (reuse and reuse['mode']=='seed') or seeds_history):
+    capture = fixture_copy.capture_target(reuse)
+    seeds_history = bool(capture) and intent['profile']['history'] != history.BASELINE
+    if intent['primerLocation']=='claim' and (not capture or seeds_history):
         # Fault 2: the reader shares the primer's attachment instead of re-attaching after its detach.
         import fixture
         primer_job=next(o for o in objects('primer') if o['kind']=='Job' and o['metadata']['name']=='primer')
@@ -378,21 +383,37 @@ try:
                                                        min(work,time.time()+waits['primerReadySeconds'])))
     if intent['primerLocation']=='claim':
         wait_job('primer', waits['primerReadySeconds'])
-    if reuse and reuse['mode']=='seed':
+    if capture:
         spec = intent['profile']['history']
         provenance = {}
         if spec != history.BASELINE:
             step('populate clinical history');owned()
             attach('--seed-history')
-            provenance = {'history': spec, 'historyLogicalSha256': read(live/'populated-history.json')['logicalSha256']}
+            receipt = read(live/'populated-history.json')
+            provenance = {'history': spec, 'historyLogicalSha256': receipt['logicalSha256']}
+            if 'captureAs' in reuse:
+                import history_continuation
+                provenance['continuation'] = history_continuation.attestation(receipt)
+        # Decision fixture-data-checksums: the seed's PostgreSQL answers SHOW data_checksums before it stops.
+        # A failed read leaves the manifest without the record (labelled UNRECORDED at restore), never a stop.
+        step('record data checksums');owned()
+        try:
+            postgres, = [pod for pod in pods('nightscout.org/run-id='+rid)
+                         if any(c['name']=='postgres' for c in pod['spec']['containers'])]
+            checksums = fixture_copy.data_checksums(execpod(postgres,'postgres',
+                ['psql','-X','-qAt','-U','postgres','-d','postgres','-c',fixture_copy.DATA_CHECKSUMS_SQL]))
+        except Exception:
+            checksums = None
+        if checksums is not None:
+            provenance['dataChecksums'] = checksums
         # A seed run ends here: stop every writer, snapshot the four claims, keep the Secrets.
         step('stop writers');owned()
         fixture_copy.quiesce(k,ns,rid,work)
         step('capture fixture');owned()
-        put('fixture-capture.json',fixture_copy.capture(k,ns,rid,reuse,read(d/'stages/fixture-snapshots.json'),
+        put('fixture-capture.json',fixture_copy.capture(k,ns,rid,capture,read(d/'stages/fixture-snapshots.json'),
             {'tenants':e['tenantCount'],'appImage':e['images']['app'],'postgresImage':e['images']['postgres'],
              'coreCommit':cfg['candidate']['coreCommit'],'deployCommit':cfg['candidate']['deployCommit'],
-             'alignmentCommit':cfg['alignmentCommit'], **provenance, **({'key':reuse['key']} if 'key' in reuse else {}),
+             'alignmentCommit':cfg['alignmentCommit'], **provenance, **({'key':capture['key']} if 'key' in capture else {}),
              **fixture_copy.slices_record(read(d/'inventory.json'))},work))
         step('fixture captured')
         raise SystemExit(0)
@@ -447,9 +468,10 @@ finally:
         put('scheduling-unavailable.json', {'status':'UNMEASURED','reason':type(error).__name__})
     if nsuid or trustuid:
         try:
-            result=run_cleanup.cleanup(lambda argv:command(rpc+argv,timeout=min(150,max(1,cleanup-time.time()-2))).decode(),ns,rid,
-                                       scoped=run_cleanup.FIXTURE_SCOPED if reuse else run_cleanup.CLUSTER_SCOPED)
-            put('absence.json',{**result,'namespaceUid':nsuid,'trustUid':trustuid,'verifiedAt':timestamp()})
+            # A stage that stopped at its bound keeps the namespace for diagnosis; the supervisor's deadline deletes it.
+            result=stage_bounds.cleanup_unless_held(live,lambda:run_cleanup.cleanup(lambda argv:command(rpc+argv,timeout=min(150,max(1,cleanup-time.time()-2))).decode(),ns,rid,
+                                       scoped=run_cleanup.FIXTURE_SCOPED if reuse else run_cleanup.CLUSTER_SCOPED))
+            if result is not None:put('absence.json',{**result,'namespaceUid':nsuid,'trustUid':trustuid,'verifiedAt':timestamp()})
         except run_cleanup.CleanupFailed as error:cleanup_errors.append({'scope':'absence','code':'K8S_CLEANUP_LEFTOVER','leftovers':error.leftovers})
         except Exception as error:cleanup_errors.append({'scope':'cleanup','code':type(error).__name__})
     if (live/'native-unit.json').exists():

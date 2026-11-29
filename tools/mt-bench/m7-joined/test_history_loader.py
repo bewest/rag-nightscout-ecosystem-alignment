@@ -181,6 +181,20 @@ def test_parity_passes_when_only_allocated_values_differ():
     assert hp.compare(dump(a), dump(b))['verdict'] == 'PASS'
 
 
+def test_sealed_devicestatus_preserves_content_comparison_across_allocated_values():
+    a = {'doc': {'_id': 'first', 'battery': 91}, 'lookup_doc': {'_id': 'first', 'device': 'pump'},
+         'logical_bytes': 54}
+    b = {'doc': {'_id': 'second', 'battery': 91}, 'lookup_doc': {'_id': 'second', 'device': 'pump'},
+         'logical_bytes': 55}
+    expected = hp.canonical_row(a, 'devicestatus')
+    assert hp.canonical_row(b, 'devicestatus') == expected
+    b['doc']['battery'] = 90
+    assert hp.canonical_row(b, 'devicestatus') != expected
+    b['doc']['battery'] = 91
+    b['lookup_doc']['device'] = 'sensor'
+    assert hp.canonical_row(b, 'devicestatus') != expected
+
+
 def test_parity_red_dropped_api_field():
     report = hp.compare(dump(base()), hp.control(dump(base()), 'drop-api-field'))
     assert report['verdict'] == 'FAIL' and report['differences'][0]['difference'] == 'document key set'

@@ -237,15 +237,20 @@ function write (t, kind, url, body, headers, okStatuses, name, requestShape) {
   recordHttp(httpShape, res, okStatuses, true);
   (res.status > 0 ? scenarioResponses : scenarioTransport).add(1);
   const tags = { kind };
+  // Keep request accounting and every member of a batch. Loop and Trio can
+  // send two different treatments with the same timestamp in one request.
+  const documents = (Array.isArray(body) ? body : [body]).map(doc => {
+    const key = kind === 'devicestatus' ? doc.created_at : kind === 'profile' ? doc.mills :
+      doc.date !== undefined ? doc.date : Date.parse(doc.created_at);
+    return [String(key), kind === 'treatments' ? doc.eventType : ''];
+  });
+  const result = classifyHttp(res, okStatuses, true);
+  const at = Date.now();
+  const event = {event:(kind === 'profile' ? 'm7-profile-' : 'm7-input-') + result.writeOutcome, run:RUN_ID, tenant:t.id, domain:kind,
+    key:documents[0][0], documents, status:result.status, responseAtMs:at, requestToAcceptanceMs:at-inputStartedAt+1};
+  if (result.writeOutcome === 'accepted') event.acceptedAtMs = at;
+  console.log(JSON.stringify(event));
   if (okStatuses.includes(res.status)) {
-    const doc = Array.isArray(body) ? body[0] : body;
-    // A profile is not an M3-observed domain (latency_oracle.DOMAINS); a v1 treatment without `date` is
-    // keyed by its created_at, as the frame ledger reads it (mills).
-    if (kind !== 'profile') console.log(JSON.stringify({event:'m7-input-accepted', run:RUN_ID, tenant:t.id, domain:kind,
-      key:String(kind === 'devicestatus' ? doc.created_at : doc.date !== undefined ? doc.date : Date.parse(doc.created_at)),
-      requestToAcceptanceMs:Date.now()-inputStartedAt+1,
-      // M3 (offline latency oracle): the driver's own clock at acceptance.
-      acceptedAtMs:Date.now()}));
     writesOk.add(1, tags);
     writesOkDocuments.add(Array.isArray(body) ? body.length : 1, tags);
   }

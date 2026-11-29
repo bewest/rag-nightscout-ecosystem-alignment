@@ -182,6 +182,16 @@ class Manifest(unittest.TestCase):
             with self.assertRaisesRegex(campaign.Refused, code):
                 campaign.validate(manifest(**bad))
 
+    def test_controller_can_reserve_ports_for_the_viewer_ramp(self):
+        def spec(**options):
+            return campaign.render(campaign.validate(manifest(**options)))['items'][-1]['spec']['template']['spec']
+        self.assertNotIn('securityContext', spec())
+        self.assertEqual(spec(controllerPortRange=[32768, 65535])['securityContext']['sysctls'],
+                         [{'name': 'net.ipv4.ip_local_port_range', 'value': '32768 65535'}])
+        for invalid in ([32768, 65536], [32768, 32768], [0, 65535], [32768], '32768 65535'):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(campaign.Refused, 'CONTROLLER_PORT_RANGE'):
+                spec(controllerPortRange=invalid)
+
     def test_render_confines_writes_and_carries_no_credentials(self):
         items = campaign.render(manifest())['items']
         kinds = [i['kind'] for i in items]
@@ -235,6 +245,18 @@ class Seal(Base):
         self.assertEqual(up.sync(d), 0)
         (d / 'load/k6.log').write_text('a\nb\n')
         self.assertEqual(up.sync(d), 1)
+
+    def test_seal_withdraws_an_uploaded_file_that_was_renamed_away(self):
+        d = self.packet()
+        up = packet_seal.Uploader(self.store, 'p')
+        (d / 'load/exits.json.partial').write_text('[]')
+        self.assertEqual(up.sync(d), 3)
+        (d / 'load/exits.json.partial').rename(d / 'load/exits.json')
+        seal = up.seal(d, 'scored')
+        self.assertEqual(seal['withdrawn'], ['load/exits.json.partial'])
+        self.assertEqual(sorted(k for k in self.store.objects if k.startswith('p/files/')),
+                         ['p/files/' + rel for rel in sorted(seal['files'])])
+        self.assertTrue(packet_seal.verify(d, seal)['verified'])
 
 
 class Collect(Base):
@@ -339,6 +361,23 @@ class ControllerRuns(Base):
         done = self.controller(manifest(runner='fake', cases=[{'name': 'one'}])).run()
         self.assertNotIn('ns-c1-one-a1', self.kube.namespaces)
         self.assertEqual(done['one']['attempts'][0]['cleanup'], 'CLEANED')
+
+    def test_a_stage_that_stopped_at_its_bound_keeps_its_namespace_for_the_supervisor(self):
+        """H3: stage-stop.json with hold means the case is not released, so the supervisor (stale heartbeat or deadline)
+        decides; the namespace is still present when the controller stops waiting."""
+        class Stopped(Runner):
+            def run(self, case, rid, ns, directory, deadline):
+                outcome = Runner.run(self, case, rid, ns, directory, deadline)
+                (directory / 'runtime').mkdir(parents=True, exist_ok=True)
+                (directory / 'runtime/stage-stop.json').write_text(json.dumps({'stage': 'catchup', 'hold': True}))
+                return dict(outcome, state='failed')
+        campaign.RUNNERS['fake'] = Stopped
+        m = manifest(runner='fake', cases=[{'name': 'one'}], heartbeatGraceSeconds=0)
+        done = campaign.Controller(m, self.store, self.kube, workdir=self.tmp / 'work', sleep=lambda s: None,
+                                   heartbeat_seconds=0.05, sync_seconds=0, supervisor_wait=1, pod='pod-1').run()
+        self.assertFalse([c for c in self.kube.calls if c[:1] == ['annotate'] and 'nightscout.org/case-released=true' in c])
+        self.assertIn('ns-c1-one-a1', self.kube.namespaces)
+        self.assertEqual(done['one']['attempts'][0]['cleanup'], 'UNCONFIRMED')
 
     def test_attempts_are_bounded(self):
         self.store.put(campaign.case_prefix('c1', 'one') + 'status.json', json.dumps(
@@ -447,6 +486,34 @@ class Catalog(Base):
 
 
 class StandardPhases(Base):
+    def test_the_supervisor_can_delete_the_trust_binding_of_a_held_case(self):
+        settings = {'template': '/template', 'core': '/core', 'binding': '/binding',
+                    'images': {'app': {'reference': 'app'}, 'postgres': {'reference': 'pg'}}, 'profile': {'workload': {'pointId': 'one'}}}
+        runner = campaign.StandardRunner(manifest(standard=settings), self.kube)
+        self.assertEqual(runner.cluster_scoped('c1-one-a1'), ('clusterrolebinding/ns-synth-c1-one-a1-vault-tokenreview',))
+
+    def test_standalone_native_observation_preserves_the_launcher_outcome(self):
+        import standard_case
+        import time
+        settings = {'template': '/template', 'core': '/core', 'binding': '/binding',
+                    'images': {'app': {'reference': 'app'}, 'postgres': {'reference': 'pg'}},
+                    'profile': {'workload': {'pointId': 'one'}}}
+        runner = campaign.StandardRunner(manifest(standard=settings), self.kube)
+        for verdict, code, expected in [('OBSERVED', 0, 'OBSERVED'), ('OBSERVED', 1, 'UNMEASURED'),
+                                        ('FAIL', 1, 'FAIL'), ('PASS', 1, 'UNMEASURED')]:
+            with self.subTest(verdict=verdict, code=code):
+                directory = self.tmp / (verdict + str(code))
+                def launch(path, remaining):
+                    packet = path / 'runtime/packet/experiment'
+                    packet.mkdir(parents=True)
+                    (packet / 'result.json').write_bytes(campaign.jdump({'verdict': verdict}))
+                    return subprocess.CompletedProcess([], code)
+                with patch.object(standard_case, 'prepare', return_value={}), \
+                     patch.object(runner, 'launch_observed', side_effect=launch):
+                    result = runner.run({'name': 'one'}, directory.name, 'ns-one', directory, time.time() + 60)
+                self.assertEqual(result['verdict'], expected)
+                self.assertEqual(result['state'], 'UNMEASURED' if expected == 'UNMEASURED' else 'scored')
+
     def test_one_restored_case_launch_keeps_both_point_results(self):
         import time
         import standard_case
@@ -476,13 +543,15 @@ class StandardPhases(Base):
             with self.subTest(name=name):
                 directory = self.tmp / name
 
-                def run_case(argv, **kwargs):
+                def run_case(case_directory, remaining):
+                    # The launch and its in-controller observer (StandardRunner.launch_observed).
+                    self.assertEqual(case_directory, directory)
                     (directory / 'result.json').write_bytes(campaign.jdump({'stageVerdict': verdict, 'points': completed}))
-                    return subprocess.CompletedProcess(argv, exit_code)
+                    return subprocess.CompletedProcess(['experiment.py', 'launch'], exit_code)
 
                 with patch.object(campaign, 'sync_catalog', return_value=self.tmp / 'catalog'), \
                      patch.object(standard_case, 'keyed', side_effect=prepared) as prepare, \
-                     patch.object(campaign.subprocess, 'run', side_effect=run_case) as launch:
+                     patch.object(runner, 'launch_observed', side_effect=run_case) as launch:
                     result = runner.run(case, name, 'ns-' + name, directory, time.time() + 60)
                 self.assertEqual(result['verdict'], expected)
                 self.assertEqual(result['state'], 'scored' if expected in ('FAIL', 'OBSERVED') else 'UNMEASURED')
