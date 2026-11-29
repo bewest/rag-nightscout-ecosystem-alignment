@@ -108,11 +108,10 @@ try:
             job_uid = phase_actors.owned_uid(api, 'job', 'k6', e['runId'])
     inside = None
     plan_file = runtime/'connectors'/'connector-plan.private.json'
-    # A fresh COPY case enters its connectors later, by the connector-entry Job (connectors/stage.py start, in the load stage after
-    # the restore, the catch-up gate and the access witness): followers start against a populated database, and the restore
-    # never meets rows a connector wrote. The reader path (below) enters them before the restore and is for seeded fixtures.
-    if cfg.get('connectors') and sys.argv[2:] != ['--seed-history'] and 'freshCopy' not in control:
-        # vcpool connectors: entered once, in the reader, where the roster's root secrets live (connectors/stage.py).
+    # vcpool connectors: entered once, in the reader, where the roster's root secrets live (connectors/stage.py). A fresh COPY case
+    # enters them after the restore (a second reader, below): followers start against a populated database and the restore never
+    # meets rows a connector wrote. (The connector-entry Job path leaves a Job pod the run's observations refuse, POD_ROSTER_CHANGED.)
+    if cfg.get('connectors') and sys.argv[2:] != ['--seed-history']:
         sys.path.insert(0, str(K/'connectors'))
         import stage as connector_stage
         def inside(kubectl, pod, rows):
@@ -123,7 +122,7 @@ try:
         tenants = read(roster)
         reuse = read(runtime/'fixture.json')['reuse']
     else:
-        tenants, reuse = fixture.read_roster(kub, primer, inventory, private, cfg['tenants'], until, location, held, inside)
+        tenants, reuse = fixture.read_roster(kub, primer, inventory, private, cfg['tenants'], until, location, held, None if 'freshCopy' in control else inside)
     if inside is not None and plan_file.is_file():
         cfg['connectors']['planFile'] = str(plan_file)
     if prior and cfg.get('connectors'):
@@ -193,6 +192,11 @@ try:
         fresh_copy.loaded(result, options, m['profile'], pins, uids, until)
         cfg['freshCopy'] = {'options': options, 'source': pins, 'rosterSha256': roster_sha,
                             'receipt': result}
+        if inside is not None:
+            # After the restore: a new reader pod holds the roster while the connectors are entered (the first reader is gone).
+            fixture.read_roster(kub, primer, inventory, runtime/'connector-reader', cfg['tenants'], until, location, None, inside)
+            k.need(plan_file.is_file(), 'CONNECTOR_PLAN_MISSING')
+            cfg['connectors']['planFile'] = str(plan_file)
     write(live/'input.json',cfg)
     execute('prepare',exp+['prepare',source/'intent.json',live/'instance.json',packet])
     execute('observe',ad+['observe',packet])

@@ -135,8 +135,10 @@ class FreshCopyConnectors(unittest.TestCase):
     """Followers on a fresh COPY fixture: the connectors are entered after the restore (the connector-entry Job in the load stage),
     never in the reader before it, and a restored case with connectors is no longer refused."""
 
-    def test_attach_defers_connector_entry_on_a_fresh_copy(self):
+    def test_attach_enters_connectors_after_the_restore_with_a_second_reader(self):
         text = (Path(__file__).parent / 'attach.py').read_text()
-        self.assertIn("and 'freshCopy' not in control:", text)
+        self.assertIn("None if 'freshCopy' in control else inside)", text)       # not in the first reader, before the restore
+        self.assertIn("runtime/'connector-reader'", text)                         # a second reader after it
+        self.assertLess(text.index("'receipt': result}"), text.index("runtime/'connector-reader'"))
         self.assertNotIn("if cfg.get('connectors') or read(runtime/'fixture.json')['reuse'] == 'reused':", text)
         self.assertIn("if read(runtime/'fixture.json')['reuse'] == 'reused':", text)
