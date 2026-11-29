@@ -31,17 +31,17 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 
 | | count |
 |---|---|
-| items | 433 |
+| items | 435 |
 | runnable gates | 462 |
-| explicit `no-gate:` markers | 428 |
+| explicit `no-gate:` markers | 430 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 428 of the 890 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 430 of the 892 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 85 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, BFQ-242, BFQ-243, BFQ-244, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-DS-HISTORY, MT-R4-EV-FRAME, MT-R4-EV-DS-COPY, MT-R4-EV-PLAN |
+| `not-started` | 87 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, BFQ-242, BFQ-243, BFQ-244, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-DS-HISTORY, MT-R4-EV-FRAME, MT-R4-EV-DS-COPY, MT-R4-EV-SWITCHES, MT-R4-LATE-STAMP, MT-R4-EV-PLAN |
 | `in-progress` | 39 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, ARCH-SEAM-CONTRACT, ARCH-SEAM-COMPOSE, ARCH-SEAM-CONSOLIDATE, ST-VIEWS-PROFILE, ARCH-DERIVED-FRAME, MT-ENDPOINT-TRANSPORT, MT-API-FIXED-ROSTER, DEPLOY-TREE-HOME, DEPLOY-VAULT-AGENT, MT-BENCH-BASELINE, MT-REALTIME-SHARDING, MT-SCALE-UNBOUND, MT-EVALUATOR-PARTITION, DEPLOY-K8S-BINDING, MT-CAPACITY-FIXES, MT-TENANT-REGISTRY, MT-TENANT-LIVE-ADD, MT-REALTIME-SOCKET-CAP, MT-AUTHZ-COST, MT-D6-SLOT-READER, BFQ-247, LMOVE-CRED-IMPORT, LMOVE-CONTROLLER, LMOVE-COMPARATOR, LMOVE-EDGE-REF, LMOVE-SETTINGS, LMOVE-VENDOR-SOURCES |
 | `gate-not-met` | 4 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR, BFQ-248 |
 | `ready-to-push` | 3 | WS-LAB, BFQ-241, BFQ-246 |
@@ -8639,7 +8639,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 ## Multitenancy programme
 
-`parcel: tenancy` &mdash; 125 items
+`parcel: tenancy` &mdash; 127 items
 
 T3.0 and the DONE-EXCEPT remainders it amends, T4.3, T4.4, the four open §7a
 alarm-readiness items, and the seam branch refresh.
@@ -8770,6 +8770,8 @@ alarm-readiness items, and the seam branch refresh.
 | `MT-R4-DS-HISTORY` | Round 4: v3 device-status /history bounded by the page, from the epoch and after a restore | `not-started` | `claude/round4-devicestatus-history` | n/a | 0 run + 1 no-gate |
 | `MT-R4-EV-FRAME` | Round 4 (C1): the evaluator keeps only the output frame's hash after the durable commit | `not-started` | `claude/round4-evaluator-memory` | n/a | 0 run + 1 no-gate |
 | `MT-R4-EV-DS-COPY` | Round 4 (C2): one copy of each device status in the evaluator's resident window | `not-started` | `claude/round4-evaluator-memory` | n/a | 0 run + 1 no-gate |
+| `MT-R4-EV-SWITCHES` | Round 4: the four evaluator performance switches become the only path | `not-started` | `claude/round4-evaluator-memory` | n/a | 0 run + 1 no-gate |
+| `MT-R4-LATE-STAMP` | Round 4: NS_CLOCK_LATE_STAMP measured against chunked batches, then deleted or adopted | `not-started` | `claude/round4-evaluator-memory` | n/a | 0 run + 1 no-gate |
 | `MT-R4-EV-PLAN` | Round 4 (C3): evaluator memory planned from median use and the live set | `not-started` | `claude/round4-evaluator-plan` | n/a | 0 run + 1 no-gate |
 
 ### `ST-PG` &mdash; Current-dev PostgreSQL entries adapter and real RLS proof
@@ -12691,6 +12693,62 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/tenancy/multitenancy-decisions.md`
 
 **Notes.** evaluator-memory-round4. Part (a) built on claude/round4-evaluator- memory-20261129 c0c460d82 (lane EV4, local). Part (b) not built (maintainer 2026-11-29): the census found a routine in-window deleter, the nightscout- connect Glooko checkpoint (corpus connect-glooko-checkpoint-delete- devicestatus). Basis EM section 4 C2 (0.4-0.8 MiB per looping resident, read- derived).
+
+### `MT-R4-EV-SWITCHES` &mdash; Round 4: the four evaluator performance switches become the only path
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/round4-evaluator-memory` |
+| base | `claude/round3-phase2-20261128@38be3da67e4ab9294c3813b9a13b876c3cf5685a` |
+| worktree | `-` |
+| semver | `n/a` |
+| review | maintainer |
+
+**Blast radius.** Evaluator off-paths and switches NS_EVAL_RESIDENT_WORKING_SET, NS_EVAL_ENCODE_DELTA, NS_EVALUATOR_WINDOW_LEVERS, NS_EVAL_CANONICAL_PREPASS; on/off differential tests evaluator-hotspots, -acquisition-delta, -resident- working-set, -window-levers. No catalogue change.
+
+**What an operator sees.** The four switches disappear; the evaluator always runs the path every capacity run measured.
+
+**Why `n/a`.** unreleased multitenant preview
+
+**Gates.**
+
+- **NO GATE** &mdash; UNMEASURED. Instrument to build: base (all four on) against branch transcript byte-identical; one fixed-fixture correctness check per mechanism, each with a red control.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/multitenancy-decisions.md`
+
+**Notes.** evaluator-switches-adopted. Lane EV4 phase 2 (local brief). NS_EVALUATOR_RESIDENT_MAX stays; its value comes from MT-R4-EV-PLAN.
+
+### `MT-R4-LATE-STAMP` &mdash; Round 4: NS_CLOCK_LATE_STAMP measured against chunked batches, then deleted or adopted
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/round4-evaluator-memory` |
+| base | `claude/round3-phase2-20261128@38be3da67e4ab9294c3813b9a13b876c3cf5685a` |
+| worktree | `-` |
+| semver | `n/a` |
+| review | maintainer |
+
+**Blast radius.** The api write-clock late-stamp path and its switch. Runs on the round-4 catalogue (S4's head).
+
+**What an operator sees.** _Nothing. No operator-visible change._
+
+**Why `n/a`.** unreleased multitenant preview
+
+**Gates.**
+
+- **NO GATE** &mdash; UNMEASURED. Instrument to build: chunked batches with and without late-stamp, 8 concurrent writers to one tenant, write-clock hold distribution per arm, with a red control.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/multitenancy-decisions.md`
+
+**Notes.** evaluator-switches-adopted. Deleted if chunk size already bounds the clock hold, otherwise the only path. Lane EV4 phase 2 after S4 names a round-4 catalogue head.
 
 ### `MT-R4-EV-PLAN` &mdash; Round 4 (C3): evaluator memory planned from median use and the live set
 

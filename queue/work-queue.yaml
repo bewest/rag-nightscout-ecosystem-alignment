@@ -28280,6 +28280,59 @@ items:
       nightscout-connect Glooko checkpoint (corpus connect-glooko-checkpoint-delete-devicestatus). Basis EM section 4 C2 (0.4-0.8 MiB per looping resident,
       read-derived).
 
+  - id: MT-R4-EV-SWITCHES
+    title: "Round 4: the four evaluator performance switches become the only path"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: claude/round4-evaluator-memory
+    base: claude/round3-phase2-20261128@38be3da67e4ab9294c3813b9a13b876c3cf5685a
+    state: not-started
+    blast_radius: >
+      Evaluator off-paths and switches NS_EVAL_RESIDENT_WORKING_SET, NS_EVAL_ENCODE_DELTA, NS_EVALUATOR_WINDOW_LEVERS,
+      NS_EVAL_CANONICAL_PREPASS; on/off differential tests evaluator-hotspots, -acquisition-delta,
+      -resident-working-set, -window-levers. No catalogue change.
+    review: maintainer
+    operator_visible: >
+      The four switches disappear; the evaluator always runs the path every capacity run measured.
+    semver: n/a
+    semver_reason: unreleased multitenant preview
+    register: []
+    gates:
+      - no-gate: >
+          UNMEASURED. Instrument to build: base (all four on) against branch transcript byte-identical; one
+          fixed-fixture correctness check per mechanism, each with a red control.
+    blocks_on: []
+    evidence:
+      - docs/30-design/tenancy/multitenancy-decisions.md
+    notes: >
+      evaluator-switches-adopted. Lane EV4 phase 2 (local brief). NS_EVALUATOR_RESIDENT_MAX stays; its value comes
+      from MT-R4-EV-PLAN.
+
+  - id: MT-R4-LATE-STAMP
+    title: "Round 4: NS_CLOCK_LATE_STAMP measured against chunked batches, then deleted or adopted"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: claude/round4-evaluator-memory
+    base: claude/round3-phase2-20261128@38be3da67e4ab9294c3813b9a13b876c3cf5685a
+    state: not-started
+    blast_radius: >
+      The api write-clock late-stamp path and its switch. Runs on the round-4 catalogue (S4's head).
+    review: maintainer
+    operator_visible: ''
+    semver: n/a
+    semver_reason: unreleased multitenant preview
+    register: []
+    gates:
+      - no-gate: >
+          UNMEASURED. Instrument to build: chunked batches with and without late-stamp, 8 concurrent writers to one
+          tenant, write-clock hold distribution per arm, with a red control.
+    blocks_on: []
+    evidence:
+      - docs/30-design/tenancy/multitenancy-decisions.md
+    notes: >
+      evaluator-switches-adopted. Deleted if chunk size already bounds the clock hold, otherwise the only path. Lane
+      EV4 phase 2 after S4 names a round-4 catalogue head.
+
   - id: MT-R4-EV-PLAN
     title: "Round 4 (C3): evaluator memory planned from median use and the live set"
     parcel: tenancy
