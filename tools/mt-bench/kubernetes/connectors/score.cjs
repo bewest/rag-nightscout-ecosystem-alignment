@@ -43,18 +43,32 @@ function query (kind, sinceMs) {
   return '/api/v1/' + kind + '.json?' + p.toString();
 }
 
-async function poll (env = process.env, out = line => process.stdout.write(JSON.stringify(line) + '\n')) {
+// The lower bound of one read (brief H score-poller, option 1, 2026-11-28). For the first window after the scorer
+// starts it is the history start, so the connector's backfill (old record times, scored as available at entry) is seen.
+// After that it slides: now - window, window = the score's miss-after (default 360 s) + one poll period. A record not
+// stored within miss-after of its availability is missed whether or not it is read, so first sightings inside the scored
+// definition are unchanged and each read returns the window's rows, not the run's.
+function since (at, startAt, historyStartMs, windowMs) {
+  return at - startAt < windowMs ? historyStartMs : Math.max(historyStartMs, at - windowMs);
+}
+
+async function poll (env = process.env, out = line => process.stdout.write(JSON.stringify(line) + '\n'),
+  { read = get, now = Date.now, wait = ms => new Promise(resolve => setTimeout(resolve, ms)), sweeps = Infinity } = {}) {
   const input = JSON.parse(fs.readFileSync(env.SCORE_INPUT_FILE, 'utf8'));
   const every = Number(env.SCORE_EVERY_MS || 10000), seen = new Set();
-  out({ t: 'start', at: Date.now(), tenants: input.tenants.length, every });
-  for (;;) {
+  const windowMs = Number(env.SCORE_MISS_AFTER_MS || 360000) + every;
+  const startAt = now();
+  out({ t: 'start', at: startAt, tenants: input.tenants.length, every, windowMs });
+  for (let sweep = 0; sweep < sweeps; sweep += 1) {
+    let rows = 0;
     for (const tenant of input.tenants) {
       for (const kind of KIND_NAMES) {
-        const at = Date.now();
+        const at = now();
         let r;
-        try { r = await get(input.apiOrigin, tenant.host, query(kind, input.historyStartMs), tenant.token); }
+        try { r = await read(input.apiOrigin, tenant.host, query(kind, since(at, startAt, input.historyStartMs, windowMs)), tenant.token); }
         catch (error) { out({ t: 'pass', site: tenant.site, kind, at, error: String(error.code || error.message).slice(0, 40) }); continue; }
         if (r.status !== 200 || !Array.isArray(r.body)) { out({ t: 'pass', site: tenant.site, kind, at, status: r.status }); continue; }
+        rows += r.body.length;
         const copies = {};
         for (const doc of r.body) {
           if (doc.device !== 'synthetic-upstream' && doc.device !== 'synthetic-loop' && doc.enteredBy !== 'synthetic-upstream') continue;
@@ -69,8 +83,8 @@ async function poll (env = process.env, out = line => process.stdout.write(JSON.
     }
     // Successful reads without duplicates need only one heartbeat for the full sweep. At 100
     // sites, a separate line for each one rotates away first sightings before a one-hour run ends.
-    out({ t: 'sweep', at: Date.now(), reads: input.tenants.length * KIND_NAMES.length });
-    await new Promise(resolve => setTimeout(resolve, every));
+    out({ t: 'sweep', at: now(), reads: input.tenants.length * KIND_NAMES.length, rows });
+    if (sweep + 1 < sweeps) await wait(every);
   }
 }
 
@@ -146,4 +160,4 @@ if (require.main === module) {
     process.exitCode = result.verdict === 'PASS' ? 0 : 1;
   } else { console.error('usage: score.cjs poll | summarize <input> <log> [--from ms] [--until ms] [--miss-after-seconds s]'); process.exitCode = 64; }
 }
-module.exports = { summarize, query, stats, pct };
+module.exports = { summarize, query, stats, pct, since, poll };
