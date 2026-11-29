@@ -28108,7 +28108,7 @@ items:
       artifacts/storage-round3-S-20261128/, local).
 
   - id: MT-R4-DS-ID-LOOKUP
-    title: "Round 4: device-status identity lookup without depth-growing scans (definer lookup over GIN first, b-tree key table as fallback)"
+    title: "Round 4, conditional on MT-R4-SCAN-COUNTER: device-status identity lookup without depth-growing scans (definer lookup over GIN first, key table as fallback)"
     parcel: tenancy
     repo: cgm-remote-monitor
     branch: claude/round4-devicestatus-id-lookup
@@ -28150,6 +28150,14 @@ items:
       writers, established pattern); dropping row-level security on the table for the api role was weighed and not
       taken (D3; postgres-connection.js refuses BYPASSRLS). Before building, the lane checks the decision rows and
       storage-layout-proposal for prior findings on its mechanism.
+      CONDITIONAL (maintainer, 2026-11-28): built only if MT-R4-SCAN-COUNTER shows device-status hint-miss or
+      absent-id scans in multitenant traffic; the maintainer decides from the counts (no threshold is set). Until
+      then devicestatus-identity-day-bound's ruled fallback stands. Basis, read-derived census of the client corpus
+      at the pinned heads (session 1f): no client reads or deletes device status by _id except nightscout-connect's
+      Glooko checkpoints (lib/outputs/glooko-checkpoint.js:51, DELETE by _id $in of ids it has just listed,
+      server-minted, so the hinted or hot path); only a retried delete of an already removed checkpoint would scan.
+      AndroidAPS, xDrip, xdripswift, Trio, Loop, LoopFollow, LoopCaregiver, nightguard, NightscoutKit, the reporter
+      and tconnectsync delete device status only in their local databases.
 
   - id: MT-R4-V3-DEFAULT-SORT
     title: "Round 4: v3 search without a sort orders by the collection's date field, both modes"
