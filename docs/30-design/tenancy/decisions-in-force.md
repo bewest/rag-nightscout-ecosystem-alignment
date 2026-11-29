@@ -37,6 +37,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [entries-date-always-present](multitenancy-decisions.md#entries-date-always-present) — **2026-11-28**: every entries row has a `date` (derived from `sysTime`/`dateString`, else server time as v1, socket included); the explicit-sysTime index and the dateless compiler path go.
 - [k-1k-segment-built](multitenancy-decisions.md#k-1k-segment-built) — **2026-11-28**: K opens with the 1k served segment on the 3k restore; H lifts the fresh-copy `nextPoints` refusal before K.
 - [api-rolling-update](multitenancy-decisions.md#api-rolling-update) — **2026-11-28**: Kubernetes api uses `RollingUpdate`, replicas from the binding input (two or more), a PodDisruptionBudget; no custom drain machinery; tenant-admin stays `Recreate`.
+- [k-restart-correctness-gates](multitenancy-decisions.md#k-restart-correctness-gates) — **2026-11-28**: through K's rolling restart, isolation, accepted-write storage and the acceptance deadline stay gates; 5xx, uncertain writes and segment p95 are per-role signals; no "uninterrupted service" claim.
 - [connector-nightscout-source-single-site-parity](multitenancy-decisions.md#connector-nightscout-source-single-site-parity) — **2026-11-28**: a Nightscout source in a tenant's settings runs in the connector pool as on a single site, its API secret in the tenant's Vault (not started).
 
 ### Data model, storage and isolation
