@@ -61,7 +61,7 @@ def validate(population):
         raise ValueError('K8S_CONNECTORS_' + str(error)[len('K8S_'):]) from error
     k = count(n, share)
     if sets is not None:
-        need(tenant_sets.size(sets['served']) == ordinary, 'SETS_SERVED_ORDINARY')
+        need(ordinary <= tenant_sets.size(sets['served']), 'SETS_SERVED_ORDINARY')   # a point may serve a prefix of the served set
         need(tenant_sets.size(sets['follower']) == k, 'SETS_FOLLOWER_SHARE')
     need(n - ordinary >= k, 'CONNECTOR_TENANTS_RECEIVE_ORDINARY_WRITES')
     need(population.get('connectorTiming', 'aid-v1') in TIMINGS, 'CONNECTOR_TIMING')

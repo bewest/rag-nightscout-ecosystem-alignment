@@ -32,7 +32,7 @@ import stage_bounds
 STAGE_BOUNDS=control.get('stageBounds') or {}
 if STAGE_BOUNDS.get('viewer-priming'):
     # execute.py waits for the viewers' first frames; its bound and the stop's directory travel in the environment.
-    os.environ.update(NS_STAGE_BOUND_VIEWER_PRIMING=str(STAGE_BOUNDS['viewer-priming']),NS_STAGE_STOP_DIR=str(live))
+    os.environ.update(NS_STAGE_BOUND_VIEWER_PRIMING=str(STAGE_BOUNDS['viewer-priming']),NS_STAGE_STOP_DIR=str(runtime))
 def execute(label,args,deadline=1800):
     path=live/(label+'.log')
     stage,stop=stage_bounds.effective(label,STAGE_BOUNDS)
@@ -47,7 +47,7 @@ def execute(label,args,deadline=1800):
             result=subprocess.run([str(x) for x in args],stdout=f,stderr=subprocess.STDOUT,timeout=remaining)
         except subprocess.TimeoutExpired:
             # A diagnostic stop, not a verdict: report where the stage was and keep the namespace for diagnosis.
-            stage_bounds.stop_if_bound(stage,stop,remaining,live,began,path.read_text(errors='replace')[-300:],str(path))
+            stage_bounds.stop_if_bound(stage,stop,remaining,runtime,began,path.read_text(errors='replace')[-300:],str(path))
             raise
     if result.returncode:
         if label == 'load' and point and phase_actors.scored_failure(packet):
@@ -170,7 +170,14 @@ try:
     selected = control['candidate']
     pair = {'core':selected['coreCommit'], 'deploy':selected['deployCommit']}
     cfg['completion'] = fixture.completion(kub,cfg['roles'],pair,selected['appImageId'],k.instrument()['sha256'])
-    if 'freshCopy' in control:
+    if 'freshCopy' in control and prior:
+        # A later point runs on the first point's restore: same database and roster, the first point's receipt, no second COPY.
+        import fresh_copy
+        first = read(runtime/'points'/control['loadPoints'][0]/'input.json')['freshCopy']
+        if first['rosterSha256'] != sha(roster) or list(fresh_copy.identity(kub, e['runId'])) != first['identity']:
+            raise ValueError('K8S_FRESH_COPY_DATABASE_OR_ROSTER_CHANGED')
+        cfg['freshCopy'] = first
+    elif 'freshCopy' in control:
         import fresh_copy
         if read(runtime/'fixture.json')['reuse'] == 'reused':
             raise ValueError('K8S_FRESH_COPY_FIXTURE_SCOPE')
@@ -191,9 +198,9 @@ try:
             raise ValueError('K8S_FRESH_COPY_DATABASE_OR_ROSTER_CHANGED')
         fresh_copy.loaded(result, options, m['profile'], pins, uids, until)
         cfg['freshCopy'] = {'options': options, 'source': pins, 'rosterSha256': roster_sha,
-                            'receipt': result}
+                            'receipt': result, 'identity': list(uids)}
         if inside is not None:
-            # After the restore: a new reader pod holds the roster while the connectors are entered (the first reader is gone).
+            # After the restore (first point only): a new reader pod holds the roster while the connectors are entered (the first reader is gone).
             fixture.read_roster(kub, primer, inventory, runtime/'connector-reader', cfg['tenants'], until, location, None, inside)
             k.need(plan_file.is_file(), 'CONNECTOR_PLAN_MISSING')
             cfg['connectors']['planFile'] = str(plan_file)

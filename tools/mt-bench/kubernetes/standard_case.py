@@ -349,7 +349,7 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
     restored = fixture is not None and fixture['mode'] == 'restore'
     # A case that seeds its own history before load is granted the seed's writes and verification as well.
     if fresh_copy is not None:
-        k.need(fixture is None and not next_points, 'FRESH_COPY_SCOPE')
+        k.need(fixture is None, 'FRESH_COPY_SCOPE')
         copy_fixture.validate(fresh_copy, profile, namespace_prefix)
         seeded = copy_fixture.grant(fresh_copy)
     else:

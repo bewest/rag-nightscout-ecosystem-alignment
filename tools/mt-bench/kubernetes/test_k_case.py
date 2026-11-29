@@ -139,6 +139,42 @@ class FreshCopyConnectors(unittest.TestCase):
         text = (Path(__file__).parent / 'attach.py').read_text()
         self.assertIn("None if 'freshCopy' in control else inside)", text)       # not in the first reader, before the restore
         self.assertIn("runtime/'connector-reader'", text)                         # a second reader after it
-        self.assertLess(text.index("'receipt': result}"), text.index("runtime/'connector-reader'"))
+        self.assertLess(text.index("'identity': list(uids)}"), text.index("runtime/'connector-reader'"))
         self.assertNotIn("if cfg.get('connectors') or read(runtime/'fixture.json')['reuse'] == 'reused':", text)
         self.assertIn("if read(runtime/'fixture.json')['reuse'] == 'reused':", text)
+
+
+class Points(unittest.TestCase):
+    """The 1k served segment (ruling k-1k-segment-built): earlier points on the same restore, then the measured window."""
+    BASE = Path(__file__).parent / 'k-base/campaign.json'
+    BIG = {'served': [[0, 2700]], 'follower': [[2700, 3000]]}
+
+    def build(self, **changes):
+        with tempfile.TemporaryDirectory() as tmp:
+            c = k_case(tmp, tenants=3000, sets=copy.deepcopy(self.BIG), k3={'count': 300, 'cadenceSeconds': 300})
+            c['base'] = str(self.BASE)
+            c['workload'] = {'loadSeconds': 600, 'logicalPollingClients': 7000}
+            c.update(changes)
+            builder = Path(tmp) / 'builder.json'
+            receipt = json.loads(builder.read_bytes())
+            receipt['tenants'] = 3000
+            builder.write_text(json.dumps(receipt))
+            return case_file.build_manifest(c, check_git=False)
+
+    def test_earlier_points_run_a_smaller_served_prefix_and_only_the_last_has_the_restart(self):
+        m = self.build(points=[{'servedTenants': 1000, 'loadSeconds': 300}],
+                       rollingRestart={'segmentSeconds': 400, 'roles': ['api', 'connector'], 'perRoleSeconds': 100})
+        s = m['standard']
+        first, later = s['profile'], s['caseDefaults']['nextPoints']
+        both = [first, *later]
+        self.assertEqual([p['workload']['pointId'] for p in both], ['active-1000', 'active-2700'])
+        self.assertEqual([p['population']['ordinaryRosterTenants'] for p in both], [1000, 2700])
+        self.assertEqual([p['workload']['loadSeconds'] for p in both], [300, 1000])
+        self.assertEqual(['rollingRestart' in p['workload'] for p in both], [False, True])
+        self.assertEqual(first['workload']['logicalPollingClients'], 2600)   # the viewer mix sets sockets per served tenant (workloads/profile.py)
+        self.assertEqual({json.dumps(p['population']['sets'], sort_keys=True) for p in both}, {json.dumps(self.BIG, sort_keys=True)})
+
+    def test_a_point_must_serve_a_prefix_of_the_served_set(self):
+        for points in ([{'servedTenants': 2700}], [{'servedTenants': 5}, {'servedTenants': 5}], [], [{'loadSeconds': 5}]):
+            with self.assertRaisesRegex(case_file.CaseError, 'CASE_POINTS'):
+                self.build(points=points)

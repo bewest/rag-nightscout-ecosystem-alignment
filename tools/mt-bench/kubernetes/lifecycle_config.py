@@ -102,7 +102,7 @@ def fixture_config(path, capture=False):
             need(False, 'STAGE_BOUNDS')
     if 'freshCopy' in c:
         import fresh_copy
-        need(scheduler and 'fixture' not in c and 'loadPoints' not in c, 'FRESH_COPY_SCOPE')
+        need(scheduler and 'fixture' not in c, 'FRESH_COPY_SCOPE')
         fresh_copy.validate(c['freshCopy'], m['profile'], e['namespace'].removesuffix(e['runId']))
         need(pre['identity']['fixture']['mode'] == 'fresh-copy', 'FRESH_COPY_PREFLIGHT')
         claims = d/'stages/fresh-copy-claims.json'

@@ -37,7 +37,7 @@ HOST_LABEL = 'kubernetes.io/hostname'
 POOL_LABEL = 'doks.digitalocean.com/node-pool'
 TOP = {'version', 'name', 'campaign', 'caseName', 'base', 'pins', 'storageLayout', 'tenants', 'slices', 'apiReplicas',
        'pools', 'postgresSizing', 'resources', 'controllerResources', 'postgresSettings', 'evaluator', 'workload', 'population', 'freshCopy', 'store', 'target', 'launch', 'notes', 'storageKeysNamespace',
-       'runProfile', 'sets', 'k3', 'stageBounds', 'catalogue', 'rollingRestart'}
+       'runProfile', 'sets', 'k3', 'stageBounds', 'catalogue', 'rollingRestart', 'points'}
 # Decision run-profiles-by-question: a storage-and-latency case primes no viewer sockets (and has no priming stage);
 # a service-envelope case primes the base manifest's viewers. The default keeps today's primed case.
 RUN_PROFILES = ('storage-latency', 'service-envelope')
@@ -143,6 +143,14 @@ def validate(case):
             stage_bounds.validate(case['stageBounds'])
         except ValueError:
             need(False, 'CASE_STAGE_BOUNDS')
+    if 'points' in case:
+        pts = case['points']
+        need(isinstance(pts, list) and pts and all(isinstance(x, dict) and set(x) <= {'servedTenants', 'loadSeconds'} and 'servedTenants' in x
+             and type(x['servedTenants']) is int and x['servedTenants'] > 0
+             and ('loadSeconds' not in x or (type(x['loadSeconds']) is int and x['loadSeconds'] > 0)) for x in pts), 'CASE_POINTS')
+        need(len({x['servedTenants'] for x in pts}) == len(pts), 'CASE_POINTS')
+        need(k_case(case) and all(x['servedTenants'] < tenant_sets.size(tenant_sets.validate(case['sets'], case['tenants'])['served'])
+                                  for x in pts), 'CASE_POINTS_SERVE_A_PREFIX_OF_THE_SERVED_SET')
     if 'rollingRestart' in case:
         try:
             rolling_restart.validate(case['rollingRestart'])
@@ -255,6 +263,22 @@ def build_manifest(case, *, check_git=True):
         spec = dict(case['rollingRestart'], windowSeconds=profile['workload']['loadSeconds'])
         profile['workload']['rollingRestart'] = spec
         profile['workload']['loadSeconds'] += spec['segmentSeconds']
+    if 'points' in case:
+        # Segments before the measured one run on the same restore (plan: a 1k served segment, then the window). The case's
+        # profile is the last point; each earlier point is the same profile at a smaller served prefix, without the restart.
+        from workloads import profile as workload_profile
+        final = profile
+        served_now = final['population']['ordinaryRosterTenants']
+        earlier = []
+        for spec in case['points']:
+            count = spec['servedTenants']
+            base = copy.deepcopy(final)
+            base['workload'].pop('rollingRestart', None)
+            base['workload']['loadSeconds'] = spec.get('loadSeconds', case.get('workload', {}).get('loadSeconds', base['workload']['loadSeconds']))
+            earlier.append(workload_profile.active_profile(base, count, 'active-%d' % count))
+        final['workload']['pointId'] = 'active-%d' % served_now
+        s['profile'] = earlier[0]
+        s['caseDefaults']['nextPoints'] = [*earlier[1:], final]
     if k_case(case):
         need(profile['workload'].get('driverShape') in ('looping-v1', 'looping-v2'), 'CASE_SETS_REQUIRE_LOOPING_DRIVER')
         need(profile['workload'].get('catchupGate') is not None, 'CASE_K_CATCHUP_GATE')

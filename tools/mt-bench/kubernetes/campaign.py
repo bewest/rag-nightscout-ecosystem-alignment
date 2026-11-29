@@ -585,7 +585,6 @@ class StandardRunner:
             import fresh_copy
             need('fixture' not in s and m['maxAttempts'] == 1, 'STANDARD_FRESH_COPY_SCOPE')
             need(not any(row.get('options') for row in m['cases']), 'STANDARD_FRESH_COPY_OVERRIDES')
-            need(not s.get('caseDefaults', {}).get('nextPoints'), 'STANDARD_FRESH_COPY_POINTS')
             fresh_copy.validate(s['freshCopy'], s['profile'], s.get('namespacePrefix', 'ns-synth-'))
 
     def __init__(self, m, call):
