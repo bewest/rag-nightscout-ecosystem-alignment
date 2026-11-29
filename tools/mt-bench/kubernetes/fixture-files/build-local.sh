@@ -6,12 +6,13 @@
 #      FIXTURE_DOCKER_ARGS (extra `docker run` arguments for the builder, e.g. a bind mount for a control),
 #      FIXTURE_SCRATCH (data directory parent, default the out dir's parent), FIXTURE_ZSTD_LEVEL (default 3),
 #      FIXTURE_SEED_ROLES (JSON list of generator roles that carry documents, e.g. '["deep"]' for the deep-slice rehearsal),
-#      FIXTURE_CATALOGUE (JSON {kind: ledger digest} the build must find, e.g. a freeze notice's or a receipt's `catalogue`)
+#      FIXTURE_CATALOGUE (JSON {kind: ledger digest} the build must find, e.g. a freeze notice's or a receipt's `catalogue`),
+#      FIXTURE_CONTAINER_NAME (the scratch container and network name, default fixture-build-<pid>)
 set -euo pipefail
 tool=$1; out=$(realpath -m "$2"); tenants=$3; shards=$4; spec=$(realpath "$5"); source=$(realpath "$6")
 test ! -e "$out"
 scratch=${FIXTURE_SCRATCH:-$(dirname "$out")}
-name=fixture-build-$$; net=$name; pw=$(head -c16 /dev/urandom | od -An -tx1 | tr -d ' \n')
+name=${FIXTURE_CONTAINER_NAME:-fixture-build-$$}; net=$name; pw=$(head -c16 /dev/urandom | od -An -tx1 | tr -d ' \n')
 data=$(mktemp -d "$scratch/.pgdata-XXXX")
 cleanup() { docker rm -f "$name" >/dev/null 2>&1 || true; docker network rm "$net" >/dev/null 2>&1 || true
   docker run --rm -v "$data:/d" --entrypoint sh "${FIXTURE_PG_IMAGE:-postgres:16.15}" -c 'rm -rf /d/*' >/dev/null 2>&1 || true; rmdir "$data" 2>/dev/null || true; }

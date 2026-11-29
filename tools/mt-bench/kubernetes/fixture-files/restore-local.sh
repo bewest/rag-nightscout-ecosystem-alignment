@@ -3,10 +3,11 @@
 # usage: restore-local.sh <tool image> <fixture dir> <out dir (new)> <streams> [spec.json]
 # env: FIXTURE_DOCKER_ARGS (extra docker run arguments), FIXTURE_PG_IMAGE (default postgres:16.15), FIXTURE_STORAGE_KEYS (default nsdemo_storagekeys), FIXTURE_ANCHOR (target anchor ms),
 #      FIXTURE_KEEP=1 keeps the database container (named in out/container) for inspection.
+#      FIXTURE_CONTAINER_NAME names the container and network (default fixture-restore-<pid>).
 set -euo pipefail
 tool=$1; fixture=$(realpath "$2"); out=$(realpath -m "$3"); streams=$4
 test ! -e "$out"; mkdir -p "$out"; chmod 700 "$out"
-name=fixture-restore-$$; net=$name; pw=$(head -c16 /dev/urandom | od -An -tx1 | tr -d ' \n')
+name=${FIXTURE_CONTAINER_NAME:-fixture-restore-$$}; net=$name; pw=$(head -c16 /dev/urandom | od -An -tx1 | tr -d ' \n')
 data=$(mktemp -d "$(dirname "$out")/.pgdata-XXXX")
 cleanup() { if [[ ${FIXTURE_KEEP:-} == 1 ]]; then echo "$name" > "$out/container"; return; fi
   docker rm -f "$name" >/dev/null 2>&1 || true; docker network rm "$net" >/dev/null 2>&1 || true
