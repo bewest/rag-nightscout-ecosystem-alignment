@@ -42,3 +42,13 @@ test('an identifier key that is not the last column skips an absent identifier',
   assert.strictEqual(code(() => c.checkUnique('devicestatus_rows', columns, keys, [row('a', undefined), row('b', undefined), row('c', 'x')])), null);
   assert.strictEqual(code(() => c.checkUnique('devicestatus_rows', columns, keys, [row('a', 'x'), row('b', 'x')])), 'FIXTURE_FILES_UNIQUE_DEVICESTATUS_ROWS');
 });
+
+test('a tenant written in parts is checked whole: the seen keys carry across parts', () => {
+  const columns = ['tenant', 'doc', 'day'];
+  const keys = [{ name: 'd', columns: ['tenant', 'identifier', 'day'], where: "identifier IS NOT NULL AND identifier <> ''" }];
+  const row = (id, identifier) => ({ doc: { _id: id, identifier }, values: [1, {}, '2026-01-01'] });
+  const seen = new Map();
+  assert.strictEqual(code(() => c.checkUnique('devicestatus_rows', columns, keys, [row('a', 'x')], seen)), null);
+  assert.strictEqual(code(() => c.checkUnique('devicestatus_rows', columns, keys, [row('b', 'x')], seen)), 'FIXTURE_FILES_UNIQUE_DEVICESTATUS_ROWS');
+  assert.strictEqual(code(() => c.checkUnique('devicestatus_rows', columns, keys, [row('b', 'x')])), null);
+});

@@ -47,6 +47,24 @@ class DeepSlice(unittest.TestCase):
         self.assertEqual([r['ordinal'] for r in rows], list(range(1, n - SPEC.get('unseededTailTenants', 0), 3)))
         self.assertTrue(all(bool(r['documents']) == (r['role'] == 'deep') for r in rows))
 
+    def test_a_tenant_longer_than_a_part_is_written_in_ordered_parts(self):
+        # A 365-day tenant's device status is about 0.8 GB of JSON, above the worker runtime's longest string.
+        code = ('import sys, json; sys.argv = ["g", "treatments"]; sys.path.insert(0, %r); import generate; generate.PART = 100; '
+                'generate.main("treatments")' % str(HERE / 'fixture-files'))
+        done = subprocess.run([sys.executable, '-B', '-c', code], input=json.dumps({'spec': SPEC, 'tenants': 40}),
+                              capture_output=True, text=True, env={'PYTHONPATH': str(M7)}, check=True, timeout=120)
+        rows = [json.loads(line) for line in done.stdout.splitlines()]
+        whole = {r['ordinal']: r for r in emit('treatments', SPEC, 40)}
+        by = {}
+        for r in rows:
+            by.setdefault(r['ordinal'], []).append(r)
+        for ordinal, parts in by.items():
+            self.assertEqual([p['part'] for p in parts], list(range(len(parts))))
+            self.assertEqual([p['final'] for p in parts], [False] * (len(parts) - 1) + [True])
+            self.assertTrue(all(len(p['documents']) <= 100 for p in parts))
+            self.assertEqual([d for p in parts for d in p['documents']], whole[ordinal]['documents'])
+        self.assertTrue(any(len(parts) > 1 for parts in by.values()))
+
     def test_the_key_is_validated(self):
         with self.assertRaises(Exception):
             v2.validate(dict(SPEC, deepTemplateClone=2))
