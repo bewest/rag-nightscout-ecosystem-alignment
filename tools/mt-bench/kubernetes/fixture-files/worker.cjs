@@ -111,7 +111,7 @@ async function main () {
       const sink = compressed(path.join(out, file), level);
       const child = spawn('python3', ['-B', GENERATOR, domain], { stdio: ['pipe', 'pipe', 'inherit'] });
       const exited = once(child, 'close');
-      child.stdin.end(JSON.stringify({ spec, tenants, shard: [shard, stride] }));
+      child.stdin.end(JSON.stringify({ spec, tenants, shard: [shard, stride], ...(job.seedRoles ? { seedRoles: job.seedRoles } : {}) }));
       let expected = shard;
       const timeKey = c.TIME_KEYS[domain];
       for await (const line of createInterface({ input: child.stdout, crlfDelay: Infinity })) {
