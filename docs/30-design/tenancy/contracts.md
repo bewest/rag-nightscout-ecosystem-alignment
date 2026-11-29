@@ -90,11 +90,15 @@ single-site MongoDB behaviour is unchanged.*
    success is never synthesized.
 5. **Realtime builds the frame itself.** When a watched tenant's write clock moves, realtime re-reads that tenant's
    bounded display window through its read-only window role (C6(3)), builds the frame with the shared `ddata` module
-   and sends deltas with `calcDelta`. It re-reads at most once per evaluator completion, per tenant, per replica
-   **(new)**.
-6. **Ordering:** realtime sends a frame only once the evaluator's completed clock covers the write clock it read. An
-   alarm therefore arrives with or before the reading it concerns, as on a single site. Hint fields are never applied
-   as data. Relaxing the ordering would need a later ruling; it is not a switch.
+   and sends deltas with `calcDelta`. At most one window re-read is in flight per tenant per replica; write-clock
+   changes that arrive during a read coalesce into one follow-up read.
+6. **Ordering (amended 2026-11-29):** frames and alarms are independent. Realtime sends a frame once the committed write
+   is read; it does not wait for the evaluator. Alarms reach the socket through the evaluator's notification handoff
+   within the clinical deadline (C2(10)). At nominal load the alarm usually arrives first, by tens of milliseconds;
+   under evaluator saturation the frame leads by the evaluator's queueing time (read-derived; the stored-frame design
+   had the same race). Hint fields are never applied as data: realtime reads committed rows only. *Maintainer: "If it's
+   milliseconds and it doesn't matter … can we simplify?"; chose to drop the completed-clock wait. Single site orders the
+   alarm first within one process; this is a known difference.*
 7. **Readiness and connections:** a role is ready once its own dependencies are up; tenants warm in the background
    with bounded concurrency, and a misconfigured tenant fails alone and alerts. Realtime loads a tenant only while it
    has sockets, parks a socket for an unloaded tenant instead of refusing it, drops the tenant after a grace period, and
