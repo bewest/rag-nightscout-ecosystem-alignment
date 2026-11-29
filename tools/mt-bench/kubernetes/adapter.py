@@ -482,6 +482,16 @@ def completed_primer(c, baseline, job_uid):
     return {field: original[field] for field in ('name', 'uid', 'workload', 'nodeName')}
 
 
+def predecessor(before, now, workload):
+    """The baseline pod a new pod of WORKLOAD replaced: the one baseline pod of that workload that is gone. A Deployment's
+    replicas are interchangeable (a rolling restart of api replaces all of them, deploy 6af2c0a60 runs at least two), so
+    several gone pods pair with the new ones in name order; each pairing is recorded in actorTransitions. A StatefulSet
+    pod keeps its name and never needs one; any other ambiguity is refused."""
+    gone = sorted(key for key, row in before.items() if row['workload'] == workload and key not in now)
+    need(len(gone) == 1 or (len(gone) > 1 and workload.startswith('Deployment/')), 'POD_TRANSITION_UNATTRIBUTABLE', 'UNMEASURED')
+    return gone[0]
+
+
 def observe(c, by_key, client, baseline=None, *, cleanup=False, restarted_role=None, serving_sql=False, measure_actors=False):
     import native_join
     ns = client.get('namespace', c['namespace'], cleanup)
@@ -578,17 +588,14 @@ def observe(c, by_key, client, baseline=None, *, cleanup=False, restarted_role=N
         # the exact actor they sampled.
         baseline = {**baseline, 'pods': dict(baseline['pods'])}
         result['actorTransitions'] = []
-        for name, pod in result['pods'].items():
+        for name, pod in sorted(result['pods'].items()):
             workload = pod['workload']
             if not workload.startswith(('Deployment/', 'StatefulSet/')):
                 continue
             old = baseline['pods'].get(name)
             if old is None:
-                candidates = [(key, row) for key, row in baseline['pods'].items() if row['workload'] == workload
-                              and key not in result['pods']]
-                need(len(candidates) == 1, 'POD_TRANSITION_UNATTRIBUTABLE', 'UNMEASURED')
-                old_name, old = candidates[0]
-                del baseline['pods'][old_name]
+                old_name = predecessor(baseline['pods'], result['pods'], workload)
+                old = baseline['pods'].pop(old_name)
             need(old['workload'] == workload and old['controllerUid'] == pod['controllerUid'], 'POD_CONTROLLER')
             for container, current in pod['containers'].items():
                 previous = old['containers'][container]

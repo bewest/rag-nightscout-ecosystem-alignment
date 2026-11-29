@@ -299,6 +299,17 @@ class Adapter(unittest.TestCase):
             self.assertEqual(k.sql(d,self.c,self.objects,'SELECT 1;',self.client),'1\n')
             with self.assertRaisesRegex(k.Refused,'SQL_READ_ONLY'):k.sql(d,self.c,self.objects,'DELETE FROM synthetic;',self.client)
 
+    def test_replaced_deployment_replicas_pair_in_name_order_and_other_ambiguity_is_refused(self):
+        row = lambda w: {'workload': w}
+        before = {'api-a-1': row('Deployment/api'), 'api-a-2': row('Deployment/api'), 'realtime-0': row('StatefulSet/realtime'),
+                  'x-1': row('StatefulSet/x'), 'x-2': row('StatefulSet/x')}
+        now = {'api-b-1': row('Deployment/api'), 'api-b-2': row('Deployment/api'), 'realtime-0': row('StatefulSet/realtime')}
+        self.assertEqual(k.predecessor(before, now, 'Deployment/api'), 'api-a-1')
+        self.assertEqual(k.predecessor({'api-a-2': row('Deployment/api')}, now, 'Deployment/api'), 'api-a-2')
+        for workload in ('StatefulSet/x', 'Deployment/none'):
+            with self.assertRaisesRegex(k.Refused, 'POD_TRANSITION_UNATTRIBUTABLE'):
+                k.predecessor(before, now, workload)
+
     def test_bounded_storage_counts_use_the_readonly_transport(self):
         with tempfile.TemporaryDirectory() as name:
             d = Path(name)
