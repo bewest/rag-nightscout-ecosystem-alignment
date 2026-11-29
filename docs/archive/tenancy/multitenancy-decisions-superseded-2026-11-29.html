@@ -1,0 +1,5439 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Contributor workspace for the Nightscout ecosystem alignment programme">
+      
+      
+      
+        <link rel="canonical" href="https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/archive/tenancy/multitenancy-decisions-superseded-2026-11-29.html">
+      
+      
+        <link rel="prev" href="multitenancy-decisions-superseded-2026-11-18.html">
+      
+      
+        <link rel="next" href="multitenant-delivery-roadmap-2026-11-02.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Superseded and retired multitenancy decision rows (archived 2026-11-29) - Nightscout ecosystem alignment</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <meta name="robots" content="noindex, nofollow">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#superseded-and-retired-multitenancy-decision-rows-archived-2026-11-29" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../../index.html" title="Nightscout ecosystem alignment" class="md-header__button md-logo" aria-label="Nightscout ecosystem alignment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Nightscout ecosystem alignment
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Superseded and retired multitenancy decision rows (archived 2026-11-29)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    rag-nightscout-ecosystem-alignment
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../index.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../00-overview/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Overview
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../releases/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Releases
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../queue/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Queue
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  docs/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../mapping/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  mapping/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../reports/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  reports/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../tools/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  tools/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../traceability/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  traceability/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../visualizations/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  visualizations/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../site/pages/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Pages
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../.github/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  More
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../index.html" title="Nightscout ecosystem alignment" class="md-nav__button md-logo" aria-label="Nightscout ecosystem alignment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Nightscout ecosystem alignment
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    rag-nightscout-ecosystem-alignment
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../00-overview/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../releases/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releases
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../queue/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Queue
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    docs/
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    docs/
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CONTINUATION-PROMPTS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Continuation Prompts for Nightscout Ecosystem Work
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DIGITAL-RIGHTS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Digital Rights and Legal Protections for Open-Source Diabetes Software
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../INTEGRATION-MULTIFACTORED-FACTSLOADERS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BabelBetes Integration &amp; Multifactored FactsLoader Implementation Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../LITERATE-TRACEABLE-SYSTEM-PROPOSAL.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Proposal: Literate Programming &amp; Traceable System for Nightscout Ecosystem
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../NIGHTSCOUT-SDQCTL-GUIDE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sdqctl Workflow Guide for Nightscout Ecosystem
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../OPEN-QUESTIONS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Open Questions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../PLATFORM-AND-SKILLS-ANALYSIS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Analysis: Platform &amp; Skills for SDLC Automation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../PR-8421-reviewers-guide.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reviewer's Guide: PR #8421 - MongoDB 5.x Modernization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../STPA-ROADMAP.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    STPA Improvement Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../STPA-USAGE-GUIDE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    STPA Usage Guide for Nightscout Ecosystem
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../TOOLING-GUIDE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tooling Guide: Enhanced Traceability and Verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../TOOLING-QUICKREF.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick Reference: Tooling for AI Agents and Interactive Use
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../WORKFLOW-USAGE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Workflow Usage Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../aaps-profile-edit-diagnosis-2026-04-20.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AAPS Profile-Edit Sync Diagnosis — Discord Report Follow-up
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../aaps-profile-sync-impact-analysis-2026-04-20.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AAPS Profile Sync to Nightscout: Impact Analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bug-impact-assessment.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bug Impact Assessment: Experiment Scripts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cgm-remote-monitor-analysis-2026-01-18.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CGM Remote Monitor Analysis - January 18, 2026
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exp-841-850-design.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EXP-841–850: Error Anatomy &amp; Information Budget
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../progress-update-confirmation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress update confirmation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sdqctl-integration-feedback.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sdqctl Integration Feedback Report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../state-of-diabetes-2026.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    State of Diabetes: 2026 Edition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../10-domain/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10-domain/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../30-design/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    30-design/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../40-data-pipelines/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    40-data-pipelines/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../40-migration/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    40-migration/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../60-research/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    60-research/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../90-decisions/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    90-decisions/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../_includes/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    _includes/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../analysis/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    analysis/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../architecture/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    architecture/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_32" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    archive/
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_32" id="__nav_5_32_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_32_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_32">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    archive/
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../domain-backlog-archive-2026-02-01.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain Backlog Archive - 2026-02-01
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../implementation-summary-2026-01-18.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Implementation Summary: Enhanced Tooling for Traceability and Verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress-archive-2026-01-17-to-23.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress Archive: 2026-01-17 to 2026-01-23
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress-archive-2026-01-28.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress Archive: 2026-01-28
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress-archive-2026-01-29-batch1.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress Archive: 2026-01-29 (Batch 1)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress-archive-2026-01-29-batch2.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress Archive: 2026-01-29 (Batch 2)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress-archive-2026-01-29-batch3.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress Archive - 2026-01-29 Batch 3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress-archive-2026-01-30-batch1.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress Archive - 2026-01-30 Batch 1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress-archive-2026-01-30-batch2.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress Archive - 2026-01-30 Batch 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress-archive-2026-01-30-batch3.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress Archive - 2026-01-30 Batch 3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress-archive-2026-01-30-batch4.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress Archive - 2026-01-30 Batch 4
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress-archive-2026-02-01.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress Archive - 2026-02-01
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress-archive-2026-02-to-09.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress archive: 2026-02 to 2026-09
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress-archive-2026-03-18-to-31.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress Archive: 2026-03-18 to 2026-03-31
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_32_16" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tenancy/
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_32_16" id="__nav_5_32_16_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_32_16_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_32_16">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    tenancy/
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="counter-and-restore-options-2026-11-07.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Counter and restore alternatives — November 7 baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="evaluator-realtime-reference-2026-11-16.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluator/realtime polling reference and stream integration plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="execution-log-2026-11-03-to-2026-11-13.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant execution log, 2026-11-03 to 2026-11-13 (archived)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="milestone-promotion-review-2026-11-06.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Milestone promotion review: M0–M3 against the recorded evidence (2026-11-06)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="multitenancy-decisions-superseded-2026-11-18.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Superseded multitenancy decision rows (archived 2026-11-18)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Superseded and retired multitenancy decision rows (archived 2026-11-29)
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="multitenancy-decisions-superseded-2026-11-29.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Superseded and retired multitenancy decision rows (archived 2026-11-29)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#from-plan-restructuring-and-process-simplification-2026-11-09" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From: Plan restructuring and process simplification (2026-11-09)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-deploy-companion-internal-listener-activity-policy-and-8898-timing-2026-11-10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From: Deploy companion, internal listener, activity policy and #8898 timing (2026-11-10)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-event-driven-priority--2026-11-13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From: Event-driven priority — 2026-11-13
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-internal-stream-coverage-and-mechanism-retirement-2026-11-16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From: Internal stream coverage and mechanism retirement (2026-11-16)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-single-evaluator-efficiency-priority-2026-11-16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From: Single-evaluator efficiency priority (2026-11-16)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-efficient-single-host-streaming-remove-serial-machinery-2026-11-17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From: Efficient single-host streaming: remove serial machinery (2026-11-17)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-real-run-completion-and-coordination-2026-11-18" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From: Real-run completion and coordination (2026-11-18)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-path-to-production-readiness-2026-11-28" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From: Path to production readiness (2026-11-28)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-round-3-plan-rulings-2026-11-28-later" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From: Round-3 plan rulings (2026-11-28, later)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="multitenant-delivery-roadmap-2026-11-02.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant delivery roadmap: current-dev integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="multitenant-integration-batching-journal-2026-11-06.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant integration batching plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="multitenant-open-decisions-2026-11-06.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant: the five decisions on the critical path (2026-11-06)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="nightscout-deployable-components-2026-09-14.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployable components: entrypoints, program structure, and what an operator actually runs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="nightscout-multitenancy-discussion-2026-09-09.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nightscout multitenancy: evidence and options
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="nightscout-multitenancy-execution-plan-2026-09-14.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenancy execution plan: decisions, tasks, and the context each one needs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="owner-lifecycle-decision-packet-2026-11-06.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Owner session and issuer lifecycle: the decision packet (2026-11-06)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="pgstream-communication-2026-11-16.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluator, realtime and API communication
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="pgstream-topology-2026-11-16.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Runtime topology: zones, components and private APIs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="postgres-tenant-clock-proof-2026-11-06.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transactional history clock — retained proof plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="preview-integration-runs-2026-11-03-to-07.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant preview integration runs, November 3–7, 2026
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="production-path-assessment-2026-11-10.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From accepted one-host preview to production
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="realtime-placement-2026-11-15.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Realtime sharding, composition and recovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../backlogs/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    backlogs/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../guides/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    guides/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../reports/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    reports/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../sdqctl-proposals/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sdqctl-proposals/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../test-reports/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    test-reports/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../visualizations/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    visualizations/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../mapping/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    mapping/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../reports/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    reports/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../tools/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tools/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../traceability/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    traceability/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../visualizations/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    visualizations/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../site/pages/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pages
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../../.github/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    More
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#from-plan-restructuring-and-process-simplification-2026-11-09" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From: Plan restructuring and process simplification (2026-11-09)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-deploy-companion-internal-listener-activity-policy-and-8898-timing-2026-11-10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From: Deploy companion, internal listener, activity policy and #8898 timing (2026-11-10)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-event-driven-priority--2026-11-13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From: Event-driven priority — 2026-11-13
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-internal-stream-coverage-and-mechanism-retirement-2026-11-16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From: Internal stream coverage and mechanism retirement (2026-11-16)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-single-evaluator-efficiency-priority-2026-11-16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From: Single-evaluator efficiency priority (2026-11-16)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-efficient-single-host-streaming-remove-serial-machinery-2026-11-17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From: Efficient single-host streaming: remove serial machinery (2026-11-17)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-real-run-completion-and-coordination-2026-11-18" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From: Real-run completion and coordination (2026-11-18)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-path-to-production-readiness-2026-11-28" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From: Path to production readiness (2026-11-28)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-round-3-plan-rulings-2026-11-28-later" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From: Round-3 plan rulings (2026-11-28, later)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="superseded-and-retired-multitenancy-decision-rows-archived-2026-11-29">Superseded and retired multitenancy decision rows (archived 2026-11-29)<a class="headerlink" href="#superseded-and-retired-multitenancy-decision-rows-archived-2026-11-29" title="Permanent link">&para;</a></h1>
+<div class="admonition note">
+<p class="admonition-title">Record</p>
+<p>Record as of 2026-11-29. A point-in-time document; it is not kept up to date.</p>
+</div>
+<p><em>Contributor-facing. 25 rows moved unchanged from the <a href="../../30-design/tenancy/multitenancy-decisions.html">tenancy decisions</a> at alignment <code>f57d493a51</code>; each was a superseded row whose text was still in the live file (the retired pgstream transport and replaced decisions) or a retired-architecture or finished one-time instruction, and each is listed in the <a href="../../30-design/tenancy/decisions-in-force.html#superseded-or-retired">decisions-in-force index</a>. The live file keeps a one-line stub with the same anchor, so existing links still resolve. Relative links below were rewritten only to resolve from this directory; links to rows archived here point within this file, and links to rows archived on 2026-11-18 point to <a href="multitenancy-decisions-superseded-2026-11-18.html">that archive</a>. These rows are not instructions.</em></p>
+<h2 id="from-plan-restructuring-and-process-simplification-2026-11-09">From: Plan restructuring and process simplification (2026-11-09)<a class="headerlink" href="#from-plan-restructuring-and-process-simplification-2026-11-09" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>decision</th>
+<th>who, when</th>
+<th>scope</th>
+<th>as it stands</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="m7-envelope-measured-not-declared"></a><em>Measurement remains required. The <a href="multitenancy-decisions-superseded-2026-11-18.html#m7-capacity-gate">later capacity decision</a> retired the single-site contrast. See <a href="../../30-design/tenancy/multitenancy-decisions.html#capacity-test-tiers">test tiers</a> for the current ladder.</em> <strong>The M7 operating envelope is measured, not declared. Benchmark the one-host reference at stepped tenant counts and publish the numbers; contrast the cohort against the deployment shapes operators run today at equal synthetic load; prove that API, realtime, evaluator, PostgreSQL and the Vault Agent each scale horizontally or vertically as intended, with no hidden binding. Limits are set from the measurements afterwards.</strong></td>
+<td>maintainer, 2026-11-09 ("we just need to benchmark what the numbers are")</td>
+<td>M7 (<code>MT-BENCH-BASELINE</code>, <code>MT-BENCH-CONTRAST</code>, <code>MT-SCALE-UNBOUND</code>)</td>
+<td>Supersedes the "operator proposes workload first" ordering in the decision index and the production critical path. Workloads stay synthetic and pinned (cgmsim, oref0 replay, browser polling, reconnect floods); established load tooling; an independent stored-count oracle; the disposable-harness pattern. Any component whose scaling is capped by a shared singleton, lock, cache or file is a <code>file:line</code> finding, handled as a defect or design change, never a waiver. Prior provider tenant counts or incident figures are not imported.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="from-deploy-companion-internal-listener-activity-policy-and-8898-timing-2026-11-10">From: Deploy companion, internal listener, activity policy and #8898 timing (2026-11-10)<a class="headerlink" href="#from-deploy-companion-internal-listener-activity-policy-and-8898-timing-2026-11-10" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>decision</th>
+<th>who, when</th>
+<th>scope</th>
+<th>as it stands</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="tenant-ensure-and-factory-reset"></a><em>Superseded for operator repair by <a href="../../30-design/tenancy/multitenancy-decisions.html#operator-repair-scope">operator-repair-scope</a>. The November 12 factory-reset intent and credential-preservation decision continue under that row.</em></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><a id="tenant-version-batch-read"></a><strong>Evaluator and realtime read unchanged-tenant state in one batched call per pass, through a small privileged function that returns, for the role's own pool slice only, each tenant's pause/suspend state, settings version and last change marker, and no clinical data or settings content. A tenant's full settings read runs only when its version moved, plus the periodic recovery reconciliation and all time-driven clinical evaluation, which stay as they are. Settings reads that do run use one owned connection performing tenant binding, revocation, catalogue validation, readiness and the read, with every check fresh on every read (no caching of successful checks).</strong></td>
+<td>maintainer, 2026-11-13 (approved the version-only cross-tenant function; Codex proposed batching and the one-checkout settings read)</td>
+<td>proposed <code>MT-SETTINGS-SCREEN-PER-READ</code>, <code>MT-TENANT-VERSION-BATCH</code></td>
+<td>Measured at 200 idle tenants on J (idle-cost record): each evaluator check is a full settings read of about 33 statements and three new connections (<code>evaluator-runtime.js:404</code>, <code>effective-postgres.js:55</code>, <code>tenant-settings/readiness.js:9-29</code>, <code>migrations/postgres.js:139-160</code>); the scope screen is 20.6 ms each, 53% of evaluator exec time. Derived saving up to about 70% of the evaluator's remaining calls; unmeasured. Multitenant only.</td>
+</tr>
+<tr>
+<td><a id="version-batch-shared-login-bound"></a><strong>The tenant version function bounds a caller to a live member of its pool kind (wrong kind, dead member, mismatched ordinal and widened count refused); a member sharing the pool's database login could name a peer's slice. That is accepted for now because the same login can already read any tenant directly. One database login per member is tracked as later hardening. The row also carries the operator-policy generation, since a policy change alters effective settings. The idle feed checkpoint runs at most once a second and stays configurable (<code>idleAdvanceMs</code>); the binding keeps a 50 ms poll until 100 and 250 ms are measured at 1,000 tenants; upgrade steps for existing databases follow <a href="../../30-design/tenancy/multitenancy-decisions.html#multitenant-upgrade-shape">multitenant-upgrade-shape</a>.</strong></td>
+<td>maintainer, 2026-11-13 (accepted the shared-login bound; did not object to the lane recommendations listed)</td>
+<td>proposed <code>MT-TENANT-VERSION-BATCH</code>, <code>MT-FEED-SLOT-IDLE-ADVANCE</code>, <code>MT-FEED-READER-POLL-COST</code></td>
+<td>Measured on core <code>claude/tenant-version-batch-20261113</code> <code>fda2a126</code> (17 break-it mutations; alignment record <code>45cb01db</code>) and <code>claude/feed-slot-advance-20261113</code> <code>bf4aadf7</code> (record <code>bfd06e67</code>): an idle checkpoint on every empty poll cost more reader CPU (0.325 vs 0.261 cores) for no smaller lag. Shared evaluator login read at deploy <code>bindings/compose/multitenant/config.js:155</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="from-event-driven-priority--2026-11-13">From: Event-driven priority — 2026-11-13<a class="headerlink" href="#from-event-driven-priority--2026-11-13" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Decision as it stands</th>
+<th>Owner / date</th>
+<th>Scope</th>
+<th>Basis and limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="event-driven-reset"></a><em>Superseded 2026-11-21 for the evaluator and realtime by <a href="../../30-design/tenancy/multitenancy-decisions.html#writer-driven-transport-direction">writer-driven-transport-direction</a> (adopted); still describes the pgstream feed that the retirement branches remove.</em> <strong>Stop tuning and benchmarking the old M7 polling architecture. First prove a small local maintained-pgstream CDC flow through actual clinical and socket modules. Assess evaluator ownership of input/settings changes and recoverable due work, with realtime consuming durable output/alarm changes and viewer/auth lifecycle. The proposed proof keeps two logical modules, initially co-located where useful; physical separation follows evidence.</strong></td>
+<td>maintainer, 2026-11-13; successor coordinator owns integration/design/local resources</td>
+<td>M7; <a href="evaluator-realtime-reference-2026-11-16.html#event-driven-target-and-first-proof">retained communication proof target</a>, <a href="../../30-design/tenancy/multitenancy-decisions.html#d6">D6</a></td>
+<td>Direction adopted; <a href="../../../reports/tenancy/pgstream-flow-2026-11-13/index.html">local proof</a> retains bounded prototype delivery/recovery evidence. The <a href="../../../reports/tenancy/pgstream-idiomatic-2026-11-14/index.html">canonical report</a> owns later source-scoped runtime/integration qualification and operating limits; prototype evidence does not qualify capacity. Supersedes the immediate SQL-polling/NOTIFY and paged-roster tuning priority in <code>d6-sql-reader-transport</code>, <code>d6-paged-backstop</code>, <code>feed-slot-advance-idle</code> and <code>cost-proportional-to-activity</code>; retains clinical-write decoupling, B7, isolation, authority, restore and compatibility. Prefer output CDC over an unrecorded direct-RPC chain. Caches may disappear; durable versions/checkpoints, alarm and due state may not. Reuse current durable contracts before adding queues. No paid hosts, old 500 retry, broad acceptance, generic control framework or configuration matrix during this proof. Thin flow and focused controls precede small matched measurements and any later capacity campaign; previous capacity targets remain unproved.</td>
+</tr>
+<tr>
+<td><a id="pgstream-operating-constraints"></a><em>Superseded 2026-11-21 for the evaluator and realtime by <a href="../../30-design/tenancy/multitenancy-decisions.html#writer-driven-transport-direction">writer-driven-transport-direction</a> (adopted); still describes the pgstream feed that the retirement branches remove.</em> <strong>For the pgstream change-delivery batch (<a href="#event-driven-reset">event-driven-reset</a>): pgstream's webhooks land on one receiver in the evaluator role, with no extra broker. Its privileged init (event triggers) runs once per deployment as a separate DBA step, and the running process uses a narrow streaming role, not a database owner; if a narrow role cannot work, the batch reports it and Debezium Server is the fallback. wal2json with <code>output_plugin_libraries</code> set is accepted for deployments. Webhook delivery runs with <code>strict_mode: true</code>. The supported single-host baseline retires synthetic heartbeat rows, pulses and timers, including heartbeat-driven blanket application unavailability, trusted-state invalidation and full-roster recovery. Platform lifecycle remains separate from durable receipt/completion/due and real per-use authority/owner/schema/restore checks. Process health is not proof of delivery; bounded detection of a silently stalled idle feed is no longer claimed. Evaluator and realtime are trusted internal roles; their internal CDC payloads may contain clinical, configuration and completed-output rows. Reuse existing rows and versions. Small hints are an implementation optimization, not a requirement to add sanitized tables or extra reads; current tenant authority and ownership/restore fences remain mandatory at effects.</strong></td>
+<td>maintainer, 2026-11-13; heartbeat retirement clarified 2026-11-15 (chose one receiver in the evaluator role and one-time DBA setup with a narrow streaming role; accepted wal2json, noting Codex's proof already ran it; clarified that the internal roles are trusted across tenants)</td>
+<td><code>event-driven-reset</code> batch</td>
+<td>Codex proof <code>reports/tenancy/pgstream-flow-2026-11-13/</code> ran pgstream v1.6.0 with wal2json 2.7 on PostgreSQL 16.16 and <code>output_plugin_libraries=wal2json</code>. Documented and source-read on the web, cited 2026-11-13 (alignment <code>claude/change-delivery-options-20261113</code> <code>2f62f694</code>, not run): wal2json only; init needs a superuser for event triggers; default (non-strict) webhook delivery drops a 4xx and still checkpoints (<code>webhook_notifier.go:79-80</code>, <code>:217-220</code>); serial webhooks stop after 3 retries; <code>/health</code> always 200; single process only. Multitenant only.</td>
+</tr>
+<tr>
+<td><a id="evaluator-platform-restart"></a><em>Superseded with pgstream retirement by <a href="../../30-design/tenancy/multitenancy-decisions.html#writer-driven-transport-direction">writer-driven transport</a>.</em> <strong>Separate pgstream restart custody from evaluator process lifetime. Assess pgstream as a separately restarted service that delivers to the evaluator receiver; a pgstream restart does not by itself require evaluator exit.</strong></td>
+<td>maintainer, 2026-11-15 clarification; recovery lane owns topology and protocol assessment</td>
+<td><a href="#pgstream-operating-constraints">pgstream operating constraints</a>, multitenant recovery</td>
+<td>Platform-managed pgstream and the evaluator private receiver are implemented on local branches. Separately attributed restart, durable catch-up, missing-slot refusal and schema/receipt recovery evidence is linked from <a href="../../30-design/tenancy/execution-log.html">the execution log</a>; final candidate and capacity acceptance remain separate. Existing trust conventions, one intake owner, current authority, ownership/restore fences, due work and per-tenant isolation remain mandatory. Overload alone is not a confirmed stall. Current custody: <code>externals/work/HANDOFF-switch-over-finish-2026-11-15.md</code>.</td>
+</tr>
+<tr>
+<td><a id="single-host-streaming-first"></a><strong>Qualify a simple single-host evaluator/realtime baseline first and explore 10,000 synthetic tenants using existing Unix-domain-socket interfaces where supported. Kubernetes, multihost operating models and selected-v2/desired-N/HOLD/platform-recommission expansion continue as parallel research; they are not prerequisites to supported baseline testing or qualification.</strong></td>
+<td>maintainer, 2026-11-15, clarified to minimize deliverables and process overhead</td>
+<td>Streaming baseline, experiments and qualification</td>
+<td>Use the existing runnable configuration, runner, authority and durable receipt/completion/due/restore/notification contracts. Declare every actual transport, including pgstream private HTTP; do not add a proxy, supervisor or configuration layer merely to label the topology all-UDS. Keep one implementation outcome, concise evidence in existing records and one coherent final baseline-candidate campaign. Independent finite experiments continue while research is unfinished. Preserve entered inputs, original bounds and cleanup; source or optional metric gaps never become passes. Remote runs may proceed as needed within the active owner’s explicit authorization, budget/time ledger and actual tool review; this architecture decision grants no separate spend.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="from-internal-stream-coverage-and-mechanism-retirement-2026-11-16">From: Internal stream coverage and mechanism retirement (2026-11-16)<a class="headerlink" href="#from-internal-stream-coverage-and-mechanism-retirement-2026-11-16" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Date / authority</th>
+<th>Direction and enduring obligations</th>
+<th>Implementation and evidence boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="stream-native-coverage-direction"></a><em>The connector-framing investigation applied to pgstream, retired by <a href="../../30-design/tenancy/multitenancy-decisions.html#writer-driven-transport-direction">writer-driven transport</a>. Public history keeps the <a href="../../30-design/tenancy/multitenancy-decisions.html#multitenant-requires-write-clock">tenant write clock</a>.</em> 2026-11-16, maintainer direction relayed through coordinated source/records owners</td>
+<td>Evaluate PostgreSQL committed-stream ownership of internal transaction ordering/coverage instead of treating the application clock-table seal as permanent architecture. Evaluator owns durable accepted-versus-completed work, bounded clinical state and due obligations; realtime consumes completed output under current authority. Clinical time, public legacy history, insertion ordering and internal stream positions remain separate. Preserve clinical correctness, isolation, authorization, restore, durable acknowledgement and supported clients.</td>
+<td>Qualified c31 still depends on clock-event sealing and observed clock floors (<code>clinical-stream-sql.js:30–41</code>); its qualification remains valid. A connector-framed replacement is <strong>proposed, unimplemented and unqualified</strong> pending actual pinned transaction framing, complete commits, rollback, replay/ACK, same-LSN rows, snapshot overlap and source/restore-generation controls. The <a href="../../30-design/tenancy/evaluator-realtime-communication.html#transaction-coverage-and-mechanism-retirement">communication contract</a> owns this boundary. No new CDC engine, general event log, per-tenant slots or opaque cursors are adopted.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="from-single-evaluator-efficiency-priority-2026-11-16">From: Single-evaluator efficiency priority (2026-11-16)<a class="headerlink" href="#from-single-evaluator-efficiency-priority-2026-11-16" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Date / authority</th>
+<th>Direction</th>
+<th>Scope and evidence boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="single-evaluator-efficiency-priority"></a>2026-11-16, maintainer request in architecture review</td>
+<td>Prioritize one evaluator's efficiency while preserving future horizontal evaluator execution and the 100,000-plus-tenant fleet path. Reconcile evaluator, realtime and REST responsibilities; make keep/remove/regroup choices, ongoing coverage and next measurements concrete in existing architecture documents. Use a fresh-context chat for the continuation.</td>
+<td>The <a href="../../30-design/tenancy/evaluator-realtime-communication.html#single-evaluator-efficiency-plan">execution plan</a> owns the proposed comparisons and ordering. Preserve pgstream, durable accepted/completed work, clinical/due/recovery correctness, current authority and supported clients. Compare released incremental and coalesced-snapshot implementations before adopting a winner. This request adopts an execution priority, not a snapshot replacement, new CDC engine, capacity claim or additional paid allocation. Existing source/operating owners retain their entered work and cleanup.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="from-efficient-single-host-streaming-remove-serial-machinery-2026-11-17">From: Efficient single-host streaming: remove serial machinery (2026-11-17)<a class="headerlink" href="#from-efficient-single-host-streaming-remove-serial-machinery-2026-11-17" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Date / authority</th>
+<th>Decision</th>
+<th>Scope and evidence boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="private-stream-router"></a><em>Retired 2026-11-21 by <a href="../../30-design/tenancy/multitenancy-decisions.html#writer-driven-transport-direction">writer-driven-transport-direction</a>: without a stream there is no K&gt;1 stream routing to decide.</em> 2026-11-17, maintainer; <strong>decision deferred, research continuing</strong>; preferred shape recorded</td>
+<td><strong>Deferred: evaluator routing for K &gt; 1. Preferred shape when it is needed: producer → private stream router → owning evaluator, with stock producer components and no patched producer.</strong> Until then K = 1 needs no routing (<a href="../../30-design/tenancy/multitenancy-decisions.html#static-hash-ownership">static-hash-ownership</a>: not urgent). (1) pgstream posts to one private proxy. This proxy is separate from the public edge proxy: a separate deliverable, configuration and instance. (2) The router reads the tenant from the request <strong>body</strong>, computes the owner with the same function as <a href="../../30-design/tenancy/multitenancy-decisions.html#static-hash-ownership">static-hash-ownership</a> (<code>lib/pool-membership/slice.js</code>, <code>sha256-modulo-v1</code>), and proxies the request to that evaluator. The evaluator's response is the acknowledgement; the router never retries to another owner. (3) The router is nginx with njs (<code>js_content</code> reads the body, then an internal redirect to a per-owner <code>proxy_pass</code>) or a small Node proxy, with a conformance test against <code>slice.js</code>. Prefer njs's QuickJS engine (<code>js_engine qjs;</code>, ES <code>import</code>, BigInt), which runs the <code>slice.js</code> arithmetic unchanged. Stock pgstream sends up to 10 concurrent requests per webhook URL by default (<code>URLWorkerCount</code>), so per-tenant order through one router URL needs a worker count of 1 or another ordering guarantee. nginx <code>auth_request</code> cannot do this: the subrequest receives no body. (4) The design uses stock pgstream only. The local framing and slicing commits (<code>6bea476</code>, <code>fdc4bb1</code>, <code>e0dcdb9</code>, <code>af590c5</code>) will not go upstream and the target must not depend on them; the forked binary stays the incumbent until a replacement qualifies. Transaction completeness then needs an application commit marker (a transactional logical message per write transaction) or an own pgoutput consumer; that choice is separate. (5) Deployment shape is open: a standalone router, or <strong>colocated</strong> with each evaluator (nginx in the same pod or host proxies to its local evaluator or to the owning peer, mesh-like). Colocation may suit Kubernetes, where it avoids a second Deployment; compare its failure behaviour and configuration surface with the standalone router. (6) Evaluating every row in every evaluator and dropping the rest (<code>full-filter</code>) remains the comparison arm. (7) Other candidates under research: per-evaluator PostgreSQL publications with row filters (the database routes; needs a pgoutput consumer and a stored bucket column); HAProxy body routing through a tenant map; Debezium Server in place of pgstream, which a reproduced spike found covers three of the four local pgstream commits with stock configuration (BEGIN/END with per-instance event counts, strict stop, routing by row-filtered publications with one instance per evaluator) but not one transaction per request, so the receiver must reassemble transactions and drop at-least-once duplicates (<code>artifacts/debezium-spike-20261117/RESULTS.md</code>, local; experimental brief <code>HANDOFF-mt-debezium-producer-experiment-2026-11-17.md</code>); a tenant-keyed broker, which the standing no-broker constraint excludes unless reopened.</td>
+<td>Multitenant only; single-tenant sites have one evaluator and no router. <strong>Reproduced</strong> in a disposable container spike (nginx 1.27.5 with bundled njs, Node 24 stubs, synthetic bodies; <code>/mnt/data/nightscout-workspace/artifacts/private-stream-router-spike-20261117/RESULTS.md</code>, local): <code>auth_request</code> with the body passed to the resolver timed out (<code>auth request unexpected status: 504</code>, client 500); the njs router sent four tenants to the same ordinals as the Node reference, carried 57-byte and 200,062-byte bodies (including chunked) intact, answered 400 without a tenant, and returned 502 with no fallback when the owner was down. A follow-up check ran the BigInt slice under <code>js_engine qjs</code> (njs 0.8.10) and matched the Node result. UNMEASURED: stock pgstream delivery order and concurrency per URL, whether logical messages reach webhook subscribers, throughput and latency through the router, connect-timeout tuning, and the colocated shape. Brief: <code>HANDOFF-mt-fence-residue-retirement-2026-11-17.md</code>, R10.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="from-real-run-completion-and-coordination-2026-11-18">From: Real-run completion and coordination (2026-11-18)<a class="headerlink" href="#from-real-run-completion-and-coordination-2026-11-18" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Decision as it stands</th>
+<th>Authority</th>
+<th>Scope and limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="stream-source-identity-in-data"></a><em>Historical pgstream identity contract. <a href="../../30-design/tenancy/multitenancy-decisions.html#writer-driven-transport-direction">writer-driven transport</a> retired the slot and receiver.</em> <strong>The deployment no longer pins the database's stream identity (<code>nativeSelection</code>/<code>nativeSource</code> in role documents, checked by <code>lib/tenant-lifecycle/native-selection.js</code>). The identity the saved stream state already records per tenant in PostgreSQL (system identifier, timeline, database, slot) stays the only one. A replaced database (restore, point-in-time recovery, failover) is handled by the existing recovery: a source mismatch resets and re-bootstraps that tenant, a missing slot goes through snapshot recovery, and a role that exits is restarted by the platform's restart policy. No new code and no refusal that needs a config change.</strong></td>
+<td>Maintainer, 2026-11-19 ("it's ok if an entire DB restore invalidates a database and causes evaluator to crash and restart, and then it recovers automatically … isn't this a separation of concerns, orchestration issue? this is why we have a restart policy")</td>
+<td>Multitenant. Basis (read-derived at core <code>d83c5cc4d</code>): data-level identity <code>lib/storage/clinical-stream-state.js:54,132</code>; reset on source mismatch <code>lib/storage/postgres-durable-replay.js:339-346</code>; absent slot <code>lib/pgstream/snapshot-recovery.js:80</code>; deployment pin <code>native-selection.js:33-37</code>, written by deploy <code>registry-bootstrap.js:29</code> from the live database (<code>bootstrap.js:134</code>), which is why role documents were copied out of a Pod (lane P mismatch 1, <code>HANDOFF-platform-p-2026-11-19.md</code>, local). Settles recommission's use of the pin the same way. Lane C deletes it.</td>
+</tr>
+<tr>
+<td><a id="ack-path-tenant-independent"></a><em>The webhook and receipt pool here belonged to pgstream, retired by <a href="../../30-design/tenancy/multitenancy-decisions.html#writer-driven-transport-direction">writer-driven transport</a>. Tenant-local recovery remains required.</em> <strong>A webhook acknowledgement waits only on that transaction's durable receipt. Recovery of one tenant never blocks acknowledgement or work for another tenant; tenant admission happens after receipt, from the wake; the receiver does not share a connection pool with evaluation. A registry change invalidates only the tenants it addresses. Fixed now on architecture grounds, with restore-fencing controls; cold-start lock waits are measured alongside.</strong></td>
+<td>Maintainer, 2026-11-19</td>
+<td>Applies <a href="../../30-design/tenancy/multitenancy-decisions.html#architecture-justified-removal">architecture-justified-removal</a>, <a href="../../30-design/tenancy/multitenancy-decisions.html#tenant-defect-tenant-scoped">tenant-defect-tenant-scoped</a> and <a href="../../30-design/tenancy/multitenancy-decisions.html#boot-independent-of-tenants">boot-independent-of-tenants</a>. Basis (read-derived at core <code>5d248eac</code>): one advisory lock key per consumer is taken exclusively by per-tenant snapshot recovery (<code>lib/pgstream/snapshot-recovery.js:95</code>) and in shared mode by every acknowledgement (<code>lib/storage/clinical-stream-sql.js:40</code>); serial demand admission runs inside the response (<code>lib/server/serve/evaluator-preview.js:214</code>). Leading, unconfirmed hypothesis for the intermittent replication sender timeout.</td>
+</tr>
+<tr>
+<td><a id="vcpool-proof-role"></a><em>The <a href="../../30-design/tenancy/multitenancy-decisions.html#platform-verification-removal">platform-verification removal</a> retired this certificate for all serving roles.</em> <strong>vcpool checks the platform proof at start like the other serving roles.</strong> The proof role set gains <code>vcpool</code>; vcpool's own catalogue screen leaves its serving path. Owner and admin keep their screens because they are platform tooling and admin is the verifier.</td>
+<td>Maintainer, 2026-11-18 (adopted recommendation on census A-14)</td>
+<td>Applies <a href="../../30-design/tenancy/multitenancy-decisions.html#platform-application-boundary">platform-application-boundary</a> and <a href="../../30-design/tenancy/multitenancy-decisions.html#catalogue-verification-admin-owned">catalogue-verification-admin-owned</a>.</td>
+</tr>
+<tr>
+<td><a id="devicestatus-hour-chunks"></a><em>Superseded 2026-11-25 by <a href="../../30-design/tenancy/multitenancy-decisions.html#devicestatus-tenant-day-seal">devicestatus-tenant-day-seal</a>.</em> <strong>Build stage 2 of the <a href="../../30-design/tenancy/storage-layout-proposal-2026-11-23.html">storage layout proposal</a>: multitenant device status is stored as one row per (tenant, hour) holding that hour's documents as one compressed JSON text value, with a slim identity index for <code>_id</code> and <code>identifier</code>. It is adopted into a candidate only after the proposal's gates pass on it: the contract differential against <code>official/dev</code>, read latency and evaluator CPU per cycle at 1k and 10k, write-path lock hold and chunk-rewrite cost, and per-tenant export and restore.</strong>  <strong>Parked 2026-11-24 under the pass rule set before round 2</strong> (lane D2, core <code>claude/devicestatus-chunks-20261123</code> <code>1aa2e9d06</code>, local <code>HANDOFF-devicestatus-chunks-20261123.md</code>; 1,000 tenants, measured): the contract held, but the evaluator window read p50/p95 went from 22.1/82.3 ms on the current layout to 34.2/113.3 ms (round 1) and 83.2/276.3 ms (round 2, <code>json</code> access re-reads the text), and a 288-document batch held under the write clock went from 44.7 ms to 637.5 ms (quadratic duplicate check as built). Steady-state devicestatus bytes per tenant-day fell 82 % (0.885 → 0.157 MB, round 1). v1 and v3 reads were 2–4× faster. Revisit only with a per-document header beside the text so the window filters without reading documents.**</td>
+<td>Maintainer, 2026-11-23 ("start stage 2 of the storage proposal")</td>
+<td>Multitenant PostgreSQL only; MongoDB single tenant unchanged (<a href="../../30-design/tenancy/multitenancy-decisions.html#d4">d4</a>); schema changes in place (<a href="../../30-design/tenancy/multitenancy-decisions.html#prerelease-schema-in-place">prerelease-schema-in-place</a>). Basis (lane S, local <code>HANDOFF-pg-bytes-20261123.md</code>, measured on scratch copies of 100 tenants × 14 days): 187 MB as hour chunks against 825 MB for the body-only layout; device status is about 57 % of current clinical bytes. Stage 1 (typed entries and treatments) is not decided.</td>
+</tr>
+<tr>
+<td><a id="p95-matched-on-fixture-files"></a><em>Superseded the same day by <a href="../../30-design/tenancy/multitenancy-decisions.html#p95-matched-cloud-dropped">p95-matched-cloud-dropped</a>.</em> <strong>The matched 1k p95 comparison restores both arms from fixture files (<a href="../../30-design/tenancy/multitenancy-decisions.html#fixture-files-per-catalogue">fixture-files-per-catalogue</a>) instead of seeding through the API. No further API-seeded attempts.</strong></td>
+<td>Maintainer, 2026-11-27 (R3)</td>
+<td>Capacity harness, multitenant. Basis: two attempts stopped before scoring while preparing data (<code>STORAGE_BUSY</code> 503s at 16 seed workers; a primer refusal at 4), local <code>BRIEF-join-takeover-20261126.md</code>. Waits on lane F's 200-tenant restore.</td>
+</tr>
+<tr>
+<td><a id="fresh-fixture-per-campaign"></a><em>Superseded 2026-11-27 by <a href="../../30-design/tenancy/multitenancy-decisions.html#fixture-files-per-catalogue">fixture-files-per-catalogue</a>.</em> <strong>Each capacity campaign builds its fixture fresh from the generator with a bulk builder (in-cluster COPY as a trusted role in the disposable test cluster, schema from the selected catalogue, page checksums on at initdb), provided a 10k build to a verified, usable fixture measures under about 45 minutes. Parent archives, child snapshots and the 24-hour continuation limit are then retired, and gap fill at restore is not built.</strong></td>
+<td>Maintainer, 2026-11-25 ("faster bulk import/seed should help/stack … accepted")</td>
+<td>Capacity harness. Amends <a href="../../30-design/tenancy/multitenancy-decisions.html#platform-backup-and-test-fixtures">platform-backup-and-test-fixtures</a> (fixtures are regenerated, not carried forward through migration) and narrows <a href="../../30-design/tenancy/multitenancy-decisions.html#fixture-attestation-witness">fixture-attestation-witness</a> to the build-time attestation and indexed witnesses. Basis: today's 10k fixture took about 2.5 h through 16 API workers at about 2,155 rows/s (measured); the storage-path history loader's recorded rate was about 1,925/s, so it is parked. The bulk rate is unmeasured; until it is, the continuation path stays available.</td>
+</tr>
+<tr>
+<td><a id="metrics-endpoint-deferred"></a><em>Superseded 2026-11-20 by <a href="../../30-design/tenancy/multitenancy-decisions.html#prometheus-metrics-narrow">prometheus-metrics-narrow</a>.</em> <strong>deferred: No <code>/metrics</code> endpoint work now. Prometheus is adopted when it makes a run or an operator task easier. The run's verdicts keep coming from per-input events, which aggregates cannot replace.</strong></td>
+<td>Maintainer, 2026-11-19 ("unclear that this accelerates velocity towards our objectives")</td>
+<td>The objectives it is weighed against: vary load, request rate and tenant count to understand scaling and capacity, and establish a stable reproducible baseline for qualification. Resource figures already come from kube-state-metrics/cAdvisor per <a href="../../30-design/tenancy/multitenancy-decisions.html#kubernetes-idiomatic-operations">kubernetes-idiomatic-operations</a>.</td>
+</tr>
+<tr>
+<td><a id="plannable-scale-campaign"></a><strong>Plannable horizontal scale on one database is pursued end-state first. The enablers and every latency fix are built concurrently, each fix in its own worktree behind one temporary switch with a predicted effect; whatever passes its correctness gates by a join cutoff joins one image, and a late fix joins the next window instead of holding this one. The end state is tested in that image with all fixes on and all off; the campaign then backs down one switch at a time only where a point fails or a predicted gain does not show, and a fix whose own on/off pair misses its prediction is not merged. Latency is measured from what the product knows at completion plus an offline oracle, not a polling observer. Performance is tested only at the join; correctness, isolation and clinical oracles stay complete and strict for every fix and in every tier.</strong></td>
+<td>Maintainer, 2026-11-21; discovery spend ceiling $40, teardown by 09:00 PST 2026-11-22, and the maintainer is asked before either changes rather than workloads being dropped. Amended the same day (maintainer): looping-shape fixture for the end state; build every fix at once, join, test the end state, back down from failing evidence ("go to the end-state as fast as possible, using concurrent development and minimal targeted testing, then join and test the end result")</td>
+<td>Multitenant. Applies <a href="../../30-design/tenancy/multitenancy-decisions.html#capacity-test-tiers">capacity-test-tiers</a> and <a href="../../30-design/tenancy/multitenancy-decisions.html#cluster-fan-out-testing">cluster-fan-out-testing</a>: small checks run free on the existing cluster; clean CPU figures and the 10,000-tenant point use temporary dedicated pools pinned to one CPU model. End-state point: 10,000 tenants on the looping-shape fixture (2-day window of SGV, devicestatus at loop cadence and size, a hundred or more treatments a day, realistic profiles; some tenants CGM-only), realistic cadence re-derived from that fixture, evaluator K=8. The SGV-heavy 2-day fixture (<code>synthetic-history-2d-v1</code>) is used only for comparison with earlier runs; a small set of deep-history tenants (months) is added for upload-path cost. Brief: local <code>artifacts/handoffs/BRIEF-mt-plannable-scale-20261121.md</code>.</td>
+</tr>
+<tr>
+<td><a id="restore-candidate-frozen"></a><em>Candidate selection for subsequent discovery is superseded by <a href="../../30-design/tenancy/multitenancy-decisions.html#concurrent-capacity-axes">concurrent-capacity-axes</a>; this frozen candidate and its evidence retain their original scope.</em> <strong>The selected candidate was the restore branch (core <code>codex/restore-window-retirement-20261118</code>, which carries Lane 1, S and P) joined with the K1 deploy profile and the alignment K1 helper (which carries the outcome gate and the tooling simplification).</strong> Versioned output is now <a href="../../30-design/tenancy/multitenancy-decisions.html#versioned-output-deferred">deferred</a>.</td>
+<td>Maintainer, 2026-11-18 (original frozen candidate; later superseded for subsequent discovery)</td>
+<td>Anchors at recording: core restore <code>bbc99a85</code>, deploy restore <code>0ed89577</code>, deploy K1 <code>ee986df2</code>, alignment K1 helper <code>bfcc9373</code>. One acceptance campaign runs on each coherent frozen application candidate; a helper change does not repeat it.</td>
+</tr>
+<tr>
+<td><a id="local-10k-release"></a><strong>Local 10,000-tenant realistic-mix point runs now on the a72 reference, reported under the current gate and, once available, re-reduced under <a href="../../30-design/tenancy/multitenancy-decisions.html#outcome-evaluator-gate">outcome-evaluator-gate</a>.</strong> The comparison review happens on the 10,000 result.</td>
+<td>Maintainer, 2026-11-18 (adopted P3)</td>
+<td>Releases the comparison-review hold. Follows <a href="../../30-design/tenancy/multitenancy-decisions.html#performance-signals-not-gates">performance-signals-not-gates</a>. Uses the existing frozen instrument, explicit allocation and finite clocks; effective limits are explained before preparation. A refusal before traffic gets one focused fix and one rerun; a second refusal of the same kind goes to the coordinator. Does not interrupt any entered run.</td>
+</tr>
+<tr>
+<td><a id="latency-lane-held"></a><strong>The separate durable-intake latency lane remains held.</strong> Its former restriction of the next performance figures to the frozen candidate's Kubernetes 1,000 and local 10,000 runs is superseded by <a href="../../30-design/tenancy/multitenancy-decisions.html#concurrent-capacity-axes">concurrent-capacity-axes</a>: throughput and latency are measured within the workload capabilities.</td>
+<td>Maintainer, 2026-11-18; narrowed by the later concurrent campaign instruction</td>
+<td>Applies <a href="../../30-design/tenancy/multitenancy-decisions.html#operable-architecture-first">operable-architecture-first</a>. The separate proposal stays at <code>/mnt/data/nightscout-workspace/artifacts/latency-review-20261118/</code> (local).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="from-path-to-production-readiness-2026-11-28">From: Path to production readiness (2026-11-28)<a class="headerlink" href="#from-path-to-production-readiness-2026-11-28" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Decision as it stands</th>
+<th>Authority</th>
+<th>Scope and limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="partitioning-after-depth-measurement"></a><em>Superseded 2026-11-28 by <a href="../../30-design/tenancy/multitenancy-decisions.html#round3-evidence-pruned">round3-evidence-pruned</a>: no partitioning is planned and lane W does not run; partitioning returns only for a measured defect.</em> <strong>Round 3 adds no table partitioning for entries or treatments. Lane W measures report and cold-history reads at 28:1 memory on the round-3 freeze; if the maintainer finds them too slow, round 4 adds hash partitions by tenant (every unique key already leads with the tenant) and a one-time ordered rewrite of closed months (the 30-day edit window makes them read-only). Time-range partitioning is not used for these tables.</strong></td>
+<td>Maintainer, 2026-11-28</td>
+<td>Multitenant storage. Basis: lane D measured every v1 client read fixed with depth and tens of ms p95 at 28:1 (<code>57ce4490f</code>); reports cost about 5 pages per row. A partitioned unique index must include the partition key, which is why device status needs a procedural cross-tier identity check today.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="from-round-3-plan-rulings-2026-11-28-later">From: Round-3 plan rulings (2026-11-28, later)<a class="headerlink" href="#from-round-3-plan-rulings-2026-11-28-later" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Decision as it stands</th>
+<th>Authority</th>
+<th>Scope and limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="k-1k-segment-built"></a><strong>The round-3 K run opens with the 1k served segment on the same restore as the 3k window, as <a href="../../30-design/tenancy/multitenancy-decisions.html#performance-track-first">performance-track-first</a> set out. Lane H builds it before K: the harness lifts its refusal of <code>nextPoints</code> on fresh-copy fixtures (<code>tools/mt-bench/kubernetes/campaign.py:588</code>, <code>STANDARD_FRESH_COPY_POINTS</code>) so that one restore serves a 1k point and then the 3k point. The sizing model has two points on the round-3 catalogue.</strong></td>
+<td>Maintainer, 2026-11-28 ("H builds it before K")</td>
+<td>Track 1. Withdraws the acceptance of H's omission (H's handoff: the segment "needs a second load point on the same restore"). H does it beside I3 phase 2 so it adds to the critical path only if it outlasts the freeze and H6.</td>
+</tr>
+<tr>
+<td><a id="k-1k-shakeout-first"></a><strong>K starts as a fresh agent with a rebuilt brief. Its first step is a short 1k-only point on the same 3k fresh-copy restore. That point confirms the restore, the import-tail admission (H9b), the follower set with the bounded score poller, and that every signal producer K's sizing model needs reports a value: per-role CPU and memory, PostgreSQL CPU, WAL, block reads, connections and follower lag. Only then does K run the full case (1k segment, 3k window, rolling restart). A shake-out miss is fix-and-rerun on the prepaid pair, not a K result.</strong></td>
+<td>Maintainer, 2026-11-28 (night, session f1: "1k shake-out first")</td>
+<td>Track 1, lane K. Adds to <a href="#k-1k-segment-built">k-1k-segment-built</a>. Basis, read-derived from the lane H and coordinator handoffs: the two-point restore was unit-tested only; H9b and H11 stage 1 on the freeze images had no live run; the poller fix had not landed when this was recorded; <code>roleUsage</code> is UNMEASURED on kind. Lane H's part-2 agent closes after the poller fix and the kind rerun, and does not continue into K.</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.indexes", "navigation.prune", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+  
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  
+
+  </body>
+</html>

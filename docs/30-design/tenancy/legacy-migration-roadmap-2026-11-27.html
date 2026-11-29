@@ -1,0 +1,7312 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Contributor workspace for the Nightscout ecosystem alignment programme">
+      
+      
+      
+        <link rel="canonical" href="https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.html">
+      
+      
+        <link rel="prev" href="k1-capacity-test-plan-2026-11-19.html">
+      
+      
+        <link rel="next" href="m4-client-binary-lab-packet-2026-11-06.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>From tenant-per-pod to multitenant: the adoption roadmap - Nightscout ecosystem alignment</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <meta name="robots" content="noindex, nofollow">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#from-tenant-per-pod-to-multitenant-the-adoption-roadmap" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../../index.html" title="Nightscout ecosystem alignment" class="md-header__button md-logo" aria-label="Nightscout ecosystem alignment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Nightscout ecosystem alignment
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              From tenant-per-pod to multitenant: the adoption roadmap
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    rag-nightscout-ecosystem-alignment
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../index.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../00-overview/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Overview
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../releases/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Releases
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../queue/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Queue
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  docs/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../mapping/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  mapping/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../reports/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  reports/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../tools/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  tools/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../traceability/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  traceability/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../visualizations/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  visualizations/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../site/pages/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Pages
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../.github/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  More
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../index.html" title="Nightscout ecosystem alignment" class="md-nav__button md-logo" aria-label="Nightscout ecosystem alignment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Nightscout ecosystem alignment
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    rag-nightscout-ecosystem-alignment
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../00-overview/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../releases/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releases
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../queue/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Queue
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    docs/
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    docs/
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CONTINUATION-PROMPTS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Continuation Prompts for Nightscout Ecosystem Work
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DIGITAL-RIGHTS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Digital Rights and Legal Protections for Open-Source Diabetes Software
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../INTEGRATION-MULTIFACTORED-FACTSLOADERS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BabelBetes Integration &amp; Multifactored FactsLoader Implementation Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../LITERATE-TRACEABLE-SYSTEM-PROPOSAL.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Proposal: Literate Programming &amp; Traceable System for Nightscout Ecosystem
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../NIGHTSCOUT-SDQCTL-GUIDE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sdqctl Workflow Guide for Nightscout Ecosystem
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../OPEN-QUESTIONS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Open Questions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../PLATFORM-AND-SKILLS-ANALYSIS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Analysis: Platform &amp; Skills for SDLC Automation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../PR-8421-reviewers-guide.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reviewer's Guide: PR #8421 - MongoDB 5.x Modernization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../STPA-ROADMAP.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    STPA Improvement Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../STPA-USAGE-GUIDE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    STPA Usage Guide for Nightscout Ecosystem
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../TOOLING-GUIDE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tooling Guide: Enhanced Traceability and Verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../TOOLING-QUICKREF.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick Reference: Tooling for AI Agents and Interactive Use
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../WORKFLOW-USAGE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Workflow Usage Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../aaps-profile-edit-diagnosis-2026-04-20.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AAPS Profile-Edit Sync Diagnosis — Discord Report Follow-up
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../aaps-profile-sync-impact-analysis-2026-04-20.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AAPS Profile Sync to Nightscout: Impact Analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bug-impact-assessment.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bug Impact Assessment: Experiment Scripts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cgm-remote-monitor-analysis-2026-01-18.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CGM Remote Monitor Analysis - January 18, 2026
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exp-841-850-design.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EXP-841–850: Error Anatomy &amp; Information Budget
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../progress-update-confirmation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress update confirmation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sdqctl-integration-feedback.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sdqctl Integration Feedback Report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../state-of-diabetes-2026.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    State of Diabetes: 2026 Edition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../10-domain/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10-domain/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_24" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    30-design/
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_24" id="__nav_5_24_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_24_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_24">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    30-design/
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cgm-remote-monitor-telemetry-emitter-map-2026-07-16.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cgm-remote-monitor Telemetry Emitter Integration Map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nightscout-adoption-roadmap-2026-09-11.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hub-and-spoke adoption across projects: who builds what, in what order
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nightscout-integration-guide.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nightscout Integration Guide for App Developers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nightscout-telemetry-backend-service-design-2026-07-16.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nightscout Telemetry Backend Service Design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nightscout-telemetry-deployment-lifecycle-examples-2026-07-16.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nightscout Telemetry Deployment Lifecycle Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nightscout-telemetry-implementation-breakdown-2026-07-16.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nightscout Telemetry Implementation Breakdown
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nightscout-telemetry-lifecycle-policy-2026-07-16.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nightscout Telemetry Lifecycle Policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nightscout-telemetry-local-integration-plan-2026-07-16.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nightscout Telemetry Local Integration Plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nightscout-telemetry-scheduling-dedupe-model-2026-07-16.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nightscout Telemetry Scheduling and Dedupe Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ns2parquet-keyed-pseudonyms.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ns2parquet keyed pseudonyms: design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../modernization/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    modernization/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../platform/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    platform/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../remedial/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    remedial/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_24_15" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tenancy/
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_24_15" id="__nav_5_24_15_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_24_15_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_24_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    tenancy/
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="runtime-topology.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant runtime topology
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="sql-and-migration-architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SQL, migrations and tenant recovery architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tenant-admission-and-activity.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tenant admission, activity and recovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="single-and-multitenant-architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Single and multitenant Nightscout: architecture and compatibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="deployment-and-rig-testing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment scenarios and rig testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="evaluator-realtime-communication.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluator, realtime and API communication
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="owner-authority.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tenant owner authority and token verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="m5-m6-decision-list.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M5/M6: current decisions and next review
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="multitenancy-decisions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenancy decisions and architectural contracts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="multitenant-delivery-dashboard.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant delivery dashboard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="multitenant-delivery-roadmap.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant delivery roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="multitenant-integration-batching-plan-2026-11-06.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant integration batching plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="production-critical-path.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From multitenant preview to production
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="selectable-endpoints-and-api-scaling-plan.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Private API composition, deployment bindings and fixed-roster scaling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="deployment-bindings-and-public-names.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment bindings, public names and load behavior
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="architecture-seams-execution-plan-2026-11-05.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture seams and execution-profile integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="bounded-work-brief-2026-11-24.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bounded work: what each operation should cost, and what changes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="candidate-5-nominal-run-plan-2026-11-24.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Planning the next nominal multitenant run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="capacity-question-map.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Capacity question map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="claimed-public-names-and-deploy-companion-2026-11-09.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Claimed public names, the alias registry and the deploy companion: scope split and line of sight
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="contracts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant component contracts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="counter-and-restore-options.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ordering, history and restore responsibilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="decisions-in-force.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant decisions in force
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="derived-output-boundary-2026-11-07.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Derived output ownership: evaluator, realtime and HTTP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="durable-event-delivery-contract-2026-11-06.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Durable event delivery contract for multitenant consumers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="evaluator-scaling-options-2026-11-19.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluator scaling options
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="execution-log.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant execution log
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="fixture-gap-fill-proposal-2026-11-25.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fill a fixture's time gap at restore instead of snapshotting continuations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="k1-capacity-test-plan-2026-11-19.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Proposed K=1 capacity study
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From tenant-per-pod to multitenant: the adoption roadmap
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="legacy-migration-roadmap-2026-11-27.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From tenant-per-pod to multitenant: the adoption roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-the-objective" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. The objective
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-data-volume-where-the-lean-join-leaves-us" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Data volume: where the lean join leaves us
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-credential-continuity-feasible-one-path-missing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Credential continuity: feasible, one path missing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-shadow-migration-components-and-the-one-shared-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Shadow migration: components and the one shared record
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Shadow migration: components and the one shared record">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-loader-sources-one-producer-interface-three-adapters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Loader sources: one producer interface, three adapters
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-the-followers-blind-spots-and-why-the-comparator-is-needed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 The follower's blind spots, and why the comparator is needed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-rollback-two-mechanisms-that-reuse-the-same-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Rollback: two mechanisms that reuse the same tools
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#46-flip-rollback-and-follow-as-decided-maintainer-2026-11-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.6 Flip, rollback and follow, as decided (maintainer, 2026-11-27)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#47-three-independent-controls-maintainer-2026-11-27-supersedes-the-pause-steps-in-46" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.7 Three independent controls (maintainer, 2026-11-27; supersedes the pause steps in 4.6)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#48-settings-cohorts-and-signals-maintainer-2026-11-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.8 Settings, cohorts and signals (maintainer, 2026-11-27)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#49-vendor-sources-at-fleet-scale-maintainer-2026-11-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.9 Vendor sources at fleet scale (maintainer, 2026-11-27)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#410-independent-steps-composed-by-the-platform-maintainer-2026-11-27-supersedes-the-bundled-sequences" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.10 Independent steps, composed by the platform (maintainer, 2026-11-27; supersedes the bundled sequences)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-operator-ergonomics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 Operator ergonomics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44a-operable-by-an-sre-from-a-debug-pod" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4a Operable by an SRE from a debug pod
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45-the-route-a-contract-a-reference-implementation-a-provider-facade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 The route: a contract, a reference implementation, a provider facade
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-tests-that-admit-a-migration-wave-end-state-first" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Tests that admit a migration wave, end state first
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-what-this-changes-in-current-plans" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. What this changes in current plans
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-questions-for-the-maintainer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Questions for the maintainer
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="m4-client-binary-lab-packet-2026-11-06.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M4 existing-client surface: client-binary lab packet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="multitenant-rest-api-delivery-plan-2026-11-04.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant REST v1–v3: design and parallel implementation plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="nightscout-configuration-and-delegation-2026-09-10.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings, extensibility, new data, and delegated access: four open questions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="nightscout-control-plane-reconciliation-2026-09-11.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The earlier control-plane draft and the specifications proposed to supersede it
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="nightscout-seam-ordering-translation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design — how ordering crosses the storage seam
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="nightscout-storage-seam-interface-2026-09-14.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    T1.1 — the storage seam: interface definition and call-site classification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="operations-runbook.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant operations runbook, warm-up plan and migration-rule transition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="realtime-sharding-plan.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Realtime sharding, composition and recovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reports-survey-2026-11-24.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports and statistics survey, for storage tiers and a per-tenant-day summary row
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="storage-boundary-alternatives.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Which tenant boundary buys smaller clinical storage?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="storage-layout-proposal-2026-11-23.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant clinical storage layout: proposal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="storage-tiering-proposal-2026-11-24.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant clinical storage by age: brief and proposal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="storage-volume-from-scratch-brief-2026-11-25.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant storage volume: would we build it the same way again?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tenant-config-schema-2026-10-27.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tenant configuration schema for hosted Nightscout (T30-SCHEMA-CONFIG)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tenant-owner-config-surface-2026-09-15.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The tenant-owner configuration surface — T3.0's missing schema
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="write-contract-spec-2026-10-07.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WRITE-CONTRACT: the measured write matrix, and one write step behind the storage interface
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="writer-driven-refactor-ledger-2026-11-20.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Writer-driven transport: refactor and retirement ledger
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="diagrams/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    diagrams/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../40-data-pipelines/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    40-data-pipelines/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../40-migration/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    40-migration/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../60-research/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    60-research/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../90-decisions/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    90-decisions/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../_includes/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    _includes/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../analysis/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    analysis/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../architecture/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    architecture/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../archive/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    archive/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../backlogs/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    backlogs/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../guides/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    guides/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../reports/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    reports/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../sdqctl-proposals/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sdqctl-proposals/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../test-reports/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    test-reports/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../visualizations/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    visualizations/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../mapping/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    mapping/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../reports/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    reports/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../tools/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tools/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../traceability/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    traceability/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../visualizations/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    visualizations/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../site/pages/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pages
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../../.github/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    More
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-the-objective" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. The objective
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-data-volume-where-the-lean-join-leaves-us" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Data volume: where the lean join leaves us
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-credential-continuity-feasible-one-path-missing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Credential continuity: feasible, one path missing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-shadow-migration-components-and-the-one-shared-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Shadow migration: components and the one shared record
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Shadow migration: components and the one shared record">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-loader-sources-one-producer-interface-three-adapters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Loader sources: one producer interface, three adapters
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-the-followers-blind-spots-and-why-the-comparator-is-needed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 The follower's blind spots, and why the comparator is needed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-rollback-two-mechanisms-that-reuse-the-same-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Rollback: two mechanisms that reuse the same tools
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#46-flip-rollback-and-follow-as-decided-maintainer-2026-11-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.6 Flip, rollback and follow, as decided (maintainer, 2026-11-27)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#47-three-independent-controls-maintainer-2026-11-27-supersedes-the-pause-steps-in-46" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.7 Three independent controls (maintainer, 2026-11-27; supersedes the pause steps in 4.6)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#48-settings-cohorts-and-signals-maintainer-2026-11-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.8 Settings, cohorts and signals (maintainer, 2026-11-27)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#49-vendor-sources-at-fleet-scale-maintainer-2026-11-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.9 Vendor sources at fleet scale (maintainer, 2026-11-27)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#410-independent-steps-composed-by-the-platform-maintainer-2026-11-27-supersedes-the-bundled-sequences" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.10 Independent steps, composed by the platform (maintainer, 2026-11-27; supersedes the bundled sequences)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-operator-ergonomics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 Operator ergonomics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44a-operable-by-an-sre-from-a-debug-pod" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4a Operable by an SRE from a debug pod
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45-the-route-a-contract-a-reference-implementation-a-provider-facade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 The route: a contract, a reference implementation, a provider facade
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-tests-that-admit-a-migration-wave-end-state-first" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Tests that admit a migration wave, end state first
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-what-this-changes-in-current-plans" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. What this changes in current plans
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-questions-for-the-maintainer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Questions for the maintainer
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="from-tenant-per-pod-to-multitenant-the-adoption-roadmap">From tenant-per-pod to multitenant: the adoption roadmap<a class="headerlink" href="#from-tenant-per-pod-to-multitenant-the-adoption-roadmap" title="Permanent link">&para;</a></h1>
+<div class="admonition note">
+<p class="admonition-title">Record</p>
+<p>Record as of 2026-11-27. A point-in-time document; it is not kept up to date.</p>
+</div>
+<p><em>Design record, 2026-11-27. Maintainer rulings are marked in each section; the rest is proposed.
+Figures are labelled </em><em>measured</em><em> (with their evidence) or </em><em>read-derived</em><em>.</em></p>
+<p><strong>Read this first: the current design.</strong> Sections were added in decision order, and later ones
+supersede earlier ones:
+- <strong>Steps and runbook:</strong> section 4.10 (independent steps composed by the platform). Its "Rulings
+  after LM-K2" give the flip and rollback order.
+- <strong>Controls:</strong> section 4.7 (activity, legacy worker and route are independent).
+- <strong>Settings:</strong> section 4.8 (per-tenant environment, census signals).
+- <strong>Vendor sources:</strong> section 4.9 (jitter and telemetry).
+- <strong>Credentials:</strong> section 3.
+- <strong>Superseded:</strong> the state list and invariant 1 in section 4, section 4.3 (continuous reverse
+  follow), the pause steps in 4.6, and the example flip and rollback early in 4.10.
+- <strong>Lane branches and results:</strong> the <a href="execution-log.html">execution log</a> entry "Legacy move lanes
+  joined and rehearsed" and the queue items <code>LMOVE-*</code> and <code>BFQ-CAP02</code>.</p>
+<h2 id="1-the-objective">1. The objective<a class="headerlink" href="#1-the-objective" title="Permanent link">&para;</a></h2>
+<p>A provider running one Nightscout pod and one MongoDB per family moves those families onto the
+multitenant deployment <strong>without the family changing anything</strong>. Uploaders, followers, watches and
+alarms continue to use the same URL and the same secret or token. Each family can be moved forward or
+back, one at a time, and with evidence that the new copy matches the old one before it serves.</p>
+<p>Capacity is a means, not the goal. The <a href="execution-log.html">5k nominal pass</a> (2026-11-25) already covers
+the largest provider we know of. The 10k point measures headroom at 2× that size. It is a stretch
+benchmark and not on the adoption path.</p>
+<p><strong>Earlier plan:</strong> <a href="../../40-migration/mongodb-to-postgres-hosted-2026-09-15.html">MongoDB to PostgreSQL, the hosted migration (2026-09-15)</a>.
+Its read-only window and credential re-issue are superseded here. Its transform finding (§4.3) and its
+verification checks with deliberate breaks (§6) carry over to the loader and the comparator.</p>
+<p><strong>Working method:</strong> predict the end state, build it as one join, qualify it once, then back down and
+bisect only where the evidence disagrees (<a href="multitenancy-decisions.html#predictable-fixes-then-test">predictable-fixes-then-test</a>).
+Velocity comes from components that do not need to know about each other. Each one can then be tested
+alone and replaced without coordinating with the others.</p>
+<h2 id="2-data-volume-where-the-lean-join-leaves-us">2. Data volume: where the lean join leaves us<a class="headerlink" href="#2-data-volume-where-the-lean-join-leaves-us" title="Permanent link">&para;</a></h2>
+<p>Device status was the largest consumer: <strong>58 % of today's bytes</strong>, 2,396 B per document, 0.916 MB per
+tenant-day (<a href="storage-volume-from-scratch-brief-2026-11-25.html#2-where-todays-bytes-go-measured">storage-volume brief §2</a>).
+The lean join addresses it in step <strong>J4, the tenant-day seal</strong>. Device status stays in ordinary rows for
+72 hours, then each tenant-day is sealed into one zstd-compressed row.</p>
+<table>
+<thead>
+<tr>
+<th>per tenant-day</th>
+<th style="text-align: right;">current layout</th>
+<th style="text-align: right;">lean join</th>
+<th style="text-align: right;">single-site MongoDB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>entries</td>
+<td style="text-align: right;">≈0.37 MB</td>
+<td style="text-align: right;"><strong>0.111 MB</strong> (386 B/row, measured on <code>22642341a</code>)</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>treatments</td>
+<td style="text-align: right;">≈0.29 MB</td>
+<td style="text-align: right;"><strong>0.101 MB</strong> (554 B/row, measured)</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td>device status, after the seal</td>
+<td style="text-align: right;">0.916 MB</td>
+<td style="text-align: right;"><strong>0.054 MB</strong> (150.8 B/doc, measured on <code>611317e48</code>)</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td><strong>total</strong></td>
+<td style="text-align: right;"><strong>≈1.57 MB</strong></td>
+<td style="text-align: right;"><strong>≈0.27 MB</strong>, plus 72 h of unsealed device status</td>
+<td style="text-align: right;">0.24 (zstd) – 0.38 (snappy)</td>
+</tr>
+</tbody>
+</table>
+<p>The current-layout entries and treatments figures are read-derived from the brief's per-row rates.</p>
+<p><strong>What remains uncertain, and how each item is settled:</strong></p>
+<ol>
+<li><strong>The documents are synthetic.</strong> Looping documents repeat more than real ones, so these compressed
+   figures are a best case. <em>Settled by:</em> bytes per uploader type (Loop, AAPS, Trio, xDrip+, CGM only)
+   measured on real-shaped documents. Real data stays outside Git; only aggregates are committed.</li>
+<li><strong>Imported history makes string-id lookups slower.</strong> A lookup by a string <code>_id</code> scans the tenant's
+   sealed days. That took 15 days at 11 ms p95, and is about 24× more arrays for a year (read-derived).
+   Legacy device status is mostly ObjectId-keyed, which looks up by its creation day. <em>Settled by:</em> the
+   same lookup on a tenant with a year of imported history.</li>
+<li><strong>Treatments view trap.</strong> Filtering through the view's computed <code>event_ms</code> takes 315/533 ms p50/p95,
+   against 7/13 ms on typed columns with the document rebuilt in Node (<a href="storage-volume-from-scratch-brief-2026-11-25.html#91-measured-on-the-freeze-2026-11-26">brief §9.1</a>).
+   <em>Settled by:</em> the matched 1k p95 comparison already prepared for the join.</li>
+<li><strong>The 72-hour hot window</strong> is not yet in the bytes. At today's rate it adds roughly 3 × 0.916 MB per
+   active tenant, a fixed amount that does not grow with history (read-derived).</li>
+</ol>
+<p>After these four, volume is at single-site MongoDB parity. Further cuts, such as sealing entries and
+treatments past 90 days or tiering by age, are deferred and are not adoption gates.</p>
+<h2 id="3-credential-continuity-feasible-one-path-missing">3. Credential continuity: feasible, one path missing<a class="headerlink" href="#3-credential-continuity-feasible-one-path-missing" title="Permanent link">&para;</a></h2>
+<p><strong>Read-derived</strong> from the lean join worktree at <code>57ce4490f</code>.</p>
+<p>The shipping single-site token is <code>abbrev(name) + '-' + sha1(sha1(API_SECRET) + subject._id)[0..16]</code>
+(<code>lib/authorization/storage.js:289-290</code>). Multitenant already reproduces it exactly:</p>
+<ul>
+<li><code>lib/secrets/legacy-verifiers.js</code> <code>prepare()</code> stores fingerprints of the root secret's SHA-1 and
+  SHA-512 (the <code>api-secret</code> header forms). For each subject, it stores fingerprints of the same digest
+  and token at every prefix length from 16 to 40. <code>subjectToken()</code> derives the shipping token from the
+  root secret and the subject id.</li>
+<li>Provisioning encrypts the root secret in the secrets component (<code>lib/tenant-registry/provision.js:399-413</code>).
+  <em>Corrected 2026-11-27:</em> at <code>57ce4490f</code> it generates that secret (<code>randomBytes</code>, <code>provision.js:401</code>)
+  and does not accept the operator's value. Lane LM-C added an optional <code>rootSecret</code> (reproduced; see
+  below). The token prefix uses the shipping rule (<code>provision.js:115</code>).</li>
+</ul>
+<p><strong>The gap:</strong> subject ids are always generated. Provisioning uses
+<code>randomUUID().replaceAll('-', '')</code> (<code>provision.js:485-486</code>), and so does subject admin
+(<code>lib/subject-admin/postgres.js:131</code>). Legacy subjects have 24-hex ObjectId <code>_id</code>s. The verifier
+accepts them (<code>NAME = /^[A-Za-z0-9_-]{1,128}$/</code>), but nothing writes a supplied id.</p>
+<p><strong>What carrying over unchanged needs:</strong></p>
+<table>
+<thead>
+<tr>
+<th>piece</th>
+<th>work</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Root <code>API_SECRET</code></td>
+<td>an optional <code>rootSecret</code> on provisioning (added by lane LM-C); the provider has the value in the pod's environment</td>
+</tr>
+<tr>
+<td>Subjects with their legacy <code>_id</code>, name and notes</td>
+<td>one trusted <strong>credential import</strong> step: supplied ids, legacy roles, verifiers prepared from the root, one audit row per subject</td>
+</tr>
+<tr>
+<td>Custom roles and Shiro permissions</td>
+<td>imported as they are (<a href="multitenancy-decisions.html">owner roles accept wildcards</a>)</td>
+</tr>
+<tr>
+<td>Issued JWTs (8 h)</td>
+<td>not carried: they are signed with the tenant's derived key. Clients exchange the unchanged access token again, as they do when a JWT expires. Short-lived web sessions sign in again once</td>
+</tr>
+<tr>
+<td><code>api-secret</code> header and socket secret forms</td>
+<td>none: the SHA-1 and SHA-512 root verifiers cover them</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decided 2026-11-27:</strong> <a href="multitenancy-decisions.html#legacy-move-credentials">legacy-move-credentials</a>
+amends <a href="multitenancy-decisions.html#restore-identity-and-cloning">restore-identity-and-cloning</a>. A
+legacy move carries the root secret, subject ids and roles unchanged. Cloning keeps its rule. The
+credential import is one trusted step with a gate that can fail: an access token from the legacy pod
+authenticates on the migrated tenant as the same subject with the same permissions. Red controls are
+a changed subject id and a changed root secret.</p>
+<p><strong>Built 2026-11-27 (lane LM-C, core <code>claude/lmove-cred-20261127</code> @ <code>79eb45131</code>, not merged):</strong>
+<code>POST /v1/tenants/{id}/credential-import</code>, one transaction, rerun-safe.
+- <strong>Reproduced on PostgreSQL 16.15 with the real api role:</strong> tokens derived by the shipping code
+  authenticate as the same subject with the same permissions through the token exchange, the <code>?token=</code>
+  query, the <code>api-secret</code> header (root SHA-1 and SHA-512) and the socket <code>secret</code>.
+- <strong>Both red controls refuse:</strong> a changed subject id and a changed root secret.
+- <strong>Two constraints on enroll:</strong> it must provision with <code>rootSecret</code>, and it must supply the site's
+  roles (see section 7, question 8).</p>
+<h2 id="4-shadow-migration-components-and-the-one-shared-record">4. Shadow migration: components and the one shared record<a class="headerlink" href="#4-shadow-migration-components-and-the-one-shared-record" title="Permanent link">&para;</a></h2>
+<p><em>The component split below stands. The per-tenant state list and invariant 1's follower sequencing are
+superseded by section 4.10. There is no controller state machine; steps are independent, and the record
+shows state for <code>status</code>.</em></p>
+<p>The aim is loose coupling. Each concern is one component with one verb set, and the components share
+only a <strong>per-tenant migration record</strong> and the <strong>edge route</strong>. None of them calls another.</p>
+<pre class="mermaid"><code>flowchart LR
+  subgraph Legacy pod
+    L[(MongoDB)] --- LP[Nightscout single-site]
+  end
+  subgraph Multitenant
+    MT[(PostgreSQL lean)] --- API[api / evaluator / realtime]
+  end
+  E[Edge: hostname → active side] --&gt; LP
+  E --&gt; API
+  LD[Loader: one-time bulk] --&gt;|COPY| MT
+  L -.export.-&gt; LD
+  F[Follower: vcpool connector] --&gt;|pull, write via API| API
+  LP -.read.-&gt; F
+  C[Comparator: read-only diff] -.-&gt; LP
+  C -.-&gt; API
+  R[(Migration record per tenant)]
+  LD --- R
+  F --- R
+  C --- R
+  E --- R</code></pre>
+<table>
+<thead>
+<tr>
+<th>component</th>
+<th>one job</th>
+<th>reuses</th>
+<th>knows nothing about</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Loader</strong></td>
+<td>one-time bulk population: a legacy source → the catalogue's CSV files → plain <code>COPY</code></td>
+<td><a href="multitenancy-decisions.html#fixture-files-per-catalogue">fixture-files-per-catalogue</a>: capacity fixtures are already checksummed CSV files per layout restored with <code>COPY</code>. The loader is that restore with a different producer (a legacy source instead of the generator), so every capacity run exercises the migration load path</td>
+<td>routing, follow-up sync</td>
+</tr>
+<tr>
+<td><strong>Credential import</strong></td>
+<td>root secret, subjects, roles (section 3)</td>
+<td>provisioning, legacy verifiers</td>
+<td>data</td>
+</tr>
+<tr>
+<td><strong>Follower</strong></td>
+<td>keep the inactive side current</td>
+<td>the tenant connector (<code>lib/tenant-connector/frame.js</code>): nightscout-connect's Nightscout source joined to its Nightscout REST output. Both ends are just Nightscout URLs, so the same pairing runs legacy → multitenant (shadow) and multitenant → legacy (reverse, for rollback)</td>
+<td>the loader; which side is active</td>
+</tr>
+<tr>
+<td><strong>Comparator</strong></td>
+<td>replay the client corpus reads against both sides and diff, including evaluator outputs (pills, alarm states)</td>
+<td><a href="multitenancy-decisions.html#client-corpus-reference">client-corpus-reference</a> and the HTTP differential</td>
+<td>how either side stores data</td>
+</tr>
+<tr>
+<td><strong>Edge route</strong></td>
+<td>send a tenant's hostname to exactly one active side</td>
+<td>deployment ingress (<a href="multitenancy-decisions.html#deployment-ingress-peer-list-trust">peer-list trust</a>)</td>
+<td>data, credentials</td>
+</tr>
+<tr>
+<td><strong>Controller</strong></td>
+<td>apply one verb to one tenant's record; every verb is idempotent and re-runnable</td>
+<td>none: a thin state machine</td>
+<td>component internals</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Per-tenant states.</strong> Each transition is one verb and one record update:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>enrolled → loaded → shadow (route to legacy; MT tenant reachable only internally, no notification
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>                            delivery settings; its vcpool connector following legacy)
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        → verified (a clean comparison; the clean period is a setting, default 24 h, no minimum)
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>        → flipped (route to MT, legacy Deployment scaled to 0, notification settings applied, connector cleared)
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        → retired (legacy Deployment, ConfigMap and database removed after the rollback window)
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>suspend: from any state, stop the connector and the comparator; the active side is unchanged
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>rollback: from flipped, remove MT notification settings, scale legacy to 1, one catch-up MT → legacy,
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>          compare, route back
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>Activity state (active / paused / suspended) is the operator's business control. It is carried over
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>from the legacy site and never toggled by these verbs.
+</code></pre></div>
+<p><strong>Invariants the design depends on (product properties, not process):</strong></p>
+<ol>
+<li><strong>One active side per tenant, by route.</strong> Clients reach a tenant only through the edge, which routes
+   each hostname to one side. The flip is a route change, as in a blue/green cutover, and no write fence
+   is built. Writes still in flight finish on the old side. The controller's ordering keeps them:</li>
+<li>the forward follower keeps running for a drain period after the flip, then its configuration
+     is cleared;</li>
+<li>there is no continuous reverse follow (revised 2026-11-27, section 4.6). A one-time catch-up
+     runs only during a rollback.</li>
+</ol>
+<p>Copying in one direction at a time also prevents echoes. A v1 device-status POST always inserts,
+   so a record copied both ways would be stored twice.
+2. <strong>One notifier per tenant, by data (revised again 2026-11-27).</strong> Only the active side holds
+   notification delivery settings (Pushover, APNs, IFTTT and similar). The shadow tenant gets clinical
+   settings at enroll and delivery settings only at the flip. Its evaluator may run (the comparator can
+   use its alarm state), but it has nothing to deliver through. At the flip the legacy Deployment is
+   scaled to 0. Rollback removes the delivery settings before legacy is scaled back up.
+   <em>An earlier revision used pause for shadow; withdrawn, see section 4.7.</em>
+3. <strong>The record is the only shared state.</strong> Components read it and the controller writes it. A
+   component crash leaves the tenant in a named state, and re-running the verb continues from there.</p>
+<h3 id="41-loader-sources-one-producer-interface-three-adapters">4.1 Loader sources: one producer interface, three adapters<a class="headerlink" href="#41-loader-sources-one-producer-interface-three-adapters" title="Permanent link">&para;</a></h3>
+<p>The loader takes one input, a per-tenant stream of documents by collection. Where that stream comes
+from is an adapter, and the privilege choice is operator configuration, not design. Predictions are
+read-derived.</p>
+<table>
+<thead>
+<tr>
+<th>adapter</th>
+<th>what it reads</th>
+<th>completeness</th>
+<th>speed and cost</th>
+<th>privilege</th>
+<th>predicted use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>MongoDB, per-tenant credentials</strong></td>
+<td>the tenant's own database</td>
+<td>complete: every stored field, <code>auth_subjects</code>/<code>auth_roles</code>, food, activity, settings</td>
+<td>fast (server-side cursor)</td>
+<td>least: one database</td>
+<td><strong>default</strong> for a provider moving its own fleet one tenant at a time</td>
+</tr>
+<tr>
+<td><strong>MongoDB, cluster-wide read role</strong></td>
+<td>every tenant database</td>
+<td>complete</td>
+<td>fastest for a wave: one connection, many tenants</td>
+<td>broad read; run only by the operator, from a short-lived Job</td>
+<td><strong>bulk waves</strong>; the same adapter as above with a different credential</td>
+</tr>
+<tr>
+<td><strong>Legacy REST</strong></td>
+<td>API v1/v3 with the site's secret</td>
+<td>API projections, no hard deletes; auth subjects only through the admin API</td>
+<td>slowest for years of history</td>
+<td>the site's own secret</td>
+<td>sites without database access (self-hosted families moving in) and the <strong>follower</strong></td>
+</tr>
+</tbody>
+</table>
+<p>All three feed the same <code>COPY</code> files and the same comparator. A tenant loaded from MongoDB and
+compared through REST is the strongest check, because the two paths fail differently.</p>
+<h3 id="42-the-followers-blind-spots-and-why-the-comparator-is-needed">4.2 The follower's blind spots, and why the comparator is needed<a class="headerlink" href="#42-the-followers-blind-spots-and-why-the-comparator-is-needed" title="Permanent link">&para;</a></h3>
+<p>The Nightscout source polls API v1 by date (<code>find[date][$gt]</code>, <code>externals/nightscout-connect/lib/sources/nightscout.js</code>).
+It therefore does <strong>not</strong> see edits or deletes of records older than its bookmark (read-derived). API v3
+<code>/history</code> by <code>srvModified</code> would see them. But legacy pods run v15.0.9, where BF-248 (a history reader
+can miss records at a page boundary, <strong>reproduced</strong>) is live. Prediction: the follower keeps new data
+current, and the comparator finds what it misses. A <strong>repair</strong> verb (a re-export of one tenant's
+differing window through the loader) closes the gap. No follower is trusted alone for the flip.</p>
+<h3 id="43-rollback-two-mechanisms-that-reuse-the-same-tools">4.3 Rollback: two mechanisms that reuse the same tools<a class="headerlink" href="#43-rollback-two-mechanisms-that-reuse-the-same-tools" title="Permanent link">&para;</a></h3>
+<p><em>Superseded 2026-11-27 by section 4.6: no continuous reverse follow. The table is kept as the reasoning
+that led there.</em></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>reverse follow</th>
+<th>export replay</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mechanism</td>
+<td>after the flip, the follower runs multitenant → legacy</td>
+<td>export the tenant's changes since the flip from multitenant, load into the legacy MongoDB</td>
+</tr>
+<tr>
+<td>new machinery</td>
+<td>none: the same follower, pointed the other way</td>
+<td>an export → MongoDB writer (the only piece not already built)</td>
+</tr>
+<tr>
+<td>rollback time</td>
+<td>a route flip, once the follower has caught up (minutes)</td>
+<td>export plus load (minutes to an hour per tenant, predicted)</td>
+</tr>
+<tr>
+<td>blind spots</td>
+<td>the same as 4.2: edits and deletes of old records</td>
+<td>none within the window; the export is complete</td>
+</tr>
+<tr>
+<td>operator confidence</td>
+<td>the comparator runs in the reverse direction and shows "legacy is current" before rollback is offered</td>
+<td>one command, one receipt</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Recommendation:</strong> reverse follow is the rollback, and export replay is its repair, as in 4.2.
+Together they are one tool set used both ways. Rollback is offered only while the comparator reports
+the legacy side current. The rollback window is a few days, after which the legacy pod is retired.</p>
+<h3 id="46-flip-rollback-and-follow-as-decided-maintainer-2026-11-27">4.6 Flip, rollback and follow, as decided (maintainer, 2026-11-27)<a class="headerlink" href="#46-flip-rollback-and-follow-as-decided-maintainer-2026-11-27" title="Permanent link">&para;</a></h3>
+<p>Each step is an ordinary operation with one owner. Nothing new is coordinated between the two sides.</p>
+<table>
+<thead>
+<tr>
+<th>step</th>
+<th>owner</th>
+<th>operation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>shadow</td>
+<td>controller</td>
+<td>provision, import credentials and clinical settings, carry the activity state, set the tenant's <code>vcpool</code> connector configuration (source = legacy URL and secret)</td>
+</tr>
+<tr>
+<td>flip</td>
+<td>controller, provider adapters</td>
+<td>final comparison runs and must be clean → route the hostname to multitenant → scale the legacy Deployment to 0, keeping its ConfigMap and database → apply notification delivery settings → after the drain, clear the connector</td>
+</tr>
+<tr>
+<td>rollback</td>
+<td>controller, provider adapters</td>
+<td>remove notification delivery settings → scale legacy to 1 → one catch-up multitenant → legacy (a one-shot command or Job) → compare → route back</td>
+</tr>
+<tr>
+<td>retire</td>
+<td>provider adapter</td>
+<td>after the 24–72 h window, delete the legacy Deployment and ConfigMap and drop its database</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Follow runs in the connector pool.</strong> Forward follow is the existing <code>vcpool</code> tenant connector,
+  which pulls an existing Nightscout site into its tenant (<code>MT-CONNECTOR-REVERSE</code>). The controller only
+  sets and clears its configuration. No follower loop runs in the admin process, so admin needs no
+  replica limit.</li>
+<li><strong>Roles and subjects come from the legacy site's API v2,</strong> the one path that works with or without
+  database access.</li>
+<li><strong>The clean period is a setting</strong> (default 24 h, no minimum; 0 means flip on the first clean
+  comparison after catch-up). The receipt states the period used. The flip step runs one final
+  comparison itself, and no age cutoff is configured.</li>
+<li><strong>Follower subject:</strong> nightscout-connect reuses one <code>nightscout-connect-reader</code> subject per source
+  site, creating it once if needed (<code>externals/nightscout-connect/lib/sources/nightscout.js:147-180</code>).
+  The comparator does not compare auth subjects.</li>
+<li><em>Withdrawn by section 4.7:</em> the open item about admitting reads to a paused shadow tenant. Shadow
+  no longer uses pause.</li>
+</ul>
+<h3 id="47-three-independent-controls-maintainer-2026-11-27-supersedes-the-pause-steps-in-46">4.7 Three independent controls (maintainer, 2026-11-27; supersedes the pause steps in 4.6)<a class="headerlink" href="#47-three-independent-controls-maintainer-2026-11-27-supersedes-the-pause-steps-in-46" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>control</th>
+<th>used by</th>
+<th>for</th>
+<th>effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>activity: active, paused, suspended</td>
+<td>operator (owner may pause)</td>
+<td>business policy: subscription, quota, terms of use</td>
+<td>unchanged (<a href="multitenancy-decisions.html#activity-is-pause-suspend">activity-is-pause-suspend</a>, <a href="multitenancy-decisions.html#suspended-refusal-423">suspended-refusal-423</a>)</td>
+</tr>
+<tr>
+<td>legacy worker: Deployment replicas</td>
+<td>provider adapter</td>
+<td>migration</td>
+<td>0 means the legacy side does no work</td>
+</tr>
+<tr>
+<td>route: hostname → backend</td>
+<td>edge (provider or reference)</td>
+<td>migration, rarely changed</td>
+<td>which side clients reach</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Migration never toggles activity state.</strong> It carries the legacy site's state over: a suspended site
+  stays suspended through load and flip, and a flip never unpauses. An operator can stop a tenant on
+  either side at any time (suspend on multitenant, scale to 0 on legacy) without touching the route or
+  the migration record.</li>
+<li><strong>Shadow needs no refusal of client writes or reads.</strong> The route keeps clients on legacy, so nothing
+  but the connector and the comparator reaches the multitenant tenant, on the internal address.</li>
+<li><strong>Pause is not amended.</strong> The read-admission exception discussed for shadow is not needed.</li>
+<li><strong>Cost accepted:</strong> shadow tenants' evaluators run for the clean period, at the ordinary per-tenant cost.</li>
+<li><strong>Known edge:</strong> a legacy site that is paused at migration time gives a paused multitenant tenant,
+  whose connector cannot read its resume point
+  (<a href="multitenancy-decisions.html#connector-pause-gap-accepted">connector-pause-gap-accepted</a>). Load it,
+  then flip; it accepts no new writes worth following beyond uploads.</li>
+<li><strong>Settings split:</strong> clinical settings at enroll, notification delivery settings at the flip (lane LM-S).</li>
+<li><strong>The legacy adapter's scale can be any idempotent provider operation.</strong> For example, where a
+  controller reconciles tenant Deployments from labelled configuration objects, moving the object out of
+  the watch removes the Deployment, and restoring it recreates the Deployment, while the data stays.
+  Rollback and retire then use only the provider's existing controls.</li>
+</ul>
+<h3 id="48-settings-cohorts-and-signals-maintainer-2026-11-27">4.8 Settings, cohorts and signals (maintainer, 2026-11-27)<a class="headerlink" href="#48-settings-cohorts-and-signals-maintainer-2026-11-27" title="Permanent link">&para;</a></h3>
+<p>The settings lane's map (local <code>HANDOFF-lmove-settings-20261127.md</code>, read-derived; extended settings
+empty in registry mode reproduced) found the following:</p>
+<table>
+<thead>
+<tr>
+<th>group</th>
+<th style="text-align: right;">settings</th>
+<th>multitenant home today</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>clinical settings</td>
+<td style="text-align: right;">41</td>
+<td>has a home, but no writer during migration</td>
+</tr>
+<tr>
+<td>access</td>
+<td style="text-align: right;">2</td>
+<td>same</td>
+</tr>
+<tr>
+<td>plugin extended settings</td>
+<td style="text-align: right;">72</td>
+<td>none: registry mode passes <code>{}</code></td>
+</tr>
+<tr>
+<td>notification delivery</td>
+<td style="text-align: right;">15</td>
+<td>none</td>
+</tr>
+<tr>
+<td>data sources other than Nightscout</td>
+<td style="text-align: right;">38</td>
+<td>none</td>
+</tr>
+<tr>
+<td>other</td>
+<td style="text-align: right;">28</td>
+<td>none</td>
+</tr>
+<tr>
+<td>deployment-level, not carried</td>
+<td style="text-align: right;">61</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>One per-tenant environment (decided).</strong> Each tenant stores what its legacy environment held, minus
+  deployment-level settings, with secrets in the secrets component. The api and evaluator run the
+  <strong>single-site settings parser</strong> on it per tenant. Provisioning accepts it at enroll. Anonymous access
+  stays within the d22 floor. This answers the writer, extended-settings, anonymous-access and
+  other-settings questions at once, and applies the rule that multitenant behaves as a single site once instead of per setting.</li>
+<li><strong>Storage:</strong> one row per tenant holding the document. Settings are sparse (a few dozen keys of
+    roughly 230 names) and change rarely. They are read when a tenant loads or its settings change,
+    never per request. At about 1,600 tenants this is megabytes, so typed columns would add schema
+    churn for every plugin setting and save nothing measurable. Typed columns are added only for a
+    setting that is queried across tenants, which has no consumer today (machinery-admission). Clinical
+    rows keep typed columns because their volume matters.</li>
+<li><strong>Signals, not refusals (decided).</strong> No verb refuses a tenant for what it uses. The census
+  (<code>tools/migration/settings-census.js</code>) writes per-tenant signals: delivery in use (Pushover, IFTTT,
+  webhook, Loop APNs), data sources, custom thresholds and anonymous access. The operator builds each
+  cohort by filtering on them. Tenants whose needs are not yet served wait in the list.</li>
+<li><strong>The migration list is a query.</strong> It is generated from the provider's active tenant configuration,
+  so it contains only active sites. No enroll check is needed.</li>
+<li><strong>Default alarms (proposed).</strong> A default multitenant tenant has neither <code>ar2</code> nor <code>simplealarms</code>
+  enabled, so it raises no BG high or low alarm. A single site derives one from <code>ALARM_TYPES</code>
+  (<code>lib/settings.js:247-275</code>: <code>simple</code> when a threshold is set, else <code>predict</code>). The gap comes from
+  multitenant not running the single-site parser. The per-tenant environment closes it, and its gate
+  includes "a default tenant's alarms equal a default single site's". No separate machinery.</li>
+<li><strong>Ordering by fleet use (maintainer input).</strong> Few sites use Pushover or IFTTT. Many use vendor
+  connectors (Dexcom Share, Glooko, LibreLinkUp), and many Loop users depend on Loop APNs. So the
+  connector pool gaining nightscout-connect's other sources (it accepts only <code>nightscout</code> today,
+  <code>lib/tenant-connector/config.js:109-119</code>) is on the critical path. Loop APNs is next, and needs its
+  own discussion. Read-derived: it is request-driven (<code>POST /api/v2/notifications/loop</code>,
+  <code>lib/api2/notifications-v2.js</code>, <code>lib/server/loop.js</code>), so it belongs to the api role with
+  per-tenant APNs secrets, not to the evaluator.
+  <strong>Decided (maintainer, 2026-11-27):</strong> Loop APNs is an api action with per-tenant APNs secrets.
+  Key handling, connection pooling across tenants and BF-134 (an APNs connection left open per remote
+  command) come with its lane.</li>
+</ul>
+<h3 id="49-vendor-sources-at-fleet-scale-maintainer-2026-11-27">4.9 Vendor sources at fleet scale (maintainer, 2026-11-27)<a class="headerlink" href="#49-vendor-sources-at-fleet-scale-maintainer-2026-11-27" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Accepted:</strong></li>
+<li>CareLink tenants run on pool members with direct egress until nightscout-connect can take a proxy
+    agent (<code>CONNECTOR_SOURCE_PROXY_UNSUPPORTED</code> behind a proxy, reproduced with a synthetic proxy).</li>
+<li>Per-source poll intervals and back-off settings wait for evidence of throttling.</li>
+<li><strong>Jitter is required.</strong> Read-derived: the pool schedules each tenant's next poll at a fixed
+  <code>now + pollIntervalMs</code> and each retry at <code>now + retryMs</code> (<code>lib/tenant-connector/runtime.js:80,91</code>),
+  so tenants that start together poll together. The fix:</li>
+<li>a stable per-tenant phase offset (hashed tenant id);</li>
+<li>random jitter on every poll;</li>
+<li>back-off with jitter after a 429 or 5xx.
+  This is the same lesson as staggering restarts on shared egress IPs.</li>
+<li><strong>Telemetry, so throttling is visible rather than guessed:</strong> per pool member (one egress address), count
+  outcomes by source kind and class (<code>ok</code>, <code>429</code>, auth refused, <code>5xx</code>, timeout) in the existing connector
+  inspection read and metrics. A rising 429 share for one vendor on one member is the signal to act on.</li>
+<li><strong>Spreading load across IP addresses is deployment.</strong> Each pool member already sends through its own
+  egress proxy, so more members, or more egress proxies with their own addresses, spread a vendor's
+  requests. Building a rotating IP proxy pool is out of scope until the telemetry shows a need.</li>
+<li><strong>Migration adds no connector on/off machinery.</strong> Inbound client traffic follows the route; the legacy
+  side's own bridge or connect stops when its Deployment is scaled to 0. The vendor-source settings travel
+  in the delivery part of the tenant environment, so they are written by the same <code>applyDelivery</code> call at
+  the flip and removed by <code>removeDelivery</code> at rollback. Routing alone cannot do this, because vendor
+  polling is outbound. Pause cannot either, because a paused tenant's connectors keep polling
+  (<a href="multitenancy-decisions.html#activity-is-pause-suspend">activity-is-pause-suspend</a>). Without that one
+  call, the family's vendor account would be polled from both sides for the whole shadow period.</li>
+</ul>
+<h3 id="410-independent-steps-composed-by-the-platform-maintainer-2026-11-27-supersedes-the-bundled-sequences">4.10 Independent steps, composed by the platform (maintainer, 2026-11-27; supersedes the bundled sequences)<a class="headerlink" href="#410-independent-steps-composed-by-the-platform-maintainer-2026-11-27-supersedes-the-bundled-sequences" title="Permanent link">&para;</a></h3>
+<p>The rehearsal (execution log, 2026-11-27) showed that bundled flip and rollback sequences add
+ordering rules the platform already handles. Each step is one idempotent call with a receipt, and the
+platform's orchestration chains them: a script, a Job, a workflow, or an SRE running curl.</p>
+<table>
+<thead>
+<tr>
+<th>step</th>
+<th>one call</th>
+<th>owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>enroll</td>
+<td>provision, import credentials and clinical settings</td>
+<td>multitenant admin</td>
+</tr>
+<tr>
+<td>load</td>
+<td>bulk history (<code>--window</code> replaces)</td>
+<td>loader</td>
+</tr>
+<tr>
+<td>follow on or off</td>
+<td>set or clear the tenant's Nightscout-source connector</td>
+<td>multitenant admin</td>
+</tr>
+<tr>
+<td>compare</td>
+<td>receipt: clean, or the differences</td>
+<td>comparator</td>
+</tr>
+<tr>
+<td>route</td>
+<td>hostname → legacy or multitenant</td>
+<td>edge</td>
+</tr>
+<tr>
+<td>legacy active or inactive</td>
+<td>provider operation (for example a ConfigMap moved in or out of a controller's watch)</td>
+<td>provider</td>
+</tr>
+<tr>
+<td>delivery on or off</td>
+<td>apply or remove notification and vendor-source settings</td>
+<td>multitenant admin</td>
+</tr>
+<tr>
+<td>catch-up</td>
+<td>copy multitenant writes to legacy once</td>
+<td>connector, one-shot</td>
+</tr>
+<tr>
+<td>retire</td>
+<td>remove legacy configuration and data</td>
+<td>provider</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Ordering is the runbook's job, not the code's.</strong> The controller's guards (flip only from a
+  verified state, catch-up only inside rollback, clean-period streaks) become signals in <code>status</code> and
+  in the receipts. <code>status</code> shows the active side, whether delivery is on for each side, follower lag
+  and the last comparison, so a query can catch problems such as "delivery on both sides".</li>
+<li><strong>Example flip:</strong> <em>superseded by the order in "Rulings after LM-K2" below.</em></li>
+<li><strong>Example rollback:</strong> <em>superseded by the order in "Rulings after LM-K2" below.</em> For a vendor-source
+  tenant, legacy pulls the vendor's readings again; a comparison is a signal, not a gate.</li>
+<li><strong>The comparator covers clinical data and settings only.</strong> Delivery settings are never compared,
+  because shadow deliberately has none.</li>
+<li><strong>Vendor sources are read from the tenant environment by the connector pool</strong>, as a single site's
+  connect plugin reads its own environment. One source of truth, and "delivery on" also starts vendor
+  polling.</li>
+<li><strong>Refusal code first for 5xx only</strong>, as built.</li>
+<li><strong>Loader rulings (maintainer, 2026-11-27, relayed by the candidate coordinator):</strong></li>
+<li><strong>Old MongoDB:</strong> a source below MongoDB 4.4 moves over the REST adapter. Most sites are expected
+    to be at 4.4 or newer. The REST limit stands: a record without a readable time is not fetched. In a
+    fleet that shares one MongoDB server, one <code>db.version()</code> answers for every tenant; only fleets with
+    a server per tenant need a per-site count.</li>
+<li><strong>Partial imports:</strong> a partial import is acceptable. Refused values are listed and the receipt
+    says <code>ok:false</code>. The list persists in the stored <code>load</code> receipt in the migration record, served by
+    <code>status</code> over HTTP (section 4.4a), not only in a file inside a pod.</li>
+<li><strong>Generation:</strong> <code>load</code> also makes the loaded data's generation usable, through the restore
+    maintenance window (<code>lib/tenant-lifecycle/maintenance-window.js</code>), verified before relying on it.</li>
+<li><strong>Operator workflow: bash pipelines over lists (maintainer, 2026-11-27).</strong> Collect tenants or
+  settings into a newline or TSV file, run one batch of steps per tenant, inspect and validate, then
+  move to the next batch. So:</li>
+<li>every step takes one tenant and exits non-zero when refused;</li>
+<li>it prints its receipt as one JSON line, so jq works;</li>
+<li><code>status --tsv</code> reads a cohort or a tenant list from stdin and prints the columns tenant, state,
+    active side, follower lag, comparator result and age, and whether the last receipt was ok;</li>
+<li>a batch is <code>xargs -P N</code> over the list.
+  The runbook shows this pattern.</li>
+<li><strong>Rulings after LM-K2 (maintainer, 2026-11-27):</strong></li>
+<li><strong>Connectors write as a per-tenant connector subject</strong> holding read and create, never the root
+    secret. This is the single-site pattern: nightscout-connect uses the API secret once to create or
+    reuse its own subject, then works with that subject's token
+    (<code>externals/nightscout-connect/lib/sources/nightscout.js:147-180</code>).</li>
+<li><strong>Retire has no route check.</strong> Whether a hostname routes to legacy is the edge's concern. <code>status</code>
+    already flags "routed to an inactive legacy", and the runbook checks it before <code>retire</code>.</li>
+<li>
+<p><strong>Flip order: make the new side active, switch the route, then deactivate the old side.</strong></p>
+<ol>
+<li><code>compare</code></li>
+<li><code>delivery-on</code> (multitenant active; nothing is routed to it yet)</li>
+<li><code>route-multitenant</code>, then check the hostname answers from multitenant</li>
+<li><code>legacy-inactive</code></li>
+<li><code>follow-off</code></li>
+</ol>
+<p>Both sides may alarm between steps 2 and 4: a duplicate alarm for minutes, never a missing one.
+Rollback mirrors it: <code>legacy-active</code>, <code>catch-up</code>, <code>route-legacy</code> with its check, <code>delivery-off</code>.
+  - <strong>Rollback ends at <code>delivery-off</code>.</strong> To shadow again for a later flip, the operator runs the
+ordinary <code>follow-on</code> step from the shadow section; rollback does not include it.
+- <strong>Timing:</strong> the candidate being frozen in session 1f carries the bundled controller unchanged. The
+  migration tooling is opt-in and changes no existing tenant. A follow-up lane (LM-K2) makes the steps
+  independent.</p>
+</li>
+</ul>
+<h3 id="44-operator-ergonomics">4.4 Operator ergonomics<a class="headerlink" href="#44-operator-ergonomics" title="Permanent link">&para;</a></h3>
+<p>One command per verb, per tenant or per cohort: <code>enroll</code>, <code>load</code>, <code>follow</code>, <code>compare</code>, <code>flip</code>,
+<code>suspend</code>, <code>rollback</code>, <code>retire</code>, <code>status</code>. Each prints one receipt: state before and after, what it
+checked, and what to run next. <code>status</code> shows the whole cohort as a table: state, follower lag,
+comparator result and age, and active side. Confidence comes from the comparator's receipts, not
+from logs.</p>
+<h3 id="44a-operable-by-an-sre-from-a-debug-pod">4.4a Operable by an SRE from a debug pod<a class="headerlink" href="#44a-operable-by-an-sre-from-a-debug-pod" title="Permanent link">&para;</a></h3>
+<p>Site reliability engineers expect to attach a debug pod in the namespace (<code>kubectl debug</code>, or a
+toolbox Deployment), <code>curl</code> each service, and use internal APIs to inspect or adjust state with
+confidence. This is idiomatic for cloud-native systems. Proposed consequences:</p>
+<ul>
+<li><strong>Every migration verb is an internal HTTP operation first</strong>, and the CLI is a thin client over it.
+  <code>curl</code> against the controller does what the CLI does and returns the same receipt as JSON.</li>
+<li><strong>Each component answers <code>status</code> over HTTP.</strong> That covers follower lag and bookmark, comparator
+  result and age, and the tenant's state and active side.</li>
+<li><strong>The network-exposed internal listener is the Kubernetes setting.</strong> The internal listener defaults to
+  a unix socket and trusts its network
+  (<a href="multitenancy-decisions.html#internal-listener-ory-pattern">internal-listener-ory-pattern</a>). A debug
+  pod cannot reach a socket inside another pod. So the Kubernetes binding sets <code>host</code>/<code>port</code>, and access
+  is governed by NetworkPolicy plus the RBAC right to create pods in the namespace. A debug label
+  admits the toolbox; nothing else gains access.</li>
+<li><strong>Out of scope (maintainer, 2026-11-27):</strong> recording which operator made a change from a debug pod.
+  Access is governed by the cluster: NetworkPolicy and RBAC.</li>
+</ul>
+<h3 id="45-the-route-a-contract-a-reference-implementation-a-provider-facade">4.5 The route: a contract, a reference implementation, a provider facade<a class="headerlink" href="#45-the-route-a-contract-a-reference-implementation-a-provider-facade" title="Permanent link">&para;</a></h3>
+<p>The controller never talks to an edge. It writes the desired <strong>active side per hostname</strong> to the
+migration record. An edge adapter reads that record and applies it. The reference adapter lives in
+nightscout-deploy, for labs and small operators. A provider replaces it with an adapter on its existing
+front end: an nginx upstream lookup, a backend-selection service or a Kubernetes Service. The
+contract, its tests and the reference are public. Provider-specific adapters are not.</p>
+<p>Properties the contract must keep (proposed):</p>
+<ul>
+<li><strong>Per-hostname, atomic:</strong> a flip changes one tenant and never touches another tenant's route.</li>
+<li><strong>Sockets:</strong> existing socket.io connections to the old side are closed at the flip, so clients
+  reconnect to the new side. They already reconnect after a restart.</li>
+<li><strong>The same public name and TLS:</strong> the hostname, certificate and URL stay the same. Only the upstream
+  changes.</li>
+<li><strong>A cheap lookup:</strong> edges that pick a backend with a per-request sub-request (for example nginx
+  <code>auth_request</code>) run it on every request, socket.io polling included. The route lookup must answer
+  from memory or a short cache.</li>
+<li><strong>Tenant from the host:</strong> multitenant resolves the tenant from <code>Host</code>, or from a header the edge sets,
+  trusted by <a href="multitenancy-decisions.html#deployment-ingress-peer-list-trust">peer list</a>.</li>
+<li><strong>Socket stickiness:</strong> a single legacy pod needs none. With several api or realtime replicas, a
+  socket.io session needs a host or cookie hash at the edge, or a websocket-only transport.</li>
+</ul>
+<p>Read-derived from a survey of one provider's front end and operations records. The details stay in the
+local handoff:</p>
+<ul>
+<li><strong>The seam:</strong> the narrowest place is the provider's existing hostname → backend lookup, which gains
+  one field per hostname. Its per-tenant process manager does not change.</li>
+<li><strong>The route to multitenant must not depend on per-tenant service-discovery registration.</strong> In the
+  surveyed fleet, routine node replacement drops tenant registrations and nothing restores them, which
+  causes recurring outages. A route pointing at one multitenant Service has no per-tenant registration
+  to lose.</li>
+<li><strong>Edges may rewrite <code>Host</code>.</strong> An edge that rewrites the public host to an internal backend id must
+  send the public host, or a tenant id, in a header the multitenant deployment trusts by peer list.</li>
+<li><strong>Client IP may already be lost</strong> at a TLS-passthrough load balancer without the PROXY protocol.
+  Multitenant features keyed on client IP would see the edge, not the client.</li>
+<li><strong>Pin images by digest.</strong> Legacy fleets on floating tags upgrade silently on restart. The multitenant
+  deployment and the migration tools reference images by digest.</li>
+<li><strong>Bring health and alerting along.</strong> A fleet without metrics history or uptime checks learns of
+  outages from people. The migration's <code>status</code> endpoints, comparator receipts and the per-tenant
+  outage signal (<code>A7A-4</code>) are what tell operators a migrated tenant is healthy.</li>
+<li><strong>The export may be the provider's first tested per-tenant restore.</strong> Where backups are volume
+  snapshots with no tested restore, the loader's MongoDB export, loaded and compared, is also a
+  restore test. Keep its receipt.</li>
+</ul>
+<p><strong>Prior art in the surveyed fleet:</strong> an earlier move from shared runners to one Deployment per tenant
+ran in batches of 10 with a pause between them, waited for each tenant to answer before relabelling,
+and had a rollback function. The controller's cohort verbs follow the same shape.</p>
+<h2 id="5-tests-that-admit-a-migration-wave-end-state-first">5. Tests that admit a migration wave, end state first<a class="headerlink" href="#5-tests-that-admit-a-migration-wave-end-state-first" title="Permanent link">&para;</a></h2>
+<p>The full target runs in one pass. If it is red, back down to the failing component; a green pass needs
+no step-by-step evidence.</p>
+<ol>
+<li><strong>Migrated-tenant equivalence.</strong> Load a legacy export, import credentials, run the comparator over
+   the client corpus, and check that the unchanged uploader and follower credentials authenticate. Red
+   controls: a value the BSON transform is known to mangle (Long, Decimal128), a subject with a wrong id,
+   and a planted extra record on one side.</li>
+<li><strong>Matched 1k p95, lean against current</strong> (prepared; settles the view trap in section 2).</li>
+<li><strong>Real-shaped bytes per uploader type</strong> (section 2, item 1).</li>
+<li><strong>A 5k nominal run with migration-shaped history</strong> on the lean join: 30–90 days across the roster, a
+   tail of multi-year tenants, a migration cohort loading backlog while the rest are served, and an
+   evaluator restart during traffic.</li>
+<li><strong>The flip and the rollback under load.</strong> Flip a cohort at the 5k point, then roll one back. Pass
+   means no accepted write lost or duplicated, and no alarm missed or sent twice.</li>
+<li><strong>Isolation and authorization under load</strong>, plus the clinical <a href="../../../queue/index.html">alarms-on gate</a>
+   (<code>A7A-GATE</code>): a migrated family keeps every alarm it has today.</li>
+</ol>
+<p>The 10k benchmark runs on whatever candidate has passed 1–4. It never holds up a migration wave.</p>
+<h2 id="6-what-this-changes-in-current-plans">6. What this changes in current plans<a class="headerlink" href="#6-what-this-changes-in-current-plans" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Critical path (current):</strong></li>
+<li>The candidate integration freeze (session 1f, lane I) takes the legacy-move join
+     <code>claude/lmove-join-20261127</code> @ <code>b7b7c3123</code>.</li>
+<li>The next join adds LM-K2 (<code>claude/lmove-steps-20261127</code>: independent steps, connector subject,
+     runbook) and LM-L (<code>claude/lmove-loader-20261127</code> @ <code>cd5958ccd</code>).</li>
+<li>A container rehearsal follows the runbook with the real loader, then a staff cohort.</li>
+</ul>
+<p>The 10k run is off the critical path.
+- <strong>Queue:</strong> <code>LMOVE-CRED-IMPORT</code>, <code>LMOVE-CONTROLLER</code>, <code>LMOVE-COMPARATOR</code>, <code>LMOVE-EDGE-REF</code>,
+  <code>LMOVE-SETTINGS</code>, <code>LMOVE-VENDOR-SOURCES</code> and <code>BFQ-CAP02</code> (the loader).
+- <strong>Coordination:</strong> one owner per component. The interfaces are the receipt, the routes contract, the
+  tool flags and the settings port (local brief, "Shared contracts" and "Coordinator rulings").
+- <strong>Not yet planned:</strong>
+  - Loop APNs as an api action with per-tenant secrets (section 4.8);
+  - notification delivery for Pushover, IFTTT and webhook (few sites);
+  - CareLink behind an egress proxy (section 4.9).</p>
+<h2 id="7-questions-for-the-maintainer">7. Questions for the maintainer<a class="headerlink" href="#7-questions-for-the-maintainer" title="Permanent link">&para;</a></h2>
+<p>Asked 2026-11-27.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>question</th>
+<th>answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Carry the root secret, subject ids and roles unchanged?</td>
+<td><strong>Yes</strong>, <a href="multitenancy-decisions.html#legacy-move-credentials">legacy-move-credentials</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Loader source?</td>
+<td><strong>Open.</strong> A provider can grant a cluster-wide role, per-tenant database credentials or REST. Section 4.1 proposes all three as adapters behind one producer interface, with per-tenant credentials as the default</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Rollback mechanism?</td>
+<td><strong>Open.</strong> It must be easy to operate and build confidence, and reverse sync and export replay are both acceptable. Section 4.3 proposes reverse follow as the rollback and export replay as its repair</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Who owns the per-tenant route?</td>
+<td><strong>Open, under research.</strong> It depends on how a provider's existing edge selects a tenant's backend. Section 4.5 proposes a contract with a simple reference implementation in nightscout-deploy, which a provider can replace with its own layers behind the same facade. Provider-specific findings stay in local handoffs, outside this public repository</td>
+</tr>
+</tbody>
+</table>
+<p>Next questions, one at a time, after the routing research:</p>
+<ol>
+<li>~~Write fence?~~ Maintainer, 2026-11-27: <strong>route only</strong> is the idiomatic and simpler choice, and
+   in-flight writes finishing on the old side do no harm. The controller's ordering covers them
+   (section 4, invariant 1).</li>
+<li>~~First cohort and rollback window?~~ Maintainer, 2026-11-27: <strong>staff-picked sites first, then
+   waves; a rollback window of 24–72 hours.</strong> Once the evidence shows the design suits bulk multitenant
+   use, legacy resources are retired promptly, because keeping them costs resources and buys little. So
+   reverse follow only has to run for the window, and <code>retire</code> follows it by default.</li>
+<li>
+<p>~~Comparator clean window?~~ Maintainer, 2026-11-27: <strong>a fixed 24 hours</strong> after the load, given a
+   healthy operational state: every collection reconciled, alarm states matching and follower lag low
+   throughout. A red comparison or an unhealthy component restarts the 24 hours; it does not extend them.</p>
+</li>
+<li>
+<p>~~Default roles on import?~~ Maintainer, 2026-11-27: <strong>seed the shipping defaults; supplied roles
+   win.</strong> Background: Single site keeps its seven shipping default roles (<code>admin</code>,
+   <code>denied</code>, <code>status-only</code>, <code>readable</code>, <code>careportal</code>, <code>devicestatus-upload</code>, <code>activity</code>;
+   <code>lib/authorization/default-roles.js</code>) and seeds them at boot (<code>lib/authorization/storage.js:266</code>).
+   A site's <code>auth_roles</code> may therefore hold them, or may hold edited copies. The import refuses a subject
+   whose role was not supplied. The import now seeds any shipping default role the site did not
+   supply, and a supplied role always wins, as on single site.</p>
+</li>
+<li><strong>Keep or rotate the secret (answered by design).</strong> The operator's tooling chooses per tenant:</li>
+<li><strong>Keep:</strong> pass the legacy <code>API_SECRET</code> as <code>rootSecret</code> to provisioning and to the import. Every
+     secret, token and token URL keeps working.</li>
+<li><strong>Rotate:</strong> the tooling generates a fresh random value and passes it the same way. Subject ids,
+     names and roles are kept, but every access token changes, because a token is derived from the root
+     secret and the subject id. Every uploader and follower is reconfigured once.</li>
+<li><strong>Not supported:</strong> letting provisioning generate the secret and then importing. Provisioning stores
+     only the encrypted form and cannot return it, so the import would refuse on a root mismatch. The
+     tooling always supplies the value.</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.indexes", "navigation.prune", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+  
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  
+  <script src="https://unpkg.com/mermaid@11.17.2/dist/mermaid.min.js"></script>
+  
+
+  </body>
+</html>

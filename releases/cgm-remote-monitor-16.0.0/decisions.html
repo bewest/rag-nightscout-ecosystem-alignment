@@ -2188,7 +2188,7 @@
 
 
 <h1 id="cgm-remote-monitor-1600--decisions">cgm-remote-monitor 16.0.0 — decisions<a class="headerlink" href="#cgm-remote-monitor-1600--decisions" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-24 at <code>06d3e9fa5</code>.</em></p>
+<p><em>Living document, last changed 2026-11-25 at <code>7abd0b9db</code>.</em></p>
 <p><em>Contributor-facing record of maintainer decisions. Dates and tested trees in the
 tables identify the evidence available when each decision was taken. Current candidate
 scope, staging and remaining acceptance are in <a href="contents.html#closing-candidate-2026-11-24">contents</a>.
@@ -2284,6 +2284,36 @@ with unchanged anchor ids. Record new multitenant decisions there, not here.</p>
 <td>AndyLow91, 2026-10-26, except #8843, #8848 and #8850 (bewest)</td>
 <td>the items in contents</td>
 <td>merged; not released</td>
+</tr>
+<tr>
+<td><strong>Clinical time fields are strictly typed in 16.0.0 in both single-site and multitenant mode.</strong> <code>date</code> is stored as epoch milliseconds. API v3 keeps converting its documented inputs (epoch seconds, epoch milliseconds, or ISO 8601 with an optional time zone) and preserves the existing <code>utcOffset</code> behavior. <code>mills</code> is a number of milliseconds. <code>created_at</code>, <code>dateString</code>, <code>sysTime</code> and <code>startDate</code> must be parseable ISO 8601 strings. Invalid shapes, including arrays, objects and unparseable strings, receive a stable, documented 4xx on v1, v3 and the socket. Document this breaking change in the release notes. No surveyed client sends the refused shapes (read-derived).</td>
+<td>maintainer, 2026-11-25</td>
+<td>none yet</td>
+<td>v3 date conversion fixed on local single-site and multitenant branches (<a href="../../docs/30-design/tenancy/multitenancy-decisions.html#strict-clinical-dates">strict-clinical-dates</a>)</td>
+</tr>
+<tr>
+<td><strong>Single-value fields refuse arrays and objects in 16.0.0, both modes</strong>: <code>_id</code>, <code>identifier</code>, <code>type</code>, <code>eventType</code>, <code>enteredBy</code>, <code>device</code>, <code>sgv</code>, <code>mbg</code>, <code>insulin</code>, <code>carbs</code>, <code>duration</code>, <code>rate</code>, <code>absolute</code>, <code>units</code>; structured fields (<code>predBGs</code>, <code>boluscalc</code>, profile <code>store</code>) unchanged; a stable 400 whose message avoids the strings AndroidAPS treats specially. A breaking change for the release notes</td>
+<td>maintainer, 2026-11-25</td>
+<td>none yet</td>
+<td>not started; <a href="../../docs/30-design/tenancy/multitenancy-decisions.html#strict-scalar-fields">strict-scalar-fields</a></td>
+</tr>
+<tr>
+<td><strong>Numbers sent as strings are converted at write in 16.0.0, both modes</strong>: a plain decimal string such as <code>"1.5"</code> in a number field (for example the careportal's <code>insulin</code>, <code>carbs</code>, <code>glucose</code>) is stored as a number; other strings in number fields are refused with the same 400. v3 and v1 return numbers where they echoed the string; NightscoutKit and LoopFollow then read careportal values they drop today. For the release notes</td>
+<td>maintainer, 2026-11-25</td>
+<td>none yet</td>
+<td>not started; <a href="../../docs/30-design/tenancy/multitenancy-decisions.html#numeric-strings-converted">numeric-strings-converted</a></td>
+</tr>
+<tr>
+<td><strong>Date text is canonical in 16.0.0, both modes</strong>: <code>dateString</code>, <code>sysTime</code> and <code>created_at</code> stored as UTC ISO with milliseconds, offset kept in <code>utcOffset</code>; strings without an offset refused; an entry's <code>dateString</code> must be within 1 s of its <code>date</code>. Measured: every value in the 11-site export already conforms. For the release notes</td>
+<td>maintainer, 2026-11-26</td>
+<td>none yet</td>
+<td>not started; <a href="../../docs/30-design/tenancy/multitenancy-decisions.html#canonical-date-text">canonical-date-text</a></td>
+</tr>
+<tr>
+<td><strong>An empty string, <code>false</code> or <code>null</code> in a number field is absent</strong> (not stored, ignored by resend matching, never a 400), keeping BF-09/BF-209 socket behaviour</td>
+<td>maintainer, 2026-11-26</td>
+<td>none yet</td>
+<td>not started; <a href="../../docs/30-design/tenancy/multitenancy-decisions.html#empty-number-absent">empty-number-absent</a></td>
 </tr>
 </tbody>
 </table>

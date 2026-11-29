@@ -1758,6 +1758,8 @@
       
         
       
+        
+      
     
     
     
@@ -2427,7 +2429,7 @@
 
 
 <h1 id="working-in-this-repository-the-contract-for-any-agent">Working in this repository: the contract for any agent<a class="headerlink" href="#working-in-this-repository-the-contract-for-any-agent" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-20 at <code>783a0c890</code>.</em></p>
+<p><em>Living document, last changed 2026-11-29 at <code>8e7e0f6ac</code>.</em></p>
 <p><em>Contributor-facing operating contract for coding agents (Copilot, Claude Code, Codex, Cursor, local
 models). It holds only repository facts an agent cannot infer and corrections to failures that
 recurred. Everything else is left to the agent's judgement and to the gates. Living document,
@@ -2483,7 +2485,7 @@ harnesses</strong>. The shipping applications live in <code>externals/</code> (g
 </tr>
 <tr>
 <td>multitenant decisions and progress</td>
-<td><a href="docs/30-design/tenancy/decisions-in-force.html">decisions in force</a>, then <code>multitenancy-decisions.md</code> and the dated <code>execution-log.md</code> in <code>docs/30-design/tenancy/</code>; multitenant work stays out of <code>releases/</code> until a release ships a multitenant role</td>
+<td>the <a href="docs/30-design/tenancy/contracts.html">component contracts</a> (cite contract and clause; read only the ones your brief names), then the <a href="docs/30-design/tenancy/decisions-in-force.html">decisions in force</a> for anything a contract does not cover, then <code>multitenancy-decisions.md</code> (history) and the dated <code>execution-log.md</code> in <code>docs/30-design/tenancy/</code>; multitenant work stays out of <code>releases/</code> until a release ships a multitenant role</td>
 </tr>
 <tr>
 <td>document conventions</td>
@@ -2499,7 +2501,12 @@ same edit. <code>progress.md</code> is the research journal only.</p>
 (register, queue, release and tenancy records, reviewer packets), not every tool step. Add machinery
 to a tool only to protect a product property (isolation, authorization, one writer per tenant,
 restore fencing, clinical deadlines); see
-<a href="docs/30-design/tenancy/multitenancy-decisions.html#architecture-justified-removal">architecture-justified-removal</a>.</p>
+<a href="docs/30-design/tenancy/multitenancy-decisions.html#architecture-justified-removal">architecture-justified-removal</a>. Product machinery follows the same discipline: a new table, column, index, trigger, lock,
+role or parameter names the client or operator behaviour it serves
+(<a href="docs/30-design/tenancy/multitenancy-decisions.html#machinery-admission">machinery-admission</a>). Compatibility
+means what clients send and rely on, not every MongoDB behaviour
+(<a href="docs/30-design/tenancy/multitenancy-decisions.html#client-corpus-reference">client-corpus-reference</a>); an
+invariant an agent writes stays <em>proposed</em> until the maintainer ratifies it.</p>
 <ol>
 <li><strong>A state is a claim; a gate is the measurement.</strong> Run <code>make queue-status</code> before acting on a
    claimed state. <code>UNMEASURED</code> and <code>NO-INSTRUMENT</code> are never green.</li>
@@ -2524,7 +2531,9 @@ restore fencing, clinical deadlines); see
 - Commit messages carry no trailers; the author is git's configured identity.
 - A cgm-remote-monitor fix branch merges <code>official/dev</code>, re-runs the affected tests and the full
   suite (the affected tier has missed shared-database interference), then
-  <code>tools/review/prcheck/prcheck.sh</code>. Bundle PRs by theme.</p>
+  <code>tools/review/prcheck/prcheck.sh</code>. Bundle PRs by theme. A failing test that encodes a retired
+  decision is deleted, citing the decision, together with code only it exercised; retired code is
+  never restored to make a test pass.</p>
 <p><strong>Storage on this workstation:</strong> new worktrees, run outputs and lane handoffs go on
 <code>/mnt/data/nightscout-workspace</code>, laid out by its <code>WORKSPACE-LAYOUT.txt</code>. If it is not mounted,
 stop and report it. Live runs, fixtures and existing evidence stay where they are. An alignment

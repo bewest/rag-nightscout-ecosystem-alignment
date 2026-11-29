@@ -1996,6 +1996,8 @@
       
         
       
+        
+      
     
     
     
@@ -2073,6 +2075,64 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="fixture-files/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    fixture-files/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
     </li>
   
 
@@ -3872,6 +3932,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#budgets-and-the-offline-preflight" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Budgets and the offline preflight
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#cluster-resident-campaigns" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3905,7 +3976,7 @@
 
 
 <h1 id="kubernetes-boundary-for-the-m7-synthetic-instrument">Kubernetes boundary for the M7 synthetic instrument<a class="headerlink" href="#kubernetes-boundary-for-the-m7-synthetic-instrument" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-23 at <code>74793e4d3</code>.</em></p>
+<p><em>Living document, last changed 2026-11-27 at <code>893360310</code>.</em></p>
 <p>This adapter prepares and observes one independently owned Kubernetes fixture.
 It reuses the <a href="../m7-joined/RUNNER.html">existing M7 workload, stock client and oracles</a>.
 Preparation and offline controls start no services. An operator or explicitly
@@ -3930,9 +4001,8 @@ The input paths are absolute. Obtain the receipt digests from the releasing owne
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>--arg<span class="w"> </span>binding<span class="w"> </span><span class="s2">"</span><span class="nv">$BINDING_COMMIT</span><span class="s2">"</span><span class="w"> </span>--arg<span class="w"> </span>pg<span class="w"> </span><span class="s2">"</span><span class="nv">$POSTGRES_CONFIG_ID</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="s1">'{version:1,kind:"k8s-frozen-experiment",sourceReceipt:{path:$source,sha256:$ss},</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="s1">    buildReceipt:{path:$build,sha256:$bs},bindingCommit:$binding,postgresImageId:$pg,</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="s1">    profile:($p[0] | del(.referencePins) | .workload.setupSeconds=360 |</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="s1">             .workload.drainSeconds=180)}'</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$NEW_MANIFEST</span><span class="s2">"</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>python3<span class="w"> </span>-B<span class="w"> </span><span class="s2">"</span><span class="nv">$K</span><span class="s2">/experiment.py"</span><span class="w"> </span>describe<span class="w"> </span><span class="s2">"</span><span class="nv">$NEW_MANIFEST</span><span class="s2">"</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="s1">    profile:($p[0] | del(.referencePins) | .workload.setupSeconds=360)}'</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$NEW_MANIFEST</span><span class="s2">"</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>python3<span class="w"> </span>-B<span class="w"> </span><span class="s2">"</span><span class="nv">$K</span><span class="s2">/experiment.py"</span><span class="w"> </span>describe<span class="w"> </span><span class="s2">"</span><span class="nv">$NEW_MANIFEST</span><span class="s2">"</span>
 </code></pre></div>
 <p>The execution owner renders the package with its private commissioning overlay.
 The accompanying private patch is supplied in the local release packet. Apply
@@ -4066,11 +4136,7 @@ The packet retains the exact policy and keeps an exhausted capture <code>UNMEASU
 <p>The access witness checks both own-token exchanges, both cross-tenant refusals, and foreign frames on the selected socket connections. Missing socket observations yield <code>UNMEASURED</code>. A foreign frame, an accepted wrong credential or a cross-tenant read stops the run.</p>
 <p>For an independent database observation within the original work deadline, run
 <code>adapter.py observe-sql PACKET NEW_DIRECTORY</code>. It checks the candidate database
-epoch, requires the original Ready PostgreSQL Pod, and counts the source
-primer's stored seed rows and distinct tenants. That count reads every stored
-entry, so it runs apart from the epoch read under a fixed 10 s server-side
-limit; past it <code>seedCensus</code>, <code>storedRows</code> and <code>storedTenants</code> are <code>UNMEASURED</code>
-and the rest of the observation is kept. Setup Pod retirement requires the
+epoch and requires the original Ready PostgreSQL Pod. Setup Pod retirement requires the
 original Job UID, recognized terminal condition and original Pod controller
 identity. Before/after captures retain serving Pod UIDs, Job failure and last
 observed exit codes. Missing exits stay UNMEASURED. Full workload admission
@@ -4084,14 +4150,25 @@ limits. Each attempt owns its result directory. For concurrent fixtures, use
 <code>experimentPreflights</code> object maps each experiment run ID to the corresponding
 commissioning preflight reference. The matrix checks aggregate fit and records
 each fixture's independent outcome.</p>
-<p>Change <code>population</code>, <code>logicalPollingClients</code>, <code>workloadScale</code>, <code>loadSeconds</code>,
-<code>setupSeconds</code> and <code>drainSeconds</code> in the stable workload definition to select
-another point. <code>setupSeconds</code> begins with ordinary driver JWT setup.
-Viewer priming uses the separately configurable <code>workload.viewerSetup</code>
-progress wait and connection ramp. The <a href="../m7-joined/RUNNER.html#phase-clocks-and-local-discovery-to-completion">runner guide</a>
+<p>Change <code>population</code>, <code>logicalPollingClients</code>, <code>workloadScale</code>, <code>loadSeconds</code> and
+<code>setupSeconds</code> in the stable workload definition to select another point. A case file's
+<code>runProfile</code> selects <code>storage-latency</code> (no viewer sockets, no priming stage) or
+<code>service-envelope</code> (the declared viewers, primed; the default), per decision run-profiles-by-question. <code>setupSeconds</code> begins with ordinary driver JWT setup.
+During discovery, <code>viewer-prime.json</code> records the elapsed milliseconds to the first stock
+frame for each planned socket, with separate initial and reconnect observations. A null
+entry means the probe has yet to observe that socket's first frame. Tenant rows identify
+the first socket index and the expected realtime owner under the rendered slice count.
+Each ordinal has its own requested and received counts, including empty ordinals. The
+probe checkpoints progress during the ramp, on SIGTERM and at completion. After a lost
+controller the interrupted campaign seal contains the last uploaded checkpoint.</p>
+<p>Viewer priming uses the separately configurable <code>workload.viewerSetup</code>
+progress wait; it keeps a fixed number of handshakes in flight (<code>viewer_plan.HANDSHAKES_IN_FLIGHT</code>)
+instead of an open rate, and counts refused handshakes the stock client retries. The <a href="../m7-joined/RUNNER.html#phase-clocks-and-local-discovery-to-completion">runner guide</a>
 describes the equivalent local <code>viewer-setup</code> fields. Commission and recovery
 use polling for stock display coverage. The entered work cutoff bounds both actors.
-<code>drainSeconds</code> bounds the final wait. The clinical deadline is 120 seconds from input acceptance. Every accepted input that owes clinical work must have durable output by the end of drain. The frame recorder retains its overflow refusal.</p>
+The drain ends 150 seconds (the 120-second clinical deadline plus a 30-second margin) after the last
+accepted write (decision drain-ends-on-condition); <code>load/drain.json</code> records its start, the last
+accepted probe write and its end. The clinical deadline is 120 seconds from input acceptance. Every accepted input that owes clinical work must have durable output by the end of drain. The frame recorder retains its overflow refusal.</p>
 <p>Read <code>experiment/result.json</code>, <code>load/failure.json</code> when present, and
 <code>experiment/observations/reduction.json</code> before fixture cleanup. These retain
 first failure, offered work, stored writes, selected clinical witnesses, frames
@@ -4435,7 +4512,7 @@ change refuses. Hard-map keys, pod counts, scopes and other fields remain exact;
 unknown dimensions and masked values have no inferred equality. Resource
 readback refusals retain only the safe resource kind/name beside the code.</p>
 <p>Use a <strong>new</strong> copy of the released commissioner source with
-<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1b0de718a8c23a7c51e67f13ea786cc8b1702322/tools/mt-bench/kubernetes/commissioning-accounting.patch"><code>commissioning-accounting.patch</code></a>. The patch
+<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/9bce7a03f5144a209bcf12211c9f760abb36c3d3/tools/mt-bench/kubernetes/commissioning-accounting.patch"><code>commissioning-accounting.patch</code></a>. The patch
 header identifies the base source hash; retained instruments are unchanged. From
 the new staging directory containing <code>bin/preflight.py</code>, apply the patch with
 <code>git apply /absolute/helper/tools/mt-bench/kubernetes/commissioning-accounting.patch</code>.
@@ -4529,7 +4606,7 @@ is gone.</p>
 <h2 id="outcome-evaluator-gate-on-kubernetes">Outcome evaluator gate on Kubernetes<a class="headerlink" href="#outcome-evaluator-gate-on-kubernetes" title="Permanent link">&para;</a></h2>
 <p>Decision <a href="../../../docs/30-design/tenancy/multitenancy-decisions.html#outcome-evaluator-gate">outcome-evaluator-gate</a>
 replaces the lifetime <code>failedCompletions == 0</code> rule and the instant midpoint
-readiness rule. <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1b0de718a8c23a7c51e67f13ea786cc8b1702322/tools/mt-bench/m7-joined/outcome_gate.py">outcome_gate.py</a> is the one frozen gate; its
+readiness rule. <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/9bce7a03f5144a209bcf12211c9f760abb36c3d3/tools/mt-bench/m7-joined/outcome_gate.py">outcome_gate.py</a> is the one frozen gate; its
 identity is the SHA-256 of that file. Tenants, rate, windows, budgets and
 <code>deadlineMs</code> (default 120000) are configuration under the same identity.</p>
 <table>
@@ -4587,7 +4664,7 @@ not-ready owner at the midpoint continues. Raw responses are written before
 any decoder reads them (<code>progress-*.private.jsonl</code>; after an early load stop, <code>progress-stop.private.jsonl</code>, then <code>stored-counts.json</code>, recorded in <code>stop-evidence.json</code>). The runner publishes <code>load/outcome-gate.json</code> and a stage summary in <code>result.json</code> before returning a failure or missing measurement. It also reports HTTP latency over all k6 shard summaries, including the exact pooled count and mean, plus the quantile range across shards.
 The progress reader checks the evaluator's runtime identity, owner and foreign counters across captured rounds. It records the observed work delta, including zero for idle tenants. The workload outcome combines these checks with storage, sampled clinical results and per-input catch-up. A missing component leaves the load stage <code>UNMEASURED</code>.</p>
 <p><code>assessor.py &lt;load&gt;</code> re-reduces a retained run into a new file beside it and refuses if any original file changes. Set <code>outcomeGate.midpointStop</code> to <code>never</code> to record a hard midpoint signal and continue collecting evidence.</p>
-<p>The accepted-input observer starts before the probe and follows run-marked writes through drain. Its Kubernetes transport brackets each read-only SQL transaction with checks of the owned namespace and Pods. Each call honors the observer timeout and the entered work deadline. The observer reconciles its inputs against the workload and probe acceptance counts. Tenants with no accepted input owe no output. <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1b0de718a8c23a7c51e67f13ea786cc8b1702322/tools/mt-bench/kubernetes/catchup.py">Kubernetes transport</a> · <a href="../../../docs/30-design/tenancy/multitenancy-decisions.html#deadline-from-acceptance">Deadline and drain decision</a></p>
+<p>The accepted-input observer starts before the probe and follows run-marked writes through drain. Its Kubernetes transport brackets each read-only SQL transaction with checks of the owned namespace and Pods. Each call honors the observer timeout and the entered work deadline. The observer reconciles its inputs against the workload and probe acceptance counts. Tenants with no accepted input owe no output. <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/9bce7a03f5144a209bcf12211c9f760abb36c3d3/tools/mt-bench/kubernetes/catchup.py">Kubernetes transport</a> · <a href="../../../docs/30-design/tenancy/multitenancy-decisions.html#deadline-from-acceptance">Deadline and drain decision</a></p>
 <h2 id="one-intent-for-compose-and-kubernetes">One intent for Compose and Kubernetes<a class="headerlink" href="#one-intent-for-compose-and-kubernetes" title="Permanent link">&para;</a></h2>
 <p><code>toolchain.py</code> projects a version 1 <code>multitenant-experiment</code> into the existing
 Compose runner or Kubernetes experiment contract. It starts no actor. Immutable
@@ -4901,6 +4978,53 @@ load window: <code>coverage_verdict.py case LOAD_DIR</code> reports them as <cod
 rescore --metrics-load LOAD_DIR</code> adds them beside the HTTP accounting. An image without the counter reads
 <code>NO-INSTRUMENT</code>, never zero. The figures are reported beside the verdicts and do not change them.
 <a href="workloads/index.html">Capacity and comparison modes</a></p>
+<h3 id="budgets-and-the-offline-preflight">Budgets and the offline preflight<a class="headerlink" href="#budgets-and-the-offline-preflight" title="Permanent link">&para;</a></h3>
+<p>Every time and size budget of a campaign is derived from its plan (<code>budget.py</code>) and refused offline before
+anything is created:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>python3<span class="w"> </span>-B<span class="w"> </span>tools/mt-bench/kubernetes/campaign.py<span class="w"> </span>preflight<span class="w"> </span>MANIFEST<span class="w"> </span><span class="o">[</span>--at<span class="w"> </span>TIME<span class="o">]</span><span class="w"> </span><span class="o">[</span>--images<span class="o">]</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>python3<span class="w"> </span>-B<span class="w"> </span>tools/mt-bench/kubernetes/preflight.py<span class="w"> </span><span class="k">case</span><span class="w"> </span>CASE_DIRECTORY<span class="w">     </span><span class="c1"># a prepared or collected case</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>python3<span class="w"> </span>-B<span class="w"> </span>tools/mt-bench/kubernetes/preflight.py<span class="w"> </span>prepull<span class="w"> </span>MANIFEST<span class="w"> </span>--case<span class="w"> </span>CASE_DIRECTORY
+</code></pre></div>
+<p>A point's native work grant is attach + the catch-up gate's deadline + viewer prime (sockets over the open
+rate) + JWT setup (tenants over the concurrency, at the measured exchange time) + load + drain + export; the
+case's grant adds the template's platform allowance. Set <code>phases.viewerPrimeMeasuredMs</code> to the measured elapsed milliseconds for all first frames at the planned socket count. The grant takes the larger of the rate estimate and that duration plus 25%. <code>phases.workSeconds</code> is written from it, not authored.
+The refusals are <code>K8S_GRANT_AFTER_FIXTURE_ELIGIBILITY</code> (a restored fixture leaves its clinical window before
+the grant ends), <code>K8S_GRANT_EXCEEDS_CONTROLLER_WINDOW</code> (<code>caseDeadlineSeconds</code>), <code>K8S_JWT_SETUP_WINDOW_TOO_SHORT</code>
+(an authored <code>setupSeconds</code> below the need), <code>K8S_VIEWER_SOURCE_PORTS</code> (sockets from one source to one edge
+address above 60% of <code>controllerPortRange</code>), <code>K8S_FORWARD_MIGRATION_BUDGET_UNDECLARED</code> (a forward restore
+without binding <code>migration.largestRelationBytes</code>), <code>K8S_EVIDENCE_STORE_TOO_SMALL</code> (<code>store.capacityBytes</code>
+below the trace and log bounds plus preallocation) and the workstation checks (<code>TMPDIR</code> at most 60 characters,
+free space). <code>campaign.py apply</code> runs the same preflight first. A plan sets the catch-up deadline
+(<code>workload.catchupGate.deadlineSeconds</code>, default 3600) to what it is prepared to wait: the grant carries
+the whole of it. The gate admits load after a 30 s confirmation at baseline
+(<a href="../../../docs/30-design/tenancy/multitenancy-decisions.html#catchup-gate-short-confirmation">catchup-gate-short-confirmation</a>);
+the load stage keeps reading the same snapshot, with the oldest pending age, through load and drain and reports
+recurring backlog in <code>load/catchup-backlog.json</code> and the reduction's <code>catchup.afterAdmission</code>. It is a field,
+never a stop. The preflight reports each point's effective gate inputs (<code>catchupGate</code>).</p>
+<p>A seed records <code>SHOW data_checksums</code> in its fixture manifest (<code>dataChecksums</code>) before PostgreSQL stops; an
+archive import records the imported copy's answer. A restore never refuses on it: it labels the fixture <code>ON</code>,
+<code>OFF</code> or <code>UNRECORDED</code> (<code>fixture-data-checksums.json</code>, <code>restoredFixture.dataChecksums</code>). The
+deploy binding initialises lab and capacity clusters with checksums
+(<a href="../../../docs/30-design/tenancy/multitenancy-decisions.html#fixture-data-checksums">fixture-data-checksums</a>). <code>jwtSetupConcurrency</code> and <code>setupSeconds</code> are derived when the plan leaves them out.
+<code>--images</code> asks each registry for the manifests (<code>crane manifest</code>); <code>prepull</code> renders a DaemonSet that pulls
+every image onto the campaign's node pools.
+<code>preflight.py mirror MANIFEST --case CASE_DIRECTORY</code> lists each image pulled from outside the private registry,
+its private target and the <code>crane copy</code> command (printed, never run); after mirroring,
+<code>preflight.py case --require-private-images</code> refuses any that remain.</p>
+<p>A case that seeds its own history (no fixture restore) is also granted the seed (<code>budget.seed</code>), from the
+planned document count. A storage replay (<code>phases.seedWriter: api-replay-v1</code>, or a case directory with
+<code>storage-case.json</code>) gets its writes at 110.7 documents/s, 60 s for the indexed witness that verifies it
+before load (per-tenant, per-domain row counts and first and last time keys on <code>(tenant_id, "date")</code> and
+<code>(tenant_id, created_at)</code>, against the seed's own batches) and, after the load, the census of every seeded
+row at 1,213 documents/s (<code>experiment/fixture-attestation.json</code>: <code>PASS</code>, <code>FAIL</code>, or <code>UNMEASURED</code> when the
+grant ends first). Any other fresh history gets that census before load; its write time is not measured and
+stays in the template allowance. Both rates are one run's (<code>sp-cand-60d-b</code>, 405,181 documents) times 1.25;
+<code>phases.seedWriteSeconds</code> and <code>phases.seedCensusSeconds</code> replace them. <code>preflight.py case</code> refuses
+<code>K8S_SEED_GRANT_TOO_SHORT</code> when the grant outside the points is shorter than the seed, and
+<code>--seed-census-before-load</code> replays a storage case prepared before 2026-11-25, whose census preceded the load.</p>
+<p>The controller observes its own case (<code>case_observer.observe</code>, <code>&lt;case&gt;/observer</code> in the uploaded evidence):
+placement, Pod and node usage, requested role logs capped by <code>observerLogCapBytes</code> (64 MiB per container),
+and the controller Pod's TCP sockets, port range and memory. A workstation launches and collects.</p>
 <h3 id="cluster-resident-campaigns">Cluster-resident campaigns<a class="headerlink" href="#cluster-resident-campaigns" title="Permanent link">&para;</a></h3>
 <p><code>campaign.py</code> runs a whole campaign inside the cluster so that a workstation reboot, a network loss or
 an ended agent session does not lose a case. Apply the campaign once. The controller Job in
@@ -4919,13 +5043,13 @@ The standard controller takes its CPU and memory limits from the template’s dr
 allocation. Smaller finite limits can be supplied in <code>controllerResources.limits</code>. An apply host
 without the template needs explicit CPU and memory limits. The controller checks them against its
 copy before load. The standard controller image runs <code>tini</code> as PID 1 to reap subprocesses after a timeout.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">NS_EVIDENCE_ACCESS_KEY</span><span class="o">=</span>...<span class="w"> </span><span class="nv">NS_EVIDENCE_SECRET_KEY</span><span class="o">=</span>...<span class="w">    </span><span class="c1"># bucket-scoped key; never in the manifest</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>python3<span class="w"> </span>-B<span class="w"> </span>campaign.py<span class="w"> </span>apply<span class="w"> </span>MANIFEST<span class="w"> </span>--context<span class="w"> </span>CONTEXT<span class="w">         </span><span class="c1"># store Secret, RBAC, admission policy, Job</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>python3<span class="w"> </span>-B<span class="w"> </span>campaign.py<span class="w"> </span>status<span class="w"> </span>MANIFEST<span class="w">                          </span><span class="c1"># per-case status.json from the store</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>python3<span class="w"> </span>-B<span class="w"> </span>campaign.py<span class="w"> </span>collect<span class="w"> </span>MANIFEST<span class="w"> </span>--out<span class="w"> </span>DIR<span class="w"> </span><span class="o">[</span>--case<span class="w"> </span>C<span class="o">]</span><span class="w">     </span><span class="c1"># fetch, verify against the seal, delete what verified</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>python3<span class="w"> </span>-B<span class="w"> </span>campaign.py<span class="w"> </span>rescore<span class="w"> </span>DIR<span class="w">                              </span><span class="c1"># capacity_results.rescore on every fetched packet</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>python3<span class="w"> </span>-B<span class="w"> </span>campaign.py<span class="w"> </span>close<span class="w"> </span>MANIFEST<span class="w"> </span>--context<span class="w"> </span>CONTEXT<span class="w">         </span><span class="c1"># controller objects, then the empty bucket</span>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>python3<span class="w"> </span>-B<span class="w"> </span>campaign.py<span class="w"> </span>census<span class="w"> </span>MANIFEST<span class="w"> </span>--context<span class="w"> </span>CONTEXT<span class="w"> </span><span class="o">[</span>--doctl-cluster<span class="w"> </span>NAME<span class="o">]</span><span class="w">   </span><span class="c1"># exit 1 while anything bills</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">NS_EVIDENCE_ACCESS_KEY</span><span class="o">=</span>...<span class="w"> </span><span class="nv">NS_EVIDENCE_SECRET_KEY</span><span class="o">=</span>...<span class="w">    </span><span class="c1"># bucket-scoped key; never in the manifest</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>python3<span class="w"> </span>-B<span class="w"> </span>campaign.py<span class="w"> </span>apply<span class="w"> </span>MANIFEST<span class="w"> </span>--context<span class="w"> </span>CONTEXT<span class="w">         </span><span class="c1"># store Secret, RBAC, admission policy, Job</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>python3<span class="w"> </span>-B<span class="w"> </span>campaign.py<span class="w"> </span>status<span class="w"> </span>MANIFEST<span class="w">                          </span><span class="c1"># per-case status.json from the store</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>python3<span class="w"> </span>-B<span class="w"> </span>campaign.py<span class="w"> </span>collect<span class="w"> </span>MANIFEST<span class="w"> </span>--out<span class="w"> </span>DIR<span class="w"> </span><span class="o">[</span>--case<span class="w"> </span>C<span class="o">]</span><span class="w">     </span><span class="c1"># fetch, verify against the seal, delete what verified</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>python3<span class="w"> </span>-B<span class="w"> </span>campaign.py<span class="w"> </span>rescore<span class="w"> </span>DIR<span class="w">                              </span><span class="c1"># capacity_results.rescore on every fetched packet</span>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>python3<span class="w"> </span>-B<span class="w"> </span>campaign.py<span class="w"> </span>close<span class="w"> </span>MANIFEST<span class="w"> </span>--context<span class="w"> </span>CONTEXT<span class="w">         </span><span class="c1"># controller objects, then the empty bucket</span>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>python3<span class="w"> </span>-B<span class="w"> </span>campaign.py<span class="w"> </span>census<span class="w"> </span>MANIFEST<span class="w"> </span>--context<span class="w"> </span>CONTEXT<span class="w"> </span><span class="o">[</span>--doctl-cluster<span class="w"> </span>NAME<span class="o">]</span><span class="w">   </span><span class="c1"># exit 1 while anything bills</span>
 </code></pre></div>
 <p>The controller identity has broad RBAC (lifecycle needs it). A ValidatingAdmissionPolicy confines its
 writes to namespaces whose <code>nightscout.org/run-id</code> starts with <code>&lt;campaign&gt;-</code>, the objects inside them,
@@ -4946,6 +5070,9 @@ ordinary edge endpoint. Preparation projects DATA credentials from the existing 
 SQL reader settings from the running roles. The namespace stays with its owner. The resulting packet
 uses the ordinary observe, access and bounded run commands. Four bound native snapshot/clone claims
 identify restored fixture reuse.</p>
+<p>To load a fresh capacity namespace, restore a fixture built once per catalogue from
+<a href="fixture-files/index.html">fixture files</a>. Its receipt includes indexed readback and
+serving-role isolation; evaluator catch-up is the campaign's own gate.</p>
 <p>To reuse a fixture across fresh standard namespaces, add <code>--fixture reuse</code> to <code>experiment.py
 standard</code>. The harness computes the fixture key (<code>m7-joined/fixture_catalog.py</code>: tenant count,
 <code>--fixture-seed NAME</code>, the core migrations tree at the image's core commit, the application and
@@ -4967,6 +5094,19 @@ different evaluator replica counts. Cleanup deletes the namespace and the run's
 labelled contents; <code>fixture_copy.py delete DIR CONTEXT</code> ends the fixture (the CSI driver deletes
 the provider snapshots) and retires its catalog entry. <code>python3 m7-joined/fixture_catalog.py list</code>
 shows the catalog. Snapshots and restored volumes are billed storage.</p>
+<p>A fixture built with <code>history_continuation.derive</code> carries the <code>calendar-append-v1</code> recipe in
+its child key. It reuses the parent's registered physical handles and logical digest, seeks the
+terminal SGV for each tenant and refuses an already occupied tail before posting. The two-day
+synthetic warm-up, requested cycles and calendar-based treatment identities give shallow and deep
+parents the same new payload for the same roster, seed and timestamps. A capture reads every
+appended domain back and compares the authored payloads, including nested values and the v1
+treatment UUID mapping. Its clinical coverage combines the attested parent grid and the observed tail.</p>
+<p>This fast check can detect loss of a terminal SGV. An interior deletion is checked when importing
+an archive, where the independent parent census recomputes the original counts, SGV signatures and
+checked sums against its signed digest. Mutable child data between the two terminal checks has no
+continuous full-parent audit. An unversioned child key keeps the original series and public
+signatures. Rebuilding or importing that historical child regenerates from its first cycle.
+Routine traffic restores use the registered child attestation.</p>
 
 
 

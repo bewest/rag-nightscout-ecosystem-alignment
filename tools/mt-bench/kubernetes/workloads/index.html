@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://bewest.github.io/rag-nightscout-ecosystem-alignment/tools/mt-bench/kubernetes/workloads/index.html">
       
       
-        <link rel="prev" href="../population-ceiling-commissioning.html">
+        <link rel="prev" href="../fixture-files/index.html">
       
       
         <link rel="next" href="../../m7-joined/index.html">
@@ -1996,6 +1996,8 @@
       
         
       
+        
+      
     
     
     
@@ -2082,6 +2084,64 @@
                 
   
   
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../fixture-files/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    fixture-files/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -2106,7 +2166,7 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_9_5_3" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_9_5_4" checked>
         
           
           <div class="md-nav__link md-nav__container">
@@ -2129,8 +2189,8 @@
             
           </div>
         
-        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_8_9_5_3_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_8_9_5_3">
+        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_8_9_5_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8_9_5_4">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3874,7 +3934,7 @@
 
 
 <h1 id="bounded-kubernetes-workload-inputs">Bounded Kubernetes workload inputs<a class="headerlink" href="#bounded-kubernetes-workload-inputs" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-23 at <code>b95ecafed</code>.</em></p>
+<p><em>Living document, last changed 2026-11-27 at <code>893360310</code>.</em></p>
 <p>Living contributor-facing instrument guide. Definitions are <strong>read-derived</strong> from
 the existing M7 generator and frozen C2 core
 <code>6463f24eea02a9e4355d988b1353f238f21d3609</code>; local generator/retained-data controls
@@ -3949,21 +4009,21 @@ read back; they are not assumed empty or production-sized.</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1b0de718a8c23a7c51e67f13ea786cc8b1702322/tools/mt-bench/kubernetes/workloads/small.json">small.json</a></td>
+<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/9bce7a03f5144a209bcf12211c9f760abb36c3d3/tools/mt-bench/kubernetes/workloads/small.json">small.json</a></td>
 <td>22 s / 1 request/s</td>
 <td>22 s per tenant</td>
 <td>300 s globally</td>
 <td>Small-path diagnostic and native generator shape control</td>
 </tr>
 <tr>
-<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1b0de718a8c23a7c51e67f13ea786cc8b1702322/tools/mt-bench/kubernetes/workloads/representative-mix.json">representative-mix.json</a></td>
+<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/9bce7a03f5144a209bcf12211c9f760abb36c3d3/tools/mt-bench/kubernetes/workloads/representative-mix.json">representative-mix.json</a></td>
 <td>330 s / 1 request/s</td>
 <td>22 s per tenant</td>
 <td>300 s globally</td>
 <td>Selected request mix across a nominal five-minute wall-clock interval; ordinary ingestion remains accelerated</td>
 </tr>
 <tr>
-<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1b0de718a8c23a7c51e67f13ea786cc8b1702322/tools/mt-bench/kubernetes/workloads/stress-discovery.json">stress-discovery.json</a></td>
+<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/9bce7a03f5144a209bcf12211c9f760abb36c3d3/tools/mt-bench/kubernetes/workloads/stress-discovery.json">stress-discovery.json</a></td>
 <td>22 s / 10 requests/s</td>
 <td>2.2 s per tenant</td>
 <td>1 s globally</td>
@@ -3988,19 +4048,19 @@ adapter; it does not round a fractional aggregate rate to an integer.</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1b0de718a8c23a7c51e67f13ea786cc8b1702322/tools/mt-bench/kubernetes/workloads/realistic-500.json">realistic-500.json</a></td>
+<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/9bce7a03f5144a209bcf12211c9f760abb36c3d3/tools/mt-bench/kubernetes/workloads/realistic-500.json">realistic-500.json</a></td>
 <td style="text-align: right;">500 / 50</td>
 <td style="text-align: right;">6.9444</td>
 <td style="text-align: right;">1,800 s</td>
 </tr>
 <tr>
-<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1b0de718a8c23a7c51e67f13ea786cc8b1702322/tools/mt-bench/kubernetes/workloads/realistic-1000.json">realistic-1000.json</a></td>
+<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/9bce7a03f5144a209bcf12211c9f760abb36c3d3/tools/mt-bench/kubernetes/workloads/realistic-1000.json">realistic-1000.json</a></td>
 <td style="text-align: right;">1,000 / 100</td>
 <td style="text-align: right;">13.8889</td>
 <td style="text-align: right;">1,800 s</td>
 </tr>
 <tr>
-<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1b0de718a8c23a7c51e67f13ea786cc8b1702322/tools/mt-bench/kubernetes/workloads/realistic-3000.json">realistic-3000.json</a></td>
+<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/9bce7a03f5144a209bcf12211c9f760abb36c3d3/tools/mt-bench/kubernetes/workloads/realistic-3000.json">realistic-3000.json</a></td>
 <td style="text-align: right;">3,000 / 300</td>
 <td style="text-align: right;">41.6667</td>
 <td style="text-align: right;">1,800 s</td>
@@ -4037,8 +4097,8 @@ client kinds assigned by the full seed. Stored-write and clinical checks cover t
 population. Full-roster runs keep their existing traffic order. Use distinct point IDs and output
 directories for the <a href="../index.html">sequential points on one deployment</a>. The <code>active</code> command only writes
 a workload profile. Two independent standard-case launches each restore their own database.</p>
-<p>The ordinary viewer opens at a configured rate and prefers WebSocket.
-<code>workload.viewerSetup</code> takes <code>opensPerSecond</code>, <code>stallSeconds</code>,
+<p>The ordinary viewer opens with a bounded number of handshakes in flight (the next opens as one
+receives its first frame) and prefers WebSocket. <code>workload.viewerSetup</code> takes <code>stallSeconds</code>,
 <code>transport</code> (<code>websocket-first</code> or <code>polling</code>) and <code>scenario</code> (<code>ordinary</code> or
 <code>simultaneous-reconnect</code>). The reconnect scenario first primes the ramped cohort,
 then reconnects it together and requires fresh frames. Commission and recovery

@@ -2261,6 +2261,8 @@
       
         
       
+        
+      
     
     
     
@@ -2515,6 +2517,14 @@
       
         
           
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -3170,6 +3180,34 @@
   
   
     <li class="md-nav__item">
+      <a href="capacity-question-map.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Capacity question map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="claimed-public-names-and-deploy-companion-2026-11-09.html" class="md-nav__link">
         
   
@@ -3178,6 +3216,34 @@
     
   
     Claimed public names, the alias registry and the deploy companion: scope split and line of sight
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="contracts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant component contracts
   
 
     
@@ -3402,6 +3468,34 @@
     
   
     Proposed K=1 capacity study
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="legacy-migration-roadmap-2026-11-27.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From tenant-per-pod to multitenant: the adoption roadmap
   
 
     
@@ -3890,6 +3984,34 @@
     
   
     Multitenant clinical storage by age: brief and proposal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="storage-volume-from-scratch-brief-2026-11-25.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant storage volume: would we build it the same way again?
   
 
     
@@ -6074,7 +6196,7 @@ crosses the storage seam.</strong> Proposal, for whoever owns the adapter. Writt
 (<code>externals/work/crm-seam</code> @ <code>81a1f6ce</code>); not implemented beyond what §5 marks done. Decisions it
 assumes: D3, D4, D8 — <a href="multitenancy-decisions.html#1-decisions">execution plan §1</a>.
 Evidence: <a href="../../60-research/tenancy/seam-ordering-and-pagination-2026-09-14.html">ordering and pagination</a> ·
-<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1b0de718a8c23a7c51e67f13ea786cc8b1702322/tools/qc/order-arm.js"><code>tools/qc/order-arm.js</code></a></p>
+<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/9bce7a03f5144a209bcf12211c9f760abb36c3d3/tools/qc/order-arm.js"><code>tools/qc/order-arm.js</code></a></p>
 <p>The filter got an AST. Ordering did not, and T2.5 landed a PostgreSQL backend without one — it
 has an <code>orderBy</code> in <code>lib/api3/storage/pgCollection/sql.js</code> that solves one of the three
 sub-problems correctly and records a second as a known difference. This is the missing design:
@@ -6161,7 +6283,7 @@ in that set. From the emitted DDL:</p>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">       </span><span class="k">THEN</span><span class="w"> </span><span class="p">(</span><span class="n">doc</span><span class="w"> </span><span class="o">#&gt;&gt;</span><span class="w"> </span><span class="s1">'{sgv}'</span><span class="p">)::</span><span class="nb">numeric</span><span class="w"> </span><span class="k">END</span><span class="p">)</span><span class="w"> </span><span class="n">STORED</span>
 </code></pre></div>
 <p><code>orderBy</code> sorts on that column whenever one exists. Measured against <code>mongod</code> 7 with
-<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1b0de718a8c23a7c51e67f13ea786cc8b1702322/tools/qc/typeguard-arm.js"><code>tools/qc/typeguard-arm.js</code></a>:</p>
+<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/9bce7a03f5144a209bcf12211c9f760abb36c3d3/tools/qc/typeguard-arm.js"><code>tools/qc/typeguard-arm.js</code></a>:</p>
 <p><strong>On single-typed data it matches mongod exactly, ascending and descending.</strong> That is the first
 translation of the five to do so, and the guard is what earns it — without it a mixed column
 raises 22P02 (divergence class D).</p>

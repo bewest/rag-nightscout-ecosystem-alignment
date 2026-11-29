@@ -2261,6 +2261,8 @@
       
         
       
+        
+      
     
     
     
@@ -2515,6 +2517,14 @@
       
         
           
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -3311,6 +3321,34 @@
   
   
     <li class="md-nav__item">
+      <a href="capacity-question-map.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Capacity question map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="claimed-public-names-and-deploy-companion-2026-11-09.html" class="md-nav__link">
         
   
@@ -3319,6 +3357,34 @@
     
   
     Claimed public names, the alias registry and the deploy companion: scope split and line of sight
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="contracts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant component contracts
   
 
     
@@ -3543,6 +3609,34 @@
     
   
     Proposed K=1 capacity study
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="legacy-migration-roadmap-2026-11-27.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From tenant-per-pod to multitenant: the adoption roadmap
   
 
     
@@ -3879,6 +3973,34 @@
     
   
     Multitenant clinical storage by age: brief and proposal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="storage-volume-from-scratch-brief-2026-11-25.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant storage volume: would we build it the same way again?
   
 
     
@@ -6061,37 +6183,39 @@ it was read from code and not yet measured.</em></p>
 <thead>
 <tr>
 <th>Point</th>
-<th>Result</th>
-<th>What bound it</th>
+<th>Measured outcome</th>
+<th>What constrained the run</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1k (kind, including 100 connector tenants)</td>
-<td>Pass</td>
-<td>none observed</td>
+<td>1k local kind, 100 connector tenants</td>
+<td>All 2,640 eligible live and 8,042 backfill records arrived within 360 s. Zero ordinary HTTP errors. Stage OBSERVED, case UNMEASURED.</td>
+<td>Durable and viewer timing were measured. Independent clinical and wrong-host isolation evidence remained incomplete.</td>
 </tr>
 <tr>
 <td>3k paid, C5</td>
-<td>Not granted: 15 latest-device-status 503s; status GET p95 1.765 s; 73 viewer deliveries over 120 s</td>
-<td>specific routes; PostgreSQL and pools had headroom (busiest pool 0.54 of 8 seats)</td>
+<td>Fifteen latest-device-status reads returned 503. Steady status GET p95 was 1.765 s and 73 first-viewer deliveries took over 120 s.</td>
+<td>The busiest API data pool averaged 4.30 of eight seats (53.8%). Device-status statement timeouts were reproduced.</td>
+</tr>
+<tr>
+<td>3k paid, five-fix successor</td>
+<td>All 118,968 responses succeeded at 49.566/s, zero drops, HTTP p95 54.30 ms. All 72,386 acknowledged clinical documents reconciled.</td>
+<td>Steady API pool usage fell to 1.79 of 48 seats across the fleet. All 138,203 expected steady write/socket pairs matched within 2.753 s of the corresponding acknowledgement.</td>
 </tr>
 <tr>
 <td>5k paid, C5</td>
-<td>Fail: 17.5% 5xx, HTTP p95 10.25 s, 67.4 of 82.6 req/s served</td>
-<td><strong>API data pools 96.6% busy</strong> while PostgreSQL read at 0.57 ms with 99.97% buffer hits</td>
+<td>17.52% of completed responses were 5xx. Whole-run HTTP p95 was 10.249 s. About 67.4 successful responses/s at 82.6 scheduled/s.</td>
+<td>API data pools averaged 96.56% busy. PostgreSQL read blocks in 0.569 ms on average with 99.9703% buffer hits.</td>
 </tr>
 <tr>
 <td>10k paid, C5</td>
-<td>Unmeasured: 22,360 of 26,000 viewers primed; four realtime pods exited; observer used 32,338 of 32,768 ports</td>
-<td>realtime start-up and ownership, harness viewer source</td>
+<td>20,609 of 26,000 viewers received a first frame by the last start time, 22,360 by termination. Ordinary throughput is UNMEASURED.</td>
+<td>Four realtime pods lost ownership before the cutoff, a fifth restarted later, and a surviving owner accounted for 2,405 missing first frames. The source reached 32,338 of 32,768 ports.</td>
 </tr>
 </tbody>
 </table>
-<p>All of this is <strong>reproduced</strong> from <a href="execution-log.html#bounded-rest-reads-addressed-realtime-delivery-and-entries-index-removal-2026-11-24">the execution log</a>
-and the sealed campaign packets. PostgreSQL capacity has not bound any point. The limit is time spent holding
-connections on work the request did not need, and machinery that turns transient slowness into lost
-progress. Every point so far ran on ≤52 h of history, so the data-volume risk (section 5) is not yet measured.</p>
+<p><strong>Reproduced.</strong> The paid points had 48 or 52 hours of ordinary history plus five 90-day tenant histories. The API pool bound work at 5k. At 10k a ready owner retained 142 owed tenants while its frame stream stopped. The initiating datastore fault and the first stalled publication stage are open. A separate 14–30-day workload can test how retained history changes these results. <a href="execution-log.html#candidate-5-qualification-and-nominal-discovery">Sealed workload evidence</a></p>
 <h2 id="2-classes-of-excess-work">2. Classes of excess work<a class="headerlink" href="#2-classes-of-excess-work" title="Permanent link">&para;</a></h2>
 <p>Each class is fixed once and applied to every instance found. An instance found later goes into its class.</p>
 <table>
@@ -6152,7 +6276,7 @@ progress. Every point so far ran on ≤52 h of history, so the data-volume risk 
 <td>Marks, receipts and owed indexes that need further states to recover lost edges</td>
 <td>Realtime: durable receipts and their triggers; <code>availableAt</code>/<code>publishingAt</code>; pending deferral plus <code>owesPendingPublication</code>; warming, <code>TENANT_WARMING</code>, <code>parked</code>; held, <code>missed</code> and <code>resend</code>; a sweep that re-arms after its walk; ownership loss leading to <code>process.exit(1)</code></td>
 <td>Level-triggered delivery. Per tenant: <code>{revision, identity, frame, generation, inflight}</code>. Per socket: <code>{rights, authorizedAt, sentRevision}</code>. Send when the socket's sent revision is older than the tenant's durable revision and its authorization is fresh. Per-tenant single flight with a deadline. Errors withhold frames and never disconnect. One fixed-rate sweep. On ownership session loss, quiesce and re-acquire, exiting only on a definitive conflict.</td>
-<td>Each reproduced incident has no state to occur in: the lost watched revision, duplicate sweeps, 186,679 warming attempts, disconnects on uncertain reads, the ordinal 6 stall (a hung refresh blocked the pod's single tick; read-derived), and ownership exits during a PostgreSQL CPU spike.</td>
+<td>Predicted benefits include more reliable delivery of owed revisions, fewer duplicate sweeps and recovery from temporary ownership loss. The sealed C5 ramp counted 249,610 warming refusals. Failed detection and failed or blocked acquisition each produced an aging notice in local controls. Attribution of ordinal 6 and the four earlier ownership exits remains open. A sampled stage trace can distinguish a recurrence.</td>
 </tr>
 </tbody>
 </table>
@@ -6195,8 +6319,7 @@ time-only evaluator cycles (alarms without uploads), and the revocation bound.</
 - Each lane runs its affected tests. The full suite runs once on the joined candidate, followed by one acceptance campaign.
 - A result that does not support a prediction is diagnosed backwards from the failure, not routed around.</p>
 <h2 id="4-experimental-churn">4. Experimental churn<a class="headerlink" href="#4-experimental-churn" title="Permanent link">&para;</a></h2>
-<p>C5 needed ten paid attempts. Attempts 1, 2, 3, 5 (10k) and 8 were lost to the harness or setup, not to the
-product (reproduced). After C5 and C6 the joined harness runs a single offline <code>preflight</code>. It refuses a grant
+<p>The campaign through <code>c5nom-10</code> included C5, fixture preparation and the five-fix successor. Reproduced setup failures included witness timeouts, incomplete 10k priming with real service failures, and a migration timeout on the first successor restore. The proposed joined harness runs an offline <code>preflight</code>. The proposal checks a grant
 that ends after fixture eligibility, viewer source-port use over 60%, an image missing from the private
 registry, a migration whose estimated build time exceeds its budget, and host <code>TMPDIR</code> or disk shortfalls. It
 is checked by replaying the retained manifests of the lost attempts. Observers move into the cluster, so a
@@ -6204,7 +6327,7 @@ workstation outage no longer ends a run.</p>
 <h2 id="5-data-volume">5. Data volume<a class="headerlink" href="#5-data-volume" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Volume.</strong> About 1.6–1.94 MB per tenant-day against 0.24–0.38 MB on MongoDB. At 30 days that is about 243 GB at 5k and 486 GB at 10k before WAL and free space (<a href="storage-tiering-proposal-2026-11-24.html">storage proposal</a>).</li>
-<li><strong>Untested risk.</strong> At 52 h the working set fits PostgreSQL memory. At 30 days it does not, and the one deeper sample showed 0.952 buffer hits.</li>
+<li><strong>Untested risk.</strong> The 52-hour run had high buffer hit rates. At 30 days, index selectivity, the fraction of history actively read and cache residency need measurement. One deeper sample reported a 0.952 hit ratio.</li>
 <li><strong>Proposed measurement.</strong> One 5k point at 14–30 days of history before claiming readiness. C2 and C5 must land first: both scale with history.</li>
 <li><strong>Partitioning.</strong> It currently comes after the first production boundary, and moves earlier if that point fails on buffer hits or vacuum.</li>
 </ul>
@@ -6303,7 +6426,7 @@ None of it has capacity acceptance.</p>
 </tbody>
 </table>
 <p><strong>Maintainer decisions, 2026-11-25.</strong>
-- <code>0104</code>/<code>0105</code> stay as written. No production database exists, so the table rewrite is paid once on our own fixture, migrated offline with an explicit budget.
+- <em>Superseded later on 2026-11-25 by <a href="multitenancy-decisions.html#prerelease-schema-in-place">prerelease-schema-in-place</a> (reaffirmed: squash, no data migrations, rebuild fixtures).</em> <code>0104</code>/<code>0105</code> stay as written. No production database exists, so the table rewrite is paid once on our own fixture, migrated offline with an explicit budget.
 - <code>clinical_instant_ms</code> gets a successor migration that corrects its parallel-safety declaration.
 - The v3 search change is accepted: a stored array or subdocument in <code>identifier</code> or <code>created_at</code> no longer fails a read.
   Writing such values is a defect in both modes. The API v3 spec types <code>identifier</code> as a string, and <code>created_at</code> is a timestamp.

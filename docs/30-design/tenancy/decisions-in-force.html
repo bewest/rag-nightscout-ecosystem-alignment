@@ -2261,6 +2261,8 @@
       
         
       
+        
+      
     
     
     
@@ -2515,6 +2517,14 @@
       
         
           
+        
+      
+        
+      
+        
+      
+        
+      
         
       
         
@@ -3170,6 +3180,34 @@
   
   
     <li class="md-nav__item">
+      <a href="capacity-question-map.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Capacity question map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="claimed-public-names-and-deploy-companion-2026-11-09.html" class="md-nav__link">
         
   
@@ -3178,6 +3216,34 @@
     
   
     Claimed public names, the alias registry and the deploy companion: scope split and line of sight
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="contracts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant component contracts
   
 
     
@@ -3286,6 +3352,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#component-contracts-read-these-first" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Component contracts (read these first)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#in-force" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3296,6 +3373,17 @@
   
     <nav class="md-nav" aria-label="In force">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#programme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Programme
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#data-model-storage-and-isolation" class="md-nav__link">
@@ -3640,6 +3728,34 @@
   
   
     <li class="md-nav__item">
+      <a href="legacy-migration-roadmap-2026-11-27.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From tenant-per-pod to multitenant: the adoption roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="m4-client-binary-lab-packet-2026-11-06.html" class="md-nav__link">
         
   
@@ -3956,6 +4072,34 @@
     
   
     Multitenant clinical storage by age: brief and proposal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="storage-volume-from-scratch-brief-2026-11-25.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant storage volume: would we build it the same way again?
   
 
     
@@ -6012,6 +6156,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#component-contracts-read-these-first" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Component contracts (read these first)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#in-force" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6022,6 +6177,17 @@
   
     <nav class="md-nav" aria-label="In force">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#programme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Programme
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#data-model-storage-and-isolation" class="md-nav__link">
@@ -6200,42 +6366,59 @@
 
 
 <h1 id="multitenant-decisions-in-force">Multitenant decisions in force<a class="headerlink" href="#multitenant-decisions-in-force" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-24 at <code>3291895be</code>.</em></p>
+<p><em>Living document, last changed 2026-11-29 at <code>8e7e0f6ac</code>.</em></p>
 <p>The original November 18 review indexed the anchored rows at <code>a0a8c3956d</code>. Subsequent programme decisions and amendments extend that index. This is a <strong>read-derived</strong> guide. Each linked <a href="multitenancy-decisions.html">decision row</a> owns its policy and evidence. The <a href="execution-log.html#candidate-5-qualification-and-nominal-discovery">execution log</a> identifies the candidate and what has been measured.</p>
+<h2 id="component-contracts-read-these-first">Component contracts (read these first)<a class="headerlink" href="#component-contracts-read-these-first" title="Permanent link">&para;</a></h2>
+<p>Since 2026-11-29 the decisions are held as eight <a href="contracts.html">component contracts</a>. A row consolidated into a contract is cited through the contract; it is listed here only through that contract, and the row keeps its history and evidence.</p>
+<ul>
+<li><a href="contracts.html#c1-devicestatus-stream">C1 device-status stream</a> — the two-tier hot and sealed device-status layout, its identity and day bounds.</li>
+<li><a href="contracts.html#c2-evaluator-realtime">C2 evaluator output and realtime delivery</a> — the api as sole writer, the evaluator's checkpoint, realtime built from a window read, alarm idempotence.</li>
+<li><a href="contracts.html#c3-storage-catalogue">C3 storage catalogue invariants</a> — one layout per collection, leakproof lookups, the per-round schema freeze, machinery admission.</li>
+<li><a href="contracts.html#c4-record-identity-writes">C4 record identity and the write contract</a> — identifiers, resend and duplicate rules, normalization, chunked batch writes, the write clock.</li>
+<li><a href="contracts.html#c5-capacity-latency">C5 capacity, latency and sizing</a> — the product-property gates, latency as a reported signal, K sizing, readiness and benchmark cases.</li>
+<li><a href="contracts.html#c6-isolation">C6 tenancy security and isolation</a> — roles, RLS bindings, definer lookups, restore under a generation fence.</li>
+<li><a href="contracts.html#c7-round-process">C7 round process</a> — the S4a integration order, one freeze, testing policy and pruning.</li>
+<li><a href="contracts.html#c8-evaluator-memory">C8 evaluator memory and residency</a> — resident windows, the four switch mechanisms, the memory plan.</li>
+</ul>
 <h2 id="in-force">In force<a class="headerlink" href="#in-force" title="Permanent link">&para;</a></h2>
 <p>Rows marked <strong>deferred</strong> or <strong>proposed</strong> record a direction that is not yet adopted behavior.</p>
+<h3 id="programme">Programme<a class="headerlink" href="#programme" title="Permanent link">&para;</a></h3>
+<ul>
+<li><a href="multitenancy-decisions.html#wave1-clean-sources-only">wave1-clean-sources-only</a> — <strong>2026-11-28</strong>: first staff wave moves clean, complete sources only; the platform refuses delivery and routing on a red load.</li>
+<li><a href="multitenancy-decisions.html#migration-translation-bounded">migration-translation-bounded</a> — <strong>2026-11-28</strong>: B1, translate what writers and clients produce, refuse and list the rest; numeric <code>_id</code> stays refused.</li>
+<li><a href="multitenancy-decisions.html#fixture-template-clone">fixture-template-clone</a> — <strong>2026-11-28</strong>: runs reset by cloning a per-catalogue template database; smaller scales restore a tenant prefix (after lane H measures it). <em>Deferred 2026-11-28 by round3-evidence-pruned.</em></li>
+<li><a href="multitenancy-decisions.html#round3-evidence-pruned">round3-evidence-pruned</a> (partly in C5) — <em>amended 2026-11-28 by performance-track-first: the combined run splits into a 3k nominal run (served + followers, track 1) and a cohort-load run on the same fixture (track 2).</em> <strong>2026-11-28</strong>: readiness is measured at 3k with served load, followers (10 %) and a cohort at P = 2; bytes and depth from lane S's audit and lane D; no lane W, no 10k run, no partitioning, no template clone this round.</li>
+<li><a href="multitenancy-decisions.html#batch-partial-commit">batch-partial-commit</a> (partly in C1, C4) — <strong>2026-11-28</strong>: entries and treatments arrays chunk; device status stays one transaction; partial commit answers <code>STORAGE_COMMIT_UNKNOWN</code>.</li>
+<li><a href="multitenancy-decisions.html#legacy-move-identity-rules">legacy-move-identity-rules</a> — <strong>2026-11-28</strong>: derived stable ObjectIds, merge in staging, refuse missing clinical collections, list missing others.</li>
+<li><a href="multitenancy-decisions.html#performance-track-first">performance-track-first</a> — <em>amended 2026-11-28 by round4-storage-before-track2: after K, round-4 storage runs before track 2.</em> <strong>2026-11-28</strong>: track 1 (storage, operational fixes, freeze, 3k nominal run with followers and a rolling restart, volume report, sizing model) before track 2 (migration, cohort load, operations).</li>
+<li><a href="multitenancy-decisions.html#connector-nightscout-source-single-site-parity">connector-nightscout-source-single-site-parity</a> — <strong>2026-11-28</strong>: a Nightscout source in a tenant's settings runs in the connector pool as on a single site, its API secret in the tenant's Vault (not started).</li>
+<li><a href="multitenancy-decisions.html#round4-storage-before-track2">round4-storage-before-track2</a> — <em>amended 2026-11-29 by round4-storage-scope and devicestatus-id-lookup-not-built.</em> <strong>2026-11-28</strong>: after K, round-4 storage (device-status id lookup, v3 date sort, <code>/history</code>, the not-started storage removals) precedes lane M and the cohort load; Codex DI retired.</li>
+<li><a href="multitenancy-decisions.html#round4-storage-scope">round4-storage-scope</a> (partly in C3, C7) — <em>amended 2026-11-29 by cohort-independent-statements and round4-storage-split.</em> <strong>2026-11-29</strong>: one layout per collection, documents rebuilt in Node, v3 default sort, bounded device-status <code>/history</code>, scan counter, pool-topology catalogue removal; lane M declares its catalogue needs before the freeze.</li>
+<li><a href="multitenancy-decisions.html#evaluator-switches-adopted">evaluator-switches-adopted</a> (partly in C7, C8) — <strong>2026-11-29</strong>: round 4 makes the resident working set, encode-delta, window levers and canonical prepass the only path (off-paths and differentials deleted; <code>NS_EVALUATOR_RESIDENT_MAX</code> stays as the memory bound); <code>NS_CLOCK_LATE_STAMP</code> is deleted if chunked batches already bound the clock hold, else adopted.</li>
+<li><a href="multitenancy-decisions.html#round4-storage-split">round4-storage-split</a> (partly in C3, C7) — <strong>2026-11-29</strong>: S4a owns the catalogue and integrates round 4; S4b the Node rebuild; S4c bounded reads and the scan counter; one freeze; pruning and a retired-names smoke check are part of the round.</li>
+<li><a href="multitenancy-decisions.html#devicestatus-stream-contract">devicestatus-stream-contract</a> — <strong>2026-11-29, ratified</strong>: device status is a two-tier per-tenant stream: hot rows (edits in place), immutable sealed tenant-days (whole-day rewrite), identity per day, time- or cursor-bounded reads, hinted by-id access with a counted fallback; consolidates five device-status rows.</li>
+</ul>
 <h3 id="data-model-storage-and-isolation">Data model, storage and isolation<a class="headerlink" href="#data-model-storage-and-isolation" title="Permanent link">&para;</a></h3>
 <ul>
 <li><a href="multitenancy-decisions.html#d1">d1</a> — Multitenant service is the design target; self-hosted single-tenant stays first-class permanently.</li>
-<li><a href="multitenancy-decisions.html#d2">d2</a> — Shared logical storage with a tenant discriminator, not a database per tenant.</li>
-<li><a href="multitenancy-decisions.html#d3">d3</a> — PostgreSQL with RLS; serving connections never own tables or bypass RLS; binding is transaction-local.</li>
 <li><a href="multitenancy-decisions.html#d4">d4</a> — MongoDB stays permanent for single-tenant sites; adapter changes preserve single-tenant behavior.</li>
-<li><a href="multitenancy-decisions.html#d8">d8</a> — API v3's closed operator set is the query contract; <code>mingo</code> is a differential oracle.</li>
-<li><a href="multitenancy-decisions.html#d11">d11</a> — Devicestatus: generated columns for indexed fields only; body kept as JSONB.</li>
+<li><a href="multitenancy-decisions.html#d11">d11</a> (partly in C1) — Devicestatus: generated columns for indexed fields only; body kept as JSONB.</li>
 <li><a href="multitenancy-decisions.html#d18">d18</a> — Well-known and controller-owned typed declarations; the hub records and observes, never derives dosing state.</li>
 <li><a href="multitenancy-decisions.html#d19">d19</a> — Content-addressed definitions separate from leased instances; one device source of record per channel role.</li>
-<li><a href="multitenancy-decisions.html#d20">d20</a> — <code>identifier</code> is client sync identity; <code>_id</code> is the hub key; quirks are version-scoped.</li>
-<li><a href="multitenancy-decisions.html#exclusive-application-postgres-ownership">exclusive-application-postgres-ownership</a> — Nightscout owns its PostgreSQL namespaces; other direct database writers are unsupported.</li>
-<li><a href="multitenancy-decisions.html#view-reads-total-order">view-reads-total-order</a> — Sort-key ties break on the per-tenant insertion ordinal, in SQL and in process.</li>
-<li><a href="multitenancy-decisions.html#write-clock-history-arms">write-clock-history-arms</a> — The write clock serves only v3 history no-missed-write (arms settled by <a href="multitenancy-decisions.html#multitenant-requires-write-clock">multitenant-requires-write-clock</a>).</li>
-<li><a href="multitenancy-decisions.html#multitenant-requires-write-clock">multitenant-requires-write-clock</a> — Arm (a) per-tenant clock row is kept; multitenant requires <code>writeClock</code>; floor checks move to <code>admin</code> (narrowed by <a href="multitenancy-decisions.html#platform-verification-removal">platform-verification-removal</a>: floors are operation postconditions).</li>
+<li><a href="multitenancy-decisions.html#view-reads-total-order">view-reads-total-order</a> — Explicit total order, one rule in SQL and in process; the tie key is now <code>_id</code> (<a href="multitenancy-decisions.html#id-tie-break">id-tie-break</a>).</li>
+<li><a href="multitenancy-decisions.html#one-multitenant-layout">one-multitenant-layout</a> (partly in C1, C3) — Delete the multitenant document-layout catalogues once the lean freeze qualifies; one layout per collection (not started).</li>
 </ul>
 <h3 id="roles-listeners-and-horizontal-shape">Roles, listeners and horizontal shape<a class="headerlink" href="#roles-listeners-and-horizontal-shape" title="Permanent link">&para;</a></h3>
 <ul>
-<li><a href="multitenancy-decisions.html#statefulset-ordinal-scaling">statefulset-ordinal-scaling</a> — Evaluator and realtime are StatefulSets, ordinal from the hostname, K = replicas (one env value), one headless Service; api is a Deployment; cohort and participant manifest deleted. Evaluator K is bound at seed only under pgstream; writer-driven fixtures are K-free, one seed serves any K (amended 2026-11-20).</li>
 <li><a href="multitenancy-decisions.html#d5">d5</a> — One core; stateless <code>api</code>, change-driven <code>evaluator</code>, fan-out <code>realtime</code>, connector <code>vcpool</code>; <code>single</code> keeps its server.</li>
 <li><a href="multitenancy-decisions.html#d16">d16</a> — Separate data, owner and operator sockets, multiplexed by tenant, not duplicated per tenant.</li>
 <li><a href="multitenancy-decisions.html#d21">d21</a> — One executable: <code>single</code>, <code>multitenant &lt;role&gt;[,&lt;role&gt;…]</code> and operator tools.</li>
-<li><a href="multitenancy-decisions.html#d23">d23</a> — Realtime is a reader; every socket write and alarm ack is forwarded to <code>api</code>.</li>
-<li><a href="multitenancy-decisions.html#d7">d7</a> — Operator plane is credential-free and secured by unreachability (narrowed by <a href="multitenancy-decisions.html#admin-plane-same-address-different-port">admin-plane-same-address-different-port</a>).</li>
 <li><a href="multitenancy-decisions.html#admin-plane-same-address-different-port">admin-plane-same-address-different-port</a> — Admin listener may share the API address on another port; never all interfaces.</li>
 <li><a href="multitenancy-decisions.html#internal-service-contracts">internal-service-contracts</a> — Internal APIs: separate service contracts per listener; no new bearer authentication (narrowed by <a href="multitenancy-decisions.html#internal-listener-ory-pattern">internal-listener-ory-pattern</a>).</li>
 <li><a href="multitenancy-decisions.html#internal-listener-ory-pattern">internal-listener-ory-pattern</a> — One private <code>serve.internal</code> listener per role, Ory-style (narrowed by <a href="multitenancy-decisions.html#k1-per-role-deployments">k1-per-role-deployments</a>).</li>
 <li><a href="multitenancy-decisions.html#internal-listener-graceful-shutdown">internal-listener-graceful-shutdown</a> — On SIGTERM the internal listener drains in-flight calls up to a deadline.</li>
-<li><a href="multitenancy-decisions.html#static-hash-ownership">static-hash-ownership</a> — Evaluator and realtime processes own <code>slice(hash(tenant), K)</code>; proxy routes match; changing K is a restart.</li>
 <li><a href="multitenancy-decisions.html#legacy-topology-retirement">legacy-topology-retirement</a> — Legacy pools and leases retire. <a href="multitenancy-decisions.html#writer-driven-transport-direction">Writer-driven transport</a> replaces the native stream input.</li>
 <li><a href="multitenancy-decisions.html#pool-primitive-shared">pool-primitive-shared</a> — One pool-membership primitive, kinds kept separate (narrowed by <a href="multitenancy-decisions.html#legacy-topology-retirement">legacy-topology-retirement</a>: kept for connectors).</li>
-<li><a href="multitenancy-decisions.html#census-operational-list">census-operational-list</a> — Operational catalogues are listed explicitly and excluded from per-tenant restore, export and deletion.</li>
 <li><a href="multitenancy-decisions.html#pool-member-hygiene">pool-member-hygiene</a> — Pool members reclaim stale sockets and wait-and-alert instead of exiting.</li>
 <li><a href="multitenancy-decisions.html#cohort-pod-not-scaled">cohort-pod-not-scaled</a> — Never scale the all-roles monolith horizontally (narrowed by <a href="multitenancy-decisions.html#k1-per-role-deployments">k1-per-role-deployments</a>).</li>
 <li><a href="multitenancy-decisions.html#vcpool-egress-capacity">vcpool-egress-capacity</a> — Connector pools are sized against upstream quotas; core reports upstream refusals per member.</li>
@@ -6245,34 +6428,21 @@
 <ul>
 <li><a href="multitenancy-decisions.html#platform-verification-removal">platform-verification-removal</a> — No configuration-digest certificate and no per-tenant verified floor; migration Job plus schema check; a range of single-concern health endpoints.</li>
 <li><a href="multitenancy-decisions.html#config-few-dozen-env">config-few-dozen-env</a> — A few dozen environment settings (about 74 is fine) plus minimal PostgreSQL bookkeeping; per-role JSON documents retire.</li>
-<li><a href="multitenancy-decisions.html#predictable-fixes-then-test">predictable-fixes-then-test</a> — Predictable simplifications run affected tests only, no per-item break-it control; qualify the joined candidate once.</li>
 <li><a href="multitenancy-decisions.html#provisioning-secrets-in">provisioning-secrets-in</a> — Secrets flow into Jobs and roles, never out of a Pod; one apply converges.</li>
 <li><a href="multitenancy-decisions.html#prometheus-metrics-narrow">prometheus-metrics-narrow</a> — official Prometheus Node client (<code>@prometheus-io/client</code>), <code>/metrics</code> on an internal port, opt-in, multitenant roles only (not the classic server); no tenant-id labels; one Prometheus Pod plus <code>postgres_exporter</code> per lab run, TSDB snapshot retained; per-input events still decide verdicts; no OTel tracing now. Supersedes metrics-endpoint-deferred.</li>
 <li><a href="multitenancy-decisions.html#storage-events-single-tenant-parity">storage-events-single-tenant-parity</a> — <code>/storage</code> socket events fire for exactly the write paths a single site uses.</li>
-<li><a href="multitenancy-decisions.html#writer-driven-transport-direction">writer-driven-transport-direction</a> — <strong>Adopted 2026-11-21</strong>: the api is the only writer; post-commit hints to the owning evaluator and realtime; level-triggered recompute plus sweep; pgstream, its slot and the storage-event journal retire.</li>
-<li><a href="multitenancy-decisions.html#stateful-evaluator-resident-window">stateful-evaluator-resident-window</a> — <strong>Adopted 2026-11-21</strong>: each evaluator slice keeps its tenants' windows resident and updates them from the pending mark; memory is planned per resident; output byte-identical to the full rebuild.</li>
-<li><a href="multitenancy-decisions.html#evaluator-k-planned-restart">evaluator-k-planned-restart</a> — K changes by planned restart with headroom; no logical-shard map, live K change or hash change.</li>
-<li><a href="multitenancy-decisions.html#prerelease-schema-in-place">prerelease-schema-in-place</a> — No operator databases yet: multitenant schema and migrations change in place; two-step migrations start at the first operator release.</li>
-<li><a href="multitenancy-decisions.html#platform-application-boundary">platform-application-boundary</a> — Application assumes a verified platform and fails closed; it never re-verifies the platform while serving.</li>
 <li><a href="multitenancy-decisions.html#brittle-check-removal">brittle-check-removal</a> — Checks that refuse for anything other than a product property are removed; run identity is image digest plus run configuration.</li>
 <li><a href="multitenancy-decisions.html#unclear-rows-resolved">unclear-rows-resolved</a> — The six Unclear questions resolved toward removal (desired count, writer census, revision wake, cost step A, idle witness, move readiness).</li>
-<li><a href="multitenancy-decisions.html#architecture-justified-removal">architecture-justified-removal</a> — Machinery from an obsolete design is removed on architecture grounds with correctness controls, no measurement.</li>
-<li><a href="multitenancy-decisions.html#serial-machinery-retirement">serial-machinery-retirement</a> — Remove serial machinery the streaming design no longer needs, rather than tune it.</li>
 <li><a href="multitenancy-decisions.html#operable-architecture-first">operable-architecture-first</a> — Simplified, runnable, operable architecture first; performance work is lower priority meanwhile.</li>
-<li><a href="multitenancy-decisions.html#boot-independent-of-tenants">boot-independent-of-tenants</a> — Serving boot is independent of tenant count; expensive platform verification runs on <code>admin</code> (narrowed by <a href="multitenancy-decisions.html#platform-verification-removal">platform-verification-removal</a>: no verification record or proof).</li>
 <li><a href="multitenancy-decisions.html#catalogue-verification-admin-owned">catalogue-verification-admin-owned</a> — Admin verifies the catalogue once per deployment; serving keeps one cheap fail-closed check (narrowed by <a href="multitenancy-decisions.html#platform-verification-removal">platform-verification-removal</a>: migration Job plus schema-version check).</li>
 <li><a href="multitenancy-decisions.html#stable-evaluator-runtime">stable-evaluator-runtime</a> — Evaluator runs on a stable schema; relevant DDL after startup stops it with a typed code.</li>
 <li><a href="multitenancy-decisions.html#migration-rehearsal-separate">migration-rehearsal-separate</a> — Migrations are rehearsed as scheduled maintenance, separate from performance and acceptance runs.</li>
 <li><a href="multitenancy-decisions.html#multitenant-upgrade-shape">multitenant-upgrade-shape</a> — Platform rolls processes; core supplies two-step migrations and checks (narrowed by <a href="multitenancy-decisions.html#stable-evaluator-runtime">stable-evaluator-runtime</a>).</li>
 <li><a href="multitenancy-decisions.html#tenant-local-startup-admission">tenant-local-startup-admission</a> — A suspended tenant never prevents other tenants becoming ready after a restart.</li>
-<li><a href="multitenancy-decisions.html#tenant-defect-tenant-scoped">tenant-defect-tenant-scoped</a> — A defect in one tenant's state refuses that tenant only; deployment defects refuse startup.</li>
-<li><a href="multitenancy-decisions.html#readiness-serve-then-warm">readiness-serve-then-warm</a> — A role is ready when its own dependencies are up; tenants warm in the background (narrowed for the api by <a href="multitenancy-decisions.html#api-tenant-cache-bounded-lru">api-tenant-cache-bounded-lru</a>).</li>
-<li><a href="multitenancy-decisions.html#api-tenant-cache-bounded-lru">api-tenant-cache-bounded-lru</a> — The api's per-tenant state is a bounded LRU optimization; a miss builds inline; restart cost is independent of tenant count.</li>
 <li><a href="multitenancy-decisions.html#datastore-loss-recover-in-place">datastore-loss-recover-in-place</a> — On PostgreSQL loss a role reports unhealthy, reconnects and rebuilds; exits only past a bound.</li>
 <li><a href="multitenancy-decisions.html#datastore-loss-before-window-retirement">datastore-loss-before-window-retirement</a> — Move datastore-loss recovery to a connection probe before retiring the operation window.</li>
 <li><a href="multitenancy-decisions.html#lane-failure-recover-in-place">lane-failure-recover-in-place</a> — A failed session lane is replaced in place, never hiding an uncertain completion.</li>
 <li><a href="multitenancy-decisions.html#compose-restart-on-failure">compose-restart-on-failure</a> — Compose production default is <code>restart: on-failure</code>; tests may disable restart.</li>
-<li><a href="multitenancy-decisions.html#pg-connection-budget">pg-connection-budget</a> — Deploy sizes <code>max_connections</code> from the declared per-role connection budget.</li>
 <li><a href="multitenancy-decisions.html#pg-connection-pooler-allowed">pg-connection-pooler-allowed</a> — PgBouncer and/or a larger <code>max_connections</code> meet the budget as K grows; check session state before transaction pooling.</li>
 </ul>
 <h3 id="deployment-repository-and-kubernetes">Deployment repository and Kubernetes<a class="headerlink" href="#deployment-repository-and-kubernetes" title="Permanent link">&para;</a></h3>
@@ -6283,7 +6453,7 @@
 <li><a href="multitenancy-decisions.html#deployment-plan-contract">deployment-plan-contract</a> — One deployment plan in deploy, checked against a contract core publishes.</li>
 <li><a href="multitenancy-decisions.html#core-static-plan-retired">core-static-plan-retired</a> — Core's static Compose plan retires; core tests use a small registry-mode fixture plan.</li>
 <li><a href="multitenancy-decisions.html#deploy-repo-readme">deploy-repo-readme</a> — The deploy README addresses operators: what runs, how to run it, the pinned core commit.</li>
-<li><a href="multitenancy-decisions.html#k1-per-role-deployments">k1-per-role-deployments</a> — Kubernetes: one Deployment per role, <code>Recreate</code>, per-role Services; migrations as Jobs before serving (narrowed by <a href="multitenancy-decisions.html#statefulset-ordinal-scaling">statefulset-ordinal-scaling</a>: evaluator and realtime are StatefulSets).</li>
+<li><a href="multitenancy-decisions.html#k1-per-role-deployments">k1-per-role-deployments</a> — <em>api amended 2026-11-28 by <a href="multitenancy-decisions.html#api-rolling-update">api-rolling-update</a>.</em> Kubernetes: one Deployment per role, <code>Recreate</code>, per-role Services; migrations as Jobs before serving (narrowed by <a href="multitenancy-decisions.html#statefulset-ordinal-scaling">statefulset-ordinal-scaling</a>: evaluator and realtime are StatefulSets).</li>
 <li><a href="multitenancy-decisions.html#kubernetes-idiomatic-operations">kubernetes-idiomatic-operations</a> — Use Kubernetes ordering, digests, quotas, probes and in-cluster Jobs instead of re-proving guarantees.</li>
 <li><a href="multitenancy-decisions.html#k8s-platform-proofs-to-deploy">k8s-platform-proofs-to-deploy</a> — Kubernetes runs stop selecting opt-in platform proofs; one fit check and image publication move to deploy.</li>
 <li><a href="multitenancy-decisions.html#tanka-binding-parallel">tanka-binding-parallel</a> — The Kubernetes binding is a Tanka-style Jsonnet environment in <code>nightscout-deploy</code>.</li>
@@ -6292,11 +6462,10 @@
 <ul>
 <li><a href="multitenancy-decisions.html#d10">d10</a> — Slug is a unique host label; trusted resolution maps host to label to stable tenant id.</li>
 <li><a href="multitenancy-decisions.html#d15">d15</a> — <code>single</code> reads the environment; multitenant per-tenant values come from storage under policy.</li>
-<li><a href="multitenancy-decisions.html#tenant-registry">tenant-registry</a> — Tenants and aliases live in a PostgreSQL registry (narrowed by <a href="multitenancy-decisions.html#event-driven-reset">event-driven-reset</a>: refresh signal).</li>
+<li><a href="multitenancy-decisions.html#tenant-registry">tenant-registry</a> — Tenants and aliases live in a PostgreSQL registry.</li>
 <li><a href="multitenancy-decisions.html#provisioning-split">provisioning-split</a> — Provisioning is an <code>admin</code> operation every caller uses; no caller writes provisioning rows directly.</li>
 <li><a href="multitenancy-decisions.html#operator-rest-api">operator-rest-api</a> — Operator operations are a versioned REST API on <code>admin</code>; reachability, not core, controls callers.</li>
 <li><a href="multitenancy-decisions.html#static-mode-lab-flag">static-mode-lab-flag</a> — A role refuses a <code>tenants</code> list unless <code>MULTITENANT_STATIC_TENANTS=lab</code>; static mode then retires.</li>
-<li><a href="multitenancy-decisions.html#tenant-live-add">tenant-live-add</a> — Running evaluator and realtime pick up newly provisioned tenants without restart (separate lane).</li>
 <li><a href="multitenancy-decisions.html#registry-connector-definitions">registry-connector-definitions</a> — Connector definitions are durable tenant configuration; endpoint and credential values stay in tenant secrets.</li>
 <li><a href="multitenancy-decisions.html#operator-repair-scope">operator-repair-scope</a> — Use provision for creation, inspect for diagnosis and known-good backups for exceptional recovery. Factory reset preserves clinical data and credentials.</li>
 <li><a href="multitenancy-decisions.html#deployment-signing-secret">deployment-signing-secret</a> — Vault keeps only the per-tenant <code>data</code> key; tenant signing keys derive in process from one deployment secret (file via Vault Agent or Secret); no signing key in PostgreSQL; issuance never calls Vault; one Kubernetes Secret delivers the signing secret; the api <code>ns-access+jwt</code> data verifier, <code>verifyLegacyCredential</code> and the api <code>access</code> namespace retire (2026-11-20).</li>
@@ -6308,8 +6477,6 @@
 </ul>
 <h3 id="identity-credentials-and-secrets">Identity, credentials and secrets<a class="headerlink" href="#identity-credentials-and-secrets" title="Permanent link">&para;</a></h3>
 <ul>
-<li><a href="multitenancy-decisions.html#d13">d13</a> — No deployment-wide secret on any multitenant interface; each tenant keeps its own root credential.</li>
-<li><a href="multitenancy-decisions.html#d14">d14</a> — Per-tenant signing authority; resolve the tenant before examining a credential.</li>
 <li><a href="multitenancy-decisions.html#d17">d17</a> — Devices keep native tenant credentials; humans use shared optional OIDC (narrowed by <a href="multitenancy-decisions.html#deployment-identity-generic-adapter-authentik-reference">deployment-identity-generic-adapter-authentik-reference</a>).</li>
 <li><a href="multitenancy-decisions.html#d22">d22</a> — Effective settings layer code, operator, owner and pins under project floors; secrets are a separate component.</li>
 <li><a href="multitenancy-decisions.html#shared-oidc-provider-renewal">shared-oidc-provider-renewal</a> — One optional OIDC integration for both modes, provider-backed renewal first, <code>ENABLE=oidc</code>.</li>
@@ -6358,7 +6525,6 @@
 <li><a href="multitenancy-decisions.html#activity-adopted-semantics-wiring">activity-adopted-semantics-wiring</a> — Suspend refuses ingest and reads; pause blocks reads and UI while uploads continue.</li>
 <li><a href="multitenancy-decisions.html#owner-may-pause">owner-may-pause</a> — Owners may pause their own site; only the operator suspends and deletes.</li>
 <li><a href="multitenancy-decisions.html#activity-row-always-provisioned">activity-row-always-provisioned</a> — Every tenant has an activity row; an unreadable row stops that tenant's evaluator only.</li>
-<li><a href="multitenancy-decisions.html#suspended-refusal-423">suspended-refusal-423</a> — Suspended and paused refusals return 423 (narrowed by <a href="multitenancy-decisions.html#restore-fence-generation">restore-fence-generation</a>: retryable during restore).</li>
 <li><a href="multitenancy-decisions.html#d6-activity-control-path">d6-activity-control-path</a> — Paused or suspended tenants do no evaluator or realtime data work; detection needs no data write.</li>
 <li><a href="multitenancy-decisions.html#connector-pause-gap-accepted">connector-pause-gap-accepted</a> — A connector started while paused waits for unpause; no data is lost.</li>
 <li><a href="multitenancy-decisions.html#deletion-request-auto-pauses">deletion-request-auto-pauses</a> — An owner's deletion request pauses the site; cancelling restores the earlier state.</li>
@@ -6371,75 +6537,40 @@
 </ul>
 <h3 id="restore-and-recovery">Restore and recovery<a class="headerlink" href="#restore-and-recovery" title="Permanent link">&para;</a></h3>
 <ul>
-<li><a href="multitenancy-decisions.html#restore-identity-and-cloning">restore-identity-and-cloning</a> — Restore keeps the original tenant id; cloning is a separate operation with new secrets.</li>
+<li><a href="multitenancy-decisions.html#legacy-move-archive-contract">legacy-move-archive-contract</a> — <strong>2026-11-27</strong>: per-tenant archive contract owned by core; streaming COPY into staging, applied through product keys; initial import never deletes; fenced atomic window repair; closed device-status days written sealed; the harness shares only the format.</li>
 <li><a href="multitenancy-decisions.html#deleted-tenant-exact-artifact-first">deleted-tenant-exact-artifact-first</a> — Deleted-tenant recovery first uses the exact confirmed deletion artifact within retention.</li>
-<li><a href="multitenancy-decisions.html#m5-bounded-snapshot-reconciliation">m5-bounded-snapshot-reconciliation</a> — Current-state recovery reconciles a bounded consistent snapshot (narrowed by <a href="multitenancy-decisions.html#stream-fed-clinical-materializer">stream-fed-clinical-materializer</a>).</li>
+<li><a href="multitenancy-decisions.html#m5-bounded-snapshot-reconciliation">m5-bounded-snapshot-reconciliation</a> — Current-state recovery reconciles a bounded consistent snapshot.</li>
 <li><a href="multitenancy-decisions.html#tenant-local-insertion-semantics">tenant-local-insertion-semantics</a> — Insertion order is required only within a tenant and collection; pursue tenant-local insertion state.</li>
 <li><a href="multitenancy-decisions.html#tenant-local-restore-existing-allocator">tenant-local-restore-existing-allocator</a> — Original-tenant restore preserves other tenants (narrowed by <a href="multitenancy-decisions.html#restore-suspend-drain-replace">restore-suspend-drain-replace</a>).</li>
 <li><a href="multitenancy-decisions.html#restore-history-forward-correction">restore-history-forward-correction</a> — Restore publishes normal history updates and deletions so clients converge.</li>
 <li><a href="multitenancy-decisions.html#restore-service-processes">restore-service-processes</a> — Restore works across separately deployed roles (narrowed by <a href="multitenancy-decisions.html#restore-suspend-drain-replace">restore-suspend-drain-replace</a>: no cohort invalidate).</li>
-<li><a href="multitenancy-decisions.html#restore-fence-generation">restore-fence-generation</a> — Tenant generation fencing replaces the operation window (narrowed by <a href="multitenancy-decisions.html#restore-fence-read-path">restore-fence-read-path</a> and <a href="multitenancy-decisions.html#catalogue-verification-admin-owned">catalogue-verification-admin-owned</a>).</li>
-<li><a href="multitenancy-decisions.html#restore-fence-read-path">restore-fence-read-path</a> — Read-only port skips the final generation compare; writes keep lock then generation read.</li>
-<li><a href="multitenancy-decisions.html#restore-suspend-drain-replace">restore-suspend-drain-replace</a> — Restore is suspend, drain in-flight transactions, replace, activate.</li>
 <li><a href="multitenancy-decisions.html#restore-census-and-ownership-phase">restore-census-and-ownership-phase</a> — Ownership operations respect tenant activity. The later <a href="multitenancy-decisions.html#unclear-rows-resolved">unclear-rows resolution</a> retired the pre-restore writer census.</li>
 <li><a href="multitenancy-decisions.html#restore-resume-and-precheck">restore-resume-and-precheck</a> — Interrupted restore reopens by audited <code>resume</code> (narrowed by <a href="multitenancy-decisions.html#restore-suspend-drain-replace">restore-suspend-drain-replace</a>: operation-record precheck).</li>
 </ul>
 <h3 id="event-feed-evaluator-and-realtime">Event feed, evaluator and realtime<a class="headerlink" href="#event-feed-evaluator-and-realtime" title="Permanent link">&para;</a></h3>
 <ul>
-<li><a href="multitenancy-decisions.html#d6">d6</a> — Clinical writes remain independent of notification delivery. <a href="multitenancy-decisions.html#writer-driven-transport-direction">Writer-driven transport</a> supersedes the replication slot.</li>
-<li><a href="multitenancy-decisions.html#single-host-streaming-first">single-host-streaming-first</a> — The November 16 UDS baseline and pgstream qualification retain their source scope. See the <a href="execution-log.html#candidate-5-qualification-and-nominal-discovery">current campaign</a>.</li>
-<li><a href="multitenancy-decisions.html#single-evaluator-efficiency-priority">single-evaluator-efficiency-priority</a> — One evaluator's efficiency first (narrowed by <a href="multitenancy-decisions.html#operable-architecture-first">operable-architecture-first</a>: lower priority).</li>
-<li><a href="multitenancy-decisions.html#trusted-worker-performance-boundary">trusted-worker-performance-boundary</a> — Trusted evaluator and feed workers skip per-tenant impersonation and repeated integrity screens.</li>
-<li><a href="multitenancy-decisions.html#tenant-version-batch-read">tenant-version-batch-read</a> — One batched version read per pass (narrowed by <a href="multitenancy-decisions.html#trusted-worker-performance-boundary">trusted-worker-performance-boundary</a>).</li>
-<li><a href="multitenancy-decisions.html#version-batch-shared-login-bound">version-batch-shared-login-bound</a> — Shared pool login bound accepted (narrowed by <a href="multitenancy-decisions.html#event-driven-reset">event-driven-reset</a>: idle feed checkpoint part).</li>
-<li><a href="multitenancy-decisions.html#evaluator-settings-safety-net">evaluator-settings-safety-net</a> — The evaluator re-reads every tenant's full settings on a slow timer, 10 minutes default.</li>
+<li><a href="multitenancy-decisions.html#d6">d6</a> (partly in C2) — Clinical writes remain independent of notification delivery. <a href="multitenancy-decisions.html#writer-driven-transport-direction">Writer-driven transport</a> supersedes the replication slot.</li>
 <li><a href="multitenancy-decisions.html#evaluator-settings-error-shape">evaluator-settings-error-shape</a> — Settings-read failures reach the evaluator as <code>SETTINGS_POLICY_UNAVAILABLE</code> with a cause code.</li>
-<li><a href="multitenancy-decisions.html#alarm-output-idempotent-by-content">alarm-output-idempotent-by-content</a> — Alarm output freshness and origins derive from content, so overlapping evaluators produce one request.</li>
-<li><a href="multitenancy-decisions.html#alarm-repeat-clock">alarm-repeat-clock</a> — Active alarms repeat on the single-site heartbeat clock, independent of evaluator revisions.</li>
-<li><a href="multitenancy-decisions.html#versioned-output-not-owner-lock">versioned-output-not-owner-lock</a> — <strong>Proposed, deferred</strong> by <a href="multitenancy-decisions.html#versioned-output-deferred">versioned-output-deferred</a>: versioned conditional output commits.</li>
-<li><a href="multitenancy-decisions.html#versioned-output-deferred">versioned-output-deferred</a> — W not joined; xdripjs keeps its in-memory notification interval in both modes, documented.</li>
-<li><a href="multitenancy-decisions.html#realtime-connection-driven">realtime-connection-driven</a> — Realtime loads a tenant only while it has sockets (narrowed by <a href="multitenancy-decisions.html#static-hash-ownership">static-hash-ownership</a>: placement).</li>
-<li><a href="multitenancy-decisions.html#realtime-move-alarm-parity">realtime-move-alarm-parity</a> — Reconnects do not replay alarms; they return on the heartbeat (narrowed by <a href="multitenancy-decisions.html#static-hash-ownership">static-hash-ownership</a>: no dynamic moves).</li>
-<li><a href="multitenancy-decisions.html#realtime-no-socket-cap">realtime-no-socket-cap</a> — No per-process socket cap; disconnects carry cause codes; flood control belongs to the edge.</li>
+<li><a href="multitenancy-decisions.html#realtime-window-read-ordered">realtime-window-read-ordered</a> (partly in C2, C6) — <strong>2026-11-29</strong>: realtime builds the frame from its own window-bounded read, sent once the evaluator's completed clock covers it; the evaluator stops storing the frame.</li>
 <li><a href="multitenancy-decisions.html#tenant-devicestatus-status-parity">tenant-devicestatus-status-parity</a> — Tenant status reports <code>devicestatus: {advanced: true, days: 1}</code> as a single site does.</li>
 </ul>
 <h3 id="alarms-and-external-delivery">Alarms and external delivery<a class="headerlink" href="#alarms-and-external-delivery" title="Permanent link">&para;</a></h3>
 <ul>
-<li><a href="multitenancy-decisions.html#tenant-wide-alarm-suppression">tenant-wide-alarm-suppression</a> — Ack and snooze suppress tenant-wide, keeping the original absolute expiry across restart.</li>
-<li><a href="multitenancy-decisions.html#durable-notification-requests-and-retries">durable-notification-requests-and-retries</a> — Persist a stable notification request before dispatch; retry the same identity after ambiguity.</li>
 <li><a href="multitenancy-decisions.html#first-preview-no-push-provider">first-preview-no-push-provider</a> — No live push provider; in-app alarms; Nightscout-to-Nightscout sync is the first external channel.</li>
 <li><a href="multitenancy-decisions.html#notification-bounds-single-tenant-constants">notification-bounds-single-tenant-constants</a> — Initial notification and connector bounds are the single-tenant constants.</li>
 <li><a href="multitenancy-decisions.html#external-delivery-admission-by-probe">external-delivery-admission-by-probe</a> — External delivery is admitted by channel-appropriate probes, not a human-observed device.</li>
 </ul>
 <h3 id="testing-capacity-and-process">Testing, capacity and process<a class="headerlink" href="#testing-capacity-and-process" title="Permanent link">&para;</a></h3>
 <ul>
-<li><a href="multitenancy-decisions.html#performance-signals-not-gates">performance-signals-not-gates</a> — Performance results are signals; correctness and safety gates stay strict.</li>
-<li><a href="multitenancy-decisions.html#capacity-characterize-not-gate">capacity-characterize-not-gate</a> — Capacity runs characterize; they stop only on incorrect behavior or an unmeasurable harness.</li>
-<li><a href="multitenancy-decisions.html#capacity-test-tiers">capacity-test-tiers</a> — Smoke, discovery and acceptance tiers with a target ladder (narrowed by <a href="multitenancy-decisions.html#cluster-fan-out-testing">cluster-fan-out-testing</a>: environments).</li>
-<li><a href="multitenancy-decisions.html#outcome-evaluator-gate">outcome-evaluator-gate</a> — The evaluator gate judges outcomes against the 120 s clinical deadline; typed transient retries are counted.</li>
-<li><a href="multitenancy-decisions.html#nominal-clinical-write-age">nominal-clinical-write-age</a> — Qualify recent direct and connector writes on sites with retained history. Measure bulk historical recovery separately.</li>
 <li><a href="multitenancy-decisions.html#fixture-attestation-witness">fixture-attestation-witness</a> — Restored or continued fixtures rely on their creation attestation plus indexed witnesses; any full digest runs after load.</li>
 <li><a href="multitenancy-decisions.html#fixture-data-checksums">fixture-data-checksums</a> — Fixture PostgreSQL clusters are created with data checksums; production is a separate decision.</li>
+<li><a href="multitenancy-decisions.html#drain-ends-on-condition">drain-ends-on-condition</a> — Drain ends 120 s plus a margin after the last accepted write, not a fixed 300 s.</li>
+<li><a href="multitenancy-decisions.html#p95-matched-cloud-dropped">p95-matched-cloud-dropped</a> — The matched 1k p95 cloud comparison is dropped; read latency is answered on the workstation, hardware by the 10k run.</li>
 <li><a href="multitenancy-decisions.html#catchup-gate-short-confirmation">catchup-gate-short-confirmation</a> — The catch-up gate confirms over 30 s and keeps reporting backlog through the load.</li>
-<li><a href="multitenancy-decisions.html#deadline-from-acceptance">deadline-from-acceptance</a> — The clinical deadline runs from acceptance; catch-up is per accepted input; no warm evidence in any gate.</li>
-<li><a href="multitenancy-decisions.html#latency-objectives">latency-objectives</a> — p95 within 30 s at expected load is the planning objective; about 1 s the stretch; 120 s the clinical gate under overload.</li>
-<li><a href="multitenancy-decisions.html#plannable-scale-campaign">plannable-scale-campaign</a> — Every fix built at once behind switches, joined by a cutoff, end state on the looping-shape fixture tested all on and all off, back down one switch at a time from failing evidence; $40, teardown 09:00 PST 2026-11-22.</li>
-<li><a href="multitenancy-decisions.html#evaluator-scaling-strategy">evaluator-scaling-strategy</a> — The evaluator scales by K and by cutting cost per cycle. Worker threads are rejected. Incremental plugins are not pursued; prepared data kept resident below the plugins is allowed.</li>
-<li><a href="multitenancy-decisions.html#evaluator-k-bound">evaluator-k-bound</a> — Evaluator K is 1..32 and realtime K is 1..8, and the two may differ on Compose. PostgreSQL gets 1 GiB <code>/dev/shm</code>. Joins the #8898 line; the 10k K=20 result tests the join.</li>
-<li><a href="multitenancy-decisions.html#evaluator-capacity-headroom">evaluator-capacity-headroom</a> — K comes from planned tenants per slice: 0.8 × the measured density that meets p95 ≤ 30 s and recovers from a restart within 120 s. Each join re-measures it, and K shrinks at a release.</li>
-<li><a href="multitenancy-decisions.html#per-tenant-lock-bounded-hold">per-tenant-lock-bounded-hold</a> — Cut per-tenant lock hold time (write clock, outbox, checkpoint) to the minimum: a fixed number of statements independent of batch size, never across other pools or waits outside the database; the clock contract is unchanged and lock-free stays unadopted.</li>
 <li><a href="multitenancy-decisions.html#multitenant-write-settings-at-defaults">multitenant-write-settings-at-defaults</a> — The multitenant api runs <code>WRITE_*</code> at the 16.0.0 defaults; per-tenant values only through D22 if a need is measured.</li>
-<li><a href="multitenancy-decisions.html#one-large-postgresql-primary">one-large-postgresql-primary</a> — One PostgreSQL primary on its own node, grown vertically; cells are a later fleet option; load starts after autovacuum and warm-up.</li>
-<li><a href="multitenancy-decisions.html#no-realtime-fast-path">no-realtime-fast-path</a> — No rows to browsers ahead of the evaluator; realtime sends delta frames computed from evaluator output.</li>
-<li><a href="multitenancy-decisions.html#storage-machinery-removal">storage-machinery-removal</a> — Remove <code>storage_bytes</code> and its trigger and the duplicate and prefix indexes (done on branch, −17.1 %); the per-tenant counter and the stored output frame stay; pgstream-era checkpoint leftovers go with the pool-era modules; other index cuts wait for <code>idx_scan</code>.</li>
-<li><a href="multitenancy-decisions.html#tied-sort-key-permutation">tied-sort-key-permutation</a> — Ties order by insertion ordinal; parity means same records, values and client-visible winners, not MongoDB's cache-dependent order.</li>
-<li><a href="multitenancy-decisions.html#predictions-max-size-single-tenant-parity">predictions-max-size-single-tenant-parity</a> — <code>PREDICTIONS_MAX_SIZE</code> read and applied exactly as on a single site; device-status retention keeps everything.</li>
-<li><a href="multitenancy-decisions.html#devicestatus-hour-chunks">devicestatus-hour-chunks</a> — <strong>Parked 2026-11-24</strong>: chunks passed the contract and cut devicestatus bytes 82 %, but failed the window-read and write-hold gates.</li>
+<li><a href="multitenancy-decisions.html#storage-machinery-removal">storage-machinery-removal</a> (partly in C2) — <em>Item (2) amended by <a href="multitenancy-decisions.html#realtime-window-read-ordered">realtime-window-read-ordered</a>.</em> Remove <code>storage_bytes</code> and its trigger and the duplicate and prefix indexes (done on branch, −17.1 %); the stored output frame stays (the counter clause is superseded by <a href="multitenancy-decisions.html#id-tie-break">id-tie-break</a>); pgstream-era checkpoint leftovers go with the pool-era modules; other index cuts wait for <code>idx_scan</code>.</li>
 <li><a href="multitenancy-decisions.html#connector-secret-entry-admin">connector-secret-entry-admin</a> — Connector secrets enter through a write-only admin resource that writes record and audit row; no other writer.</li>
 <li><a href="multitenancy-decisions.html#preload-is-a-signal">preload-is-a-signal</a> — Whole-roster preload convergence is a signal; traffic starts when roles are ready.</li>
-<li><a href="multitenancy-decisions.html#m7-envelope-measured-not-declared">m7-envelope-measured-not-declared</a> — Measure the operating envelope on the selected profile under the <a href="multitenancy-decisions.html#capacity-test-tiers">current test tiers</a>.</li>
-<li><a href="multitenancy-decisions.html#local-10k-release">local-10k-release</a> — Dated authorization for the a72 discovery point. See the <a href="execution-log.html#candidate-5-qualification-and-nominal-discovery">current campaign</a> for subsequent experiments.</li>
-<li><a href="multitenancy-decisions.html#latency-lane-held">latency-lane-held</a> — The latency-observer lane does not start this cycle (narrowed by <a href="multitenancy-decisions.html#cluster-fan-out-testing">cluster-fan-out-testing</a>).</li>
 <li><a href="multitenancy-decisions.html#cluster-fan-out-testing">cluster-fan-out-testing</a> — The existing cluster runs concurrent scenarios per namespace; largest points on the workstation; droplets stop.</li>
 <li><a href="multitenancy-decisions.html#reserved-k8s-worker">reserved-k8s-worker</a> — A worker may be reserved by taint, never evicting (narrowed by <a href="multitenancy-decisions.html#cluster-fan-out-testing">cluster-fan-out-testing</a>: clean-number points only).</li>
 <li><a href="multitenancy-decisions.html#workload-acceleration-local-only">workload-acceleration-local-only</a> — Remote and capacity runs use real time; only local harness checks accelerate.</li>
@@ -6447,16 +6578,13 @@
 <li><a href="multitenancy-decisions.html#flexible-experiment-limits">flexible-experiment-limits</a> — Reference sizes are configurable; identify a restriction's source before adding it.</li>
 <li><a href="multitenancy-decisions.html#generous-run-resources">generous-run-resources</a> — Test fixtures set requests only; no per-role limits; setup sizes unbounded or progress-based; bound a run only for a scenario that needs it (narrowed by <a href="multitenancy-decisions.html#requests-typical-scheduler-decides">requests-typical-scheduler-decides</a>).</li>
 <li><a href="multitenancy-decisions.html#start-roles-before-priming">start-roles-before-priming</a> — Every role starts before provisioning and priming; no remaining-roles stage.</li>
-<li><a href="multitenancy-decisions.html#requests-typical-scheduler-decides">requests-typical-scheduler-decides</a> — Requests near typical use; the scheduler places; Pending is the fit result; no harness fit solver or Compose allocation accounting.</li>
 <li><a href="multitenancy-decisions.html#repeated-standard-point">repeated-standard-point</a> — A result is one scenario run three times on one freeze; only product properties fail a run.</li>
 <li><a href="multitenancy-decisions.html#routine-diagnostic-image-delivery">routine-diagnostic-image-delivery</a> — Routine low-cost diagnostic image pushes and pulls need no per-image approval.</li>
 <li><a href="multitenancy-decisions.html#disposable-native-harness">disposable-native-harness</a> — Native acceptance uses a disposable harness (narrowed by <a href="multitenancy-decisions.html#simple-run-cleanup">simple-run-cleanup</a>).</li>
 <li><a href="multitenancy-decisions.html#simple-run-cleanup">simple-run-cleanup</a> — Cleanup is one owned delete plus one absence check.</li>
 <li><a href="multitenancy-decisions.html#m6-split-and-queue-collapse">m6-split-and-queue-collapse</a> — Milestones M6a–M6d for the preview; M7 before any production cohort.</li>
-<li><a href="multitenancy-decisions.html#restore-candidate-frozen">restore-candidate-frozen</a> — Historical freeze of the restore branch, K1 deploy profile and helper. Later candidates have their own <a href="execution-log.html">execution records</a>.</li>
 <li><a href="multitenancy-decisions.html#8898-continue-adding">8898-continue-adding</a> — #8898 stays draft and keeps receiving batches; merge before 16.0.0 is undecided.</li>
 <li><a href="multitenancy-decisions.html#three-lane-coordination">three-lane-coordination</a> — One coordinator and three lanes: source, gate/instrument, operations; optional capabilities paused.</li>
-<li><a href="multitenancy-decisions.html#fresh-context-phase-ownership">fresh-context-phase-ownership</a> — Fresh chats at phase boundaries; explicit custody transfer (refined by <a href="multitenancy-decisions.html#three-lane-coordination">three-lane-coordination</a>).</li>
 </ul>
 <h2 id="superseded-or-retired">Superseded or retired<a class="headerlink" href="#superseded-or-retired" title="Permanent link">&para;</a></h2>
 <p>The <a href="../../archive/tenancy/multitenancy-decisions-superseded-2026-11-18.html">November 18 archive</a> holds rows retired in the original review. Later amendments are recorded on their decision rows.</p>
@@ -6658,6 +6786,111 @@
 <td><a href="multitenancy-decisions.html#realtime-automatic-recovery">realtime-automatic-recovery</a></td>
 <td><a href="multitenancy-decisions.html#static-hash-ownership">static-hash-ownership</a>, <a href="multitenancy-decisions.html#k1-per-role-deployments">k1-per-role-deployments</a></td>
 <td>peer takeover and map revisions retire; platform restarts</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#devicestatus-hour-chunks">devicestatus-hour-chunks</a></td>
+<td><a href="multitenancy-decisions.html#devicestatus-tenant-day-seal">devicestatus-tenant-day-seal</a></td>
+<td>parked 2026-11-24, superseded 2026-11-25; archived 2026-11-29</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#p95-matched-on-fixture-files">p95-matched-on-fixture-files</a></td>
+<td><a href="multitenancy-decisions.html#p95-matched-cloud-dropped">p95-matched-cloud-dropped</a></td>
+<td>superseded the same day; archived 2026-11-29</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#fresh-fixture-per-campaign">fresh-fixture-per-campaign</a></td>
+<td><a href="multitenancy-decisions.html#fixture-files-per-catalogue">fixture-files-per-catalogue</a></td>
+<td>superseded 2026-11-27; archived 2026-11-29</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#metrics-endpoint-deferred">metrics-endpoint-deferred</a></td>
+<td><a href="multitenancy-decisions.html#prometheus-metrics-narrow">prometheus-metrics-narrow</a></td>
+<td>superseded 2026-11-20; archived 2026-11-29</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#partitioning-after-depth-measurement">partitioning-after-depth-measurement</a></td>
+<td><a href="multitenancy-decisions.html#round3-evidence-pruned">round3-evidence-pruned</a></td>
+<td>no partitioning planned; archived 2026-11-29</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#tenant-ensure-and-factory-reset">tenant-ensure-and-factory-reset</a></td>
+<td><a href="multitenancy-decisions.html#operator-repair-scope">operator-repair-scope</a></td>
+<td>superseded for operator repair; archived 2026-11-29</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#single-host-streaming-first">single-host-streaming-first</a></td>
+<td><a href="multitenancy-decisions.html#writer-driven-transport-direction">writer-driven-transport-direction</a></td>
+<td>feed-era evaluator baseline retired; archived 2026-11-29</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#single-evaluator-efficiency-priority">single-evaluator-efficiency-priority</a></td>
+<td><a href="multitenancy-decisions.html#operable-architecture-first">operable-architecture-first</a></td>
+<td>feed-era priority lowered; archived 2026-11-29</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#tenant-version-batch-read">tenant-version-batch-read</a></td>
+<td><a href="multitenancy-decisions.html#trusted-worker-performance-boundary">trusted-worker-performance-boundary</a></td>
+<td>feed-era evaluator read retired; archived 2026-11-29</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#version-batch-shared-login-bound">version-batch-shared-login-bound</a></td>
+<td><a href="multitenancy-decisions.html#writer-driven-transport-direction">writer-driven-transport-direction</a></td>
+<td>feed-era read bound retired; archived 2026-11-29</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#plannable-scale-campaign">plannable-scale-campaign</a></td>
+<td><a href="multitenancy-decisions.html#evaluator-switches-adopted">evaluator-switches-adopted</a></td>
+<td>finished campaign instruction; archived 2026-11-29</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#restore-candidate-frozen">restore-candidate-frozen</a></td>
+<td><a href="multitenancy-decisions.html#concurrent-capacity-axes">concurrent-capacity-axes</a></td>
+<td>finished candidate freeze; archived 2026-11-29</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#local-10k-release">local-10k-release</a></td>
+<td><a href="multitenancy-decisions.html#capacity-test-tiers">capacity-test-tiers</a></td>
+<td>finished one-time run instruction; archived 2026-11-29</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#latency-lane-held">latency-lane-held</a></td>
+<td><a href="multitenancy-decisions.html#cluster-fan-out-testing">cluster-fan-out-testing</a></td>
+<td>finished lane hold; archived 2026-11-29</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#m7-envelope-measured-not-declared">m7-envelope-measured-not-declared</a></td>
+<td><a href="multitenancy-decisions.html#capacity-test-tiers">capacity-test-tiers</a></td>
+<td>finished M7 instruction; archived 2026-11-29</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#k-1k-segment-built">k-1k-segment-built</a></td>
+<td>its own text</td>
+<td>round-3 instruction consumed; archived 2026-11-29</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#k-1k-shakeout-first">k-1k-shakeout-first</a></td>
+<td>its own text</td>
+<td>round-3 instruction consumed; archived 2026-11-29</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#tie-order-strings-first">tie-order-strings-first</a></td>
+<td><a href="multitenancy-decisions.html#record-identity-parity">record-identity-parity</a></td>
+<td>superseded for multitenant (ObjectId <code>_id</code> only); single site unchanged; row stays in place</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#v3-default-sort-parity">v3-default-sort-parity</a></td>
+<td><a href="multitenancy-decisions.html#v3-default-sort-date-field">v3-default-sort-date-field</a></td>
+<td>superseded 2026-11-28; stands until that change lands (S4c); row stays in place</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#devicestatus-nsclient-id-day-bound">devicestatus-nsclient-id-day-bound</a></td>
+<td><a href="multitenancy-decisions.html#nsclient-id-resend-removed">nsclient-id-resend-removed</a></td>
+<td>superseded for multitenant; single site keeps it; row stays in place</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#treatments-nsclient-id-day-bound">treatments-nsclient-id-day-bound</a></td>
+<td><a href="multitenancy-decisions.html#nsclient-id-resend-removed">nsclient-id-resend-removed</a></td>
+<td>superseded for multitenant; single site keeps it; row stays in place</td>
 </tr>
 </tbody>
 </table>

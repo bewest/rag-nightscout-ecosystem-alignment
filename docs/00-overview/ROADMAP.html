@@ -2414,7 +2414,7 @@
 
 
 <h1 id="roadmap-for-cgm-remote-monitor">Roadmap for cgm-remote-monitor<a class="headerlink" href="#roadmap-for-cgm-remote-monitor" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-24 at <code>620e5ab2b</code>.</em></p>
+<p><em>Living document, last changed 2026-11-29 at <code>a5be51474</code>.</em></p>
 <p><em>Contributor guide, updated 2026-11-24. Use this page for work order,
 <a href="PROGRAMME-STATUS.html">programme status</a> for the current state and
 <a href="NEEDS-A-HUMAN.html">review routing</a> for decisions.</em></p>
@@ -2609,7 +2609,7 @@ remaining admission criteria.</p>
 <td style="text-align: right;">1</td>
 <td><code>BFQ-CAP02</code></td>
 <td>CAP-02 - no importer, and no Mongo to PostgreSQL loader</td>
-<td><code>not-started</code></td>
+<td><code>in-progress</code></td>
 <td>&mdash;</td>
 </tr>
 <tr>
@@ -2663,6 +2663,48 @@ remaining admission criteria.</p>
 </tr>
 <tr>
 <td style="text-align: right;">1</td>
+<td><code>LMOVE-COMPARATOR</code></td>
+<td>Legacy move: read-only comparator of two Nightscout sites, with a repair verb</td>
+<td><code>in-progress</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>LMOVE-CONTROLLER</code></td>
+<td>Legacy move: per-tenant migration record and controller verbs over internal HTTP</td>
+<td><code>in-progress</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>LMOVE-CRED-IMPORT</code></td>
+<td>Legacy move: import a site's root secret, subjects with their original _id, and</td>
+<td><code>in-progress</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>LMOVE-EDGE-REF</code></td>
+<td>Legacy move: route contract and a reference edge adapter in nightscout-deploy</td>
+<td><code>in-progress</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>LMOVE-SETTINGS</code></td>
+<td>Legacy move: carry a site's settings, clinical at enroll and notification delive</td>
+<td><code>in-progress</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>LMOVE-VENDOR-SOURCES</code></td>
+<td>Legacy move: the connector pool admits nightscout-connect's vendor sources (Shar</td>
+<td><code>in-progress</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
 <td><code>MT-AUTHZ-COST</code></td>
 <td>API authorization cost: permission snapshot, batched audit, bounded lifetime ses</td>
 <td><code>in-progress</code></td>
@@ -2708,6 +2750,90 @@ remaining admission criteria.</p>
 <td><code>MT-POOL-PRIMITIVE</code></td>
 <td>Shared pool-membership primitive (pool kind, member count, ordinal, ring slice)</td>
 <td><code>in-flight-upstream</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>MT-R4-DS-HISTORY</code></td>
+<td>Round 4: v3 device-status /history bounded by the page, from the epoch and after</td>
+<td><code>not-started</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>MT-R4-EV-DS-COPY</code></td>
+<td>Round 4 (C2): one copy of each device status in the evaluator's resident window</td>
+<td><code>in-progress</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>MT-R4-EV-FRAME</code></td>
+<td>Round 4 (C1): the evaluator keeps only the output frame's hash after the durable</td>
+<td><code>in-progress</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>MT-R4-EV-PLAN</code></td>
+<td>Round 4 (C3): evaluator memory planned from median use and the live set</td>
+<td><code>not-started</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>MT-R4-EV-SWITCHES</code></td>
+<td>Round 4: the four evaluator performance switches become the only path</td>
+<td><code>in-progress</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>MT-R4-LABEL-DICT</code></td>
+<td>Round 4 (S4a, P1): tenant-leading unique b-tree on storage_labels; intern with p</td>
+<td><code>not-started</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>MT-R4-LATE-STAMP</code></td>
+<td>Round 4: NS_CLOCK_LATE_STAMP measured against chunked batches, then deleted or a</td>
+<td><code>not-started</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>MT-R4-POOL-RETIRE</code></td>
+<td>Round 4 (C7(1), C7(4)): retire the pool topology end to end, the intakeProfile p</td>
+<td><code>not-started</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>MT-R4-RETIRED-NAMES</code></td>
+<td>Round 4 (PR-code): product dead code removed; a smoke check keeps retired names</td>
+<td><code>not-started</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>MT-R4-SCAN-COUNTER</code></td>
+<td>Round 4: count every ruled fallback scan on the multitenant serving path, by rea</td>
+<td><code>not-started</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>MT-R4-V3-DEFAULT-SORT</code></td>
+<td>Round 4: v3 search without a sort orders by the collection's date field, both mo</td>
+<td><code>not-started</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>MT-R4-WAL</code></td>
+<td>Round 4 (WV): write-ahead-log volume attributed per request and tenant-day; stat</td>
+<td><code>not-started</code></td>
 <td>&mdash;</td>
 </tr>
 <tr>
@@ -2922,6 +3048,13 @@ remaining admission criteria.</p>
 </tr>
 <tr>
 <td style="text-align: right;">2</td>
+<td><code>MT-R4-NODE-REBUILD</code></td>
+<td>Round 4 (S4b, P3): entries and treatments rebuilt in Node from typed columns, ex</td>
+<td><code>not-started</code></td>
+<td><code>MT-R4-LABEL-DICT</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
 <td><code>MT-REALTIME-SHARDING</code></td>
 <td>M7: realtime tenant sharding, controlled ownership moves and recovery</td>
 <td><code>in-progress</code></td>
@@ -3003,6 +3136,13 @@ remaining admission criteria.</p>
 <td>M6b: operator-assisted ownership add, transfer and recovery</td>
 <td><code>in-flight-upstream</code></td>
 <td><code>MT-M6A-JOIN</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td><code>MT-R4-RT-WINDOW</code></td>
+<td>Round 4 (RT4): realtime builds the browser frame from its own window read, sent</td>
+<td><code>not-started</code></td>
+<td><code>MT-R4-NODE-REBUILD</code></td>
 </tr>
 <tr>
 <td style="text-align: right;">4</td>
