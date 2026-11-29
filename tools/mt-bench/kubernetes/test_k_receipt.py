@@ -57,7 +57,7 @@ class Receipt(unittest.TestCase):
                          ('LOADED', 9, 700.0, 850000))
         self.assertEqual(len(t['ready']['viewerPrimeSha256']), 64)
         self.assertEqual((r['identity']['fixture']['manifestSha256'], r['identity']['catalogue']), ('b' * 64, kc.LEDGERS))
-        self.assertEqual({k: v['count'] for k, v in r['sets'].items()}, {'served': 900, 'follower': 100})
+        self.assertEqual({k: v['count'] for k, v in r['sets'].items()}, {'served': 900, 'follower': 100, 'import': 0})
         (folder, ids), = self.seen
         by_host = sorted(roster(1000), key=lambda row: row['host'])
         self.assertEqual((folder, ids), ('load', [row['id'] for row in by_host[:900]]), 'followers are not assessed')

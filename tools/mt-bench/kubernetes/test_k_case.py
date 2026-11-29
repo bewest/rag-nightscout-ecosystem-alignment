@@ -181,6 +181,17 @@ class Points(unittest.TestCase):
         both = self.build(rollingRestart=restart, points=[{'servedTenants': 1000, 'loadSeconds': 300}])
         self.assertEqual(both['caseDeadlineSeconds'] - plain, 400 + 300 + 1100)
 
+    def test_the_import_set_is_the_unseeded_tail_and_idle(self):
+        sets = {'served': [[0, 2690]], 'follower': [[2690, 2990]], 'import': [[2990, 3000]]}
+        m = self.build(sets=sets)
+        p = m['standard']['profile']
+        self.assertEqual((p['history']['unseededTailTenants'], p['population']['ordinaryRosterTenants']), (10, 2690))
+        self.assertNotIn('unseededTailTenants', self.build()['standard']['profile']['history'])
+        for bad, code in (({'served': [[0, 2680]], 'follower': [[2680, 2980]], 'import': [[2980, 2990]]}, 'IMPORT_NOT_TAIL'),
+                          ({'served': [[0, 2690]], 'follower': [[2690, 2990]], 'import': [[2985, 3000]]}, 'OVERLAP')):
+            with self.assertRaisesRegex(case_file.CaseError, 'CASE_SETS_' + code):
+                self.build(sets=bad)
+
     def test_a_point_must_serve_a_prefix_of_the_served_set(self):
         for points in ([{'servedTenants': 2700}], [{'servedTenants': 5}, {'servedTenants': 5}], [], [{'loadSeconds': 5}]):
             with self.assertRaisesRegex(case_file.CaseError, 'CASE_POINTS'):

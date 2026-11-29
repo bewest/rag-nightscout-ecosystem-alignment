@@ -29,7 +29,7 @@ def validate(options, profile, namespace_prefix):
                     for key in ('loadSeconds', 'millicpu', 'memoryMiB', 'postgresGiB'))
             and re.fullmatch(r'[a-z0-9][a-z0-9.-]{0,62}', options['storageClass'])
             and profile['history'].get('mode') == populated_history.MODE_LOOPING_V2
-            and not {'continuation', 'unseededTailTenants'}.intersection(profile['history'])
+            and 'continuation' not in profile['history']
             and profile['workload'].get('catchupGate') is not None
             and namespace_prefix == 'ns-synth-'):
         raise ValueError('K8S_FRESH_COPY_CONFIGURATION')
@@ -71,7 +71,9 @@ def loaded(receipt, options, profile, source, uids, work_until, *, clock=None):
             and receipt['observedImageId'].split('@')[-1].removeprefix('containerd://').removeprefix('docker://')
                 in (options['imageId'], options['image'].rsplit('@', 1)[1])
             and receipt['streams'] == options['streams']
-            and receipt['tenants'] == receipt['seededTenants'] == profile['population']['provisionedTenants']
+            and receipt['tenants'] == profile['population']['provisionedTenants']
+            # The import cohort (H9b) is the commissioned, empty tail: exactly that many tenants carry no history.
+            and receipt['seededTenants'] == receipt['tenants'] - spec.get('unseededTailTenants', 0)
             and receipt['documents'] > 0 and set(receipt['collections']) == COLLECTIONS
             and receipt['documents'] == sum(row['documents'] for row in receipt['collections'].values())
             and duration(receipt['jobSeconds']) and duration(receipt['loadSeconds'])

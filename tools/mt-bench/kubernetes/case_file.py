@@ -248,6 +248,12 @@ def build_manifest(case, *, check_git=True):
         parsed = tenant_sets.validate(case['sets'], case['tenants'])
         pop.update(sets=copy.deepcopy(case['sets']), ordinaryRosterTenants=tenant_sets.size(parsed['served']),
                    connectorShare=tenant_sets.size(parsed['follower']) / case['tenants'])
+        # The import set is the fixture's unseeded tail (H9b): the restore receipt's history must carry the same count.
+        if 'history' in profile:
+            profile['history'].pop('unseededTailTenants', None)
+        if parsed['import']:
+            need(isinstance(profile.get('history'), dict), 'CASE_IMPORT_SET_NEEDS_A_FIXTURE_HISTORY')
+            profile['history']['unseededTailTenants'] = tenant_sets.size(parsed['import'])
         # (c) a K case starts from a base that has no time-only drain; it is refused, not dropped.
         need('drainSeconds' not in profile['workload'], 'CASE_DRAIN_SECONDS_IN_BASE')
     # Base manifests written before decision drain-ends-on-condition carry the retired fixed window.

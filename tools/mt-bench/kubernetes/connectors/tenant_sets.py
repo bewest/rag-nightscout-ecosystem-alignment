@@ -2,13 +2,14 @@
 
 `sets` names tenants by ordinal: half-open ranges [start, end) over the roster in host order (the order the seed's roles
 and the looping driver's ordinary prefix use). `served` is the ordinary uploader group and must be the prefix [0, n) the
-driver takes; `follower` is the connector group. The sets never overlap and every range lies inside the roster. The
+driver takes; `follower` is the connector group; `import` (optional) is the migration cohort, commissioned and empty: one
+range, the roster's tail, which the fixture leaves unseeded (history `unseededTailTenants`) and track 1 leaves idle. The sets never overlap and every range lies inside the roster. The
 check runs at validation, before any workload entry, so an overlapping or out-of-range set never reaches a run.
 """
 import hashlib
 import json
 
-NAMES = ('served', 'follower')
+NAMES = ('served', 'follower', 'import')
 
 
 def need(ok, code):
@@ -43,6 +44,7 @@ def validate(sets, tenants):
         need(a_end <= b_start, 'OVERLAP')
     served = parsed['served']
     need(len(served) == 1 and served[0][0] == 0, 'SERVED_NOT_PREFIX')
+    need(not parsed['import'] or (len(parsed['import']) == 1 and parsed['import'][0][1] == tenants), 'IMPORT_NOT_TAIL')
     return parsed
 
 

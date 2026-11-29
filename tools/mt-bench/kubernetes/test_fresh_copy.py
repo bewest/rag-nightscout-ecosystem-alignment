@@ -68,6 +68,19 @@ class FreshCopyTests(unittest.TestCase):
         self.assertEqual(fresh_copy.validate(options, self.profile, 'ns-synth-'), options)
         self.assertEqual(fresh_copy.grant(options)['seconds'], 5460)
 
+    def test_an_import_tail_is_admitted_and_a_seeded_tenant_in_it_is_refused(self):
+        # H9b: the import cohort is the fixture's commissioned, empty tail (history unseededTailTenants).
+        self.profile['history']['unseededTailTenants'] = 10
+        self.assertEqual(fresh_copy.validate(self.options, self.profile, 'ns-synth-'), self.options)
+        tail = dict(self.receipt, history=dict(self.receipt['history'], unseededTailTenants=10), seededTenants=9990)
+        self.assertEqual(self.validate(tail)['history']['unseededTailTenants'], 10)
+        # Red: one seeded tenant inside the import range, or a fixture without the tail, is refused.
+        for receipt in (dict(tail, seededTenants=9991), dict(self.receipt)):
+            with self.assertRaisesRegex(ValueError, 'K8S_FRESH_COPY_RECEIPT_MISMATCH'):
+                self.validate(receipt)
+        with self.assertRaisesRegex(ValueError, 'K8S_FRESH_COPY_CONFIGURATION'):
+            fresh_copy.validate(self.options, dict(self.profile, history=dict(self.profile['history'], continuation={})), 'ns-synth-')
+
     def test_refuses_unfinished_mismatched_or_expired_receipts(self):
         for key, value in [('status','UNMEASURED'), ('tenants',9999), ('streams',1), ('jobRetired', None),
                            ('source',dict(self.source, deploy='5'*40)),
