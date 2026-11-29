@@ -35,6 +35,8 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [performance-track-first](multitenancy-decisions.md#performance-track-first) — **2026-11-28**: track 1 (storage, operational fixes, freeze, 3k nominal run with followers and a rolling restart, volume report, sizing model) before track 2 (migration, cohort load, operations).
 - [devicestatus-created-at-canonical](multitenancy-decisions.md#devicestatus-created-at-canonical) — **2026-11-28**: canonical device-status `created_at` on every write and in the move; `event_ms`, the follower-exception index and the infinity day go.
 - [entries-date-always-present](multitenancy-decisions.md#entries-date-always-present) — **2026-11-28**: every entries row has a `date` (derived from `sysTime`/`dateString`, else server time as v1, socket included); the explicit-sysTime index and the dateless compiler path go.
+- [k-1k-segment-built](multitenancy-decisions.md#k-1k-segment-built) — **2026-11-28**: K opens with the 1k served segment on the 3k restore; H lifts the fresh-copy `nextPoints` refusal before K.
+- [api-rolling-update](multitenancy-decisions.md#api-rolling-update) — **2026-11-28**: Kubernetes api uses `RollingUpdate`, replicas from the binding input (two or more), a PodDisruptionBudget; no custom drain machinery; tenant-admin stays `Recreate`.
 - [connector-nightscout-source-single-site-parity](multitenancy-decisions.md#connector-nightscout-source-single-site-parity) — **2026-11-28**: a Nightscout source in a tenant's settings runs in the connector pool as on a single site, its API secret in the tenant's Vault (not started).
 
 ### Data model, storage and isolation
@@ -138,7 +140,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [deployment-plan-contract](multitenancy-decisions.md#deployment-plan-contract) — One deployment plan in deploy, checked against a contract core publishes.
 - [core-static-plan-retired](multitenancy-decisions.md#core-static-plan-retired) — Core's static Compose plan retires; core tests use a small registry-mode fixture plan.
 - [deploy-repo-readme](multitenancy-decisions.md#deploy-repo-readme) — The deploy README addresses operators: what runs, how to run it, the pinned core commit.
-- [k1-per-role-deployments](multitenancy-decisions.md#k1-per-role-deployments) — Kubernetes: one Deployment per role, `Recreate`, per-role Services; migrations as Jobs before serving (narrowed by [statefulset-ordinal-scaling](multitenancy-decisions.md#statefulset-ordinal-scaling): evaluator and realtime are StatefulSets).
+- [k1-per-role-deployments](multitenancy-decisions.md#k1-per-role-deployments) — *api amended 2026-11-28 by [api-rolling-update](multitenancy-decisions.md#api-rolling-update).* Kubernetes: one Deployment per role, `Recreate`, per-role Services; migrations as Jobs before serving (narrowed by [statefulset-ordinal-scaling](multitenancy-decisions.md#statefulset-ordinal-scaling): evaluator and realtime are StatefulSets).
 - [kubernetes-idiomatic-operations](multitenancy-decisions.md#kubernetes-idiomatic-operations) — Use Kubernetes ordering, digests, quotas, probes and in-cluster Jobs instead of re-proving guarantees.
 - [k8s-platform-proofs-to-deploy](multitenancy-decisions.md#k8s-platform-proofs-to-deploy) — Kubernetes runs stop selecting opt-in platform proofs; one fit check and image publication move to deploy.
 - [tanka-binding-parallel](multitenancy-decisions.md#tanka-binding-parallel) — The Kubernetes binding is a Tanka-style Jsonnet environment in `nightscout-deploy`.
