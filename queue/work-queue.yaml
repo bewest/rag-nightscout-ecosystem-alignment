@@ -28113,7 +28113,7 @@ items:
     repo: cgm-remote-monitor
     branch: claude/round4-devicestatus-id-lookup
     base: claude/round3-phase2-20261128@38be3da67e4ab9294c3813b9a13b876c3cf5685a
-    state: not-started
+    state: closed
     blast_radius: >
       First choice (B): one SECURITY DEFINER function in the tenant-registry pattern that reads the tenant from
       app.current_tenant_id, searches gin (ids) / gin (identifiers) on devicestatus_days without row-level security and
@@ -28141,6 +28141,9 @@ items:
       - docs/30-design/tenancy/storage-layout-proposal-2026-11-23.md
       - docs/30-design/tenancy/execution-log.md
     notes: >
+      CLOSED, not built (maintainer, 2026-11-29, devicestatus-id-lookup-not-built): the condition on wave-1 counts
+      cannot be met before round 4 freezes; the ruled fallback stands and MT-R4-SCAN-COUNTER counts it. Reopen only
+      on wave-1 counts.
       Applies leakproof-btree-lookups (proposed, form 2 first) and amends devicestatus-identity-day-bound when it
       lands. Basis: lane G 2026-11-28 (reproduced at 38be3da67): under FORCE ROW LEVEL SECURITY the api role never
       uses gin (ids) or gin (identifiers); hint misses about 6.7k pages per scan, socket dbUpdate 32,274, at 2,190 d;

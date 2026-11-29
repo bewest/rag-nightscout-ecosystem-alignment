@@ -8,7 +8,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 
 ### Programme
 
-- [readiness-bar-3k-nominal](multitenancy-decisions.md#readiness-bar-3k-nominal) — **2026-11-28**: readiness is a 3k nominal run on the prepaid pair with cohort load and followers, plus depth at production memory; 10k is a headroom signal.
+- [readiness-bar-3k-nominal](multitenancy-decisions.md#readiness-bar-3k-nominal) — *amended 2026-11-29 by benchmark-5k-10k and round4-fixture-deep-slice.* **2026-11-28**: readiness is a 3k nominal run on the prepaid pair with cohort load and followers, plus depth at production memory; 10k is a headroom signal.
 - [schema-freeze-per-round](multitenancy-decisions.md#schema-freeze-per-round) — **2026-11-28**: one storage lane owns every catalogue change in a round; after the freeze, only measured defects change it.
 - [wave1-clean-sources-only](multitenancy-decisions.md#wave1-clean-sources-only) — **2026-11-28**: first staff wave moves clean, complete sources only; the platform refuses delivery and routing on a red load.
 - [migration-translation-bounded](multitenancy-decisions.md#migration-translation-bounded) — **2026-11-28**: B1, translate what writers and clients produce, refuse and list the rest; numeric `_id` stays refused.
@@ -43,7 +43,12 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [connector-nightscout-source-single-site-parity](multitenancy-decisions.md#connector-nightscout-source-single-site-parity) — **2026-11-28**: a Nightscout source in a tenant's settings runs in the connector pool as on a single site, its API secret in the tenant's Vault (not started).
 - [k-1k-shakeout-first](multitenancy-decisions.md#k-1k-shakeout-first) — *amended 2026-11-29 by k-ladder-before-paid: the 3k prepaid case waits for the ladder.* **2026-11-28**: K is a fresh agent with a rebuilt brief; a 1k-only shake-out on the same 3k restore confirms restore, import tail, followers and every sizing-signal producer before the full case.
 - [harness-merge-then-prune](multitenancy-decisions.md#harness-merge-then-prune) — **2026-11-28**: the round-3 harness branch merges to main at K's pin; after K one lane prunes the harness toward one K profile.
-- [round4-storage-before-track2](multitenancy-decisions.md#round4-storage-before-track2) — **2026-11-28**: after K, round-4 storage (device-status id lookup, v3 date sort, `/history`, the not-started storage removals) precedes lane M and the cohort load; Codex DI retired.
+- [round4-storage-before-track2](multitenancy-decisions.md#round4-storage-before-track2) — *amended 2026-11-29 by round4-storage-scope and devicestatus-id-lookup-not-built.* **2026-11-28**: after K, round-4 storage (device-status id lookup, v3 date sort, `/history`, the not-started storage removals) precedes lane M and the cohort load; Codex DI retired.
+- [perf-volume-closure](multitenancy-decisions.md#perf-volume-closure) — **2026-11-29**: performance and data-volume design closes after round 4 if its campaign shows scalable behaviour, acceptable volume and the gates; afterwards wave-1 counters drive storage work.
+- [round4-storage-scope](multitenancy-decisions.md#round4-storage-scope) — **2026-11-29**: one layout per collection, documents rebuilt in Node, v3 default sort, bounded device-status `/history`, scan counter, pool-topology catalogue removal; lane M declares its catalogue needs before the freeze.
+- [devicestatus-id-lookup-not-built](multitenancy-decisions.md#devicestatus-id-lookup-not-built) — **2026-11-29**: `MT-R4-DS-ID-LOOKUP` is not built; the ruled fallback stands and the scan counter decides from wave-1 counts.
+- [benchmark-5k-10k](multitenancy-decisions.md#benchmark-5k-10k) — **2026-11-29**: one fixed-shape headroom case per freeze, 5k then 10k on one restore, correctness strict and the rest signals; paid capacity only under k-ladder-before-paid.
+- [round4-fixture-deep-slice](multitenancy-decisions.md#round4-fixture-deep-slice) — **2026-11-29**: the round-4 3k fixture includes 100 tenants × 365 days built through the write and seal path.
 - [k-ladder-before-paid](multitenancy-decisions.md#k-ladder-before-paid) — **2026-11-29**: no paid run yet; a minimum ladder on workstation kind (KL) and the prepaid pair (KP) plus read-only evaluator memory (EM) shows repeatable scaling first, then a paid plan with a budget. The 1k shake-out did not fit: rendered requests are 7.2 cores and 18.7 GiB against 4.4 cores and 7.5 GiB free.
 
 ### Data model, storage and isolation
