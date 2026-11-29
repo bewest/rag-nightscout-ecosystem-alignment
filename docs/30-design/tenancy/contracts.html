@@ -6156,7 +6156,7 @@
 
 
 <h1 id="multitenant-component-contracts">Multitenant component contracts<a class="headerlink" href="#multitenant-component-contracts" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-29 at <code>a5be51474</code>.</em></p>
+<p><em>Living document, last changed 2026-11-29 at <code>acd4487a9</code>.</em></p>
 <p><em>Under <a href="multitenancy-decisions.html#component-contracts">component-contracts</a> (maintainer, 2026-11-29). Each contract
 restates the rulings in force for one component as numbered clauses. Cite a contract and clause, for example </em><em>C2(5)</em><em>.
 Do not cite the rows it consolidates; they are kept in <a href="multitenancy-decisions.html">multitenancy-decisions.md</a> as
@@ -6508,8 +6508,12 @@ single-site MongoDB behaviour is unchanged.</em></p>
 <li><strong>Grants per role:</strong></li>
 <li>api: read and write;</li>
 <li>evaluator: trusted worker;</li>
-<li>realtime: the write clock and checkpoint metadata, plus a read-only role whose policy limits clinical reads to the
-     display window (C2(5)), within the leakproof forms of C3(1).</li>
+<li>realtime: the write clock and checkpoint metadata, plus a read-only, tenant-bound role with SELECT on everything
+     building the frame reads: the clinical collections the frame carries, and the tenant's settings and profile
+     (C2(5)). Its row-level-security policy binds the tenant; the window is bounded by realtime's own queries (C3(2)),
+     not by a policy predicate. Predicates stay in the leakproof forms of C3(1). No write grant (C2(4)). <em>Amended
+     2026-11-29 (maintainer: "give realtime whatever permissions it needs for optimal performance given this updated
+     design decision at least temporarily"); reviewed at the round-4 freeze against RT4's measured needs.</em></li>
 <li>No role gains a grant that a ruling has not named.</li>
 <li><strong>Definer functions</strong> take the tenant from the binding and return keys only.</li>
 <li><strong>Restore</strong> is suspend, drain, replace, activate, under a tenant generation fence. A write takes the tenant lock,
