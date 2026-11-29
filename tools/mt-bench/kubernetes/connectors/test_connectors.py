@@ -472,15 +472,13 @@ class SweepRows(unittest.TestCase):
 
 
 class Placement(unittest.TestCase):
-    def test_the_upstream_and_scorer_run_where_vcpool_may_run_and_pull_with_its_secret(self):
+    def test_the_upstream_and_scorer_get_the_rendered_placement_and_pull_secret(self):
         import stage
         affinity = {'nodeAffinity': {'requiredDuringSchedulingIgnoredDuringExecution': {'nodeSelectorTerms': [
             {'matchExpressions': [{'key': 'kubernetes.io/hostname', 'operator': 'In', 'values': ['a', 'b']}]}]}}}
-        vcpool = {'spec': {'template': {'spec': {'affinity': affinity, 'imagePullSecrets': [{'name': 'registry-x'}],
-                                                 'nodeSelector': {}, 'containers': []}}}}
-        call = lambda argv, data=None, read=True, timeout=None: json.dumps(vcpool).encode()
+        placement = {'affinity': affinity, 'nodeSelector': {}, 'imagePullSecrets': [{'name': 'registry-x'}]}
         objects = connectors.manifests('ns', 'img@sha256:' + '0' * 64, 0)
-        stage.place_like_vcpool(call, objects)
+        stage.place_with(placement, objects)
         deployments = [o for o in objects if o['kind'] == 'Deployment']
         self.assertEqual(len(deployments), 2)
         for d in deployments:

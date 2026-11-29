@@ -153,9 +153,9 @@ def enter_in_reader(kubectl, pod, rows, c, directory, cutoff, now=None, run=subp
     return path
 
 
-def start(call, c, tenants, out, now=None):
+def start(call, c, tenants, out, now=None, placement=None):
     try:
-        return _start(call, c, tenants, out, now)
+        return _start(call, c, tenants, out, now, placement)
     except Exception as error:
         failure_evidence(call, out, error)
         raise
@@ -164,22 +164,19 @@ def start(call, c, tenants, out, now=None):
 PLACEMENT_FIELDS = ('nodeSelector', 'affinity', 'tolerations', 'imagePullSecrets')
 
 
-def place_like_vcpool(call, objects):
-    """The upstream and the scorer run where the rendered vcpool role may run and pull with its secret: without this
-    they are unconstrained (any node of a shared cluster) and pull the app image anonymously (prepaid: 401)."""
-    raw = call(['get', 'statefulset', 'vcpool', '-o', 'json'], read=True)
-    doc = json.loads(raw) if raw and raw.strip() else {}
-    if doc.get('kind', 'StatefulSet') != 'StatefulSet' or 'spec' not in doc:   # unit fakes; a real failed get raises in call()
-        return {}
-    template = doc['spec']['template']['spec']
-    shared = {k: template[k] for k in PLACEMENT_FIELDS if template.get(k)}
+def place_with(placement, objects):
+    """The upstream and the scorer get the rendered binding's shared placement and pull secrets (the run's
+    inventory.json `placement` and `imagePullSecrets`). Without them they are unconstrained (any node of a shared
+    cluster) and pull the app image anonymously (prepaid: 401). Read from the local inventory, not the cluster: the
+    adapter's reads redact host names."""
+    shared = {k: v for k, v in (placement or {}).items() if k in PLACEMENT_FIELDS and v}
     for item in objects:
         if item['kind'] == 'Deployment':
             item['spec']['template']['spec'].update(json.loads(json.dumps(shared)))
     return shared
 
 
-def _start(call, c, tenants, out, now=None):
+def _start(call, c, tenants, out, now=None, placement=None):
     entered_in_reader = bool(c['connectors'].get('planFile'))
     if entered_in_reader:
         p = json.loads(Path(c['connectors']['planFile']).read_text())
@@ -199,7 +196,7 @@ def _start(call, c, tenants, out, now=None):
              data=json.dumps(p['secrets'][name]).encode(), read=False)
         call(['label', 'secret', name, 'nightscout.org/run-id=' + c['runId']], read=False)
     objects = connectors.manifests(c['namespace'], c['connectors']['image'], p['historyStartMs'], labels, connectors.timing_of(c))
-    place_like_vcpool(call, objects)
+    place_with(placement, objects)
     call(['apply', '-f', '-', '-o', 'name'], data=json.dumps({'apiVersion': 'v1', 'kind': 'List', 'items': objects}).encode(), read=False)
     ready(call, connectors.UPSTREAM)
     if entered_in_reader:

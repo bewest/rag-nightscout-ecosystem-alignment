@@ -703,7 +703,9 @@ def execute(d, c, objects, client, load=False, recovery=False):
         # vcpool connector tenants (connectors/stage.py): entered before the probe, scored at the end.
         sys.path.insert(0, str(k.HERE / 'connectors'))
         import stage as connector_stage
-        connector_stage.start(client.call, c, tenants, out)
+        inventory = json.loads((d / 'inventory.json').read_text())
+        placement = dict(inventory.get('placement') or {}, imagePullSecrets=inventory.get('imagePullSecrets') or [])
+        connector_stage.start(client.call, c, tenants, out, placement=placement)
     capture_bookend(d, out, c, objects, client, 'progress-before')
     runid = stage_runid(c, name)
     (out / 'runid').write_text(runid)
