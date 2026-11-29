@@ -66,6 +66,98 @@ class Fit(unittest.TestCase):
         self.assertEqual({o['metadata']['namespace'] for o in prepaid.store_resources(c)}, {'b1-store'})
 
 
+def render(out, kind='prepaid', connectors=True, placement=None):
+    """A minimal rendered case: one stage Deployment, the controller Job, and (with connectors) the run template and
+    inventory the controller reads when it applies the connector upstream and scorer."""
+    out = Path(out); run = out/'b1-ladder-a1'; (run/'stages').mkdir(parents=True)
+    container = lambda cpu, mem: {'containers': [{'name': 'c', 'resources': {'requests': {'cpu': cpu, 'memory': mem}}}]}
+    (out/'campaign.json').write_text(json.dumps({'campaign': 'b1', 'standard': {'freshCopy': {'millicpu': 100, 'memoryMiB': 256}}}))
+    (run/'stages'/'serving.json').write_text(json.dumps({'items': [
+        {'kind': 'Deployment', 'metadata': {'name': 'vcpool'}, 'spec': {'replicas': 1, 'template': {'spec': container('50m', '128Mi')}}}]}))
+    (out/'controller-render.json').write_text(json.dumps({'items': [
+        {'kind': 'Job', 'metadata': {'name': 'campaign-b1'}, 'spec': {'template': {'spec': container('250m', '512Mi')}}}]}))
+    if connectors:
+        (run/'native-run-template.json').write_text(json.dumps({'namespace': 'ns-x', 'connectors': {'image': 'a@' + 'sha256:' + '1' * 64}}))
+        (run/'inventory.json').write_text(json.dumps({'placement': placement or {}, 'imagePullSecrets': [{'name': 'reg'}]}))
+
+
+class FitCountsEveryDeployment(unittest.TestCase):
+    """KP2 defect 5: the fit omitted the connector upstream and scorer Deployments the controller applies at load, so it
+    said FIT where the pods could not all be placed. KL: the fit refused a kind target."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.out = Path(self.tmp.name)/'out'
+
+    def test_the_connector_upstream_and_scorer_are_counted_with_the_inventory_placement(self):
+        affinity = {'nodeAffinity': {'requiredDuringSchedulingIgnoredDuringExecution': {'nodeSelectorTerms': [
+            {'matchExpressions': [{'key': case_file.HOST_LABEL, 'operator': 'In', 'values': ['small-1']}]}]}}}
+        render(self.out, placement={'affinity': affinity, 'nodeSelector': {}})
+        c = case(self.tmp.name, kind='prepaid')
+        rows = {r[0]: r for r in prepaid.planned(self.out, c)}
+        self.assertEqual(set(rows), {'vcpool', 'campaign-b1', 's3', 'nightscout-upstream', 'connector-score',
+                                     'fresh-copy(bulk-fixture)'})
+        self.assertEqual(rows['nightscout-upstream'][1:], (20, 64 * 2**20, {'small-1'}))
+        self.assertEqual(rows['connector-score'][1:], (20, 64 * 2**20, {'small-1'}))
+        # The 128 Mi of the two actors is what tips the small node over: it holds the store (512 Mi, pinned) beside 700 Mi
+        # of other pods with 100 Mi to spare; the floating vcpool and controller fit the big node.
+        nodes = {'items': [node('big-1', '4', 8), node('small-1', '2', 1)]}
+        nodes['items'][1]['status']['allocatable']['memory'] = '%dMi' % (700 + 512 + 100)
+        filled = {'items': [pod('other', 'small-1', '0', '700Mi'), pod('busy', 'big-1', '0', '7Gi')]}
+        reads = {('get', 'nodes'): nodes, ('get', 'pods', '-A'): filled}
+        report = rehearse.fit(c, self.out, lambda *a: reads[a])
+        self.assertEqual(report['verdict'], 'NO-FIT')
+        self.assertEqual(report['requested']['pods'], 6)
+        # Red control: the same render without the connector actors (as before the fix) packs.
+        from unittest.mock import patch
+        with patch.object(prepaid, 'connector_actors', return_value=[]):
+            self.assertEqual(rehearse.fit(c, self.out, lambda *a: reads[a])['verdict'], 'FIT')
+
+    def test_a_run_without_connector_tenants_adds_no_actor(self):
+        render(self.out, connectors=False)
+        names = [r[0] for r in prepaid.planned(self.out, case(self.tmp.name, kind='prepaid'))]
+        self.assertNotIn('nightscout-upstream', names)
+
+    def test_a_kind_target_fits_over_the_schedulable_nodes_of_the_cluster(self):
+        render(self.out, kind='kind')
+        c = case(self.tmp.name, kind='kind')
+        c['target'] = {'kind': 'kind', 'storeNamespace': 'b1-store', 'storeStorageClass': 'standard',
+                       'pullSecretSource': {'namespace': 'default', 'name': 'reg'}}
+        nodes = {'items': [node('hm-control-plane', '16', 64, taints=[{'key': 'x', 'effect': 'NoSchedule'}]),
+                           node('hm-worker', '8', 2)]}
+        reads = {('get', 'nodes'): nodes, ('get', 'pods', '-A'): {'items': []}}
+        report = rehearse.fit(c, self.out, lambda *a: reads[a])
+        self.assertEqual((report['target'], report['verdict']), ('kind', 'FIT'))
+        self.assertEqual(set(report['nodes']), {'hm-worker'})   # the tainted node is not counted
+        self.assertEqual({row['allowed'] for row in report['pods']}, {'unconstrained'})
+        # Red control: the same pods do not fit a worker without room; the tainted node's room is not borrowed.
+        nodes['items'][1] = node('hm-worker', '8', 1)
+        reads[('get', 'pods', '-A')] = {'items': [pod('busy', 'hm-worker', '0', '512Mi')]}
+        self.assertEqual(rehearse.fit(c, self.out, lambda *a: reads[a])['verdict'], 'NO-FIT')
+
+
+class StorePort(unittest.TestCase):
+    """KL: the store port-forward was fixed at 18426, so concurrent lanes collided."""
+
+    def test_run_takes_the_store_port_and_defaults_to_18426(self):
+        from unittest.mock import patch
+        seen = []
+        with patch.object(prepaid, 'run', side_effect=lambda case, out, ctx, sh, report, store_env, forward:
+                          seen.append((store_env['NS_EVIDENCE_ENDPOINT'], forward.argv[-2:])) or {'finalStatus': {'state': 'scored'}}), \
+                patch.object(case_file, 'load', side_effect=lambda path: self.case):
+            with tempfile.TemporaryDirectory() as tmp:
+                self.case = case(tmp, kind='kind')
+                self.case['target'] = {'kind': 'kind', 'storeNamespace': 'b1-store', 'pullSecretSource': {}}
+                self.assertEqual(rehearse.main(['run', 'c.json', tmp, '--context', 'kind-hm', '--store-port', '18460']), 0)
+                self.assertEqual(rehearse.main(['run', 'c.json', tmp, '--context', 'kind-hm']), 0)
+        self.assertEqual(seen[0][0], 'http://127.0.0.1:18460')
+        self.assertIn('18460:8333', ' '.join(seen[0][1]))
+        self.assertEqual(seen[1][0], 'http://127.0.0.1:18426')
+        with self.assertRaisesRegex(case_file.CaseError, 'RUN_STORE_PORT'):
+            rehearse.run_prepaid(self.case, '/nonexistent', 'kind-hm', port=80)
+
+
 class Fake:
     """Records every call. `present` namespaces exist at the start; a `leave` namespace survives its delete."""
 

@@ -94,6 +94,9 @@ def normalized(value, roots):
     return value
 
 
+STORE_PORT = 18426   # the evidence-store port-forward's local port unless `run --store-port` names another
+
+
 def kube_reader(context):
     import subprocess
 
@@ -104,17 +107,25 @@ def kube_reader(context):
 
 
 def fit(case, out, read):
-    """Request fit of a rendered prepaid case on its named nodes. `read` answers `get nodes` and `get pods -A` only."""
+    """Request fit of a rendered case: on a prepaid target over its two named nodes, on a kind target over the cluster's
+    schedulable nodes. `read` answers `get nodes` and `get pods -A` only."""
     import prepaid
     need = case_file.need
-    need(case['target']['kind'] == 'prepaid', 'FIT_TARGET_NOT_PREPAID')
-    names = [case['target']['nodes'][k] for k in ('big', 'small')]
-    rows = prepaid.planned(out, case)
-    free, detail = prepaid.free_capacity(read('get', 'nodes'), read('get', 'pods', '-A'), set(names))
+    kind = case['target']['kind']
+    need(kind in ('prepaid', 'kind'), 'FIT_TARGET_NOT_PREPAID_OR_KIND')
+    nodes_json = read('get', 'nodes')
+    names = ({case['target']['nodes'][k] for k in ('big', 'small')} if kind == 'prepaid'
+             else prepaid.schedulable_nodes(nodes_json))
+    need(names, 'FIT_NO_SCHEDULABLE_NODE')
+    rows = prepaid.planned(out, case, nodes=names)
+    free, detail = prepaid.free_capacity(nodes_json, read('get', 'pods', '-A'), set(names))
     report = prepaid.fit(rows, free, detail)
     report['case'] = case['name']
+    report['target'] = kind
     report['readOnly'] = ['get nodes', 'get pods -A']
     report['conservative'] = 'every pod of every stage counted as concurrent, including Jobs that finish before the load'
+    report['limits'] = ('a feasibility packing over free requests, not the scheduler\'s placement: floating pods may land '
+                        'elsewhere; on kind every node shares the host, so allocatable is the host, not a lane budget')
     save(Path(out)/'fit.json', report)
     return report
 
@@ -185,12 +196,14 @@ def shell(argv, data=None, env=None):
     return done.stdout
 
 
-def run_prepaid(case, out, context, port=18426):
+def run_prepaid(case, out, context, port=None):
     """Live: the prepaid target (the store and controller on the two named nodes) or a kind target (a local kind
     context, no request fit). Always retires what it created."""
     import prepaid
     import secrets
     need = case_file.need
+    port = STORE_PORT if port is None else port
+    need(type(port) is int and 1024 <= port <= 65535, 'RUN_STORE_PORT')
     kind = case['target']['kind']
     need(kind in ('prepaid', 'kind'), 'RUN_TARGET_NOT_PREPAID_OR_KIND')
     if kind == 'kind':
@@ -262,6 +275,7 @@ def main(argv=None):
     a.add_argument('--controller-image', help='digest-pinned controller image (the case file may leave it null: the image is built from the commit that holds the case file)')
     a = s.add_parser('fit'); a.add_argument('case', type=Path); a.add_argument('out', type=Path); a.add_argument('--live', metavar='CONTEXT', required=True, help='read-only: get nodes, get pods -A')
     a = s.add_parser('run'); a.add_argument('case', type=Path); a.add_argument('out', type=Path); a.add_argument('--context', required=True)
+    a.add_argument('--store-port', type=int, default=STORE_PORT, help='local port of the evidence-store port-forward (default %(default)s); one per concurrent lane')
     a = s.add_parser('diff'); a.add_argument('a', type=Path); a.add_argument('b', type=Path); a.add_argument('--normalize', action='store_true')
     a.add_argument('--rename', metavar='OLD=NEW', help='B names NEW where A names OLD (campaign id, controller digest)', action='append', default=[])
     args = p.parse_args(argv)
@@ -270,7 +284,7 @@ def main(argv=None):
         render(case_file.load(args.case), args.out, args.controller_image)
         return 0
     if args.action == 'run':
-        record = run_prepaid(case_file.load(args.case), args.out, args.context)
+        record = run_prepaid(case_file.load(args.case), args.out, args.context, port=args.store_port)
         print(json.dumps(record, indent=1))
         return 0 if (record.get('finalStatus') or {}).get('state') == 'scored' else 1
     if args.action == 'fit':

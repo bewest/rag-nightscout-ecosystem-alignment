@@ -73,15 +73,20 @@ def allowed_nodes(pod, nodes):
     return None if allowed is None else allowed & set(nodes)
 
 
-def planned(out, case, m=None):
+def planned(out, case, m=None, nodes=None):
     """(name, millicpus, memoryBytes, allowed nodes or None) for every pod the case would run, replicas expanded: the
-    rendered stages, the controller Job, the evidence store and the fresh COPY Job."""
+    rendered stages, the controller Job, the evidence store, the fresh COPY Job and the connector actors (upstream and
+    scorer Deployments, which the controller applies at load with the inventory's shared placement). `nodes` are the
+    node names to fit over: the case's two named nodes on a prepaid target, the cluster's nodes on a kind target."""
     out = Path(out)
     m = m or json.loads((out/'campaign.json').read_bytes())
-    nodes = {case['target']['nodes'][k] for k in ('big', 'small')}
-    docs = [json.loads(p.read_bytes()) for p in sorted((out/('%s-%s-a1' % (m['campaign'], case['caseName']))/'stages').glob('*.json'))]
+    prepaid = case['target']['kind'] == 'prepaid'
+    nodes = set(nodes) if nodes is not None else {case['target']['nodes'][k] for k in ('big', 'small')}
+    run = out/('%s-%s-a1' % (m['campaign'], case['caseName']))
+    docs = [json.loads(p.read_bytes()) for p in sorted((run/'stages').glob('*.json'))]
     docs.append(json.loads((out/'controller-render.json').read_bytes()))
     docs.append({'items': store_resources(case)})
+    docs.append({'items': connector_actors(run)})
     rows = []
     for doc in docs:
         for item in doc['items']:
@@ -94,9 +99,36 @@ def planned(out, case, m=None):
             rows += [(item['metadata']['name'] + ('-%d' % i if spec.get('replicas', 1) > 1 else ''), cpu, memory, allowed)
                      for i in range(spec.get('replicas', spec.get('parallelism', 1)))]
     fc = m['standard']['freshCopy']
-    big = {case['target']['nodes'][case['target']['placement']['postgres']]}
+    big = {case['target']['nodes'][case['target']['placement']['postgres']]} if prepaid else None
     rows.append(('fresh-copy(bulk-fixture)', fc['millicpu'], fc['memoryMiB'] * 2**20, big))
     return rows
+
+
+def connector_actors(run):
+    """The upstream and scorer objects the controller applies at load (execute.py -> connectors/stage.py), placed as
+    stage.place_with places them from the rendered inventory; [] when the run has no connector tenants."""
+    template = run/'native-run-template.json'
+    c = json.loads(template.read_bytes()) if template.is_file() else {}
+    if not c.get('connectors'):
+        return []
+    sys.path.insert(0, str(HERE/'connectors'))
+    import connectors
+    import stage
+    inventory = json.loads((run/'inventory.json').read_bytes())
+    objects = connectors.manifests(c.get('namespace', 'fit'), c['connectors']['image'], 0, {}, connectors.timing_of(c))
+    stage.place_with(dict(inventory.get('placement') or {}, imagePullSecrets=inventory.get('imagePullSecrets') or []), objects)
+    return [o for o in objects if o['kind'] == 'Deployment']
+
+
+def schedulable_nodes(nodes_json):
+    """Names of the Ready nodes a pod without tolerations may land on (a kind target's fit set)."""
+    names = set()
+    for row in nodes_json['items']:
+        conditions = {c['type']: c['status'] for c in row['status']['conditions']}
+        if conditions.get('Ready') == 'True' and not row['spec'].get('unschedulable') and not any(
+                t['effect'] in ('NoSchedule', 'NoExecute') for t in row['spec'].get('taints') or ()):
+            names.add(row['metadata']['name'])
+    return names
 
 
 def free_capacity(nodes_json, pods_json, names):
