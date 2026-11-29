@@ -151,6 +151,46 @@ class Run(unittest.TestCase):
         record = json.loads((self.out/'absence.json').read_text())
         self.assertFalse(record['absence']['verified'])
 
+    def test_volume_released_late_is_re_read_until_gone(self):
+        fake = Fake()
+        original, reads = fake.__call__, []
+        def lagging(argv, data=None, env=None):
+            out = original(argv, data, env)
+            if fake.calls[-1].startswith('get pv'):
+                reads.append(1)
+                if len(reads) <= 4:
+                    return json.dumps({'items': [{'metadata': {'name': 'pvc-1'}, 'spec': {'claimRef': {'namespace': 'b1-store'}}}]})
+            return out
+        record = prepaid.run(self.case, self.out, 'ctx', lagging, self.fit, store_env=self.env, sleep=lambda s: None)
+        self.assertTrue(record['absence']['verified'])
+        self.assertEqual(len(reads), 5)
+
+    def test_red_volume_that_stays_fails_absence_after_the_bound(self):
+        fake = Fake()
+        original, reads = fake.__call__, []
+        def stuck(argv, data=None, env=None):
+            out = original(argv, data, env)
+            if fake.calls[-1].startswith('get pv'):
+                reads.append(1)
+                return json.dumps({'items': [{'metadata': {'name': 'pvc-1'}, 'spec': {'claimRef': {'namespace': 'b1-store'}}}]})
+            return out
+        with self.assertRaisesRegex(prepaid.Absent, 'NOT_ABSENT:pv/pvc-1'):
+            prepaid.run(self.case, self.out, 'ctx', stuck, self.fit, store_env=self.env, sleep=lambda s: None)
+        self.assertEqual(len(reads), 1 + prepaid.PV_RELEASE_SECONDS // prepaid.PV_POLL_SECONDS)
+
+    def test_red_namespace_left_with_a_volume_is_not_re_read(self):
+        fake = Fake(leave={'b1-store'})
+        original, reads = fake.__call__, []
+        def both(argv, data=None, env=None):
+            out = original(argv, data, env)
+            if fake.calls[-1].startswith('get pv'):
+                reads.append(1)
+                return json.dumps({'items': [{'metadata': {'name': 'pvc-1'}, 'spec': {'claimRef': {'namespace': 'b1-store'}}}]})
+            return out
+        with self.assertRaisesRegex(prepaid.Absent, 'namespace/b1-store'):
+            prepaid.run(self.case, self.out, 'ctx', both, self.fit, store_env=self.env, sleep=lambda s: None)
+        self.assertEqual(len(reads), 1)
+
     def test_red_pod_left_on_the_nodes_fails_absence(self):
         fake = Fake()
         original = fake.__call__

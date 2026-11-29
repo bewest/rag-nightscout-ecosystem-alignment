@@ -181,6 +181,7 @@ def fit(rows, free, detail):
 
 # ---------------------------------------------------------------- the live run (prepaid only)
 
+PV_RELEASE_SECONDS, PV_POLL_SECONDS = 300, 10
 CONTROL_KINDS = 'jobs,pods,configmaps,secrets,serviceaccounts,roles,rolebindings'
 CLUSTER_KINDS = 'clusterroles,clusterrolebindings,validatingadmissionpolicies,validatingadmissionpolicybindings'
 
@@ -310,7 +311,15 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
             r.kube('delete', 'namespace', 'ns-synth-' + r.run_id, '--ignore-not-found', '--wait=true', '--timeout=170s')
         finally:
             r.kube('delete', 'namespace', r.store_ns, '--ignore-not-found', '--wait=true', '--timeout=170s')
-        left = r.absence() + (['census:' + k for k in record.get('censusRemaining', {})])
+        left = r.absence()
+        # DigitalOcean deletes a released claim's volume after the namespace is gone; the PV can outlive the delete by
+        # about a minute (KP prepaid runs, 2026-11-29). Only volumes get a bounded re-read; anything else fails now.
+        for _ in range(PV_RELEASE_SECONDS // PV_POLL_SECONDS):
+            if not left or not all(x.startswith('pv/') for x in left):
+                break
+            r.sleep(PV_POLL_SECONDS)
+            left = r.absence()
+        left += ['census:' + k for k in record.get('censusRemaining', {})]
         record['absence'] = {'remaining': left, 'verified': not left}
         (Path(out)/'absence.json').write_text(json.dumps(record, indent=1) + '\n')
     if left:
