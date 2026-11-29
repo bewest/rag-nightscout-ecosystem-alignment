@@ -83,6 +83,8 @@ def validate(case):
                 'freshCopy', 'target'):
         need(key in case, 'CASE_MISSING:' + key)
     need(NAME.fullmatch(case['campaign']) and NAME.fullmatch(case['caseName']), 'CASE_NAME')
+    # The api is a RollingUpdate behind a PodDisruptionBudget (deploy 6af2c0a60): its render refuses fewer than two replicas.
+    need('apiReplicas' not in case or (type(case['apiReplicas']) is int and 2 <= case['apiReplicas'] <= 16), 'CASE_API_REPLICAS')
     need(case['storageLayout'] in LAYOUTS, 'CASE_STORAGE_LAYOUT')
     # The lean layout is selected by the storage keys namespace (binding input, deploy NS_STORAGE_KEYS_NAMESPACE); the
     # document layout carries none. Either restores its fixture files with any number of COPY streams.

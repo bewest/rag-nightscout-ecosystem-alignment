@@ -97,7 +97,8 @@ def point(k, *, realtime_k=None, api_replicas=2, pools=None, evaluator_memory=No
     need(type(k) is int and 1 <= k <= K_MAX, 'K')
     realtime_k = min(k, REALTIME_K_MAX) if realtime_k is None else realtime_k
     need(type(realtime_k) is int and 1 <= realtime_k <= REALTIME_K_MAX, 'REALTIME_K')
-    need(type(api_replicas) is int and 1 <= api_replicas <= 16, 'API_REPLICAS')
+    # Deploy 6af2c0a60: the api is a RollingUpdate with a PodDisruptionBudget, and its render refuses one replica.
+    need(type(api_replicas) is int and 2 <= api_replicas <= 16, 'API_REPLICAS')
     value = {'inputTransport': 'writer-driven', 'apiReplicas': api_replicas,
              'slices': {'evaluator': k, 'realtime': realtime_k}, 'labMetrics': {'enabled': bool(lab_metrics)}}
     if pools:

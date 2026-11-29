@@ -43,7 +43,7 @@ def case(tmp, kind='paid', layout='document', builder_layout=None, fixture_tenan
                   'harness': SHA('f'), 'builder': {'receipt': str(tmp/'builder.json')},
                   'appImage': {'reference': 'a@' + DIG('1'), 'imageId': DIG('2')},
                   'postgresImage': {'reference': 'p@' + DIG('3'), 'imageId': DIG('4')}, 'controllerImage': 'c@' + DIG('5')},
-         'storageLayout': layout, 'tenants': 1000, 'slices': {'evaluator': 3, 'realtime': 1}, 'apiReplicas': 1,
+         'storageLayout': layout, 'tenants': 1000, 'slices': {'evaluator': 3, 'realtime': 1}, 'apiReplicas': 2,
          'evaluator': {'roleEnv': 'campaign-defaults'},
          'freshCopy': {'streams': 4, 'loadSeconds': 100, 'millicpu': 1, 'memoryMiB': 1, 'postgresGiB': 1, 'storageClass': 's'},
          'target': {'kind': kind}}
@@ -67,6 +67,16 @@ class CaseFile(unittest.TestCase):
     def manifest(self, **kw):
         return case_file.build_manifest(case(self.tmp.name, **kw), check_git=False)
 
+    def test_an_input_with_one_api_replica_is_refused_before_render(self):
+        for count in (1, 0, 17, True, '2'):
+            c = case(self.tmp.name)
+            c['apiReplicas'] = count
+            with self.assertRaisesRegex(case_file.CaseError, 'CASE_API_REPLICAS'):
+                case_file.validate(c)
+        import plannable
+        with self.assertRaisesRegex(ValueError, 'API_REPLICAS'):
+            plannable.point(2, api_replicas=1)
+
     def test_pins_counts_and_campaign_come_from_the_case_file(self):
         m = self.manifest()
         s = m['standard']
@@ -75,7 +85,7 @@ class CaseFile(unittest.TestCase):
         self.assertEqual(s['images']['app']['deploy'], SHA('d'))
         self.assertEqual(s['profile']['population'], {'provisionedTenants': 1000, 'ordinaryRosterTenants': 1000})
         b = s['caseDefaults']['binding']
-        self.assertEqual((b['slices'], b['apiReplicas'], b['postgresSizing']), ({'evaluator': 3, 'realtime': 1}, 1, '10k'))
+        self.assertEqual((b['slices'], b['apiReplicas'], b['postgresSizing']), ({'evaluator': 3, 'realtime': 1}, 2, '10k'))
         self.assertEqual(m['nodePools'], ['b1-app', 'b1-pg'], 'the paid target keeps provider pools, renamed to the campaign')
         self.assertEqual(s['caseDefaults']['nodePool'], 'b1-app')
         self.assertEqual(m['caseDeadlineSeconds'], 1000 + 100 + case_file_overhead())

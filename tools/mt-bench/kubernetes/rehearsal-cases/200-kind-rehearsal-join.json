@@ -34,7 +34,7 @@
     "evaluator": 1,
     "realtime": 1
   },
-  "apiReplicas": 1,
+  "apiReplicas": 2,
   "pools": {
     "api": 8
   },
