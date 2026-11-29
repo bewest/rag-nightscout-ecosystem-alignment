@@ -28525,3 +28525,35 @@ items:
       (performance-track-first; round4-storage-before-track2). Raised before the round-4 freeze so K4's proposal goes
       straight to a run. Agreeing the shape now (venue, ceiling, stop point) is the decision; K4's figures fill it.
       Local inputs: PLAN-K-paid-3k-20261129.md (withdrawn, K4 input only), BRIEF-H4K4-round4-fixture-campaign-20261129.md.
+
+  - id: MT-R4-POOL-RETIRE
+    title: "Round 4 (C7(1), C7(4)): retire the pool topology end to end, the intakeProfile path in core and deploy"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: claude/round4-pool-retire
+    base: 624dc5852
+    state: not-started
+    blast_radius: >
+      About 25 core files carrying intakeProfile/poolProfile/predecessorProfile arms, the pgstream pool and candidate
+      modules, the pool branch of lib/tenant-operations/selected-platform.js; deploy
+      bindings/compose/multitenant/{restore,prepare-local-auth}.js (branch of the same name on deploy 6af2c0a60).
+    review: maintainer, plus S4a at integration
+    operator_visible: >
+      A restore or operator configuration that names intakeProfile is refused; nativeSelection is the only selection
+      shape. No serving behaviour changes.
+    semver: n/a
+    semver_reason: unreleased multitenant preview
+    register: []
+    gates:
+      - no-gate: >
+          UNMEASURED. A removal under C7(4) as clarified 2026-11-29: no break-it control; the existing restore,
+          lifecycle, provisioning, recommission and deploy compose tests run as affected tests, and a red restore test
+          stops the lane. The retired-names check (PR-code) keeps the names out after merge.
+    blocks_on: []
+    evidence:
+      - docs/30-design/tenancy/contracts.md
+      - docs/30-design/tenancy/execution-log.md
+    notes: >
+      legacy-topology-retirement (2026-11-17), census rows legacy-topology-retirement. Keeps lib/pool-membership
+      (vcpool connector membership, d5, pool-primitive-shared) and fixed-protocol.js. Lane PT, local
+      BRIEF-PT-pool-topology-retirement-20261129.md; merges with PR-code in S4a's step 6 slot 1.

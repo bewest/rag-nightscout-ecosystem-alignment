@@ -329,7 +329,7 @@ single-site MongoDB behaviour is unchanged.*
 ## <a id="c7-round-process"></a>C7 — Round process
 
 1. **One integrator per round** owns the catalogue and merges the lanes in a stated order. In round 4 that is S4a:
-   PR-code → EV4 → S4c → S4b → RT4 + EV4-projection → WV routings (order from the round-4 coordinator handoff). One
+   PR-code and PT (pool-topology retirement) → EV4 → S4c → S4b → RT4 + EV4-projection → WV routings (order from the round-4 coordinator handoff). One
    freeze, then one independent review (given the diff, not the conclusions) before the fixture rebuild and the
    campaign (coordinator handoff).
 2. **End-state candidate:** every input in flight joins once and is qualified once. Bisect only if acceptance is red.
@@ -344,10 +344,11 @@ single-site MongoDB behaviour is unchanged.*
      clinical deadline, isolation or authorization: that removal keeps a break-it control
      (`architecture-justified-removal`).
    - *Clarified 2026-11-29 (maintainer):* deleting a retired branch that a protected path no longer takes is an ordinary
-     removal, not the removal of a protecting mechanism. Example: the pool-topology branch of catalogue selection
-     (`lib/tenant-operations/selected-platform.js:85-117` at core `624dc5852`), beside the native-selection branch
-     restore uses. The generation fence stays (the native branch takes its constraint from `generation-domain`), and
-     the existing restore tests, run as affected tests, are the check.
+     removal, not the removal of a protecting mechanism. Example: the retired `intakeProfile` configuration and its pool
+     branch of catalogue selection (`lib/tenant-operations/selected-platform.js:85-117` at core `624dc5852`; deploy
+     `restore.js` still accepts it as an alternative to `nativeSelection`). The generation fence stays (the native
+     branch takes its constraint from `generation-domain`), and the existing restore tests, run as affected tests,
+     are the check.
 5. **Removal is part of the round.** Retired code, tests, catalogues, harness paths, worktrees and images are pruned.
    A retired-names smoke check keeps them out, listing *paths* where a word is still live (for example
    `lib/pgstream/typed-checkpoint.js` is live).
