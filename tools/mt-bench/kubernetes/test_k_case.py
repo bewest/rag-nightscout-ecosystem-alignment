@@ -179,7 +179,12 @@ class Points(unittest.TestCase):
         restart = {'segmentSeconds': 400, 'roles': ['api', 'connector'], 'perRoleSeconds': 100}
         self.assertEqual(self.build(rollingRestart=restart)['caseDeadlineSeconds'] - plain, 400)
         both = self.build(rollingRestart=restart, points=[{'servedTenants': 1000, 'loadSeconds': 300}])
-        self.assertEqual(both['caseDeadlineSeconds'] - plain, 400 + 300 + 1100)
+        # Each earlier point adds the budget's whole grant for it (setup, priming, catch-up, load, drain, export), the
+        # figure the campaign preflight compares with the window; a fixed 1100 s per point fell short at 3k (lane KL).
+        import budget
+        earlier = budget.point(both['standard']['profile'])['seconds']
+        self.assertGreater(earlier, 300 + 1100)
+        self.assertEqual(both['caseDeadlineSeconds'] - plain, 400 + earlier)
 
     def test_the_import_set_is_the_unseeded_tail_and_idle(self):
         sets = {'served': [[0, 2690]], 'follower': [[2690, 2990]], 'import': [[2990, 3000]]}
