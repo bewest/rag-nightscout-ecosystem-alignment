@@ -28361,3 +28361,106 @@ items:
     notes: >
       evaluator-memory-round4; applies requests-typical-scheduler-decides. Measured basis: 1.49x mean use at 5k (EM,
       local). Starts when KL and KP report.
+
+  - id: MT-R4-LABEL-DICT
+    title: "Round 4 (S4a, P1): tenant-leading unique b-tree on storage_labels; intern with plain predicates"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: claude/round4-storage
+    base: claude/round3-phase2-20261128@38be3da67e4ab9294c3813b9a13b876c3cf5685a
+    state: not-started
+    blast_radius: >
+      One catalogue change (the hash exclusion storage_label_identity_unique replaced by a unique b-tree on
+      (tenant_id, kind, value)) and intern_storage_label(). No change to any response.
+    review: maintainer
+    operator_visible: ''
+    semver: n/a
+    semver_reason: unreleased multitenant preview
+    register: []
+    gates:
+      - no-gate: >
+          UNMEASURED on a branch. Instrument exists: S4 phase 0's cohort sweep and leakproof lint
+          (core claude/round4-cohort-diagnosis-20261129 @ c77c98eda, tools/audits/cohort/). The lint's red control
+          was seen in phase 0. Signals: lean seek and 3-label intern pages flat from N=1k to 10k (scratch: 9 and 78).
+    blocks_on: []
+    evidence:
+      - docs/30-design/tenancy/multitenancy-decisions.md
+    notes: >
+      label-dictionary-tenant-btree (P1), leakproof-btree-lookups form (1), cohort-independent-statements.
+      Lane S4a posts its early head here for S4b, S4c and MT-R4-LATE-STAMP.
+
+  - id: MT-R4-NODE-REBUILD
+    title: "Round 4 (S4b, P3): entries and treatments rebuilt in Node from typed columns, extras and the tenant label map"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: claude/round4-node-rebuild
+    base: claude/round3-phase2-20261128@38be3da67e4ab9294c3813b9a13b876c3cf5685a
+    state: not-started
+    blast_radius: >
+      Multitenant entries and treatments serving reads (lib/storage) and the lean views they no longer use. No change
+      to what a client receives.
+    review: maintainer
+    operator_visible: ''
+    semver: n/a
+    semver_reason: unreleased multitenant preview
+    register: []
+    gates:
+      - no-gate: >
+          UNMEASURED. Instrument to build: document round-trip over the round-3 corpus, zero mismatches; control: a
+          field dropped from the rebuild must fail it. Signals: evaluator window and v1/v3 p95 against round 3; sweep
+          follower rows (scratch: 18-23 pages for a 288-row window).
+    blocks_on:
+      - MT-R4-LABEL-DICT
+    evidence:
+      - docs/30-design/tenancy/multitenancy-decisions.md
+    notes: >
+      label-dictionary-tenant-btree (P3), typed-core-extras, round4-storage-split.
+
+  - id: MT-R4-WAL
+    title: "Round 4 (WV): write-ahead-log volume attributed per request and tenant-day; statement-cost model checked"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: claude/round4-wal
+    base: claude/round3-phase2-20261128@38be3da67e4ab9294c3813b9a13b876c3cf5685a
+    state: not-started
+    blast_radius: Tools and measurements only; fixes route to S4a (catalogue) or EV4 (evaluator commit path).
+    review: maintainer
+    operator_visible: ''
+    semver: n/a
+    semver_reason: unreleased multitenant preview
+    register: []
+    gates:
+      - no-gate: >
+          NO-INSTRUMENT by design: WAL bytes are a reported signal (write-volume-before-round4-freeze). Basis:
+          +789 / +951 B/s per served tenant (KL / KP2) against 1.05 MB per tenant-day with full-page writes off.
+    blocks_on: []
+    evidence:
+      - docs/30-design/tenancy/multitenancy-decisions.md
+    notes: >
+      write-volume-before-round4-freeze. Runs before the round-4 freeze.
+
+  - id: MT-R4-RETIRED-NAMES
+    title: "Round 4 (PR-code): product dead code removed; a smoke check keeps retired names out"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: claude/round4-dead-code
+    base: claude/round3-phase2-20261128@38be3da67e4ab9294c3813b9a13b876c3cf5685a
+    state: not-started
+    blast_radius: >
+      Lane C's after-freeze list (lib/pgstream legacy topology residue, lib/pool-membership/fixed-protocol.js,
+      the consumer revision wake and the consumer-readiness screen) with the tests only they exercise; one new
+      smoke-tier check.
+    review: maintainer
+    operator_visible: ''
+    semver: n/a
+    semver_reason: unreleased multitenant preview
+    register: []
+    gates:
+      - no-gate: >
+          UNMEASURED. Instrument to build: the retired-names check over lib/, migrations/ and the deploy binding,
+          each entry citing its ruling; control: one reintroduced name must fail it.
+    blocks_on: []
+    evidence:
+      - docs/30-design/tenancy/multitenancy-decisions.md
+    notes: >
+      round4-storage-split (pruning), architecture-justified-removal. S4a merges it after P1.
