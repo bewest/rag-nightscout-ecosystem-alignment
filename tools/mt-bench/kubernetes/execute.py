@@ -1177,6 +1177,15 @@ def assess_stage(d, out, c, objects, client):
         if (out/name).is_file():
             prior = k.document(out/name)
             errors.append(k.Refused(prior['code'], prior['verdict']))
+    import progress_sql
+    outcomes = None
+    if out.name == 'load' and progress_sql.writer_driven(c) and latency_observation(c.get('workload',{}), c) != 'polling-sql-v1':
+        # The write ledger first: stored_writes and load_checks split a rolling restart's uncertain writes and 5xx into the
+        # window and the segment (rolling_restart.window_clean), and that split needs write-outcomes.jsonl to exist.
+        import write_outcomes
+        held = len(errors)
+        outcomes = measure(lambda: write_outcomes.score(out, out/'write-outcomes.jsonl'))
+        deferred, errors[held:] = errors[held:], []
     summary = {'version': 1, 'runId': runid, 'pins': c['pins'], 'storedWrites': measure(lambda: stored_writes(d, out, c, objects, client, runid)),
                'clinical': measure(clinical), 'frames': measure(delivery),
                'evaluatorProgress': measure(lambda: assess_progress(out, c, ids)), 'outcomeGate': measure(gate),
@@ -1184,11 +1193,10 @@ def assess_stage(d, out, c, objects, client):
                'loadFunctionalChecks': measure(lambda: load_checks(out, c)) if out.name == 'load' else 'NOT_SELECTED',
                'authority': 'UNMEASURED until access.json', 'performance': 'signals only; no promotion threshold',
                'capacityAcceptance': 'NOT_GRANTED'}
-    import progress_sql
-    if out.name == 'load' and progress_sql.writer_driven(c) and latency_observation(c.get('workload',{}), c) != 'polling-sql-v1':
-        import write_outcomes
-        summary['writeOutcomes'] = measure(lambda: write_outcomes.score(out, out/'write-outcomes.jsonl'))
-        state = summary['writeOutcomes'].get('verdict','UNMEASURED')
+    if outcomes is not None:
+        summary['writeOutcomes'] = outcomes
+        errors.extend(deferred)
+        state = outcomes.get('verdict','UNMEASURED')
         if state != 'PASS':
             errors.append(k.Refused('K8S_WRITE_OUTCOMES_'+state, state))
     summary['clinical'].update(clinical_detail)

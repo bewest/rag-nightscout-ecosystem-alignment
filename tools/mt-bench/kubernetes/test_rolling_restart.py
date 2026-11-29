@@ -192,3 +192,57 @@ class CaseField(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class LedgerOrder(unittest.TestCase):
+    """Lane KL (2026-11-29): assess_stage judged the window (load_checks -> window_clean, which needs the write ledger)
+    before write_outcomes.score wrote write-outcomes.jsonl, so a restart-segment 5xx failed the case with
+    K8S_SCENARIO_HTTP_FAILED even when the window was clean."""
+
+    def test_a_segment_only_5xx_is_judged_on_the_window_because_the_ledger_is_written_first(self):
+        import gzip
+        import csv
+        from contextlib import ExitStack
+        from unittest.mock import patch
+        import execute
+        import kube_adapter as k
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp); out = d / 'load'; out.mkdir()
+            (out / 'runid').write_text('synthetic-ledger-order')
+            (out / 'rolling-restart.json').write_text(json.dumps({'restartStartedAt': 1000, 'roles': []}))
+            with gzip.open(out / 'k6-scheduling.csv.gz', 'wt', newline='') as f:
+                w = csv.writer(f)
+                w.writerow(['metric_name', 'timestamp', 'metric_value', 'check', 'error_code', 'expected_response', 'status'])
+                w.writerow(['http_reqs', 900000, 1, '', '', 'true', '200'])
+                w.writerow(['http_reqs', 1000500, 1, '', '', 'false', '502'])   # in the restart segment only
+            k.write(out / 'k6-summary.json', {'metrics': {}})
+            seen = {}
+
+            def score(load, rows_path=None):
+                rows_path.write_text(json.dumps(['t', 'devicestatus', 1000600, '', 'uncertain', 'ABSENT']) + '\n')
+                return {'verdict': 'PASS'}
+
+            def run_wide(metrics):
+                # The whole-run HTTP accounting counts the segment's 502, so it alone would fail the case.
+                seen['ledgerAtJudgement'] = (out / 'write-outcomes.jsonl').is_file()
+                return {'httpVerdict': 'FAIL', 'shapes': {'w_sgv': {'attempts': 2, 'httpVerdict': 'FAIL'}}}
+
+            c = {'pins': {}, 'tier': 'discovery', 'workload': {'logicalPollingClients': 0},
+                 'completion': {'kind': 'evaluator-work-v2', 'writerDriven': {}}}
+            with ExitStack() as stack:
+                for target, name, value in ((execute, 'completion', None), (execute, 'roster', [{'id': 'a'}]),
+                                            (execute, 'stored_writes', {}), (execute, 'assess_progress', {'verdict': 'PASS'})):
+                    stack.enter_context(patch.object(target, name, return_value=value))
+                stack.enter_context(patch('write_outcomes.score', side_effect=score))
+                stack.enter_context(patch('http_accounting.assess', side_effect=run_wide))
+                stack.enter_context(patch('outcome_gate.judge_kubernetes_load', return_value={
+                    'verdict': 'PASS', 'instrument': {}, 'components': {}}))
+                try:
+                    execute.assess_stage(d, out, c, {}, None)
+                except k.Refused:
+                    pass   # other measures (clinical, frames) have no inputs here; only the HTTP judgement is under test
+            result = json.loads((out / 'result.json').read_bytes())
+            self.assertTrue(seen['ledgerAtJudgement'])
+            self.assertTrue(json.loads((out / 'rolling-restart.json').read_bytes())['segmentSignals']['ledgerRead'])
+            self.assertNotIn('code', result['loadFunctionalChecks'])
+            self.assertEqual(result['writeOutcomes']['verdict'], 'PASS')
