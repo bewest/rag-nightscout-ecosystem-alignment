@@ -72,10 +72,14 @@ single-site MongoDB behaviour is unchanged.*
 ## <a id="c2-evaluator-realtime"></a>C2 — Evaluator output and realtime delivery
 
 1. **Writer:** the api is the only writer of tenant data. It sets the pending mark in the write transaction and,
-   after commit, hints the owning evaluator and realtime; a slow sweep recovers missed hints. A non-api writer calls the
-   post-commit helper or ends with a per-tenant re-sweep; raw SQL writes are unsupported. Notifications are never
-   emitted from a write trigger. Evaluator and realtime ownership is static: `slice(hash(tenant), K)`, with matching
-   proxy routes; running processes pick up a newly provisioned tenant without a restart.
+   after commit, hints the owning evaluator; a slow sweep recovers missed hints. For v3 `/storage` socket events it also
+   sends the stored rows to the owning realtime (best-effort). Realtime's prompt wake for frames is the evaluator's
+   tenant wake, with a 5 s level pass as the fallback; there is no general api→realtime write hint in round 4
+   *(corrected 2026-11-29: an earlier text said the api hints realtime after every commit; a general hint is batched
+   for the round-4 freeze)*. A non-api writer calls the post-commit helper or ends with a per-tenant re-sweep; raw SQL
+   writes are unsupported. Notifications are never emitted from a write trigger. Evaluator and realtime ownership is
+   static: `slice(hash(tenant), K)`, with matching proxy routes; running processes pick up a newly provisioned tenant
+   without a restart.
 2. **Evaluator checkpoint:** each tenant's checkpoint holds the work ledger (observed and completed versions, due time,
    pending mark, M1 lag), the delivery anchors (content digest, output revision, restore generation) and the computed
    results realtime still needs. It does not hold the browser frame or window rows, and the frame leaves the content
@@ -132,7 +136,10 @@ single-site MongoDB behaviour is unchanged.*
 - **Open:**
   - The exact field lists for delivery anchors and computed results (RT4 and EV4).
   - The window role's name and declaration (S4a step 1).
-  - The jitter bound for reconnect storms: RT4 proposes it with its basis.
+  - The jitter bound for reconnect storms: accepted 2026-11-29 as a constant, 0–1000 ms on a tenant's cold first read,
+    only while every refresh slot is busy.
+  - For the freeze: a general api→realtime `changed` hint from the existing post-commit sender, so frames follow any
+    write without waiting for the evaluator's wake.
 
 ## <a id="c3-storage-catalogue"></a>C3 — Storage catalogue invariants
 
