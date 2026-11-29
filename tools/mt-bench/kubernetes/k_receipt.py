@@ -76,14 +76,16 @@ def sets_section(case, roster):
     return out
 
 
-def transitions(runtime):
-    runtime = Path(runtime)
-    restored = read(runtime / 'fresh-copy-receipt.json')
-    gate = read(runtime / 'packet/catchup-gate.json')
-    setup = read(runtime / 'packet/load/setup-window.json')
-    window = read(runtime / 'packet/load/window.json')
-    drain = read(runtime / 'packet/load/drain.json')
-    prime = runtime / 'packet/load/viewer-prime.json'
+def transitions(restore, packet):
+    """Condition transitions: the restore (RESTORE, the first point's receipt in points mode) and one point's catch-up,
+    ready, window and drain (PACKET, that point's packet directory)."""
+    packet = Path(packet)
+    restored = read(restore)
+    gate = read(packet / 'catchup-gate.json')
+    setup = read(packet / 'load/setup-window.json')
+    window = read(packet / 'load/window.json')
+    drain = read(packet / 'load/drain.json')
+    prime = packet / 'load/viewer-prime.json'
 
     def at(value, *path):
         for key in path:
@@ -103,9 +105,10 @@ def transitions(runtime):
     }
 
 
-def assessors(runtime, served_ids, judge):
-    """The existing assessor (m7-joined/assessor.py), restricted to the served set while the follower group runs."""
-    load = Path(runtime) / 'packet/load'
+def assessors(load, served_ids, judge):
+    """The existing assessor (m7-joined/assessor.py) over one point's load, restricted to the tenants that point served
+    (a prefix of the served set) while the follower group runs."""
+    load = Path(load)
     if not load.is_dir():
         return UNMEASURED
     try:
@@ -272,16 +275,42 @@ def signals(runtime, local=None):
     return [{'pointId': point, **point_signals(Path(runtime).parent, load, local)} for point, load in load_dirs(runtime)]
 
 
+def restore_receipt(runtime):
+    """The fresh COPY restore receipt: the first point's in points mode (later points reuse its restore)."""
+    runtime = Path(runtime)
+    loads = load_dirs(runtime)
+    first = loads[0][1].parent.parent if loads[0][0] is not None else runtime
+    return first / 'fresh-copy-receipt.json'
+
+
+def served_counts(case, points):
+    """Tenants each point served, in run order: the case's earlier points, then the whole served set."""
+    served = tenant_sets.size(tenant_sets.validate(case['sets'], case['tenants'])['served'])
+    earlier = [p['servedTenants'] for p in case.get('points', [])]
+    return (earlier + [served])[-points:] if points else [served]
+
+
 def build(case, runtime, roster, *, evidence_id, judge, heads=None, local=None):
-    """The receipt of one sealed K case. `roster` is the commissioned roster rows (id, host)."""
+    """The receipt of one sealed K case. `roster` is the commissioned roster rows (id, host). One entry per load point
+    (the 1k segment, then the measured window), each with its transitions, the assessor over the tenants it served and
+    its signals."""
     case_file.need(case_file.k_case(case), 'CASE_RECEIPT_ONLY_FOR_K')
     pins = case['pins']
     builder = case_file.read(pins['builder']['receipt'])
-    manifest = read(Path(runtime) / 'fresh-copy-receipt.json') or {}
-    fixture = manifest.get('fixture') or {}
+    restore = restore_receipt(runtime)
+    fixture = (read(restore) or {}).get('fixture') or {}
     parsed = tenant_sets.validate(case['sets'], case['tenants'])
+    served_ids = member_ids(roster, parsed['served'])
+    loads = load_dirs(runtime)
+    counts = served_counts(case, len(loads))
+    per_signals = signals(runtime, local)
+    points = [{'pointId': point, 'servedTenants': count, 'transitions': transitions(restore, load.parent),
+               'assessors': assessors(load, served_ids[:count], judge),
+               # signals only, no thresholds (no-invented-gates)
+               'signals': {k: v for k, v in sig.items() if k != 'pointId'}}
+              for (point, load), count, sig in zip(loads, counts, per_signals)]
     return {
-        'version': 1, 'kind': 'k-receipt', 'case': case['name'], 'evidenceId': evidence_id,
+        'version': 2, 'kind': 'k-receipt', 'case': case['name'], 'evidenceId': evidence_id,
         'identity': {
             'heads': {'core': pins['core']['commit'], 'deploy': pins['deploy']['commit'], 'harness': pins['harness'],
                       **(heads or {})},
@@ -293,8 +322,5 @@ def build(case, runtime, roster, *, evidence_id, judge, heads=None, local=None):
             'stageBounds': case.get('stageBounds'),
         },
         'sets': sets_section(case, roster),
-        'transitions': transitions(runtime),
-        'assessors': assessors(runtime, member_ids(roster, parsed['served']), judge),
-        # Per load point, in run order; signals only, no thresholds (no-invented-gates).
-        'signals': signals(runtime, local),
+        'points': points,
     }

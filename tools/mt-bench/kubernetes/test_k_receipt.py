@@ -34,25 +34,28 @@ class Receipt(unittest.TestCase):
 
     def test_without_evidence_every_transition_is_unmeasured_and_signals_have_no_instrument(self):
         r = self.build()
-        self.assertEqual({v['verdict'] for v in r['transitions'].values()}, {'UNMEASURED'})
-        self.assertEqual(r['assessors'], k_receipt.UNMEASURED)
-        (point,) = r['signals']
-        self.assertEqual(point['pointId'], None)
-        self.assertEqual({k: v['verdict'] for k, v in point.items() if k != 'pointId'},
+        (point,) = r['points']
+        self.assertEqual({v['verdict'] for v in point['transitions'].values()}, {'UNMEASURED'})
+        self.assertEqual(point['assessors'], k_receipt.UNMEASURED)
+        self.assertEqual({k: v['verdict'] for k, v in point['signals'].items()},
                          {**{name: 'UNMEASURED' for name in k_receipt.SIGNALS}, 'window': 'UNMEASURED',
                           'importThroughput': 'NO-INSTRUMENT'})
         self.assertEqual(self.seen, [])
 
+    def evidence(self, packet):
+        put(packet / 'catchup-gate.json', {'verdict': 'CAUGHT_UP', 'caughtUpAtMs': 9})
+        put(packet / 'load/setup-window.json', {'setupUntilUnixMs': 11})
+        put(packet / 'load/viewer-prime.json', {'x': 1})
+        put(packet / 'load/window.json', {'loadStartedAt': 100.0, 'loadEndedAt': 700.0})
+        put(packet / 'load/drain.json', {'startedAtMs': 700000, 'endAtMs': 850000})
+
     def test_transitions_sets_identity_and_assessors_restricted_to_the_served_set(self):
         put(self.runtime / 'fresh-copy-receipt.json', {'status': 'LOADED', 'pendingAtMs': 5, 'loadSeconds': 700.5,
                                                        'fixture': {'keySha256': 'a' * 64, 'manifestSha256': 'b' * 64}})
-        put(self.runtime / 'packet/catchup-gate.json', {'verdict': 'CAUGHT_UP', 'caughtUpAtMs': 9})
-        put(self.runtime / 'packet/load/setup-window.json', {'setupUntilUnixMs': 11})
-        put(self.runtime / 'packet/load/viewer-prime.json', {'x': 1})
-        put(self.runtime / 'packet/load/window.json', {'loadStartedAt': 100.0, 'loadEndedAt': 700.0})
-        put(self.runtime / 'packet/load/drain.json', {'startedAtMs': 700000, 'endAtMs': 850000})
+        self.evidence(self.runtime / 'packet')
         r = self.build()
-        t = r['transitions']
+        (point,) = r['points']
+        t = point['transitions']
         self.assertEqual((t['restored']['status'], t['caughtUp']['caughtUpAtMs'], t['window']['endSeconds'], t['drainEnd']['endAtMs']),
                          ('LOADED', 9, 700.0, 850000))
         self.assertEqual(len(t['ready']['viewerPrimeSha256']), 64)
@@ -61,12 +64,24 @@ class Receipt(unittest.TestCase):
         (folder, ids), = self.seen
         by_host = sorted(roster(1000), key=lambda row: row['host'])
         self.assertEqual((folder, ids), ('load', [row['id'] for row in by_host[:900]]), 'followers are not assessed')
-        self.assertEqual((r['assessors']['verdict'], r['assessors']['servedTenants']), ('PASS', 900))
+        self.assertEqual((point['assessors']['verdict'], point['assessors']['servedTenants']), ('PASS', 900))
+
+    def test_points_take_the_restore_from_the_first_point_and_assess_each_point_over_its_served_prefix(self):
+        self.case['points'] = [{'servedTenants': 300, 'loadSeconds': 60}]
+        put(self.runtime.parent / 'lifecycle-input.json', {'loadPoints': ['active-300', 'active-900']})
+        put(self.runtime / 'points/active-300/fresh-copy-receipt.json', {'status': 'LOADED', 'fixture': {'manifestSha256': 'c' * 64}})
+        for point in ('active-300', 'active-900'):
+            self.evidence(self.runtime / 'points' / point / 'packet')
+        r = self.build()
+        self.assertEqual([(p['pointId'], p['servedTenants'], p['transitions']['restored']['status'], p['transitions']['caughtUp']['verdict'])
+                          for p in r['points']], [('active-300', 300, 'LOADED', 'CAUGHT_UP'), ('active-900', 900, 'LOADED', 'CAUGHT_UP')])
+        self.assertEqual(r['identity']['fixture']['manifestSha256'], 'c' * 64)
+        self.assertEqual([len(ids) for _, ids in self.seen], [300, 900])
 
     def test_an_assessor_that_refuses_is_unmeasured_never_a_pass(self):
         (self.runtime / 'packet/load').mkdir(parents=True)
         r = k_receipt.build(self.case, self.runtime, roster(1000), evidence_id='ev-1', judge=lambda *a: 1 / 0)
-        self.assertEqual(r['assessors'], {'verdict': 'UNMEASURED', 'code': 'ZeroDivisionError'})
+        self.assertEqual(r['points'][0]['assessors'], {'verdict': 'UNMEASURED', 'code': 'ZeroDivisionError'})
 
 
 class FakePrometheus:

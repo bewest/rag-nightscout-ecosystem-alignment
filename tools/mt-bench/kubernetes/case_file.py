@@ -259,6 +259,13 @@ def build_manifest(case, *, check_git=True):
     # Base manifests written before decision drain-ends-on-condition carry the retired fixed window.
     profile['workload'].pop('drainSeconds', None)
     profile['workload'].update(case.get('workload', {}))
+    if k_case(case) and case.get('runProfile', 'service-envelope') == 'service-envelope':
+        # The measured point's viewer sockets follow its served set, as each earlier point's do (workloads/profile.py
+        # stock_viewers); the probe binds that many. A case value that disagrees is refused, not left to the run.
+        from workloads import profile as workload_profile
+        viewers = workload_profile.stock_viewers(profile['workload'], profile['population']['ordinaryRosterTenants'])
+        need(case.get('workload', {}).get('logicalPollingClients', viewers) == viewers, 'CASE_K_VIEWERS_FOLLOW_THE_SERVED_SET:%d' % viewers)
+        profile['workload']['logicalPollingClients'] = viewers
     run_profile = case.get('runProfile', 'service-envelope')
     need(run_profile in RUN_PROFILES, 'CASE_RUN_PROFILE')
     profile['workload']['runProfile'] = run_profile

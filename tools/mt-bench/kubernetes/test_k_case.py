@@ -153,7 +153,7 @@ class Points(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             c = k_case(tmp, tenants=3000, sets=copy.deepcopy(self.BIG), k3={'count': 300, 'cadenceSeconds': 300})
             c['base'] = str(self.BASE)
-            c['workload'] = {'loadSeconds': 600, 'logicalPollingClients': 7000}
+            c['workload'] = {'loadSeconds': 600}
             c.update(changes)
             builder = Path(tmp) / 'builder.json'
             receipt = json.loads(builder.read_bytes())
@@ -191,6 +191,16 @@ class Points(unittest.TestCase):
                           ({'served': [[0, 2690]], 'follower': [[2690, 2990]], 'import': [[2985, 3000]]}, 'OVERLAP')):
             with self.assertRaisesRegex(case_file.CaseError, 'CASE_SETS_' + code):
                 self.build(sets=bad)
+
+    def test_the_measured_point_opens_the_viewers_of_its_served_set_and_a_disagreeing_case_value_is_refused(self):
+        m = self.build(points=[{'servedTenants': 1000, 'loadSeconds': 300}])
+        final = m['standard']['caseDefaults']['nextPoints'][-1]
+        self.assertEqual(final['workload']['logicalPollingClients'], 7020)
+        self.assertEqual(self.build(workload={'loadSeconds': 600, 'logicalPollingClients': 7020})['standard']['profile']
+                         ['workload']['logicalPollingClients'], 7020)
+        # Found live: 520 sockets planned for 140 served tenants; the probe bound 364 and the viewer ledger was unusable.
+        with self.assertRaisesRegex(case_file.CaseError, 'CASE_K_VIEWERS_FOLLOW_THE_SERVED_SET:7020'):
+            self.build(workload={'loadSeconds': 600, 'logicalPollingClients': 7000})
 
     def test_a_point_must_serve_a_prefix_of_the_served_set(self):
         for points in ([{'servedTenants': 2700}], [{'servedTenants': 5}, {'servedTenants': 5}], [], [{'loadSeconds': 5}]):
