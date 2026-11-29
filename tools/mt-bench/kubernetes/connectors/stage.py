@@ -217,7 +217,8 @@ def upstream_counters(call, out, clock=time.time):
     with an error, never a stop."""
     at = clock()
     try:
-        raw = call(['exec', 'deployment/' + connectors.UPSTREAM, '--', 'node', '-e', COUNTERS_SCRIPT % connectors.PORT], read=True)
+        # An exec is not a guarded get: like the PostgreSQL and TSDB reads it goes through the unguarded call (read=False).
+        raw = call(['exec', 'deployment/' + connectors.UPSTREAM, '--', 'node', '-e', COUNTERS_SCRIPT % connectors.PORT], read=False)
         value = json.loads(raw)
         row = {k: value[k] for k in ('requests', 'refused', 'served')}
     except Exception as error:

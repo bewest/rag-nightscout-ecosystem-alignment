@@ -309,7 +309,8 @@ class ReaderEntry(unittest.TestCase):
         secrets = set()
         mutations = []
         def call(argv, data=None, read=True):
-            if not read:
+            # The upstream counter read (stage.upstream_counters) is an exec, unguarded but not a mutation.
+            if not read and argv[:2] != ['exec', 'deployment/' + stage.connectors.UPSTREAM]:
                 mutations.append(argv)
             if argv[:3] == ['get', 'pods', '-l']:
                 return b'score-pod:0'

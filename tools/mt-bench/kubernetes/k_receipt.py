@@ -149,14 +149,17 @@ def role_usage(samples, window):
     from datetime import datetime
     if not Path(samples).is_file():
         return unmeasured('no observer/samples.jsonl')
-    roles, used = {}, 0
+    roles, used, failed = {}, 0, 0
     for line in Path(samples).read_text().splitlines():
         try:
             row = json.loads(line)
             at = datetime.fromisoformat(row['at']).timestamp()
         except (ValueError, KeyError, TypeError):
             continue
-        if not row.get('podUsage') or not window['start'] <= at < window['end']:
+        if not window['start'] <= at < window['end']:
+            continue
+        if not row.get('podUsage'):
+            failed += 'podUsageError' in row
             continue
         used += 1
         total = {}
@@ -174,7 +177,8 @@ def role_usage(samples, window):
             cell['workingSetMiB'].append(memory)
             cell['pods'].append(pods)
     if not used:
-        return unmeasured('no usage sample inside the window')
+        return unmeasured('no usage sample inside the window' + (' (kubectl top failed in %d samples: no metrics API?)' % failed
+                                                                    if failed else ''))
     return {'verdict': 'OBSERVED', 'samples': used, 'source': 'kubectl top pods --containers (metrics-server)',
             'byContainer': {c: {'podsMax': max(v['pods']), 'cpuMillicores': o.distribution(v['cpuMillicores']),
                                 'workingSetMiB': o.distribution(v['workingSetMiB'])} for c, v in sorted(roles.items())}}
