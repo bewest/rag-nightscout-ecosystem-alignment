@@ -300,8 +300,12 @@ single-site MongoDB behaviour is unchanged.*
 3. **Grants per role:**
    - api: read and write;
    - evaluator: trusted worker;
-   - realtime: the write clock and checkpoint metadata, plus a read-only role whose policy limits clinical reads to the
-     display window (C2(5)), within the leakproof forms of C3(1).
+   - realtime: the write clock and checkpoint metadata, plus a read-only, tenant-bound role with SELECT on everything
+     building the frame reads: the clinical collections the frame carries, and the tenant's settings and profile
+     (C2(5)). Its row-level-security policy binds the tenant; the window is bounded by realtime's own queries (C3(2)),
+     not by a policy predicate. Predicates stay in the leakproof forms of C3(1). No write grant (C2(4)). *Amended
+     2026-11-29 (maintainer: "give realtime whatever permissions it needs for optimal performance given this updated
+     design decision at least temporarily"); reviewed at the round-4 freeze against RT4's measured needs.*
    - No role gains a grant that a ruling has not named.
 4. **Definer functions** take the tenant from the binding and return keys only.
 5. **Restore** is suspend, drain, replace, activate, under a tenant generation fence. A write takes the tenant lock,
