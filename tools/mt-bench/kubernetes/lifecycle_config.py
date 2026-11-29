@@ -161,7 +161,7 @@ def fixture_config(path, capture=False):
         for obj in stage_objects[stage]:
             rendered.append(obj)
             kind=obj['kind'];meta=obj['metadata']
-            need(kind in ('Namespace','ClusterRoleBinding','ConfigMap','Service','Secret','ServiceAccount','Role','RoleBinding','NetworkPolicy','ResourceQuota','LimitRange','Deployment','StatefulSet','Job'),'RESOURCE_UNSUPPORTED')
+            need(kind in ('Namespace','ClusterRoleBinding','ConfigMap','Service','Secret','ServiceAccount','Role','RoleBinding','NetworkPolicy','ResourceQuota','LimitRange','PodDisruptionBudget','Deployment','StatefulSet','Job'),'RESOURCE_UNSUPPORTED')
             need(kind in ('Namespace','ClusterRoleBinding') or meta['namespace']==e['namespace'],'STAGE_NAMESPACE')
             need(kind!='Service' or obj['spec'].get('type','ClusterIP')=='ClusterIP','NEW_BILLABLE_RESOURCE')
             if scheduler and kind in ('Deployment','StatefulSet','Job'):

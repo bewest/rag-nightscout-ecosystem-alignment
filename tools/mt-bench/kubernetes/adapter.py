@@ -51,7 +51,9 @@ PLURALS = {'StatefulSet': ('apps/v1', 'statefulsets'), 'Deployment': ('apps/v1',
            'NetworkPolicy': ('networking.k8s.io/v1', 'networkpolicies'),
            'Role': ('rbac.authorization.k8s.io/v1', 'roles'),
            'RoleBinding': ('rbac.authorization.k8s.io/v1', 'rolebindings'),
-           'ResourceQuota': ('v1', 'resourcequotas'), 'LimitRange': ('v1', 'limitranges')}
+           'ResourceQuota': ('v1', 'resourcequotas'), 'LimitRange': ('v1', 'limitranges'),
+           # Deploy 6af2c0a60: the api Deployment's PodDisruptionBudget, owned and cleaned like the rest.
+           'PodDisruptionBudget': ('policy/v1', 'poddisruptionbudgets')}
 
 
 class Refused(RuntimeError):
