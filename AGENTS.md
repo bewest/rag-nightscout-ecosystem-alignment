@@ -27,7 +27,7 @@ Most work is programme work. The research instructions in
 | the next release: contents, decisions, testing | `releases/cgm-remote-monitor-<next>/` |
 | a defect | the backfix register, one `BF-` entry; allocate ids from its allocation line, never from a brief |
 | one item's claimed state, gates, blockers | `queue/work-queue.yaml` (then `make queue-validate && make queue`) |
-| multitenant decisions and progress | [decisions in force](docs/30-design/tenancy/decisions-in-force.md), then `multitenancy-decisions.md` and the dated `execution-log.md` in `docs/30-design/tenancy/`; multitenant work stays out of `releases/` until a release ships a multitenant role |
+| multitenant decisions and progress | the [component contracts](docs/30-design/tenancy/contracts.md) (cite contract and clause; read only the ones your brief names), then the [decisions in force](docs/30-design/tenancy/decisions-in-force.md) for anything a contract does not cover, then `multitenancy-decisions.md` (history) and the dated `execution-log.md` in `docs/30-design/tenancy/`; multitenant work stays out of `releases/` until a release ships a multitenant role |
 | document conventions | [DEFINITION-OF-DONE](docs/00-overview/DEFINITION-OF-DONE.md), [DOCUMENT-CONTROL](docs/00-overview/DOCUMENT-CONTROL.md) |
 
 Correct a fact where it lives and link to it; a restated fact goes stale. Record a new decision only

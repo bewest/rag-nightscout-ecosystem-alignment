@@ -1,0 +1,398 @@
+# Multitenant component contracts
+
+*Under [component-contracts](multitenancy-decisions.md#component-contracts) (maintainer, 2026-11-29). Each contract
+restates the rulings in force for one component as numbered clauses. Cite a contract and clause, for example **C2(5)**.
+Do not cite the rows it consolidates; they are kept in [multitenancy-decisions.md](multitenancy-decisions.md) as
+history. A finding that the contract does not cover goes to the contracts owner, named in the round coordinator's
+handoff, and becomes an amendment to a clause. A lane never edits this file.*
+
+*Status: **C1 ratified** 2026-11-29 (text in [devicestatus-stream-contract](multitenancy-decisions.md#devicestatus-stream-contract),
+restated here). **C2–C8 consolidated** 2026-11-29 under `component-contracts`: they restate rulings in force, checked clause by clause
+against their source rows by an independent review; the clauses marked **(new)** were approved by the maintainer the
+same day. A clause that misstates its source rows is a defect: report it to the contracts owner. Multitenant only unless a clause says otherwise;
+single-site MongoDB behaviour is unchanged.*
+
+*Labels: **measured** or **reproduced** means a run; **read-derived** means from code or records.*
+
+| contract | component | lanes that read it |
+|---|---|---|
+| [C1](#c1-devicestatus-stream) | device-status stream | S4a, S4c, EV4 |
+| [C2](#c2-evaluator-realtime) | evaluator output and realtime delivery | RT4, EV4, WV, S4a (role clause) |
+| [C3](#c3-storage-catalogue) | storage catalogue invariants | S4a, S4b, S4c, WV |
+| [C4](#c4-record-identity-writes) | record identity and the write contract | S4b, S4c, EV4 |
+| [C5](#c5-capacity-latency) | capacity, latency and sizing | H4/K4, WV, RT4, EV4 |
+| [C6](#c6-isolation) | tenancy security and isolation | S4a, S4b, RT4 |
+| [C7](#c7-round-process) | round process | every lane, coordinator |
+| [C8](#c8-evaluator-memory) | evaluator memory and residency | EV4, H4/K4 |
+
+---
+
+## <a id="c1-devicestatus-stream"></a>C1 — Device-status stream
+
+1. **Writes** append through v1, v3 and the socket, with `created_at` in canonical form and an ObjectId `_id` minted
+   when absent. A device-status array is one transaction; it is not chunked. `PREDICTIONS_MAX_SIZE` applies as on a
+   single site. The legacy move also stores canonical `created_at`; `event_ms`, the follower partial index and the
+   `'infinity'` day are removed.
+2. **Hot tier:** one row per document for at least max(72 h, the evaluator window, the realtime display window), so
+   window reads never decode a sealed day. Edits and deletes apply in place.
+3. **Sealed tier:** one immutable compressed row per tenant-day. Any change to a sealed day (edit, delete, late arrival,
+   restore) rewrites that whole tenant-day row; nothing is updated in place. Retention stays "keep everything" in both
+   modes: no age-based trimming is built (if one is ruled later, it removes whole days).
+4. **Identity:** `_id` and `identifier` are unique against the hot rows and against the sealed day of the document's
+   `created_at` (and of an ObjectId's timestamp). There is no uniqueness across other days.
+5. **Bounded reads:** every read is bounded by time or by a cursor. Window reads come from the hot tier, range reads
+   serve reports, and v3 `/history` reads changed days only.
+6. **By-id access:** a by-`_id` or by-`identifier` access tries the ObjectId's timestamp day first. A miss or a
+   non-ObjectId id falls back to a scan, counted by reason, and optimized only if wave-1 counts show it matters. There
+   is no GIN or `btree_gin` index on the sealed ids; a lane stops and reports before adding one.
+7. **Read cost** is bounded by the rows a request examines (about one heap page per examined row, levelling off as
+   unrelated tenants grow); there is no locality machinery. Growth beyond that bound stops the lane for a ruling.
+8. **Qualifying the seal (round 4):** the integrated head behaves as (1)–(7) and no other device-status layout is
+   reachable; then the other layout is deleted under C3(3).
+
+- **Motivation:** loop controllers (AAPS, Loop, Trio) append about every 5 minutes. The evaluator and the display read a
+  recent window, reports read ranges, and v3 clients read history. Operators get bounded bytes per tenant-day.
+- **Basis:**
+  - Unsealed 0.885 MB per tenant-day against 0.0556 MB sealed (measured).
+  - zstd-3 at 118 B per document (measured).
+  - Hour chunks cut bytes by 82 % but failed window read and write hold (measured, lane D2).
+  - The corpus: no client edits device status or reads it by id. nightscout-connect's Glooko checkpoint deletes
+    in-window (read-derived).
+- **Consolidates:** `devicestatus-stream-contract` (the ratified text), `devicestatus-tenant-day-seal`,
+  `devicestatus-identity-day-bound`, `devicestatus-id-lookup-not-built`, `devicestatus-row-locality-bounded`,
+  `devicestatus-created-at-canonical`; the device-status clauses of `d11`, `batch-partial-commit` and
+  `one-multitenant-layout`; `predictions-max-size-single-tenant-parity`.
+- **Open:**
+  - `MT-R4-DS-HISTORY` (S4c): history from the epoch and after a restore.
+  - The fallback-scan reasons.
+  - `tenant-devicestatus-status-parity` assumes full frames; re-check it after RT4.
+
+## <a id="c2-evaluator-realtime"></a>C2 — Evaluator output and realtime delivery
+
+1. **Writer:** the api is the only writer of tenant data. It sets the pending mark in the write transaction and,
+   after commit, hints the owning evaluator and realtime; a slow sweep recovers missed hints. A non-api writer calls the
+   post-commit helper or ends with a per-tenant re-sweep; raw SQL writes are unsupported. Notifications are never
+   emitted from a write trigger. Evaluator and realtime ownership is static: `slice(hash(tenant), K)`, with matching
+   proxy routes; running processes pick up a newly provisioned tenant without a restart.
+2. **Evaluator checkpoint:** each tenant's checkpoint holds the work ledger (observed and completed versions, due time,
+   pending mark, M1 lag), the delivery anchors (content digest, output revision, restore generation) and the computed
+   results realtime still needs. It does not hold the browser frame or window rows, and the frame leaves the content
+   digest.
+3. **Completion** is one conditional `UPDATE … WHERE` against the versions read, with no row lock held across client
+   work; zero rows means re-read and recompute. A failed cycle retries with bounded backoff inside the clinical
+   deadline, logging once on entering failure and once on recovery, with a failure metric by reason and a gauge of
+   failing tenants. Versioned output (conditional writes without an owner connection) is deferred; xdripjs keeps its
+   shipped state-notification behaviour in both modes.
+4. **Realtime writes nothing.** Socket mutations and alarm acks and snoozes are forwarded unchanged, with the socket's
+   authorization, to the api. Realtime relays the api's actual result; a failed forward yields no acknowledgement, and
+   success is never synthesized.
+5. **Realtime builds the frame itself.** When a watched tenant's write clock moves, realtime re-reads that tenant's
+   bounded display window through its read-only window role (C6(3)), builds the frame with the shared `ddata` module
+   and sends deltas with `calcDelta`. It re-reads at most once per evaluator completion, per tenant, per replica
+   **(new)**.
+6. **Ordering:** realtime sends a frame only once the evaluator's completed clock covers the write clock it read. An
+   alarm therefore arrives with or before the reading it concerns, as on a single site. Hint fields are never applied
+   as data. Relaxing the ordering would need a later ruling; it is not a switch.
+7. **Readiness and connections:** a role is ready once its own dependencies are up; tenants warm in the background
+   with bounded concurrency, and a misconfigured tenant fails alone and alerts. Realtime loads a tenant only while it
+   has sockets, parks a socket for an unloaded tenant instead of refusing it, drops the tenant after a grace period, and
+   accepts the evaluator's alarm handoff for a tenant without loading it. The api's per-tenant state is a bounded LRU
+   cache: a cold tenant is built inline, not refused for being cold. Reconnects do not replay alarms; they return on
+   the heartbeat. There is no per-process socket cap; each disconnect carries a cause code and a counter, sockets have
+   an authorization deadline, and flood control belongs at the edge.
+8. **Alarms** are idempotent by content (digest, input checkpoint, identity) and repeat on the single-site heartbeat
+   clock. An ack or snooze suppresses tenant-wide and keeps the original absolute expiry: repeats are ignored, not used
+   to extend it. Notification requests are durable and retried.
+9. **Restore:** a change of restore generation empties the realtime cell and forces a full window re-read (current
+   code kept, read-derived: `lib/server/realtime/runtime.js:248-252` on core `38be3da67e`).
+10. **Clinical deadline:** an accepted input has durable evaluator output within 120 s of acceptance (C5(1)).
+
+- **Motivation:**
+  - The display and AID-controller feedback; AAPS v4 follows controller progress over the websocket and v3.
+  - Alarm ordering and the 120 s deadline are clinical properties.
+  - Write cost should follow watched tenants, not all tenants.
+- **Basis:**
+  - The whole frame (median about 139 KB uncompressed) is rewritten for every tenant on content change (read-derived,
+    core `38be3da67e` `lib/pgstream/typed-checkpoint.js:71-118`).
+  - Single-site ordering (read-derived, `lib/server/bootevent.js:397-405`).
+  - Stage latency at 8 tenants: evaluator about 70 ms, realtime about 118 ms (measured).
+- **Consolidates:** `realtime-window-read-ordered`, `no-realtime-fast-path`, `d23`, `writer-driven-transport-direction`,
+  `realtime-connection-driven`, `realtime-move-alarm-parity`, `realtime-no-socket-cap`, `readiness-serve-then-warm`,
+  `alarm-output-idempotent-by-content`, `alarm-repeat-clock`, `tenant-wide-alarm-suppression`,
+  `durable-notification-requests-and-retries`, `checkpoint-completion-no-row-lock-across-client-work`,
+  `evaluator-failed-cycle-backoff`, `versioned-output-deferred`, `versioned-output-not-owner-lock` (proposed, deferred),
+  `static-hash-ownership`, `tenant-live-add`, `api-tenant-cache-bounded-lru`, `boot-independent-of-tenants`; item (2) of
+  `storage-machinery-removal`; `d6` (its transport is superseded).
+- **Open:**
+  - The exact field lists for delivery anchors and computed results (RT4 and EV4).
+  - The window role's name and declaration (S4a step 1).
+  - The jitter bound for reconnect storms.
+
+## <a id="c3-storage-catalogue"></a>C3 — Storage catalogue invariants
+
+1. **Leakproof lookups:** every serving lookup under row-level security is (form 1) a plain b-tree predicate on
+   leakproof operators, or (form 2) a definer lookup that takes the tenant from the binding and returns keys only.
+   Form 2 has no current user and stays proposed. Anything else is a named exception with a counter. A new index or
+   column states its operator and that it is leakproof. The catalogue leakproof lint reports findings; it does not rule
+   them.
+2. **Cohort independence:** a serving statement's pages do not grow with history depth or with the number of unrelated
+   tenants, unless the maintainer has ruled a named, counted exception (C1(7) is one). A statement that grows without a
+   ruled exception stops the storage lane. Page counts and times are reported signals.
+3. **One layout per collection.** Entries and treatments use typed columns for queried fields and hot scalars, plus
+   one `extras` jsonb for the rest, with an integer tenant key. Documents round-trip at the API and are rebuilt in
+   Node, not in SQL views. Device status follows C1. Dropped as unjustified: `received_ms` on every clinical table;
+   the treatment fallback-key unique index with `NS_TREATMENT_KEY_UPSERT` and `key_exempt`; `resend_order` on entries
+   (treatments, profile and device status keep it, C4(3)). The integer tenant key stays internal: export carries the
+   uuid and restore maps it. The `number` id kind is gone; profile, food, activity and settings keep their string kind
+   and document layout until their own round.
+4. **The label dictionary** is tenant-scoped, with a unique b-tree `(tenant_id, kind, value)` and plain predicates
+   (P1). Labels decode in Node (P3). A shared tenant-agnostic dictionary is rejected.
+5. **Indexes** come from the queries clients send, in idiomatic PostgreSQL form. Per clinical collection:
+   `(tenant, _id)` primary key, `(tenant, clinical time)`, `(tenant, srvModified)` and partial unique
+   `(tenant, identifier)`; treatments add `(tenant, eventType, created time)`; entries add the partial
+   `(tenant, sysTime text)` index for rows whose `sysTime` does not derive from `date`. Another index needs a query plan
+   and `idx_scan` evidence from a capacity run. An index that duplicates a column or another index does not qualify.
+   The storage volume budget (1.2–2× MongoDB, indexes included) is a planning signal, not a gate.
+6. **Machinery admission (both modes, product code and harness):** a new table, column, index, trigger, lock, role
+   or parameter names the client or operator behaviour it serves; an addition of more than a few lines is put to the
+   maintainer first. Retired machinery is not restored to make a test pass.
+7. **One catalogue owner per round** (S4a in round 4); the catalogue freezes once per round, after which only a
+   measured correctness or bounded-work defect changes it. Schema changes are made in place until the first production
+   tenant (staff wave); from then on every change ships as a forward-only migration tested from the previously released
+   catalogue, on a baseline squashed once.
+8. **Fixtures** are rebuilt per catalogue, not migrated.
+
+- **Motivation:** isolation under row-level security, together with a predictable cost per request for every corpus
+  client (v1, v3, socket). Operators need a fixture rebuild only once per round.
+- **Basis:**
+  - 46 of 99 audited operations exceed `2x + 50` pages on the 3k fixture (reproduced, KL).
+  - P1 seek: 9 pages flat from 1k to 10k tenants (measured, S4 phase 0).
+  - P3: 18–23 pages, against 3.5k–6.5k through the view (measured).
+  - Entries 1,273 → 381 B per row, treatments 1,606 → 459 (measured).
+- **Consolidates:** `leakproof-btree-lookups`, `label-dictionary-tenant-btree`, `cohort-independent-statements`,
+  `one-multitenant-layout`, `typed-core-extras`, `unjustified-storage-columns-dropped`, `storage-index-set-from-use-cases`,
+  `storage-volume-budget`, `integer-tenant-key`, `machinery-admission`, `invariants-ratified-by-maintainer`,
+  `freeze-machinery-review`, `schema-freeze-per-round`, `prerelease-schema-in-place`, `forward-migration-baseline`,
+  `forward-migrations-from-first-tenant`, `retired-layout-test-arms-deleted`, `id-kind-number-removed`,
+  `entries-systime-text-index`, `d2`; the catalogue clauses of `round4-storage-scope` and `round4-storage-split`.
+- **Open:**
+  - **(new, approved)** The check in `typed-core-extras` and `round4-storage-scope` that v1/v3 p95 and the evaluator
+    window stay at or under round 3's is a reported signal, not a gate (as `display-latency-levels` and
+    `cohort-independent-statements` make times signals); C3(2) page counts are the check.
+  - Lane M's declarations.
+
+## <a id="c4-record-identity-writes"></a>C4 — Record identity and the write contract
+
+1. **`_id`** is always an ObjectId, with primary key `(tenant, oid)`. A bad `_id` gets single site's handling per
+   collection (`lib/server/object-id-forms.js`).
+2. **`identifier`** is unique where present (partial unique). No client-id column is derived from other fields.
+3. **Resends** are matched as single site matches them, per path, on a declared typed key; a resend match never goes
+   through the general Mongo-filter compiler, and each key has one plan test. Among duplicates the earliest insertion
+   wins (`resend_order`). Entries are unique on `(date, type)`; a resend de-duplicates, and an edit onto another
+   record's key answers 409, a known difference from single site. Treatments match through the non-unique event-type
+   index and stay distinct. `NSCLIENT_ID` is not a client-id field for resend matching on any path, the profile
+   socket match included.
+4. **Normalization:** one rule set in both modes (strict clinical dates, fractional epoch `date` stored exactly,
+   canonical date text, numeric strings converted, empty numbers absent, declared types trusted). `date` and
+   `dateString` must agree within 1 s. In multitenant, an entry's `date` is always present (derived, or the server's
+   receive time), and a dated entry's `sysTime` derives from `date` within ±1 day. Imports refuse with a per-document
+   report.
+5. **Batches:** entries and treatments arrays commit in ascending-time chunks under their own deadline; device status
+   follows C1(1). A commit whose reply is lost answers 503 `STORAGE_COMMIT_UNKNOWN`. The server does not retry, and a
+   client resend is safe under (3).
+6. **The write clock** is required (an api without it is refused at startup) and stays the v3 history mechanism until
+   a capacity run shows waiting on the clock row as a leading write-path cost. The per-tenant lock is held for the
+   minimum the protected step needs; its hold time is a reported signal (C5(2)).
+7. **Sort (both modes):** a v3 search with no sort orders by the collection's date field ascending, then `identifier`,
+   then the existing tie keys (`(id_kind, _id)`). `settings` keeps today's order.
+8. **Outside the corpus:** behaviour inside the client corpus matches single site in both modes; outside it,
+   multitenant uses its general translation or a stable, documented 4xx, and no machinery is built to emulate MongoDB.
+   API v3's closed operator set is the query contract.
+9. **Write age:** ordinary uploads and connector writes with clinical events up to 48 hours old are the nominal
+   workload; older history arrives through bulk backlog, import or restore as a recovery workload.
+
+- **Motivation:** what xDrip+, Loop, Trio and AAPS send and rely on: safe resends, no duplicates, v3 history.
+  Compatibility means what clients send and rely on (`client-corpus-reference`).
+- **Basis:**
+  - Mostly read-derived from the client corpus.
+  - Day bounds and `NSCLIENT_ID` misses (reproduced, lane WD).
+  - Late-stamp hold cut from about 1 s to 65–88 ms (measured, before chunking).
+- **Consolidates:** `record-identity-parity`, `d8`, `d20`, `client-corpus-reference`, `resend-match-declared-typed-key`,
+  `no-duplicate-records`, `entries-key-collision-replies`, `resend-duplicate-winner`, `nsclient-id-resend-removed`,
+  `nsclient-id-out-of-client-ids`, `v3-default-sort-date-field`, `tied-sort-key-permutation`, `id-tie-break`,
+  `strict-clinical-dates`, `fractional-epoch-date`, `strict-scalar-fields`, `numeric-strings-converted`,
+  `canonical-date-text`, `empty-number-absent`, `declared-types-trusted`, `entries-date-always-present`,
+  `batch-partial-commit`, `batch-write-deadline-separate`, `commit-unknown-503`, `write-clock-history-arms`,
+  `multitenant-requires-write-clock`, `per-tenant-lock-bounded-hold`, `write-clock-kept-until-measured`,
+  `sys-time-offset-integer`, `entries-systime-text-index`, `nominal-clinical-write-age`.
+- **Open:**
+  - The `NS_CLOCK_LATE_STAMP` outcome (EV4).
+  - `v3-default-sort-parity` stands until S4c lands the multitenant half.
+  - Some clauses here (normalization, identity parity) apply to both modes; the rows say which.
+
+## <a id="c5-capacity-latency"></a>C5 — Capacity, latency and sizing
+
+1. **Gates:** only these fail a run: an accepted write not stored or uncertain; a clinical output later than 120 s
+   after acceptance, or missing at the end of drain; wrong, foreign-scope or stale clinical output; cross-tenant access
+   or an authorization breach; an unhealthy datastore; a failed completion whose reason is untyped, unknown or hard.
+   Latency p95 is no longer a gate at any level **(new, approved)**: the p95 ≤ 30 s gates in `round3-evidence-pruned`
+   and `k-ladder-before-paid` are superseded. Everything else is a reported figure, and a missing signal is
+   `UNMEASURED`, never green.
+2. **Signals** are reported, not gated:
+   - write-to-delivered-frame latency per stage (accepted → evaluator output → delivered frame), against nominal p95
+     2–5 s (sub-second is the stretch) and the 30 s heavy-load marker;
+   - WAL per tenant-day; bytes per tenant-day; pages per statement; 5xx; CPU and memory per role against prediction;
+     convergence signals (C7(6)).
+3. **K sizing:** planned tenants per slice is 0.8 × the largest measured density that meets the level for the case and
+   recovers from a planned restart inside 120 s. The level is 5 s for the 3k readiness case and 30 s for the 5k → 10k
+   benchmark. Each join that lowers cost per cycle re-measures the density. K changes only by a planned restart.
+4. **Readiness:** 3,000 tenants on paid dedicated nodes, after the prepaid pair's two cases: storage at scale (no
+   evaluator), and one 200–500-tenant full-stack shake-out. The benchmark is one fixed-shape 5k → 10k case per freeze;
+   it blocks no migration wave; if 10k does not fit, the 5k point stands. The 3k case is a nominal run with a migrating
+   cohort loading history, the follower pool polling, and an unprimed catch-up. Spending needs an approved plan and
+   budget.
+5. **Fixtures:** one per catalogue, with a deep slice of 100 tenants at 365 days. Followers are 10 % (an assumption,
+   until a census).
+6. **Deployment shape:** resource requests follow typical use, and the scheduler decides placement. One PostgreSQL
+   primary on its own node, grown vertically, with a 1 GiB memory-backed `/dev/shm`. Capacity load starts after
+   autovacuum on the large tables and a warm volume, and api connections are not added until read latency is within
+   target. `max_connections` comes from the declared connection budget. Evaluator K is 1–32 and realtime K 1–8. The api
+   is a `RollingUpdate` Deployment of two or more replicas with a PodDisruptionBudget.
+7. **The utilization curve** (maintainer, 2026-11-29; local H4/K4 brief): K4 reports p95 against slice utilization,
+   and the slices needed at 1 s, 2 s and 5 s for 3k, from runs already planned.
+
+- **Motivation:**
+  - Operators size for 1k–3k tenants; 10k is 2× the largest known provider.
+  - Users notice display latency.
+  - Runs fail only on product properties.
+- **Basis (measured):**
+  - At 1,000 served, p95 was 2.65–2.88 s with 3 slices and 14.35–15.63 s with 2.
+  - About 250 per slice gave 5.7 s (Xeon 8168).
+  - Restart segments ran 10.1–82.6 s.
+  - WAL grew by 789–951 B/s per served tenant (KL, KP).
+- **Consolidates:** `display-latency-levels`, `latency-objectives`, `k-sized-for-nominal-at-3k`,
+  `evaluator-capacity-headroom`, `performance-signals-not-gates`, `capacity-characterize-not-gate`,
+  `outcome-evaluator-gate`, `four-product-failures`, `deadline-from-acceptance`, `k-restart-correctness-gates`,
+  `readiness-bar-3k-nominal`, `benchmark-5k-10k`, `readiness-venue-split`, `k-ladder-before-paid`,
+  `round3-paid-run-skipped`, `perf-volume-closure`, `write-volume-before-round4-freeze`, `follower-share-assumed`,
+  `round4-fixture-deep-slice`, `fixture-files-per-catalogue`, `requests-typical-scheduler-decides`,
+  `evaluator-k-planned-restart`, `evaluator-k-bound`, `statefulset-ordinal-scaling`, `one-large-postgresql-primary`,
+  `run-profiles-by-question`, `capacity-test-tiers`, `api-rolling-update`, `pg-connection-budget`; and, for their
+  p95 gate only (superseded), `round3-evidence-pruned`.
+- **Open:**
+  - `k-ladder-before-paid` still places the 3k case on the prepaid pair; C5(4) (`readiness-venue-split`) supersedes it.
+  - The paid budget.
+  - The follower census.
+
+## <a id="c6-isolation"></a>C6 — Tenancy security and isolation
+
+1. **Serving roles** never own tables or bypass row-level security (readiness refuses a superuser or `BYPASSRLS`
+   login: current code, read-derived).
+2. **Tenant binding:** the binding is transaction-local, and a session without a binding sees nothing. A token for
+   tenant A fails on tenant B.
+3. **Grants per role:**
+   - api: read and write;
+   - evaluator: trusted worker;
+   - realtime: the write clock and checkpoint metadata, plus a read-only role whose policy limits clinical reads to the
+     display window (C2(5)), within the leakproof forms of C3(1).
+   - No role gains a grant that a ruling has not named.
+4. **Definer functions** take the tenant from the binding and return keys only.
+5. **Restore** is suspend, drain, replace, activate, under a tenant generation fence. A write takes the tenant lock,
+   reads the generation and compares it again before commit. A read skips the lock only inside a read-only
+   REPEATABLE READ transaction that reads the generation in the same snapshot. Restore keeps the tenant id; a clone
+   gets a new id and new secrets. While a site is suspended, refused requests (uploads included) return 423
+   `TENANT_SUSPENDED`; paused reads return 423 `TENANT_PAUSED`.
+6. **Operational catalogues** stay out of per-tenant export, restore and delete. The restore census refuses a
+   connected non-participant that can write the clock tables; read-only identities are exempt. A tenant's defect is
+   handled as that tenant's, not the deployment's.
+7. **Credentials and the operator plane:** no deployment-wide secret on any multitenant interface. Each tenant keeps
+   its own root credential, and derived tokens are tenant-scoped. Platform administration has its own entrypoint and
+   is secured by unreachability; tenant administration is authenticated and tenant-bound on its own listener.
+
+- **Motivation:** one tenant's data is never visible to another. This is a product property and a gate (C5(1)).
+- **Basis:**
+  - Cross-tenant and unbound controls pass in every P1 and P3 arm (measured, S4 phase 0).
+  - A shared dictionary fails them (measured).
+  - Realtime's earlier clinical revokes came from the stream era's output-only realtime (read-derived, `0faa356e9`).
+- **Consolidates:** `d3`, `d7`, `d13`, `d14`, `exclusive-application-postgres-ownership`,
+  `trusted-worker-performance-boundary`, `census-operational-list`, `restore-identity-and-cloning`,
+  `restore-fence-generation`, `restore-fence-read-path`, `restore-suspend-drain-replace`, `restore-census-counter-writers`,
+  `tenant-defect-tenant-scoped`, `platform-application-boundary`, `suspended-refusal-423`; the role clause of
+  `realtime-window-read-ordered`.
+- **Open:**
+  - The isolation witness for the realtime window role at the round-4 freeze.
+  - A census control for that role.
+
+## <a id="c7-round-process"></a>C7 — Round process
+
+1. **One integrator per round** owns the catalogue and merges the lanes in a stated order. In round 4 that is S4a:
+   PR-code → EV4 → S4c → S4b → RT4 + EV4-projection → WV routings (order from the round-4 coordinator handoff). One
+   freeze, then one independent review (given the diff, not the conclusions) before the fixture rebuild and the
+   campaign (coordinator handoff).
+2. **End-state candidate:** every input in flight joins once and is qualified once. Bisect only if acceptance is red.
+3. **Evidence by predictability:** a change whose effect the code predicts is evidenced by a targeted test with a red
+   control (when that test is a new kept gate, C7(4)), and nothing more. Measurement is kept for answers the code
+   cannot predict: nominal service at scale, deep history under memory pressure, lock behaviour under load after a
+   concurrency change, and legacy-move capacity.
+4. **Testing (round 4; ruled in the round-4 regroup, recorded here — new, approved):**
+   - Affected tests only per lane, and the full suite once at the freeze.
+   - A red control once, in its cheapest form, and only for a new kept gate; none for signals, re-runs or probes.
+   - None for removals, **except** removing a mechanism that protects restore fencing, one writer per tenant, the
+     clinical deadline, isolation or authorization: that removal keeps a break-it control
+     (`architecture-justified-removal`).
+5. **Removal is part of the round.** Retired code, tests, catalogues, harness paths, worktrees and images are pruned.
+   A retired-names smoke check keeps them out, listing *paths* where a word is still live (for example
+   `lib/pgstream/typed-checkpoint.js` is live).
+6. **Convergence signals,** reported at every freeze; these are signals with no thresholds:
+   - decision rows and contract amendments since the previous freeze, by kind;
+   - layouts per collection;
+   - named counted exceptions;
+   - unruled lint findings;
+   - `lib/` and harness line counts;
+   - switches and parameters;
+   - suite size;
+   - retired-names entries;
+   - K4's prediction error per role.
+7. **Rulings between rounds:** during a round, rulings are made only to fix correctness or safety or to unblock a
+   stopped lane; everything else is batched to the freeze. A mid-round ruling names the briefs it changes, and the
+   contracts owner updates them in the same change. A brief cites contracts and clauses, with the brief rules of
+   `AGENTS.md` §4: stop and report a mismatch, and confirm the head and that the task is still open.
+8. **Fresh context per phase.** A lane may change model at a phase boundary from its handoff. Model choice by phase is
+   guidance in the coordinator handoff.
+
+- **Motivation:** velocity without reintroducing retired machinery, and agents of any model reading only what their
+  phase needs.
+- **Basis:** process; read-derived from the 2026-11-28 and 2026-11-29 rulings.
+- **Consolidates:** `round4-storage-split`, `round4-storage-scope` (process), `end-state-candidate`,
+  `evidence-by-predictability`, `predictable-fixes-then-test`, `architecture-justified-removal`,
+  `serial-machinery-retirement`, `harness-merge-then-prune`, `fresh-context-phase-ownership`, `component-contracts`,
+  `rulings-between-rounds`; the removal half of `evaluator-switches-adopted`. Historical, not consolidated:
+  `three-lane-coordination`, `round4-storage-before-track2`, `performance-track-first`.
+- **Open:** none.
+
+## <a id="c8-evaluator-memory"></a>C8 — Evaluator memory and residency
+
+1. **Residency:** each slice keeps every owned tenant's window resident. Its output is byte-identical to a bounded full
+   rebuild, with the browser frame excluded (C2(2)). A restore-generation change, a settings change or an unbounded
+   change re-reads in full; changes come from the pending mark, never from hint payloads.
+2. **Mechanisms:** resident working set, encode delta, window levers and canonical prepass are the only path; their
+   switches are deleted. `NS_EVALUATOR_RESIDENT_MAX` is the memory bound.
+3. **Device status:** one copy per row in the resident window. The fitted-status variant is not built, because the
+   Glooko checkpoint deletes inside the window.
+4. **Memory plan:** requests are refitted from median use; the heap ceiling is set at a measured growth factor over
+   the live set. An active-tenant limit is brought to the maintainer, with the numbers, only after EV4's non-resident
+   measurement.
+5. **No worker threads.** The evaluator scales by slices and by cost per cycle; plugins run unchanged, and incremental
+   evaluation inside plugins is not pursued. Multitenant offers no `dbsize`.
+6. **Settings:** a slow safety-net re-read of every tenant's settings, plus change-driven reads.
+
+- **Motivation:** an operator memory plan that is predictable per resident; the evaluator's main thread is the binding
+  resource.
+- **Basis:**
+  - Live heap per resident fell from 4.38 to 3.71 MiB (measured, local `HANDOFF-EV4-evaluator-memory-20261129.md`).
+  - Requests were 1.49× mean use at 5k (measured).
+  - The memory fit is 1,483 MiB + 4.97 MiB per resident (quoted from KL2's handoff, not re-measured).
+- **Consolidates:** `stateful-evaluator-resident-window`, `evaluator-memory-round4`,
+  `evaluator-residency-measure-then-cap`, `evaluator-switches-adopted` (mechanism half), `evaluator-scaling-strategy`,
+  `dbsize-out-of-multitenant-initial`, `evaluator-settings-safety-net`.
+- **Open:** the non-resident cost (EV4, on S4b's head).

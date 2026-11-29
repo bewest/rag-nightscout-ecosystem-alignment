@@ -13,7 +13,8 @@
 
 ## Resuming multitenant or capacity work
 
-Read the [decisions in force](docs/30-design/tenancy/decisions-in-force.md), the newest updates at
+Read the [component contracts](docs/30-design/tenancy/contracts.md) your brief names, the
+[decisions in force](docs/30-design/tenancy/decisions-in-force.md) for anything outside them, the newest updates at
 the end of `docs/30-design/tenancy/execution-log.md`, and the newest handoffs in
 `/mnt/data/nightscout-workspace/artifacts/handoffs/` (local). Confirm your source head and that your
 task is still open; an old lock, a paused chat or an archived handoff does not authorize a duplicate
