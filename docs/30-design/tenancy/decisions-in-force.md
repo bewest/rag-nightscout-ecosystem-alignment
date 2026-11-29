@@ -8,7 +8,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 
 ### Programme
 
-- [readiness-bar-3k-nominal](multitenancy-decisions.md#readiness-bar-3k-nominal) — *amended 2026-11-29 by benchmark-5k-10k and round4-fixture-deep-slice; venue open (round3-paid-run-skipped).* **2026-11-28**: readiness is a 3k nominal run on the prepaid pair with cohort load and followers, plus depth at production memory; 10k is a headroom signal.
+- [readiness-bar-3k-nominal](multitenancy-decisions.md#readiness-bar-3k-nominal) — *amended 2026-11-29 by benchmark-5k-10k and round4-fixture-deep-slice; venue amended by readiness-venue-split (paid dedicated nodes; the prepaid pair runs split cases).* **2026-11-28**: readiness is a 3k nominal run on the prepaid pair with cohort load and followers, plus depth at production memory; 10k is a headroom signal.
 - [schema-freeze-per-round](multitenancy-decisions.md#schema-freeze-per-round) — **2026-11-28**: one storage lane owns every catalogue change in a round; after the freeze, only measured defects change it.
 - [wave1-clean-sources-only](multitenancy-decisions.md#wave1-clean-sources-only) — **2026-11-28**: first staff wave moves clean, complete sources only; the platform refuses delivery and routing on a red load.
 - [migration-translation-bounded](multitenancy-decisions.md#migration-translation-bounded) — **2026-11-28**: B1, translate what writers and clients produce, refuse and list the rest; numeric `_id` stays refused.
@@ -58,6 +58,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [write-volume-before-round4-freeze](multitenancy-decisions.md#write-volume-before-round4-freeze) — **2026-11-29**: lane WV attributes WAL per request and tenant-day and checks a statement-cost model before the round-4 freeze; WAL is a signal.
 - [devicestatus-row-locality-bounded](multitenancy-decisions.md#devicestatus-row-locality-bounded) — **2026-11-29**: S4a sweeps device status early, beside P1; reads bounded by examined rows (about one page per row at most) are a counted exception; only growth beyond that stops the lane; no locality machinery in round 4.
 - [evaluator-residency-measure-then-cap](multitenancy-decisions.md#evaluator-residency-measure-then-cap) — **2026-11-29**: round 4 keeps every owned tenant resident; EV4 measures one non-resident evaluation on S4b's head; if the data supports it, the resident limit is set from active tenants through existing eviction (deploy defaults, with the numbers).
+- [readiness-venue-split](multitenancy-decisions.md#readiness-venue-split) — **2026-11-29**: the 3k readiness case and the 5k → 10k benchmark run on paid dedicated nodes; the prepaid pair runs two split cases first (storage at scale without the evaluator; a 200–500-tenant full-stack shake-out), with the driver off the pair where possible.
 - [k-ladder-before-paid](multitenancy-decisions.md#k-ladder-before-paid) — **2026-11-29**: no paid run yet; a minimum ladder on workstation kind (KL) and the prepaid pair (KP) plus read-only evaluator memory (EM) shows repeatable scaling first, then a paid plan with a budget. The 1k shake-out did not fit: rendered requests are 7.2 cores and 18.7 GiB against 4.4 cores and 7.5 GiB free.
 
 ### Data model, storage and isolation
