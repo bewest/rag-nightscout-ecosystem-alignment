@@ -179,12 +179,19 @@ class Points(unittest.TestCase):
         restart = {'segmentSeconds': 400, 'roles': ['api', 'connector'], 'perRoleSeconds': 100}
         self.assertEqual(self.build(rollingRestart=restart)['caseDeadlineSeconds'] - plain, 400)
         both = self.build(rollingRestart=restart, points=[{'servedTenants': 1000, 'loadSeconds': 300}])
-        # An earlier point adds at least its load + 1100 s, and at least what budget.point grants it (its catch-up
-        # deadline and viewer priming come from the base profile), so the controller window covers the grant.
+        # Each earlier point adds the budget's whole grant for it (setup, priming, catch-up, load, drain, export), the
+        # figure the campaign preflight compares with the window; a fixed load + 1100 s per point fell short at 3k (lanes
+        # KL and KP found it independently; one rule kept at the harness merge).
         import budget
         earlier = budget.point(both['standard']['profile'])['seconds']
-        self.assertEqual(both['caseDeadlineSeconds'] - plain, 400 + max(300 + 1100, earlier))
         self.assertGreater(earlier, 300 + 1100)
+        self.assertEqual(both['caseDeadlineSeconds'] - plain, 400 + earlier)
+        # Two earlier points: the window grows by the sum of their grants, nothing else.
+        two = self.build(rollingRestart=restart, points=[{'servedTenants': 500, 'loadSeconds': 300},
+                                                         {'servedTenants': 1000, 'loadSeconds': 300}])
+        grants = [budget.point(p)['seconds'] for p in [two['standard']['profile'], *two['standard']['caseDefaults']['nextPoints'][:-1]]]
+        self.assertEqual(len(grants), 2)
+        self.assertEqual(two['caseDeadlineSeconds'] - plain, 400 + sum(grants))
 
     def test_the_import_set_is_the_unseeded_tail_and_idle(self):
         sets = {'served': [[0, 2690]], 'follower': [[2690, 2990]], 'import': [[2990, 3000]]}

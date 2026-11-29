@@ -296,8 +296,9 @@ def build_manifest(case, *, check_git=True):
         final['workload']['pointId'] = 'active-%d' % served_now
         s['profile'] = earlier[0]
         s['caseDefaults']['nextPoints'] = [*earlier[1:], final]
-        # Each earlier point adds its own setup, load and drain to the controller's window (budget.py sums them).
-        points_extra += sum(max(p['workload']['loadSeconds'] + 1100, __import__('budget').point(p)['seconds']) for p in earlier)
+        # Each earlier point adds its whole budget grant (budget.point: attach, catch-up, priming, jwt setup, load, drain, export)
+        # to the controller's window: the campaign preflight charges each earlier point exactly that.
+        points_extra += sum(__import__('budget').point(p)['seconds'] for p in earlier)
     if k_case(case):
         need(profile['workload'].get('driverShape') in ('looping-v1', 'looping-v2'), 'CASE_SETS_REQUIRE_LOOPING_DRIVER')
         need(profile['workload'].get('catchupGate') is not None, 'CASE_K_CATCHUP_GATE')
