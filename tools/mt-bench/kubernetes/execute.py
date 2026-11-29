@@ -813,7 +813,12 @@ def execute(d, c, objects, client, load=False, recovery=False):
             load_process_started = time.time()
             if settings.get('rollingRestart'):
                 import rolling_restart
-                restarter = rolling_restart.start(settings['rollingRestart'], client, out, cancel)
+                def settle():
+                    initial = k.document(d / 'observation.initial.json')
+                    after = k.observe(c, objects, client, initial, measure_actors=c.get('nativeLoad') is not None)
+                    k.write(d / 'restart.json', {'role': 'rolling-restart', 'status': 'OBSERVED', 'before': initial, 'after': after,
+                                                 'startedAt': time.time(), 'endedAt': time.time(), 'persistentRecovery': 'NOT_EXERCISED'})
+                restarter = rolling_restart.start(settings['rollingRestart'], client, out, cancel, settle)
             if 'driverPlan' in settings:
                 if c.get('nativeLoad') is not None:
                     import native_join

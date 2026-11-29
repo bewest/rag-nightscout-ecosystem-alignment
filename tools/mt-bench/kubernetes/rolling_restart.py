@@ -110,7 +110,7 @@ def restart_role(role, call, get, *, clock=time.time, sleep=time.sleep, seconds=
             'oomKilled': sorted('%s/%s' % pair for pair in oom), 'samples': samples}
 
 
-def run(spec, call, get, out, *, clock=time.time, sleep=time.sleep, cancel=None, begin=None):
+def run(spec, call, get, out, *, clock=time.time, sleep=time.sleep, cancel=None, begin=None, settle=None):
     """Wait out the measured window, then restart each role in turn. Writes <out>/rolling-restart.json."""
     cancel = cancel or threading.Event()
     begin = clock() if begin is None else begin
@@ -137,11 +137,19 @@ def run(spec, call, get, out, *, clock=time.time, sleep=time.sleep, cancel=None,
             doc['roles'].append({'role': role, 'status': 'UNMEASURED', 'code': type(error).__name__})
         save()
     doc['restartEndedAt'] = clock()
+    if settle is not None:
+        # Replaced pods are new Kubernetes objects: the run's later observations compare against a baseline taken after the
+        # restart (execute.py writes it where active_baseline reads it), or they refuse K8S_POD_ROSTER_CHANGED.
+        try:
+            settle()
+            doc['baselineAfterRestart'] = 'REFRESHED'
+        except Exception as error:
+            doc['baselineAfterRestart'] = {'verdict': 'UNMEASURED', 'code': str(error)[:120] or type(error).__name__}
     doc['status'] = 'DONE'
     save()
 
 
-def start(spec, client, out, cancel):
+def start(spec, client, out, cancel, settle=None):
     """Start the restarter beside the driver (execute.py). The thread is joined by the caller after the load."""
     def call(argv):
         client.call(argv, read=False)
@@ -149,7 +157,7 @@ def start(spec, client, out, cancel):
     def get(kind):
         return client.get(kind)
 
-    thread = threading.Thread(target=run, args=(spec, call, get, out), kwargs={'cancel': cancel}, daemon=True)
+    thread = threading.Thread(target=run, args=(spec, call, get, out), kwargs={'cancel': cancel, 'settle': settle}, daemon=True)
     thread.start()
     return thread
 

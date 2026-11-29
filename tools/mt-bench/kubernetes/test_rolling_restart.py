@@ -105,6 +105,14 @@ class Restart(unittest.TestCase):
                                      'serverDisconnectAt': [(doc['restartStartedAt'] + 2) * 1000, 1000]})
             self.assertEqual(joined['clientObserved']['serverDisconnectsInSegment'], 1)
 
+    def test_the_baseline_is_refreshed_after_the_last_role_and_a_failure_to_do_so_is_recorded(self):
+        for settle, expect in ((lambda: None, 'REFRESHED'), (lambda: (_ for _ in ()).throw(RuntimeError('K8S_POD_ROSTER_CHANGED')), {'verdict': 'UNMEASURED', 'code': 'K8S_POD_ROSTER_CHANGED'})):
+            c = Cluster()
+            with tempfile.TemporaryDirectory() as tmp:
+                rr.run({'windowSeconds': 1, 'segmentSeconds': 60, 'roles': ['api'], 'perRoleSeconds': 30}, c.call, c.get, tmp,
+                       clock=c.clock, sleep=c.sleep, settle=settle)
+                self.assertEqual(json.loads((Path(tmp) / 'rolling-restart.json').read_bytes())['baselineAfterRestart'], expect)
+
     def test_a_failing_restart_is_a_recorded_gap(self):
         c = Cluster()
         c.call = lambda argv: (_ for _ in ()).throw(OSError('lost'))
