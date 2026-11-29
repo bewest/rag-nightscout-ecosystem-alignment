@@ -11,33 +11,33 @@ import accepted_inputs
 from latency_oracle import key_ms
 
 
-def sql_inputs(since):
-    """Read new rows on tenant/time ranges. Each run marker and batch member survives the read."""
+def sql_inputs(since, devicestatus_keys=None):
+    """Read new rows on tenant/time ranges. Each run marker and batch member survives the read.
+    DEVICESTATUS_KEYS: k.devicestatus_layout() (device status on the tenant-day layout is read from its rows)."""
     parts = []
     for domain, marker, key in (
         ('entries', 'device', "doc->>'date'"), ('devicestatus', 'device', "doc->>'created_at'"),
         ('treatments', 'enteredBy', "coalesce(doc->>'date',doc->>'created_at')"),
         ('profile', 'enteredBy', "doc->>'mills'"),
     ):
-        table = 'nsdemo_' + domain + '.' + domain
+        tenants, table, tenant_column = k.tenant_rows(domain, devicestatus_keys)
         time_col, literal = k.STORED_TIME.get(domain, ("(doc->'startDate')", lambda ms: "to_jsonb('" + k._iso_ms(ms) + "'::text)"))
         detail = "doc->>'eventType'" if domain == 'treatments' else "''"
         markers = "('@run@','@run@-probe')" if domain == 'entries' else "('@run@')"
         parts.append(f"""SELECT t.tenant_id, '{domain}' AS domain, d.doc->>'{marker}' AS marker,
           json_build_array({key},{detail}) AS key, d.doc->'srvModified' AS stamp
-          FROM (WITH RECURSIVE t AS ((SELECT tenant_id FROM {table} ORDER BY tenant_id LIMIT 1)
-            UNION ALL SELECT (SELECT tenant_id FROM {table} WHERE tenant_id > t.tenant_id ORDER BY tenant_id LIMIT 1)
-            FROM t WHERE t.tenant_id IS NOT NULL) SELECT tenant_id FROM t WHERE tenant_id IS NOT NULL) t
-          CROSS JOIN LATERAL (SELECT doc FROM {table} WHERE tenant_id=t.tenant_id AND {time_col} >= {literal(since)}
+          FROM {tenants} t
+          CROSS JOIN LATERAL (SELECT doc FROM {table} WHERE {tenant_column}=t.k AND {time_col} >= {literal(since)}
             AND doc->>'{marker}' IN {markers} OFFSET 0) d""")
     return ' UNION ALL '.join(parts)
 
 
 def snapshot(d, out, c, objects, client, run, *, since=None):
-    before, end = accepted_inputs.writer_queries(c['completion'], run, inputs=sql_inputs(since) if since is not None else None)
-    query = before if since is None else 'SELECT * FROM (' + end.rstrip().removesuffix(';') + ') AS observed;'
     baseline = k.active_baseline(d)
     pod, container = k.selected_pod(c, baseline, 'postgres')
+    keys = None if since is None else k.devicestatus_layout(lambda query: k.postgres_read(client, pod, container, query), since)
+    before, end = accepted_inputs.writer_queries(c['completion'], run, inputs=sql_inputs(since, keys) if since is not None else None)
+    query = before if since is None else 'SELECT * FROM (' + end.rstrip().removesuffix(';') + ') AS observed;'
     name = 'write-baseline.json' if since is None else 'write-readback.jsonl'
     target = out / name
     temp = target.with_suffix('.collecting')

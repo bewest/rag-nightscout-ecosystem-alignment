@@ -303,11 +303,21 @@ class Adapter(unittest.TestCase):
         with tempfile.TemporaryDirectory() as name:
             d = Path(name)
             k.write(d/'observation.initial.json', self.green())
-            with patch.object(self.client, 'call', create=True, return_value=b'') as call:
+            # The layout read first (the document layout: no storage keys, no sealed days), then the counts.
+            with patch.object(self.client, 'call', create=True, side_effect=[b'\tf\n', b'']) as call:
                 self.assertEqual(k.stored(d, self.c, self.objects, 'test-run', self.client, since_ms=1000), {})
-                data = call.call_args.kwargs['data']
-                self.assertTrue(data.startswith(b'BEGIN READ ONLY;'))
-                self.assertIn(b'WITH RECURSIVE', data)
+                layout, counts = [c.kwargs['data'] for c in call.call_args_list]
+                self.assertIn(b'storage_tenant_keys', layout)
+                self.assertTrue(counts.startswith(b'BEGIN READ ONLY;'))
+                self.assertIn(b'WITH RECURSIVE', counts)
+                self.assertNotIn(b'devicestatus_rows', counts)
+            # The tenant-day layout reads device status from its rows by storage tenant key.
+            with patch.object(self.client, 'call', create=True,
+                              side_effect=[b'nsdemo_storagekeys.storage_tenant_keys\tt\n', b'0\n', b'']) as call:
+                self.assertEqual(k.stored(d, self.c, self.objects, 'test-run', self.client, since_ms=1000), {})
+                counts = call.call_args_list[-1].kwargs['data']
+                self.assertIn(b'FROM nsdemo_devicestatus.devicestatus_rows e WHERE e.tenant=t.k', counts)
+                self.assertIn(b'FROM nsdemo_storagekeys.storage_tenant_keys', counts)
 
     def test_generated_probe_and_workload_actual_callbacks(self):
         with tempfile.TemporaryDirectory() as name:
