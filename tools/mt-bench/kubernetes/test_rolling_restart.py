@@ -197,7 +197,7 @@ if __name__ == '__main__':
 class LedgerOrder(unittest.TestCase):
     """Lane KL (2026-11-29): assess_stage judged the window (load_checks -> window_clean, which needs the write ledger)
     before write_outcomes.score wrote write-outcomes.jsonl, so a restart-segment 5xx failed the case with
-    K8S_SCENARIO_HTTP_FAILED even when the window was clean."""
+    the whole-run HTTP accounting even when the window was clean. Round 4 (H4): HTTP counts are a signal, not a gate."""
 
     def test_a_segment_only_5xx_is_judged_on_the_window_because_the_ledger_is_written_first(self):
         import gzip

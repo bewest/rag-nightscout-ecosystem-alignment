@@ -107,7 +107,8 @@ def iso(seconds):
 class Signals(unittest.TestCase):
     """Each signal from its one producer file; the red control removes one file and sees only that field UNMEASURED."""
     PRODUCERS = {'roleUsage': '../observer/samples.jsonl', 'blockReads': 'metrics-snapshot.json',
-                 'wal': 'wal-lsn.jsonl', 'connectorPolls': 'upstream-counters.jsonl', 'followerLag': 'connector-score.json'}
+                 'wal': 'wal-lsn.jsonl', 'connectorPolls': 'upstream-counters.jsonl', 'followerLag': 'connector-score.json',
+                 'stageSplit': '../observer/podlogs/evaluator-0.evaluator.log'}
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -127,6 +128,17 @@ class Signals(unittest.TestCase):
             {'at': start, 'requests': 10, 'refused': 0, 'served': 5}, {'at': start + 100, 'requests': 310, 'refused': 1, 'served': 905})))
         put(load / 'connector-score.json', {'kind': 'vcpool-connector-score', 'verdict': 'PASS', 'window': {'from': 1},
                                             'live': {'scored': 9, 'stored': {'p95': 300000}}, 'misses': 0, 'late': 0, 'duplicates': 0})
+        # Stage split: one accepted write of a traced tenant, its evaluator completion 1.5 s later, its frame 0.4 s later.
+        tenant, run = '11111111-1111-4111-8111-111111111111', 'run-1'
+        (load / 'runid').write_text(run)
+        msg = json.dumps({'event': 'm7-input-accepted', 'run': run, 'tenant': tenant, 'domain': 'entries',
+                          'key': int(start * 1000) + 10, 'acceptedAtMs': int(start * 1000) + 100})
+        (load / 'k6.log').write_text('time="x" level=info msg=%s source=console\n' % json.dumps(msg))
+        logs = self.runtime.parent / 'observer' / 'podlogs'
+        logs.mkdir(parents=True, exist_ok=True)
+        stage = lambda name, at, **f: '2026-11-29T00:00:00Z CLINICAL_STAGE ' + json.dumps({'stage': name, 'at': at, 'tenant': tenant, **f}) + '\n'
+        (logs / 'evaluator-0.evaluator.log').write_text(stage('evaluator.complete', int(start * 1000) + 1600, changed=True))
+        (logs / 'realtime-0.realtime.log').write_text(stage('realtime.frame', int(start * 1000) + 500, sent=1, held=1))
         samples = self.runtime.parent / 'observer' / 'samples.jsonl'
         samples.parent.mkdir(parents=True, exist_ok=True)
         with samples.open('a') as out:
@@ -151,6 +163,12 @@ class Signals(unittest.TestCase):
         self.assertEqual(s['connections']['byDatabase']['nightscout_compose_test']['max'], 12.0)
         self.assertEqual((s['connectorPolls']['requests'], s['connectorPolls']['requestsPerSecond']), (300, 3.0))
         self.assertEqual(s['followerLag']['live']['stored']['p95'], 300000)
+        stages = s['stageSplit']['stages']
+        self.assertEqual(stages['acceptedToEvaluatorOutput']['window']['p95Ms'], 1500)
+        self.assertEqual(stages['acceptedToEvaluatorOutput']['windowPerEvaluatorPod']['evaluator-0']['n'], 1)
+        self.assertEqual(stages['acceptedToFrameSent']['window']['p50Ms'], 400)
+        self.assertEqual(stages['acceptedToEvaluatorOutput']['window']['bands']['2s'], {'within': 1, 'share': 1.0})
+        self.assertEqual(stages['acceptedToDeliveredFrame']['verdict'], 'UNMEASURED')   # no M3 rows in this packet
 
     def test_removing_one_producer_makes_only_its_field_unmeasured(self):
         for field, name in self.PRODUCERS.items():
@@ -159,7 +177,7 @@ class Signals(unittest.TestCase):
                 self.runtime = root / 'runtime'
                 load = self.runtime / 'packet/load'
                 self.point(load)
-                (root / 'observer/samples.jsonl' if field == 'roleUsage' else load / name).unlink()
+                (root / name.removeprefix('../') if name.startswith('../') else load / name).unlink()
                 (s,) = self.signals()
                 gone = {field} | ({'connections'} if field == 'blockReads' else set())
                 self.assertEqual({k for k, v in s.items() if isinstance(v, dict) and v.get('verdict') == 'UNMEASURED'}, gone)

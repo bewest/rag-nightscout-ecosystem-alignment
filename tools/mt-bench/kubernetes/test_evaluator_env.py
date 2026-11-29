@@ -8,11 +8,8 @@ SPEC = importlib.util.spec_from_file_location('evaluator_env', Path(__file__).pa
 env = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(env)
 
-EVALUATOR = [('NS_EVALUATOR_WINDOW_LEVERS', 'all'),
-             ('NS_CONSUMER_PASS_PREREAD', 'true'), ('NS_EVALUATOR_ORDER', 'oldest-first'),
-             ('NS_EVAL_FEWER_ROUNDTRIPS', '1'), ('NS_CONSUMER_ONE_SELECT', 'true'),
-             ('NS_EVAL_RESIDENT_WORKING_SET', 'on'), ('NS_EVAL_ENCODE_DELTA', 'on'),
-             ('NS_EVAL_CANONICAL_PREPASS', '1')]
+EVALUATOR = [('NS_CONSUMER_PASS_PREREAD', 'true'), ('NS_EVALUATOR_ORDER', 'oldest-first'),
+             ('NS_CONSUMER_ONE_SELECT', 'true'), ('NS_CLINICAL_STAGE_TRACE', '0.1')]
 
 
 def manifest(evaluator=EVALUATOR):

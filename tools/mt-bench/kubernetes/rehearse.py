@@ -3,7 +3,7 @@
 
   rehearse.py render CASE.json OUT [--base-render DIR]   offline: manifest, case render, preflights, controller render
   rehearse.py diff A_DIR B_DIR                           which rendered files differ (ignoring nothing)
-  rehearse.py fit OUT [--live CONTEXT]                   request fit of the rendered pods on the target's nodes
+  rehearse.py fit CASE.json OUT --live CONTEXT          requests summed against allocatable, with the stated headroom (a report)
   rehearse.py run CASE.json OUT --context C              prepaid or kind: store, controller, collection, retirement and absence
 
 `render` and `fit` without --live create nothing and call nothing. `fit --live` only reads (`kubectl get nodes`,
@@ -68,7 +68,9 @@ def render(case, out, controller_image=None):
     save(out/'verify.json', dict(verdict='PASS', case=rid, viewer={'sockets': shape['workload']['logicalPollingClients']},
          rates=rates, catchup=observed['catchupGate'], claims=len(claims), mode='fresh-copy',
          builder=s['freshCopy']['image'], controller=m['controllerImage'], caseDeadlineSeconds=m['caseDeadlineSeconds'],
-         tenants=case['tenants'], slices=case['slices'], tenantsPerEvaluatorSlice=round(case_file.tenants_per_slice(case), 1),
+         tenants=case['tenants'], slices=dict(case['slices'], evaluator=case_file.evaluator_k(case)),
+         evaluatorTenantsPerSlice=case.get('evaluatorTenantsPerSlice'),
+         tenantsPerEvaluatorSlice=round(case_file.tenants_per_slice(case), 1),
          target=case['target']['kind'], storageLayout=case['storageLayout'],
          requestOverrides={k: case[k] for k in ('resources', 'controllerResources', 'postgresSettings') if k in case}))
     save(out/'controller-render.json', campaign.render(m))
@@ -107,8 +109,10 @@ def kube_reader(context):
 
 
 def fit(case, out, read):
-    """Request fit of a rendered case: on a prepaid target over its two named nodes, on a kind target over the cluster's
-    schedulable nodes. `read` answers `get nodes` and `get pods -A` only."""
+    """Requests of a rendered case summed against allocatable, with the stated headroom (prepaid.fit): on a prepaid
+    target over its two named nodes, on a kind target over the cluster's schedulable nodes. Counts every Deployment and
+    StatefulSet, the load driver and the controller, and no Job that finishes before the load. A report, never a refusal.
+    `read` answers `get nodes` and `get pods -A` only."""
     import prepaid
     need = case_file.need
     kind = case['target']['kind']
@@ -118,14 +122,13 @@ def fit(case, out, read):
              else prepaid.schedulable_nodes(nodes_json))
     need(names, 'FIT_NO_SCHEDULABLE_NODE')
     rows = prepaid.planned(out, case, nodes=names)
-    free, detail = prepaid.free_capacity(nodes_json, read('get', 'pods', '-A'), set(names))
-    report = prepaid.fit(rows, free, detail)
+    _, detail = prepaid.free_capacity(nodes_json, read('get', 'pods', '-A'), set(names))
+    report = prepaid.fit(rows, detail, prepaid.finished_jobs(out, case))
     report['case'] = case['name']
     report['target'] = kind
     report['readOnly'] = ['get nodes', 'get pods -A']
-    report['conservative'] = 'every pod of every stage counted as concurrent, including Jobs that finish before the load'
-    report['limits'] = ('a feasibility packing over free requests, not the scheduler\'s placement: floating pods may land '
-                        'elsewhere; on kind every node shares the host, so allocatable is the host, not a lane budget')
+    report['limits'] = ('a sum of requests against allocatable, not the scheduler\'s placement: a pod pinned to a full node '
+                        'can still wait; on kind every node shares the host, so allocatable is the host, not a lane budget')
     save(Path(out)/'fit.json', report)
     return report
 
@@ -289,8 +292,9 @@ def main(argv=None):
         return 0 if (record.get('finalStatus') or {}).get('state') == 'scored' else 1
     if args.action == 'fit':
         report = fit(case_file.load(args.case), args.out, kube_reader(args.live))
-        print(json.dumps({k: report[k] for k in ('verdict', 'requested', 'free', 'deficit', 'nodes') if k in report}, indent=1))
-        return 0 if report['verdict'] == 'FIT' else 3
+        print(json.dumps({k: report[k] for k in ('verdict', 'allocatable', 'requestedByOthers', 'requested', 'headroom',
+                                                 'headroomShare', 'statedHeadroomShare') if k in report}, indent=1))
+        return 0
     result = diff(args.a, args.b, args.normalize, [tuple(pair.split('=', 1)) for pair in args.rename])
     print(json.dumps(result, indent=1))
     return 0

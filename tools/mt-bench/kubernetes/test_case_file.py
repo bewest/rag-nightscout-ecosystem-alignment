@@ -8,7 +8,7 @@ import unittest
 import case_file
 
 ENV = {'api': [],
-       'evaluator': [{'name': 'NS_EVALUATOR_WINDOW_LEVERS', 'value': 'all'}, {'name': 'NS_EVAL_ENCODE_DELTA', 'value': 'on'}],
+       'evaluator': [{'name': 'NS_CONSUMER_PASS_PREREAD', 'value': 'true'}, {'name': 'NS_CONSUMER_ONE_SELECT', 'value': 'true'}],
        'realtime': []}
 SHA = lambda c: c * 40
 DIG = lambda c: 'sha256:' + c * 64
@@ -66,6 +66,20 @@ class CaseFile(unittest.TestCase):
 
     def manifest(self, **kw):
         return case_file.build_manifest(case(self.tmp.name, **kw), check_git=False)
+
+    def test_a_per_slice_target_leaves_evaluator_k_to_the_binding(self):
+        # Deploy e7582ab derives K = ceil(tenantCount / evaluatorTenantsPerSlice); an authored slices.evaluator would override it.
+        c = case(self.tmp.name)
+        c['slices'] = {'realtime': 1}
+        c['evaluatorTenantsPerSlice'] = 333
+        self.assertEqual(case_file.evaluator_k(case_file.validate(c)), 4)
+        binding = case_file.build_manifest(c, check_git=False)['standard']['caseDefaults']['binding']
+        self.assertEqual((binding['slices'], binding['evaluatorTenantsPerSlice']), ({'realtime': 1}, 333))
+        for slices, target, code in (({'evaluator': 3, 'realtime': 1}, 333, 'CASE_SLICES'), ({'realtime': 1}, 0, 'CASE_EVALUATOR_TENANTS_PER_SLICE'),
+                                     ({'realtime': 1}, 31, 'CASE_EVALUATOR_K_ABOVE_32')):
+            bad = dict(c, slices=slices, evaluatorTenantsPerSlice=target)
+            with self.assertRaisesRegex(case_file.CaseError, code):
+                case_file.validate(bad)
 
     def test_an_input_with_one_api_replica_is_refused_before_render(self):
         for count in (1, 0, 17, True, '2'):

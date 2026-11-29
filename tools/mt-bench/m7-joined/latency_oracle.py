@@ -27,8 +27,10 @@ import sys
 from pathlib import Path
 
 DEADLINE_MS = 120000
-EDGES_MS = (1000, 4000, 10000, 30000, 120000)   # 4/10/30 s: the browser-frame bands (maintainer direction 2026-11-22)
-BANDS_MS = (4000, 10000, 30000)
+EDGES_MS = (1000, 2000, 4000, 5000, 10000, 30000, 120000)
+# 2/4/5/10/30 s: the reported latency bands (C5(2): nominal p95 2-5 s, the 30 s heavy-load marker; H4/K4 brief rev 3).
+# A band is a reported figure, never a gate (C5(1)).
+BANDS_MS = (2000, 4000, 5000, 10000, 30000)
 DOMAINS = ('entries', 'devicestatus', 'treatments')
 
 
@@ -138,7 +140,7 @@ def join(writes, by_tenant, offset_ms=0):
 
 
 def overall(summary, rows):
-    """All domains pooled: p50/p95/p99 of the matched lags and, per 4/10/30 s band, the count under it, the share of
+    """All domains pooled: p50/p95/p99 of the matched lags and, per 2/4/5/10/30 s band, the count under it, the share of
     matched writes and the share of viewed writes (matched + unmatched + censored; censored counts against the band,
     the conservative reading). Writes of tenants without a viewer are not part of either share."""
     lags = [r['lagMs'] for r in rows]

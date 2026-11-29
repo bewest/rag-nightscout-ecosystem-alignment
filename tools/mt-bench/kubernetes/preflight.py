@@ -84,7 +84,9 @@ def observer_log_bytes(m):
     import campaign
     binding = (m.get('standard', {}).get('caseDefaults') or {}).get('binding') or {}
     slices = binding.get('slices') or {}
-    pods = {'api': binding.get('apiReplicas', 1), 'evaluator': slices.get('evaluator', 1), 'realtime': slices.get('realtime', 1)}
+    target, tenants = binding.get('evaluatorTenantsPerSlice'), m.get('standard', {}).get('profile', {}).get('population', {}).get('provisionedTenants')
+    evaluator = slices.get('evaluator') or (max(1, -(-tenants // target)) if target and tenants else 1)
+    pods = {'api': binding.get('apiReplicas', 1), 'evaluator': evaluator, 'realtime': slices.get('realtime', 1)}
     followed = sum(pods.get(role, 1) for role in binding.get('roleEnv') or {})
     return followed * m.get('observerLogCapBytes', campaign.OBSERVER_LOG_CAP_BYTES)
 
