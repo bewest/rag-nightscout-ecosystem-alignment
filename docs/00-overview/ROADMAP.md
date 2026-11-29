@@ -102,7 +102,6 @@ remaining admission criteria.
 | 1 | `MT-R4-EV-SWITCHES` | Round 4: the four evaluator performance switches become the only path | `in-progress` | &mdash; |
 | 1 | `MT-R4-LABEL-DICT` | Round 4 (S4a, P1): tenant-leading unique b-tree on storage_labels; intern with p | `not-started` | &mdash; |
 | 1 | `MT-R4-LATE-STAMP` | Round 4: NS_CLOCK_LATE_STAMP measured against chunked batches, then deleted or a | `not-started` | &mdash; |
-| 1 | `MT-R4-PAID-3K-APPROVAL` | Round 4 to track 2: approve the shape of the paid 3k readiness run (venue, budge | `needs-decision` | &mdash; |
 | 1 | `MT-R4-POOL-RETIRE` | Round 4 (C7(1), C7(4)): retire the pool topology end to end, the intakeProfile p | `not-started` | &mdash; |
 | 1 | `MT-R4-RETIRED-NAMES` | Round 4 (PR-code): product dead code removed; a smoke check keeps retired names  | `not-started` | &mdash; |
 | 1 | `MT-R4-SCAN-COUNTER` | Round 4: count every ruled fallback scan on the multitenant serving path, by rea | `not-started` | &mdash; |

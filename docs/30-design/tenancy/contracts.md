@@ -251,7 +251,9 @@ single-site MongoDB behaviour is unchanged.*
    benchmark. Each join that lowers cost per cycle re-measures the density. K changes only by a planned restart.
 4. **Readiness:** 3,000 tenants on paid dedicated nodes, after the prepaid pair's two cases: storage at scale (no
    evaluator), and one 200–500-tenant full-stack shake-out. The benchmark is one fixed-shape 5k → 10k case per freeze;
-   it blocks no migration wave; if 10k does not fit, the 5k point stands. The 3k case is a nominal run with a migrating
+   it blocks no migration wave; if 10k does not fit, the 5k point stands. The paid 3k readiness run is approved up to
+   $20, stopping to report at $15 (maintainer, 2026-11-29, `MT-R4-PAID-3K-APPROVAL`); the benchmark returns with its own
+   figures if it does not fit. The 3k case is a nominal run with a migrating
    cohort loading history, the follower pool polling, and an unprimed catch-up. Spending needs an approved plan and
    budget.
 5. **Fixtures:** one per catalogue, with a deep slice of 100 tenants at 365 days. Followers are 10 % (an assumption,

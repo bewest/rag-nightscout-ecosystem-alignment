@@ -15,7 +15,7 @@ source head and gates before acting.*
 
 <!-- BEGIN GENERATED: needs-a-human -->
 
-### Maintainer &mdash; 33 items
+### Maintainer &mdash; 32 items
 
 | id | claimed state | what it is | PR |
 |---|---|---|---|
@@ -50,7 +50,6 @@ source head and gates before acting.*
 | `DEPENDABOT-CONFIG` | `needs-decision` | Dependabot runs with no configuration: security PRs target master, and alerts co | &mdash; |
 | `MOD-UNITS-CANONICAL` | `needs-decision` | Canonical units at write: spelling only (N1) or mg/dL plus the original (N2), an | &mdash; |
 | `MOD-WRITE-VALIDATION-READ` | `needs-decision` | Flag stored records that break a write-validation rule on API v3 reads (read-sid | &mdash; |
-| `MT-R4-PAID-3K-APPROVAL` | `needs-decision` | Round 4 to track 2: approve the shape of the paid 3k readiness run (venue, budge | &mdash; |
 | `WS-LAB` | `ready-to-push` | tools/lab/proxy-trust - socket.io (WebSocket) cells on the AR chain (W0-W3) | &mdash; |
 
 ### Maintainer + a second human &mdash; 2 items

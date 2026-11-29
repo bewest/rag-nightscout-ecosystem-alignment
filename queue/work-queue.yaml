@@ -28503,7 +28503,7 @@ items:
     repo: rag-nightscout-ecosystem-alignment
     branch: ""
     base: main@05bf0c3480
-    state: needs-decision
+    state: answered
     blast_radius: >
       No code. A spending approval for paid dedicated nodes; K4 fills in the figures from the round-4 freeze.
     review: maintainer
@@ -28521,7 +28521,9 @@ items:
       - docs/30-design/tenancy/contracts.md
       - docs/30-design/tenancy/execution-log.md
     notes: >
-      Gate into track 2: migration (lane M) and day-2 operations start once good 3k runs are observed
+      Answered 2026-11-29 (maintainer, "We can approve $15-20 now, given that we expect the improvements to help be
+      cost effective"): ceiling $20, stop and report at $15, for the paid 3k readiness run (two runs from fresh restores,
+      verified teardown). The 5k-10k benchmark returns with its own figures if it does not fit. Gate into track 2: migration (lane M) and day-2 operations start once good 3k runs are observed
       (performance-track-first; round4-storage-before-track2). Raised before the round-4 freeze so K4's proposal goes
       straight to a run. Agreeing the shape now (venue, ceiling, stop point) is the decision; K4's figures fill it.
       Local inputs: PLAN-K-paid-3k-20261129.md (withdrawn, K4 input only), BRIEF-H4K4-round4-fixture-campaign-20261129.md.
