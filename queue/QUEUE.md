@@ -31,17 +31,17 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 
 | | count |
 |---|---|
-| items | 439 |
+| items | 440 |
 | runnable gates | 462 |
-| explicit `no-gate:` markers | 434 |
+| explicit `no-gate:` markers | 435 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 434 of the 896 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 435 of the 897 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 91 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, BFQ-242, BFQ-243, BFQ-244, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-DS-HISTORY, MT-R4-EV-FRAME, MT-R4-EV-DS-COPY, MT-R4-EV-SWITCHES, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-WAL, MT-R4-RETIRED-NAMES |
+| `not-started` | 92 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, BFQ-242, BFQ-243, BFQ-244, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-DS-HISTORY, MT-R4-EV-FRAME, MT-R4-EV-DS-COPY, MT-R4-EV-SWITCHES, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES |
 | `in-progress` | 39 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, ARCH-SEAM-CONTRACT, ARCH-SEAM-COMPOSE, ARCH-SEAM-CONSOLIDATE, ST-VIEWS-PROFILE, ARCH-DERIVED-FRAME, MT-ENDPOINT-TRANSPORT, MT-API-FIXED-ROSTER, DEPLOY-TREE-HOME, DEPLOY-VAULT-AGENT, MT-BENCH-BASELINE, MT-REALTIME-SHARDING, MT-SCALE-UNBOUND, MT-EVALUATOR-PARTITION, DEPLOY-K8S-BINDING, MT-CAPACITY-FIXES, MT-TENANT-REGISTRY, MT-TENANT-LIVE-ADD, MT-REALTIME-SOCKET-CAP, MT-AUTHZ-COST, MT-D6-SLOT-READER, BFQ-247, LMOVE-CRED-IMPORT, LMOVE-CONTROLLER, LMOVE-COMPARATOR, LMOVE-EDGE-REF, LMOVE-SETTINGS, LMOVE-VENDOR-SOURCES |
 | `gate-not-met` | 4 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR, BFQ-248 |
 | `ready-to-push` | 3 | WS-LAB, BFQ-241, BFQ-246 |
@@ -8639,7 +8639,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 ## Multitenancy programme
 
-`parcel: tenancy` &mdash; 131 items
+`parcel: tenancy` &mdash; 132 items
 
 T3.0 and the DONE-EXCEPT remainders it amends, T4.3, T4.4, the four open §7a
 alarm-readiness items, and the seam branch refresh.
@@ -8775,6 +8775,7 @@ alarm-readiness items, and the seam branch refresh.
 | `MT-R4-EV-PLAN` | Round 4 (C3): evaluator memory planned from median use and the live set | `not-started` | `claude/round4-evaluator-plan` | n/a | 0 run + 1 no-gate |
 | `MT-R4-LABEL-DICT` | Round 4 (S4a, P1): tenant-leading unique b-tree on storage_labels; intern with plain predicates | `not-started` | `claude/round4-storage` | n/a | 0 run + 1 no-gate |
 | `MT-R4-NODE-REBUILD` | Round 4 (S4b, P3): entries and treatments rebuilt in Node from typed columns, extras and the tenant label map | `not-started` | `claude/round4-node-rebuild` | n/a | 0 run + 1 no-gate |
+| `MT-R4-RT-WINDOW` | Round 4 (RT4): realtime builds the browser frame from its own window read, sent once the evaluator covers it | `not-started` | `claude/round4-realtime-window` | n/a | 0 run + 1 no-gate |
 | `MT-R4-WAL` | Round 4 (WV): write-ahead-log volume attributed per request and tenant-day; statement-cost model checked | `not-started` | `claude/round4-wal` | n/a | 0 run + 1 no-gate |
 | `MT-R4-RETIRED-NAMES` | Round 4 (PR-code): product dead code removed; a smoke check keeps retired names out | `not-started` | `claude/round4-dead-code` | n/a | 0 run + 1 no-gate |
 
@@ -12654,7 +12655,7 @@ alarm-readiness items, and the seam branch refresh.
 | semver | `n/a` |
 | review | maintainer |
 
-**Blast radius.** lib/server/serve/typed-checkpoint.js retained() and tenant-projection- evaluator.js (state.last and kept). The stored frame, digest and realtime reads (realtime-output.js) are unchanged.
+**Blast radius.** lib/pgstream/typed-checkpoint.js (stored output, content digest, frame_at, retained/deliveryRetained, physical(), delivery branch) and tenant-projection- evaluator.js (includeFrame, frameText, kept). Amended 2026-11-29 by realtime- window-read-ordered: the frame and rows leave the stored output and the digest (EV4-projection step), landing together with MT-R4-RT-WINDOW in one S4a integration step.
 
 **What an operator sees.** _Nothing. No operator-visible change._
 
@@ -12662,7 +12663,7 @@ alarm-readiness items, and the seam branch refresh.
 
 **Gates.**
 
-- **NO GATE** &mdash; UNMEASURED. Instrument to build: output bytes, digest and stored frame identical over the evaluator suite; a changed frame is never taken as unchanged. Control: a wrong kept hash must fall back to physical() (a signal) and a changed frame compared as equal must fail. Saving per resident from a local forced-GC sample is a signal.
+- **NO GATE** &mdash; UNMEASURED. Instrument to build: work ledger, delivery anchors and computed results identical over the evaluator suite with the frame no longer stored, and the output revision still moves for every change realtime wakes on. Control: a changed computed result compared as equal must fail. Saving per resident from a local forced-GC sample is a signal.
 
 **Evidence.**
 
@@ -12837,7 +12838,36 @@ alarm-readiness items, and the seam branch refresh.
 
 - `docs/30-design/tenancy/multitenancy-decisions.md`
 
-**Notes.** label-dictionary-tenant-btree (P3), typed-core-extras, round4-storage-split.
+**Notes.** label-dictionary-tenant-btree (P3), typed-core-extras, round4-storage-split. Consumers of the decode module: the serving reads and, from 2026-11-29 (realtime-window-read-ordered), realtime's window read (MT-R4-RT-WINDOW).
+
+### `MT-R4-RT-WINDOW` &mdash; Round 4 (RT4): realtime builds the browser frame from its own window read, sent once the evaluator covers it
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/round4-realtime-window` |
+| base | `claude/round3-phase2-20261128@38be3da67e4ab9294c3813b9a13b876c3cf5685a` |
+| worktree | `-` |
+| semver | `n/a` |
+| review | maintainer |
+| blocks on | `MT-R4-NODE-REBUILD` |
+
+**Blast radius.** lib/server/realtime (runtime, protocol), lib/pgstream/realtime-output.js projection() removed, a read-only realtime role and window-bounded RLS policy declared by S4a; lands with the EV4-projection step of MT-R4-EV-FRAME. No change to what a client receives.
+
+**What an operator sees.** _Nothing. No operator-visible change._
+
+**Why `n/a`.** unreleased multitenant preview
+
+**Gates.**
+
+- **NO GATE** &mdash; UNMEASURED. Instrument to build: a frame never precedes its alarm (an alarm-raising input is not delivered before its alarm). Control: remove the wait on the evaluator's completed clock and the gate must fail. Signals: window-read pages flat with unrelated tenants and depth; write-to-delivered-frame p95.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/multitenancy-decisions.md`
+
+**Notes.** realtime-window-read-ordered (maintainer, 2026-11-29). Lane RT4, local BRIEF- RT4-realtime-window-read-20261129.md.
 
 ### `MT-R4-WAL` &mdash; Round 4 (WV): write-ahead-log volume attributed per request and tenant-day; statement-cost model checked
 
@@ -12865,7 +12895,7 @@ alarm-readiness items, and the seam branch refresh.
 
 - `docs/30-design/tenancy/multitenancy-decisions.md`
 
-**Notes.** write-volume-before-round4-freeze. Runs before the round-4 freeze.
+**Notes.** write-volume-before-round4-freeze. Runs before the round-4 freeze. Amended 2026-11-29 by realtime-window-read-ordered: report the evaluator checkpoint- rewrite share separately on the round-3 freeze; the remainder is re-measured once on the round-4 integrated head, after the projection change.
 
 ### `MT-R4-RETIRED-NAMES` &mdash; Round 4 (PR-code): product dead code removed; a smoke check keeps retired names out
 

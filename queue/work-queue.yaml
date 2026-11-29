@@ -28231,8 +28231,10 @@ items:
     base: claude/round3-phase2-20261128@38be3da67e4ab9294c3813b9a13b876c3cf5685a
     state: not-started
     blast_radius: >
-      lib/server/serve/typed-checkpoint.js retained() and tenant-projection-evaluator.js (state.last and kept). The
-      stored frame, digest and realtime reads (realtime-output.js) are unchanged.
+      lib/pgstream/typed-checkpoint.js (stored output, content digest, frame_at, retained/deliveryRetained, physical(),
+      delivery branch) and tenant-projection-evaluator.js (includeFrame, frameText, kept). Amended 2026-11-29 by
+      realtime-window-read-ordered: the frame and rows leave the stored output and the digest (EV4-projection step),
+      landing together with MT-R4-RT-WINDOW in one S4a integration step.
     review: maintainer
     operator_visible: ''
     semver: n/a
@@ -28240,10 +28242,10 @@ items:
     register: []
     gates:
       - no-gate: >
-          UNMEASURED. Instrument to build: output bytes, digest and stored frame identical over the evaluator suite;
-          a changed frame is never taken as unchanged. Control: a wrong kept hash must fall back to physical() (a
-          signal) and a changed frame compared as equal must fail. Saving per resident from a local forced-GC
-          sample is a signal.
+          UNMEASURED. Instrument to build: work ledger, delivery anchors and computed results identical over the
+          evaluator suite with the frame no longer stored, and the output revision still moves for every change
+          realtime wakes on. Control: a changed computed result compared as equal must fail. Saving per resident
+          from a local forced-GC sample is a signal.
     blocks_on: []
     evidence:
       - docs/30-design/tenancy/multitenancy-decisions.md
@@ -28414,8 +28416,36 @@ items:
     evidence:
       - docs/30-design/tenancy/multitenancy-decisions.md
     notes: >
-      label-dictionary-tenant-btree (P3), typed-core-extras, round4-storage-split.
+      label-dictionary-tenant-btree (P3), typed-core-extras, round4-storage-split. Consumers of the decode module: the
+      serving reads and, from 2026-11-29 (realtime-window-read-ordered), realtime's window read (MT-R4-RT-WINDOW).
 
+  - id: MT-R4-RT-WINDOW
+    title: "Round 4 (RT4): realtime builds the browser frame from its own window read, sent once the evaluator covers it"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: claude/round4-realtime-window
+    base: claude/round3-phase2-20261128@38be3da67e4ab9294c3813b9a13b876c3cf5685a
+    state: not-started
+    blast_radius: >
+      lib/server/realtime (runtime, protocol), lib/pgstream/realtime-output.js projection() removed, a read-only
+      realtime role and window-bounded RLS policy declared by S4a; lands with the EV4-projection step of MT-R4-EV-FRAME.
+      No change to what a client receives.
+    review: maintainer
+    operator_visible: ''
+    semver: n/a
+    semver_reason: unreleased multitenant preview
+    register: []
+    gates:
+      - no-gate: >
+          UNMEASURED. Instrument to build: a frame never precedes its alarm (an alarm-raising input is not delivered
+          before its alarm). Control: remove the wait on the evaluator's completed clock and the gate must fail.
+          Signals: window-read pages flat with unrelated tenants and depth; write-to-delivered-frame p95.
+    blocks_on:
+      - MT-R4-NODE-REBUILD
+    evidence:
+      - docs/30-design/tenancy/multitenancy-decisions.md
+    notes: >
+      realtime-window-read-ordered (maintainer, 2026-11-29). Lane RT4, local BRIEF-RT4-realtime-window-read-20261129.md.
   - id: MT-R4-WAL
     title: "Round 4 (WV): write-ahead-log volume attributed per request and tenant-day; statement-cost model checked"
     parcel: tenancy
@@ -28437,7 +28467,9 @@ items:
     evidence:
       - docs/30-design/tenancy/multitenancy-decisions.md
     notes: >
-      write-volume-before-round4-freeze. Runs before the round-4 freeze.
+      write-volume-before-round4-freeze. Runs before the round-4 freeze. Amended 2026-11-29 by
+      realtime-window-read-ordered: report the evaluator checkpoint-rewrite share separately on the round-3 freeze; the
+      remainder is re-measured once on the round-4 integrated head, after the projection change.
 
   - id: MT-R4-RETIRED-NAMES
     title: "Round 4 (PR-code): product dead code removed; a smoke check keeps retired names out"
