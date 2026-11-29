@@ -174,6 +174,13 @@ class Points(unittest.TestCase):
         self.assertEqual(first['workload']['logicalPollingClients'], 2600)   # the viewer mix sets sockets per served tenant (workloads/profile.py)
         self.assertEqual({json.dumps(p['population']['sets'], sort_keys=True) for p in both}, {json.dumps(self.BIG, sort_keys=True)})
 
+    def test_the_restart_segment_and_each_earlier_point_lengthen_the_case_window(self):
+        plain = self.build()['caseDeadlineSeconds']
+        restart = {'segmentSeconds': 400, 'roles': ['api', 'connector'], 'perRoleSeconds': 100}
+        self.assertEqual(self.build(rollingRestart=restart)['caseDeadlineSeconds'] - plain, 400)
+        both = self.build(rollingRestart=restart, points=[{'servedTenants': 1000, 'loadSeconds': 300}])
+        self.assertEqual(both['caseDeadlineSeconds'] - plain, 400 + 300 + 1100)
+
     def test_a_point_must_serve_a_prefix_of_the_served_set(self):
         for points in ([{'servedTenants': 2700}], [{'servedTenants': 5}, {'servedTenants': 5}], [], [{'loadSeconds': 5}]):
             with self.assertRaisesRegex(case_file.CaseError, 'CASE_POINTS'):

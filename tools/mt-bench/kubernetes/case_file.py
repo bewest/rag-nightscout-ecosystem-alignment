@@ -265,7 +265,8 @@ def build_manifest(case, *, check_git=True):
         spec = dict(case['rollingRestart'], windowSeconds=profile['workload']['loadSeconds'])
         profile['workload']['rollingRestart'] = spec
         profile['workload']['loadSeconds'] += spec['segmentSeconds']
-    points_extra = 0
+    # The restart segment lengthens the measured point's load, so it lengthens the controller's window by the same amount.
+    points_extra = case['rollingRestart']['segmentSeconds'] if 'rollingRestart' in case else 0
     if 'points' in case:
         # Segments before the measured one run on the same restore (plan: a 1k served segment, then the window). The case's
         # profile is the last point; each earlier point is the same profile at a smaller served prefix, without the restart.
@@ -283,7 +284,7 @@ def build_manifest(case, *, check_git=True):
         s['profile'] = earlier[0]
         s['caseDefaults']['nextPoints'] = [*earlier[1:], final]
         # Each earlier point adds its own setup, load and drain to the controller's window (budget.py sums them).
-        points_extra = sum(p['workload']['loadSeconds'] + 1100 for p in earlier)
+        points_extra += sum(p['workload']['loadSeconds'] + 1100 for p in earlier)
     if k_case(case):
         need(profile['workload'].get('driverShape') in ('looping-v1', 'looping-v2'), 'CASE_SETS_REQUIRE_LOOPING_DRIVER')
         need(profile['workload'].get('catchupGate') is not None, 'CASE_K_CATCHUP_GATE')
