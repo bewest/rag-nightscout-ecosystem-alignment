@@ -142,13 +142,17 @@ single-site MongoDB behaviour is unchanged.*
    ruled exception stops the storage lane. Page counts and times are reported signals.
 3. **One layout per collection.** Entries and treatments use typed columns for queried fields and hot scalars, plus
    one `extras` jsonb for the rest, with an integer tenant key. Documents round-trip at the API and are rebuilt in
-   Node, not in SQL views. Device status follows C1. Dropped as unjustified: `received_ms` on every clinical table;
+   Node, not in SQL views. Device status follows C1. *Named gap until round 5 (maintainer, 2026-11-29): serving uses one
+   layout, but the catalogue set still holds `postgres-entries-v1` and `postgres-treatments-v1`, with their restore paths and
+   tests, until storage keys become mandatory everywhere.* Dropped as unjustified: `received_ms` on every clinical table;
    the treatment fallback-key unique index with `NS_TREATMENT_KEY_UPSERT` and `key_exempt`; `resend_order` on entries
    (treatments, profile and device status keep it, C4(3)). The integer tenant key stays internal: export carries the
    uuid and restore maps it. The `number` id kind is gone; profile, food, activity and settings keep their string kind
    and document layout until their own round.
 4. **The label dictionary** is tenant-scoped, with a unique b-tree `(tenant_id, kind, value)` and plain predicates
-   (P1). Labels decode in Node (P3). A shared tenant-agnostic dictionary is rejected.
+   (P1). Labels decode in Node (P3). A shared tenant-agnostic dictionary is rejected. A label longer than one b-tree
+   entry (about 2.7 kB) is refused with a stable, documented 4xx under C4(8); single-site MongoDB accepts it, and no
+   corpus client sends one (maintainer, 2026-11-29).
 5. **Indexes** come from the queries clients send, in idiomatic PostgreSQL form. Per clinical collection:
    `(tenant, _id)` primary key, `(tenant, clinical time)`, `(tenant, srvModified)` and partial unique
    `(tenant, identifier)`; treatments add `(tenant, eventType, created time)`; entries add the partial
