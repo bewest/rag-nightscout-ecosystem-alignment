@@ -38,8 +38,10 @@ single-site MongoDB behaviour is unchanged.*
 3. **Sealed tier:** one immutable compressed row per tenant-day. Any change to a sealed day (edit, delete, late arrival,
    restore) rewrites that whole tenant-day row; nothing is updated in place. Retention stays "keep everything" in both
    modes: no age-based trimming is built (if one is ruled later, it removes whole days).
-4. **Identity:** `_id` and `identifier` are unique against the hot rows and against the sealed day of the document's
-   `created_at` (and of an ObjectId's timestamp). There is no uniqueness across other days.
+4. **Identity:** on insert, `_id` and `identifier` are unique against the hot rows and the sealed day of the document's
+   `created_at` only; there is no uniqueness across other days. *(Corrected 2026-11-29: an earlier text added the
+   ObjectId-timestamp day, which `devicestatus-identity-day-bound` (2026-11-28) removed; the write trigger checks
+   `created_at` only.)*
 5. **Bounded reads:** every read is bounded by time or by a cursor. Window reads come from the hot tier, range reads
    serve reports, and v3 `/history` reads changed days only.
 6. **By-id access:** a by-`_id` or by-`identifier` access tries the ObjectId's timestamp day first. A miss or a
@@ -313,9 +315,9 @@ single-site MongoDB behaviour is unchanged.*
    REPEATABLE READ transaction that reads the generation in the same snapshot. Restore keeps the tenant id; a clone
    gets a new id and new secrets. While a site is suspended, refused requests (uploads included) return 423
    `TENANT_SUSPENDED`; paused reads return 423 `TENANT_PAUSED`.
-6. **Operational catalogues** stay out of per-tenant export, restore and delete. The restore census refuses a
-   connected non-participant that can write the clock tables; read-only identities are exempt. A tenant's defect is
-   handled as that tenant's, not the deployment's.
+6. **Operational catalogues** stay out of per-tenant export, restore and delete. The pre-restore census of connected
+   writers is retired (`unclear-rows-resolved`, 2026-11-18); a role's write privileges are checked by a privilege test.
+   A tenant's defect is handled as that tenant's, not the deployment's. *(Corrected 2026-11-29.)*
 7. **Credentials and the operator plane:** no deployment-wide secret on any multitenant interface. Each tenant keeps
    its own root credential, and derived tokens are tenant-scoped. Platform administration has its own entrypoint and
    is secured by unreachability; tenant administration is authenticated and tenant-bound on its own listener.
@@ -327,12 +329,12 @@ single-site MongoDB behaviour is unchanged.*
   - Realtime's earlier clinical revokes came from the stream era's output-only realtime (read-derived, `0faa356e9`).
 - **Consolidates:** `d3`, `d7`, `d13`, `d14`, `exclusive-application-postgres-ownership`,
   `trusted-worker-performance-boundary`, `census-operational-list`, `restore-identity-and-cloning`,
-  `restore-fence-generation`, `restore-fence-read-path`, `restore-suspend-drain-replace`, `restore-census-counter-writers`,
+  `restore-fence-generation`, `restore-fence-read-path`, `restore-suspend-drain-replace`, `unclear-rows-resolved` (census retirement),
   `tenant-defect-tenant-scoped`, `platform-application-boundary`, `suspended-refusal-423`; the role clause of
   `realtime-window-read-ordered`.
 - **Open:**
   - The isolation witness for the realtime window role at the round-4 freeze.
-  - A census control for that role.
+  - A privilege test for that role (read-only; no write lands).
 
 ## <a id="c7-round-process"></a>C7 — Round process
 
