@@ -259,8 +259,11 @@ single-site MongoDB behaviour is unchanged.*
    - WAL per tenant-day; bytes per tenant-day; pages per statement; 5xx; CPU and memory per role against prediction;
      convergence signals (C7(6)).
 3. **K sizing:** planned tenants per slice is 0.8 × the largest measured density that meets the level for the case and
-   recovers from a planned restart inside 120 s. The level is 5 s for the 3k readiness case and 30 s for the 5k → 10k
-   benchmark. Each join that lowers cost per cycle re-measures the density. K changes only by a planned restart.
+   recovers from a planned restart inside 120 s. Since frames no longer wait for the evaluator (C2(6)), the level applies
+   to the accepted write → evaluator output stage (alarms and computed output); display latency is realtime's own
+   signal. The level is 5 s for the 3k readiness case (provisional: the maintainer chooses from K4's measured cost
+   curve before the paid run) and 30 s for the 5k → 10k benchmark. The level sets provisioning only; it never fails a
+   run (C5(1)). Each join that lowers cost per cycle re-measures the density. K changes only by a planned restart.
 4. **Readiness:** 3,000 tenants on paid dedicated nodes, after the prepaid pair's two cases: storage at scale (no
    evaluator), and one 200–500-tenant full-stack shake-out. The benchmark is one fixed-shape 5k → 10k case per freeze;
    it blocks no migration wave; if 10k does not fit, the 5k point stands. The paid 3k readiness run is approved up to
@@ -276,7 +279,8 @@ single-site MongoDB behaviour is unchanged.*
    target. `max_connections` comes from the declared connection budget. Evaluator K is 1–32 and realtime K 1–8. The api
    is a `RollingUpdate` Deployment of two or more replicas with a PodDisruptionBudget.
 7. **The utilization curve** (maintainer, 2026-11-29; local H4/K4 brief): K4 reports p95 against slice utilization,
-   and the slices needed at 1 s, 2 s and 5 s for 3k, from runs already planned.
+   for both stages, and the slices needed for the evaluator stage at 1, 2, 5, 15 and 30 s for 3k, from runs already
+   planned.
 
 - **Motivation:**
   - Operators size for 1k–3k tenants; 10k is 2× the largest known provider.
