@@ -247,6 +247,17 @@ def _record(call, c, p, out, node):
     return record
 
 
+def sweep_rows(sweeps):
+    """Rows the scorer read per sweep (score.cjs sweep lines carry `rows` since the sliding read window): the scorer's own
+    load on the api, a K signal. None for a scorer that does not log them."""
+    rows = [s['rows'] for s in sweeps if type(s.get('rows')) is int]
+    if not rows:
+        return None
+    ordered = sorted(rows)
+    return {'sweeps': len(rows), 'readsPerSweep': sweeps[-1].get('reads'), 'first': rows[0], 'last': rows[-1],
+            'p50': ordered[len(ordered) // 2], 'max': ordered[-1]}
+
+
 def collect(call, c, out, until=None, miss_after_seconds=360):
     upstream_counters(call, out)
     try:
@@ -273,7 +284,8 @@ def collect(call, c, out, until=None, miss_after_seconds=360):
                                 capture_output=True, text=True, timeout=120)
         score = json.loads(result.stdout)
         score['observation'] = {'scorerGeneration': record['scorerGeneration'], 'initialMarker': True,
-                                'completeSweeps': len(complete), 'lastSweepAt': complete[-1]['at'], 'logBytes': len(raw)}
+                                'completeSweeps': len(complete), 'lastSweepAt': complete[-1]['at'], 'logBytes': len(raw),
+                                'sweepRows': sweep_rows(complete)}
     except Exception as error:  # retained, never a pass
         score = {'verdict': 'UNMEASURED', 'code': 'K8S_CONNECTOR_SCORE_UNAVAILABLE', 'errorType': type(error).__name__}
         failure_evidence(call, out, error)

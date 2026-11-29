@@ -461,3 +461,11 @@ class OracleScope(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class SweepRows(unittest.TestCase):
+    def test_rows_per_sweep_are_summarized_and_absent_for_an_older_scorer(self):
+        import stage
+        sweeps = [{'t': 'sweep', 'at': i, 'reads': 6, 'rows': n} for i, n in enumerate((90, 12, 6, 7))]
+        self.assertEqual(stage.sweep_rows(sweeps), {'sweeps': 4, 'readsPerSweep': 6, 'first': 90, 'last': 7, 'p50': 12, 'max': 90})
+        self.assertIsNone(stage.sweep_rows([{'t': 'sweep', 'at': 1, 'reads': 6}]))
