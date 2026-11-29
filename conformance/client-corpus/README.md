@@ -94,7 +94,7 @@ the corpus adds it here with file and line, then matches it.
 
 <!-- BEGIN GENERATED SUMMARY -->
 
-18 clients (5 census-only), 94 use records.
+18 clients (5 census-only), 95 use records.
 
 ### Filtered fields and operators, by collection
 
@@ -108,7 +108,9 @@ the corpus adds it here with file and line, then matches it.
 
 | field | operators | clients |
 |---|---|---|
+| `_id` | `$in` | nightscout-connect |
 | `created_at` | `$gt`, `$gte`, `$lt`, `$lte` | cgm-remote-monitor, loopcaregiver, nightscout-connect, nightscoutkit, tconnectsync |
+| `device` | `$eq` | nightscout-connect |
 
 **entries**
 

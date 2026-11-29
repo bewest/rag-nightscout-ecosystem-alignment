@@ -12674,9 +12674,9 @@ alarm-readiness items, and the seam branch refresh.
 | base | `claude/round3-phase2-20261128@38be3da67e4ab9294c3813b9a13b876c3cf5685a` |
 | worktree | `-` |
 | semver | `n/a` |
-| review | maintainer; round-4 storage lane told of the window read part b adds |
+| review | maintainer |
 
-**Blast radius.** tenant-projection-evaluator.js (the device-status exclusion at :221), resident-window.js (self-check fit, row.text), window-mark.js unbounded() on an in-window device-status delete (part b). No catalogue change.
+**Blast radius.** tenant-projection-evaluator.js (the device-status exclusion at :221) and the resident-window differential helper. No catalogue change.
 
 **What an operator sees.** _Nothing. No operator-visible change._
 
@@ -12684,13 +12684,13 @@ alarm-readiness items, and the seam branch refresh.
 
 **Gates.**
 
-- **NO GATE** &mdash; UNMEASURED. Instrument to build: output byte-identical under stateful-evaluator-resident-window. Controls: the self-check must fail when a shared status diverges (a); an in-window device-status delete not marked unbounded must fail, and a self-check that does not fit must fail (b).
+- **NO GATE** &mdash; UNMEASURED. Instrument to build: output byte-identical under stateful-evaluator-resident-window. Controls: sharing a fitted status must make the self-check and the byte differential fail; sharing none must fail the sharing count.
 
 **Evidence.**
 
 - `docs/30-design/tenancy/multitenancy-decisions.md`
 
-**Notes.** evaluator-memory-round4. Part (a) starts on the freeze line. Part (b) is built after a client census of in-window device-status deletes (read-derived so far: admin cleanup and API v3 DELETE); a routine client deleter brings it back to the maintainer. Basis EM section 4 C2 (0.4-0.8 MiB per looping resident, read- derived).
+**Notes.** evaluator-memory-round4. Part (a) built on claude/round4-evaluator- memory-20261129 c0c460d82 (lane EV4, local). Part (b) not built (maintainer 2026-11-29): the census found a routine in-window deleter, the nightscout- connect Glooko checkpoint (corpus connect-glooko-checkpoint-delete- devicestatus). Basis EM section 4 C2 (0.4-0.8 MiB per looping resident, read- derived).
 
 ### `MT-R4-EV-PLAN` &mdash; Round 4 (C3): evaluator memory planned from median use and the live set
 

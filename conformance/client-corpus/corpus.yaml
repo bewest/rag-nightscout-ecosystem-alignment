@@ -2291,6 +2291,37 @@ uses:
     lines: '60'
     match: 'var query = { find: { [field]: { $gt: since.toISOString( ) } }, count: sourceMaxCount };'
   basis: read-derived
+- id: connect-glooko-checkpoint-delete-devicestatus
+  client: nightscout-connect
+  collection: devicestatus
+  transport: v1
+  operations:
+  - delete
+  - filter
+  endpoint: DELETE /api/v1/devicestatus.json (qs stringify)
+  filter:
+  - field: device
+    op: $eq
+    value_type: string
+  - field: _id
+    op: $in
+    value_type: id-list
+  span: the connector's own checkpoint statuses, typically minutes old
+  notes: The Glooko sync keeps one checkpoint device status per owner; on each sync that changes state it posts a new
+    one and deletes the previous ones by id. These are connector bookkeeping, not pump or loop statuses. A routine
+    device-status delete inside the evaluator's 24 h window (EV4 census, 2026-11-29).
+  evidence:
+  - repo: nightscout-connect
+    commit: 4dde1ecdcad1fd923e69d458e5e2faa7bc78e4f1
+    path: lib/outputs/glooko-checkpoint.js
+    lines: '51'
+    match: 'if (obsolete.length) await remove({ find: { ...query, _id: { $in: obsolete } } });'
+  - repo: nightscout-connect
+    commit: 4dde1ecdcad1fd923e69d458e5e2faa7bc78e4f1
+    path: lib/outputs/nightscout.js
+    lines: '299'
+    match: "params => http.delete('/api/v1/devicestatus.json', checkpointOptions(params)).catch(recordingError));"
+  basis: read-derived
 - id: connect-source-profiles
   client: nightscout-connect
   collection: profile
