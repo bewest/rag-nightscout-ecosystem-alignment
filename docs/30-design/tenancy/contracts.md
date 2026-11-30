@@ -92,11 +92,16 @@ single-site MongoDB behaviour is unchanged.*
 4. **Realtime writes nothing.** Socket mutations and alarm acks and snoozes are forwarded unchanged, with the socket's
    authorization, to the api. Realtime relays the api's actual result; a failed forward yields no acknowledgement, and
    success is never synthesized.
-5. **Realtime builds the frame itself.** When a watched tenant's write clock or its settings identity (settings version
-   and policy generation) moves, realtime re-reads that tenant's
-   bounded display window through its read-only window role (C6(3)), builds the frame with the shared `ddata` module
-   and sends deltas with `calcDelta`. At most one window re-read is in flight per tenant per replica; write-clock
-   changes that arrive during a read coalesce into one follow-up read. *(Clarified 2026-11-29 after review finding F1: a
+5. **Realtime builds the frame itself** *(amended 2026-11-30, maintainer, for round 5)*. Realtime keeps each watched
+   tenant's display window resident and, when the tenant's write clock moves, reads through its window role (C6(3))
+   only the rows whose `srvModified` is above the clock floor its window was read at (C4(6)'s history guarantee). It
+   reads the window in full on first load, a restore generation change, a settings identity change (settings version
+   and policy generation), a delete stamp (C4(6)), a row above the snapshot's floor, and a periodic self-check;
+   full-read reasons are counted (C3(9)). It builds the frame with the shared `ddata` module and sends deltas with
+   `calcDelta`. Reads are debounced per tenant (leading edge, 1 s, 5 s maximum, as single site's data reload), at most
+   one is in flight per tenant per replica, and changes during a read coalesce into one follow-up. Rebuilding the
+   whole frame and running the plugin pass per read is accepted for round 5 as a reported signal (realtime CPU per
+   write); a frame-only build is the next step if realtime CPU binds. Round 4's code re-reads the whole window. *(Clarified 2026-11-29 after review finding F1: a
    settings-only change must also produce a fresh frame.)*
 6. **Ordering (amended 2026-11-29):** frames and alarms are independent. Realtime sends a frame once the committed write
    is read; it does not wait for the evaluator. Alarms reach the socket through the evaluator's notification handoff
@@ -142,7 +147,7 @@ single-site MongoDB behaviour is unchanged.*
     only while every refresh slot is busy.
   - For the freeze: a general api→realtime `changed` hint from the existing post-commit sender, so frames follow any
     write without waiting for the evaluator's wake.
-  - *Approved for round 5 (maintainer, 2026-11-30):* window re-reads are debounced per tenant as single site coalesces
+  - *Approved for round 5 (maintainer, 2026-11-30; now in C2(5)):* window re-reads are debounced per tenant as single site coalesces
     its data reload (leading edge, 1 s wait, 5 s maximum wait; `lib/server/bootevent.js:361-385` at official
     `ca1652d60`), beside the existing one-in-flight guard of (5).
 
@@ -220,6 +225,10 @@ single-site MongoDB behaviour is unchanged.*
     goes into a later round's catalogue (`prerelease-schema-in-place`).
   - **Index candidates** (decided at a freeze under C3(5): query plan, `idx_scan` evidence, a client that sends the
     query):
+    - *Admitted for round 5 (maintainer, 2026-11-30):* partial `treatments_tenant_untimed` on treatments rows with no
+      usable `created_at` (`WHERE created_ms IS NULL`), for the v1 default-sort reads and the v3 no-sort search that
+      read them (round-4 named exception 5). Measured on a probe: 137 → 12 buffers at 3,000 such rows, also under
+      row-level security; key operator `int4eq`, leakproof. `idx_scan` evidence is owed from the round-5 campaign.
     - `(tenant, date, identifier, _id)` on entries and treatments, for the v3 search with no sort (C4(7) order).
       Measured in round 4 before the code fix: entries 28 / 81 / 10,837 pages and treatments 19 / 37 / 2,738 at
       2 / 14 / 2,190 days. No corpus client sends it (census for `v3-default-sort-date-field`, read-derived).
@@ -248,7 +257,13 @@ single-site MongoDB behaviour is unchanged.*
    client resend is safe under (3).
 6. **The write clock** is required (an api without it is refused at startup) and stays the v3 history mechanism until
    a capacity run shows waiting on the clock row as a leading write-path cost. The per-tenant lock is held for the
-   minimum the protected step needs; its hold time is a reported signal (C5(2)).
+   minimum the protected step needs; its hold time is a reported signal (C5(2)). *Amended 2026-11-30 (maintainer):*
+   a transaction that physically removes a row from a display-window domain (v1 DELETE, v3 permanent DELETE, socket
+   `dbRemove`, prune) stamps the clock once at its end, advancing `last_stamp` and `last_delete_stamp`, so realtime's
+   tail read (C2(5)) sees the delete and the display drops the record at once, as single site does. Appends and edits
+   are unchanged. This narrows, not reverses, `write-clock-history-arms`: no lock is held across inserts. Cost: +80–88 B
+   of WAL and a short per-tenant lock per delete transaction (measured, local
+   `DESIGN-R5-realtime-incremental-window-20261130.md`); deletes are rare.
 7. **Sort (both modes):** a v3 search with no sort orders by the collection's date field ascending, then `identifier`,
    then the existing tie keys (`(id_kind, _id)`). `settings` keeps today's order.
 8. **Outside the corpus:** behaviour inside the client corpus matches single site in both modes; outside it,
@@ -315,13 +330,20 @@ single-site MongoDB behaviour is unchanged.*
    Capacity runs, the paid readiness run included, materialize from a pre-sealed fixture whose sealed days are shown
    equivalent to what the product sealer writes from the same hot rows (an equivalence oracle, checked per fixture
    build). Readiness still uses two fresh database materializations; exploratory repetitions may clone one qualified
-   materialization. Seal time is reported from the sealer's qualification, not from the capacity run. Basis
+   materialization. Seal time is reported from the sealer's qualification, not from the capacity run. *Clarified
+   2026-11-30 (maintainer):* "pre-sealed" is met by sealing at restore with the product's own `encode()` from the same
+   fixture files (the restore shifts history onto the current grid, so sealed bytes cannot be built ahead), with
+   equivalence checked once per sealer identity (sealer code, catalogue, encoder, Node version, restore script). Basis
    (measured, K4 2026-11-30): the seal was 2,396 of 4,448 s of a local 3k restore.
 6. **Deployment shape:** resource requests follow typical use, and the scheduler decides placement. One PostgreSQL
    primary on its own node, grown vertically, with a 1 GiB memory-backed `/dev/shm`. Capacity load starts after
    autovacuum on the large tables and a warm volume, and api connections are not added until read latency is within
    target. `max_connections` comes from the declared connection budget. Evaluator K is 1–32 and realtime K 1–8. The api
-   is a `RollingUpdate` Deployment of two or more replicas with a PodDisruptionBudget.
+   is a `RollingUpdate` Deployment of two or more replicas with a PodDisruptionBudget. *Amended 2026-11-30
+   (maintainer):* realtime is sized by watched tenants (it holds a tenant only while it has sockets, C2(7)), at about
+   3.7–5 MiB per watched tenant (read-derived, round 5 measures heap per watched tenant); it scales vertically by its
+   requests and horizontally by raising realtime K with a planned restart (static hash ownership), with no new
+   parameter.
 7. **The utilization curve** (maintainer, 2026-11-29; local H4/K4 brief): K4 reports p95 against slice utilization,
    for both stages, and the slices needed for the evaluator stage at 1, 2, 5, 15 and 30 s for 3k, from runs already
    planned.
