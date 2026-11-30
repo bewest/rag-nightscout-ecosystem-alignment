@@ -18,10 +18,23 @@
 # tracked .md page the banner links to). The page must show an
 # element with data-site-banner="api-status" whose data-api-status matches.
 pages:
+  how-multitenant-nightscout-works.html:
+    kind: living
+    sources:
+      - docs/30-design/tenancy/how-multitenant-nightscout-works.md
+      - docs/30-design/tenancy/contracts.md
+      - docs/30-design/tenancy/decisions-in-force.md
+      - tools/site/render_multitenancy.py
+    source_commit: 783f811ef184c0068c38193168448454dd39492c
+    render: tools/site/render_multitenancy.py
   multitenant-database-design.html:
     kind: living
-    sources: [docs/30-design/tenancy/sql-and-migration-architecture.md, tools/site/render_database.py]
-    source_commit: 7b8bfd46505b2be3f4121ad3f04e7b8b5165114c
+    sources:
+      - docs/30-design/tenancy/sql-and-migration-architecture.md
+      - tools/site/render_database.py
+      - docs/30-design/tenancy/contracts.md
+      - docs/30-design/tenancy/decisions-in-force.md
+    source_commit: 783f811ef184c0068c38193168448454dd39492c
     render: tools/site/render_database.py
   nightscout-ecosystem-programme.html:
     kind: living
@@ -55,7 +68,7 @@ pages:
   nightscout-next-gen-platform.html:
     kind: living
     sources: [docs/30-design/platform/next-gen-platform-plan.md, docs/30-design/platform/next-gen-platform-plan.json]
-    source_commit: 40f3466471cba5c92d1fbe4088d0efcaff7eee60
+    source_commit: 783f811ef184c0068c38193168448454dd39492c
     render: tools/site/render_nextgen.py
   api-aid-commands-2025.html:
     kind: living

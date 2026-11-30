@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>How multitenant Nightscout works</title>
+<style>
+:root { color-scheme: light dark; --rule: #c5d1d3; --tint: #edf4f3; --link: #09566a }
+@media (prefers-color-scheme: dark) {
+  :root { --rule: #475e64; --tint: #1a3034; --link: #99d4dd }
+}
+* { box-sizing: border-box }
+body { font: 1rem/1.6 system-ui, sans-serif; margin: auto; padding: 1.2rem max(1rem, 4vw) 3rem; max-width: 56rem }
+h1,h2,h3 { line-height: 1.18; text-wrap: balance }
+h1 { font-size: clamp(2rem, 5vw, 3rem); max-width: 24ch }
+h2 { margin-top: 2.4rem; border-top: 1px solid var(--rule); padding-top: 1rem }
+h3 { margin-top: 1.8rem } table { border-collapse: collapse; width: 100%; overflow-wrap: anywhere }
+th,td { text-align: left; vertical-align: top; padding: .55rem; border-bottom: 1px solid var(--rule) }
+th,pre { background: var(--tint) } pre { overflow-x: auto; padding: .8rem; line-height: 1.45 }
+code,a { overflow-wrap: anywhere } a,summary { color: var(--link) } a { text-underline-offset: .12em }
+summary { cursor: pointer; font-weight: 600 } footer { border-top: 1px solid var(--rule); margin-top: 2rem }
+@media print { nav { display: none } pre { white-space: pre-wrap } }
+</style></head><body><main><h1 id="how-multitenant-nightscout-works">How multitenant Nightscout works</h1>
+<p><em>Living guide for contributors and operators. The <a href="../../docs/30-design/tenancy/contracts.html">component contracts</a> define the design. <a href="../../docs/00-overview/PROGRAMME-STATUS.html">Programme status</a> tracks qualification and release scope.</em></p>
+<p>A family running a single Nightscout site keeps its MongoDB store and its in-process display and alarm runtime. Multitenant mode lets many sites share API processes, workers and a PostgreSQL primary. Each site still has its own identity, credentials, records, settings and alarms. The modes share Nightscout handlers and clinical plugins. Compatibility follows the operations clients send and the results they rely on. <a href="../../docs/30-design/tenancy/single-and-multitenant-architecture.html#the-two-executable-paths">Mode comparison</a> · <a href="../../docs/30-design/tenancy/contracts.html#c4-record-identity-writes">C4(3–8), client writes and reads</a></p>
+<nav aria-label="On this page"><details><summary>On this page</summary><div class="toc">
+<ul>
+<li><a href="#who-handles-a-request">Who handles a request?</a></li>
+<li><a href="#from-an-upload-to-a-follower">From an upload to a follower</a></li>
+<li><a href="#what-stays-in-storage">What stays in storage?</a></li>
+<li><a href="#what-happens-during-restore">What happens during restore?</a></li>
+<li><a href="#how-roles-scale">How roles scale</a></li>
+<li><a href="#what-the-measurements-support">What the measurements support</a></li>
+</ul>
+</div>
+</details></nav><h2 id="who-handles-a-request">Who handles a request?</h2>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>What happens for one tenant</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Edge and public API</td>
+<td>A trusted host binding resolves a public name or alias to a stable tenant ID. Any equivalent API replica can handle a REST request. It verifies the credential and current permission for that tenant. REST v1/v2/v3 share one logical API. It owns ordinary clinical writes, including those forwarded from sockets.</td>
+</tr>
+<tr>
+<td>Evaluator</td>
+<td>The assigned evaluator runs the clinical plugins for accepted changes and when time alone makes work due. It keeps a bounded recent window, records completion and schedules eligible alarm delivery, including for tenants with no viewer connected.</td>
+</tr>
+<tr>
+<td>Realtime</td>
+<td>The edge sends each tenant's sockets to its owning worker. Realtime keeps a display window for watched tenants, builds frames and fans out authorized updates and alarms. It forwards socket mutations, acknowledgements and snoozes to the API under the socket's authority and relays the actual result.</td>
+</tr>
+<tr>
+<td>Tenant-admin</td>
+<td>An authenticated, tenant-bound owner listener manages the site's permitted settings and authority. The owner audience is separate from both the site's root data credential and operator authority.</td>
+</tr>
+<tr>
+<td>Private admin and maintenance</td>
+<td>The operator provisions tenants and runs lifecycle operations through a separate entrypoint. The deployment restricts its reachability, delivers scoped secrets and applies schema migrations before roles serve.</td>
+</tr>
+<tr>
+<td>Connector pool, when enabled</td>
+<td>Tenant-scoped actors poll upstream sources and upload through the clinical API. Their size also depends on upstream quotas. A connector following an upstream site generates input here. A follower reading this site's output is described below.</td>
+</tr>
+</tbody>
+</table>
+<p>Each tenant has its own root credential. The registry lives in PostgreSQL. Shared tables carry tenant identity. For clinical access, a transaction binds the resolved tenant and PostgreSQL enforces row-level security (RLS). An unbound clinical read sees no tenant rows. A credential for one tenant fails on another. Serving logins neither own tables nor bypass RLS. Realtime has a tenant-bound, read-only window role. The evaluator reads clinical rows under the same tenant boundary. <a href="../../docs/30-design/tenancy/contracts.html#c6-isolation">C6(1–3,7)</a> · <a href="../../docs/30-design/tenancy/decisions-in-force.html#roles-listeners-and-horizontal-shape">Roles and listeners</a> · <a href="../../docs/30-design/tenancy/decisions-in-force.html#tenant-registry-resolution-ingress-and-provisioning">Tenant resolution</a></p>
+<p><strong>Adopted for the round-6 catalogue cut.</strong> A trusted evaluator must discover <em>which tenants</em> have work. On the named operational tables, forced RLS stays enabled. A policy scoped to the evaluator's trusted logins permits cross-tenant operational reads, including checkpoint, notification-discovery, lifecycle, clock and configuration state. Checkpoint updates have limited column grants and must match the tenant of the originating read. Notification writes retain their tenant binding. Clinical data and other roles keep their tenant policies. <a href="../../docs/30-design/tenancy/contracts.html#c6-isolation">C6(3–4)</a> · <a href="../../docs/30-design/tenancy/contracts.html#c3-storage-catalogue">C3(1)</a></p>
+<h2 id="from-an-upload-to-a-follower">From an upload to a follower</h2>
+<p><strong>Current contract, including the round-5 delivery changes.</strong> A successful API transaction stores the records, advances the tenant's write clock and marks evaluator work pending. The clock orders changes for v3 history. Event time still describes when the reading or treatment occurred. The pending mark lets the evaluator recover work if a wake-up is lost. <a href="../../docs/30-design/tenancy/contracts.html#c2-evaluator-realtime">C2(1–3)</a> · <a href="../../docs/30-design/tenancy/contracts.html#c4-record-identity-writes">C4(5–6)</a></p>
+<pre><code>API commits records, history clock and pending work
+  ├─ wake evaluator → read pending work → commit result and next due time
+  │                                         └─ eligible alarm → notification handoff
+  └─ wake realtime  → read committed window changes → frame to authorized socket
+
+REST follower polls → API reads authorized output available at request time
+</code></pre>
+<p>The two wake-up calls are best effort. After a clock-moving commit the API sends a tenant-addressed clock-changed hint to the owning realtime worker. It carries no clinical data and needs no acknowledgement, retry or durable queue. An evaluator wake can also prompt realtime to read, and a five-second check catches a missed hint. The evaluator independently sweeps pending work. Supported import or maintenance writers use the shared notification helper or finish with a tenant re-sweep. <a href="../../docs/30-design/tenancy/contracts.html#c2-evaluator-realtime">C2(1,5–6)</a></p>
+<p>Realtime reads the changes since its window's <code>srvModified</code> floor. A physical delete stamps the clock and forces a fresh window. First load, a restore-generation or settings-identity change, a row beyond the snapshot floor and a periodic self-check also trigger counted full reads. A leading-edge debounce groups updates per tenant with a 250 ms wait and a five-second maximum. Each realtime replica allows one read in flight for a tenant and coalesces changes during that read into one follow-up. The single-site reload keeps its one-second wait. Realtime builds the display with the shared <code>ddata</code> code and sends the delta. Eligible v3 <code>/storage</code> subscribers can also receive a best-effort post-commit event containing the stored rows. <a href="../../docs/30-design/tenancy/contracts.html#c2-evaluator-realtime">C2(1,5)</a> · <a href="../../docs/30-design/tenancy/contracts.html#c3-storage-catalogue">C3(9)</a> · <a href="../../docs/30-design/tenancy/contracts.html#c4-record-identity-writes">C4(6)</a></p>
+<p>The evaluator records the input versions it finished, computed results, delivery revision and next due time. It conditionally commits against the versions it read and recomputes on a mismatch. The browser frame lives with realtime. A frame can reach the viewer before an alarm. Alarm requests are durable, retried and subject to current suppression. Acknowledging or snoozing applies tenant-wide through the original expiry. <a href="../../docs/30-design/tenancy/contracts.html#c2-evaluator-realtime">C2(2–4,6–10)</a> · <a href="../../docs/30-design/tenancy/contracts.html#c8-evaluator-memory">C8(1–2)</a></p>
+<h3 id="what-the-120-second-deadline-measures">What the 120-second deadline measures</h3>
+<p>Start the clock when the server <strong>accepts the input</strong>. Durable evaluator output is due within 120 seconds. <strong>Every enabled follower path must independently meet that deadline.</strong> For a connected socket, measure receipt of the frame. For an eligible alarm, measure delivery or handoff to the configured notification provider. Report the provider's onward delivery separately. For REST polling, measure when a fresh authorized request would return the output. The follower's chosen polling interval adds its own delay. A fresh REST result and a missing socket frame therefore yield a failed socket path. <a href="../../docs/30-design/tenancy/contracts.html#c2-evaluator-realtime">C2(10)</a> · <a href="../../docs/30-design/tenancy/contracts.html#c5-capacity-latency">C5(1)</a></p>
+<p><strong>Sizing signals.</strong> Report p95 by request class and stage. For uploads, report both acceptance-to-evaluator-output and acceptance-to-delivered-frame. Lost or uncertain accepted writes, late or missing output after drain, wrong, stale or foreign output, isolation or authorization failures, an unhealthy datastore, and an untyped, unknown or hard completion failure are correctness failures. These checks still apply during recovery. <a href="../../docs/30-design/tenancy/contracts.html#c5-capacity-latency">C5(1–4)</a></p>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>User-visible operation</th>
+<th style="text-align: right;">Nominal p95</th>
+<th style="text-align: right;">Planned peak p95</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T1 hot</td>
+<td>Entries, treatments and device-status uploads to evaluator output and delivered frames, socket updates</td>
+<td style="text-align: right;">≤1 s</td>
+<td style="text-align: right;">≤2 s</td>
+</tr>
+<tr>
+<td>T2 common reads</td>
+<td>Recent entries and treatments, profile, status, v3 last-modified sync</td>
+<td style="text-align: right;">≤1 s</td>
+<td style="text-align: right;">≤2 s</td>
+</tr>
+<tr>
+<td>T3 occasional</td>
+<td>Reports, range reads over days or weeks, edits, deletes and catch-up bursts</td>
+<td style="text-align: right;">≤5 s</td>
+<td style="text-align: right;">≤10 s</td>
+</tr>
+<tr>
+<td>T4 rare</td>
+<td>Deep history, restore, rebuild, cold load and slice-count changes</td>
+<td style="text-align: right;">Bounded and reported</td>
+<td style="text-align: right;">Bounded and reported</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-stays-in-storage">What stays in storage?</h2>
+<p>Entries and treatments store commonly queried fields in typed columns and preserve other fields in JSONB. Nightscout rebuilds the client document on read. An internal integer tenant key reduces storage overhead. Export keeps the stable tenant UUID so restore can map it back. <a href="../../docs/30-design/tenancy/contracts.html#c3-storage-catalogue">C3(2–5)</a> · <a href="multitenant-database-design.html">Database and component ownership diagrams</a> · <a href="../../docs/30-design/tenancy/sql-and-migration-architecture.html">SQL and migration detail</a></p>
+<p><strong>Current device-status contract.</strong> Hot storage keeps one row per document for at least the longest of 72 hours, the evaluator window and the display window. Recent reads and edits use these rows. Older data seals into one compressed row per tenant-day. A late arrival, edit, delete or restore affecting a sealed day rewrites that day. Reports can read ranges and v3 history can read changed days. Sealing preserves the documents and the policy keeps all ages. <a href="../../docs/30-design/tenancy/contracts.html#c1-devicestatus-stream">C1(1–6)</a></p>
+<p><strong>Adopted for round 6, required before the first production tenant.</strong> Routine folding moves to an hourly maintenance job. Kubernetes runs a CronJob with overlapping runs forbidden. Compose runs one looping service. The job starts off the five-minute grid, spreads daily work by tenant hash, pre-creates and attaches partitions, and drops an empty day only after checking it in the transaction holding the lock. A short lock timeout and jittered retry bound interference. If a future partition is missing, the default partition receives writes and maintenance health degrades while serving continues. <a href="../../docs/30-design/tenancy/contracts.html#c1-devicestatus-stream">C1(3)</a> · <a href="../../docs/30-design/tenancy/contracts.html#c7-round-process">C7(9)</a></p>
+<h2 id="what-happens-during-restore">What happens during restore?</h2>
+<p>An owner can pause a site. Uploads continue, reads and the UI are paused, and clinical evaluation and alarms stop. An operator can suspend it, which also refuses uploads. A refused data request receives HTTP 423 with the relevant paused or suspended reason. Deletion requires a request and operator confirmation. <a href="../../docs/30-design/tenancy/decisions-in-force.html#tenant-activity-and-deletion-lifecycle">Activity and deletion decisions</a> · <a href="../../docs/30-design/tenancy/contracts.html#c6-isolation">C6(5)</a></p>
+<p>For a restore, suspend the affected tenant, drain admitted work, replace its data under a generation fence, then activate it. A writer takes the tenant lock and checks the generation again before commit. A read can skip that lock only in a read-only repeatable-read transaction that sees its generation in the same snapshot. Realtime discards its old window on a generation change. Recovery advances public history so followers see corrections and deletions. Other tenants continue. Restore keeps the tenant ID, while a clone gets a new ID and secrets. Operational catalogues stay outside the per-tenant archive. Whole-installation backup and rollback belong to the deployment. <a href="../../docs/30-design/tenancy/contracts.html#c6-isolation">C6(5–6)</a> · <a href="../../docs/30-design/tenancy/contracts.html#c2-evaluator-realtime">C2(9)</a> · <a href="../../docs/30-design/tenancy/decisions-in-force.html#restore-and-recovery">Recovery decisions</a></p>
+<p>Nightscout is a secondary display. Before a restart, failover or restore, tell people relying on the site that displayed values and alarms may be late or missing. Their own device alarms remain their primary protection. <a href="../../docs/30-design/tenancy/operations-runbook.html">Operations runbook</a></p>
+<h2 id="how-roles-scale">How roles scale</h2>
+<p>API replicas are interchangeable. Evaluator and realtime each divide tenants into a fixed number of slices, called K. For each role, a hash of the tenant ID and that role's K select one owner. A StatefulSet ordinal identifies the slice, and socket routing uses the same assignment. A new tenant can join a running slice. Changing K requires a planned restart with matching routes. The contract allows 1–32 evaluator slices and 1–8 realtime slices. Evaluators size for work and resident memory on the busiest slice. A lower resident limit saves memory at the cost of rebuilding evicted windows. Realtime sizes for watched tenants, window-read CPU and sockets. Kubernetes schedules workloads from their resource requests. One dedicated PostgreSQL primary grows vertically. <a href="../../docs/30-design/tenancy/contracts.html#c2-evaluator-realtime">C2(1,7)</a> · <a href="../../docs/30-design/tenancy/contracts.html#c5-capacity-latency">C5(3,6)</a> · <a href="../../docs/30-design/tenancy/contracts.html#c8-evaluator-memory">C8(1–5)</a></p>
+<p><strong>Adopted for the round-6 catalogue cut.</strong> Node and PostgreSQL will use the same hash-prefix range rule, so an evaluator can read its slice through an index. All roles change rules together at a planned restart. <a href="../../docs/30-design/tenancy/contracts.html#c3-storage-catalogue">C3, round-6 slice rule</a></p>
+<p>Each process shares bounded database pools across its tenants. Size PostgreSQL's connection limit from the sum of all pool ceilings multiplied by replica counts, plus fixed side connections, transient connections, reserved slots and headroom. Recalculate when replicas or K change. Extra API connections are useful only if the database can serve the read workload. <a href="../../docs/30-design/tenancy/contracts.html#c5-capacity-latency">C5(6)</a> · <a href="../../docs/30-design/tenancy/decisions-in-force.html#platformapplication-boundary-startup-and-simplification">Deployment and connection-pool decisions</a></p>
+<p><strong>Current API rollout contract.</strong> Run at least two API replicas with a RollingUpdate Deployment and a PodDisruptionBudget. During a roughly five-second manifest <code>preStop</code> sleep the pod keeps serving while endpoint changes propagate. On SIGTERM the application closes its listener, finishes in-flight work, closes idle keep-alives and exits by its drain deadline. Set <code>maxUnavailable: 0</code> and allow more termination grace than the sleep plus drain. Report refusals, uncertain writes and recovery through a rollout. <a href="../../docs/30-design/tenancy/contracts.html#c5-capacity-latency">C5(1,6)</a></p>
+<h3 id="planning-a-change-to-replica-counts">Planning a change to replica counts</h3>
+<p>Suppose viewers are getting frames late while recent REST reads are fast. Trace one accepted write to the socket and compare frame lag by realtime slice with evaluator completion lag. If a realtime slice exhausts its CPU building windows, another API pod consumes more database connections and leaves the same worker serving those viewers. The deployment choices are to give realtime more CPU or to increase its K at a planned restart. For the latter, match the edge routes to the new owners, budget their database connections, and account for sockets reconnecting to cold windows. A ready pod can take traffic while tenant windows warm with bounded concurrency. Pace the rollout by that warm-up time and spread retries with jitter. <a href="../../docs/30-design/tenancy/contracts.html#c2-evaluator-realtime">C2(5–7)</a> · <a href="../../docs/30-design/tenancy/contracts.html#c5-capacity-latency">C5(2,3,6)</a> · <a href="../../docs/30-design/tenancy/contracts.html#c7-round-process">C7(9)</a></p>
+<p>Kubernetes supplies placement, endpoint updates, workload replacement and scheduled jobs. PostgreSQL supplies transactions, row policies and locks. Nightscout resolves tenant authority and worker ownership, checks the restore generation, and observes delivery at the follower. Use those boundaries to predict what a change will affect. Measure the uncertain parts on the selected workload. <a href="../../docs/30-design/tenancy/decisions-in-force.html#deployment-repository-and-kubernetes">Deployment decisions</a> · <a href="../../docs/30-design/tenancy/contracts.html#c6-isolation">C6(2–5)</a> · <a href="../../docs/30-design/tenancy/contracts.html#c7-round-process">C7(3)</a></p>
+<h2 id="what-the-measurements-support">What the measurements support</h2>
+<p><strong>Measured in synthetic runs, 2026-11-30.</strong> A one-tenant Compose test with realtime K=1 and the evaluator stopped measured lone-write-to-frame p95 of 124 ms with the hint (core <code>470eafa7c</code>) and 3,982 ms on its base (<code>771912e6b</code>). Removing the realtime target returned the delay to the base range. In a different test, the round-4 local cluster (core <code>e0faa2301</code>, deploy <code>4b85f3b</code>, evaluator K=3, realtime K=1) observed the 1,000-served point. At 2,000 served, 34 of 130 socket marks were late or missing while HTTP readers returned fresh data within 0.4 s. These runs answer different questions about wake-up latency and socket capacity. <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/5a5260026895c40f365e624f32ef6a2842c22a2b/docs/30-design/tenancy/execution-log.md#L1278">Local cluster evidence</a> · <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/5a5260026895c40f365e624f32ef6a2842c22a2b/docs/30-design/tenancy/execution-log.md#L1289">Single-tenant effect measurement</a></p>
+<p><strong>Qualification.</strong> Probe marked writes through the public API and observe enabled followers. Compare write stamps with completed checkpoints for durable evaluation. Missing evidence is unmeasured. The planned 3,000-tenant readiness case combines ordinary traffic, a migrating cohort, followers and unprimed catch-up on dedicated resources, with two fresh database materializations. The separate 5,000-to-10,000 benchmark doubles K at a planned restart. Those workloads require their own measurements. An operating envelope needs the candidate, workload, hardware, trust boundary and recovery evidence together. <a href="../../docs/30-design/tenancy/contracts.html#c5-capacity-latency">C5(1,3–5)</a> · <a href="../../docs/30-design/tenancy/production-critical-path.html#what-blocks-the-path-and-what-closes-it">Production criteria</a> · <a href="../../docs/00-overview/PROGRAMME-STATUS.html">Current qualification</a></p>
+<p><strong>Planning a deployment.</strong> Multiply measured per-operation costs by the expected mix of writes, reads, connected viewers, time-driven evaluations and connector polls. Compare predictions with observed CPU, memory and stage latency for each role, then refit. State workload assumptions explicitly. For example, C5 uses a 10% connector-follower share in its readiness fixture pending a census. Plan tenants per slice at 80% of the largest measured density meeting <em>both</em> T1 stages at planned peak and recovering from the planned restart within 120 s. <a href="../../docs/30-design/tenancy/contracts.html#c5-capacity-latency">C5(2–5,8)</a> · <a href="../../docs/30-design/tenancy/contracts.html#c7-round-process">C7(3,6)</a></p>
+<p>For disk, measure hot and sealed bytes per tenant-day, including indexes, on the same documents as single-site MongoDB with Snappy compression. Separate long and short histories. C3 treats its 1.2–2× MongoDB volume budget as a planning signal. Multiply each cohort's retained tenant-days by its measured rate, and budget separately for write-ahead logs, backups, copies and recovery space. Estimate monthly cost from that footprint, the fitted node shapes, networking and operating costs at the deployment's stated rates. Divide by the stated tenant population for a per-tenant estimate. History depth, active mix, spare capacity and recovery assumptions belong alongside the figure. <a href="../../docs/30-design/tenancy/contracts.html#c3-storage-catalogue">C3(5)</a> · <a href="../../docs/30-design/tenancy/contracts.html#c5-capacity-latency">C5(2–6)</a> · <a href="../../docs/30-design/tenancy/production-critical-path.html#where-provider-experience-changes-the-decisions">Deployment economics</a></p>
+<p><em>Design read-derived at alignment <code>454705a16c</code>, 2026-11-30. For milestone decisions, see the <a href="../../docs/30-design/tenancy/multitenant-delivery-dashboard.html">delivery dashboard</a>.</em></p></main><footer>
+<p><a href="../../docs/30-design/tenancy/how-multitenant-nightscout-works.html">Guide in the documentation</a>
+· Rendered from <code>783f811ef184c0068c38193168448454dd39492c</code></p></footer></body></html>
