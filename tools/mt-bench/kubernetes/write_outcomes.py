@@ -137,7 +137,13 @@ def readback(load, run):
                 elif row['outputOK'] and type(row['completed']) is int and type(row['observed']) is int:
                     # An end-of-drain level that covers the whole observed window
                     # covers every stored input in it, including coalesced writes.
-                    if stamp <= int(row['inputCheckpoint']) <= row['evaluated'] and stamp <= row['observed'] == row['completed']:
+                    # The work ledger is the proof: the completed cycle read up to
+                    # `evaluated` (the row's checkpoint) and completed every observed
+                    # version. The body's inputCheckpoint may be older: core keeps an
+                    # unchanged body (same computed results, so the same digest)
+                    # while it advances the clock (typed-checkpoint.js complete(),
+                    # contract C2(2)), e.g. after a note treatment.
+                    if int(row['inputCheckpoint']) <= row['evaluated'] and stamp <= row['evaluated'] and stamp <= row['observed'] == row['completed']:
                         covered = 'COVERED'
                     elif row['evaluated'] < stamp:
                         covered = 'MISSING'

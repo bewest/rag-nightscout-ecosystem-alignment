@@ -110,6 +110,25 @@ class Identity(unittest.TestCase):
         self.assertIn('durable-coverage-unmeasured',score()['unknowns'])
         print('fresh synthetic reducer control:',json.dumps(good,separators=(',',':')))
 
+    def test_a_retained_body_is_covered_by_the_work_ledger_and_an_unevaluated_write_is_not(self):
+        # Round 4 (C2(2)): unchanged computed results keep the older body (its inputCheckpoint) while the completed
+        # cycle advances the row's checkpoint and clock; the ledger covers every write up to that checkpoint.
+        body = lambda n: (f"projection=jsonb_set(jsonb_set(jsonb_set(projection,'{{0,output,inputCheckpoint}}','{n}'),"
+                          f"'{{0,output,checkpoint}}','{n}'),'{{0,output,result,checkpoint}}','{n}')")
+        self.pg.run_sql(f"UPDATE checkpoint.tenant_consumer_checkpoint SET {body(100)};")
+        self.capture('write-readback.jsonl',self.end)
+        retained = outcomes.score(self.out)
+        self.assertEqual((retained['verdict'], retained['documentCounts']['durable']), ('PASS', {'COVERED':4}), retained)
+        # Red: the completed cycle read only to 102, so the writes stamped 103 and 104 were never evaluated.
+        self.pg.run_sql(f"UPDATE checkpoint.tenant_consumer_checkpoint SET checkpoint=102,{body(102)};")
+        self.capture('write-readback.jsonl',self.end)
+        stale = outcomes.score(self.out)
+        self.assertNotEqual(stale['verdict'], 'PASS', stale)
+        self.assertNotEqual(stale['documentCounts']['durable'], {'COVERED':4}, stale)
+        print('retained-body control:', json.dumps({'retained': retained['documentCounts']['durable'],
+                                                    'unevaluated': stale['documentCounts']['durable'],
+                                                    'verdict': stale['verdict'], 'failures': stale.get('failures')}))
+
 
 if __name__ == '__main__':
     unittest.main()

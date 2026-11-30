@@ -17,7 +17,7 @@ function shouldPoll(w) {
 function observe(w, result, start) {
   w.semantic = result;
   if (result.ready) return;
-  const pending = ['M7_COMPLETION_PENDING','M7_COMPLETION_OUTPUT_CLOCK','M7_COMPLETION_FRAME',
+  const pending = ['M7_COMPLETION_PENDING','M7_COMPLETION_OUTPUT_CLOCK',
     'M7_COMPLETION_BG_NOW','M7_COMPLETION_STORED'];
   if (pending.includes(result.code) ||
       result.code === 'M7_COMPLETION_CLIENT' && result.clientFailure === 'M7_CLIENT_COUNT') {

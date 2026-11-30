@@ -23,8 +23,10 @@ SELECT json_build_object(
     AND o.output_identity ~ '^[a-f0-9]{64}$' AND o.output_digest ~ '^[a-f0-9]{64}$'
     AND body.output->'result'->>'progress' = 'level-window'
     AND body.output->'result'->>'generation' = l.generation::text
+    -- Contract C2(2): the stored output is the computed results (no browser frame, no window rows).
     AND jsonb_typeof(body.output->'result'->'properties') = 'object'
-    AND jsonb_typeof(body.output->'frame') = 'object'
+    AND jsonb_typeof(body.output->'result'->'emitted') = 'array'
+    AND jsonb_typeof(body.output->'result'->'requested') = 'array'
     AND body.output->>'inputCheckpoint' = body.output->'result'->>'checkpoint'
     AND CASE WHEN body.output->>'inputCheckpoint' ~ '^(0|[1-9][0-9]{0,18})$'
              THEN (body.output->>'inputCheckpoint')::numeric BETWEEN 0 AND o.checkpoint ELSE false END

@@ -150,17 +150,30 @@ function assess(row,witness,clients,expected,config){
  const stored=row.stored?.filter(doc=>doc.date===witness.date);
  if(stored?.length!==1||typeof stored[0]._id!=='string')return no('M7_COMPLETION_STORED');
  const doc=stored[0],same=sgv=>String(sgv?._id)===doc._id&&sgv.mills===doc.date&&sgv.mgdl===doc.sgv;
- // The bounded materializer publishes completed frames, without duplicating raw rows.
- if(!output.frame?.sgvs?.some(same))return no('M7_COMPLETION_FRAME');
- // Source bgnow.analyzeBucket averages valid mg/dl SGVs (>39). Check that
- // completed clinical value against its actual output bucket and frame. This
- // is a selected property witness, not equivalence for every clinical plugin.
- const bg=output.result.properties.bgnow,valid=bg?.sgvs?.filter(sgv=>Number.isFinite(sgv.mgdl)&&sgv.mgdl>39);
- if(!valid?.length||!Number.isFinite(bg.mean)||valid.some(sgv=>!output.frame.sgvs.some(frame=>String(frame._id)===String(sgv._id)&&frame.mills===sgv.mills&&frame.mgdl===sgv.mgdl)))return no('M7_COMPLETION_BG_NOW');
+ // Contract C2(2) (round 4): the stored output holds the computed results, not
+ // the browser frame or window rows (core typed-checkpoint.js deletes frame,
+ // rows and encodedRows). The clinical witness is the computed BG-now bucket
+ // against the stored write. Source bgnow.fillBuckets puts every SGV with
+ // mills in [L-150 s, L+150 s] into the first bucket, L being the newest SGV
+ // not after the evaluation time, so a stored write the completed clock covers
+ // and that lies inside that range must be in the bucket exactly as stored.
+ // An older write (a newer reading moved the bucket on) is covered by the
+ // clock only and is labelled so (bgNowWitness 'superseded').
+ const bg=output.result.properties.bgnow;
+ if(!bg||typeof bg!=='object'||!Array.isArray(bg.sgvs)||!bg.sgvs.length||!bg.sgvs.every(sgv=>sgv&&Number.isFinite(sgv.mills)))return no('M7_COMPLETION_BG_NOW');
+ const newest=Math.max(...bg.sgvs.map(sgv=>sgv.mills));
+ // The evaluation that covers the write saw it: its newest reading is not older.
+ if(newest<doc.date)return no('M7_COMPLETION_RESULT_STALE');
+ const inBucket=doc.date>=newest-150000;
+ if(inBucket&&!bg.sgvs.some(same))return no('M7_COMPLETION_RESULT');
+ // Source bgnow.analyzeBucket averages valid mg/dl SGVs (>39). A selected
+ // property witness, not equivalence for every clinical plugin.
+ const valid=bg.sgvs.filter(sgv=>Number.isFinite(sgv.mgdl)&&sgv.mgdl>39);
+ if(!valid.length||!Number.isFinite(bg.mean))return no('M7_COMPLETION_BG_NOW');
  const mean=valid.reduce((sum,sgv)=>sum+sgv.mgdl,0)/valid.length,last=valid.reduce((a,b)=>a.mills>=b.mills?a:b);
  if(Math.abs(bg.mean-mean)>1e-9||bg.mills!==last.mills||bg.last!==last.mgdl)return no('M7_COMPLETION_BG_NOW');
  const client=require('./client-delivery.cjs').assess(clients,expected,doc,expected===0?{}:witness);
  if(!client.ready)return {...no('M7_COMPLETION_CLIENT'),clientFailure:client.code};
- return {ready:true,...(coverage?{nativeCoverage:coverage.coverage,completedInputFloor:coverage.completedInputFloor,outputInputFloor:coverage.outputInputFloor}:{}),tenant:row.tenant,storedId:doc._id,storedSgv:doc.sgv,completedClock:state.completed.clock,observedClock:state.observed.clock,outputRevision:output.outputRevision,contentDigest:output.contentDigest,clients:clients.length,bgNowMean:bg.mean,clinicalScope:'BG-now selected-bucket mean/last consistency; remaining clinical properties unassessed'};
+ return {ready:true,...(coverage?{nativeCoverage:coverage.coverage,completedInputFloor:coverage.completedInputFloor,outputInputFloor:coverage.outputInputFloor}:{}),tenant:row.tenant,storedId:doc._id,storedSgv:doc.sgv,completedClock:state.completed.clock,observedClock:state.observed.clock,outputRevision:output.outputRevision,contentDigest:output.contentDigest,clients:clients.length,bgNowMean:bg.mean,bgNowWitness:inBucket?'stored-write-in-bucket':'superseded',clinicalScope:'BG-now bucket holds the stored write when in range; mean/last consistency; remaining clinical properties unassessed'};
 }
 module.exports={source,prepare,query,writerBaseline,assess,assessDurable:(row,witness,config)=>assess(row,witness,[],0,config)};

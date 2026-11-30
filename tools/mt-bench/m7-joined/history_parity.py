@@ -156,7 +156,7 @@ def mask_output(value):
 
 
 def evaluator_output(row):
-    """The completed evaluator output on a work row (frame and result), masked, or None."""
+    """The completed evaluator output on a work row (its computed results), masked, or None."""
     projection = row.get('projection')
     if not projection:
         return None
@@ -398,7 +398,9 @@ def control(B, kind):
     if kind == 'evaluator-output':
         tenant = next(iter(B['evaluatorOutputs']))
         out = json.loads(B['evaluatorOutputs'][tenant][0])
-        out[0]['output']['frame']['sgvs'] = out[0]['output']['frame']['sgvs'][1:]
+        # Contract C2(2): the stored output is the computed results (no frame); drop one reading from BG-now.
+        bgnow = out[0]['output']['result']['properties']['bgnow']
+        bgnow['sgvs'] = bgnow['sgvs'][1:]
         B['evaluatorOutputs'][tenant][0] = json.dumps(out, sort_keys=True, separators=(',', ':'))
         return B
     raise SystemExit('M7_PARITY_CONTROL_TARGET_MISSING:' + kind)
