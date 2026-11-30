@@ -73,10 +73,11 @@ single-site MongoDB behaviour is unchanged.*
 
 1. **Writer:** the api is the only writer of tenant data. It sets the pending mark in the write transaction and,
    after commit, hints the owning evaluator; a slow sweep recovers missed hints. For v3 `/storage` socket events it also
-   sends the stored rows to the owning realtime (best-effort). Realtime's prompt wake for frames is the evaluator's
-   tenant wake, with a 5 s level pass as the fallback; there is no general api→realtime write hint in round 4
-   *(corrected 2026-11-29: an earlier text said the api hints realtime after every commit; a general hint is batched
-   for the round-4 freeze)*. A non-api writer calls the post-commit helper or ends with a per-tenant re-sweep; raw SQL
+   sends the stored rows to the owning realtime (best-effort). *Amended 2026-11-30 (maintainer, round-5 delta):* every
+   commit that moves a tenant's write clock also sends a best-effort `changed` hint naming the tenant to the owning
+   realtime, from the same post-commit sender (no ACK, retry or durable state; hint fields never applied as data);
+   the evaluator's tenant wake stays as a second trigger and the 5 s level pass as the fallback *(round 4 had no
+   general api→realtime hint; corrected 2026-11-29)*. A non-api writer calls the post-commit helper or ends with a per-tenant re-sweep; raw SQL
    writes are unsupported. Notifications are never emitted from a write trigger. Evaluator and realtime ownership is
    static: `slice(hash(tenant), K)`, with matching proxy routes; running processes pick up a newly provisioned tenant
    without a restart.
@@ -98,7 +99,8 @@ single-site MongoDB behaviour is unchanged.*
    reads the window in full on first load, a restore generation change, a settings identity change (settings version
    and policy generation), a delete stamp (C4(6)), a row above the snapshot's floor, and a periodic self-check;
    full-read reasons are counted (C3(9)). It builds the frame with the shared `ddata` module and sends deltas with
-   `calcDelta`. Reads are debounced per tenant (leading edge, 1 s, 5 s maximum, as single site's data reload), at most
+   `calcDelta`. Reads are debounced per tenant (leading edge, 250 ms wait, 5 s maximum; *amended 2026-11-30, maintainer,
+   round-5 delta:* single site's data reload keeps 1 s, a timing-only difference), at most
    one is in flight per tenant per replica, and changes during a read coalesce into one follow-up. Rebuilding the
    whole frame and running the plugin pass per read is accepted for round 5 as a reported signal (realtime CPU per
    write); a frame-only build is the next step if realtime CPU binds. Round 4's code re-reads the whole window. *(Clarified 2026-11-29 after review finding F1: a
@@ -145,9 +147,8 @@ single-site MongoDB behaviour is unchanged.*
   - The window role's name and declaration (S4a step 1).
   - The jitter bound for reconnect storms: accepted 2026-11-29 as a constant, 0–1000 ms on a tenant's cold first read,
     only while every refresh slot is busy.
-  - A general api→realtime `changed` hint from the existing post-commit sender, so frames follow any write without
-    waiting for the evaluator's wake. *Deferred to K5 (2026-11-30):* it changes latency only; reopen if K5's realtime
-    frame lag p95 under load, with realtime K ≥ 2, exceeds C5(2)'s display level.
+  - ~~A general api→realtime `changed` hint, deferred to K5~~ *Approved 2026-11-30 (maintainer), built in the round-5
+    delta before K5; now in C2(1).* K5 reports frame-lag p95 beside evaluator p95 per slice.
   - *Candidate, recorded (maintainer, 2026-11-30):* an authority-changed hint from the same post-commit helper to
     `realtime[slice(t)]`, which then rechecks that tenant's sockets at once, so the periodic socket recheck becomes a
     slower resync (no version column, no change capture: the hint carries no data). It would make socket revocation
@@ -161,8 +162,10 @@ single-site MongoDB behaviour is unchanged.*
     socket-recheck credential reads per second (authority hint); authority statements' page share and PostgreSQL CPU
     (authorization cache).
   - *Approved for round 5 (maintainer, 2026-11-30; now in C2(5)):* window re-reads are debounced per tenant as single site coalesces
-    its data reload (leading edge, 1 s wait, 5 s maximum wait; `lib/server/bootevent.js:361-385` at official
-    `ca1652d60`), beside the existing one-in-flight guard of (5).
+    its data reload (leading edge, 5 s maximum wait; `lib/server/bootevent.js:361-385` at official `ca1652d60`), beside
+    the existing one-in-flight guard of (5). *Amended 2026-11-30 (maintainer):* the wait is 250 ms in multitenant
+    (single site 1 s), so T1 delivery (C5(2)) is sub-second once the `changed` hint removes the evaluator from the
+    frame path.
 
 ## <a id="c3-storage-catalogue"></a>C3 — Storage catalogue invariants
 
@@ -333,15 +336,23 @@ single-site MongoDB behaviour is unchanged.*
    and `k-ladder-before-paid` are superseded. Everything else is a reported figure, and a missing signal is
    `UNMEASURED`, never green.
 2. **Signals** are reported, not gated:
-   - write-to-delivered-frame latency per stage (accepted → evaluator output → delivered frame), against nominal p95
-     2–5 s (sub-second is the stretch) and the 30 s heavy-load marker;
+   - latency per stage (accepted → evaluator output → delivered frame) and per request class, against the **latency
+     tiers** *(amended 2026-11-30, maintainer; replaces "nominal p95 2–5 s, sub-second the stretch" and the 30 s
+     marker)*. Rarer use may take longer; common hot paths are fast, as single site delivers in about a second:
+     - **T1 hot:** uploads (entries, device status, treatments) → delivered frame and → evaluator output; socket
+       updates to followers. p95 ≤ 1 s nominal, ≤ 2 s at planned peak.
+     - **T2 common reads:** v1 recent entries and treatments, profile, status, v3 `lastModified` sync. ≤ 1 s / ≤ 2 s.
+     - **T3 occasional:** range reads over days or weeks, reports, edits and deletes, catch-up bursts. ≤ 5 s / ≤ 10 s.
+     - **T4 rare:** deep history, restore, rebuild, cold load after restart, K change. Bounded and reported.
+     The tiers are sizing inputs and signals; none fails a run (C5(1));
    - WAL per tenant-day; bytes per tenant-day; pages per statement; 5xx; CPU and memory per role against prediction;
      convergence signals (C7(6)).
 3. **K sizing:** planned tenants per slice is 0.8 × the largest measured density that meets the level for the case and
-   recovers from a planned restart inside 120 s. Since frames no longer wait for the evaluator (C2(6)), the level applies
-   to the accepted write → evaluator output stage (alarms and computed output); display latency is realtime's own
-   signal. The level is 5 s for the 3k readiness case (provisional: the maintainer chooses from K4's measured cost
-   curve before the paid run) and 30 s for the 5k → 10k benchmark. The level sets provisioning only; it never fails a
+   recovers from a planned restart inside 120 s. *Amended 2026-11-30 (maintainer):* the level is T1 at planned peak
+   (C5(2): p95 ≤ 2 s) for both T1 stages, evaluator output and delivered frame, for the 3k readiness case and the
+   5k → 10k benchmark alike (replaces 5 s and 30 s; K4's fit gave the same nodes at 3k for every level from 1 s to
+   30 s, read-derived). Each role's density comes from the capacity model's per-operation costs and the workload mix,
+   refitted from every campaign. The level sets provisioning only; it never fails a
    run (C5(1)). Each join that lowers cost per cycle re-measures the density. K changes only by a planned restart.
 4. **Readiness:** 3,000 tenants on paid dedicated nodes, after the prepaid pair's two cases: storage at scale (no
    evaluator), and one 200–500-tenant full-stack shake-out. *Amended 2026-11-29 (maintainer):* storage at scale runs on
@@ -351,7 +362,8 @@ single-site MongoDB behaviour is unchanged.*
    deep slice (C5(5) exception: depth is not its question). The benchmark is one fixed-shape 5k → 10k case per freeze;
    it blocks no migration wave; if 10k does not fit, the 5k point stands. The paid 3k readiness run is approved up to
    $20, stopping to report at $15 (maintainer, 2026-11-29, `MT-R4-PAID-3K-APPROVAL`); the benchmark returns with its own
-   figures if it does not fit. The 3k case is a nominal run with a migrating
+   figures if it does not fit. *Amended 2026-11-30 (maintainer):* the benchmark doubles K between its 5k and 10k points
+   with a planned restart, so it measures scaling across slices and the K-change restart. The 3k case is a nominal run with a migrating
    cohort loading history, the follower pool polling, and an unprimed catch-up. Spending needs an approved plan and
    budget. *Amended 2026-11-30 (maintainer): round 5 is pulled forward. The paid 3k readiness run, and the
    performance and data-volume closure (`perf-volume-closure`), move to the round-5 candidate, so one campaign qualifies
@@ -374,7 +386,9 @@ single-site MongoDB behaviour is unchanged.*
    target. `max_connections` comes from the declared connection budget. Evaluator K is 1–32 and realtime K 1–8. The api
    is a `RollingUpdate` Deployment of two or more replicas with a PodDisruptionBudget. *Amended 2026-11-30
    (maintainer):* realtime is sized by watched tenants (it holds a tenant only while it has sockets, C2(7)), at about
-   3.7–5 MiB per watched tenant (read-derived, round 5 measures heap per watched tenant); it scales vertically by its
+   3.7–5 MiB per watched tenant (read-derived, round 5 measures heap per watched tenant) *and (amended 2026-11-30,
+   maintainer) by CPU per window read and per watched socket, fitted from K5 (K4's realtime saturated at K = 1)*; it
+   scales vertically by its
    requests and horizontally by raising realtime K with a planned restart (static hash ownership), with no new
    parameter.
 7. **The utilization curve** (maintainer, 2026-11-29; local H4/K4 brief): K4 reports p95 against slice utilization,
