@@ -414,6 +414,13 @@ single-site MongoDB behaviour is unchanged.*
    autovacuum on the large tables and a warm volume, and api connections are not added until read latency is within
    target. `max_connections` comes from the declared connection budget. Evaluator K is 1–32 and realtime K 1–8. The api
    is a `RollingUpdate` Deployment of two or more replicas with a PodDisruptionBudget. *Amended 2026-11-30
+   (maintainer), the standard Kubernetes shutdown pattern for api:* the app drains on SIGTERM (closes its listener,
+   finishes in-flight requests, closes idle keep-alives, exits by its deadline); the manifest carries a `preStop` sleep of
+   about 5 s, during which the pod keeps serving while endpoints update, `maxUnavailable: 0`, and
+   `terminationGracePeriodSeconds` above sleep plus drain. Kubernetes timing lives in the manifest, not the app; probes,
+   the PodDisruptionBudget and other rollout defaults are unchanged. Availability during a rollout stays a reported
+   signal (502/504, uncertain writes), confirmed by K5's restart segment. Basis (measured, K4 2026-11-30): 19 × 502 and
+   19 × 504 in K4's rolling-restart segment. *Amended 2026-11-30
    (maintainer):* realtime is sized by watched tenants (it holds a tenant only while it has sockets, C2(7)), at about
    3.7–5 MiB per watched tenant (read-derived, round 5 measures heap per watched tenant) *and (amended 2026-11-30,
    maintainer) by CPU per window read and per watched socket, fitted from K5 (K4's realtime saturated at K = 1)*; it
