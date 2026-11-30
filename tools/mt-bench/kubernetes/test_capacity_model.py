@@ -18,6 +18,7 @@ import backtest
 import capmodel
 import case_file
 import k_receipt
+import mixmap
 import prediction
 import receipt_drivers
 import rehearse
@@ -225,6 +226,19 @@ class CapacityModelField(unittest.TestCase):
         runtime = Path(self.tmp.name) / 'empty' / 'runtime'
         runtime.mkdir(parents=True)
         self.assertEqual(k_receipt.capacity_score({}, runtime)['verdict'], 'UNMEASURED')
+
+
+class WorkloadMixKeyMap(unittest.TestCase):
+    def test_wm_mix_feeds_the_model_by_key_map_keeping_its_labels(self):
+        got = mixmap.build(2690)['mix']['families']['served']['rates']
+        self.assertAlmostEqual(got['read_v3_sync']['perHour'], 0.273 * 0.5 * 12 * 2)    # AAPS share x polling share x chains/h x 2 requests
+        self.assertAlmostEqual(got['read_range_90d']['perHour'], 2 * 0.142857 / 24, places=6)
+        self.assertAlmostEqual(got['catchup_burst']['perHour'], 2 / 2690)                # one event per 1,800 s for the run
+        self.assertEqual({r['label'] for r in got.values()}, {'assumed'})
+        # a config-only question: the model accepts the addition for every class it names
+        cfg = capmodel.load_scenario(CM / 'scenarios/k5-predictions.yaml')
+        capmodel.merge(cfg, mixmap.build(2690))
+        capmodel.evaluate(cfg)
 
 
 @unittest.skipUnless(K4_RUN.exists() and shutil.which('docker'), 'retained K4 run or docker not available')

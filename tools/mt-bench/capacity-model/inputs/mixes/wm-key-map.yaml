@@ -1,0 +1,18 @@
+# Key map: R5-WM's client mix (kubernetes/workloads/client-mix-v1.json) -> this model's operation classes and families.
+# mixmap.py reads the mix file and this map and writes a mix addition (merge after k4-looping-v2.yaml). Rates, labels and
+# sources come from the mix file; only the mapping and the three population facts below live here.
+mixFile: kubernetes/workloads/client-mix-v1.json      # relative to tools/mt-bench
+population:
+  aapsShare: {value: 0.273, label: read-derived, source: 'WM handoff: 817 of 2,990 served at cgmOnlyPercent 20 (looping_driver.kind_counts)'}
+map:
+  # chain classes: one chain per AAPS devicestatus cycle for the polling share; each op in the chain is one request
+  v3_last_modified: {op: read_v3_sync, family: served, shape: chain, requestsPerChain: ops}
+  v3_history:       {op: read_v3_history, family: served, shape: chain, requestsPerChain: ops}
+  # range reads: perTenantPerDay per op, summed over the ops that map to the model class (spanDays selects the class)
+  range_read:
+    family: served
+    shape: perTenantPerDay
+    byOp: {lf14_entries: read_range_14d, lf14_treatments: read_range_14d, report_entries: read_range_14d, report_treatments: read_range_14d,
+           report_devicestatus: read_range_14d, lf90_entries: read_range_90d, lf90_treatments: read_range_90d}
+  # backlog: one event per everySeconds per run (a fleet rate), spread over the served tenants
+  backlog: {op: catchup_burst, family: served, shape: fleetEvery}
