@@ -142,6 +142,9 @@ single-site MongoDB behaviour is unchanged.*
     only while every refresh slot is busy.
   - For the freeze: a general api→realtime `changed` hint from the existing post-commit sender, so frames follow any
     write without waiting for the evaluator's wake.
+  - *Approved for round 5 (maintainer, 2026-11-30):* window re-reads are debounced per tenant as single site coalesces
+    its data reload (leading edge, 1 s wait, 5 s maximum wait; `lib/server/bootevent.js:361-385` at official
+    `ca1652d60`), beside the existing one-in-flight guard of (5).
 
 ## <a id="c3-storage-catalogue"></a>C3 — Storage catalogue invariants
 
@@ -294,7 +297,10 @@ single-site MongoDB behaviour is unchanged.*
    $20, stopping to report at $15 (maintainer, 2026-11-29, `MT-R4-PAID-3K-APPROVAL`); the benchmark returns with its own
    figures if it does not fit. The 3k case is a nominal run with a migrating
    cohort loading history, the follower pool polling, and an unprimed catch-up. Spending needs an approved plan and
-   budget.
+   budget. *Amended 2026-11-30 (maintainer): round 5 is pulled forward. The paid 3k readiness run, and the
+   performance and data-volume closure (`perf-volume-closure`), move to the round-5 candidate, so one campaign qualifies
+   the end state. K4's local shake-out on the round-4 freeze with the H4b harness is the measured baseline; it spends
+   nothing.*
 5. **Fixtures:** one per catalogue, with a deep slice of 100 tenants at 365 days. Followers are 10 % (an assumption,
    until a census).
 6. **Deployment shape:** resource requests follow typical use, and the scheduler decides placement. One PostgreSQL
