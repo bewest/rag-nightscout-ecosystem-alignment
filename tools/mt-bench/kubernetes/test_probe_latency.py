@@ -1,0 +1,54 @@
+"""Probe-clock delivered latency: marks seen by followers, and a mark never written is never green."""
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+import probe_latency
+
+RUN = 'probe-run'
+A, B = '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222'
+
+
+def write(d, writes, frames):
+    (d / 'runid').write_text(RUN)
+    rows = []
+    for tenant, key, started, accepted in writes:
+        rows.append(dict(run=RUN, tenant=tenant, domain='probe', key=str(key), startedAtMs=started, outcome='pending'))
+        rows.append(dict(run=RUN, tenant=tenant, domain='probe', key=str(key), startedAtMs=started, outcome='accepted',
+                         status=200, responseAtMs=accepted))
+    (d / 'probe-writes.jsonl').write_text(''.join(json.dumps(r) + '\n' for r in rows))
+    (d / 'viewer-frames.jsonl').write_text(''.join(json.dumps(dict(
+        event='viewer-frame', version=2, run=RUN, tenant=t, socket=0, atMs=at, keys={},
+        **({'documents': {'probe': [[k, '']]}} if k is not None else {}))) + '\n' for t, k, at in frames))
+
+
+class ProbeLatency(unittest.TestCase):
+    def score(self, writes, frames):
+        with TemporaryDirectory() as tmp:
+            write(Path(tmp), writes, frames)
+            return probe_latency.score(tmp)
+
+    def test_latency_is_first_sighting_minus_acceptance_with_bands(self):
+        r = self.score([(A, 1, 1000, 1020), (B, 2, 2000, 2010)],
+                       [(A, None, 500), (A, 1, 1900), (A, 1, 1800), (B, 2, 18010), (A, None, 200000)])
+        self.assertEqual((r['verdict'], r['counts']['DELIVERED'], r['p95Ms']), ('PASS', 2, 16000))
+        self.assertEqual({k: v['within'] for k, v in r['bands'].items()}, {'1s': 1, '2s': 1, '5s': 1, '15s': 1, '30s': 2})
+
+    def test_red_control_a_mark_never_written_is_never_green(self):
+        # The probe recorded an acceptance for a mark no follower ever receives (never written).
+        missing = self.score([(A, 1, 1000, 1020), (A, 99, 1000, 1020)], [(A, 1, 1500), (A, None, 200000)])
+        self.assertEqual((missing['verdict'], missing['counts']['MISSING']), ('FAIL', 1))
+        censored = self.score([(A, 1, 1000, 1020), (A, 99, 1000, 1020)], [(A, 1, 1500)])
+        self.assertEqual((censored['verdict'], censored['counts']['CENSORED']), ('UNMEASURED', 1))
+        self.assertEqual(self.score([], [(A, None, 1)])['verdict'], 'UNMEASURED')
+        late = self.score([(A, 1, 1000, 1020)], [(A, 1, 130000)])
+        self.assertEqual(late['verdict'], 'FAIL')
+
+    def test_a_frame_before_the_request_cannot_carry_the_write(self):
+        r = self.score([(A, 1, 1000, 1020)], [(A, 1, 900), (A, None, 200000)])
+        self.assertEqual(r['counts']['MISSING'], 1)
+
+
+if __name__ == '__main__':
+    unittest.main()
