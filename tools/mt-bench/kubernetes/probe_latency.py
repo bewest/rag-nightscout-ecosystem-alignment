@@ -16,7 +16,9 @@ needs no clock offset. Nothing reads the database or a stored frame.
 Per accepted mark: DELIVERED (latency known), LATE (first seen after the 120 s clinical deadline), MISSING (never seen
 and the frame ledger ran past the deadline), CENSORED (never seen, ledger ended before the deadline: UNMEASURED).
 Verdict: FAIL on any LATE or MISSING; UNMEASURED with no accepted mark, no follower of a written tenant, or any CENSORED;
-else PASS. p95 and the share within 1/2/5/15/30 s are reported, never gated (C5(1)).
+else PASS. p50, p95, p99 and the share within 0.5/1/2/5/15/30 s are reported, never gated (C5(1)); `n` is the sample
+size behind every percentile (a probe point holds on the order of 100-200 marks, so its p99 is the maximum or near it).
+With `tags` ({tenant: tag}) each transport also carries `byTag`: the same figures per tag (deep and shallow tenants; a tenant outside the tag map, such as a probe tenant, is 'untagged').
 
     python3 probe_latency.py LOAD_DIR [--run RUNID]   # prints probe-latency.json
 """
@@ -27,7 +29,7 @@ import sys
 from pathlib import Path
 
 DEADLINE_MS = 120000
-BANDS_MS = (1000, 2000, 5000, 15000, 30000)
+BANDS_MS = (500, 1000, 2000, 5000, 15000, 30000)
 
 
 def lines(path):
@@ -43,7 +45,18 @@ def pct(values, p):
     return s[min(len(s) - 1, max(0, math.ceil(p / 100 * len(s)) - 1))] if s else None
 
 
-def score(load, run=None):
+def band_name(edge):
+    return '%dms' % edge if edge < 1000 else '%ds' % (edge // 1000)
+
+
+def figures(lags):
+    n = len(lags)
+    return {'n': n, 'p50Ms': pct(lags, 50), 'p95Ms': pct(lags, 95), 'p99Ms': pct(lags, 99), 'maxMs': max(lags) if lags else None,
+            'bands': {band_name(b): {'within': sum(1 for v in lags if v <= b), 'share': round(sum(1 for v in lags if v <= b) / n, 4) if n else None}
+                      for b in BANDS_MS}}
+
+
+def score(load, run=None, tags=None):
     load = Path(load)
     run = run or (load / 'runid').read_text().strip()
     writes, started, refused = {}, {}, 0
@@ -122,12 +135,16 @@ def score(load, run=None):
             verdict = 'UNMEASURED'  # a realtime slice no follower socket observed
         else:
             verdict = 'PASS'
-        n = len(lags)
         result[name] = {'verdict': verdict, 'counts': counts, **({'byRealtimeSlice': by_owner} if members else {}), 'negative': sum(1 for v in lags if v < 0),
-                        'p50Ms': pct(lags, 50), 'p95Ms': pct(lags, 95), 'maxMs': max(lags) if lags else None,
-                        'bands': {'%ds' % (b // 1000): {'within': sum(1 for v in lags if v <= b),
-                                                        'share': round(sum(1 for v in lags if v <= b) / n, 4) if n else None}
-                                  for b in BANDS_MS}}
+                        **figures(lags)}
+        if tags is not None:
+            groups = {}
+            for r in rows.values():
+                if r[name]['state'] in ('DELIVERED', 'LATE'):
+                    groups.setdefault(tags.get(r['tenant'], 'untagged'), []).append(r[name]['latencyMs'])
+            result[name]['byTag'] = {tag: figures(v) for tag, v in sorted(groups.items())}
+            result[name]['byTag'].update({tag: {'verdict': 'UNMEASURED', 'reason': 'no probe mark of a %s tenant delivered' % tag, 'n': 0}
+                                          for tag in sorted(set(tags.values())) if tag not in groups})
     verdicts = [v['verdict'] for v in result.values()]
     verdict = 'FAIL' if 'FAIL' in verdicts else 'UNMEASURED' if 'UNMEASURED' in verdicts else 'PASS'
     # Top level keeps the socket figures (the original shape); each transport is under `transports`.

@@ -35,7 +35,14 @@ when a restart segment ran, so the restart is not in the steady figures.
                    round 5, defined in k_instr.py
   stageSplit       <case>/observer/podlogs CLINICAL_STAGE records joined with the driver's accepted writes and the M3 rows
                    (stage_split.py): accepted → evaluator output (per evaluator pod, the stage K is sized on), accepted →
-                   frame sent and accepted → delivered frame, each in the 2/4/5/10/30 s bands, window and restart segment
+                   frame sent and accepted → delivered frame, each in the 0.5/1/2/4/5/10/30 s bands, window and restart segment;
+                   `byTag` splits the steady window into deep and shallow tenants (deep_tags)
+  sliceRows, bindingResource, pagesByTag
+                   round 5 (lane HS), defined in k_signals.py: per-slice rows per role, the first-binding-resource line
+                   (pg_stat_activity wait-event samples in statements.jsonl, cluster CPU and throttling), the deep/shallow
+                   read pages (UNMEASURED with its reason)
+  probeLatency     probe_latency.py re-scored over the point's probe ledgers with the deep/shallow tags: p50, p95, p99 and
+                   the sample size n beside each, in the 0.5/1/2/5/15/30 s bands; the black-box check beside the m3 figure
 """
 import hashlib
 import json
@@ -43,6 +50,8 @@ from pathlib import Path
 
 import case_file
 import k_instr
+import k_signals
+import probe_latency
 import stage_split
 import tenant_sets
 
@@ -50,7 +59,7 @@ UNMEASURED = {'verdict': 'UNMEASURED'}
 NO_INSTRUMENT = {'verdict': 'NO-INSTRUMENT'}
 SIGNALS = ('roleUsage', 'blockReads', 'connections', 'wal', 'connectorPolls', 'followerLag', 'importThroughput',
            'stageSplit', 'clinicalTiming', 'evaluatorP95', 'isolation', 'restartSegment', 'realtimeCpuPerRead',
-           'socketEditDelete')
+           'socketEditDelete', 'sliceRows', 'bindingResource', 'pagesByTag', 'probeLatency')
 BLOCKS = {'blksRead': 'sum by (datname) (increase(pg_stat_database_blks_read[{w}s]))',
           'blksHit': 'sum by (datname) (increase(pg_stat_database_blks_hit[{w}s]))'}
 CONNECTIONS = {'max': 'max by (datname) (max_over_time(pg_stat_database_numbackends[{w}s]))',
@@ -299,15 +308,46 @@ def guarded(function, *args):
         return unmeasured(type(error).__name__)
 
 
-def point_signals(case_dir, load, local):
+def deep_tags(case, roster):
+    """{tenant id: 'deep' | 'shallow'} for the case's tenants: the fixture history spec of the base manifest names the deep-history
+    ordinals (m7-joined/looping_history_v2.roles) and the roster in host order maps ordinals to ids. None when the spec or the
+    roster cannot say, and the stage figures by tag then read UNMEASURED."""
+    try:
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'm7-joined'))
+        import looping_history_v2 as v2
+        history = read(case['base'])['standard']['profile']['history']
+        roles = v2.roles(history, case['tenants'])
+        by_host = sorted(roster, key=lambda row: row['host'])
+        return {by_host[i]['id']: ('deep' if role == 'deep' else 'shallow') for i, role in enumerate(roles)}
+    except Exception:   # no history spec in the base, a short roster: tags are a gap, never a guess
+        return None
+
+
+def harness_checkout():
+    """The harness checkout this receipt was built from (F34: every K5 record cites the branch head until it merges)."""
+    import subprocess
+    here = str(Path(__file__).resolve().parent)
+
+    def git(*args):
+        try:
+            return subprocess.run(['git', '-C', here, *args], capture_output=True, text=True, timeout=30, check=True).stdout.strip() or None
+        except Exception:
+            return None
+    return {'head': git('rev-parse', 'HEAD'), 'branch': git('rev-parse', '--abbrev-ref', 'HEAD'),
+            'dirty': bool(git('status', '--porcelain', '--', here))}
+
+
+def point_signals(case_dir, load, local, tags=None):
     window = steady_window(load)
     if window is None:
         return {'window': unmeasured('no window.json'), **{name: unmeasured('no window.json') for name in SIGNALS
                                                                if name != 'importThroughput'},
                 'importThroughput': NO_INSTRUMENT}
     import wal_lsn
-    split = stage_split.from_load(load, Path(case_dir) / 'observer' / 'podlogs')
+    split = stage_split.from_load(load, Path(case_dir) / 'observer' / 'podlogs', tags=tags)
     blocks, connections = prometheus(load, window, local)
+    rows, binding = hs_signals(case_dir, load, window, local)
     return {'window': window,
             # The cluster metrics stack's cAdvisor series when its snapshot was retained, else the kubectl top samples.
             'roleUsage': (role_usage_cluster(Path(case_dir) / 'cluster-tsdb.tar',
@@ -325,14 +365,53 @@ def point_signals(case_dir, load, local):
             'isolation': k_instr.isolation(load),
             'restartSegment': k_instr.restart_segment(load),
             'realtimeCpuPerRead': guarded(k_instr.realtime_cpu_per_read, load, window, local),
-            'socketEditDelete': k_instr.socket_edit_delete(load, window)}
+            'socketEditDelete': k_instr.socket_edit_delete(load, window),
+            'sliceRows': rows, 'bindingResource': binding, 'pagesByTag': k_signals.pages_by_tag(),
+            'probeLatency': guarded(probe_summary, load, tags)}
 
 
-def signals(runtime, local=None):
+def probe_summary(load, tags):
+    if not (load / 'probe-writes.jsonl').is_file() or not (load / 'runid').is_file():
+        return unmeasured('no probe-writes.jsonl or runid')
+    score = probe_latency.score(load, tags=tags)
+    keep = ('verdict', 'counts', 'n', 'p50Ms', 'p95Ms', 'p99Ms', 'maxMs', 'bands', 'byTag')
+    return {'verdict': 'OBSERVED', 'probeVerdict': score['verdict'], 'acceptedMarks': score['acceptedMarks'],
+            'transports': {name: {k: v[k] for k in keep if k in v} for name, v in score['transports'].items()}}
+
+
+def hs_signals(case_dir, load, window, local):
+    """Per-slice rows and the binding-resource line (k_signals.py) from the point's load snapshot, the cluster snapshot and
+    statements.jsonl; each input absent is named in the line."""
+    receipt = read(load / 'metrics-snapshot.json')
+    archive = load / (receipt or {}).get('file', 'metrics-tsdb.tar')
+    if not receipt or receipt.get('verdict') != 'OBSERVED' or not archive.is_file():
+        gap = unmeasured('no retained metrics snapshot')
+        return gap, k_signals.binding_resource(gap, k_signals.activity(load / 'statements.jsonl', window), None)
+    try:
+        server = local(archive)
+        try:
+            rows = k_signals.slice_rows(server, window, read(load / 'viewer-owners.json'))
+        finally:
+            server.close()
+        figures = None
+        namespace = (read(load / 'before.json') or {}).get('namespace', {}).get('name')
+        if (Path(case_dir) / 'cluster-tsdb.tar').is_file() and namespace:
+            cluster_server = local(Path(case_dir) / 'cluster-tsdb.tar')
+            try:
+                figures = k_signals.cluster(cluster_server, namespace, window)
+            finally:
+                cluster_server.close()
+    except Exception as error:   # an unread snapshot is a gap, never a pass
+        gap = unmeasured('local Prometheus ' + type(error).__name__)
+        return gap, k_signals.binding_resource(gap, k_signals.activity(load / 'statements.jsonl', window), None)
+    return rows, k_signals.binding_resource(rows, k_signals.activity(load / 'statements.jsonl', window), figures)
+
+
+def signals(runtime, local=None, tags=None):
     if local is None:
         import case_observer
         local = case_observer.LocalPrometheus
-    return [{'pointId': point, **point_signals(Path(runtime).parent, load, local)} for point, load in load_dirs(runtime)]
+    return [{'pointId': point, **point_signals(Path(runtime).parent, load, local, tags)} for point, load in load_dirs(runtime)]
 
 
 def restore_receipt(runtime):
@@ -363,7 +442,7 @@ def build(case, runtime, roster, *, evidence_id, judge, heads=None, local=None):
     served_ids = member_ids(roster, parsed['served'])
     loads = load_dirs(runtime)
     counts = served_counts(case, len(loads))
-    per_signals = signals(runtime, local)
+    per_signals = signals(runtime, local, tags=deep_tags(case, roster))
     points = [{'pointId': point, 'servedTenants': count, 'transitions': transitions(restore, load.parent),
                'assessors': assessors(load, served_ids[:count], judge),
                # signals only, no thresholds (no-invented-gates)
@@ -380,6 +459,7 @@ def build(case, runtime, roster, *, evidence_id, judge, heads=None, local=None):
             'fixture': {'keySha256': fixture.get('keySha256'), 'manifestSha256': fixture.get('manifestSha256')},
             'base': {'path': case['base'], 'sha256': sha256(case['base'])},
             'stageBounds': case.get('stageBounds'),
+            'harnessCheckout': harness_checkout(),
         },
         'sets': sets_section(case, roster),
         'points': points,

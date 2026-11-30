@@ -71,12 +71,6 @@
               "memory": "1408Mi"
             }
           },
-          "evaluator": {
-            "requests": {
-              "cpu": "700m",
-              "memory": "2903Mi"
-            }
-          },
           "k6": {
             "requests": {
               "cpu": "400m",
@@ -93,18 +87,6 @@
         "roleEnv": {
           "api": [],
           "evaluator": [
-            {
-              "name": "NS_CONSUMER_PASS_PREREAD",
-              "value": "true"
-            },
-            {
-              "name": "NS_EVALUATOR_ORDER",
-              "value": "oldest-first"
-            },
-            {
-              "name": "NS_CONSUMER_ONE_SELECT",
-              "value": "true"
-            },
             {
               "name": "NS_CLINICAL_STAGE_TRACE",
               "value": "0.1"

@@ -11,9 +11,15 @@ reads), and the records are the evaluator and realtime pod logs the case observe
                                 stage K is sized on (C5(3)).
   accepted → frame sent         the first `realtime.frame` record of that tenant with sent > 0 at or after acceptance
                                 (realtime's own send; traced tenants only).
-  accepted → delivered frame    the M3 oracle's rows (m3-latency-rows.jsonl: viewer receipt), every viewed tenant.
+  accepted → delivered frame    the M3 oracle's rows (m3-latency-rows.jsonl: viewer receipt), every viewed tenant. This
+                                all-viewer distribution is the primary delivered-stage figure; the probe (probe_latency.py)
+                                is the black-box check beside it.
 
-Each stage reports n, p50/p95/p99/max and the 2, 4, 5, 10 and 30 s bands, inside the steady window (cut at a rolling
+`tags` ({tenant: tag}, e.g. 'deep' for the fixture's deep-history slice, 'shallow' for the rest, 'untagged' for a tenant outside the roster; k_receipt.deep_tags builds
+it) adds `byTag`: the steady-window stats of each stage per tag. Read pages per tag are not measured here:
+pg_stat_statements has no tenant dimension (k_signals.pages_by_tag says so).
+
+Each stage reports n, p50/p95/p99/max and the 500 ms, 1, 2, 4, 5, 10 and 30 s bands, inside the steady window (cut at a rolling
 restart) and in the restart segment separately. A signal only: nothing here fails a run (C5(1)). A stage with no records
 is UNMEASURED with its reason, never green. Clock basis: the driver, evaluator and realtime wall clocks; on kind they are
 one host clock, on several nodes their offset is not measured here.
@@ -26,8 +32,12 @@ import sys
 from pathlib import Path
 
 DEADLINE_MS = 120000
-BANDS_MS = (2000, 4000, 5000, 10000, 30000)
+BANDS_MS = (500, 1000, 2000, 4000, 5000, 10000, 30000)
 MARK = 'CLINICAL_STAGE '
+
+
+def band_name(edge):
+    return '%dms' % edge if edge < 1000 else '%ds' % (edge // 1000)
 
 
 def pct(values, p):
@@ -43,7 +53,7 @@ def stats(lags, unmatched=0, censored=0):
            'p99Ms': pct(lags, 99), 'maxMs': max(lags) if lags else None, 'bands': {}}
     for edge in BANDS_MS:
         within = sum(1 for v in lags if v <= edge)
-        out['bands']['%ds' % (edge // 1000)] = {'within': within, 'share': round(within / n, 4) if n else None}
+        out['bands'][band_name(edge)] = {'within': within, 'share': round(within / n, 4) if n else None}
     return out
 
 
@@ -91,7 +101,7 @@ def window(load):
             'cutMs': cut * 1000 if isinstance(cut, (int, float)) and start < cut < end else None}
 
 
-def split(writes, recs, delivered, win, end_ms=None):
+def split(writes, recs, delivered, win, end_ms=None, tags=None):
     """writes: [(tenant, domain, keyMs, acceptedAtMs, ...)]; recs: records(); delivered: M3 rows. -> stage summary."""
     complete = recs.get('evaluator.complete', {})
     frames = recs.get('realtime.frame', {})
@@ -102,6 +112,11 @@ def split(writes, recs, delivered, win, end_ms=None):
     lags = {'evaluator': {'window': [], 'segment': []}, 'sent': {'window': [], 'segment': []},
             'delivered': {'window': [], 'segment': []}}
     per_pod = {}
+    by_tag = {}   # {tag: {stage: [lags]}} inside the steady window
+
+    def tagged(stage, tenant, lag):
+        if tags is not None:
+            by_tag.setdefault(tags.get(tenant, 'untagged'), {}).setdefault(stage, []).append(lag)
     misses = {'evaluator': {'window': [0, 0], 'segment': [0, 0]}, 'sent': {'window': [0, 0], 'segment': [0, 0]}}
 
     def miss(stage, part, at):
@@ -117,16 +132,21 @@ def split(writes, recs, delivered, win, end_ms=None):
             lags['evaluator'][part].append(hit[0] - at)
             if part == 'window':
                 per_pod.setdefault(hit[1], []).append(hit[0] - at)
+                tagged('evaluator', tenant, hit[0] - at)
         else:
             miss('evaluator', part, at)
         sent = first_at_or_after(frames.get(tenant, ()), at, lambda row: (row.get('sent') or 0) > 0)
         if sent:
             lags['sent'][part].append(sent[0] - at)
+            if part == 'window':
+                tagged('sent', tenant, sent[0] - at)
         elif frames:
             miss('sent', part, at)
     for row in delivered:
         if inside(row['acceptedAtMs']):
             lags['delivered'][segment(row['acceptedAtMs'])].append(row['lagMs'])
+            if segment(row['acceptedAtMs']) == 'window':
+                tagged('delivered', row.get('tenant'), row['lagMs'])
     out = {'version': 1, 'kind': 'stage-split-v1', 'bandsMs': list(BANDS_MS), 'tracedTenants': len(traced),
            'clockBasis': 'driver, evaluator and realtime wall clocks; one host on kind, offset not measured across nodes',
            'stages': {}}
@@ -149,10 +169,16 @@ def split(writes, recs, delivered, win, end_ms=None):
     if per_pod:
         out['stages']['acceptedToEvaluatorOutput']['windowPerEvaluatorPod'] = {
             pod: stats(v) for pod, v in sorted(per_pod.items())}
+    if tags is not None:
+        out['byTag'] = {tag: {names[stage]: stats(lags_) for stage, lags_ in sorted(stages.items())}
+                        for tag, stages in sorted(by_tag.items())}
+        out['tagCounts'] = {tag: sum(1 for v in tags.values() if v == tag) for tag in sorted(set(tags.values()))}
+    else:
+        out['byTag'] = {'verdict': 'UNMEASURED', 'reason': 'no tenant tags (the fixture history spec or the roster was not given)'}
     return out
 
 
-def from_load(load, podlogs):
+def from_load(load, podlogs, tags=None):
     """The split of one retained load point; UNMEASURED with a reason when its inputs are absent."""
     load = Path(load)
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'm7-joined'))
@@ -168,7 +194,7 @@ def from_load(load, podlogs):
     if rows.is_file():
         delivered = [json.loads(line) for line in rows.read_text().splitlines() if line.strip()]
     win = window(load)
-    out = split(writes, records(podlogs), delivered, win, end_ms=win['endMs'] if win else None)
+    out = split(writes, records(podlogs), delivered, win, end_ms=win['endMs'] if win else None, tags=tags)
     out.update(run=run, driver=counts, window=win)
     evaluator = out['stages']['acceptedToEvaluatorOutput']
     out['verdict'] = evaluator['verdict']   # the stage K is sized on (C5(3)); the others are reported beside it
