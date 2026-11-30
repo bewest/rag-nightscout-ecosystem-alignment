@@ -228,9 +228,14 @@ single-site MongoDB behaviour is unchanged.*
   - **Index candidates** (decided at a freeze under C3(5): query plan, `idx_scan` evidence, a client that sends the
     query):
     - *Admitted for round 5 (maintainer, 2026-11-30):* partial `treatments_tenant_untimed` on treatments rows with no
-      usable `created_at` (`WHERE created_ms IS NULL`), for the v1 default-sort reads and the v3 no-sort search that
-      read them (round-4 named exception 5). Measured on a probe: 137 → 12 buffers at 3,000 such rows, also under
-      row-level security; key operator `int4eq`, leakproof. `idx_scan` evidence is owed from the round-5 campaign.
+      usable `created_at` (`WHERE created_ms IS NULL`), for the v1 default-sort reads that read them (round-4 named
+      exception 5). Lookup key `tenant`, `int4eq`, leakproof; the remaining keys (the `created_at` type ranks single
+      site's sort gives such rows, then `object_id`) only order rows the policy admits and are never a qualifier.
+      Measured at core `6935dd75a`: the v1 arm reads 15 / 54 pages at 3,000 such rows (limit 10 / 50), 45 without
+      the index. *Corrected 2026-11-30:* the index does not serve the v3 no-sort search, whose order puts `identifier`
+      before `_id` (2,795 pages at 3,000 such rows, measured); that arm stays named exception 5, counted, under C3(2)'s
+      standing rule, because no corpus client sends the query (see the `(tenant, date, identifier, _id)` entry
+      below). `idx_scan` evidence is owed from the round-5 campaign.
     - *Admitted for round 5 (maintainer, 2026-11-30):* partial `(tenant, created_ms) WHERE extras ? 'mills'` on lean
       treatments rows, for the follower window's `mills` arm (every header-authenticated v1 treatments read; clients
       that store `mills`: Nightguard, AndroidAPS). Without it the arm examines every in-window row (575 at count 1,
