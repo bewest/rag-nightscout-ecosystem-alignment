@@ -397,7 +397,8 @@ single-site MongoDB behaviour is unchanged.*
    exception: depth is not its question); for round 5 the smoke case is 500 tenants. The benchmark is one 5k → 10k case
    per freeze, with K doubled at a planned restart between its points (scheduled for round 6); it blocks no migration
    wave; if 10k does not fit, the 5k point stands. The paid 3k readiness run is approved up to
-   $20, stopping to report at $15 (maintainer, 2026-11-29, `MT-R4-PAID-3K-APPROVAL`); the benchmark returns with its own
+   $20, stopping to report at $15 (maintainer, 2026-11-29, `MT-R4-PAID-3K-APPROVAL`; confirmed for the round-5 candidate
+   2026-11-30); the benchmark returns with its own
    figures if it does not fit. *(Amended 2026-11-30, maintainer: K doubles so the benchmark measures scaling across slices
    and the K-change restart; wording consolidated the same day from the records reconciliation.)* The 3k case is a nominal run with a migrating
    cohort loading history, the follower pool polling, and an unprimed catch-up. Spending needs an approved plan and
@@ -467,7 +468,6 @@ single-site MongoDB behaviour is unchanged.*
   p95 gate only (superseded), `round3-evidence-pruned`.
 - **Open:**
   - `k-ladder-before-paid` still places the 3k case on the prepaid pair; C5(4) (`readiness-venue-split`) supersedes it.
-  - The paid budget.
   - The follower census.
 
 ## <a id="c6-isolation"></a>C6 — Tenancy security and isolation
