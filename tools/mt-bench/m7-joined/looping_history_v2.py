@@ -61,7 +61,11 @@ DEFAULTS = dict(seed=20261121, cgmOnlyPercent=20, cgmOnlyWithoutProfilePercent=5
 #                            governs the deep role)
 #   unseededTailTenants     keep this many host-ordered trailing tenants free of fixture history
 #                         for connector catch-up. Their identities remain in the full provisioned roster.
-OPTIONAL_KEYS = ('phaseSpreadMs', 'historyDays', 'unseededTailTenants')
+#   deepTemplateClone 1      every deep tenant carries the documents of its controller kind's template tenant (the
+#                            lowest deep ordinal of that kind): the deep slice is built by template clone (C5(5);
+#                            round 4, lane H4). The fixture builder writes each clone through the write step and the
+#                            encoder under the clone's own tenant; only the generated content is shared.
+OPTIONAL_KEYS = ('phaseSpreadMs', 'historyDays', 'unseededTailTenants', 'deepTemplateClone')
 MAX_HISTORY_DAYS = 60
 PRESETS = {   # name -> option changes over DEFAULTS; each is its own fixture key
     'spread-v1': dict(phaseSpreadMs=299_000),
@@ -109,7 +113,7 @@ def validate(spec):
             'UNSUPPORTED')
     ints = all(type(spec[k]) is int for k in KEYS[1:] + tuple(k for k in OPTIONAL_KEYS if k in spec))
     require(ints and 1 <= spec.get('phaseSpreadMs', 1) < STEP_MS and 3 <= spec.get('historyDays', 3) <= MAX_HISTORY_DAYS
-            and spec.get('unseededTailTenants', 1) >= 1,
+            and spec.get('unseededTailTenants', 1) >= 1 and spec.get('deepTemplateClone', 1) == 1,
             'LOOPING_OPTIONS')
     require(ints and 0 <= spec['seed'] < 2**63 and 0 <= spec['cgmOnlyPercent'] <= 100
             and 0 <= spec['cgmOnlyWithoutProfilePercent'] <= 100
@@ -149,9 +153,26 @@ def seed_roles(spec, n):
     return [('cgm-only-no-profile' if i in bare else r) for i, r in enumerate(role)]
 
 
+def templates(spec, n):
+    """deepTemplateClone: {controller kind: template ordinal}, the lowest deep ordinal of each kind; {} without it."""
+    if not spec.get('deepTemplateClone'):
+        return {}
+    out = {}
+    for i, r in enumerate(roles(spec, n)):
+        if r == 'deep':
+            out.setdefault(kind(spec, i), i)
+    return out
+
+
 def tenant_factory(spec, n, *, series_cycles=None):
-    role, bare = roles(spec, n), without_profile(spec, n)
-    return lambda i: Tenant(spec, i, role[i], profile=i not in bare, series_cycles=series_cycles)
+    """Ordinal -> Tenant. Under deepTemplateClone a deep ordinal's Tenant is its template's (Tenant.ordinal is the
+    template ordinal), so its documents are the template's."""
+    role, bare, template = roles(spec, n), without_profile(spec, n), templates(spec, n)
+
+    def make(i):
+        source = template[kind(spec, i)] if role[i] == 'deep' and template else i
+        return Tenant(spec, source, role[i], profile=source not in bare, series_cycles=series_cycles)
+    return make
 
 
 def days_for(spec, role):

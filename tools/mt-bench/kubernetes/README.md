@@ -260,19 +260,9 @@ the environment owner must establish its image/source mapping.
 
 ```bash
 python3 -B tools/mt-bench/kubernetes/adapter.py identity
-python3 -B tools/mt-bench/kubernetes/check_export.py /absolute/binding-export /absolute/new/offline-join
 python3 -B tools/mt-bench/kubernetes/adapter.py prepare /absolute/private/run.json /absolute/private/inventory.json /absolute/private/render.json /absolute/new/run
 ```
 
-An optional third `check_export.py` argument selects Lane E's immutable
-environment export directory. The join verifies its render/inventory hashes
-and the same binding archive/commit, then checks that exact storage/access
-profile offline. Private values remain in its local output; no live claim follows.
-
-`check_export.py` verifies the package archive and joins the real exported
-inventory/render to an offline packet. Its generated operator input is **HELD**:
-the context, dependency/access/source mapping and private commissioning exports
-still need the private environment's actual values. It grants no live execution.
 Outputs on this workstation belong under the overflow disk's artifact directory.
 
 A scale diagnostic uses the existing `load` phase and matches `run.json`'s
@@ -504,17 +494,6 @@ change refuses. Hard-map keys, pod counts, scopes and other fields remain exact;
 unknown dimensions and masked values have no inferred equality. Resource
 readback refusals retain only the safe resource kind/name beside the code.
 
-Use a **new** copy of the released commissioner source with
-[`commissioning-accounting.patch`](commissioning-accounting.patch). The patch
-header identifies the base source hash; retained instruments are unchanged. From
-the new staging directory containing `bin/preflight.py`, apply the patch with
-`git apply /absolute/helper/tools/mt-bench/kubernetes/commissioning-accounting.patch`.
-Select request accounting in its environment. Its namespace quota covers requests
-and existing no-provider-resource boundaries; `limits.*` quotas or LimitRange
-defaults that force hidden limits are refused. The preflight retains both requests
-and limits, with `null` for an unbounded limit dimension, and a separate `accounted`
-vector. Attachment uses the selected vector for its grant.
-
 The planner and commissioner use init/steady peaks, restartable sidecars and Pod
 overhead for either mode. Request accounting tests scheduling fit; it is not a hard
 upper bound on use, a quiet-worker reservation or capacity acceptance. Capture
@@ -610,9 +589,6 @@ removed on 2026-11-18 under decision
 [k8s-platform-proofs-to-deploy](../../../docs/30-design/tenancy/multitenancy-decisions.md#k8s-platform-proofs-to-deploy);
 the standalone fit report and image publication belong to nightscout-deploy. Reserving a
 worker follows [reserved-k8s-worker](../../../docs/30-design/tenancy/multitenancy-decisions.md#reserved-k8s-worker).
-`commissioning-accounting.patch` still carries an opt-in `resourcePhasePlan` hunk
-for the operator's commissioner; do not select it, because its `phase_fit` module
-is gone.
 
 ## Outcome evaluator gate on Kubernetes
 

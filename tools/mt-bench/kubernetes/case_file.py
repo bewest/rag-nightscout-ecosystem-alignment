@@ -37,7 +37,10 @@ HOST_LABEL = 'kubernetes.io/hostname'
 POOL_LABEL = 'doks.digitalocean.com/node-pool'
 TOP = {'version', 'name', 'campaign', 'caseName', 'base', 'pins', 'storageLayout', 'tenants', 'slices', 'apiReplicas',
        'pools', 'postgresSizing', 'resources', 'controllerResources', 'postgresSettings', 'evaluator', 'workload', 'population', 'freshCopy', 'store', 'target', 'launch', 'notes', 'storageKeysNamespace',
-       'runProfile', 'sets', 'k3', 'stageBounds', 'catalogue', 'rollingRestart', 'points'}
+       'runProfile', 'sets', 'k3', 'stageBounds', 'catalogue', 'rollingRestart', 'points', 'evaluatorTenantsPerSlice'}
+# Evaluator K is 1-32 (C5(6)). A case either authors slices.evaluator or gives evaluatorTenantsPerSlice and leaves K to the
+# deploy binding (deploy e7582ab: K = ceil(tenantCount / target), refused above 32); the harness derives the same K.
+MAX_EVALUATOR_K = 32
 # Decision run-profiles-by-question: a storage-and-latency case primes no viewer sockets (and has no priming stage);
 # a service-envelope case primes the base manifest's viewers. The default keeps today's primed case.
 RUN_PROFILES = ('storage-latency', 'service-envelope')
@@ -96,8 +99,11 @@ def validate(case):
     need(type(case['tenants']) is int and case['tenants'] > 0, 'CASE_TENANTS')
     need(len(case['campaign']) <= 20, 'CASE_NAME')
     slices = case['slices']
-    need(set(slices) == {'evaluator', 'realtime'} and all(type(v) is int and v > 0 for v in slices.values()),
-         'CASE_SLICES')
+    target = case.get('evaluatorTenantsPerSlice')
+    need(set(slices) == ({'realtime'} if target is not None else {'evaluator', 'realtime'})
+         and all(type(v) is int and v > 0 for v in slices.values()), 'CASE_SLICES')
+    need(target is None or (type(target) is int and target >= 1), 'CASE_EVALUATOR_TENANTS_PER_SLICE')
+    need(1 <= evaluator_k(case) <= MAX_EVALUATOR_K, 'CASE_EVALUATOR_K_ABOVE_%d' % MAX_EVALUATOR_K)
     need(case['evaluator'] == {'roleEnv': 'campaign-defaults'}, 'CASE_EVALUATOR_ENV_MUST_BE_CAMPAIGN_DEFAULTS')
     pins = case['pins']
     need({'core', 'deploy', 'harness', 'builder', 'appImage', 'postgresImage', 'controllerImage'} <= set(pins), 'CASE_PINS')
@@ -208,8 +214,14 @@ def _rename(value, old, new):
     return value
 
 
+def evaluator_k(case):
+    """Evaluator slices: authored, or derived from evaluatorTenantsPerSlice as the deploy binding derives it."""
+    target = case.get('evaluatorTenantsPerSlice')
+    return case['slices']['evaluator'] if target is None else max(1, -(-case['tenants'] // target))
+
+
 def tenants_per_slice(case):
-    return case['tenants'] / case['slices']['evaluator']
+    return case['tenants'] / evaluator_k(case)
 
 
 def build_manifest(case, *, check_git=True):
@@ -310,6 +322,9 @@ def build_manifest(case, *, check_git=True):
     env_module = _evaluator_env()
     campaign_env = env_module.role_env({'standard': {'caseDefaults': {'binding': binding}}})
     binding['slices'] = dict(case['slices'])
+    if case.get('evaluatorTenantsPerSlice') is not None:
+        # K is the deploy binding's: no authored slices.evaluator, which would override the target.
+        binding['evaluatorTenantsPerSlice'] = case['evaluatorTenantsPerSlice']
     if 'apiReplicas' in case:
         binding['apiReplicas'] = case['apiReplicas']
     if 'pools' in case:
@@ -365,7 +380,7 @@ def prepaid_placement(case):
     # The fresh COPY Job writes into PostgreSQL's own node.
     by_workload = {'postgres': {'nodeSelector': hostname(node('postgres'))},
                    'bulk-fixture': {'nodeSelector': hostname(node('postgres'))}}
-    if case['slices']['evaluator'] > 1:
+    if evaluator_k(case) > 1:
         spread = copy.deepcopy(shared)
         spread['topologySpreadConstraints'] = [{
             'maxSkew': 1, 'minDomains': 2, 'topologyKey': HOST_LABEL, 'whenUnsatisfiable': 'DoNotSchedule',

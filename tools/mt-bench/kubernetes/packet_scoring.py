@@ -10,8 +10,9 @@ One home for the figures the round's scoring scripts (w2/measure.py, extra.py) a
   * histogram_delta   the same for a histogram's buckets, keyed by the numeric `le` (the exporter writes "30.0").
   * load_window       window.json, or, for an early-stop packet, a window read from the driver's scheduling trace.
   * end_read          progress-after.json, or progress-stop.json taken when the run stopped early.
-  * viewer_m3         M3 (accepted write -> delivered viewer frame): p50/p95/p99 and the share under the 4/10/30 s bands
-                      (latency_oracle.overall), for a packet with no m3-latency.json.
+  * viewer_m3         M3 (accepted write -> delivered viewer frame), for a packet with no m3-latency.json: p50/p95/p99
+                      and the share under the 2/4/5/10/30 s bands (latency_oracle.overall). Reported, never a gate
+                      (C5(1)). The accepted -> evaluator output stage is stage_split.py.
 
 QUERY is `query(expr, at_seconds) -> [{'labels': {...}, 'value': float|None}]`, the shape of
 case_observer.LocalPrometheus.query.

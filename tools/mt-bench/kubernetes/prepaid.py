@@ -1,6 +1,7 @@
-"""The prepaid target: store resources on named nodes, and the request fit of a rendered case against them.
+"""The prepaid target: store resources on named nodes, and the request sum of a rendered case against their allocatable.
 
-No provider pool is created or retired. The fit reads (`kubectl get nodes`, `get pods -A`) and creates nothing.
+No provider pool is created or retired. The fit reads (`kubectl get nodes`, `get pods -A`) and creates nothing; it is a
+report and never refuses a run (brief H4/K4 rev 3, step 2).
 The same run sequence serves a kind target (a local kind context): the store is not pinned, its class comes from the
 case file, there is no request fit, and absence counts pods on every node of the cluster.
 """
@@ -73,24 +74,38 @@ def allowed_nodes(pod, nodes):
     return None if allowed is None else allowed & set(nodes)
 
 
-def planned(out, case, m=None, nodes=None):
-    """(name, millicpus, memoryBytes, allowed nodes or None) for every pod the case would run, replicas expanded: the
-    rendered stages, the controller Job, the evidence store, the fresh COPY Job and the connector actors (upstream and
-    scorer Deployments, which the controller applies at load with the inventory's shared placement). `nodes` are the
-    node names to fit over: the case's two named nodes on a prepaid target, the cluster's nodes on a kind target."""
+# Jobs that run through the load and so hold their requests beside the serving pods: the load driver (stage `k6`) and the
+# campaign controller (controller-render.json). Every other Job of a case (provision, primer, connector entry, the fresh
+# COPY restore) has finished before the load starts, and the fit does not count it.
+RUNNING_JOBS = frozenset({'k6'})
+# The stated headroom: the share of allocatable the steady pods should leave unrequested on the target. Reported only.
+HEADROOM_SHARE = 0.2
+
+
+def _case_docs(out, case, m):
     out = Path(out)
-    m = m or json.loads((out/'campaign.json').read_bytes())
-    prepaid = case['target']['kind'] == 'prepaid'
-    nodes = set(nodes) if nodes is not None else {case['target']['nodes'][k] for k in ('big', 'small')}
     run = out/('%s-%s-a1' % (m['campaign'], case['caseName']))
-    docs = [json.loads(p.read_bytes()) for p in sorted((run/'stages').glob('*.json'))]
-    docs.append(json.loads((out/'controller-render.json').read_bytes()))
-    docs.append({'items': store_resources(case)})
-    docs.append({'items': connector_actors(run)})
+    docs = [(False, json.loads(p.read_bytes())) for p in sorted((run/'stages').glob('*.json'))]
+    docs.append((True, json.loads((out/'controller-render.json').read_bytes())))
+    docs.append((False, {'items': store_resources(case)}))
+    docs.append((False, {'items': connector_actors(run)}))
+    return docs
+
+
+def planned(out, case, m=None, nodes=None):
+    """(name, millicpus, memoryBytes, allowed nodes or None) for every pod the case holds during its load, replicas
+    expanded: every Deployment and StatefulSet of the rendered stages, the evidence store and the connector actors (upstream
+    and scorer, which the controller applies at load with the inventory's shared placement), the load driver Job and the
+    controller Job. Jobs that finish before the load (finished_jobs) are not counted. `nodes` are the node names to fit
+    over: the case's two named nodes on a prepaid target, the cluster's nodes on a kind target."""
+    m = m or json.loads((Path(out)/'campaign.json').read_bytes())
+    nodes = set(nodes) if nodes is not None else {case['target']['nodes'][k] for k in ('big', 'small')}
     rows = []
-    for doc in docs:
+    for controller, doc in _case_docs(out, case, m):
         for item in doc['items']:
             if item['kind'] not in ('Job', 'Deployment', 'StatefulSet'):
+                continue
+            if item['kind'] == 'Job' and not controller and item['metadata']['name'] not in RUNNING_JOBS:
                 continue
             spec = item['spec']
             pod = spec['template']['spec']
@@ -98,10 +113,15 @@ def planned(out, case, m=None, nodes=None):
             allowed = allowed_nodes(pod, nodes)
             rows += [(item['metadata']['name'] + ('-%d' % i if spec.get('replicas', 1) > 1 else ''), cpu, memory, allowed)
                      for i in range(spec.get('replicas', spec.get('parallelism', 1)))]
-    fc = m['standard']['freshCopy']
-    big = {case['target']['nodes'][case['target']['placement']['postgres']]} if prepaid else None
-    rows.append(('fresh-copy(bulk-fixture)', fc['millicpu'], fc['memoryMiB'] * 2**20, big))
     return rows
+
+
+def finished_jobs(out, case, m=None):
+    """Names of the case's Jobs that finish before the load, and the fresh COPY restore: not counted by the fit."""
+    m = m or json.loads((Path(out)/'campaign.json').read_bytes())
+    names = [item['metadata']['name'] for controller, doc in _case_docs(out, case, m) if not controller
+             for item in doc['items'] if item['kind'] == 'Job' and item['metadata']['name'] not in RUNNING_JOBS]
+    return names + ['fresh-copy(bulk-fixture)']
 
 
 def connector_actors(run):
@@ -163,52 +183,27 @@ def free_capacity(nodes_json, pods_json, names):
     return free, detail
 
 
-def pack(rows, free):
-    """An assignment of every pod to an allowed node within free capacity, or the pods left over by the best greedy order.
-    Exact (backtracking) for the pod counts of a case."""
-    order = sorted(rows, key=lambda r: -max(r[1] / max(1, max(v[0] for v in free.values())),
-                                            r[2] / max(1, max(v[1] for v in free.values()))))
-    best = {'placed': -1}
-
-    def go(i, remaining, placed):
-        if len(placed) > best['placed']:
-            best.update(placed=len(placed), assignment=list(placed), remaining=dict(remaining))
-        if i == len(order):
-            return True
-        name, cpu, memory, allowed = order[i]
-        for node in sorted(remaining, key=lambda n: -remaining[n][0]):
-            if allowed is not None and node not in allowed:
-                continue
-            if remaining[node][0] >= cpu and remaining[node][1] >= memory:
-                remaining[node] = (remaining[node][0] - cpu, remaining[node][1] - memory)
-                placed.append((name, node))
-                if go(i + 1, remaining, placed):
-                    return True
-                placed.pop()
-                remaining[node] = (remaining[node][0] + cpu, remaining[node][1] + memory)
-        return False
-
-    ok = go(0, dict(free), [])
-    return ok, best
-
-
-def fit(rows, free, detail):
-    ok, best = pack(rows, free)
-    need_cpu, need_mem = sum(r[1] for r in rows), sum(r[2] for r in rows)
-    free_cpu, free_mem = sum(v[0] for v in free.values()), sum(v[1] for v in free.values())
-    report = {'verdict': 'FIT' if ok else 'NO-FIT', 'nodes': detail,
-              'requested': {'millicpus': need_cpu, 'memoryBytes': need_mem, 'pods': len(rows)},
-              'free': {'millicpus': free_cpu, 'memoryBytes': free_mem},
-              'deficit': {'millicpus': max(0, need_cpu - free_cpu), 'memoryBytes': max(0, need_mem - free_mem)},
-              'pods': [{'pod': r[0], 'millicpus': r[1], 'memoryBytes': r[2],
-                        'allowed': sorted(r[3]) if r[3] is not None else 'unconstrained'} for r in rows]}
-    if ok:
-        report['placement'] = best['assignment']
-    else:
-        report['cannotFitAlone'] = [r[0] for r in rows if not any(
-            (r[3] is None or n in r[3]) and free[n][0] >= r[1] and free[n][1] >= r[2] for n in free)]
-        report['unconstrained'] = [r[0] for r in rows if r[3] is None]
-    return report
+def fit(rows, detail, excluded=()):
+    """Requests summed against allocatable, with the stated headroom. DETAIL is free_capacity's per-node record
+    (allocatable, requested by pods already there). A report: `verdict` is always REPORTED; nothing here refuses a run."""
+    alloc = [sum(d['allocatable'][k] for d in detail.values()) for k in ('millicpus', 'memoryBytes')]
+    others = [sum(d['requestedByOthers'][k] for d in detail.values()) for k in ('millicpus', 'memoryBytes')]
+    need = [sum(r[1] for r in rows), sum(r[2] for r in rows)]
+    room = [a - o - n for a, o, n in zip(alloc, others, need)]
+    share = [round(r / a, 4) if a else None for r, a in zip(room, alloc)]
+    keys = ('millicpus', 'memoryBytes')
+    return {'verdict': 'REPORTED', 'nodes': detail,
+            'allocatable': dict(zip(keys, alloc)), 'requestedByOthers': dict(zip(keys, others)),
+            'requested': {'millicpus': need[0], 'memoryBytes': need[1], 'pods': len(rows)},
+            'headroom': dict(zip(keys, room)), 'headroomShare': dict(zip(keys, share)),
+            'statedHeadroomShare': HEADROOM_SHARE,
+            'withinStatedHeadroom': {k: v is not None and v >= HEADROOM_SHARE for k, v in zip(keys, share)},
+            'notCounted': {'finishedJobs': sorted(excluded)},
+            'largerThanEveryAllowedNode': [r[0] for r in rows if not any(
+                (r[3] is None or n in r[3]) and d['allocatable']['millicpus'] >= r[1] and d['allocatable']['memoryBytes'] >= r[2]
+                for n, d in detail.items())],
+            'pods': [{'pod': r[0], 'millicpus': r[1], 'memoryBytes': r[2],
+                      'allowed': sorted(r[3]) if r[3] is not None else 'unconstrained'} for r in rows]}
 
 
 # ---------------------------------------------------------------- the live run (prepaid only)
@@ -276,8 +271,6 @@ class Runner:
         if kind == 'kind':
             if not self.context.startswith('kind-') or fit_report['verdict'] != 'NOT-APPLICABLE':
                 raise Absent('KIND_TARGET_NEEDS_KIND_CONTEXT')
-        elif fit_report['verdict'] != 'FIT':
-            raise Absent('REQUEST_FIT_REFUSED:' + fit_report['verdict'])
         left = self.existing()
         if left:
             raise Absent('NOT_EMPTY_AT_START:' + ','.join(left))

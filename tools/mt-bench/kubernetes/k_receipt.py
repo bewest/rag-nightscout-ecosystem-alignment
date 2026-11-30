@@ -30,17 +30,22 @@ when a restart segment ran, so the restart is not in the steady figures.
                    timestamp) to stored (the tenant API's srvCreated), and to first sight by the scorer (poll period
                    resolution); its window is the scorer's, scoring start to collection, restart segment included
   importThroughput NO-INSTRUMENT (track 2, K-cohort)
+  stageSplit       <case>/observer/podlogs CLINICAL_STAGE records joined with the driver's accepted writes and the M3 rows
+                   (stage_split.py): accepted → evaluator output (per evaluator pod, the stage K is sized on), accepted →
+                   frame sent and accepted → delivered frame, each in the 2/4/5/10/30 s bands, window and restart segment
 """
 import hashlib
 import json
 from pathlib import Path
 
 import case_file
+import stage_split
 import tenant_sets
 
 UNMEASURED = {'verdict': 'UNMEASURED'}
 NO_INSTRUMENT = {'verdict': 'NO-INSTRUMENT'}
-SIGNALS = ('roleUsage', 'blockReads', 'connections', 'wal', 'connectorPolls', 'followerLag', 'importThroughput')
+SIGNALS = ('roleUsage', 'blockReads', 'connections', 'wal', 'connectorPolls', 'followerLag', 'importThroughput',
+           'stageSplit')
 BLOCKS = {'blksRead': 'sum by (datname) (increase(pg_stat_database_blks_read[{w}s]))',
           'blksHit': 'sum by (datname) (increase(pg_stat_database_blks_hit[{w}s]))'}
 CONNECTIONS = {'max': 'max by (datname) (max_over_time(pg_stat_database_numbackends[{w}s]))',
@@ -265,7 +270,8 @@ def point_signals(case_dir, load, local):
             'wal': wal_lsn.over(load / wal_lsn.FILE, window['start'], window['end']),
             'connectorPolls': connector_polls(load / 'upstream-counters.jsonl'),
             'followerLag': follower_lag(load / 'connector-score.json'),
-            'importThroughput': NO_INSTRUMENT}
+            'importThroughput': NO_INSTRUMENT,
+            'stageSplit': stage_split.from_load(load, Path(case_dir) / 'observer' / 'podlogs')}
 
 
 def signals(runtime, local=None):

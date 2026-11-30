@@ -257,12 +257,14 @@ class Matrix(unittest.TestCase):
         refused['m7_http_completed{http_shape:r_sgv,status:401}'] = {'count': 1}
         refused['m7_http_completed{http_shape:r_sgv,category:http_expected}']['count'] = 0
         refused['m7_http_completed{http_shape:r_sgv,category:http_refused}'] = {'count': 1}
-        cases.append(('SCENARIO_HTTP_FAILED', refused))
+        # HTTP status counts are a signal (C5(2)), not a gate (C5(1)): a refused read is reported, never a refusal.
+        self.assertEqual(check(refused)['httpSignal']['verdict'], 'FAIL')
+        self.assertFalse(check(refused)['httpSignal']['gate'])
         dropped = copy.deepcopy(metrics);dropped['dropped_iterations']['count'] = 1
         self.assertEqual(check(dropped)['http']['droppedIterations'], 1)  # drops are a figure
         self.assertEqual(check(dropped)['http']['httpVerdict'], 'PASS')
         missing_counter = copy.deepcopy(metrics);del missing_counter['http_reqs']
-        cases.append(('SCENARIO_HTTP_FAILED', missing_counter))
+        self.assertIn(check(missing_counter)['httpSignal']['verdict'], ('PASS', 'FAIL', 'UNMEASURED'))
         for code, broken in cases:
             with self.assertRaisesRegex(k.Refused, code):check(broken)
             self.assertTrue((out / 'load-functional.json').is_file())

@@ -66,7 +66,7 @@ function audit (doc, inside) {
 
 // One tenant's rows from the core's catalogue encoder. Labels are allocated in the build database first (the encoder's
 // ctx.label is synchronous), the unique keys are checked, and every value is written as COPY text for its column type.
-async function encodeTenant (db, pick, heap, enc, tenant, tenantKey, storageKeysNamespace, docs) {
+async function encodeTenant (db, pick, heap, enc, tenant, tenantKey, storageKeysNamespace, docs, seen) {
   const wanted = new Map();
   const collect = { tenantKey, label: (kind, value) => { wanted.set(kind + '\0' + value, [kind, value]); return 1; } };
   for (const doc of docs) heap.encode(doc, collect);
@@ -84,7 +84,7 @@ async function encodeTenant (db, pick, heap, enc, tenant, tenantKey, storageKeys
   }
   const context = { tenantKey, label: (kind, value) => keys.get(kind + '\0' + value) };
   const entries = docs.map(doc => ({ doc, values: heap.encode(doc, context) }));
-  c.checkUnique(heap.table, pick.columns, enc.UNIQUE_KEYS[heap.table] || [], entries);
+  c.checkUnique(heap.table, pick.columns, enc.UNIQUE_KEYS[heap.table] || [], entries, seen);
   return entries.map(({ values }) => c.csv(values.map((value, i) => c.csvValue(value, pick.types[pick.columns[i]]))));
 }
 
@@ -111,30 +111,38 @@ async function main () {
       const sink = compressed(path.join(out, file), level);
       const child = spawn('python3', ['-B', GENERATOR, domain], { stdio: ['pipe', 'pipe', 'inherit'] });
       const exited = once(child, 'close');
-      child.stdin.end(JSON.stringify({ spec, tenants, shard: [shard, stride] }));
+      child.stdin.end(JSON.stringify({ spec, tenants, shard: [shard, stride], ...(job.seedRoles ? { seedRoles: job.seedRoles } : {}) }));
       let expected = shard;
       const timeKey = c.TIME_KEYS[domain];
+      // One tenant may arrive in parts (generate.py PART); its counters, content digest and unique keys span the parts.
+      let at = null;
       for await (const line of createInterface({ input: child.stdout, crlfDelay: Infinity })) {
         const record = JSON.parse(line);
-        const tenant = roster[record.ordinal];
-        c.requireThat(record.ordinal === expected && expected < seeded && tenant, 'GENERATOR_ORDER');
-        expected += stride;
+        const part = record.part ?? 0, final = record.final ?? true;
+        if (part === 0) {
+          c.requireThat(at === null && record.ordinal === expected && expected < seeded && roster[record.ordinal], 'GENERATOR_ORDER');
+          expected += stride;
+          at = { tenant: roster[record.ordinal], ordinal: record.ordinal, part: 0, first: null, last: null, count: 0,
+            content: createHash('sha256'), seen: new Map() };
+        } else {
+          c.requireThat(at !== null && record.ordinal === at.ordinal && part === at.part + 1, 'GENERATOR_ORDER');
+          at.part = part;
+        }
+        const tenant = at.tenant;
         const docs = normalize(domain, tenant, record.documents, env);
-        let first = null, last = null, ordinal = 0;
         const encodedDocs = [];
-        const content = createHash('sha256');
         for (const doc of docs) {
-          ordinal++;
+          const ordinal = ++at.count;
           let event = timeKey === '"date"' ? doc.date : doc.created_at;
           if (timeKey) {
             c.requireThat(timeKey === '"date"' ? Number.isSafeInteger(event) : Number.isFinite(Date.parse(event)), 'CLINICAL_TIME');
             if (pick.lean && domain === 'treatments') event = Date.parse(event);
-            if (first === null || event < first) first = event;
-            if (last === null || event > last) last = event;
+            if (at.first === null || event < at.first) at.first = event;
+            if (at.last === null || event > at.last) at.last = event;
           }
           audit(doc, inside);
           if (doc._id === undefined) doc._id = new ObjectId(c.digest([spec.seed, record.ordinal, domain, ordinal]).slice(0, 24));
-          content.update(JSON.stringify(doc) + '\n');
+          at.content.update(JSON.stringify(doc) + '\n');
           // Server stamps count up from the build anchor; the restore moves them above the commissioned clocks.
           const stamp = (floors.get(tenant) ?? spec.anchorUnixMs) + 1;
           floors.set(tenant, stamp);
@@ -149,10 +157,10 @@ async function main () {
           }
         }
         if (pick.encoded) {
-          for (const line of await encodeTenant(db, pick, enc.heaps[domain], enc, tenant, tenantKeys.get(tenant), storageKeysNamespace, encodedDocs)) {
+          for (const line of await encodeTenant(db, pick, enc.heaps[domain], enc, tenant, tenantKeys.get(tenant), storageKeysNamespace, encodedDocs, at.seen)) {
             await sink.write(line);
           }
-        } else if (pick.lean) {
+        } else if (pick.lean && docs.length) {
           await db.query("SELECT set_config('app.current_tenant_id',$1,false)", [tenant]);
           const packed = JSON.parse(await pack(docs));
           c.requireThat(packed.length === docs.length, 'LEAN_ROWS');
@@ -162,9 +170,13 @@ async function main () {
             await sink.write(c.csv(pick.columns.map(col => row[col])));
           }
         }
-        const entry = result.tenants[record.ordinal] ??= { role: record.role, kind: record.kind, domains: {} };
-        entry.domains[domain] = { count: ordinal, first, last, content: content.digest('hex') };
+        if (final) {
+          const entry = result.tenants[record.ordinal] ??= { role: record.role, kind: record.kind, domains: {} };
+          entry.domains[domain] = { count: at.count, first: at.first, last: at.last, content: at.content.digest('hex') };
+          at = null;
+        }
       }
+      c.requireThat(at === null, 'GENERATOR_ORDER');
       const [code] = await exited;
       c.requireThat(code === 0 && expected >= seeded, 'GENERATOR');
       const rows = await sink.end();

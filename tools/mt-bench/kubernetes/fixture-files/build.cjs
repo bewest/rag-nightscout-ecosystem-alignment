@@ -2,7 +2,11 @@
 // Offline fixture build: one directory of per-domain, per-shard `*.csv.zst` files in the target heaps' column order, the
 // lean key and label tables, a MANIFEST.json (key, row counts, per-tenant witnesses and content digests) and SHA256SUMS.
 //   node build.cjs <request.json>   request: { pgUrl, out, spec (with anchorUnixMs), tenants, shards, prefix,
-//                                              storageKeysNamespace, uuidHandling, source: {core, deploy, harness}, level }
+//                                              storageKeysNamespace, uuidHandling, source: {core, deploy, harness}, level,
+//                                              seedRoles (optional: only these generator roles carry documents),
+//                                              catalogue (optional: the expected ledger digest per kind, as the key holds it) }
+// The selected catalogue (its schema_migrations checksums, the key's `catalogue`) is the build's only schema input: the
+// heap columns and the encoder come from the application image that carries that catalogue.
 // pgUrl names an empty scratch database (superuser) that this build installs the selected catalogues into and packs
 // against. Nothing here touches a campaign database.
 const { spawn } = require('node:child_process');
@@ -75,6 +79,8 @@ async function main () {
     await install(db, pgUrl, prefix, storageKeysNamespace);
     timings.installSeconds = (performance.now() - t) / 1000;
     const ledgers = await c.ledgers(db, prefix, storageKeysNamespace);
+    // The frozen catalogue, named by its checksums (the freeze notice's ledgers): the build refuses another image's catalogue.
+    if (req.catalogue) c.requireThat(c.digest(Object.fromEntries(Object.entries(req.catalogue).sort())) === c.digest(Object.fromEntries(Object.entries(ledgers).sort())), 'CATALOGUE_PIN');
     const { bindings, domains } = await c.domains(db, prefix, storageKeysNamespace);
     const roster = c.roster(tenants);
     const tenantKeys = {};
@@ -87,7 +93,9 @@ async function main () {
       c.requireThat(roster.every(row => Number.isInteger(tenantKeys[row.id])), 'STORAGE_KEY_ROSTER');
     }
     t = performance.now();
-    const job = { spec, tenants, seeded, stride: shards, out, work, prefix, storageKeysNamespace, uuidHandling, pgUrl, level, tenantKeys };
+    const seedRoles = req.seedRoles ?? null;
+    c.requireThat(seedRoles === null || (Array.isArray(seedRoles) && seedRoles.length > 0 && seedRoles.every(r => typeof r === 'string')), 'SEED_ROLES');
+    const job = { spec, tenants, seeded, stride: shards, out, work, prefix, storageKeysNamespace, uuidHandling, pgUrl, level, tenantKeys, seedRoles };
     const children = Array.from({ length: shards }, (_, shard) => {
       const file = path.join(work, 'job-' + shard + '.json');
       fs.writeFileSync(file, JSON.stringify({ ...job, shard }));
@@ -111,7 +119,8 @@ async function main () {
     timings.checksumSeconds = (performance.now() - t) / 1000;
     const people = roster.map((row, ordinal) => {
       const merged = Object.assign({}, ...results.map(r => r.tenants[ordinal]).filter(Boolean));
-      return { ordinal, id: row.id, host: row.host, tenantKey: tenantKeys[row.id] ?? null, seeded: ordinal < seeded,
+      // A tenant left empty by seedRoles is not seeded: it has no clock floor or pending mark to move.
+      return { ordinal, id: row.id, host: row.host, tenantKey: tenantKeys[row.id] ?? null, seeded: ordinal < seeded && merged.lastStamp != null,
         role: merged.role ?? 'unseeded', kind: merged.kind ?? null, lastStamp: merged.lastStamp ?? null, domains: merged.domains ?? {} };
     });
     const documents = Object.fromEntries(c.DOMAINS.map(d => [d, people.reduce((n, p) => n + (p.domains[d]?.count ?? 0), 0)]));
@@ -122,7 +131,9 @@ async function main () {
     delete history.anchorUnixMs;
     const key = { generator: history, tenants, layout: { prefix, storageKeysNamespace: storageKeysNamespace || null,
       domains: Object.fromEntries(c.DOMAINS.map(d => [d, { columns: domains[d].columns, lean: domains[d].lean, sealed: domains[d].sealed, ordered: domains[d].ordered }])) },
-    catalogue: ledgers, uuidHandling, ...(c.encoder() ? { encoder: c.encoder().VERSION } : {}) };
+    catalogue: ledgers, uuidHandling, ...(c.encoder() ? { encoder: c.encoder().VERSION } : {}),
+    // A one-slice rehearsal (only these roles carry documents) is its own fixture, never the campaign's.
+    ...(seedRoles ? { seedRoles } : {}) };
     const manifest = { version: 1, key, keySha256: c.digest(key), buildAnchorUnixMs: spec.anchorUnixMs, source: req.source,
       postgres: state.version, builtAt: new Date().toISOString(), shards, seededTenants: seeded, sets: req.sets ?? null, documents,
       files, tenants: people, buildSeconds: { ...timings, totalSeconds: (performance.now() - began) / 1000 } };

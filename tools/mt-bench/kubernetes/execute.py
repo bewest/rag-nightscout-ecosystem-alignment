@@ -1069,12 +1069,14 @@ def load_checks(out, c=None):
         k.write(out / 'load-functional.json', value)
     k.need(all(type(row['attempts']) is int and row['attempts'] > 0 for row in http['shapes'].values()),
            'SCENARIO_SHAPE_UNMEASURED', 'UNMEASURED')
-    # A rolling-restart segment (rolling_restart.py): restart-time 5xx are reported signals; the accounting judges the measured window.
+    # HTTP status counts are a reported signal (C5(2): 5xx), never a gate (C5(1)); an accepted write that is not stored or
+    # is uncertain fails through write_outcomes. A rolling-restart segment (rolling_restart.py) splits the 5xx into the
+    # window and the segment.
     import rolling_restart
     rolling_restart.segment_signals(out)
-    judged_on_window = rolling_restart.window_clean(out)
-    k.need(judged_on_window or (http['httpVerdict'] == 'PASS' and all(row['httpVerdict'] == 'PASS' for row in http['shapes'].values())),
-           'SCENARIO_HTTP_FAILED', 'FAIL' if http['httpVerdict'] == 'FAIL' else 'UNMEASURED')
+    value['httpSignal'] = {'verdict': http['httpVerdict'], 'windowClean': rolling_restart.window_clean(out),
+                           'shapes': {name: row['httpVerdict'] for name, row in http['shapes'].items()}, 'gate': False}
+    k.write(out / 'load-functional.json', value)
     return value
 
 

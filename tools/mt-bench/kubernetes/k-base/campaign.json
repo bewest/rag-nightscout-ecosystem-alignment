@@ -95,10 +95,6 @@
           "api": [],
           "evaluator": [
             {
-              "name": "NS_EVALUATOR_WINDOW_LEVERS",
-              "value": "all"
-            },
-            {
               "name": "NS_CONSUMER_PASS_PREREAD",
               "value": "true"
             },
@@ -107,27 +103,20 @@
               "value": "oldest-first"
             },
             {
-              "name": "NS_EVAL_FEWER_ROUNDTRIPS",
-              "value": "1"
-            },
-            {
               "name": "NS_CONSUMER_ONE_SELECT",
               "value": "true"
             },
             {
-              "name": "NS_EVAL_RESIDENT_WORKING_SET",
-              "value": "on"
-            },
-            {
-              "name": "NS_EVAL_ENCODE_DELTA",
-              "value": "on"
-            },
-            {
-              "name": "NS_EVAL_CANONICAL_PREPASS",
-              "value": "1"
+              "name": "NS_CLINICAL_STAGE_TRACE",
+              "value": "0.1"
             }
           ],
-          "realtime": []
+          "realtime": [
+            {
+              "name": "NS_CLINICAL_STAGE_TRACE",
+              "value": "0.1"
+            }
+          ]
         },
         "slices": {
           "evaluator": 32,

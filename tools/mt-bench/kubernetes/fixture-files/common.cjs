@@ -87,10 +87,12 @@ function csvValue (value, type) {
 // Each heap's published unique keys, checked on one tenant's rows before they are written. `entries` is [{ values, doc }].
 // A key with a `where` predicate on identifier skips an absent or empty identifier; `nullsDistinct` skips a null part; a
 // trigger key (device status) is checked on the document's own `_id` and identifier.
-function checkUnique (table, columns, keys, entries) {
+// SEEN (optional) carries the tuples of earlier parts of the same tenant, so a tenant written in parts is checked whole.
+function checkUnique (table, columns, keys, entries, seenByKey = new Map()) {
   const tenantFree = key => key.columns.filter(name => name !== 'tenant');
-  for (const key of keys) {
-    const seen = new Set();
+  for (const [index, key] of keys.entries()) {
+    if (!seenByKey.has(index)) seenByKey.set(index, new Set());
+    const seen = seenByKey.get(index);
     for (const { values, doc } of entries) {
       const part = name => {
         const at = columns.indexOf(name);

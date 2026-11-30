@@ -38,18 +38,20 @@ class Fit(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'NODE_ABSENT'):
             prepaid.free_capacity(NODES, PODS, BOTH | {'gone'})
 
-    def test_pinned_pods_use_their_node_and_oversize_is_a_deficit(self):
-        free, detail = prepaid.free_capacity(NODES, PODS, BOTH)
-        fits = [('a', 1000, 2 * GI, {'big-1'}), ('b', 1500, 3 * GI, BOTH), ('c', 1800, 3 * GI, {'small-1'})]
-        report = prepaid.fit(fits, free, detail)
-        self.assertEqual(report['verdict'], 'FIT')
-        self.assertEqual(dict(report['placement'])['c'], 'small-1')
-        # Red control: a pod pinned to a node that cannot hold it is not placed on the other one.
-        over = fits + [('pinned-big', 3600, GI, {'big-1'})]
-        report = prepaid.fit(over, free, detail)
-        self.assertEqual(report['verdict'], 'NO-FIT')
-        self.assertEqual(report['cannotFitAlone'], ['pinned-big'])
-        self.assertGreater(report['deficit']['millicpus'], 0)
+    def test_requests_are_summed_against_allocatable_with_the_stated_headroom(self):
+        _, detail = prepaid.free_capacity(NODES, PODS, BOTH)
+        rows = [('a', 1000, 2 * GI, {'big-1'}), ('b', 1500, 3 * GI, BOTH), ('pinned-big', 5000, GI, {'big-1'})]
+        report = prepaid.fit(rows, detail, ['primer'])
+        self.assertEqual(report['verdict'], 'REPORTED')   # a report: never FIT/NO-FIT, never a refusal
+        self.assertEqual(report['allocatable'], {'millicpus': 6000, 'memoryBytes': 12 * GI})
+        self.assertEqual(report['requestedByOthers'], {'millicpus': 500, 'memoryBytes': GI})
+        self.assertEqual(report['requested'], {'millicpus': 7500, 'memoryBytes': 6 * GI, 'pods': 3})
+        self.assertEqual(report['headroom'], {'millicpus': -2000, 'memoryBytes': 5 * GI})
+        self.assertEqual(report['headroomShare'], {'millicpus': round(-2000 / 6000, 4), 'memoryBytes': round(5 / 12, 4)})
+        self.assertEqual(report['withinStatedHeadroom'], {'millicpus': False, 'memoryBytes': True})
+        self.assertEqual(report['statedHeadroomShare'], prepaid.HEADROOM_SHARE)
+        self.assertEqual(report['largerThanEveryAllowedNode'], ['pinned-big'])
+        self.assertEqual(report['notCounted'], {'finishedJobs': ['primer']})
 
     def test_allowed_nodes_reads_selector_affinity_and_node_name(self):
         self.assertEqual(prepaid.allowed_nodes({'nodeSelector': {case_file.HOST_LABEL: 'big-1'}}, BOTH), {'big-1'})
@@ -83,7 +85,8 @@ def render(out, kind='prepaid', connectors=True, placement=None):
 
 class FitCountsEveryDeployment(unittest.TestCase):
     """KP2 defect 5: the fit omitted the connector upstream and scorer Deployments the controller applies at load, so it
-    said FIT where the pods could not all be placed. KL: the fit refused a kind target."""
+    said FIT where the pods could not all be placed. KL: the fit refused a kind target. Round 4 (H4): the fit is
+    requests summed against allocatable, a report that counts no Job finished before the load."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -96,23 +99,27 @@ class FitCountsEveryDeployment(unittest.TestCase):
         render(self.out, placement={'affinity': affinity, 'nodeSelector': {}})
         c = case(self.tmp.name, kind='prepaid')
         rows = {r[0]: r for r in prepaid.planned(self.out, c)}
-        self.assertEqual(set(rows), {'vcpool', 'campaign-b1', 's3', 'nightscout-upstream', 'connector-score',
-                                     'fresh-copy(bulk-fixture)'})
+        self.assertEqual(set(rows), {'vcpool', 'campaign-b1', 's3', 'nightscout-upstream', 'connector-score'})
         self.assertEqual(rows['nightscout-upstream'][1:], (20, 64 * 2**20, {'small-1'}))
         self.assertEqual(rows['connector-score'][1:], (20, 64 * 2**20, {'small-1'}))
-        # The 128 Mi of the two actors is what tips the small node over: it holds the store (512 Mi, pinned) beside 700 Mi
-        # of other pods with 100 Mi to spare; the floating vcpool and controller fit the big node.
-        nodes = {'items': [node('big-1', '4', 8), node('small-1', '2', 1)]}
-        nodes['items'][1]['status']['allocatable']['memory'] = '%dMi' % (700 + 512 + 100)
-        filled = {'items': [pod('other', 'small-1', '0', '700Mi'), pod('busy', 'big-1', '0', '7Gi')]}
-        reads = {('get', 'nodes'): nodes, ('get', 'pods', '-A'): filled}
+        nodes = {'items': [node('big-1', '4', 8), node('small-1', '2', 2)]}
+        reads = {('get', 'nodes'): nodes, ('get', 'pods', '-A'): {'items': [pod('other', 'small-1', '0', '700Mi')]}}
         report = rehearse.fit(c, self.out, lambda *a: reads[a])
-        self.assertEqual(report['verdict'], 'NO-FIT')
-        self.assertEqual(report['requested']['pods'], 6)
-        # Red control: the same render without the connector actors (as before the fix) packs.
-        from unittest.mock import patch
-        with patch.object(prepaid, 'connector_actors', return_value=[]):
-            self.assertEqual(rehearse.fit(c, self.out, lambda *a: reads[a])['verdict'], 'FIT')
+        self.assertEqual(report['verdict'], 'REPORTED')
+        self.assertEqual(report['requested']['pods'], 5)
+        self.assertEqual(report['requested']['memoryBytes'], (128 + 512 + 512 + 64 + 64) * 2**20)
+        self.assertEqual(report['notCounted']['finishedJobs'], ['fresh-copy(bulk-fixture)'])
+
+    def test_jobs_that_finish_before_the_load_are_not_counted(self):
+        render(self.out, connectors=False)
+        run = self.out/'b1-ladder-a1'/'stages'
+        job = lambda name: {'kind': 'Job', 'metadata': {'name': name}, 'spec': {'template': {'spec': {
+            'containers': [{'name': 'c', 'resources': {'requests': {'cpu': '1', 'memory': '1Gi'}}}]}}}}
+        (run/'primer.json').write_text(json.dumps({'items': [job('primer'), job('connector-entry')]}))
+        (run/'foundation.json').write_text(json.dumps({'items': [job('k6')]}))
+        c = case(self.tmp.name, kind='prepaid')
+        self.assertEqual(sorted(r[0] for r in prepaid.planned(self.out, c)), ['campaign-b1', 'k6', 's3', 'vcpool'])
+        self.assertEqual(prepaid.finished_jobs(self.out, c), ['primer', 'connector-entry', 'fresh-copy(bulk-fixture)'])
 
     def test_a_run_without_connector_tenants_adds_no_actor(self):
         render(self.out, connectors=False)
@@ -128,13 +135,10 @@ class FitCountsEveryDeployment(unittest.TestCase):
                            node('hm-worker', '8', 2)]}
         reads = {('get', 'nodes'): nodes, ('get', 'pods', '-A'): {'items': []}}
         report = rehearse.fit(c, self.out, lambda *a: reads[a])
-        self.assertEqual((report['target'], report['verdict']), ('kind', 'FIT'))
+        self.assertEqual((report['target'], report['verdict']), ('kind', 'REPORTED'))
         self.assertEqual(set(report['nodes']), {'hm-worker'})   # the tainted node is not counted
+        self.assertEqual(report['allocatable'], {'millicpus': 8000, 'memoryBytes': 2 * GI})
         self.assertEqual({row['allowed'] for row in report['pods']}, {'unconstrained'})
-        # Red control: the same pods do not fit a worker without room; the tainted node's room is not borrowed.
-        nodes['items'][1] = node('hm-worker', '8', 1)
-        reads[('get', 'pods', '-A')] = {'items': [pod('busy', 'hm-worker', '0', '512Mi')]}
-        self.assertEqual(rehearse.fit(c, self.out, lambda *a: reads[a])['verdict'], 'NO-FIT')
 
 
 class StorePort(unittest.TestCase):
@@ -294,9 +298,7 @@ class Run(unittest.TestCase):
         with self.assertRaisesRegex(prepaid.Absent, 'pod/ns-synth-x/left-behind'):
             prepaid.run(self.case, self.out, 'ctx', leaving, self.fit, store_env=self.env, sleep=lambda s: None)
 
-    def test_refuses_without_a_fit_and_a_dirty_start_and_provider_pools(self):
-        with self.assertRaisesRegex(prepaid.Absent, 'REQUEST_FIT_REFUSED:NO-FIT'):
-            self.go(Fake(), {'verdict': 'NO-FIT'})
+    def test_refuses_a_dirty_start_and_provider_pools(self):
         with self.assertRaisesRegex(prepaid.Absent, 'NOT_EMPTY_AT_START'):
             self.go(Fake(present={'b1-store'}))
         m = json.loads((self.out/'campaign.json').read_text())

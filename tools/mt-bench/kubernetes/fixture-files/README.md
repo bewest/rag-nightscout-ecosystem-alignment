@@ -27,6 +27,22 @@ domain count, first and last clinical time and content digest. `SHA256SUMS` cove
 
 The build refuses an in-window number under a key the restore does not move (`FIXTURE_FILES_UNMOVED_TIME_FIELD`).
 
+The selected catalogue is the build's only schema input: heap columns and row encoding come from the application
+image's catalogue and encoder, and the key holds each kind's `schema_migrations` digest. `FIXTURE_CATALOGUE` (JSON
+`{kind: digest}`, as a receipt's `catalogue` or a freeze notice names it) makes the build refuse any other catalogue
+(`FIXTURE_FILES_CATALOGUE_PIN`).
+
+## Deep slice (C5(5))
+
+The round-4 fixture carries a deep slice of 100 tenants at 365 days inside the 3k roster: the spec's
+`deepHistoryTenants: 100`, `deepHistoryDays: 365` and `deepTemplateClone: 1`. With `deepTemplateClone` each deep
+tenant carries the documents of its controller kind's template tenant (the lowest deep ordinal of that kind;
+`looping_history_v2.templates`), so the generator builds three tenant-years instead of 100. Every clone still goes
+through the write step and the encoder under its own tenant and key (its own labels, `_id`s, unique-key check), and the
+restore seals its device status with the core's seal job. `FIXTURE_SEED_ROLES='["deep"]'` builds the deep slice alone
+(every other tenant empty and unseeded), the rehearsal of the slice's cost; the key records `seedRoles`, so it is never
+the campaign's fixture.
+
 ## Tenant identity
 
 The primer commissions the synthetic roster by index (deploy `bindings/compose/multitenant/demo-tenants.js`), not by
