@@ -298,7 +298,7 @@ single-site MongoDB behaviour is unchanged.*
 4. **Readiness:** 3,000 tenants on paid dedicated nodes, after the prepaid pair's two cases: storage at scale (no
    evaluator), and one 200–500-tenant full-stack shake-out. *Amended 2026-11-29 (maintainer):* storage at scale runs on
    the pair only if an evaluator-off harness mode is a small change and the fixture fits the pair's storage; otherwise
-   its signals (restore and seal time, WAL per tenant-day, deep vs shallow cache hits, cohort independence on block
+   its signals (restore and seal time (seal time from the sealer's qualification under C5(5), amended 2026-11-30), WAL per tenant-day, deep vs shallow cache hits, cohort independence on block
    storage) come from the paid run's two fresh restores. The shake-out uses a 500-tenant round-4 fixture without the
    deep slice (C5(5) exception: depth is not its question). The benchmark is one fixed-shape 5k → 10k case per freeze;
    it blocks no migration wave; if 10k does not fit, the 5k point stands. The paid 3k readiness run is approved up to
@@ -310,7 +310,13 @@ single-site MongoDB behaviour is unchanged.*
    the end state. K4's local shake-out on the round-4 freeze with the H4b harness is the measured baseline; it spends
    nothing.*
 5. **Fixtures:** one per catalogue, with a deep slice of 100 tenants at 365 days. Followers are 10 % (an assumption,
-   until a census).
+   until a census). *Amended 2026-11-30 (maintainer), the pre-sealed boundary:* the product sealer runs once per
+   candidate as its own qualification (possible from round 5, once C3(3) leaves one device-status layout, C1(8)).
+   Capacity runs, the paid readiness run included, materialize from a pre-sealed fixture whose sealed days are shown
+   equivalent to what the product sealer writes from the same hot rows (an equivalence oracle, checked per fixture
+   build). Readiness still uses two fresh database materializations; exploratory repetitions may clone one qualified
+   materialization. Seal time is reported from the sealer's qualification, not from the capacity run. Basis
+   (measured, K4 2026-11-30): the seal was 2,396 of 4,448 s of a local 3k restore.
 6. **Deployment shape:** resource requests follow typical use, and the scheduler decides placement. One PostgreSQL
    primary on its own node, grown vertically, with a 1 GiB memory-backed `/dev/shm`. Capacity load starts after
    autovacuum on the large tables and a warm volume, and api connections are not added until read latency is within
