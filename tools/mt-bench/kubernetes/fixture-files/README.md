@@ -81,7 +81,17 @@ python3 -B tools/mt-bench/kubernetes/fixture-files/run.py --context "$CONTEXT" -
 ```
 
 The paid controller's load-only stage (`fresh_copy.py`, `freshCopy.image`) runs this Job; the case file's
-`pins.builder.receipt` names the fixture image. `restore-local.sh` restores into a locally commissioned PostgreSQL 16
+`pins.builder.receipt` names the fixture image. `receipt.py` writes that receipt from the built directory and the pushed
+image (checksums, manifest, image id, the image's own manifest digest); `build-local.sh` runs it, with the image build
+and push, when `FIXTURE_IMAGE` names a tag:
+
+```bash
+python3 -I tools/mt-bench/kubernetes/fixture-files/receipt.py "$OUT/fixture" --image "$FIXTURE_DIGEST" --tool "$TOOL" \
+  --out "$OUT/fixture.receipt.json"
+```
+
+The receipt carries the key's generator spec; a case whose history differs is refused at render
+(`CASE_FIXTURE_HISTORY_SPEC`) rather than by the restore. `restore-local.sh` restores into a locally commissioned PostgreSQL 16
 container (`commission-local.cjs`) for timing only.
 
 ## Parity
