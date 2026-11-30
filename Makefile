@@ -1082,7 +1082,13 @@ queue-vacuity:
 
 # ---------------------------------------------------------------------------
 # Static site (tools/site/README.md). Reads git ls-files only; nothing deploys.
-SITE_VENV := tools/site/.venv
+# SITE_VENV_ROOT (for example /mnt/data/nightscout-workspace/cache/venvs) shares one virtualenv per
+# requirements.txt content across worktrees; without it each checkout keeps its own tools/site/.venv.
+ifneq ($(strip $(SITE_VENV_ROOT)),)
+SITE_VENV ?= $(SITE_VENV_ROOT)/site-$(shell sha256sum tools/site/requirements.txt | cut -c1-12)
+endif
+SITE_VENV ?= tools/site/.venv
+export SITE_VENV
 SITE_PY := $(SITE_VENV)/bin/python
 SITE_PORT ?= 8765
 SITE_STAMP := $(SITE_VENV)/.installed

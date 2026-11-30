@@ -844,7 +844,8 @@ def check_pages_manifest(site: "Site") -> dict:
 
 
 def run_mkdocs() -> tuple[float, list[str], int]:
-    exe = SITE_TOOLS / ".venv" / "bin" / "mkdocs"
+    venv = Path(os.environ["SITE_VENV"]) if os.environ.get("SITE_VENV") else SITE_TOOLS / ".venv"
+    exe = (venv if venv.is_absolute() else REPO / venv) / "bin" / "mkdocs"
     cmd = [str(exe) if exe.exists() else "mkdocs", "build", "-f", str(REPO / "mkdocs.yml"), "--clean"]
     t = time.time()
     p = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True)
