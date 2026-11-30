@@ -87,9 +87,18 @@ def score(load, run=None):
     # The HTTP follower polls every accepted mark's tenant, so every mark is followed; no file means nothing was seen.
     if (probe.get('args') or {}).get('httpFollowerEveryMs'):
         transports['http'] = sightings(load / 'http-reads.jsonl', 'http-read', True)
+    # Realtime K > 1: execute.py writes viewer-owners.json (tenant -> realtime slice ordinal). The socket transport is
+    # reported per slice, and a slice with no followed accepted mark is UNMEASURED, never green (C5(1)).
+    owners = {}
+    try:
+        owners = json.loads((load / 'viewer-owners.json').read_text())
+    except (OSError, ValueError):
+        pass
+    members = owners.get('members') if isinstance(owners.get('byTenant'), dict) else None
     result, rows = {}, {}
     for name, (seen, followed, ledger_end) in transports.items():
         counts = {'DELIVERED': 0, 'LATE': 0, 'MISSING': 0, 'CENSORED': 0, 'UNFOLLOWED': 0}
+        by_owner = {i: {'DELIVERED': 0, 'LATE': 0, 'MISSING': 0, 'CENSORED': 0, 'UNFOLLOWED': 0} for i in range(members or 0)}
         for (tenant, key), accepted in sorted(writes.items()):
             if followed is not None and tenant not in followed:
                 state, lag = 'UNFOLLOWED', None
@@ -100,16 +109,21 @@ def score(load, run=None):
                 lag = None
                 state = 'MISSING' if ledger_end is not None and ledger_end - accepted >= DEADLINE_MS else 'CENSORED'
             counts[state] += 1
+            owner = owners['byTenant'].get(tenant) if members else None
+            if owner in by_owner:
+                by_owner[owner][state] += 1
             rows.setdefault((tenant, key), {'tenant': tenant, 'key': key, 'acceptedAtMs': accepted})[name] = {'state': state, 'latencyMs': lag}
         lags = [r[name]['latencyMs'] for r in rows.values() if r[name]['state'] in ('DELIVERED', 'LATE')]
         if counts['LATE'] or counts['MISSING']:
             verdict = 'FAIL'
         elif not writes or counts['CENSORED'] or counts['UNFOLLOWED'] == len(writes):
             verdict = 'UNMEASURED'
+        elif name == 'sockets' and members and any(sum(row.values()) == row['UNFOLLOWED'] for row in by_owner.values()):
+            verdict = 'UNMEASURED'  # a realtime slice no follower socket observed
         else:
             verdict = 'PASS'
         n = len(lags)
-        result[name] = {'verdict': verdict, 'counts': counts, 'negative': sum(1 for v in lags if v < 0),
+        result[name] = {'verdict': verdict, 'counts': counts, **({'byRealtimeSlice': by_owner} if members else {}), 'negative': sum(1 for v in lags if v < 0),
                         'p50Ms': pct(lags, 50), 'p95Ms': pct(lags, 95), 'maxMs': max(lags) if lags else None,
                         'bands': {'%ds' % (b // 1000): {'within': sum(1 for v in lags if v <= b),
                                                         'share': round(sum(1 for v in lags if v <= b) / n, 4) if n else None}

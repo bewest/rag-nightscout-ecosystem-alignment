@@ -71,6 +71,20 @@ class ProbeLatency(unittest.TestCase):
         self.assertEqual((one['verdict'], one['transports']['http']['counts']['MISSING']), ('FAIL', 1))
         self.assertEqual(run(None)['transports']['http']['counts']['MISSING'], 2)
 
+    def test_realtime_slices_are_reported_and_an_unobserved_slice_is_unmeasured(self):
+        def run(owner_of_b):
+            with TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                write(d, [(A, 1, 1000, 1020), (B, 2, 2000, 2010)], [(A, 1, 1500), (B, 2, 2600), (A, None, 200000), (B, None, 200000)])
+                (d / 'viewer-owners.json').write_text(json.dumps({'rule': 'sha256-modulo-v1', 'members': 2,
+                                                                  'byTenant': {A: 0, B: owner_of_b}}))
+                return probe_latency.score(tmp)
+        two = run(1)
+        self.assertEqual(two['verdict'], 'PASS')
+        self.assertEqual({o: r['DELIVERED'] for o, r in two['transports']['sockets']['byRealtimeSlice'].items()}, {0: 1, 1: 1})
+        # Red: both marked tenants live on slice 0; slice 1 has no follower of any mark.
+        self.assertEqual(run(0)['verdict'], 'UNMEASURED')
+
     def test_a_frame_before_the_request_cannot_carry_the_write(self):
         r = self.score([(A, 1, 1000, 1020)], [(A, 1, 900), (A, None, 200000)])
         self.assertEqual(r['counts']['MISSING'], 1)

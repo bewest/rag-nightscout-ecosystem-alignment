@@ -24,6 +24,12 @@
 // Compose; harnesses pass 2 for Kubernetes and 3 for a remote generator), and M7_DRIVER_PLAN
 // (optional scheduling plan read by m7-joined/k6-vu-driver.js).
 //
+// M7_EDIT_DELETE_PERCENT (optional, 0..10, default 0; the Kubernetes harness defaults it to 1.5 for looping-v2): about that
+// share of w_sgv and w_treatments_v3 iterations also runs one client-corpus edit/delete sequence on a throwaway row
+// (v1 DELETE entries by date, v1 DELETE treatments by id, v3 PATCH and DELETE treatments by identifier). The throwaway rows
+// carry the marker RUN_ID + '-ed', which no readback or frame oracle reads, so an edited or deleted row is never a missing
+// or wrong frame. Counted in m7_edit_delete{op,status_class}; reported signals only, never a gate.
+//
 // Every write carries RUN_ID (entries/devicestatus `device`, treatments `enteredBy`) and a
 // timestamp unique within the run; each accepted write logs one `m7-input-accepted` event.
 import http from 'k6/http';
@@ -56,6 +62,12 @@ const LOOPING_REQUEST_SHAPES = ['ds_loop', 'ds_loop_extra', 'ds_trio_suggested',
 const LOOPING_IDENTITIES = ['syncIdentifier', 'id', 'uuid', 'NSCLIENT_ID', 'identifier', '_id'];
 const loopingRequests = new Counter('m7_looping_requests'), loopingDocuments = new Counter('m7_looping_documents'),
   loopingIdentityless = new Counter('m7_looping_identityless');
+const editDelete = new Counter('m7_edit_delete'), editDeleteRequests = new Counter('m7_edit_delete_requests');
+const ED_PERCENT = __ENV.M7_EDIT_DELETE_PERCENT === undefined ? 0 : Number(__ENV.M7_EDIT_DELETE_PERCENT);
+if (!Number.isFinite(ED_PERCENT) || ED_PERCENT < 0 || ED_PERCENT > 10) throw Error('M7_EDIT_DELETE_PERCENT_RANGE');
+const ED_EVERY = ED_PERCENT > 0 ? Math.max(1, Math.round(100 / ED_PERCENT)) : 0;
+const ED_OPS = ['v1_entry_create', 'v1_entry_delete', 'v3_tx_create', 'v3_tx_patch', 'v3_tx_delete', 'v1_tx_delete'];
+const ED_CLASSES = ['2xx', '4xx', '5xx', 'transport'];
 const httpAttempts = new Counter('m7_http_attempts'), httpCompleted = new Counter('m7_http_completed'), httpWriteOutcome = new Counter('m7_http_write_outcome');
 
 if (!Number.isSafeInteger(HOT) || HOT < 1 || !TENANTS.length ||
@@ -172,6 +184,8 @@ const thresholds = {writes_ok:['count>=0'],writes_uncertain:['count>=0'],writes_
 // Undefined __VU supports the standalone payload fixtures.
 if (typeof __VU === 'undefined' || __VU === 0) {
   httpAccountingThresholds(thresholds, Object.keys(shapes));
+  thresholds.m7_edit_delete_requests = ['count>=0'];
+  for (const op of ED_OPS) for (const c of ED_CLASSES) thresholds[`m7_edit_delete{op:${op},status_class:${c}}`] = ['count>=0'];
   for (const k of ['entries', 'devicestatus', 'treatments', ...(v2 ? ['profile'] : [])]) {
     thresholds[`writes_ok{kind:${k}}`] = ['count>=0']; thresholds[`writes_ok_documents{kind:${k}}`] = ['count>=0'];
   }
@@ -233,7 +247,7 @@ function write (t, kind, url, body, headers, okStatuses, name, requestShape) {
   // millisecond covers the emitter clock's timestamp quantization.
   const inputStartedAt = Date.now();
   const res = http.post(url, JSON.stringify(body), { headers: Object.assign({ Host: t.host, 'Content-Type': 'application/json' }, headers),
-    tags: { name }, timeout: '30s', responseCallback: http.expectedStatuses(...okStatuses) });
+    tags: { name }, timeout: '30s', responseType: 'text', responseCallback: http.expectedStatuses(...okStatuses) });
   recordHttp(httpShape, res, okStatuses, true);
   (res.status > 0 ? scenarioResponses : scenarioTransport).add(1);
   const tags = { kind };
@@ -250,11 +264,11 @@ function write (t, kind, url, body, headers, okStatuses, name, requestShape) {
     key:documents[0][0], documents, status:result.status, responseAtMs:at, requestToAcceptanceMs:at-inputStartedAt+1};
   if (result.writeOutcome === 'accepted') event.acceptedAtMs = at;
   console.log(JSON.stringify(event));
-  if (okStatuses.includes(res.status)) {
+  if (result.writeOutcome === 'accepted') {
     writesOk.add(1, tags);
     writesOkDocuments.add(Array.isArray(body) ? body.length : 1, tags);
   }
-  else if (!(res.status >= 400 && res.status < 500)) { // may have committed
+  else if (result.writeOutcome === 'uncertain') { // may have committed
     writesUncertain.add(1, tags); writesUncertainDocuments.add(Array.isArray(body) ? body.length : 1, tags);
   }
   else writesRefused.add(1, tags);
@@ -276,11 +290,47 @@ export function teardown () {
 const stamp = () => START + Math.floor(exec.scenario.iterationInTest * cycleMs(exec.scenario.name) / population(exec.scenario.name));
 const iso = ms => new Date(ms).toISOString();
 
+// Edit/delete share (see the header). Each call is one sequence on a throwaway row whose marker is RUN_ID + '-ed'.
+// No retry and no body is read; the status class of every request is counted.
+const ED_MARK = RUN_ID + '-ed';
+function edRequest (t, op, method, url, body, headers) {
+  const res = http.request(method, url, body === null ? null : JSON.stringify(body),
+    { headers: Object.assign({ Host: t.host, 'Content-Type': 'application/json' }, headers), timeout: '30s',
+      tags: { name: 'ED ' + op, shape: 'ed' }, responseCallback: http.expectedStatuses({ min: 200, max: 499 }) });
+  const s = res.status, c = s === 0 ? 'transport' : s < 300 ? '2xx' : s < 500 ? '4xx' : '5xx';
+  editDeleteRequests.add(1);
+  editDelete.add(1, { op, status_class: c });
+  return s >= 200 && s < 300;
+}
+function editDeleteDue () { return ED_EVERY > 0 && exec.scenario.iterationInTest % ED_EVERY === ED_EVERY - 1; }
+function editDeleteEntry (t, ms) {
+  const d = ms + 1; // an mbg entry never shares (date, type) with the run's sgv rows
+  const ok = edRequest(t, 'v1_entry_create', 'POST', BASE + '/api/v1/entries?token=' + t.token,
+    [{ type: 'mbg', mbg: 100, date: d, dateString: iso(d), device: ED_MARK }], {});
+  if (ok) edRequest(t, 'v1_entry_delete', 'DELETE',
+    BASE + '/api/v1/entries.json?token=' + t.token + '&find[date][$in][]=' + d + '&find[type]=mbg', null, {});
+}
+function editDeleteTreatment (t, ms) {
+  const n = Math.floor(exec.scenario.iterationInTest / ED_EVERY), d = ms + 1;
+  const id = ED_MARK + '.' + t.id.slice(0, 8) + '.' + n;
+  const auth = { Authorization: 'Bearer ' + t.jwt };
+  const ok = edRequest(t, 'v3_tx_create', 'POST', BASE + '/api/v3/treatments',
+    { identifier: id, id, eventType: 'Note', notes: 'synthetic', date: d, created_at: iso(d), utcOffset: 0, app: 'bench', enteredBy: ED_MARK }, auth);
+  if (!ok) return;
+  if (n % 2 === 0) { // AAPS: PATCH then DELETE by identifier
+    edRequest(t, 'v3_tx_patch', 'PATCH', BASE + '/api/v3/treatments/' + id, { notes: 'synthetic edit' }, auth);
+    edRequest(t, 'v3_tx_delete', 'DELETE', BASE + '/api/v3/treatments/' + id, null, auth);
+  } else { // Trio: filter-delete by the client id
+    edRequest(t, 'v1_tx_delete', 'DELETE', BASE + '/api/v1/treatments.json?token=' + t.token + '&find[id][$eq]=' + id, null, {});
+  }
+}
+
 export function w_sgv () {
   const { t } = pick(); const ms = stamp();
   write(t, 'entries', BASE + '/api/v1/entries?token=' + t.token,
     [{ type: 'sgv', sgv: 80 + (ms % 120), date: ms, dateString: iso(ms), direction: 'Flat', delta: 1.2, filtered: 180000, unfiltered: 180000, rssi: 100, noise: 1, device: RUN_ID }],
     {}, [200], 'POST v1 entries');
+  if (editDeleteDue()) editDeleteEntry(t, ms);
 }
 export function w_devicestatus () {
   const { t, post } = pick(); const ms = stamp(); const at = iso(ms);
@@ -338,10 +388,15 @@ function loopingTreatment (t, i, round, ms) {
 }
 export function w_treatments_v3 () {
   const { i, t } = pick(); const ms = stamp();
-  if (v2) return loopingTreatment(t, i, Math.floor(exec.scenario.iterationInTest / LOOPERS.length), ms);
+  if (v2) {
+    loopingTreatment(t, i, Math.floor(exec.scenario.iterationInTest / LOOPERS.length), ms);
+    if (editDeleteDue() && t.jwt) editDeleteTreatment(t, ms);
+    return;
+  }
   write(t, 'treatments', BASE + '/api/v3/treatments',
     { eventType: 'Temp Basal', duration: 30, absolute: 0.8, rate: 0.8, date: ms, created_at: iso(ms), utcOffset: 0, app: 'bench', enteredBy: RUN_ID },
     { Authorization: 'Bearer ' + t.jwt }, [200, 201], 'POST v3 treatments');
+  if (editDeleteDue()) editDeleteTreatment(t, ms);
 }
 export function r_sgv () { const { t } = pick(); get(t, '/api/v1/entries/sgv.json?count=1', 'GET v1 sgv count=1'); }
 export function r_devicestatus () { const { t } = pick(); get(t, '/api/v1/devicestatus.json?count=1', 'GET v1 devicestatus count=1'); }
@@ -349,16 +404,30 @@ export function r_treatments () { const { t } = pick(); get(t, '/api/v1/treatmen
 export function r_status () { const { t } = pick(); get(t, '/api/v1/status.json', 'GET v1 status'); }
 
 // Bounded per-shape HTTP status and outcome counters. Never retain body, URL or error text.
+// classifier:begin (unit-tested by m7-joined/write-classifier.test.cjs, which evaluates this block)
+// A typed storage refusal that committed nothing: HTTP 503 whose JSON body is {"error":"STORAGE_TIMEOUT"}
+// (core lib/server/tenant-app/storage-unavailable.js; the PostgreSQL statement missed its local deadline, "the
+// transaction was not committed"). STORAGE_COMMIT_UNKNOWN (a lost COMMIT reply) and every other 5xx stay uncertain.
+// Only the code is read from the body, nothing else is retained. The write-outcome readback (kubernetes/write_outcomes.py)
+// stays the check: a refused write whose row is present is `refused-document-stored`.
+const UNCOMMITTED_REFUSALS = ['STORAGE_TIMEOUT'];
+function uncommittedRefusal(response) {
+  if (!response || response.status !== 503 || typeof response.body !== 'string' || response.body.length > 512) return false;
+  try { const v = JSON.parse(response.body); return UNCOMMITTED_REFUSALS.includes(v && (v.error || v.code)); } catch (e) { return false; }
+}
 function classifyHttp(response, expected, mutation) {
   const observed = response && response.status;
   const status = Number.isInteger(observed) && (observed === 0 || observed >= 100 && observed <= 599) ? observed : 0;
   // k6 error code 1050 is its request timeout observation. Other transport causes
-  // remain unknown; status 5xx says nothing about whether a mutation committed.
+  // remain unknown; status 5xx says nothing about whether a mutation committed, except a typed uncommitted refusal.
   const category = status === 0 ? (response && response.error_code === 1050 ? 'timeout' : 'transport') :
-    expected.includes(status) ? 'http_expected' : status >= 400 && status < 500 ? 'http_refused' : 'http_unexpected';
-  const writeOutcome = !mutation ? null : category === 'http_expected' ? 'accepted' : category === 'http_refused' ? 'refused' : 'uncertain';
+    expected.includes(status) ? 'http_expected' : status >= 400 && status < 500 ? 'http_refused' :
+    mutation && uncommittedRefusal(response) ? 'http_typed_refused' : 'http_unexpected';
+  const writeOutcome = !mutation ? null : category === 'http_expected' ? 'accepted' :
+    category === 'http_refused' || category === 'http_typed_refused' ? 'refused' : 'uncertain';
   return {status, category, writeOutcome};
 }
+// classifier:end
 function recordHttp(shape, response, expected, mutation) {
   const value = classifyHttp(response, expected, mutation);
   httpCompleted.add(1, {http_shape:shape, status:String(value.status), category:value.category});
@@ -373,7 +442,7 @@ function httpAccountingThresholds(thresholds, selected) {
     thresholds[`m7_http_completed{http_shape:${shape}}`] = ['count>=0'];
     for (const status of [0, ...Array.from({length:500}, (_, i) => i + 100)])
       thresholds[`m7_http_completed{http_shape:${shape},status:${status}}`] = ['count>=0'];
-    for (const category of ['http_expected','http_refused','http_unexpected','timeout','transport'])
+    for (const category of ['http_expected','http_refused','http_typed_refused','http_unexpected','timeout','transport'])
       thresholds[`m7_http_completed{http_shape:${shape},category:${category}}`] = ['count>=0'];
     if (shape.startsWith('w_')) for (const outcome of ['accepted','refused','uncertain'])
       thresholds[`m7_http_write_outcome{http_shape:${shape},outcome:${outcome}}`] = ['count>=0'];

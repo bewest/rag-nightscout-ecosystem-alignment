@@ -7,6 +7,7 @@ import viewer_plan
 
 SHAPES = dict(w_sgv=1, w_devicestatus=1, w_treatments_v3=1,
               r_sgv=5, r_devicestatus=1, r_treatments=1, r_status=1)
+EDIT_DELETE_DEFAULT_PERCENT = 1.5
 SELECTORS = ('OFFERED_RPS', 'M7_WORKLOAD_MIX', 'M7_WORKLOAD_SCALE')
 # Drain (decision drain-ends-on-condition): it ends 120 s (each write's clinical deadline) plus a margin after
 # the last accepted write. The margin covers the last witness poll and frame flush after a deadline.
@@ -97,7 +98,8 @@ def viewer_roster(c, tenants, need):
 def validate(w, need, tenants=None):
     need(isinstance(w, dict) and set(w) <= {'loadSeconds', 'offeredRps', 'workloadMix',
          'workloadScale', 'logicalPollingClients', 'viewerSetup', 'probeEveryMs', 'probeTenants', 'httpFollowerEveryMs', 'hotFactor', 'pointId', 'setupSeconds', 'runProfile',
-         'driverPlan', 'driverShards', 'driverHeadroom', 'jwtSetupConcurrency', 'probeLedger','evaluatorProgressBudget','drainObservation','latencyObservation','driverShape','catchupGate','rollingRestart'}, 'WORKLOAD_FIELDS')
+         'driverPlan', 'driverShards', 'driverHeadroom', 'jwtSetupConcurrency', 'probeLedger','evaluatorProgressBudget','drainObservation','latencyObservation','driverShape','catchupGate','rollingRestart','editDeletePercent'}, 'WORKLOAD_FIELDS')
+    need('editDeletePercent' not in w or (type(w['editDeletePercent']) in (int, float) and 0 <= w['editDeletePercent'] <= 10), 'WORKLOAD_EDIT_DELETE_PERCENT')
     # looping-v1/looping-v2 (m7-joined/looping_driver.py): realistic-v1 cadence, writes shaped like the looping
     # fixture (v1) or the AID client model (v2).
     need('driverShape' not in w or (w['driverShape'] in ('looping-v1', 'looping-v2') and w.get('workloadMix') == REALISTIC_MIX
@@ -202,6 +204,11 @@ def environment(w, inherited, need):
     if 'driverShape' in w:
         import looping_driver
         env.update(looping_driver.environment(w['driverShape']))
+    # About 1-2 % of writes also run a client-corpus edit/delete sequence on throwaway rows (workload.js header). On for the
+    # AID client model (looping-v2, the K cases); `editDeletePercent` sets it, 0 turns it off. Reported signal, never a gate.
+    percent = w.get('editDeletePercent', EDIT_DELETE_DEFAULT_PERCENT if w.get('driverShape') == 'looping-v2' else 0)
+    if percent:
+        env['M7_EDIT_DELETE_PERCENT'] = repr(float(percent))
     return env
 
 

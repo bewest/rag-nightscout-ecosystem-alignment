@@ -9,11 +9,11 @@ from workload import generate
 from http_accounting import assess
 
 JS=r'''const fs=require('node:fs'),vm=require('node:vm');
-const [file,mode]=process.argv.slice(1),samples=[],counters=[],wire=[],privateValue='DO_NOT_RETAIN_TOKEN_URL_BODY';
+const [file,mode]=process.argv.slice(1),requests=[],samples=[],counters=[],wire=[],privateValue='DO_NOT_RETAIN_TOKEN_URL_BODY';
 let answer={status:200,body:'{"token":"synthetic-jwt"}'};
-const c={__VU:0,__ENV:{BASE_URL:'http://synthetic.invalid',TENANTS_FILE:'unused',RUN_ID:'synthetic-http',RUN_START:'1800000000000',DURATION:'1',ACCEL:'1',HOT_FACTOR:'1',JWT_SETUP_CONCURRENCY:'2',SHAPES:'w_sgv,w_devicestatus,w_treatments_v3,r_sgv,r_devicestatus,r_treatments,r_status'},
- console:{log(){},error(){}},sha256:()=>'',SharedArray:function(n,f){return f()},open:()=>JSON.stringify([{id:'synthetic-a',host:'a.example.test',token:privateValue},{id:'synthetic-b',host:'b.example.test',token:privateValue}]),exec:{scenario:{iterationInTest:1}},Counter:class{constructor(name){this.name=name;counters.push(name)}add(value,tags={}){samples.push({name:this.name,value,tags})}},
- http:{expectedStatuses:()=>null,get(){wire.push(answer.status);return answer},post(){wire.push(answer.status);return answer},batch(requests){return requests.map((r,i)=>{const a={status:i===0?503:200,body:'{"token":"synthetic-jwt"}'};wire.push(a.status);return a})}}};
+const c={__VU:0,__ENV:{BASE_URL:'http://synthetic.invalid',TENANTS_FILE:'unused',RUN_ID:'synthetic-http',RUN_START:'1800000000000',DURATION:'1',...(mode.startsWith('editdelete')?{M7_EDIT_DELETE_PERCENT:'10'}:{}),ACCEL:'1',HOT_FACTOR:'1',JWT_SETUP_CONCURRENCY:'2',SHAPES:'w_sgv,w_devicestatus,w_treatments_v3,r_sgv,r_devicestatus,r_treatments,r_status'},
+ console:{log(){},error(){}},sha256:()=>'',SharedArray:function(n,f){return f()},open:()=>JSON.stringify([{id:'synthetic-a',host:'a.example.test',token:privateValue},{id:'synthetic-b',host:'b.example.test',token:privateValue}]),exec:{scenario:{iterationInTest:mode==='editdelete'?9:mode==='editdelete-odd'?19:1}},Counter:class{constructor(name){this.name=name;counters.push(name)}add(value,tags={}){samples.push({name:this.name,value,tags})}},
+ http:{expectedStatuses:()=>null,get(){wire.push(answer.status);return answer},post(){wire.push(answer.status);return answer},request(method,url){wire.push(answer.status);requests.push([method,url.split('?')[0].replace(/^http:\/\/[^/]*/,''),url.includes('find[')]);return answer},batch(requests){return requests.map((r,i)=>{const a={status:i===0?503:200,body:'{"token":"synthetic-jwt"}'};wire.push(a.status);return a})}}};
 vm.createContext(c);let source=fs.readFileSync(file,'utf8').replace(/^import .*;$/gm,'').replace(/export (const|function) /g,'$1 ');
 if(mode==='missing-status')source=source.replace('status:String(value.status)','status:"200"');
 if(mode==='missing-category')source=source.replace('category:value.category','category:"http_expected"');
@@ -33,7 +33,7 @@ for(const key of Object.keys(thresholds)){
  metrics[key]={count:samples.filter(s=>s.name===match[1]&&Object.entries(tags).every(([k,v])=>s.tags[k]===v)).reduce((n,s)=>n+s.value,0)};
 }
 metrics.http_reqs={count:wire.length};metrics.dropped_iterations={count:mode==='dropped'?7:0};
-process.stdout.write(JSON.stringify({metrics,thresholds:Object.keys(thresholds).filter(x=>x.startsWith('m7_http_')).length,metadataBytes:Buffer.byteLength(JSON.stringify(thresholds)),elapsedMs,counterObjects:counters.length,wireCalls:wire.length}));'''
+process.stdout.write(JSON.stringify({metrics,thresholds:Object.keys(thresholds).filter(x=>x.startsWith('m7_http_')).length,metadataBytes:Buffer.byteLength(JSON.stringify(thresholds)),elapsedMs,counterObjects:counters.length,wireCalls:wire.length,requests}));'''
 
 class HttpAccounting(unittest.TestCase):
     def observe(self,mode='normal'):
@@ -57,6 +57,24 @@ class HttpAccounting(unittest.TestCase):
         self.assertEqual(value['shapes']['w_treatments_v3']['writeOutcomes'],{'accepted':2,'refused':6,'uncertain':9})
         self.assertEqual(value['storage'],'UNMEASURED')
         self.assertNotIn('DO_NOT_RETAIN',json.dumps(observed))
+
+    def test_edit_delete_share_is_counted_apart_and_never_breaks_the_http_reconciliation(self):
+        observed=self.observe('editdelete');metrics=observed['metrics']
+        ed=metrics['m7_edit_delete_requests']['count']
+        self.assertGreater(ed,0)
+        self.assertEqual(sum(v['count'] for k,v in metrics.items() if k.startswith('m7_edit_delete{')),ed)
+        self.assertEqual(metrics['http_reqs']['count']-ed,sum(r['completed'] for r in assess(metrics)['shapes'].values()))
+        self.assertEqual(assess(metrics)['sourceReconciliation'],'PASS')
+        # Red control: without the subtraction the extra requests would break the reconciliation.
+        metrics['m7_edit_delete_requests']['count']=0
+        self.assertEqual(assess(metrics)['sourceReconciliation'],'FAIL')
+        paths={(m,p.split('/treatments/')[0]+'/treatments/{id}' if '/api/v3/treatments/' in p else p) for m,p,_ in observed['requests']}
+        self.assertTrue({('DELETE','/api/v1/entries.json'),('POST','/api/v3/treatments'),('PATCH','/api/v3/treatments/{id}'),
+                         ('DELETE','/api/v3/treatments/{id}')}<=paths,paths)
+        odd={(m,p) for m,p,_ in self.observe('editdelete-odd')['requests']}  # Trio: filter-delete by the client id
+        self.assertIn(('DELETE','/api/v1/treatments.json'),odd)
+        # Default off: no extra request in the standard run.
+        self.assertEqual(self.observe()['requests'],[])
 
     def test_iterations_and_drops_are_figures_without_an_offered_work_verdict(self):
         metrics = self.observe()['metrics']
@@ -85,7 +103,7 @@ class HttpAccounting(unittest.TestCase):
 
     def test_histogram_metadata_has_no_per_vu_or_tenant_product(self):
         normal=self.observe();vu=self.observe('vu');broken=self.observe('per-vu')
-        self.assertEqual(normal['thresholds'],3565)
+        self.assertEqual(normal['thresholds'],3572)  # 3565 + the http_typed_refused category on 7 shapes
         self.assertEqual(vu['thresholds'],0)
         self.assertEqual(normal['counterObjects'],vu['counterObjects'])
         self.assertLess(normal['counterObjects'],20)
