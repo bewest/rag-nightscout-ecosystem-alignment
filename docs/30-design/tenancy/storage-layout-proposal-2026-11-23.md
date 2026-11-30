@@ -1,6 +1,6 @@
 # Multitenant clinical storage layout: proposal
 
-*Contributor- and maintainer-facing. **Candidate 5 keeps JSONB. Stage 1 is held on the typed-storage branch. Stage 2 was built and parked on 2026-11-24** ([devicestatus-hour-chunks](multitenancy-decisions.md#devicestatus-hour-chunks)); corrections from that build are in section 9. Measured against cgm-remote-monitor
+*Contributor- and maintainer-facing historical proposal, 2026-11-23–24. Its measurements and alternatives describe the candidate named below. Current layout is governed by [C1](contracts.md#c1-devicestatus-stream) and [C3(3,5)](contracts.md#c3-storage-catalogue). At this capture candidate 5 kept JSONB, stage 1 was on the typed-storage branch and stage 2 had been parked ([devicestatus-hour-chunks](multitenancy-decisions.md#devicestatus-hour-chunks)); corrections from that build are in section 9. Measured against cgm-remote-monitor
 `2dee799c8e` (the #8898 round core) on PostgreSQL 16.15 and MongoDB 8.0, with 100 synthetic tenants seeded through the
 product write path at 2 and 14 days of looping history. Figures are labelled measured or read-derived. Raw evidence
 stays local: `HANDOFF-pg-bytes-20261123.md` (lane S) and `HANDOFF-storage-alternatives-20261123.md` (lane R). Decisions
@@ -17,8 +17,7 @@ the data and not the multitenant machinery:
 
 Candidate 2 (`1aaa5af33`) includes the removal of the `storage_bytes` trigger and four redundant indexes.
 On the matched two-day schema replay, clinical storage fell from 1.865 to 1.546 MB per tenant-day (reproduced).
-The per-tenant counter preserves restore ordering. The stored evaluator frame serves cold realtime readers.
-The maintainer kept both. [Storage decision and measurements](multitenancy-decisions.md#storage-machinery-removal)
+The per-tenant counter preserves restore ordering. At that candidate the stored evaluator frame served cold realtime readers. The maintainer retained both at that point. Current projection follows [C2(2,5)](contracts.md#c2-evaluator-realtime). [Storage decision and measurements](multitenancy-decisions.md#storage-machinery-removal)
 
 **Clinical audit and change history.** At candidate 2, ordinary inserts and edits write the clinical document.
 V3 history filters the collection by `srvModified` (`lib/api3/generic/history/operation.js`). A soft delete

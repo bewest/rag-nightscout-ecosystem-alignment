@@ -188,6 +188,10 @@ for private drafts. Every page needs an entry in `site/pages/pages.yaml`:
   `tools/site/.venv/bin/python tools/site/render_programme.py`), check it, and
   move `source_commit` to the commit that last changed the source.
 
+### Multitenant guides
+
+The [architecture guide](../../docs/30-design/tenancy/how-multitenant-nightscout-works.md) follows the path from an accepted write to a follower. The [SQL reference](../../docs/30-design/tenancy/sql-and-migration-architecture.md) owns the database tables, grants and restore diagrams. Both rich pages list the component contracts and decisions index as inputs. When a rule changes, review the guide, its database detail and the planning documents that cite the clause. Commit the source corrections, run `render_multitenancy.py` and `render_database.py` with the site Python, and set each manifest entry to the revision its renderer prints. The platform map has its own Markdown and JSON sources and uses `render_nextgen.py`.
+
 ### API reference pages (Redoc)
 
 An OpenAPI file is published as a living page rendered by

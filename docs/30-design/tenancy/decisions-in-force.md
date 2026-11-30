@@ -1,6 +1,6 @@
 # Multitenant decisions in force
 
-The original November 18 review indexed the anchored rows at `a0a8c3956d`. Subsequent programme decisions and amendments extend that index. This is a **read-derived** guide. Each linked [decision row](multitenancy-decisions.md) owns its policy and evidence. The [execution log](execution-log.md#candidate-5-qualification-and-nominal-discovery) identifies the candidate and what has been measured.
+*Contributor-facing living index, read-derived. The [component contracts](contracts.md) hold consolidated rulings. The remaining [decision rows](multitenancy-decisions.md) hold their policy and evidence. [Programme status](../../00-overview/PROGRAMME-STATUS.md) links current execution and qualification.*
 
 ## Component contracts (read these first)
 
@@ -12,7 +12,7 @@ Since 2026-11-29 the decisions are held as eight [component contracts](contracts
 - [C4 record identity and the write contract](contracts.md#c4-record-identity-writes) — identifiers, resend and duplicate rules, normalization, chunked batch writes, the write clock.
 - [C5 capacity, latency and sizing](contracts.md#c5-capacity-latency) — the product-property gates, latency as a reported signal, K sizing, readiness and benchmark cases.
 - [C6 tenancy security and isolation](contracts.md#c6-isolation) — roles, RLS bindings, definer lookups, restore under a generation fence.
-- [C7 round process](contracts.md#c7-round-process) — the S4a integration order, one freeze, testing policy and pruning.
+- [C7 round process](contracts.md#c7-round-process) — round integration and evidence, testing policy, pruning and load spreading.
 - [C8 evaluator memory and residency](contracts.md#c8-evaluator-memory) — resident windows, the four switch mechanisms, the memory plan.
 
 ## In force
@@ -23,8 +23,8 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 
 - [wave1-clean-sources-only](multitenancy-decisions.md#wave1-clean-sources-only) — **2026-11-28**: first staff wave moves clean, complete sources only; the platform refuses delivery and routing on a red load.
 - [migration-translation-bounded](multitenancy-decisions.md#migration-translation-bounded) — **2026-11-28**: B1, translate what writers and clients produce, refuse and list the rest; numeric `_id` stays refused.
-- [fixture-template-clone](multitenancy-decisions.md#fixture-template-clone) — **2026-11-28**: runs reset by cloning a per-catalogue template database; smaller scales restore a tenant prefix (after lane H measures it). *Deferred 2026-11-28 by round3-evidence-pruned.*
-- [round3-evidence-pruned](multitenancy-decisions.md#round3-evidence-pruned) (partly in C5) — *amended 2026-11-28 by performance-track-first: the combined run splits into a 3k nominal run (served + followers, track 1) and a cohort-load run on the same fixture (track 2).* **2026-11-28**: readiness is measured at 3k with served load, followers (10 %) and a cohort at P = 2; bytes and depth from lane S's audit and lane D; no lane W, no 10k run, no partitioning, no template clone this round.
+- [Readiness, benchmark and fixtures](contracts.md#c5-capacity-latency) — C5(3–5) defines the distinct workload cases, headroom rule, sealer qualification and materialization policy. The [round-3 evidence decision](multitenancy-decisions.md#round3-evidence-pruned) records that round’s allocation.
+
 - [batch-partial-commit](multitenancy-decisions.md#batch-partial-commit) (partly in C1, C4) — **2026-11-28**: entries and treatments arrays chunk; device status stays one transaction; partial commit answers `STORAGE_COMMIT_UNKNOWN`.
 - [legacy-move-identity-rules](multitenancy-decisions.md#legacy-move-identity-rules) — **2026-11-28**: derived stable ObjectIds, merge in staging, refuse missing clinical collections, list missing others.
 - [performance-track-first](multitenancy-decisions.md#performance-track-first) — *amended 2026-11-28 by round4-storage-before-track2: after K, round-4 storage runs before track 2.* **2026-11-28**: track 1 (storage, operational fixes, freeze, 3k nominal run with followers and a rolling restart, volume report, sizing model) before track 2 (migration, cohort load, operations).
@@ -39,11 +39,11 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 
 - [d1](multitenancy-decisions.md#d1) — Multitenant service is the design target; self-hosted single-tenant stays first-class permanently.
 - [d4](multitenancy-decisions.md#d4) — MongoDB stays permanent for single-tenant sites; adapter changes preserve single-tenant behavior.
-- [d11](multitenancy-decisions.md#d11) (partly in C1) — Devicestatus: generated columns for indexed fields only; body kept as JSONB.
+- [D11 clinical storage](multitenancy-decisions.md#d11) — [C1(1–7)](contracts.md#c1-devicestatus-stream) governs the hot/sealed device-status stream. [C3(3)](contracts.md#c3-storage-catalogue) covers typed entries and treatments.
 - [d18](multitenancy-decisions.md#d18) — Well-known and controller-owned typed declarations; the hub records and observes, never derives dosing state.
 - [d19](multitenancy-decisions.md#d19) — Content-addressed definitions separate from leased instances; one device source of record per channel role.
 - [view-reads-total-order](multitenancy-decisions.md#view-reads-total-order) — Explicit total order, one rule in SQL and in process; the tie key is now `_id` ([id-tie-break](multitenancy-decisions.md#id-tie-break)).
-- [one-multitenant-layout](multitenancy-decisions.md#one-multitenant-layout) (partly in C1, C3) — Delete the multitenant document-layout catalogues once the lean freeze qualifies; one layout per collection (not started).
+- [One multitenant layout](contracts.md#c3-storage-catalogue) — C3(3) defines the serving layout per collection and the catalogue transition.
 
 ### Roles, listeners and horizontal shape
 
@@ -90,7 +90,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [deployment-plan-contract](multitenancy-decisions.md#deployment-plan-contract) — One deployment plan in deploy, checked against a contract core publishes.
 - [core-static-plan-retired](multitenancy-decisions.md#core-static-plan-retired) — Core's static Compose plan retires; core tests use a small registry-mode fixture plan.
 - [deploy-repo-readme](multitenancy-decisions.md#deploy-repo-readme) — The deploy README addresses operators: what runs, how to run it, the pinned core commit.
-- [k1-per-role-deployments](multitenancy-decisions.md#k1-per-role-deployments) — *api amended 2026-11-28 by [api-rolling-update](multitenancy-decisions.md#api-rolling-update).* Kubernetes: one Deployment per role, `Recreate`, per-role Services; migrations as Jobs before serving (narrowed by [statefulset-ordinal-scaling](multitenancy-decisions.md#statefulset-ordinal-scaling): evaluator and realtime are StatefulSets).
+- [Per-role workloads](multitenancy-decisions.md#k1-per-role-deployments) — The Kubernetes binding uses a migration Job before serving. C5(6) specifies the API RollingUpdate Deployment and C2(1) specifies static ownership for the evaluator and realtime StatefulSets. [C5(6)](contracts.md#c5-capacity-latency) · [C2(1)](contracts.md#c2-evaluator-realtime)
 - [kubernetes-idiomatic-operations](multitenancy-decisions.md#kubernetes-idiomatic-operations) — Use Kubernetes ordering, digests, quotas, probes and in-cluster Jobs instead of re-proving guarantees.
 - [k8s-platform-proofs-to-deploy](multitenancy-decisions.md#k8s-platform-proofs-to-deploy) — Kubernetes runs stop selecting opt-in platform proofs; one fit check and image publication move to deploy.
 - [tanka-binding-parallel](multitenancy-decisions.md#tanka-binding-parallel) — The Kubernetes binding is a Tanka-style Jsonnet environment in `nightscout-deploy`.
@@ -188,7 +188,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 
 - [d6](multitenancy-decisions.md#d6) (partly in C2) — Clinical writes remain independent of notification delivery. [Writer-driven transport](multitenancy-decisions.md#writer-driven-transport-direction) supersedes the replication slot.
 - [evaluator-settings-error-shape](multitenancy-decisions.md#evaluator-settings-error-shape) — Settings-read failures reach the evaluator as `SETTINGS_POLICY_UNAVAILABLE` with a cause code.
-- [realtime-window-read-ordered](multitenancy-decisions.md#realtime-window-read-ordered) (partly in C2, C6) — **2026-11-29**: realtime builds the frame from its own window-bounded read, sent once the evaluator's completed clock covers it; the evaluator stops storing the frame.
+- [Realtime window and frame ordering](contracts.md#c2-evaluator-realtime) — C2(2,5–6) governs the evaluator checkpoint, realtime window reads and independent frame and alarm delivery. [C6(3)](contracts.md#c6-isolation) defines the read grant.
 - [tenant-devicestatus-status-parity](multitenancy-decisions.md#tenant-devicestatus-status-parity) — Tenant status reports `devicestatus: {advanced: true, days: 1}` as a single site does.
 
 ### Alarms and external delivery
@@ -206,7 +206,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [p95-matched-cloud-dropped](multitenancy-decisions.md#p95-matched-cloud-dropped) — The matched 1k p95 cloud comparison is dropped; read latency is answered on the workstation, hardware by the 10k run.
 - [catchup-gate-short-confirmation](multitenancy-decisions.md#catchup-gate-short-confirmation) — The catch-up gate confirms over 30 s and keeps reporting backlog through the load.
 - [multitenant-write-settings-at-defaults](multitenancy-decisions.md#multitenant-write-settings-at-defaults) — The multitenant api runs `WRITE_*` at the 16.0.0 defaults; per-tenant values only through D22 if a need is measured.
-- [storage-machinery-removal](multitenancy-decisions.md#storage-machinery-removal) (partly in C2) — *Item (2) amended by [realtime-window-read-ordered](multitenancy-decisions.md#realtime-window-read-ordered).* Remove `storage_bytes` and its trigger and the duplicate and prefix indexes (done on branch, −17.1 %); the stored output frame stays (the counter clause is superseded by [id-tie-break](multitenancy-decisions.md#id-tie-break)); pgstream-era checkpoint leftovers go with the pool-era modules; other index cuts wait for `idx_scan`.
+- [Storage machinery removal](multitenancy-decisions.md#storage-machinery-removal) — The row-size trigger and duplicate indexes retire. The checkpoint keeps delivery anchors and computed results. [C2(2,5)](contracts.md#c2-evaluator-realtime) owns frame construction, [C3(3,5)](contracts.md#c3-storage-catalogue) owns layout and indexes, and [C4(3)](contracts.md#c4-record-identity-writes) governs resend order.
 - [connector-secret-entry-admin](multitenancy-decisions.md#connector-secret-entry-admin) — Connector secrets enter through a write-only admin resource that writes record and audit row; no other writer.
 - [preload-is-a-signal](multitenancy-decisions.md#preload-is-a-signal) — Whole-roster preload convergence is a signal; traffic starts when roles are ready.
 - [cluster-fan-out-testing](multitenancy-decisions.md#cluster-fan-out-testing) — The existing cluster runs concurrent scenarios per namespace; largest points on the workstation; droplets stop.

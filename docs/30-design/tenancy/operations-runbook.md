@@ -1,10 +1,6 @@
 # Multitenant operations runbook, warm-up plan and migration-rule transition
 
-*Contributor-facing, draft, 2026-11-23. Procedures here are **read-derived** from the decisions and
-source named in each section unless a row says **measured**. The one drill reported below ran on a
-workstation with synthetic data; it is not a production figure. Decisions are linked, not restated:
-start at [decisions in force](decisions-in-force.md). Alert rules that point at these sections live in
-the deployment repository at `2d1fa41`, in `observability/alerts/multitenant.rules.yml`.*
+*Living contributor- and operator-facing draft. Procedures are read-derived from the [component contracts](contracts.md). The November 23 synthetic recovery drill retains its original scope. The alert names below come from deploy `2d1fa41`, `observability/alerts/multitenant.rules.yml`. [Programme status](../../00-overview/PROGRAMME-STATUS.md) links the accepted deployment evidence.*
 
 Operator-facing safety note: Nightscout is a secondary display. Operators must tell people who rely on
 alarms that during any restart, failover or restore on this page alarms and displayed values can be late
@@ -31,24 +27,19 @@ narrowed for the api by [api-tenant-cache-bounded-lru](multitenancy-decisions.md
 
 ## Planned restart and K change
 
-Governing decision: [evaluator-k-planned-restart](multitenancy-decisions.md#evaluator-k-planned-restart).
-K (evaluator and realtime slice count) changes only by a planned restart of the role, with headroom
-chosen so that this is rare. There is no live K change and no slice hash change.
+API replicas handle equivalent requests. For API rollouts use a RollingUpdate Deployment, at least two replicas and a PodDisruptionBudget. With `maxUnavailable: 0`, the manifest gives the pod a short serving interval in `preStop` for endpoint propagation. On SIGTERM the API closes its listener, finishes in-flight requests, closes idle keep-alives and exits by its deadline. The termination grace covers both intervals. Report refused requests and uncertain writes through the rollout. [C5(1,6)](contracts.md#c5-capacity-latency)
 
-1. Choose a quiet period. Tell affected people that alarms may be late for about the duration below.
-2. Check the starting state: `NightscoutEvaluatorPendingOldest` is not firing, pending tenants are at baseline.
-3. Restart or resize the role as a whole (all ordinals together for a K change, because ownership is a
-   modulo of K; a mixed K would give two owners or none). A rolling restart one ordinal at a time is
-   enough for a restart without a K change.
-4. Wait for `/healthz/ready`, then for the warm-up in [Warm-up after restart](#warm-up-after-restart).
-5. Confirm `nightscout_evaluator_resident_tenants` has reached its target on every ordinal and the
-   completion-lag p95 is back under 30 s.
+Evaluator and realtime have independent slice counts, K. For a K change, restart the affected role with all ordinals and routes using the same assignment. A same-K replacement can proceed one ordinal at a time, paced by warm-up. The round-6 change of slice *rule* requires all roles to adopt that rule together at a planned restart. [C2(1,7)](contracts.md#c2-evaluator-realtime) · [C3, round-6 slice rule](contracts.md#c3-storage-catalogue) · [C7(9)](contracts.md#c7-round-process)
+
+1. Schedule the maintenance window and tell affected people that displayed values and alarms can be late or missing.
+2. Record pending age, tenant residency, refusals and the follower paths enabled for the deployment.
+3. Restart the role and check readiness. Follow [warm-up after restart](#warm-up-after-restart).
+4. Observe evaluator completion, each enabled follower path and the return to the usual backlog and stage latency. Report the restart as its own segment. C5(1) applies during recovery as well as steady service.
 
 **Measured** (K=2 evaluator, 1,000 tenants under load, execution log 2026-11-22): both pods deleted at
 once were Ready 9.2 s later, nothing completed over 120 s, the largest window lag was 80 s, and the
 backlog returned to baseline about 228 s after the delete; about 1.3% of completions were lost against
-an unrestarted control. That is one run at 1,000 tenants. At 10,000 tenants expect a longer tail
-([warm-up plan](#warm-up-plan)).
+an unrestarted control. That run establishes recovery behavior on its recorded inputs. Size a different workload from its own restart evidence.
 
 ## Node loss
 
@@ -89,9 +80,7 @@ automatic failover in the supported shape. Alerts: `PostgresDown`, `PostgresExpo
    affected people: readings uploaded in that window may need to be uploaded again by the source app.
 2. Bring PostgreSQL up from the backup ([Restore](#restore)) or promote a replica, then point the
    roles at it by the platform's usual mechanism.
-3. Roles on a restored database follow the restore fencing rules: the restart census and incarnation
-   pins in [deployment-and-rig-testing](deployment-and-rig-testing.md#restore-and-failure-scenarios) apply;
-   do not substitute replacement processes for an unresolved operation.
+3. Keep replacement processes from clearing an unresolved operation. Inspect durable lifecycle state before reopening service. If a tenant has an interrupted operation, keep its suspension and use the audited resume/precheck procedure. [Restore and recovery decisions](decisions-in-force.md#restore-and-recovery)
 
 Whether replication lag is bounded is not measured here; `PostgresReplicationLagHigh` exists in the
 rules but no replica topology is part of the supported shape yet.
@@ -100,9 +89,7 @@ rules but no replica topology is part of the supported shape yet.
 
 Two different operations share the word. **Tenant-local restore** (one tenant's history, through the
 lifecycle controller, with other tenants continuing) is specified by
-[restore-history-forward-correction](multitenancy-decisions.md#restore-history-forward-correction) and rehearsed
-in [deployment-and-rig-testing](deployment-and-rig-testing.md#restore-and-failure-scenarios); do not do it by hand in
-SQL. **Whole-database restore** (the primary is lost or corrupt) is below.
+[C6(5–6)](contracts.md#c6-isolation). Suspend the tenant, drain admitted work, replace clinical data under its generation fence, and activate it through the lifecycle controller. Use the supported restore interface for the entire operation. Direct SQL replacement bypasses its protections. Rebuild affected windows on the new generation and advance public history so clients can see corrections and deletions. [Restore and recovery decisions](decisions-in-force.md#restore-and-recovery). **Whole-database restore** (the primary is lost or corrupt) is below.
 
 Whole-installation rollback requires a PostgreSQL backup and the matching Vault state. The
 read-derived procedure below follows the [platform backup decision](multitenancy-decisions.md#platform-backup-and-test-fixtures).
@@ -114,10 +101,9 @@ read-derived procedure below follows the [platform backup decision](multitenancy
    versions, and requires running `ANALYZE` afterwards.
 3. Restore the matching Vault state and verify access to tenant key material. Run the schema check (`/healthz/schema` on a role, or `node bin/nightscout.js migrate check`) before
    starting roles.
-4. Start api, then realtime, then evaluators. Each ordinal reloads its tenants lazily.
+4. Start the roles after the datastore and schema are ready. Each role checks its own dependencies and warms tenants in the background. [C2(7)](contracts.md#c2-evaluator-realtime)
 5. Check isolation, the tenant census and client readback across the rollback point. History-forward correction applies to same-ID logical tenant restore. Physical rollback has no demonstrated guarantee for clients whose saved cursors are ahead of the backup.
-6. Follow [Warm-up after restart](#warm-up-after-restart) and close the incident when completion-lag p95 is
-   below 30 s for ten minutes.
+6. Follow [Warm-up after restart](#warm-up-after-restart). Verify accepted writes, durable evaluator output and the configured follower paths on the recovered deployment, and report any gap since the backup.
 
 Vault and platform secrets are backed up separately; a database restore without its key material cannot
 serve tenants whose secrets are encrypted ([upgrade precondition](#migration-rule-transition) also requires a
@@ -148,30 +134,19 @@ database before an operator relies on a recovery-time figure.
 
 ## Warm-up after restart
 
-After any restart of PostgreSQL or an evaluator, evaluators reload tenants lazily, tenants with a due
-alarm first ([evaluator-k-planned-restart](multitenancy-decisions.md#evaluator-k-planned-restart)). Until
-the cache is warm, completions take longer.
+A replacement role can be ready while its tenants are warming. The API admits a cold tenant inline, the evaluator reloads its owned windows with bounded concurrency, and realtime loads watched tenants. After a database restart, a cold database cache can slow those reads. [C2(7)](contracts.md#c2-evaluator-realtime) · [C8(1–4)](contracts.md#c8-evaluator-memory)
 
-1. Watch `nightscout_evaluator_resident_tenants` per slice rise toward the owned count.
-2. Watch `nightscout_evaluator_pending_oldest_age_seconds`; it peaks after the restart and falls.
-   Alerts for the critical (120 s) level will fire during a large restart: that is the warm-up, not a
-   second fault, so note the incident as a restart in the log rather than acting on each alert.
-3. If the pending age keeps rising after resident tenants stop rising, it is not warm-up: go to the
-   evaluator-lag alerts and check event-loop utilisation and storage refusals.
-4. Do not restart a slice again to "clear" a warm-up; each restart repeats the cold start.
+1. Watch resident count per evaluator slice, pending age, datastore health and storage refusals.
+2. Observe accepted inputs during recovery. Trace any approaching or missed deadline through durable evaluation and each enabled follower path. A percentile or a ready pod can hide an individual late input. [C5(1–2)](contracts.md#c5-capacity-latency)
+3. If pending age keeps rising after residency stabilizes, inspect database waits, per-role CPU and refusals. Repeated restarts repeat the cold work.
 
 ### Evaluator lag
 
-When completion lag or the pending age is high with warm-up complete: check `nodejs_eventloop_utilization`
-(above 0.9 means the evaluator is CPU-bound and K or the per-slice density is wrong; K changes by
-planned restart only), then `nightscout_storage_refusals_total` and PostgreSQL connection use, since at
-10,000 tenants PostgreSQL and the api pool limited throughput, not the evaluator
-([execution log](execution-log.md), 10k K=20 row).
+Inspect queue depth and cycle cost on the busiest evaluator slice. Compare event-loop utilisation, database waits and the resident count with the model for that workload. Resize K by planned restart when the measured load and recovery evidence support it. [C5(3)](contracts.md#c5-capacity-latency)
 
 ### Realtime lag
 
-Frame lag high with evaluator lag normal: check the realtime pending age and event-loop utilisation of
-the realtime pods; K for realtime follows evaluator K.
+If frames are late while evaluator completions are timely, inspect the realtime owner for the affected sockets. Measure window-read CPU, watched tenants, sockets, and first-load or recovery reads. Size realtime K independently. Check the API-to-realtime clock hint, the evaluator wake and the five-second fallback with a marked write. [C2(1,5–7)](contracts.md#c2-evaluator-realtime) · [C5(6)](contracts.md#c5-capacity-latency)
 
 ### Storage refusals
 
@@ -185,61 +160,14 @@ suspended or unreachable; go to [PostgreSQL restart and failover](#postgresql-re
 Basis (**measured**, 10k K=20 run, execution log 2026-11-22): durable completions over 120 s were 6.2%
 of the run, and 97% of those fell in the first 10 minutes after the restore. The run's case verdict was
 UNMEASURED by a harness limit, and the 10,000-tenant figure comes from a reconstructed window, so treat the
-97% as indicative. Everything below is **read-derived** option analysis; none of it is implemented or
-measured, and a recommendation is for the maintainer to take.
-
-Principle: warm-up cost is lazy cold-load work competing with live writes on one database. Scoring should
-keep it apart from steady state (an open item in the execution log), and the operator-facing promise is
-"alarms may be late for the first minutes after a restart", not a bound.
-
-| Option | Idea | Expected effect | Cost and risk |
-|---|---|---|---|
-| A. Do nothing, report it | Keep lazy loading; score and alert warm-up separately | Known, bounded in practice to the first minutes at 10k | Late alarms after every restart are an operating fact |
-| B. Priority warm | Warm tenants with a due alarm and recent writers first, then the rest | Concentrates the cold loads on those most likely to need an evaluation, shrinking the tail that exceeds 120 s | The decision already says due-alarm tenants go first; extending the priority to recently-written tenants is a core change in the evaluator's load order; verify it does not starve quiet tenants |
-| C. Pre-warm before traffic | A restarted evaluator reads its owned tenants before reporting ready, or holds the pod out of the Service until resident count reaches a threshold | No live writes compete with the cold loads | Conflicts with [readiness-serve-then-warm](multitenancy-decisions.md#readiness-serve-then-warm); an operator flag for all-tenants readiness already exists for cautious operators; at 10,000 tenants the derived readiness wait is long (the decision derives about 57 min if readiness waits for every tenant, an older measurement) |
-| D. Staggered restarts | Restart evaluator ordinals one at a time with a wait for a resident-count threshold between them | A restart of K ordinals does not cold-start every tenant at once | Longer maintenance window; does not apply to a K change, which restarts all, or to a PostgreSQL restart |
-| E. Warm the database cache | After a PostgreSQL restart run `pg_prewarm` on the hot tables and indexes | Removes the cold buffer cache part of the first cycles | Only helps the PostgreSQL restart case; needs the extension and a privileged role |
-
-Suggested order to try (maintainer to decide): measure A properly first (warm-up scored apart from steady
-state in the next ladder), then B, which stays inside the lazy model, then D and E as operator
-procedures that need no core change. C is only for operators who choose all-tenants readiness.
-
-Success measure for any option: over-120 s completions in the 10 minutes after a restart, and time for
-`nightscout_evaluator_resident_tenants` to reach its target, at the same tenant count and load as the
-baseline run.
+97% as indicative. The [November 23 warm-up options](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/454705a16c/docs/30-design/tenancy/operations-runbook.md#warm-up-plan) preserve the assumptions of that comparison. The [synthetic backup/restore drill](#drill-2026-11-23-measured-local-synthetic) describes database readback separately. For a new profile, measure earliest pending work, recovery time and delivery on each enabled path in its own restart segment. The accepted-input deadline continues through warm-up. [C5(1–3)](contracts.md#c5-capacity-latency)
 
 ## Migration-rule transition
 
-Today ([prerelease-schema-in-place](multitenancy-decisions.md#prerelease-schema-in-place)) the multitenant
-schema and its migrations may change in place because no operator database exists. From the first release
-that ships a multitenant role to operators, [multitenant-upgrade-shape](multitenancy-decisions.md#multitenant-upgrade-shape)
-applies: two-step migrations (add first; remove only after no old version runs), a one-shot migration
-job, and pre- and post-checks. Read-derived state of the source at core `2dee799c8`: a migration runner
-(`node bin/nightscout.js migrate status|up|check`, `lib/migrations/`), an upgrade precheck/postcheck
-module (`lib/tenant-operations/upgrade.js`), and a documented "no shipped migration catalogue, no
-startup integration" status in `lib/migrations/README.md`. See also [sql-and-migration-architecture](sql-and-migration-architecture.md).
+At the first production tenant (the staff wave), squash the prerelease catalogue once. Subsequent changes ship as forward-only migrations tested from the previously released catalogue. Use the deployment migration Job and the core schema check before serving. The November 23 source reading and transition proposal are [retained with their original assumptions](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/454705a16c/docs/30-design/tenancy/operations-runbook.md#migration-rule-transition). [C3(7–8)](contracts.md#c3-storage-catalogue) · [Deployment and startup decisions](decisions-in-force.md#platformapplication-boundary-startup-and-simplification)
 
-Plan:
+Read-derived operational steps for the deployment:
 
-1. **Baseline cut (before the release).** Freeze the in-place-edited schema as migration 0001 of a
-   reviewed catalogue, the only time in-place edits are folded together. Record its checksum. Anything
-   edited in place after this point is a defect.
-2. **Gate.** Add a check (queue gate that can fail, with a negative control) that the catalogue is
-   append-only: no existing migration's checksum changes between releases, and a destructive step
-   (drop, rename, type change, narrowing constraint) is refused unless marked as a *remove* step.
-3. **Compatibility pair.** For each release, run the previous release's api, realtime and evaluator
-   against the new schema before the remove step. This is the existing "old and new code share one schema"
-   requirement; the rolling-update behaviour needs one rehearsal: new schema, old pods Ready, new pods
-   rolled, then the remove step in the release after.
-4. **Operator procedure.** Pre-check: backup exists and was test-restored (this page's [Restore](#restore)),
-   no tenant closed or mid-restore, `migrate check` against the old schema. Run the one-shot job; run
-   `migrate check` for the new catalogue; roll roles; run post-checks (tenant census, per-tenant health).
-5. **Interrupted migration and rollback.** Rehearse an interrupted `up` (the runner commits each migration
-   and its ledger row in one transaction, so a kill leaves a whole prefix) and a rollback to the previous
-   release before the remove step ([multitenant-upgrade-shape](multitenancy-decisions.md#multitenant-upgrade-shape)).
-6. **Fixtures.** Prefer an exact fixture key. For a writer-driven Kubernetes fixture from an ancestor core commit, match the tenant count, seed, full history specification, PostgreSQL image and transport. Verify the bootstrap migration receipt for the source and target before starting roles. [Fixture reuse decision](multitenancy-decisions.md#one-call-usable-provisioning)
-7. **Record.** On the first operator release, mark prerelease-schema-in-place superseded in the same edit
-   that records the baseline cut ([decisions in force](decisions-in-force.md) conventions).
-
-Open: who decides the baseline-cut commit, and whether the single-tenant MongoDB catalogue follows the
-same append-only gate (the decision is multitenant PostgreSQL only).
+1. Confirm that the backup and matching secret state can be restored, and inspect pending lifecycle operations.
+2. Run the selected migration Job and check the new schema version before rolling the roles. Test each forward migration from the previously released catalogue. For rolling compatibility, add schema before its first use and remove obsolete schema only after the old version has retired. Rehearse an interrupted migration and rollback on the intended binding. [Upgrade decisions](decisions-in-force.md#platformapplication-boundary-startup-and-simplification) [C3(7)](contracts.md#c3-storage-catalogue)
+3. Verify tenant health, isolation and client readback after the change. Rebuild synthetic fixtures for the catalogue and use the fixture equivalence and materialization rules for qualification. [C3(8)](contracts.md#c3-storage-catalogue) · [C5(5)](contracts.md#c5-capacity-latency)

@@ -1,52 +1,34 @@
 # Evaluator, realtime and API communication
 
-The API commits a tenant's clinical write and its pending work together in PostgreSQL. The evaluator can therefore find work even if a post-commit hint is lost. Realtime serves the evaluator's completed output to authorized viewers. This is the adopted multitenant path on candidate 5. The single-site server retains its in-process path. [Writer-driven transport](multitenancy-decisions.md#writer-driven-transport-direction) · [Candidate evidence](execution-log.md#candidate-5-qualification-and-nominal-discovery)
+*Living contributor reference. The multitenant contracts govern the following sequence, including the November 30 round-5 changes. The single-site data reload and clinical runtime stay in process. [How multitenant Nightscout works](how-multitenant-nightscout-works.md)*
 
 ## From a write to a viewer
 
-```mermaid
-flowchart LR
-  API["API writes clinical data"] -->|"one transaction"| PG[("PostgreSQL data and pending work")]
-  API -.->|"post-commit changed hint"| EV["Owning evaluator"]
-  PG -->|"pending sweep and clinical reads"| EV
-  EV -->|"commit completed output"| OUT[("Durable result and next due time")]
-  EV -.->|"output-changed"| RT["Owning realtime process"]
-  OUT --> RT
-  RT -->|"authorized frame"| Viewer["Connected viewer"]
-  API -.->|"eligible storage events"| RT
-```
-
-**Read-derived at candidate 5.** Core `lib/internal-hints/contract.js` defines the three versioned calls in the diagram. A scheduling acknowledgement means the receiver accepted a hint. Clinical completion can be observed once the evaluator commits its result. Browser latency ends later, when a viewer receives the frame. Measure those intervals independently. [Latency objectives](multitenancy-decisions.md#latency-objectives)
+The API commits the tenant's clinical changes together with its write-clock movement and pending work. After commit it wakes the owning evaluator and sends the owning realtime worker a best-effort clock-changed hint. The hint names the tenant. Each receiver reads the durable state it needs. The evaluator's tenant wake can also prompt realtime to check, and a five-second level check catches a missed hint. See the [write-to-follower diagram](how-multitenant-nightscout-works.md#from-an-upload-to-a-follower) and [C2(1–3,5–6)](contracts.md#c2-evaluator-realtime).
 
 ### Bounded clinical input
 
-Each evaluator slice owns a stable hash partition. It can reuse bounded resident rows and prepare inputs for the same clinical plugins used on a single site. Changes in settings or restore generation, or a change too broad to apply incrementally, require a full bounded read. PostgreSQL supplies the recovery state after a restart. Compare resident evaluation with the full rebuild for identical outputs. [Resident window](multitenancy-decisions.md#stateful-evaluator-resident-window) · [Evaluator scaling strategy](multitenancy-decisions.md#evaluator-scaling-strategy)
+An evaluator slice reads changed or due tenants. It reuses a bounded resident window, runs the shared clinical plugins and commits its result only if the input versions still match. It rebuilds on a restore, settings change or change it cannot apply incrementally. A slow pending-work sweep recovers a lost write hint. [C2(1–3)](contracts.md#c2-evaluator-realtime) · [C8(1–2)](contracts.md#c8-evaluator-memory)
+
+Realtime reads committed rows through its tenant-bound window role, builds the frame with `ddata`, and computes a delta against what it has already sent. On the round-5 path the write clock provides the floor for incremental `srvModified` reads. A delete, restore or settings change can require a full window read. A per-tenant leading-edge debounce (250 ms wait, five-second maximum) and one in-flight read per replica coalesce bursts. Frames and alarms can arrive in either order. [C2(5–6,9)](contracts.md#c2-evaluator-realtime) · [C4(6)](contracts.md#c4-record-identity-writes) · [C6(3)](contracts.md#c6-isolation)
 
 ### Raw storage delivery is independent of clinical membership
 
-For the paths that emit single-site `/storage` events, the API sends stored mutations to the realtime owner after commit. Realtime applies subscriber authority. Live storage delivery is best effort. A pending sweep recovers clinical work. A raw storage event and a clinical viewer frame have different consumers and timing. The main browser feed sends deltas derived from completed evaluator output so an alarm can accompany the reading it concerns. [Storage event parity](multitenancy-decisions.md#storage-events-single-tenant-parity) · [Browser frame decision](multitenancy-decisions.md#no-realtime-fast-path)
+For paths that emit v3 `/storage` events, the API also sends the stored rows to the owning realtime process after commit. Authorized subscribers receive a best-effort event. This is a separate message from the clock-changed hint, which carries no rows. [C2(1)](contracts.md#c2-evaluator-realtime)
 
 ## Notification intents, retries and alarm handoff
 
-The evaluator owns notification eligibility, durable requests and attempts. Realtime owns delivery to the connected, authorized audience. A retry uses the same request identity and checks current suppression and authority. Active alarms repeat on the single-site heartbeat clock. A handoff receipt measures one stage of that path. [Request and retry contract](multitenancy-decisions.md#durable-notification-requests-and-retries) · [Alarm repeat clock](multitenancy-decisions.md#alarm-repeat-clock)
-
 <a id="alarm-repeat-and-targeted-wake-diagram"></a>
-```mermaid
-flowchart LR
-  Output[Eligible output] --> Intent[Durable notification request]
-  Clock[Alarm repeat clock] --> Intent
-  Intent --> Check[Current authority and suppression]
-  Check --> RT[Realtime handoff]
-  RT --> Client[Authorized connected browsers]
-```
+
+The evaluator determines eligibility and records durable notification requests and attempts. Retries recheck authority and suppression. Realtime fans out eligible alarms to authorized sockets. An active alarm repeats on the single-site heartbeat clock. Acknowledging or snoozing it suppresses repeats tenant-wide until the original expiry. [C2(4,6–8)](contracts.md#c2-evaluator-realtime)
 
 ## Browser authorization and mutations
 
-Realtime forwards socket writes and alarm acknowledgements to the API with the original client authorization. The API checks tenant and permission at admission and executes the canonical mutation. A client can reconnect to recover current state. Socket credentials, management authority and the private operator listener have separate audiences. [D23](multitenancy-decisions.md#d23) · [Credential changes](multitenancy-decisions.md#credential-rotation-next-request) · [Owner authority](owner-authority.md)
+Realtime forwards a socket mutation, ack or snooze to the API with the client's authority. It relays the actual result. A failed forward yields no acknowledgement. Reconnecting a viewer obtains current state, with alarms resuming on their heartbeat. [C2(4,7–8)](contracts.md#c2-evaluator-realtime)
 
 ## Recovery, compatibility and qualification
 
-A pending sweep recovers missed clinical hints. Time-dependent work still has a due time. Supported provisioning and management writers signal changes through the shared writer path, while restore and import finish with a tenant re-sweep. Restore suspends the tenant and fences old-generation effects across data replacement. Public history uses the tenant write clock independently of clinical scheduling. [Writer contract](multitenancy-decisions.md#writer-driven-transport-direction) · [Restore decision](multitenancy-decisions.md#restore-suspend-drain-replace) · [Ordering and history](counter-and-restore-options.md)
+Supported maintenance writers use the post-commit helper or finish with a tenant re-sweep. A restore generation change discards the old resident window. Check an accepted write separately against durable evaluator completion and each enabled follower path. The 120-second deadline ends at socket receipt, the alarm handoff to a provider, or the availability of a fresh REST response, as appropriate. Measure any provider's onward delivery separately. [C2(1,9–10)](contracts.md#c2-evaluator-realtime) · [C5(1–2)](contracts.md#c5-capacity-latency)
 
 ## Retained reference
 

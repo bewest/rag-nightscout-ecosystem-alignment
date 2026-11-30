@@ -6,7 +6,7 @@ static SVG with the site's integrity-checked pinned runtime, so reviewing the
 page needs neither a CDN request nor browser-side diagram execution.
 
 Run with tools/site/.venv/bin/python tools/site/render_database.py, then set the
-page's source_commit in site/pages/pages.yaml to the printed source/renderer revision.
+page's source_commit in site/pages/pages.yaml to the printed source revision.
 """
 from __future__ import annotations
 
@@ -25,6 +25,8 @@ import mermaid_check
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = 'docs/30-design/tenancy/sql-and-migration-architecture.md'
 RENDERER = 'tools/site/render_database.py'
+SOURCES = (SOURCE, RENDERER, 'docs/30-design/tenancy/contracts.md',
+           'docs/30-design/tenancy/decisions-in-force.md')
 OUTPUT = ROOT / 'site/pages/multitenant-database-design.html'
 SOURCE_URL = '../../docs/30-design/tenancy/sql-and-migration-architecture.html'
 
@@ -47,7 +49,7 @@ def table(text, header):
 
 
 def inline(text):
-    return markdown.markdown(text, extensions=['tables']).removeprefix('<p>').removesuffix('</p>')
+    return source_html(text).removeprefix('<p>').removesuffix('</p>')
 
 
 def source_html(text):
@@ -141,17 +143,15 @@ CSS = '''
 
 
 def main():
-    if git('status', '--porcelain', '--', SOURCE, RENDERER):
-        raise SystemExit('Commit the canonical SQL source and renderer before rendering their living review page')
+    if git('status', '--porcelain', '--', *SOURCES):
+        raise SystemExit('Commit the SQL guide, reference inputs and renderer before rendering.')
     text = (ROOT / SOURCE).read_text()
-    sha = git('log', '-1', '--format=%H', '--', SOURCE, RENDERER)
+    sha = git('log', '-1', '--format=%H', '--', *SOURCES)
     placement = source_html('## Logical API, workers and admission\n' + text.split('## Logical API, workers and admission', 1)[1].split('## Component ownership and internal application APIs', 1)[0])
     items = diagrams(text)
     svgs = render_svgs(items)
-    # Select the storage-ownership table explicitly, rather than the later scale-out table.
-    ownership_text = text.split('### Component storage ownership', 1)[1].split('### Lifecycle control boundary', 1)[0]
-    owners = ''.join(f'<div class="owner"><h3>{inline(r[0])}</h3><div><span class="label">Admitted reads</span>{inline(r[1])}</div><div class="write"><span class="label">Owned persistence / controlled writes</span>{inline(r[2])}</div></div>' for r in table(ownership_text, 'Component'))
-    families = ''.join(f'<article class="family"><h3>{inline(r[0])}</h3><p class="families-code">{inline(r[1])}</p><details><summary>Relationship and restore treatment</summary><p>{inline(r[2])}</p></details></article>' for r in table(text, 'Family'))
+    owners = ''.join(f'<div class="owner"><h3>{inline(r[0])}</h3><div><span class="label">Admitted reads</span>{inline(r[1])}</div><div class="write"><span class="label">Owned state or operation</span>{inline(r[2])}</div></div>' for r in table(text, 'Component'))
+    families = ''.join(f'<article class="family"><h3>{inline(r[0])}</h3><p class="families-code">{inline(r[1])}</p><details><summary>Read and restore behavior</summary><p>{inline(r[2])}</p></details></article>' for r in table(text, 'Family'))
     gallery = []
     for i, (item, svg) in enumerate(zip(items, svgs)):
         # Keep intrinsic geometry: narrow screens scroll instead of shrinking labels.
@@ -163,12 +163,15 @@ def main():
         wide = ' wide' if width > 520 or item['code'].startswith('sequenceDiagram') else ''
         gallery.append(f'<figure class="diagram{wide}" id="diagram-{i}"><h3>{html.escape(item["heading"])}</h3><div class="svg-scroll" tabindex="0" role="region" aria-label="{html.escape(item["heading"], quote=True)} diagram">{svg}</div><figcaption>{inline(item["caption"])}</figcaption></figure>')
     out = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Multitenant database and component ownership</title><style>{CSS}</style></head><body><main>
-<header><div class="eyebrow">Nightscout architecture · visual review</div><h1>Multitenant database and component ownership</h1><p class="provenance">Living contributor-facing view · read-derived design · rendered from the <a href="{SOURCE_URL}">SQL architecture guide</a> at <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/{sha}/{SOURCE}">{sha[:9]}</a>. Runtime acceptance retains the source guide's evidence and limits.</p><p class="contract">Exclusive ownership belongs to the Nightscout application collectively. Supported internal components and maintenance tools cooperate; external direct writers are unsupported with undefined behavior. <a href="../../releases/cgm-remote-monitor-16.0.0/decisions.html#exclusive-application-postgres-ownership">Supported contract</a>.</p><nav aria-label="Review sections"><a href="#placement">API, workers and admission</a><a href="#ownership">Component ownership</a><a href="#database">Database families</a><a href="#diagrams">Commands, relationships and sequences</a><a href="../../index.html">Site home</a></nav></header>
+<header><h1>Multitenant database and component ownership</h1>
+<p class="provenance">Living contributor reference · read-derived from the <a href="{SOURCE_URL}">SQL guide</a> and component contracts at <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/{sha}/{SOURCE}">{sha[:9]}</a>.</p>
+<p>Start with <a href="how-multitenant-nightscout-works.html">How multitenant Nightscout works</a> for the upload, follower and deployment paths.</p>
+<nav aria-label="Review sections"><a href="#placement">Transaction and role boundaries</a><a href="#ownership">Component ownership</a><a href="#database">Storage families</a><a href="#diagrams">Sealing and restore</a></nav></header>
 <section id="placement" class="placement">{placement}</section>
-<section id="ownership"><h2>Component ownership</h2><p class="intro">Read across each responsibility lane: admitted reads and owned persistence have different boundaries. The REST/API data and owner rows belong to one logical component; rows do not mandate separate processes. Cross-owner commands use application interfaces.</p><div class="owners">{owners}</div></section>
-<section id="database"><h2>Database families</h2><p class="intro">Logical groups in selected PostgreSQL namespaces. Tenant tables carry tenant_id; schemas organize domains and components. Expand a group for its source-defined restore treatment.</p><div class="family-grid">{families}</div></section>
-<section id="diagrams"><h2>Commands, relationships and sequences</h2><p class="intro">Each view answers one question. Commands, logical bindings and declared foreign keys have separate diagrams; sequences preserve ordering. Wide views scroll at their readable size.</p><div class="diagram-grid">{''.join(gallery)}</div></section>
-<footer><a href="{SOURCE_URL}">Full SQL design and evidence</a> · <a href="{SOURCE_URL}#kubernetes-scalability-smell-test">Kubernetes replica assessment</a> · <a href="../../docs/30-design/tenancy/evaluator-realtime-communication.html">Runtime communication</a><p>These figures describe the admitted reference and design direction; they do not establish new production, Kubernetes or capacity acceptance.</p></footer>
+<section id="ownership"><h2>Component ownership</h2><div class="owners">{owners}</div></section>
+<section id="database"><h2>Storage families</h2><div class="family-grid">{families}</div></section>
+<section id="diagrams"><h2>Sealing and restore</h2><div class="diagram-grid">{''.join(gallery)}</div></section>
+<footer><a href="{SOURCE_URL}#upgrade-and-readiness-sequence">Catalogue upgrades and readiness</a> · <a href="{SOURCE_URL}#scope-and-evidence">Source scope and retained evidence</a> · <a href="../../index.html">Site home</a></footer>
 </main></body></html>'''
     OUTPUT.write_text(out)
     print(f'Rendered {OUTPUT.relative_to(ROOT)} from {SOURCE} at {sha}; {len(items)} static SVG diagrams')

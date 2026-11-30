@@ -1,6 +1,6 @@
 # Multitenant clinical storage by age: brief and proposal
 
-*Contributor- and maintainer-facing proposal, 2026-11-24. **Proposed; nothing here is adopted.** It builds on the
+*Contributor- and maintainer-facing historical proposal, 2026-11-24. Its age tiers, retention options and prices are scenarios at that date. [C1(2–5)](contracts.md#c1-devicestatus-stream) governs the adopted hot/sealed device-status layout and retention. [C3(3,5)](contracts.md#c3-storage-catalogue) governs collection layout and volume measurement. The proposal builds on the
 measured [storage layout proposal](storage-layout-proposal-2026-11-23.md) and restates none of its figures beyond
 what the argument needs. Figures are labelled **measured** (ours, linked), **read-derived** (arithmetic or reading
 of code and records), or **vendor-documented** (a provider's page as read on 2026-11-24, linked). Prices change;

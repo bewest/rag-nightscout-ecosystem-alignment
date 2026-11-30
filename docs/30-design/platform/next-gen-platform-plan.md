@@ -1,6 +1,6 @@
 # Next-gen platform: one write path, four tracks
 
-*Contributor-facing living plan, reconciled 2026-11-24. The [release record](../../../releases/cgm-remote-monitor-16.0.0/contents.md) owns the closing single-tenant candidate. The [tenancy decisions](../tenancy/decisions-in-force.md) and [execution log](../tenancy/execution-log.md#candidate-5-qualification-and-nominal-discovery) own multitenant architecture and candidate evidence. This map is read-derived. Each measurement applies to its recorded source and workload.*
+*Contributor-facing living plan. The multitenant architecture is read-derived from the November 30 [component contracts](../tenancy/contracts.md). [Programme status](../../00-overview/PROGRAMME-STATUS.md) owns current qualification and the [16.0.0 release record](../../../releases/cgm-remote-monitor-16.0.0/contents.md) owns that release’s scope. Each measurement below retains its recorded source and workload.*
 
 The interactive version, with the dependency map, is the site page [nightscout-next-gen-platform.html](../../../site/pages/nightscout-next-gen-platform.html).
 
@@ -22,7 +22,7 @@ use this map to see how the platform tracks meet.
 | Scope | Current recorded acceptance | What remains |
 |---|---|---|
 | Foundations, data and tenant authority | [R72](../../archive/tenancy/preview-integration-runs-2026-11-03-to-07.md#run-72) retains M0 and promotes M1–M4: admitted PG ports/import, actual typed/versioned owner settings, tenant refusal and route separation, pinned headless clients and source-pattern replay. | Wider owner catalogue/lifecycle and production resolution trust; Android emulator and resource bounds in C. No all-client claim. |
-| Writer-driven evaluation and browser delivery | Writers commit a pending mark with the data, then notify the assigned evaluator and realtime role. The evaluator recomputes from a bounded window and persists completion. Realtime serves clinical output and independent raw storage events. [Communication guide](../tenancy/evaluator-realtime-communication.md) | Candidate 5 has source qualification and workload-specific observations. Capacity and production admission remain open. [Candidate evidence](../tenancy/execution-log.md#candidate-5-qualification-and-nominal-discovery) |
+| Writer-driven evaluation and browser delivery | The [architecture guide](../tenancy/how-multitenant-nightscout-works.md#from-an-upload-to-a-follower) traces a committed upload to durable evaluator output, an independently built realtime frame and a fresh REST read. | Measure the 120-second deadline on each enabled follower path. T1–T4 percentiles inform sizing for the selected deployment. [C5(1–3)](../tenancy/contracts.md#c5-capacity-latency) |
 | Recovery and revision transitions | The [November 16 pgstream record](../../../reports/tenancy/pgstream-idiomatic-2026-11-14/README.md#streamlined-runtime-integration--2026-11-16) retains its lost-slot and rollback results. The [operations runbook](../tenancy/operations-runbook.md) distinguishes tenant restore from whole-installation rollback. | Qualify the recovery window and workload on the chosen deployment. |
 | Deployment and human identity | Existing [M6a](../../../reports/tenancy/m6a-join-2026-11-09/README.md), [M6b](../../../reports/tenancy/m6b-join-2026-11-10/b70ad83f-acceptance/README.md) and selected runtime records each own their executed source/profile. | The chosen production profile still needs identity/provider, ingress/secrets trust and applicable lifecycle acceptance. A branch pass or an older published draft is not admission of every later candidate. |
 | Independent single/nonresident profile | R55 accepts private acquisition on `2ee8b493`, with caller policies and the physical subscriber retained. | The computed-single branch remains separate; full writer/alarm/clinical coverage, freshness, cost and its own entry bar remain. Default single stays resident. |
@@ -42,10 +42,10 @@ and failure recovery under the selected topology.
 
 | Decision you can make from current evidence | Evidence supports | Evidence still needed to unlock broader use |
 |---|---|---|
-| Keep API, realtime and evaluator as explicit cooperating roles | Functional one-host M5 and later cold Compose demonstrate consumed role boundaries and restart behavior. | [Fixed-roster API scaling](../tenancy/selectable-endpoints-and-api-scaling-plan.md) needs instance-complete drain/invalidation and endpoint trust, alongside fixed tenant-slice ownership. Multi-host/HA adds failover and partition acceptance; platform placement/assignment does not replace application operation lifetime. |
-| Keep restore tenant-local in the reference topology | Actual restore/history convergence and B continuity, including B startup while A stays suspended. | Broader membership, orphan resolution policy and production recovery objectives. The [adopted ownership contract](../tenancy/sql-and-migration-architecture.md#supported-database-ownership-contract) excludes independent direct SQL writers; stronger fencing is not a production prerequisite for the supported cooperative topology. |
+| Keep API, realtime and evaluator as cooperating roles | The one-host Compose evidence covers the roles and restart behavior on its named build. | For the selected deployment, measure API rolling shutdown, slice ownership and recovery through a planned K change. [C5(3,6)](../tenancy/contracts.md#c5-capacity-latency) |
+| Keep restore tenant-local | The earlier restore run observed history convergence and continued service for tenant B while tenant A was suspended. | Exercise the generation fence, interrupted recovery and client readback on the selected binding. [C6(5–6)](../tenancy/contracts.md#c6-isolation) |
 | Continue the admitted PostgreSQL backend and migration path | Tenant-scoped native/HTTP/storage controls and append-only allocator migration/restore work. | Supported production workloads, pool limits, noisy-neighbor behavior, capacity and restore/upgrade budgets. |
-| Consume completed clinical results in realtime | The [communication guide](../tenancy/evaluator-realtime-communication.md) describes writer hints, durable pending work and generation-fenced completion. Raw storage delivery follows its own path. | Exercise each changed source and workload against its deadlines and recovery criteria. |
+| Build the display frame at its realtime owner | The evaluator persists the work ledger and computed results. Realtime reads committed changes through its own tenant-bound window role. Eligible raw storage events and alarm handoffs retain their own delivery semantics. [C2(1–8)](../tenancy/contracts.md#c2-evaluator-realtime) | Observe each enabled follower path independently under load and after restart. |
 | Choose resident versus computed execution for single-tenant sites | The independent prototype demonstrates bounded functional behavior and failures worth guarding. | Quiet steady-state cost, full caller/clinical coverage and per-profile reliability before changing placement or defaults. |
 | Select an identity/deployment reference for acceptance | Adopted generic OIDC, Vault progression and per-deployment trust/probe contracts define what to build and test. | Native signed/session/provider acceptance, service-login renewal and live edge/Vault probes. Source checks alone do not admit a production identity system. |
 
@@ -58,25 +58,9 @@ The [16.0.0 decisions](../../../releases/cgm-remote-monitor-16.0.0/decisions.md)
 
 ### Current architecture clarifications
 
-For current module/worker placement, read the
-[logical REST/API map](../tenancy/runtime-topology.md#logical-rest-cohesion-and-worker-placement)
-and the [database ownership visual review](../../../site/pages/multitenant-database-design.html).
-REST v1/v2/v3, authorization and owner REST form one logical stateless
-request-serving API component, retaining version-specific adapters and
-audience/listener contracts. This grouping neither splits services by protocol
-version nor admits routes outside the recorded compatibility scope. Realtime, tenant-sliced evaluation,
-connector work and private operator maintenance have separate workload roles;
-API participants consume admission/invalidation hooks rather than run restoration
-orchestration. This is a clarification of responsibilities, not a new process layout.
+Start with [How multitenant Nightscout works](../tenancy/how-multitenant-nightscout-works.md) and the [database ownership reference](../../../site/pages/multitenant-database-design.html). Public REST versions share one API. Tenant-admin has its own authenticated owner audience. Private operator maintenance controls provisioning and the restore generation fence. Connectors, the evaluator and realtime have separate work to size.
 
-[Endpoint transport and fixed-roster API scaling](../tenancy/selectable-endpoints-and-api-scaling-plan.md)
-have fixed-roster source implementations and source-scoped records; their
-selected binding and operating limits still need qualification. Kubernetes,
-multihost and fleet placement retain separate scope. The
-[activity policy](../tenancy/tenant-admission-and-activity.md) uses adopted pause
-and suspend behavior. Resource limits are measured for each workload/profile.
-The map retains parent-item states; completed slices can coexist with remaining
-criteria. It does not turn historical evidence into a fresh pass.
+The [deployment binding](../tenancy/deployment-bindings-and-public-names.md) maps those responsibilities onto Kubernetes Services, an API Deployment, sliced StatefulSets and migration Jobs. Kubernetes handles placement and replacement. The application checks tenant authority, preserves durable work and fences restore transactions. [C2(1–7)](../tenancy/contracts.md#c2-evaluator-realtime) · [C5(6)](../tenancy/contracts.md#c5-capacity-latency) · [C6(2,5,7)](../tenancy/contracts.md#c6-isolation)
 
 | Earlier overview | Retained evidence |
 |---|---|
@@ -136,7 +120,7 @@ Every track changes what happens when a record is written:
 | Loop's `syncIdentifier` and Trio's `id` stored and returned untouched | write-contract matrix |
 | v1 treatment upsert on `created_at` + `eventType` | write-contract matrix |
 
-The forward constraints are two mature backends behind one interface (D2–D4), the closed query operator set as a filter tree (D8), a source label and later a tenant binding on every write, and one commit fact the change feed can carry (D6; D-EVENT decided 2026-10-31: one in-process event per write, named from WriteResult.items[], and the per-database-call event kept as backend instrumentation; delivery between processes is decided with the serve roles; its card in §5). Under #8854's merge conditions, the commit event stays internal and unstable, and the intent layer gets its own name. The [writer-driven transport decision](../tenancy/multitenancy-decisions.md#writer-driven-transport-direction) defines the current cross-process path. A durable pending mark survives a missed hint. Evaluators also handle time-driven clinical work.
+The forward constraints are two mature backends behind one interface (D2–D4), the closed query operator set as a filter tree (D8), a source label and later a tenant binding on every write, and one commit fact the change feed can carry (D6; D-EVENT decided 2026-10-31: one in-process event per write, named from WriteResult.items[], and the per-database-call event kept as backend instrumentation; delivery between processes is decided with the serve roles; its card in §5). Under #8854's merge conditions, the commit event stays internal and unstable, and the intent layer gets its own name. [C2(1–6)](../tenancy/contracts.md#c2-evaluator-realtime) defines the current cross-process path. A durable pending mark survives a missed hint. Evaluators also handle time-driven clinical work.
 
 ## 3. The map
 
@@ -262,7 +246,7 @@ contains request-flow, isolation and historical-comparison diagrams.
 
 Single-tenant on MongoDB stays first-class (D1, D4). The subcommand selects tenancy (maintainer, 2026-10-27): `nightscout single` is single-tenant and the `nightscout multitenant` namespace selects multitenancy (#8899), so the API preview requires explicit multitenant configuration and `TENANCY_MODE` retires as an operator setting. The [interface ownership proposal](interface-ownership-2026-10-27.md) retains its original questions; current separate-process composition and restore boundaries are in the [architecture comparison](../tenancy/single-and-multitenant-architecture.md). The settings census on dev is [t30-census-dev](../../60-research/tenancy/t30-census-dev-2026-10-27.md). The decisions D1–D23 are in the [execution plan](../tenancy/multitenancy-decisions.md).
 
-Tenancy and execution are separate axes (D-EXEC-PROFILE, 2026-10-31). The subcommand selects tenancy; whether a site keeps a resident `ddata` or computes its views from bounded queries is a second choice. R72 accepts request-local loader/cache frames at its bounded M1–M4 scope; R73 accepts the functional multitenant evaluator/realtime reference; M6 retains lifecycle and wider admission work. This does not establish a universal computed execution profile. The independent single/nonresident prototype retains properties between cycles; R50 now measures acquisition races, failed-cycle retention and recovery through actual triggers. R49/R50 retain the measured differences in bounds, frame/future behavior, identity unions, statistics and failure lifecycle. Cost remains unmeasured and default single remains resident. R54/R55 accept a shared private allocation helper behind those separate caller policies. R62/R64 retain the published REST side. The whole independent profile branch remains separate; a private helper/evaluateCycle hunk is reused in the multitenant candidate. R67 bounds recovered clinical constructor evidence. R73 promotes functional M5; the independent computed-single profile retains its separate entry bar. Durable input acceptance is separate from clinical completion; selected stream completion atomically commits covered versions, result and next due before RAM advances.
+Tenancy and execution are separate axes (D-EXEC-PROFILE, 2026-10-31). The subcommand selects tenancy; whether a site keeps a resident `ddata` or computes its views from bounded queries is a second choice. R72 accepts request-local loader/cache frames at its bounded M1–M4 scope; R73 accepts the functional multitenant evaluator/realtime reference; M6 retains lifecycle and wider admission work. This does not establish a universal computed execution profile. The independent single/nonresident prototype retains properties between cycles; R50 now measures acquisition races, failed-cycle retention and recovery through actual triggers. R49/R50 retain the measured differences in bounds, frame/future behavior, identity unions, statistics and failure lifecycle. Cost remains unmeasured and default single remains resident. R54/R55 accept a shared private allocation helper behind those separate caller policies. R62/R64 retain the published REST side. The whole independent profile branch remains separate; a private helper/evaluateCycle hunk is reused in the multitenant candidate. R67 bounds recovered clinical constructor evidence. R73 promotes functional M5; the independent computed-single profile retains its separate entry bar. Durable input acceptance is separate from clinical completion; the evaluator conditionally records the input versions it completed and the next due time. [C2(2–3)](../tenancy/contracts.md#c2-evaluator-realtime)
 
 ## 5. Decisions and remaining questions
 
@@ -285,7 +269,7 @@ contains later tenancy policies; this map does not create a second decision log.
 
 ## 7. Sources
 
-- Current tenancy scope: the operation-window acceptance family and release contents linked in §1; PR #8898 metadata read on 2026-11-08. Older storage, identity, registration and ecosystem figures below retain their named source baselines.
+- Tenancy evidence in the operation-window acceptance family and PR #8898 metadata below describes the November 8 reference. The [programme status](../../00-overview/PROGRAMME-STATUS.md) links current qualification. Older storage, identity, registration and ecosystem figures below retain their named source baselines.
 
 - Historical non-tenancy baseline: cgm-remote-monitor dev `604de1cb`; open PR heads, CI and `dev` distance read with `gh pr list`, `gh pr checks` and `gh api .../compare` on 2026-10-31 (re-read about 22:00Z). The test workflow runs only on pull requests to `dev` or `master`, so #8886 (base `feat/id-first-match`) shows only `auto-close` until it is retargeted.
 - [Storage seam interface](../tenancy/nightscout-storage-seam-interface-2026-09-14.md), [write-contract spec](../tenancy/write-contract-spec-2026-10-07.md), [execution plan](../tenancy/multitenancy-decisions.md), [#8854 alignment brief](../modernization/pr-8854-alignment-2026-10-26.md).

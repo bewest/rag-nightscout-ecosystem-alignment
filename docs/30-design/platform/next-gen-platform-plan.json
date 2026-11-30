@@ -1,5 +1,5 @@
 {
- "measured": "2026-11-24, read-derived from official/dev 79144cbd0 and the separate multitenant candidate 5 qualification. The closing 16.0.0 candidate is single-tenant. Candidate 5 uses writer-driven hints and durable evaluator work. Its operating evidence is workload-specific and production capacity remains open.",
+ "measured": "Read-derived. The single-site release evidence at official/dev 79144cbd0 retains its November 24 scope. The multitenant sections follow the November 30 component contracts. Each experiment applies to its recorded candidate, deployment and workload.",
  "tracks": [
   {
    "id": "storage",
@@ -356,7 +356,7 @@
    "ref": "R72 admitted backend/import scope is accepted. Later tenant-local insertion migration and restore are accepted within the fixed one-host cohort. Resource bounds deferred C; five-key PG sort cap and explicit unsupported operations retained.",
    "spec": [
     {
-     "label": "Current operation-window deployment/recovery acceptance",
+     "label": "November 7 operation-window deployment and recovery evidence",
      "href": "../../../reports/tenancy/operation-window-acceptance-2026-11-07/README.md"
     },
     {
@@ -728,7 +728,7 @@
    "phase": "dev",
    "state": "done",
    "short": "Multitenant CLI namespace",
-   "title": "D21 namespace is merged to dev; #8899 renamed serve to multitenant. Draft #8898 now contains a one-host separate-process API/realtime/evaluator/admin Compose preview with bounded cold deployment and recovery acceptance.",
+   "title": "D21 established the CLI namespace on dev. The separate-role one-host Compose preview supplied bounded cold-deployment and recovery evidence.",
    "where": "bin/nightscout.js, lib/server/bootevent.js, lib/server/server.js",
    "check": "Merged namespace preserves single/legacy starts. R72 admits API/configuration routes; R73 accepts functional M5 roles. Later native restart and ed2 cold Compose acceptance retain actual source attribution; M6 and production admission stay open.",
    "depends": [
@@ -737,7 +737,11 @@
    ],
    "spec": [
     {
-     "label": "Current operation-window deployment/recovery acceptance",
+     "label": "How multitenant Nightscout works",
+     "href": "../tenancy/how-multitenant-nightscout-works.md"
+    },
+    {
+     "label": "November 7 operation-window deployment and recovery evidence",
      "href": "../../../reports/tenancy/operation-window-acceptance-2026-11-07/README.md"
     },
     {
@@ -769,7 +773,7 @@
      "href": "../../../site/pages/multitenant-database-design.html"
     },
     {
-     "label": "Queued selectable endpoints and fixed-roster API plan",
+     "label": "Private service endpoints and the fixed-roster reference",
      "href": "../tenancy/selectable-endpoints-and-api-scaling-plan.md"
     }
    ],
@@ -944,7 +948,7 @@
    "ref_href": "https://github.com/nightscout/cgm-remote-monitor/pull/8898",
    "spec": [
     {
-     "label": "Current operation-window deployment/recovery acceptance",
+     "label": "November 7 operation-window deployment and recovery evidence",
      "href": "../../../reports/tenancy/operation-window-acceptance-2026-11-07/README.md"
     },
     {
@@ -1012,7 +1016,7 @@
    "ref": "R60 M0 and later append-only tenant-local allocator migration/readiness and restore acceptance retain their actual heads. Serving never migrates; complete two-store/import/resource/production operations remain open.",
    "spec": [
     {
-     "label": "Current operation-window deployment/recovery acceptance",
+     "label": "November 7 operation-window deployment and recovery evidence",
      "href": "../../../reports/tenancy/operation-window-acceptance-2026-11-07/README.md"
     },
     {
@@ -1138,10 +1142,10 @@
    "depends": [
     "ARCH-SEAM-CONTRACT"
    ],
-   "ref": "R44 accepts bounded composition at bc4ee1a9; later published #8898 is ed2ced00. Current reference topology is one host with fixed service cohort; broader stable portability remains open.",
+   "ref": "R44 accepts bounded composition at bc4ee1a9; later published #8898 is ed2ced00. That experiment used a fixed service cohort on one host. Deployment bindings and the component contracts describe current placement.",
    "spec": [
     {
-     "label": "Current operation-window deployment/recovery acceptance",
+     "label": "November 7 operation-window deployment and recovery evidence",
      "href": "../../../reports/tenancy/operation-window-acceptance-2026-11-07/README.md"
     },
     {
@@ -1178,7 +1182,7 @@
    "phase": "multi",
    "state": "progress",
    "short": "Current-property reuse / raw frames",
-   "title": "The assigned evaluator persists completed clinical output. Realtime serves that output and independently receives raw storage events.",
+   "title": "The evaluator persists its checkpoint and computed results. Realtime reads its tenant’s committed display window and builds the browser frame independently.",
    "check": "Derived-output characterization has intended corruption/stale/cross-tenant/settings/deletion/partial-input controls and restored success. This is synthetic component evidence, not complete public auth/role, provider or distributed publication acceptance.",
    "depends": [
     "ST-VIEWS-PROFILE",
@@ -1186,6 +1190,10 @@
    ],
    "ref": "The writer-driven communication guide describes the serving path. Earlier frame comparisons retain their original source and scope.",
    "spec": [
+    {
+     "label": "How multitenant Nightscout works",
+     "href": "../tenancy/how-multitenant-nightscout-works.md"
+    },
     {
      "label": "Current completed output and independent raw delivery",
      "href": "../tenancy/evaluator-realtime-communication.md"
@@ -1238,9 +1246,17 @@
    "phase": "multi",
    "state": "progress",
    "short": "Writer-driven runtime and operating limits",
-   "title": "Candidate 5 joins writer-driven clinical updates, fixed tenant ownership and separate raw storage delivery.",
-   "ref": "The candidate 5 execution record identifies the qualified source and deployment, the local mixed connector workload and the paid observations. Production capacity remains open.",
+   "title": "Independent evaluator and realtime slices act on committed writes. Kubernetes scales the roles according to their measured work and the database connection budget.",
+   "ref": "C2 governs pending work, independent frames and alarm handoff. C5 defines per-path deadlines and per-role sizing signals. The November 23–24 candidate 5 measurements are retained with their original workload.",
    "spec": [
+    {
+     "label": "How multitenant Nightscout works",
+     "href": "../tenancy/how-multitenant-nightscout-works.md"
+    },
+    {
+     "label": "Programme status and current qualification",
+     "href": "../../00-overview/PROGRAMME-STATUS.md"
+    },
     {
      "label": "Candidate 5 qualification and nominal discovery",
      "href": "../tenancy/execution-log.md#candidate-5-qualification-and-nominal-discovery"
@@ -1258,7 +1274,7 @@
      "href": "../../../reports/tenancy/pgstream-idiomatic-2026-11-14/README.md#streamlined-runtime-integration--2026-11-16"
     },
     {
-     "label": "Current operation-window deployment/recovery acceptance",
+     "label": "November 7 operation-window deployment and recovery evidence",
      "href": "../../../reports/tenancy/operation-window-acceptance-2026-11-07/README.md"
     },
     {
@@ -1314,7 +1330,7 @@
      "href": "../tenancy/tenant-admission-and-activity.md"
     }
    ],
-   "check": "Read the sealed per-workload verdict and the outstanding admission criteria in the production guide."
+   "check": "Check durable evaluator output and each enabled follower path under ordinary traffic and through restart. Use deployment-specific workload and recovery evidence for admission."
   }
  ],
  "decisions": [
@@ -1322,7 +1338,7 @@
    "id": "D-EVENT",
    "short": "Commit event (decided 2026-10-31)",
    "owner": "maintainer; decided 2026-10-31",
-   "question": "The in-process event records a committed write. In the multitenant runtime the writer marks work pending in the transaction and sends a post-commit hint. The assigned evaluator checks durable work and publishes completed results. Realtime also receives raw storage changes. The communication guide owns these contracts.",
+   "question": "In single-site mode the in-process event records a committed write. In multitenant mode the API stores pending work with the write, then hints the evaluator and realtime owners. The evaluator checks its durable ledger. Realtime reads its own display window and sends authorized frames. The C2 contract defines the independent alarm handoff and raw storage events.",
    "holds": [],
    "options": [
     {

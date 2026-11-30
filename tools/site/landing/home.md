@@ -33,9 +33,8 @@ under **More**.
 
 ## Where to start
 
-- [Multitenant database and component ownership](site/pages/multitenant-database-design.html):
-  the storage ownership grid, database families, command paths, foreign keys and
-  restore sequences, rendered from the current SQL design guide.
+- [How multitenant Nightscout works](site/pages/how-multitenant-nightscout-works.html) follows an upload through storage, evaluation and delivery. It explains tenant isolation, recovery and how to size the deployment.
+- [Multitenant database and component ownership](site/pages/multitenant-database-design.html) shows which roles can read or change each tenant's data and how restore preserves that boundary.
 - [Reviewer onboarding](docs/00-overview/REVIEWER-ONBOARDING.md): read this
   first if you are considering reviewing work here.
 - [The Nightscout ecosystem programme](site/pages/nightscout-ecosystem-programme.html):

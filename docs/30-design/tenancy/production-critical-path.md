@@ -1,20 +1,17 @@
 # From multitenant preview to production
 
-The [tenancy decisions](multitenancy-decisions.md) govern deployment and test policy. The [execution log](execution-log.md#candidate-5-qualification-and-nominal-discovery) records candidate qualification and operating results. The [milestone roadmap](multitenant-delivery-roadmap.md) owns promotion criteria.
+*Contributor- and operator-facing living planning guide. Read-derived from the [component contracts](contracts.md). [Programme status](../../00-overview/PROGRAMME-STATUS.md) owns current qualification and the [milestone roadmap](multitenant-delivery-roadmap.md) owns promotion criteria.*
 
-Production means a particular deployment is admitted for a stated workload and
-failure/recovery envelope. It is a stronger claim than implementing a component,
-passing a functional preview or running a capacity experiment. This guide explains
-how those pieces join without making every later production feature a prerequisite
-to testing an independently ready capability.
+Production admission applies to a particular workload, deployment and recovery envelope. Start with [how multitenant Nightscout works](how-multitenant-nightscout-works.md) to identify the responsibilities in that envelope.
 
-## Immediate M7 priority
+<a id="immediate-m7-priority"></a>
+<a id="workload-and-resource-envelope"></a>
+## From a workload to a deployment plan
 
-Candidate 5 measures nominal work on the [writer-driven architecture](evaluator-realtime-communication.md). The local mixed workload includes pooled connectors and an evaluator restart. The paid experiment varies the active direct-upload population on a restored 10,000-tenant roster with a dedicated PostgreSQL node. These answer different sizing questions. See the [dated results and original verdicts](execution-log.md#candidate-5-qualification-and-nominal-discovery).
-
-Size normal service from accepted-write-to-durable-output p95 within 30 s and the recovery of the loaded slices after restart. Roughly 1 s is a stretch objective. A clinical output over 120 s from acceptance or missing after drain is a product failure. Check stored writes, isolation and authorization, and datastore health. Count delivered viewer frames independently. Missing outcome evidence stays UNMEASURED. [Latency objectives](multitenancy-decisions.md#latency-objectives) · [Evaluator headroom](multitenancy-decisions.md#evaluator-capacity-headroom) · [Product failure criteria](multitenancy-decisions.md#four-product-failures)
-
-Discovery locates the limiting component and measures headroom at a stated mix, history, placement and load. Acceptance uses the frozen candidate and the applicable controls. Operator admission also requires trust, recovery and release evidence for the selected deployment. [Capacity test tiers](multitenancy-decisions.md#capacity-test-tiers)
+1. Describe the clients and their demand. Separate active uploaders, upstream connector polling, connected viewers, read request classes and time-driven evaluations. Include retained history depth, a migrating cohort and catch-up after interruption. Label workload assumptions and match the synthetic inputs to those questions. [C4(9)](contracts.md#c4-record-identity-writes) · [C5(4–5)](contracts.md#c5-capacity-latency)
+2. Identify the resource each operation uses. Add interchangeable API replicas for request load within the declared database connection budget. Size evaluator slices for resident memory and clinical work, and realtime slices for watched tenants and window-read and socket CPU. Give the PostgreSQL primary dedicated capacity. Change K by planned restart with matching routes. Kubernetes schedules requests, rolls the API and runs migration or maintenance Jobs. Nightscout supplies the tenant binding, durable checkpoint and generation fence those platform operations depend on. [C2(1–7)](contracts.md#c2-evaluator-realtime) · [C5(3,6)](contracts.md#c5-capacity-latency) · [C6(2,5)](contracts.md#c6-isolation)
+3. Predict demand from the measured cost and rate of each operation. Compare per-role predictions with the retained run and refit. Size slice density from both hot-path stages at planned peak and recovery after a restart. T1–T4 percentiles describe responsiveness. Apply the 120-second correctness rule to each enabled follower path independently, and check stored writes, accurate and authorized output and datastore health. Missing observations stay UNMEASURED. [C5(1–3)](contracts.md#c5-capacity-latency)
+4. Distinguish the questions answered by the readiness case on dedicated resources and the separate benchmark across a K change. The readiness workload includes follower polling, migrating history and unprimed catch-up. The benchmark measures headroom across slices. The [qualified evidence and outstanding work](../../00-overview/PROGRAMME-STATUS.md) determine which conclusions transfer to the selected deployment. [C5(4–5)](contracts.md#c5-capacity-latency)
 
 ## The proposed first production boundary
 
@@ -53,13 +50,7 @@ flowchart TD
   X["Selected candidate’s applicable identity/lifecycle/client scope"] --> F
 ```
 
-This is a dependency explanation, not a new serial reservation process. The
-[completion schedule](multitenant-integration-batching-plan-2026-11-06.md#completion-focused-coordination)
-owns integration practice. Ready diagnostics may run in parallel with isolated
-state and an aggregate resource budget. Production scope work on separate branches
-must not silently change a frozen experiment or delay its agreed deliverable.
-A failed level with correct measurement is useful capacity evidence; it is not
-permission to admit that workload to production.
+Independent diagnostics can run beside work on other components. Keep measurements with their source, workload and placement. The integrated campaign exercises the frozen candidate. [C7(2–4)](contracts.md#c7-round-process)
 
 ## What blocks the path, and what closes it
 
@@ -71,7 +62,7 @@ UNMEASURED.
 
 | Boundary | Design question | Closing evidence and canonical home |
 |---|---|---|
-| Workload and resource envelope | How much useful work fits, including interference and recovery? | Matched synthetic measurements with stored-write, authority and evaluator/consumer outcomes; latency/freshness tails, CPU, memory, pool/lock waits and recovery. Follow [M7 measurement policy](multitenancy-decisions.md#m7-envelope-measured-not-declared) and the [target ladder and test tiers](multitenancy-decisions.md#capacity-test-tiers). The single-site contrast was retired in the [earlier capacity decision](../../archive/tenancy/multitenancy-decisions-superseded-2026-11-18.md#m7-capacity-gate). Historical counts or node density are assumptions until reproduced on comparable inputs. |
+| Workload and resource envelope | How much useful work fits, including interference and recovery? | Measure the configured follower paths and evaluator completions alongside stored writes and tenant authority. Compare stage and request-class latency, CPU, memory, pool and lock waits, storage footprint and recovery on the selected topology. [C5(1–6)](contracts.md#c5-capacity-latency) |
 | Human identity and owner authority | Does the selected identity provider preserve current tenant authority throughout sessions and streams? | Actual provider/HTTPS login, renewal, logout, revocation and outage behavior, owner settings consumed by roles, legacy-client compatibility and strict audience separation. [Owner authority](owner-authority.md), M6a criteria in the [roadmap](multitenant-delivery-roadmap.md#milestones-and-continuous-integration). |
 | Provisioning, ingress and secrets | Are storage, authority and keys ready before serving; are private controls actually private? | Operator provisioning and recoverable partial failures; current grants/RLS; TLS/host/selector/client-IP/socket probes; service credential renewal, expiry, revocation and outage/recovery, CA verification/rotation and recoverable Vault unseal custody. A disposable lab bootstrap is not an operator provisioner. Existing Agent proofs retain their scope; the selected deployment needs a [trust record and probes](multitenancy-decisions.md#deployment-admission-probes-and-trust-record). |
 | Lifecycle, keys and recovery | Can supported operations finish or stop safely, and can an operator recover? | Provision/pause/suspend/export/delete/ownership, retained-key destruction, production key-custodian responsibilities and artifact fidelity; interrupted restore/upgrade, lost acknowledgement, participant death and dependency/host replacement. Verify the affected tenant and an independent tenant's progress. Use [M6 acceptance families](multitenant-delivery-roadmap.md#m5m6-acceptance-families) and the [recovery boundaries](deployment-and-rig-testing.md#credential-and-recovery-boundaries). Safe refusal is distinct from eventual recovery. |
@@ -84,12 +75,7 @@ production criterion. Conversely, ancestry or an old green report does not prove
 new inputs. Reuse evidence through an explicit affected-input assessment and keep
 its original source/instrument attribution.
 
-The supported application cohort follows the
-[exclusive application ownership contract](multitenancy-decisions.md#exclusive-application-postgres-ownership).
-External direct SQL writers are outside that contract. Every supported participant
-still follows its authority, write and lifecycle rules; current connections alone
-do not prove complete membership or credential custody. A load-balanced address
-is not a census of actual role instances.
+The API owns ordinary clinical writes. Supported maintenance writers participate in the tenant generation fence. Check the database grants, tenant binding and lifecycle transitions with the credentials the deployment supplies. [C2(1)](contracts.md#c2-evaluator-realtime) · [C6(1–6)](contracts.md#c6-isolation)
 
 ## Multi-host and HA work that can wait
 
@@ -98,9 +84,9 @@ on the application being unable to reuse its components at another scale.
 
 | Capability | Can wait when | Required before enabling it |
 |---|---|---|
-| Dynamic API membership | A fixed roster meets workload and outage needs | Admission/removal serialized with maintenance; all-instance drain/invalidation and incarnation-aware replacement. Request replicas are not evaluator owners. |
+| More API replicas | The current replicas meet measured request load | Budget the additional connections, preserve per-request authority on every replica and measure accepted writes and availability through the standard rolling update. [C5(6)](contracts.md#c5-capacity-latency) |
 | Additional evaluator/realtime workers | The qualified worker set meets its measured budget | Static hash assignment, matched edge routing, continuity of effects and recovery after a planned restart. Additional workers distribute ownership; they are not automatically standby failover replicas. |
-| Cross-host placement | The selected local transport and fixed roster meet the profile | Qualified private reachability, lifetime/uncertainty behavior, complete direct instance control and partition/late-join refusal. The application owns these semantics; the platform supplies placement/network primitives. |
+| Additional application nodes | The selected placement meets the required fault and workload envelope | Verify private reachability, matching slice routes, pod replacement and tenant-local fencing on the selected binding. [Deployment guide](deployment-bindings-and-public-names.md) |
 | Automatic failover | Operator-led recovery meets the outage/data-loss objectives | Old-owner exclusion, uncertain commits, dependency/key recovery and measured cutover. Backups and rehearsed restoration remain necessary with or without HA. |
 | Fleet placement and tenant migration | Independently provisioned deployments suffice | Durable tenant-to-deployment mapping, compatible target initialization, credential/data/checkpoint handling and a controlled routing cutover. This is a separate design proposal, not a replica-count flag. |
 | Transaction-pooling proxy | Direct connection budgets suffice | Re-prove backend identity, RLS/transaction binding, operation lifetimes and recovery. Do not add a proxy to hide multiplied pools without qualifying its semantics. |
@@ -137,11 +123,7 @@ credentials and clinical traces out of public plans and metric labels.
 | Alias changes, tenant movement and partial provisioning | Stable identity, routing publication and recoverable reconciliation. |
 | Sharing, revocation and support journeys | Current-owner/session proof and separately scoped delegation requirements. |
 
-Publish deployment recommendations only after connecting these requirements to
-measurements on named resources. Fewer nodes are an economic hypothesis: include
-all application and dependency resources, storage/backups/network and operational
-cost, plus capacity surviving the declared failure. Neither a stress rig nor a
-single successful run supplies that recipe.
+Estimate the monthly footprint from measured role costs at the stated mix. For storage, multiply the matched, index-inclusive bytes per tenant-day by the retained depth and population in each cohort. Account for WAL, backups, copies and recovery space separately. Apply the deployment’s rates for nodes, disk and network and include operating costs and capacity surviving the declared failure. A per-tenant estimate names its denominator, rates and assumptions. [C3(5)](contracts.md#c3-storage-catalogue) · [C5(2–6)](contracts.md#c5-capacity-latency)
 
 ## Retained planning baseline
 

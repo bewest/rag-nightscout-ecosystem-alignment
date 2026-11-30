@@ -1,58 +1,26 @@
 # Ordering, history and restore responsibilities
 
-The candidate uses three independent ordering mechanisms. Clinical time drives evaluation, the per-tenant write clock protects public history, and an insertion ordinal orders otherwise tied rows. Pending work and completed output record evaluator progress. [Write clock](multitenancy-decisions.md#multitenant-requires-write-clock) · [Tie-order contract](multitenancy-decisions.md#tied-sort-key-permutation) · [Writer-driven delivery](evaluator-realtime-communication.md)
+*Living contributor reference. The table separates the time of an event, the order in which clients see changes, and the evaluator's progress. See [How multitenant Nightscout works](how-multitenant-nightscout-works.md) for the path from a committed input to a follower.*
 
 ## Four separate meanings
 
-| State | Owner and purpose | Current dependency and compatibility boundary |
-|---|---|---|
-| Clinical time | The clinical engine interprets measurement dates and computes time-dependent answers and due work. | It does not establish transaction coverage or a history cursor. A future-clamped write stamp must not define clinical expiry. |
-| Public legacy history | The supported API/history contract exposes server modification/delete stamps and numeric cursors. | The existing tenant write-clock fence prevents a later visible cursor from missing an earlier still-committable write. Preserve no-missed-write tests and client shapes until a compatible replacement is actually qualified. |
-| Insertion order | A per-tenant, per-collection allocator supports natural-order and first-match reads. | Already implemented in the admitted ordered catalogue. It is neither update/delete history nor commit order, public identity or a universal revision counter. Its ordinary transaction still locks the tenant counter row; a lower cost is UNMEASURED. |
-| Evaluator progress | The writer marks the tenant pending in PostgreSQL. The owning evaluator handles changed and due work, commits the result and signals realtime. | A pending mark survives a lost hint. Output completion and viewer delivery have separate observations. |
+| Question | Authoritative state |
+|---|---|
+| When did the clinical event happen? | The event's clinical timestamp. Window selection and time-driven evaluation use clinical time. |
+| Which changes can a syncing client see? | The tenant write clock orders committed changes for v3 history. A physical removal from a display-window domain advances the write and delete stamps once at transaction end. |
+| Which matching document wins a resend? | The declared key and matching rule for that path and collection. Where duplicates are allowed and a first match matters, `resend_order` preserves the earliest insertion. Ordinary v3 searches use the collection's sort contract. |
+| Has the clinical engine handled this input? | The tenant checkpoint records observed and completed versions, pending work, due time and computed results. Realtime independently constructs the display from committed rows. |
 
-```mermaid
-flowchart LR
-  Clinical[Clinical dates and engine time] --> Due[Clinical result and due work]
-  History[Legacy history stamps] --> Clients[Supported client history cursors]
-  Ordinal[Tenant and collection insertion order] --> Match[Natural order and first match]
-  Commit[Clinical write and pending mark] --> Pending[Evaluator wake or sweep]
-  Pending --> Completed[Clinical completion and next due]
-  Completed --> Realtime[Currently authorized realtime effects]
-```
+[C4(1–7), record identity and history](contracts.md#c4-record-identity-writes) · [C3(3), collection layouts](contracts.md#c3-storage-catalogue) · [C2(2,5–6), evaluation and display](contracts.md#c2-evaluator-realtime)
 
-The [retained pgstream design](../../archive/tenancy/pgstream-communication-2026-11-16.md#transaction-coverage-and-mechanism-retirement) describes the earlier XID-cohort seal and the proposed connector-framing replacement.
+<a id="insertion-ordering-already-exists"></a>
+## What the insertion-order tests measured
 
-## Insertion ordering already exists
-
-At c31, `migrations/candidates/postgres-entries-v1.json:52–62` creates and seeds
-`tenant_insertion_ordinal`, applies forced tenant RLS, removes the old identity
-allocator and installs the transactional tenant-local allocator. Ordinary inserts
-allocate within their tenant/collection. Updates preserve identity and ordinal;
-explicit restore has separate rights. The [SQL guide](sql-and-migration-architecture.md#history-clock-and-insertion-counter-serve-different-contracts)
-owns catalogue, trigger, grant and restore details.
-
-The [consumer proof](../../../reports/tenancy/insertion-order-consumers-2026-11-07/README.md)
-reproduces selected real server reads on its f0 source: renumbering while preserving
-relative order preserves the selected full profile; reversing order changes the
-first match. Exact private ordinal values are not an observed client requirement
-in that proof. This is not an all-client qualification or permission to change
-public history cursors. Do not promote the ordinal into a universal progress counter.
+The November 7 consumer experiment changed private ordinal values on its named source. Preserving their relative order preserved the selected profile, while reversing that order changed the first match. The experiment identifies the client-visible behaviour that needs preserving. The current contract specifies the collections which retain `resend_order`. [Consumer proof](../../../reports/tenancy/insertion-order-consumers-2026-11-07/README.md) · [C3(3)](contracts.md#c3-storage-catalogue) · [Captured allocator details](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/4eefa11fed41e8e929a833b0d422dd3b17b06c4b/docs/30-design/tenancy/counter-and-restore-options.md#insertion-ordering-already-exists)
 
 ## Current recovery and compatibility obligations
 
-Restore must preserve current authority, exclude stale effects and establish
-consistent accepted/completed/pending/due state before reopening. Logical restore
-and whole-deployment physical backup retain their distinct fidelity contracts.
-The [forward history policy](multitenancy-decisions.md#restore-history-forward-correction)
-preserves supported history continuity; independent tenant progress and bounded
-failure recovery remain required. The [November pgstream recovery report](../../../reports/tenancy/pgstream-idiomatic-2026-11-14/README.md) retains its source-specific results. Current restore uses [tenant suspension and generation fencing](multitenancy-decisions.md#restore-suspend-drain-replace).
-
-Authorized REST durability remains independently measurable during evaluator
-recovery. Missing evaluator readiness alone is not a universal REST load gate;
-actual authority, storage admission and explicit backlog/resource bounds can
-refuse writes. New connector/progress work preserves all clinical, isolation,
-authorization, restore, durability and supported-client outcomes.
+Suspend the affected tenant, drain, replace clinical data and activate under its generation fence. The restore keeps the tenant identity and publishes forward history updates and deletions. Operational catalogues and current authority stay outside the clinical payload. Generation changes force stale display and evaluator windows to reload. An independent tenant retains its own activity, generation and route to service. [C6(5–6)](contracts.md#c6-isolation) · [C2(9)](contracts.md#c2-evaluator-realtime) · [Recovery decisions](decisions-in-force.md#restore-and-recovery)
 
 ## Retained alternatives and proof
 

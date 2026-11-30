@@ -1,36 +1,36 @@
 # Multitenant runtime topology
 
-Candidate 5 uses a stateless API tier, tenant-partitioned evaluators and tenant-partitioned realtime processes. PostgreSQL holds the clinical data, pending work and completed output. The edge sends a tenant's sockets to its realtime owner. The [write-to-viewer diagram](evaluator-realtime-communication.md#from-a-write-to-a-viewer) shows where writes commit and where latency is measured.
+*Living contributor and operator reference. Role boundaries below are read-derived from the November 30 component contracts. Start with [How multitenant Nightscout works](how-multitenant-nightscout-works.md) for the path from an upload to its followers.*
 
 ## Component inventory and operator-topic readiness
 
-| Component | Responsibility |
-|---|---|
-| API | Serves REST v1/v2/v3, checks current tenant authority and commits clinical writes. Equivalent replicas scale behind a service. |
-| Evaluator | Owns its tenants' clinical windows and due work. Reads current state, evaluates shared plugins, commits completed output and wakes realtime. |
-| Realtime | Owns live sockets for its assigned tenants. Sends authorized frames and storage events, and forwards mutations to API. |
-| vcpool | Runs tenant connector actors with scoped credentials. Ingests through the clinical API. |
-| Tenant-admin and admin | Tenant management has a separate owner audience. The private operator surface handles provisioning and lifecycle operations. |
-| Edge and backing services | The deployment owns public routes, private reachability, the PostgreSQL primary, secrets delivery and identity-provider bindings. |
+| Component | Owns | When its work grows |
+|---|---|---|
+| Public API | REST version adapters, current tenant authorization and clinical commits. Forwards post-commit hints to the tenant's workers. | Requests, batch size and concurrent database work. Any equivalent replica can take a request. |
+| Evaluator | Assigned tenants' clinical windows, pending and time-driven work, completed outputs and durable alarm requests. | Active writes, due evaluations and the resident set on the busiest slice. |
+| Realtime | Assigned tenants' sockets, authorized display windows and deltas, storage events and alarm handoff to viewers. Forwards socket writes and acknowledgements to the API. | Watched tenants, reads per write and connected sockets. |
+| Connector pool | Tenant-scoped actors that acquire upstream data and upload through the clinical API. | Configured sources, polling frequency and upstream quotas. |
+| Tenant-admin | Authenticated, tenant-bound owner management on a separate listener. | Owner operations. |
+| Private admin and maintenance | Operator provisioning, suspend, restore and delete. | The selected operation, its retained history and its recovery requirements. |
 
-The registry binds public names to durable tenant identities. Data requests, management operations and operator calls retain their own listeners and authority. The platform applies migrations before serving. A serving process checks schema readiness. [Deployment bindings](deployment-bindings-and-public-names.md) · [Startup decision](multitenancy-decisions.md#platform-verification-removal)
+The deployment supplies public routes, private reachability, the PostgreSQL primary, credentials and migrations. The registry resolves public names to stable tenant identities. Serving roles check their own dependencies before they become ready. Cold tenant state warms with bounded concurrency. [C2(1–8)](contracts.md#c2-evaluator-realtime) · [C6(1–7)](contracts.md#c6-isolation) · [Roles and listeners](decisions-in-force.md#roles-listeners-and-horizontal-shape)
 
 ## Logical REST cohesion and worker placement
 
-REST versions are adapters within a logical API service. A request can go to any equivalent replica. Evaluator and realtime have different work to distribute, so each has its own replica count (K). On Kubernetes, API uses a Deployment and evaluator and realtime use StatefulSets. For each role the Pod ordinal selects its tenant hash slice. Realtime routing uses the same assignment at the edge. A change to K requires a planned restart. [Static hash ownership](multitenancy-decisions.md#static-hash-ownership) · [Ordinal binding](multitenancy-decisions.md#statefulset-ordinal-scaling) · [Deployment bounds](multitenancy-decisions.md#evaluator-k-bound)
+A Service can balance REST requests among equivalent API pods. A socket must reach the realtime process that owns its tenant. The edge and the worker therefore use the same static tenant-to-slice mapping. Each evaluator or realtime StatefulSet ordinal owns one slice for its role. The two roles have independent slice counts (K). A newly provisioned tenant maps to an existing slice. Changing K requires a planned restart and matching routes. The API uses a RollingUpdate Deployment with a disruption budget and a bounded drain on SIGTERM. [C2(1)](contracts.md#c2-evaluator-realtime) · [C5(3,6)](contracts.md#c5-capacity-latency) · [Deployment binding](deployment-bindings-and-public-names.md#what-a-kubernetes-binding-must-preserve)
 
 ## Evaluator inspection and workload ownership
 
-An evaluator owns each assigned tenant's work even when that tenant has no socket. Readiness measures whether a role can serve. Pending work, completed output and the time since an accepted input measure tenant progress. Realtime loads a tenant when it has a connection. vcpool sizes outbound work against upstream quotas. [Resident windows](multitenancy-decisions.md#stateful-evaluator-resident-window) · [Connection-driven realtime](multitenancy-decisions.md#realtime-connection-driven) · [Connector capacity](multitenancy-decisions.md#vcpool-egress-capacity)
+Readiness says whether the role can serve. A tenant's pending work, completed versions and time since acceptance show whether it is making progress. The evaluator also processes tenants without sockets. Realtime loads a tenant's display window when it gains a viewer. Both read clinical rows with a tenant binding. The **round-6 catalogue change** permits trusted evaluator discovery across specified operational tables under a role-scoped policy. Checkpoint updates remain limited to the granted columns and matched tenant. [C2(2,5,7,10)](contracts.md#c2-evaluator-realtime) · [C6(3)](contracts.md#c6-isolation) · [C8(1–5)](contracts.md#c8-evaluator-memory)
 
 ## Scale envelopes and fleet planning
 
-The nominal deployment places one vertically sized PostgreSQL primary on its own node. Evaluators scale by adding slices and reducing the cost of a cycle. Size them from measured density, ordinary write-to-output latency and recovery after a planned restart. The local kind experiment and the paid cluster use different placements and workloads. Multiple independent databases and tenant moves between them remain deferred fleet options. [Primary placement](multitenancy-decisions.md#one-large-postgresql-primary) · [Evaluator headroom](multitenancy-decisions.md#evaluator-capacity-headroom) · [Measured candidate scope](execution-log.md#candidate-5-qualification-and-nominal-discovery)
+Plan one vertically sized PostgreSQL primary on its own node. Budget every replica's bounded connection pools, fixed side connections, transient clients and reserves. Fit evaluator and realtime requests and K to the planned workload, both T1 stages and restart recovery. Assess deeper history, follower mix and the busiest slice when transferring a fit to a different deployment. Fleet placement across databases remains a separate design question. [C5(2–6,8)](contracts.md#c5-capacity-latency) · [Production criteria](production-critical-path.md#what-blocks-the-path-and-what-closes-it)
 
 <a id="work-needed-to-reach-the-target"></a>
 ## Qualification and delivery boundaries
 
-A functional test qualifies the named source and binding. Admission also depends on the selected workload, current authority, storage and clinical outcomes, and recovery on that deployment. [Production criteria](production-critical-path.md) · [Milestone roadmap](multitenant-delivery-roadmap.md)
+Functional acceptance applies to the source, workload and binding actually exercised. Current qualification and planning live in [programme status](../../00-overview/PROGRAMME-STATUS.md) and the [delivery dashboard](multitenant-delivery-dashboard.md).
 
 ## Read the diagrams
 
