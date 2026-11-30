@@ -92,10 +92,12 @@ single-site MongoDB behaviour is unchanged.*
 4. **Realtime writes nothing.** Socket mutations and alarm acks and snoozes are forwarded unchanged, with the socket's
    authorization, to the api. Realtime relays the api's actual result; a failed forward yields no acknowledgement, and
    success is never synthesized.
-5. **Realtime builds the frame itself.** When a watched tenant's write clock moves, realtime re-reads that tenant's
+5. **Realtime builds the frame itself.** When a watched tenant's write clock or its settings identity (settings version
+   and policy generation) moves, realtime re-reads that tenant's
    bounded display window through its read-only window role (C6(3)), builds the frame with the shared `ddata` module
    and sends deltas with `calcDelta`. At most one window re-read is in flight per tenant per replica; write-clock
-   changes that arrive during a read coalesce into one follow-up read.
+   changes that arrive during a read coalesce into one follow-up read. *(Clarified 2026-11-29 after review finding F1: a
+   settings-only change must also produce a fresh frame.)*
 6. **Ordering (amended 2026-11-29):** frames and alarms are independent. Realtime sends a frame once the committed write
    is read; it does not wait for the evaluator. Alarms reach the socket through the evaluator's notification handoff
    within the clinical deadline (C2(10)). At nominal load the alarm usually arrives first, by tens of milliseconds;
@@ -335,6 +337,8 @@ single-site MongoDB behaviour is unchanged.*
      not by a policy predicate. Predicates stay in the leakproof forms of C3(1). No write grant (C2(4)). *Amended
      2026-11-29 (maintainer: "give realtime whatever permissions it needs for optimal performance given this updated
      design decision at least temporarily"); reviewed at the round-4 freeze against RT4's measured needs.*
+     The realtime login holds no direct clinical grants of its own; it reads only through the inherited role, so
+     leftover direct grants (for example on a restored fixture) are revoked.
    - No role gains a grant that a ruling has not named.
 4. **Definer functions** take the tenant from the binding and return keys only.
 5. **Restore** is suspend, drain, replace, activate, under a tenant generation fence. A write takes the tenant lock,
