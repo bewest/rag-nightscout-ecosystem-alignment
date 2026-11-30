@@ -72,9 +72,10 @@ const labels = new Map(Object.entries({
   driver_phase: /^(?:steady|drain)$/, status: /^(?:0|[1-5][0-9]{2})$/,
   category: /^(?:http_expected|http_refused|http_typed_refused|http_unexpected|timeout|transport)$/,
   outcome: /^(?:accepted|refused|uncertain)$/,
-  op: /^(?:v1_entry_create|v1_entry_delete|v3_tx_create|v3_tx_patch|v3_tx_delete|v1_tx_delete)$/, status_class: /^(?:2xx|4xx|5xx|transport)$/
+  mix_class: /^(?:v3_last_modified|v3_history|range_read|backlog)$/,
+  op: /^[a-z0-9_]{1,40}$/, status_class: /^(?:2xx|4xx|5xx|transport)$/
 }));
-const performance = /^(?:m7_http_(?:attempts|completed|write_outcome)|m7_edit_delete(?:_requests)?|m7_driver_(?:started|finished)|http_req_duration|http_reqs|scenario_(?:request_attempts|http_responses|transport_failures)|dropped_iterations|iterations)(?:\{([^{}]*)\})?$/;
+const performance = /^(?:m7_http_(?:attempts|completed|write_outcome)|m7_edit_delete(?:_requests)?|m7_mix_(?:requests|http_requests|events|documents)|m7_driver_(?:started|finished)|http_req_duration|http_reqs|scenario_(?:request_attempts|http_responses|transport_failures)|dropped_iterations|iterations)(?:\{([^{}]*)\})?$/;
 
 function retainMetric(name) {
   if (counters.test(name)) return true;

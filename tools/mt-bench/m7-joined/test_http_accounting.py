@@ -76,6 +76,16 @@ class HttpAccounting(unittest.TestCase):
         # Default off: no extra request in the standard run.
         self.assertEqual(self.observe()['requests'],[])
 
+    def test_client_mix_requests_are_subtracted_beside_edit_delete_and_absent_means_zero(self):
+        metrics=self.observe()['metrics']
+        self.assertNotIn('m7_mix_http_requests',metrics)
+        self.assertEqual(assess(metrics)['sourceReconciliation'],'PASS')   # absent counts as 0
+        metrics['m7_mix_http_requests']={'count':9};metrics['http_reqs']['count']+=9
+        self.assertEqual(assess(metrics)['sourceReconciliation'],'PASS')
+        # Red control: mix requests that the counter does not account for break the reconciliation.
+        metrics['m7_mix_http_requests']['count']=0
+        self.assertEqual(assess(metrics)['sourceReconciliation'],'FAIL')
+
     def test_iterations_and_drops_are_figures_without_an_offered_work_verdict(self):
         metrics = self.observe()['metrics']
         metrics['iterations'] = {'count':119}

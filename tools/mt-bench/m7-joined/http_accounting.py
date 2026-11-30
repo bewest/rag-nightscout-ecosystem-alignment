@@ -54,7 +54,7 @@ def assess(metrics):
                           'scenario_http_responses', 'scenario_transport_failures'))
     tagged_complete = all(all(fields.values()) for fields in coverage.values())
     result['sourceReconciliation']='UNMEASURED' if not (source_complete and tagged_complete) else 'PASS' if (
-        source['http_reqs']-count('m7_edit_delete_requests')==sum(row['completed'] for row in rows)
+        source['http_reqs']-count('m7_edit_delete_requests')-count('m7_mix_http_requests')==sum(row['completed'] for row in rows)
         and source['scenario_request_attempts']==result['scenario']['attempts']
         and source['scenario_http_responses']==sum(row['responses'] for row in scenario)
         and source['scenario_transport_failures']==sum(row['noResponse'] for row in scenario)) else 'FAIL'

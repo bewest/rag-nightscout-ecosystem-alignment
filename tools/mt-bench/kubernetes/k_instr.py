@@ -13,6 +13,9 @@ Each function reads retained evidence files and returns `{'verdict': 'OBSERVED',
   restart_segment      the rolling restart as its own segment: unexpected HTTP, typed refusals and uncertain writes after
                        restartStartedAt, the time the evaluator backlog took to clear, and pages read in the segment.
   realtime_cpu_per_read  realtime process CPU seconds per realtime-role statement, per realtime slice, over the steady window.
+  workload_classes     the client mix (workloads/client_mix.py) by class: k6 request, event and document counts and per-second
+                       rates over the steady window, upload and edit/delete counts, the socket_edit_delete statements, calls of
+                       statements naming devicestatus_days (sealed reads), and the evaluator time-cycle count variance.
   socket_edit_delete   UPDATE and DELETE statement rates from pg_stat_statements over the steady window (statements.jsonl).
                        The product counts socket dbUpdate/dbRemove nowhere; these are the statements that reach the database.
 """
@@ -190,3 +193,115 @@ def socket_edit_delete(load, window, statements=None):
             'httpEditDeleteRequests': (http.get('values', http) or {}).get('count') if isinstance(http, dict) else None,
             'note': 'statements that reach the database, by role; REST edits and deletes are included, socket dbUpdate/dbRemove '
                     'are not counted by the product (round 6)'}
+
+
+MIX_CLASSES = ('v3_last_modified', 'v3_history', 'range_read', 'backlog')
+UPLOAD_SHAPES = ('w_sgv', 'w_devicestatus', 'w_treatments_v3')
+TIME_CYCLE_QUERY = 'sum(increase(nightscout_evaluator_phase_seconds_count{phase="time"}[30s]))'
+SERIES = re.compile(r'^(m7_[a-z_]+)(?:\{(.*)\})?$')
+
+
+def counter(row):
+    if not isinstance(row, dict):
+        return None
+    value = row.get('count', (row.get('values') or {}).get('count'))
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+
+def mix_series(metrics):
+    """k6 summary counters named m7_mix_*: {metric: [(tags, count)]}."""
+    out = {}
+    for name, row in metrics.items():
+        match = SERIES.match(name)
+        count = counter(row)
+        if match and match.group(1).startswith('m7_mix_') and count is not None:
+            tags = dict(t.split(':', 1) for t in match.group(2).split(',')) if match.group(2) else {}
+            out.setdefault(match.group(1), []).append((tags, count))
+    return out
+
+
+def time_cycle_variance(tsdb, window):
+    """Evaluator time-cycle count per 30 s bin (review B's query) from an opened retained TSDB reader (`query_range`): bins, mean,
+    sd, min, max. A 120 s point gives about 4 bins: a signal only."""
+    start, end = window['start'], window['end']
+    rows = tsdb.query_range(TIME_CYCLE_QUERY, start, end, 30)
+    values = [float(v) for _, v in (rows[0]['values'] if rows else [])]
+    if not values:
+        return unmeasured('no nightscout_evaluator_phase_seconds_count{phase="time"} series in the window')
+    mean = sum(values) / len(values)
+    sd = (sum((v - mean) ** 2 for v in values) / (len(values) - 1)) ** 0.5 if len(values) > 1 else None
+    return {'verdict': 'OBSERVED', 'query': TIME_CYCLE_QUERY, 'binSeconds': 30, 'bins': len(values), 'mean': round(mean, 2),
+            'sd': None if sd is None else round(sd, 2), 'min': min(values), 'max': max(values)}
+
+
+def devicestatus_days(load, window, statements=None):
+    path = Path(statements) if statements else Path(load) / 'statements.jsonl'
+    if not path.is_file():
+        return unmeasured('no statements.jsonl')
+    win = statement_window.window(statement_window.samples(path), window['start'], window['end'])
+    if win.get('verdict') != 'MEASURED':
+        return unmeasured(win.get('code'))
+    rows = [r for r in win['statements'] if 'devicestatus_days' in r['query']]
+    if not rows:
+        # The retained text is cut at 160 characters: a statement that names the table later is invisible here.
+        return unmeasured('no retained statement text names devicestatus_days (text is cut at 160 characters), so zero is not shown')
+    by_role = {}
+    for r in rows:
+        by_role[r['role']] = by_role.get(r['role'], 0) + r['calls']
+    return {'verdict': 'OBSERVED', 'seconds': win['seconds'], 'callsByRole': by_role, 'statements': len(rows),
+            'perSecond': round(sum(by_role.values()) / win['seconds'], 4)}
+
+
+def workload_classes(load, window, statements=None, local=None):
+    """The client mix by class. Counts are the k6 run's (the summary has no windowed counts); rates divide by the steady window
+    seconds, so a run longer than the window overstates them (read-derived). Signals only."""
+    summary = read(Path(load) / 'k6-summary.json')
+    metrics = (summary or {}).get('metrics')
+    if not isinstance(metrics, dict):
+        return unmeasured('no k6-summary.json')
+    series = mix_series(metrics)
+    if not series:
+        return unmeasured('no m7_mix_* counters in k6-summary.json (clientMix off, or the counters were not retained)')
+    seconds = max(1.0, float(window['end'] - window['start']))
+    classes = {}
+    for name in MIX_CLASSES:
+        ops, status = {}, {}
+        for tags, count in series.get('m7_mix_requests', []):
+            if tags.get('mix_class') == name:
+                ops[tags['op']] = ops.get(tags['op'], 0) + count
+                status[tags['status_class']] = status.get(tags['status_class'], 0) + count
+        total = sum(ops.values())
+        events = sum(c for t, c in series.get('m7_mix_events', []) if t.get('mix_class') == name)
+        documents = sum(c for t, c in series.get('m7_mix_documents', []) if t.get('mix_class') == name)
+        if not any(t.get('mix_class') == name for t, _ in series.get('m7_mix_requests', [])):
+            continue   # the class was not configured
+        classes[name] = {'requests': total, 'requestsPerSecond': round(total / seconds, 4), 'events': events,
+                         'eventsPerSecond': round(events / seconds, 5), 'documents': documents,
+                         'documentsPerSecond': round(documents / seconds, 4), 'byOp': dict(sorted(ops.items())),
+                         'statusClasses': {k: v for k, v in sorted(status.items()) if v}}
+    uploads = {}
+    for shape in UPLOAD_SHAPES:
+        count = counter(metrics.get('m7_http_attempts{http_shape:%s}' % shape))
+        uploads[shape] = count if count is not None else 'UNMEASURED'
+    edit = {}
+    for key, row in metrics.items():
+        match = re.match(r'^m7_edit_delete\{op:([a-z0-9_]+),status_class:([a-z0-9]+)\}$', key)
+        if match and counter(row):
+            edit[match.group(1)] = edit.get(match.group(1), 0) + counter(row)
+    out = {'verdict': 'OBSERVED', 'basis': 'k6 counters over the run, per second over the steady window', 'windowSeconds': seconds,
+           'classes': classes, 'httpMixRequests': sum(c for _, c in series.get('m7_mix_http_requests', [])),
+           'uploadAttemptsByShape': uploads, 'editDeleteByOp': dict(sorted(edit.items())),
+           'socketEditDelete': socket_edit_delete(load, window, statements),
+           'devicestatusDays': devicestatus_days(load, window, statements),
+           'timeCycleVariance': unmeasured('no retained metrics snapshot or no reader')}
+    snapshot = read(Path(load) / 'metrics-snapshot.json')
+    if local is not None and snapshot and snapshot.get('verdict') == 'OBSERVED' and (Path(load) / snapshot.get('file', 'metrics-tsdb.tar')).is_file():
+        try:
+            server = local(Path(load) / snapshot.get('file', 'metrics-tsdb.tar'))
+            try:
+                out['timeCycleVariance'] = time_cycle_variance(server, window)
+            finally:
+                server.close()
+        except Exception as error:   # an unread snapshot is a gap, never a pass
+            out['timeCycleVariance'] = unmeasured(type(error).__name__)
+    return out
