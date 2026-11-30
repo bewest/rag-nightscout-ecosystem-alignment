@@ -43,7 +43,12 @@ single-site MongoDB behaviour is unchanged.*
    (Kubernetes `CronJob`, `concurrencyPolicy: Forbid`, at a minute offset other than :00; Compose, one looping service).
    Partitions are premade by `CREATE` then `ATTACH`; an emptied day is dropped under a bounded `lock_timeout` (about
    200 ms), retried with jitter. The DEFAULT partition stays. Hot identity probes (C1(4)) still visit every attached hot
-   partition; the job keeps that count constant.
+   partition; the job keeps that count constant. *Clarified 2026-11-30 (contracts owner, from a peer review of D2;
+   within the ruling):* daily work is split across runs by tenant phase (`hash(tenant) mod 24`, C7(9)). A missing
+   future partition sends rows to the DEFAULT partition and degrades maintenance health; it does not fail serving
+   readiness (C2(7)). An emptied day is dropped only after an emptiness check in the same transaction that holds the
+   lock. Lock waits seen by tenant lifecycle operations (suspend, restore, delete) are a reported signal of the D2 lane
+   and its soak; a measured impact that matters comes back for a ruling.
 4. **Identity:** on insert, `_id` and `identifier` are unique against the hot rows and the sealed day of the document's
    `created_at` only; there is no uniqueness across other days. *(Corrected 2026-11-29: an earlier text added the
    ObjectId-timestamp day, which `devicestatus-identity-day-bound` (2026-11-28) removed; the write trigger checks
@@ -377,12 +382,13 @@ single-site MongoDB behaviour is unchanged.*
    evaluator), and one 200–500-tenant full-stack shake-out. *Amended 2026-11-29 (maintainer):* storage at scale runs on
    the pair only if an evaluator-off harness mode is a small change and the fixture fits the pair's storage; otherwise
    its signals (restore and seal time (seal time from the sealer's qualification under C5(5), amended 2026-11-30), WAL per tenant-day, deep vs shallow cache hits, cohort independence on block
-   storage) come from the paid run's two fresh restores. The shake-out uses a 500-tenant round-4 fixture without the
-   deep slice (C5(5) exception: depth is not its question). The benchmark is one fixed-shape 5k → 10k case per freeze;
-   it blocks no migration wave; if 10k does not fit, the 5k point stands. The paid 3k readiness run is approved up to
+   storage) come from the paid run's two fresh restores. The shake-out uses a no-deep fixture of its candidate (C5(5)
+   exception: depth is not its question); for round 5 the smoke case is 500 tenants. The benchmark is one 5k → 10k case
+   per freeze, with K doubled at a planned restart between its points (scheduled for round 6); it blocks no migration
+   wave; if 10k does not fit, the 5k point stands. The paid 3k readiness run is approved up to
    $20, stopping to report at $15 (maintainer, 2026-11-29, `MT-R4-PAID-3K-APPROVAL`); the benchmark returns with its own
-   figures if it does not fit. *Amended 2026-11-30 (maintainer):* the benchmark doubles K between its 5k and 10k points
-   with a planned restart, so it measures scaling across slices and the K-change restart. The 3k case is a nominal run with a migrating
+   figures if it does not fit. *(Amended 2026-11-30, maintainer: K doubles so the benchmark measures scaling across slices
+   and the K-change restart; wording consolidated the same day from the records reconciliation.)* The 3k case is a nominal run with a migrating
    cohort loading history, the follower pool polling, and an unprimed catch-up. Spending needs an approved plan and
    budget. *Amended 2026-11-30 (maintainer): round 5 is pulled forward. The paid 3k readiness run, and the
    performance and data-volume closure (`perf-volume-closure`), move to the round-5 candidate, so one campaign qualifies
