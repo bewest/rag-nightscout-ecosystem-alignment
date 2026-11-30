@@ -458,8 +458,8 @@ function open (index, jwt) {
   // HTTP follower (--httpFollowerEvery MS, with the frame ledger): after each accepted mark, poll the public v1 entries
   // API for it with the tenant's own token until it appears or the 120 s clinical deadline passes; the first sight is
   // one line in <signal dir>/http-reads.jsonl on this process's clock (kubernetes/probe_latency.py).
-  const HTTP_EVERY = frameLedger && args.httpFollowerEvery !== undefined ? Number(args.httpFollowerEvery) : 0;
-  if (HTTP_EVERY && !(HTTP_EVERY >= 100)) throw Error('M7_HTTP_FOLLOWER_EVERY');
+  const HTTP_EVERY = args.httpFollowerEvery !== undefined ? Number(args.httpFollowerEvery) : 0;
+  if (HTTP_EVERY && (!(HTTP_EVERY >= 100) || !frameLedger)) throw Error('M7_HTTP_FOLLOWER_EVERY');
   if (HTTP_EVERY) out.args.httpFollowerEveryMs = HTTP_EVERY;
   const httpFollow = async (t, date, acceptedAt) => {
     const marker = args.runid + '-probe', until = acceptedAt + 120000 + HTTP_EVERY;
