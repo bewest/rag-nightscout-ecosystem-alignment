@@ -305,6 +305,12 @@ single-site MongoDB behaviour is unchanged.*
 7. **The utilization curve** (maintainer, 2026-11-29; local H4/K4 brief): K4 reports p95 against slice utilization,
    for both stages, and the slices needed for the evaluator stage at 1, 2, 5, 15 and 30 s for 3k, from runs already
    planned.
+8. **Density experiments** (maintainer, 2026-11-29): when a point is cheap and repeatable (local or already-paid
+   capacity, a fixture already restored), K4 and later campaigns measure denser packing: the evaluator resident limit
+   below the tenants a slice owns (for example 100 %, about 60 % and about 40 %), and more tenants per slice on smaller
+   memory requests. Each point is one run, repeated only if it disagrees with the prediction, and reports memory per
+   role, evaluator CPU, rebuild (eviction) counts and both stage latencies. They are signals that inform sizing (C5(3)),
+   C8(4)'s resident limit and the node shapes; they never block the readiness campaign or a paid run.
 
 - **Motivation:**
   - Operators size for 1k–3k tenants; 10k is 2× the largest known provider.
