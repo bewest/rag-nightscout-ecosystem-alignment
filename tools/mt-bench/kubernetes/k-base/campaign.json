@@ -229,7 +229,8 @@
         "loadSeconds": 2400,
         "logicalPollingClients": 26000,
         "pointId": "active-10000",
-        "probeEveryMs": 300000,
+        "probeEveryMs": 5000,
+        "probeTenants": 60,
         "setupSeconds": 382,
         "viewerSetup": {
           "mix": {

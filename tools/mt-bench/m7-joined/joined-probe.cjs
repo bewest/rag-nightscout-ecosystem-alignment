@@ -449,9 +449,15 @@ function open (index, jwt) {
     }
     for (const e of evalPending) if (e.evaluatedAt === null) evalMissed.push(e.tenant);
   })();
-  const writers = []; let k = 0; const stride = tenants.length > 7 ? 7919 % tenants.length || 1 : 1;
+  // --probeTenants N: rotate over the first N tenants that have a follower, so each probed tenant gets one reading
+  // every N x probeEvery ms (a CGM-like cadence) and every mark has a follower to see it. Default: the whole roster.
+  const probed = args.probeTenants === undefined ? tenants.map((_, i) => i)
+    : tenants.map((_, i) => i).filter(i => viewers[i] > 0).slice(0, Number(args.probeTenants));
+  if (!probed.length || args.probeTenants !== undefined && !(Number(args.probeTenants) >= 1)) throw Error('M7_PROBE_TENANTS');
+  out.args.probeTenants = probed.length;
+  const writers = []; let k = 0; const stride = probed.length > 7 ? 7919 % probed.length || 1 : 1;
   while ((!out.sqlObserverFailure || args.viewerDrainUntil) && !fs.existsSync(path.join(signalDir, '.restart')) && (args.maxWrites===undefined || k<Number(args.maxWrites))) {
-    const i = (k * stride) % tenants.length; k++;
+    const i = probed[(k * stride) % probed.length]; k++;
     const t = tenants[i]; const date = Date.now() - 60000 + (k % 1000);
     const p = { sentMono:performance.now(), sent: Date.now(), seen: new Set(), latencies: [], expected: viewers[i] };
     pending.set(t.id + ':' + date, p);

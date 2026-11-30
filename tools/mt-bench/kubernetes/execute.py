@@ -721,7 +721,9 @@ def execute(d, c, objects, client, load=False, recovery=False):
         k.write(probe_roster, workload_runtime.check_probe_roster(c, rows, tenants, k.need))
     argv = [node, str(d / 'probe.cjs'), '--base', c['baseUrl'], '--tenants', probe_roster, '--runid', runid,
             '--per', '2', '--clients', str(settings['logicalPollingClients']), *k.viewer_plan.setup_args(viewer_workload), '--window', str(settings['loadSeconds']),
-            '--probeEvery', str(settings['probeEveryMs'] if load else 1000), '--restart', '0', '--evalTimeout', '120',
+            '--probeEvery', str(settings['probeEveryMs'] if load else 1000),
+            *(['--probeTenants', str(settings['probeTenants'])] if load and 'probeTenants' in settings else []),
+            '--restart', '0', '--evalTimeout', '120',
             '--out', str(out / 'probe.json'), '--signal', str(out / '.window')]
     import plannable
     role = c['roles']['realtime']
