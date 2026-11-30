@@ -546,6 +546,23 @@ single-site MongoDB behaviour is unchanged.*
    `AGENTS.md` §4: stop and report a mismatch, and confirm the head and that the task is still open.
 8. **Fresh context per phase.** A lane may change model at a phase boundary from its handoff. Model choice by phase is
    guidance in the coordinator handoff.
+9. **Spread load, never synchronize it** *(new, approved 2026-11-30, maintainer: "apply predictable engineering
+   principles, e.g. avoid thundering herd at midnight")*. Product, deploy and harness work follows these; a brief cites
+   this clause:
+   - no per-tenant work becomes due at one wall-clock instant (midnight, :00, a 5-minute grid); a global horizon is
+     fine, the work it releases is spread;
+   - per-tenant phase comes from the tenant hash, `hash(tenant) mod period`: stable across restarts, no stored state
+     (in-tree example `lib/tenant-connector/runtime.js:39`);
+   - retries use capped exponential backoff with equal or full jitter, capped inside the clinical deadline;
+   - a timer every pod starts at boot gets a random first phase, and a renewal or recheck inherits no phase from a
+     reconnect storm;
+   - cold loads pass bounded admission, and rollouts are paced by warm time, not only readiness;
+   - scheduled jobs run off :00 and off multiples of 5 minutes, with `concurrencyPolicy: Forbid`, tenants sequential,
+     daily work split across runs by tenant phase;
+   - server-advised delays (`Retry-After`) are randomized;
+   - burstiness is measured as a per-second series folded on its period (wall clock, restore anchor, restart instant);
+     it is a reported signal, never a gate (C5(1));
+   - the harness defaults to realistic per-tenant phase, and a synchronized scenario is labelled as a worst case.
 
 - **Motivation:** velocity without reintroducing retired machinery, and agents of any model reading only what their
   phase needs.
