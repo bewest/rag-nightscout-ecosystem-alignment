@@ -183,7 +183,7 @@ class Signals(unittest.TestCase):
                 (s,) = self.signals()
                 gone = {field} | ({'connections'} if field == 'blockReads' else set())
                 # round 5: producers this fixture never holds, and the reductions of the stage split
-                gone |= {'isolation', 'restartSegment', 'realtimeCpuPerRead', 'socketEditDelete'}
+                gone |= {'isolation', 'restartSegment', 'realtimeCpuPerRead', 'socketEditDelete', 'workloadClasses'}
                 gone |= {'clinicalTiming', 'evaluatorP95'} if field == 'stageSplit' else set()
                 self.assertEqual({k for k, v in s.items() if isinstance(v, dict) and v.get('verdict') == 'UNMEASURED'}, gone)
 
