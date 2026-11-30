@@ -6156,7 +6156,7 @@
 
 
 <h1 id="multitenant-component-contracts">Multitenant component contracts<a class="headerlink" href="#multitenant-component-contracts" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-29 at <code>acd4487a9</code>.</em></p>
+<p><em>Living document, last changed 2026-11-29 at <code>09db024d4</code>.</em></p>
 <p><em>Under <a href="multitenancy-decisions.html#component-contracts">component-contracts</a> (maintainer, 2026-11-29). Each contract
 restates the rulings in force for one component as numbered clauses. Cite a contract and clause, for example </em><em>C2(5)</em><em>.
 Do not cite the rows it consolidates; they are kept in <a href="multitenancy-decisions.html">multitenancy-decisions.md</a> as
@@ -6231,8 +6231,10 @@ single-site MongoDB behaviour is unchanged.</em></p>
 <li><strong>Sealed tier:</strong> one immutable compressed row per tenant-day. Any change to a sealed day (edit, delete, late arrival,
    restore) rewrites that whole tenant-day row; nothing is updated in place. Retention stays "keep everything" in both
    modes: no age-based trimming is built (if one is ruled later, it removes whole days).</li>
-<li><strong>Identity:</strong> <code>_id</code> and <code>identifier</code> are unique against the hot rows and against the sealed day of the document's
-   <code>created_at</code> (and of an ObjectId's timestamp). There is no uniqueness across other days.</li>
+<li><strong>Identity:</strong> on insert, <code>_id</code> and <code>identifier</code> are unique against the hot rows and the sealed day of the document's
+   <code>created_at</code> only; there is no uniqueness across other days. <em>(Corrected 2026-11-29: an earlier text added the
+   ObjectId-timestamp day, which <code>devicestatus-identity-day-bound</code> (2026-11-28) removed; the write trigger checks
+   <code>created_at</code> only.)</em></li>
 <li><strong>Bounded reads:</strong> every read is bounded by time or by a cursor. Window reads come from the hot tier, range reads
    serve reports, and v3 <code>/history</code> reads changed days only.</li>
 <li><strong>By-id access:</strong> a by-<code>_id</code> or by-<code>identifier</code> access tries the ObjectId's timestamp day first. A miss or a
@@ -6266,10 +6268,14 @@ single-site MongoDB behaviour is unchanged.</em></p>
 <h2 id="c2--evaluator-output-and-realtime-delivery"><a id="c2-evaluator-realtime"></a>C2 — Evaluator output and realtime delivery<a class="headerlink" href="#c2--evaluator-output-and-realtime-delivery" title="Permanent link">&para;</a></h2>
 <ol>
 <li><strong>Writer:</strong> the api is the only writer of tenant data. It sets the pending mark in the write transaction and,
-   after commit, hints the owning evaluator and realtime; a slow sweep recovers missed hints. A non-api writer calls the
-   post-commit helper or ends with a per-tenant re-sweep; raw SQL writes are unsupported. Notifications are never
-   emitted from a write trigger. Evaluator and realtime ownership is static: <code>slice(hash(tenant), K)</code>, with matching
-   proxy routes; running processes pick up a newly provisioned tenant without a restart.</li>
+   after commit, hints the owning evaluator; a slow sweep recovers missed hints. For v3 <code>/storage</code> socket events it also
+   sends the stored rows to the owning realtime (best-effort). Realtime's prompt wake for frames is the evaluator's
+   tenant wake, with a 5 s level pass as the fallback; there is no general api→realtime write hint in round 4
+   <em>(corrected 2026-11-29: an earlier text said the api hints realtime after every commit; a general hint is batched
+   for the round-4 freeze)</em>. A non-api writer calls the post-commit helper or ends with a per-tenant re-sweep; raw SQL
+   writes are unsupported. Notifications are never emitted from a write trigger. Evaluator and realtime ownership is
+   static: <code>slice(hash(tenant), K)</code>, with matching proxy routes; running processes pick up a newly provisioned tenant
+   without a restart.</li>
 <li><strong>Evaluator checkpoint:</strong> each tenant's checkpoint holds the work ledger (observed and completed versions, due time,
    pending mark, M1 lag), the delivery anchors (content digest, output revision, restore generation) and the computed
    results realtime still needs. It does not hold the browser frame or window rows, and the frame leaves the content
@@ -6282,13 +6288,19 @@ single-site MongoDB behaviour is unchanged.</em></p>
 <li><strong>Realtime writes nothing.</strong> Socket mutations and alarm acks and snoozes are forwarded unchanged, with the socket's
    authorization, to the api. Realtime relays the api's actual result; a failed forward yields no acknowledgement, and
    success is never synthesized.</li>
-<li><strong>Realtime builds the frame itself.</strong> When a watched tenant's write clock moves, realtime re-reads that tenant's
+<li><strong>Realtime builds the frame itself.</strong> When a watched tenant's write clock or its settings identity (settings version
+   and policy generation) moves, realtime re-reads that tenant's
    bounded display window through its read-only window role (C6(3)), builds the frame with the shared <code>ddata</code> module
-   and sends deltas with <code>calcDelta</code>. It re-reads at most once per evaluator completion, per tenant, per replica
-   <strong>(new)</strong>.</li>
-<li><strong>Ordering:</strong> realtime sends a frame only once the evaluator's completed clock covers the write clock it read. An
-   alarm therefore arrives with or before the reading it concerns, as on a single site. Hint fields are never applied
-   as data. Relaxing the ordering would need a later ruling; it is not a switch.</li>
+   and sends deltas with <code>calcDelta</code>. At most one window re-read is in flight per tenant per replica; write-clock
+   changes that arrive during a read coalesce into one follow-up read. <em>(Clarified 2026-11-29 after review finding F1: a
+   settings-only change must also produce a fresh frame.)</em></li>
+<li><strong>Ordering (amended 2026-11-29):</strong> frames and alarms are independent. Realtime sends a frame once the committed write
+   is read; it does not wait for the evaluator. Alarms reach the socket through the evaluator's notification handoff
+   within the clinical deadline (C2(10)). At nominal load the alarm usually arrives first, by tens of milliseconds;
+   under evaluator saturation the frame leads by the evaluator's queueing time (read-derived; the stored-frame design
+   had the same race). Hint fields are never applied as data: realtime reads committed rows only. <em>Maintainer: "If it's
+   milliseconds and it doesn't matter … can we simplify?"; chose to drop the completed-clock wait. Single site orders the
+   alarm first within one process; this is a known difference.</em></li>
 <li><strong>Readiness and connections:</strong> a role is ready once its own dependencies are up; tenants warm in the background
    with bounded concurrency, and a misconfigured tenant fails alone and alerts. Realtime loads a tenant only while it
    has sockets, parks a socket for an unloaded tenant instead of refusing it, drops the tenant after a grace period, and
@@ -6325,7 +6337,10 @@ single-site MongoDB behaviour is unchanged.</em></p>
 <li><strong>Open:</strong></li>
 <li>The exact field lists for delivery anchors and computed results (RT4 and EV4).</li>
 <li>The window role's name and declaration (S4a step 1).</li>
-<li>The jitter bound for reconnect storms: RT4 proposes it with its basis.</li>
+<li>The jitter bound for reconnect storms: accepted 2026-11-29 as a constant, 0–1000 ms on a tenant's cold first read,
+    only while every refresh slot is busy.</li>
+<li>For the freeze: a general api→realtime <code>changed</code> hint from the existing post-commit sender, so frames follow any
+    write without waiting for the evaluator's wake.</li>
 </ol>
 <h2 id="c3--storage-catalogue-invariants"><a id="c3-storage-catalogue"></a>C3 — Storage catalogue invariants<a class="headerlink" href="#c3--storage-catalogue-invariants" title="Permanent link">&para;</a></h2>
 <ol>
@@ -6335,17 +6350,24 @@ single-site MongoDB behaviour is unchanged.</em></p>
    column states its operator and that it is leakproof. The catalogue leakproof lint reports findings; it does not rule
    them.</li>
 <li><strong>Cohort independence:</strong> a serving statement's pages do not grow with history depth or with the number of unrelated
-   tenants, unless the maintainer has ruled a named, counted exception (C1(7) is one). A statement that grows without a
-   ruled exception stops the storage lane. Page counts and times are reported signals.</li>
+   tenants, unless the maintainer has ruled a named, counted exception (C1(7) is one). Page counts and times are
+   reported signals. <em>Standing rule (maintainer, 2026-11-29):</em> growth found during a round is fixed in the round when
+   the fix is code only; otherwise it becomes a named, counted exception, fixed the next round, without a new index
+   after the round's catalogue cut. The coordinator applies this without a ruling and the contracts owner logs each case.
+   Where an index might be justified, the case joins the index candidates in C3 Open, to be decided under C3(5).</li>
 <li><strong>One layout per collection.</strong> Entries and treatments use typed columns for queried fields and hot scalars, plus
    one <code>extras</code> jsonb for the rest, with an integer tenant key. Documents round-trip at the API and are rebuilt in
-   Node, not in SQL views. Device status follows C1. Dropped as unjustified: <code>received_ms</code> on every clinical table;
+   Node, not in SQL views. Device status follows C1. <em>Named gap until round 5 (maintainer, 2026-11-29): serving uses one
+   layout, but the catalogue set still holds <code>postgres-entries-v1</code> and <code>postgres-treatments-v1</code>, with their restore paths and
+   tests, until storage keys become mandatory everywhere.</em> Dropped as unjustified: <code>received_ms</code> on every clinical table;
    the treatment fallback-key unique index with <code>NS_TREATMENT_KEY_UPSERT</code> and <code>key_exempt</code>; <code>resend_order</code> on entries
    (treatments, profile and device status keep it, C4(3)). The integer tenant key stays internal: export carries the
    uuid and restore maps it. The <code>number</code> id kind is gone; profile, food, activity and settings keep their string kind
    and document layout until their own round.</li>
 <li><strong>The label dictionary</strong> is tenant-scoped, with a unique b-tree <code>(tenant_id, kind, value)</code> and plain predicates
-   (P1). Labels decode in Node (P3). A shared tenant-agnostic dictionary is rejected.</li>
+   (P1). Labels decode in Node (P3). A shared tenant-agnostic dictionary is rejected. A label longer than one b-tree
+   entry (about 2.7 kB) is refused with a stable, documented 4xx under C4(8); single-site MongoDB accepts it, and no
+   corpus client sends one (maintainer, 2026-11-29).</li>
 <li><strong>Indexes</strong> come from the queries clients send, in idiomatic PostgreSQL form. Per clinical collection:
    <code>(tenant, _id)</code> primary key, <code>(tenant, clinical time)</code>, <code>(tenant, srvModified)</code> and partial unique
    <code>(tenant, identifier)</code>; treatments add <code>(tenant, eventType, created time)</code>; entries add the partial
@@ -6387,6 +6409,16 @@ single-site MongoDB behaviour is unchanged.</em></p>
     control tables are their own catalogue (<code>lib/legacy-move/postgres-candidate.json</code>), its import staging tables are
     session-local, canonical <code>created_at</code> is C1(1) and identity is C4. Lane M is track 2; a catalogue need it finds
     goes into a later round's catalogue (<code>prerelease-schema-in-place</code>).</li>
+<li><strong>Index candidates</strong> (decided at a freeze under C3(5): query plan, <code>idx_scan</code> evidence, a client that sends the
+    query):<ul>
+<li><code>(tenant, date, identifier, _id)</code> on entries and treatments, for the v3 search with no sort (C4(7) order).
+  Measured in round 4 before the code fix: entries 28 / 81 / 10,837 pages and treatments 19 / 37 / 2,738 at
+  2 / 14 / 2,190 days. No corpus client sends it (census for <code>v3-default-sort-date-field</code>, read-derived).
+  <em>Not needed (2026-11-29):</em> the in-round code fix reads the existing date indexes with <code>FETCH FIRST … WITH TIES</code>
+  and orders the ties in SQL on the bounded set: entries 23 / 22 / 22 pages, treatments 40 / 42 / 36 (measured,
+  core <code>9738a5ba3</code>). Kept here as a record; reopen only if a client sends the query and pages grow.</li>
+</ul>
+</li>
 </ol>
 <h2 id="c4--record-identity-and-the-write-contract"><a id="c4-record-identity-writes"></a>C4 — Record identity and the write contract<a class="headerlink" href="#c4--record-identity-and-the-write-contract" title="Permanent link">&para;</a></h2>
 <ol>
@@ -6454,8 +6486,11 @@ single-site MongoDB behaviour is unchanged.</em></p>
 <li>WAL per tenant-day; bytes per tenant-day; pages per statement; 5xx; CPU and memory per role against prediction;
      convergence signals (C7(6)).</li>
 <li><strong>K sizing:</strong> planned tenants per slice is 0.8 × the largest measured density that meets the level for the case and
-   recovers from a planned restart inside 120 s. The level is 5 s for the 3k readiness case and 30 s for the 5k → 10k
-   benchmark. Each join that lowers cost per cycle re-measures the density. K changes only by a planned restart.</li>
+   recovers from a planned restart inside 120 s. Since frames no longer wait for the evaluator (C2(6)), the level applies
+   to the accepted write → evaluator output stage (alarms and computed output); display latency is realtime's own
+   signal. The level is 5 s for the 3k readiness case (provisional: the maintainer chooses from K4's measured cost
+   curve before the paid run) and 30 s for the 5k → 10k benchmark. The level sets provisioning only; it never fails a
+   run (C5(1)). Each join that lowers cost per cycle re-measures the density. K changes only by a planned restart.</li>
 <li><strong>Readiness:</strong> 3,000 tenants on paid dedicated nodes, after the prepaid pair's two cases: storage at scale (no
    evaluator), and one 200–500-tenant full-stack shake-out. The benchmark is one fixed-shape 5k → 10k case per freeze;
    it blocks no migration wave; if 10k does not fit, the 5k point stands. The paid 3k readiness run is approved up to
@@ -6472,7 +6507,8 @@ single-site MongoDB behaviour is unchanged.</em></p>
    is a <code>RollingUpdate</code> Deployment of two or more replicas with a PodDisruptionBudget.</li>
 <li>
 <p><strong>The utilization curve</strong> (maintainer, 2026-11-29; local H4/K4 brief): K4 reports p95 against slice utilization,
-   and the slices needed at 1 s, 2 s and 5 s for 3k, from runs already planned.</p>
+   for both stages, and the slices needed for the evaluator stage at 1, 2, 5, 15 and 30 s for 3k, from runs already
+   planned.</p>
 </li>
 <li>
 <p><strong>Motivation:</strong></p>
@@ -6513,7 +6549,9 @@ single-site MongoDB behaviour is unchanged.</em></p>
      (C2(5)). Its row-level-security policy binds the tenant; the window is bounded by realtime's own queries (C3(2)),
      not by a policy predicate. Predicates stay in the leakproof forms of C3(1). No write grant (C2(4)). <em>Amended
      2026-11-29 (maintainer: "give realtime whatever permissions it needs for optimal performance given this updated
-     design decision at least temporarily"); reviewed at the round-4 freeze against RT4's measured needs.</em></li>
+     design decision at least temporarily"); reviewed at the round-4 freeze against RT4's measured needs.</em>
+     The realtime login holds no direct clinical grants of its own; it reads only through the inherited role, so
+     leftover direct grants (for example on a restored fixture) are revoked.</li>
 <li>No role gains a grant that a ruling has not named.</li>
 <li><strong>Definer functions</strong> take the tenant from the binding and return keys only.</li>
 <li><strong>Restore</strong> is suspend, drain, replace, activate, under a tenant generation fence. A write takes the tenant lock,
@@ -6521,9 +6559,9 @@ single-site MongoDB behaviour is unchanged.</em></p>
    REPEATABLE READ transaction that reads the generation in the same snapshot. Restore keeps the tenant id; a clone
    gets a new id and new secrets. While a site is suspended, refused requests (uploads included) return 423
    <code>TENANT_SUSPENDED</code>; paused reads return 423 <code>TENANT_PAUSED</code>.</li>
-<li><strong>Operational catalogues</strong> stay out of per-tenant export, restore and delete. The restore census refuses a
-   connected non-participant that can write the clock tables; read-only identities are exempt. A tenant's defect is
-   handled as that tenant's, not the deployment's.</li>
+<li><strong>Operational catalogues</strong> stay out of per-tenant export, restore and delete. The pre-restore census of connected
+   writers is retired (<code>unclear-rows-resolved</code>, 2026-11-18); a role's write privileges are checked by a privilege test.
+   A tenant's defect is handled as that tenant's, not the deployment's. <em>(Corrected 2026-11-29.)</em></li>
 <li>
 <p><strong>Credentials and the operator plane:</strong> no deployment-wide secret on any multitenant interface. Each tenant keeps
    its own root credential, and derived tokens are tenant-scoped. Platform administration has its own entrypoint and
@@ -6538,12 +6576,12 @@ single-site MongoDB behaviour is unchanged.</em></p>
 <li>Realtime's earlier clinical revokes came from the stream era's output-only realtime (read-derived, <code>0faa356e9</code>).</li>
 <li><strong>Consolidates:</strong> <code>d3</code>, <code>d7</code>, <code>d13</code>, <code>d14</code>, <code>exclusive-application-postgres-ownership</code>,
   <code>trusted-worker-performance-boundary</code>, <code>census-operational-list</code>, <code>restore-identity-and-cloning</code>,
-  <code>restore-fence-generation</code>, <code>restore-fence-read-path</code>, <code>restore-suspend-drain-replace</code>, <code>restore-census-counter-writers</code>,
+  <code>restore-fence-generation</code>, <code>restore-fence-read-path</code>, <code>restore-suspend-drain-replace</code>, <code>unclear-rows-resolved</code> (census retirement),
   <code>tenant-defect-tenant-scoped</code>, <code>platform-application-boundary</code>, <code>suspended-refusal-423</code>; the role clause of
   <code>realtime-window-read-ordered</code>.</li>
 <li><strong>Open:</strong></li>
 <li>The isolation witness for the realtime window role at the round-4 freeze.</li>
-<li>A census control for that role.</li>
+<li>A privilege test for that role (read-only; no write lands).</li>
 </ol>
 <h2 id="c7--round-process"><a id="c7-round-process"></a>C7 — Round process<a class="headerlink" href="#c7--round-process" title="Permanent link">&para;</a></h2>
 <ol>

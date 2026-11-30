@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://bewest.github.io/rag-nightscout-ecosystem-alignment/tools/mt-bench/kubernetes/fixture-files/index.html">
       
       
-        <link rel="prev" href="../population-ceiling-commissioning.html">
+        <link rel="prev" href="../index.html">
       
       
         <link rel="next" href="../workloads/index.html">
@@ -1996,8 +1996,6 @@
       
         
       
-        
-      
     
     
     
@@ -2056,34 +2054,6 @@
                 
   
   
-  
-  
-    <li class="md-nav__item">
-      <a href="../population-ceiling-commissioning.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Private commissioning population selection
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
     
   
   
@@ -2108,7 +2078,7 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_9_5_3" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_9_5_2" checked>
         
           
           <div class="md-nav__link md-nav__container">
@@ -2131,8 +2101,8 @@
             
           </div>
         
-        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_8_9_5_3_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_8_9_5_3">
+        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_8_9_5_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8_9_5_2">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3873,6 +3843,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#deep-slice-c55" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deep slice (C5(5))
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tenant-identity" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3934,7 +3915,7 @@
 
 
 <h1 id="capacity-fixture-files">Capacity fixture files<a class="headerlink" href="#capacity-fixture-files" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-27 at <code>35b4f260f</code>.</em></p>
+<p><em>Living document, last changed 2026-11-29 at <code>ddec523e5</code>.</em></p>
 <p>Decision <a href="../../../../docs/30-design/tenancy/multitenancy-decisions.html#fixture-files-per-catalogue">fixture-files-per-catalogue</a>:
 a capacity fixture is built once per catalogue as checksummed, compressed CSV files and each campaign restores it with
 plain PostgreSQL <code>COPY</code>. The generator, the write-step normalization and the core's lean packer run in the offline
@@ -3954,6 +3935,19 @@ column order. The lean layout also gets <code>storage_tenant_keys.csv.zst</code>
 columns and SHA-256, and per tenant its UUID, host, <code>tenant_key</code>, role, controller kind, last server stamp and per
 domain count, first and last clinical time and content digest. <code>SHA256SUMS</code> covers every file and the manifest.</p>
 <p>The build refuses an in-window number under a key the restore does not move (<code>FIXTURE_FILES_UNMOVED_TIME_FIELD</code>).</p>
+<p>The selected catalogue is the build's only schema input: heap columns and row encoding come from the application
+image's catalogue and encoder, and the key holds each kind's <code>schema_migrations</code> digest. <code>FIXTURE_CATALOGUE</code> (JSON
+<code>{kind: digest}</code>, as a receipt's <code>catalogue</code> or a freeze notice names it) makes the build refuse any other catalogue
+(<code>FIXTURE_FILES_CATALOGUE_PIN</code>).</p>
+<h2 id="deep-slice-c55">Deep slice (C5(5))<a class="headerlink" href="#deep-slice-c55" title="Permanent link">&para;</a></h2>
+<p>The round-4 fixture carries a deep slice of 100 tenants at 365 days inside the 3k roster: the spec's
+<code>deepHistoryTenants: 100</code>, <code>deepHistoryDays: 365</code> and <code>deepTemplateClone: 1</code>. With <code>deepTemplateClone</code> each deep
+tenant carries the documents of its controller kind's template tenant (the lowest deep ordinal of that kind;
+<code>looping_history_v2.templates</code>), so the generator builds three tenant-years instead of 100. Every clone still goes
+through the write step and the encoder under its own tenant and key (its own labels, <code>_id</code>s, unique-key check), and the
+restore seals its device status with the core's seal job. <code>FIXTURE_SEED_ROLES='["deep"]'</code> builds the deep slice alone
+(every other tenant empty and unseeded), the rehearsal of the slice's cost; the key records <code>seedRoles</code>, so it is never
+the campaign's fixture.</p>
 <h2 id="tenant-identity">Tenant identity<a class="headerlink" href="#tenant-identity" title="Permanent link">&para;</a></h2>
 <p>The primer commissions the synthetic roster by index (deploy <code>bindings/compose/multitenant/demo-tenants.js</code>), not by
 seed, and the generator's ordinal is the tenant's position in host order. The build computes the same roster from the

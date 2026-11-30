@@ -16,7 +16,7 @@
         <link rel="prev" href="../external-generator/index.html">
       
       
-        <link rel="next" href="population-ceiling-commissioning.html">
+        <link rel="next" href="fixture-files/index.html">
       
       
         
@@ -1996,8 +1996,6 @@
       
         
       
-        
-      
     
     
     
@@ -2050,34 +2048,6 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="population-ceiling-commissioning.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Private commissioning population selection
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
               
             
               
@@ -3976,7 +3946,7 @@
 
 
 <h1 id="kubernetes-boundary-for-the-m7-synthetic-instrument">Kubernetes boundary for the M7 synthetic instrument<a class="headerlink" href="#kubernetes-boundary-for-the-m7-synthetic-instrument" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-27 at <code>893360310</code>.</em></p>
+<p><em>Living document, last changed 2026-11-29 at <code>3ec768859</code>.</em></p>
 <p>This adapter prepares and observes one independently owned Kubernetes fixture.
 It reuses the <a href="../m7-joined/RUNNER.html">existing M7 workload, stock client and oracles</a>.
 Preparation and offline controls start no services. An operator or explicitly
@@ -4229,18 +4199,9 @@ and this adapter's content instrument. A local image config ID is not a registry
 manifest digest. Runtime observations preserve Kubernetes <code>imageID</code> separately;
 the environment owner must establish its image/source mapping.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>python3<span class="w"> </span>-B<span class="w"> </span>tools/mt-bench/kubernetes/adapter.py<span class="w"> </span>identity
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>python3<span class="w"> </span>-B<span class="w"> </span>tools/mt-bench/kubernetes/check_export.py<span class="w"> </span>/absolute/binding-export<span class="w"> </span>/absolute/new/offline-join
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>python3<span class="w"> </span>-B<span class="w"> </span>tools/mt-bench/kubernetes/adapter.py<span class="w"> </span>prepare<span class="w"> </span>/absolute/private/run.json<span class="w"> </span>/absolute/private/inventory.json<span class="w"> </span>/absolute/private/render.json<span class="w"> </span>/absolute/new/run
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>python3<span class="w"> </span>-B<span class="w"> </span>tools/mt-bench/kubernetes/adapter.py<span class="w"> </span>prepare<span class="w"> </span>/absolute/private/run.json<span class="w"> </span>/absolute/private/inventory.json<span class="w"> </span>/absolute/private/render.json<span class="w"> </span>/absolute/new/run
 </code></pre></div>
-<p>An optional third <code>check_export.py</code> argument selects Lane E's immutable
-environment export directory. The join verifies its render/inventory hashes
-and the same binding archive/commit, then checks that exact storage/access
-profile offline. Private values remain in its local output; no live claim follows.</p>
-<p><code>check_export.py</code> verifies the package archive and joins the real exported
-inventory/render to an offline packet. Its generated operator input is <strong>HELD</strong>:
-the context, dependency/access/source mapping and private commissioning exports
-still need the private environment's actual values. It grants no live execution.
-Outputs on this workstation belong under the overflow disk's artifact directory.</p>
+<p>Outputs on this workstation belong under the overflow disk's artifact directory.</p>
 <p>A scale diagnostic uses the existing <code>load</code> phase and matches <code>run.json</code>'s
 population to the rendered provision Job. The <code>commission</code> phase remains a
 two-tenant check. The <code>access</code> phase checks the first and last tenant of a
@@ -4511,16 +4472,6 @@ Scheduling round-up is not used for this comparison: even a fractional budget
 change refuses. Hard-map keys, pod counts, scopes and other fields remain exact;
 unknown dimensions and masked values have no inferred equality. Resource
 readback refusals retain only the safe resource kind/name beside the code.</p>
-<p>Use a <strong>new</strong> copy of the released commissioner source with
-<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/acd4487a962d68193c05ce779c98765ae47e1640/tools/mt-bench/kubernetes/commissioning-accounting.patch"><code>commissioning-accounting.patch</code></a>. The patch
-header identifies the base source hash; retained instruments are unchanged. From
-the new staging directory containing <code>bin/preflight.py</code>, apply the patch with
-<code>git apply /absolute/helper/tools/mt-bench/kubernetes/commissioning-accounting.patch</code>.
-Select request accounting in its environment. Its namespace quota covers requests
-and existing no-provider-resource boundaries; <code>limits.*</code> quotas or LimitRange
-defaults that force hidden limits are refused. The preflight retains both requests
-and limits, with <code>null</code> for an unbounded limit dimension, and a separate <code>accounted</code>
-vector. Attachment uses the selected vector for its grant.</p>
 <p>The planner and commissioner use init/steady peaks, restartable sidecars and Pod
 overhead for either mode. Request accounting tests scheduling fit; it is not a hard
 upper bound on use, a quiet-worker reservation or capacity acceptance. Capture
@@ -4599,14 +4550,11 @@ provision/serving phase-fit, node-memory and private provision-source proofs wer
 removed on 2026-11-18 under decision
 <a href="../../../docs/30-design/tenancy/multitenancy-decisions.html#k8s-platform-proofs-to-deploy">k8s-platform-proofs-to-deploy</a>;
 the standalone fit report and image publication belong to nightscout-deploy. Reserving a
-worker follows <a href="../../../docs/30-design/tenancy/multitenancy-decisions.html#reserved-k8s-worker">reserved-k8s-worker</a>.
-<code>commissioning-accounting.patch</code> still carries an opt-in <code>resourcePhasePlan</code> hunk
-for the operator's commissioner; do not select it, because its <code>phase_fit</code> module
-is gone.</p>
+worker follows <a href="../../../docs/30-design/tenancy/multitenancy-decisions.html#reserved-k8s-worker">reserved-k8s-worker</a>.</p>
 <h2 id="outcome-evaluator-gate-on-kubernetes">Outcome evaluator gate on Kubernetes<a class="headerlink" href="#outcome-evaluator-gate-on-kubernetes" title="Permanent link">&para;</a></h2>
 <p>Decision <a href="../../../docs/30-design/tenancy/multitenancy-decisions.html#outcome-evaluator-gate">outcome-evaluator-gate</a>
 replaces the lifetime <code>failedCompletions == 0</code> rule and the instant midpoint
-readiness rule. <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/acd4487a962d68193c05ce779c98765ae47e1640/tools/mt-bench/m7-joined/outcome_gate.py">outcome_gate.py</a> is the one frozen gate; its
+readiness rule. <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/4eefa11fed41e8e929a833b0d422dd3b17b06c4b/tools/mt-bench/m7-joined/outcome_gate.py">outcome_gate.py</a> is the one frozen gate; its
 identity is the SHA-256 of that file. Tenants, rate, windows, budgets and
 <code>deadlineMs</code> (default 120000) are configuration under the same identity.</p>
 <table>
@@ -4664,7 +4612,7 @@ not-ready owner at the midpoint continues. Raw responses are written before
 any decoder reads them (<code>progress-*.private.jsonl</code>; after an early load stop, <code>progress-stop.private.jsonl</code>, then <code>stored-counts.json</code>, recorded in <code>stop-evidence.json</code>). The runner publishes <code>load/outcome-gate.json</code> and a stage summary in <code>result.json</code> before returning a failure or missing measurement. It also reports HTTP latency over all k6 shard summaries, including the exact pooled count and mean, plus the quantile range across shards.
 The progress reader checks the evaluator's runtime identity, owner and foreign counters across captured rounds. It records the observed work delta, including zero for idle tenants. The workload outcome combines these checks with storage, sampled clinical results and per-input catch-up. A missing component leaves the load stage <code>UNMEASURED</code>.</p>
 <p><code>assessor.py &lt;load&gt;</code> re-reduces a retained run into a new file beside it and refuses if any original file changes. Set <code>outcomeGate.midpointStop</code> to <code>never</code> to record a hard midpoint signal and continue collecting evidence.</p>
-<p>The accepted-input observer starts before the probe and follows run-marked writes through drain. Its Kubernetes transport brackets each read-only SQL transaction with checks of the owned namespace and Pods. Each call honors the observer timeout and the entered work deadline. The observer reconciles its inputs against the workload and probe acceptance counts. Tenants with no accepted input owe no output. <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/acd4487a962d68193c05ce779c98765ae47e1640/tools/mt-bench/kubernetes/catchup.py">Kubernetes transport</a> · <a href="../../../docs/30-design/tenancy/multitenancy-decisions.html#deadline-from-acceptance">Deadline and drain decision</a></p>
+<p>The accepted-input observer starts before the probe and follows run-marked writes through drain. Its Kubernetes transport brackets each read-only SQL transaction with checks of the owned namespace and Pods. Each call honors the observer timeout and the entered work deadline. The observer reconciles its inputs against the workload and probe acceptance counts. Tenants with no accepted input owe no output. <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/4eefa11fed41e8e929a833b0d422dd3b17b06c4b/tools/mt-bench/kubernetes/catchup.py">Kubernetes transport</a> · <a href="../../../docs/30-design/tenancy/multitenancy-decisions.html#deadline-from-acceptance">Deadline and drain decision</a></p>
 <h2 id="one-intent-for-compose-and-kubernetes">One intent for Compose and Kubernetes<a class="headerlink" href="#one-intent-for-compose-and-kubernetes" title="Permanent link">&para;</a></h2>
 <p><code>toolchain.py</code> projects a version 1 <code>multitenant-experiment</code> into the existing
 Compose runner or Kubernetes experiment contract. It starts no actor. Immutable
