@@ -34,10 +34,14 @@ def window(series, start, end):
         if calls <= 0:
             continue
         pages = (r['hit'] - p.get('hit', 0)) + (r['read'] - p.get('read', 0))
-        rows.append({'queryid': r['queryid'], 'role': r['role'], 'query': r['query'][:160], 'calls': calls,
-                     'callsPerSecond': round(calls / (b['at'] - a['at']), 3), 'pagesPerCall': round(pages / calls, 1),
-                     'pagesPerSecond': round(pages / (b['at'] - a['at']), 1),
-                     'msPerCall': round((r['execMs'] - p.get('execMs', 0)) / calls, 3)})
+        row = {'queryid': r['queryid'], 'role': r['role'], 'query': r['query'][:160], 'calls': calls,
+               'callsPerSecond': round(calls / (b['at'] - a['at']), 3), 'pagesPerCall': round(pages / calls, 1),
+               'pagesPerSecond': round(pages / (b['at'] - a['at']), 1),
+               'msPerCall': round((r['execMs'] - p.get('execMs', 0)) / calls, 3)}
+        for field, name in (('walBytes', 'walBytesPerSecond'), ('walFpi', 'walFpiPerSecond'), ('rows', 'rowsPerSecond')):
+            if field in r:   # samplers before the capacity model do not carry these
+                row[name] = round((r[field] - p.get(field, 0)) / (b['at'] - a['at']), 3)
+        rows.append(row)
     rows.sort(key=lambda r: -r['pagesPerSecond'])
     return {'verdict': 'MEASURED', 'from': a['at'], 'to': b['at'], 'seconds': round(b['at'] - a['at'], 1),
             'window': [start, end], 'statements': rows}

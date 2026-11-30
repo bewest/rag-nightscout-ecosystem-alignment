@@ -1,0 +1,11 @@
+# Mix addition for K5 on the round-5 delta harness: R5-X's edit/delete share (1.5 % of looping-v2 writes, on throwaway
+# rows; HANDOFF-R5-coordinator "R5-X X2-K5 done"). Merge after k4-looping-v2.yaml.
+mix:
+  name: k4-looping-v2+edits
+  families:
+    served:
+      rates:
+        edit_delete: {perHour: 0.52, label: read-derived, source: '1.5 % x 34.4 writes per active tenant-hour (R5-X default share)'}
+    follower:
+      rates:
+        edit_delete: {perHour: 0.0, label: read-derived, source: 'edits go through k6 served tenants only (read-derived)'}

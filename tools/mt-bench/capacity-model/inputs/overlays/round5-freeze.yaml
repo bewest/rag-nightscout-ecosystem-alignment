@@ -1,0 +1,55 @@
+# Overlay: round-5 freeze candidate (core 771912e6b + R5-I phase 5) relative to the round-4 cost table.
+# Every entry is READ-DERIVED from another lane's lab measurement or from code; K5 measures them.
+meta: {name: round5-freeze, head: {core: 771912e6b}, basis: 'read-derived deltas over K4 (round 4); K5 measures'}
+classes:
+  rt_read:
+    pgPages: 36
+    source: 'A4 stamped tail: 35-37 pages per read (R5-P / R5-Q lab, measured there) vs 905-936 at K4'
+    confidence: medium
+  eval_due_min:
+    pgPagesPerSlicePerActive: 0.0
+    pgCallsPerSlice: 0.0
+    walBytesPerSlice: 0.0
+    source: 'B2 removed min(work_due_at) from the completion path (review C "Fixed", R-H)'
+    confidence: high
+  eval_cycle:
+    pgPages: 161
+    pgCalls: 51.5
+    source: 'E2 (1111c196b): trusted scans per completion ~3.6 -> ~1.2 at 10.1 pages each (R5-Q, review C Q1) => -25 pages/cycle'
+    confidence: medium
+  api_write:
+    pgPages: 96
+    source: 'A3 label map (51e43ef83): binding statement 97 pages x 0.71 calls per POST -> ~0 for known labels (R5-Q phase 2 lab)'
+    confidence: medium
+  api_authority:
+    pgPages: 42
+    source: 'recommission partial index: NOT EXISTS 22.5 -> 18 pages flat (R5-Q lab, 9,000 rows)'
+    confidence: medium
+  api_read:
+    pgPages: 52
+    source: 'follower page arm <= count+1 and mills index (R5-S phase 2, R5-I phase 3b): follower_exception 65 -> ~15 pages at 0.35 calls per GET (assumed size)'
+    confidence: low
+drivers:
+  rtSelfChecksPerWatchedPerHour:
+    value: 1.0
+    source: 'read-derived: after A4 realtime keeps a resident window with the hourly self-check (review B #5)'
+    confidence: medium
+roles:
+  evaluator:
+    cpuMsPerCycle: 46
+    cpuSource: 'read-derived: K4 51.4 ms x 0.9 for E2/B2 (K5 brief: ~38 ms busy per cycle = ~56 ms CPU at 1.48 CPU/ELU; taken lower)'
+  realtime:
+    cpuMsPerRead: 14.7
+    cpuMsPerSocketFrame: 0.1
+    cpuUsPerSocketPerS: 36
+    cpuMsPerCheck: 1.0
+    cpuMsPerRecheck: 0.0
+    cpuSource: >-
+      per read: measured R5-Q lab (one dense tenant, no sockets) 14.7 ms CPU after A4; per socket 36 us/s: the K4 fit's
+      socket term (rechecks, heartbeats, emits at K4's read rate; recheck path unchanged by the authority ruling), carried
+      over; extra emits 0.1 ms per socket-frame and 1 ms per hint check: assumed
+    memory:
+      baseMiB: 400
+      perWatchedMiB: 4.0
+      source: 'C5(6) amended: 3.7-5 MiB per watched tenant (read-derived); realtime now holds a resident window'
+      confidence: low

@@ -1,0 +1,18 @@
+# Pre-registered K5 predictions (READ-DERIVED): round-5 delta candidate on the K5 delta topology, kind 16 cores (local,
+# CPU-limited), K4 mix + R5-X edits; overlays = round-5 freeze + EV + N1/250 ms + GF + DO. Rows "without <lane>" below.
+include: [inputs/cost-table.yaml, inputs/fitted-k4r2.json, inputs/overlays/round5-freeze.yaml, inputs/overlays/ev.yaml,
+          inputs/overlays/n1-debounce.yaml, inputs/overlays/gf.yaml, inputs/overlays/do-checkpoint30.yaml,
+          inputs/mixes/k4-looping-v2.yaml, inputs/mixes/k5-delta-additions.yaml, inputs/nodes-do.yaml]
+topology: {tenants: 3000, kEvaluator: 4, kRealtime: 2, apiReplicas: 2, appNode: kind-16, pgNode: kind-16, minAppNodes: 1}
+question: {kind: predict}
+sweep:
+  - {name: K5-1000, set: {topology.activeTenants: 1300}}
+  - {name: K5-2000, set: {topology.activeTenants: 2300}}
+  - {name: K5-2690, set: {topology.activeTenants: 2990}}
+  - {name: 'K5-L3 half topology + half load (K_eval 2, K_rt 1, api 1; 1,345 served + 150 followers; 3k fixture, 3,000 resident)',
+     set: {topology.activeTenants: 1495, topology.kEvaluator: 2, topology.kRealtime: 1, topology.apiReplicas: 1, mix.families.follower.tenants: 150}}
+  - {name: 'K5-L3 variant on a 1.5k-provisioned fixture (1,500 resident)',
+     set: {topology.tenants: 1500, topology.activeTenants: 1495, topology.kEvaluator: 2, topology.kRealtime: 1, topology.apiReplicas: 1, mix.families.follower.tenants: 150}}
+  - {name: K5-2690 without EV, set: {topology.activeTenants: 2990, latency.evaluator.model: fifo}}
+  - {name: K5-2690 without N1/250ms, set: {topology.activeTenants: 2990, latency.realtime.hintSource: evaluator, latency.realtime.debounceS: 1.0, drivers.rtReadsPerWatchedWrite: 0.91}}
+  - {name: K5-2690 + WM provisional classes, include: [inputs/mixes/wm-provisional-additions.yaml], set: {topology.activeTenants: 2990}}

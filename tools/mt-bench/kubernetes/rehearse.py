@@ -27,6 +27,18 @@ def save(path, value):
     Path(path).write_bytes(campaign.jdump(value) + b'\n')
 
 
+def capacity_prediction(spec):
+    """The pre-registered capacity prediction of a case's `capacityModel` (tools/mt-bench/capacity-model): a convergence
+    signal, never a gate, so an unreadable scenario is a recorded gap and the render goes on."""
+    sys.path.append(str(HERE.parent / 'capacity-model'))
+    try:
+        import prediction
+        return prediction.predict(spec)
+    except Exception as error:
+        return {'version': 1, 'kind': 'capacity-prediction', 'verdict': 'UNMEASURED', 'reason': type(error).__name__ + ': ' + str(error)[:200],
+                'spec': spec}
+
+
 def render(case, out, controller_image=None):
     """The offline render of a case file: the same files attempt 1's render wrote, derived from the case file only."""
     import campaign
@@ -74,6 +86,8 @@ def render(case, out, controller_image=None):
          target=case['target']['kind'], storageLayout=case['storageLayout'],
          requestOverrides={k: case[k] for k in ('resources', 'controllerResources', 'postgresSettings') if k in case}))
     save(out/'controller-render.json', campaign.render(m))
+    if case.get('capacityModel'):
+        save(out/'capacity-prediction.json', capacity_prediction(case['capacityModel']))
     return m
 
 

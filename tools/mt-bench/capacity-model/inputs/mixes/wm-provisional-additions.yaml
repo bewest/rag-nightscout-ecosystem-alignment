@@ -1,0 +1,12 @@
+# Sensitivity only: what R5-WM's classes would add to the K5 mix at the provisional-production rates (ALL ASSUMED).
+# Replace with WM's workload file when it lands.
+mix:
+  name: k4-looping-v2+edits+wm-provisional
+  families:
+    served:
+      rates:
+        read_v3_sync: {perHour: 4, label: assumed}
+        read_v3_history: {perHour: 1, label: assumed}
+        read_range_14d: {perHour: 0.02, label: assumed}
+        read_range_90d: {perHour: 0.002, label: assumed}
+        catchup_burst: {perHour: 0.0014, label: assumed}

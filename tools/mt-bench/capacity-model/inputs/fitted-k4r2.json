@@ -1,0 +1,168 @@
+{
+ "fitted": {
+  "points": [
+   "active-1000",
+   "active-2000",
+   "active-2690"
+  ],
+  "excluded": []
+ },
+ "classes": {
+  "api_write": {
+   "pgPages": 164.61455464261766,
+   "pgCalls": 5.4881510651285454,
+   "walBytes": 10067.662903457187,
+   "source": "measured: K4 baseline rerun (core e0faa2301, kind 16 cores), in-window statements + TSDB; points 1000,2000,2690",
+   "confidence": "medium"
+  },
+  "api_read": {
+   "pgPages": 69.8484809487738,
+   "pgCalls": 13.787150598304521,
+   "walBytes": 10.049484499072193,
+   "source": "measured: K4 baseline rerun (core e0faa2301, kind 16 cores), in-window statements + TSDB; points 1000,2000,2690",
+   "confidence": "medium"
+  },
+  "api_authority": {
+   "pgPages": 46.54549997882466,
+   "pgCalls": 8.103800225913156,
+   "walBytes": 0.0,
+   "source": "measured: K4 baseline rerun (core e0faa2301, kind 16 cores), in-window statements + TSDB; points 1000,2000,2690",
+   "confidence": "medium"
+  },
+  "eval_cycle": {
+   "pgPages": 186.21537312800365,
+   "pgCalls": 54.15744008149167,
+   "walBytes": 3337.869106469336,
+   "source": "measured: K4 baseline rerun (core e0faa2301, kind 16 cores), in-window statements + TSDB; points 1000,2000,2690",
+   "confidence": "medium"
+  },
+  "rt_read": {
+   "pgPages": 936.8669071161381,
+   "pgCalls": 2.0,
+   "walBytes": 0.0,
+   "source": "measured: K4 baseline rerun (core e0faa2301, kind 16 cores), in-window statements + TSDB; points 1000,2000,2690",
+   "confidence": "medium"
+  },
+  "rt_check": {
+   "pgPages": 51.309312660438344,
+   "pgCalls": 23.260764018601805,
+   "walBytes": 5.120320908263328,
+   "source": "measured: K4 baseline rerun (core e0faa2301, kind 16 cores), in-window statements + TSDB; points 1000,2000,2690",
+   "confidence": "medium"
+  },
+  "eval_full_read": {
+   "pgPages": 857.7214406507778,
+   "pgCalls": 1.0,
+   "walBytes": 0.0,
+   "source": "measured: K4 baseline rerun (core e0faa2301, kind 16 cores), in-window statements + TSDB; points 1000,2000,2690",
+   "confidence": "medium"
+  },
+  "eval_sweep": {
+   "pgPagesPerSlicePerActive": 0.06056464196151772,
+   "pgCallsPerSlice": 21.0176034669315,
+   "walBytesPerSlice": 151.60227741017323,
+   "source": "measured: K4 baseline rerun (core e0faa2301, kind 16 cores), in-window statements + TSDB; points 1000,2000,2690",
+   "confidence": "low"
+  },
+  "eval_due_min": {
+   "pgPagesPerSlicePerActive": 0.09905839198123238,
+   "pgCallsPerSlice": 4.4602633600977155,
+   "walBytesPerSlice": 48.541908353469715,
+   "source": "measured: K4 baseline rerun (core e0faa2301, kind 16 cores), in-window statements + TSDB; points 1000,2000,2690",
+   "confidence": "low"
+  },
+  "base": {
+   "pgPages": 144.40164857219716,
+   "pgCalls": 120.7339667139242,
+   "walBytes": 2320.5644769923642,
+   "source": "measured: K4 baseline rerun (core e0faa2301, kind 16 cores), in-window statements + TSDB; points 1000,2000,2690",
+   "confidence": "medium"
+  }
+ },
+ "drivers": {
+  "evalCyclesPerWrite": {
+   "value": 0.9214454049319065,
+   "source": "measured: K4 baseline rerun (core e0faa2301, kind 16 cores), in-window statements + TSDB; points 1000,2000,2690 (acquisition phase rate / POST rate)",
+   "confidence": "medium"
+  },
+  "evalTimeCycles": {
+   "perResidentPerHour": 9.628242265955782,
+   "perActivePerHour": 6.457483247259611,
+   "source": "measured: K4 baseline rerun (core e0faa2301, kind 16 cores), in-window statements + TSDB; points 1000,2000,2690 (time phase rate = a + b x active; a spread over residents)",
+   "confidence": "low"
+  },
+  "rtReadsPerWatchedWrite": {
+   "value": 0.9148097567594414,
+   "source": "measured: K4 baseline rerun (core e0faa2301, kind 16 cores), in-window statements + TSDB; points 1000,2000,2690 (unsaturated points only)",
+   "confidence": "low"
+  }
+ },
+ "roles": {
+  "api": {
+   "baseCpuCoresPerProcess": 0.05232317735107162,
+   "cpuMsPerRequest": 3.85353330018524,
+   "cpuMsPerRecheck": 1.92676665009262,
+   "cpuSource": "measured: K4 baseline rerun (core e0faa2301, kind 16 cores), in-window statements + TSDB; points 1000,2000,2690 (cAdvisor api cores = base x 2 + ms x (HTTP + 0.5 x rechecks); recheck weight 0.5 assumed)",
+   "cpuConfidence": "medium",
+   "memory": {
+    "baseMiB": 323.6814455011311,
+    "perActiveTenantMiB": 0.07231034347444715,
+    "source": "measured: K4 baseline rerun (core e0faa2301, kind 16 cores), in-window statements + TSDB; points 1000,2000,2690 (cAdvisor working set, 2 replicas; each replica sees every tenant)",
+    "confidence": "low"
+   }
+  },
+  "evaluator": {
+   "baseCpuCoresPerProcess": 0.0511339465622226,
+   "cpuMsPerCycle": 51.38007412888746,
+   "refResidentsPerSlice": 1000.0,
+   "cpuSource": "measured: K4 baseline rerun (core e0faa2301, kind 16 cores), in-window statements + TSDB; points 1000,2000,2690 (process CPU per pod = base + ms x cycles/s, 9 pods)",
+   "cpuConfidence": "medium",
+   "cpuPerElu": 1.4804835320948542,
+   "memory": {
+    "baseMiB": 1422.712072335923,
+    "perResidentMiB": 3.76,
+    "source": "measured: K4 baseline rerun (core e0faa2301, kind 16 cores), in-window statements + TSDB; points 1000,2000,2690 (RSS per pod; slope from EV4 live heap 3.76 MiB/resident, base fitted)",
+    "confidence": "medium"
+   }
+  },
+  "realtime": {
+   "cpuMsPerRead": 104.38617764706927,
+   "cpuUsPerSocketPerS": 36.26627695454419,
+   "cpuMsPerSocketFrame": 0.0,
+   "cpuSource": "measured: K4 baseline rerun (core e0faa2301, kind 16 cores), in-window statements + TSDB; points 1000,2000,2690 (process CPU = 0.05 + ms x window reads served + us x sockets, NNLS)",
+   "cpuConfidence": "low",
+   "cpuPerElu": 1.1768227078596394,
+   "memory": {
+    "baseMiB": 1477.0284196482164,
+    "perWatchedMiB": 0.614033731899112,
+    "source": "measured: K4 baseline rerun (core e0faa2301, kind 16 cores), in-window statements + TSDB; points 1000,2000,2690 (cAdvisor working set = base + MiB x watched tenants; saturated points carry backlog)",
+    "confidence": "low"
+   }
+  },
+  "postgres": {
+   "cpuUsPerPage": 25.99343464452738,
+   "cpuUsPerCall": 177.2607000215156,
+   "cpuSource": "measured: K4 baseline rerun (core e0faa2301, kind 16 cores), in-window statements + TSDB; points 1000,2000,2690 (cAdvisor PG cores = a x blks_hit/s + b x statement calls/s)",
+   "cpuConfidence": "low",
+   "pagesOverheadFactor": 1.2288595940625708,
+   "walLsnFactor": 1.0872659487806813,
+   "overheadSource": "measured: K4 baseline rerun (core e0faa2301, kind 16 cores), in-window statements + TSDB; points 1000,2000,2690 (blks_hit / attributed statement pages; LSN bytes / statement WAL bytes)"
+  }
+ },
+ "latency": {
+  "evaluator": {
+   "fifo": {
+    "a": 0.26036563664845674,
+    "n": 4.683777988946406,
+    "source": "measured: K4 baseline rerun (core e0faa2301, kind 16 cores), in-window statements + TSDB; points 1000,2000,2690 (+ attempt 2 slices; log p95 = log a - n log(1-ELU), 12 slices)",
+    "confidence": "medium"
+   }
+  },
+  "api": {
+   "getS95": 0.019056700865717344,
+   "postS95": 0.04169544431842343,
+   "source": "measured: K4 baseline rerun (core e0faa2301, kind 16 cores), in-window statements + TSDB; points 1000,2000,2690 (HTTP p95 by method x (1 - api ELU), ELU = cores/replica / 1.2 assumed)",
+   "confidence": "low"
+  }
+ }
+}

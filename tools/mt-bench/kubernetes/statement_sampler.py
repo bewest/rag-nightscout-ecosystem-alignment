@@ -4,7 +4,8 @@ The controller reads the cumulative view through the read-only SQL transport eve
 read to <load>/statements.jsonl: {"at": midpoint epoch seconds, "info": {"stats_reset"}, "rows": [...]}. It is started
 before the priming wait, so the first sample precedes the load window and statement_window can bracket it (a sampler started
 after the load began leaves the window start unbracketed). The top ROWS statements by execution time are kept; a failed read
-is a line with "error" and no rows.
+is a line with "error" and no rows. Each row also carries walBytes, walFpi and rows (cumulative, as the capacity model's
+statement-class cost fit needs them; tools/mt-bench/capacity-model/receipt_drivers.py).
 
 Each line also carries one pg_stat_activity sample taken in the same read (F28, the first-binding-resource line of
 k_signals.py): `waits` counts the other sessions' backends in state active by `wait_event_type:wait_event` (`Running` when
@@ -26,7 +27,8 @@ STATES = ("(SELECT coalesce(json_object_agg(k, c), '{}'::json) FROM (SELECT coal
 QUERY = ("SELECT json_build_object('waits', " + ACTIVITY + ", 'states', " + STATES + ", 'stats_reset', (SELECT stats_reset::text FROM pg_stat_statements_info), 'rows', "
          "(SELECT coalesce(json_agg(r), '[]'::json) FROM (SELECT s.queryid::text AS \"queryid\", u.rolname AS \"role\", "
          "d.datname AS \"db\", s.toplevel AS \"toplevel\", s.calls AS \"calls\", s.shared_blks_hit AS \"hit\", "
-         "s.shared_blks_read AS \"read\", s.total_exec_time AS \"execMs\", left(s.query, 160) AS \"query\" "
+         "s.shared_blks_read AS \"read\", s.total_exec_time AS \"execMs\", s.wal_bytes AS \"walBytes\", s.wal_fpi AS \"walFpi\", "
+         "s.rows AS \"rows\", left(s.query, 160) AS \"query\" "
          "FROM pg_stat_statements s JOIN pg_roles u ON u.oid = s.userid LEFT JOIN pg_database d ON d.oid = s.dbid "
          "ORDER BY s.total_exec_time DESC LIMIT %d) r))::text;" % ROWS)
 

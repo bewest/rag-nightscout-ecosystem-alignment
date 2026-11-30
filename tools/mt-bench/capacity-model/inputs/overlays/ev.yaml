@@ -1,0 +1,5 @@
+# Overlay: lane EV (write-driven cycles ahead of time-only, bounded fireDue batches, jitter, pool 8 = 7 slots).
+meta: {name: ev, basis: 'BRIEF-R5-EV; prediction review B 2c (read-derived)'}
+latency:
+  evaluator:
+    model: priority

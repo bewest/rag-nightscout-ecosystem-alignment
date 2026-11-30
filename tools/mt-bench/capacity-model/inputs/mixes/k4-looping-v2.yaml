@@ -1,0 +1,30 @@
+# Mix: the K4 / K5 synthetic workload (looping-v2, realistic-v1 cadence, workloadScale 1, 300 followers, viewer plan).
+# Rates per tenant per hour, MEASURED as realized rates in K4's baseline rerun (observations/k4r2-drivers.json,
+# api role nightscout_http_request_seconds_count by route, steady windows of the three points, averaged).
+# This is the mix the harness ran, not a census of real clients.
+mix:
+  name: k4-looping-v2
+  label: measured-realized
+  peakFactor: {value: 1.0, source: 'a lab point is its own peak', confidence: high}
+  families:
+    served:
+      share: 1.0                 # of active tenants not taken by absolute-count families
+      rates:
+        upload_entries: {perHour: 12.5, label: measured, source: 'K4 POST /api/v1/entries per active tenant, 12.2-13.0'}
+        upload_devicestatus: {perHour: 15.7, label: measured, source: 'K4 POST /api/v1/devicestatus per active tenant'}
+        upload_treatments: {perHour: 6.2, label: measured, source: 'K4 POST v1+v3 treatments per active tenant, 5.8-6.5'}
+        read_recent: {perHour: 20.0, label: measured, source: 'k6 r_sgv 12/h + r_devicestatus 4/h + r_treatments 4/h per served tenant'}
+        read_status_profile: {perHour: 4.0, label: measured, source: 'k6 r_status 4/h per served tenant'}
+      watchedShare: {value: 0.9, label: measured, source: 'viewer plan shares [[0,10],[1,20],[2,40],[4,20],[8,10]] (driver-plans.json)'}
+      socketsPerWatched: {value: 2.89, label: measured, source: '2.6 sockets per served tenant / 0.9'}
+      burstWriteShare: {value: 0.0, label: read-derived, source: 'k6 scenarios are independent per shape; no per-tenant cycle bursts'}
+    follower:
+      tenants: 300               # absolute count
+      rates:
+        upload_entries: {perHour: 12.5, label: measured, source: 'POSTs per active tenant flat 822-830/day incl. followers (review C K10)'}
+        upload_devicestatus: {perHour: 15.7, label: measured}
+        upload_treatments: {perHour: 6.2, label: measured}
+        read_follower_window: {perHour: 554, label: measured, source: 'K4 GET entries+devicestatus+treatments minus k6 reads, / 300 followers (524-572/h)'}
+      watchedShare: {value: 0.0, label: measured}
+      socketsPerWatched: {value: 0.0, label: measured}
+      burstWriteShare: {value: 0.0, label: read-derived}

@@ -430,6 +430,27 @@ def served_counts(case, points):
     return (earlier + [served])[-points:] if points else [served]
 
 
+def capacity_score(case, runtime, local=None):
+    """The `capacityModel` section: the render's pre-registered prediction (capacity-prediction.json, found beside the case
+    or in a parent) scored against the drivers extracted from this run's retained receipt (capacity-model/receipt_drivers.py).
+    The prediction error per quantity and per role is a convergence signal (C7(6)); a gap is UNMEASURED, never a failure."""
+    import sys
+    sys.path.append(str(Path(__file__).resolve().parent.parent / 'capacity-model'))
+    case_dir = Path(runtime).parent
+    found = next((d / 'capacity-prediction.json' for d in (case_dir, *case_dir.parents) if (d / 'capacity-prediction.json').exists()), None)
+    if found is None:
+        return unmeasured('no capacity-prediction.json from render')
+    prediction_doc = json.loads(found.read_text())
+    if prediction_doc.get('verdict') == 'UNMEASURED':
+        return prediction_doc
+    import prediction
+    import receipt_drivers
+    import tempfile
+    with tempfile.TemporaryDirectory() as scratch:
+        doc = receipt_drivers.receipt(case_dir, Path(scratch) / 'drivers.json', prom_factory=local)
+    return {**prediction.score(prediction_doc, doc), 'prediction': str(found.name), 'predictionSha256': sha256(found)}
+
+
 def build(case, runtime, roster, *, evidence_id, judge, heads=None, local=None):
     """The receipt of one sealed K case. `roster` is the commissioned roster rows (id, host). One entry per load point
     (the 1k segment, then the measured window), each with its transitions, the assessor over the tenants it served and
@@ -464,4 +485,5 @@ def build(case, runtime, roster, *, evidence_id, judge, heads=None, local=None):
         },
         'sets': sets_section(case, roster),
         'points': points,
+        **({'capacityModel': guarded(capacity_score, case, runtime, local)} if case.get('capacityModel') else {}),
     }

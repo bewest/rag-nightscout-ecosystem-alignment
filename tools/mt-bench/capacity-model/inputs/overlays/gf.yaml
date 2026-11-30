@@ -1,0 +1,7 @@
+# Overlay: lane GF (device-status identity fallback leaves the write path; review C G6).
+meta: {name: gf, basis: 'review C G6: 5,120 hinted by-id lookups at 8.4 + 93.7 pages, ~1/s at K4, 0 rows (measured)'}
+classes:
+  api_write:
+    pgPages: 78
+    source: 'round5-freeze 96 minus G6 fallback ~102 pages x ~0.18 per POST (read-derived)'
+    confidence: low

@@ -1,0 +1,63 @@
+# Mix: PROVISIONAL production mix per client family. EVERY RATE IS ASSUMED until R5-WM's sourced workload file lands
+# (BRIEF-R5-WM-workload-mix-20261130.md); WM replaces this file (same keys) with rates labelled sourced|assumed.
+# Rates per tenant per hour. Families are what uploads for a tenant (one primary uploader per tenant); followers and
+# viewers are per-tenant attributes.
+mix:
+  name: provisional-production
+  label: assumed
+  peakFactor: {value: 1.5, label: assumed, source: 'uploads align on 5-minute CGM boundaries (INC-C2: 2,000 of 2,000 due on one boundary) plus evening viewing'}
+  defaults:
+    watchedShare: {value: 0.3, label: assumed, source: 'share of tenants with a browser/app socket open at a time'}
+    socketsPerWatched: {value: 1.5, label: assumed}
+    rates:
+      read_follower_window: {perHour: 90, label: assumed, source: '0.5 follower apps per tenant polling 3 routes every 60 s (LoopFollow/Nightguard class)'}
+      read_status_profile: {perHour: 2, label: assumed}
+      read_range_14d: {perHour: 0.02, label: assumed, source: 'one 14-day report per tenant per ~2 days'}
+      read_range_90d: {perHour: 0.002, label: assumed}
+      catchup_burst: {perHour: 0.0014, label: assumed, source: 'one 3-day backlog per tenant per month'}
+  families:
+    loop:
+      share: 0.25
+      rates:
+        upload_entries: {perHour: 12, label: assumed, source: '5-min CGM'}
+        upload_devicestatus: {perHour: 12, label: assumed, source: 'one loop status per cycle'}
+        upload_treatments: {perHour: 1.5, label: assumed}
+        upload_profile: {perHour: 0.05, label: assumed}
+        edit_delete: {perHour: 0.38, label: assumed, source: 'R5-X default 1.5 % of writes'}
+        read_recent: {perHour: 2, label: assumed}
+      burstWriteShare: {value: 0.6, label: assumed, source: 'devicestatus + entry (+ treatment) posted within ~1 s per cycle'}
+    trio:
+      share: 0.15
+      rates:
+        upload_entries: {perHour: 12, label: assumed}
+        upload_devicestatus: {perHour: 12, label: assumed}
+        upload_treatments: {perHour: 2, label: assumed}
+        upload_profile: {perHour: 0.05, label: assumed}
+        edit_delete: {perHour: 0.39, label: assumed}
+        read_recent: {perHour: 24, label: assumed, source: 'corpus trio-entries-sgv-follow, trio-treatments-*-read (rate assumed)'}
+      burstWriteShare: {value: 0.6, label: assumed}
+    aaps:
+      share: 0.25
+      rates:
+        upload_entries: {perHour: 12, label: assumed}
+        upload_devicestatus: {perHour: 12, label: assumed}
+        upload_treatments: {perHour: 3, label: assumed}
+        edit_delete: {perHour: 0.41, label: assumed}
+        read_v3_sync: {perHour: 12, label: assumed, source: 'v3 lastModified poll (corpus androidaps; rate assumed)'}
+        read_v3_history: {perHour: 2, label: assumed}
+      burstWriteShare: {value: 0.4, label: assumed}
+    xdrip:
+      share: 0.20
+      rates:
+        upload_entries: {perHour: 12, label: assumed}
+        upload_devicestatus: {perHour: 1, label: assumed}
+        upload_treatments: {perHour: 0.5, label: assumed}
+        edit_delete: {perHour: 0.2, label: assumed}
+        read_recent: {perHour: 4, label: assumed}
+      burstWriteShare: {value: 0.1, label: assumed}
+    connector-fed:
+      share: 0.15
+      rates:
+        upload_entries: {perHour: 12, label: assumed, source: 'nightscout-connect / share bridge, 5-min poll'}
+        upload_treatments: {perHour: 0.5, label: assumed}
+      burstWriteShare: {value: 0.0, label: assumed}

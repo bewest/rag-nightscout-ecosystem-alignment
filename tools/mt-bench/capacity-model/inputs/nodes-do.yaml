@@ -1,0 +1,11 @@
+# Node types and prices. Prices: `doctl compute size list` 2026-11-29 (quoted in HANDOFF-K4 step 2) where marked
+# measured; others assumed linear in vCPU within the g- family (DO's g- list is linear; not re-read here).
+nodes:
+  allocatable: {cpu: 0.95, mem: 0.85, source: 'assumed; K4 measured s-4vcpu-8gb at 3.89 CPU / 6.26 GiB allocatable (0.97 / 0.78)', confidence: low}
+  types:
+    kind-16:        {vcpu: 16, memGiB: 64, usdPerHour: 0.0,   platform: kind-local, source: 'K4 workstation (local, CPU-limited)'}
+    s-8vcpu-16gb:   {vcpu: 8,  memGiB: 16, usdPerHour: 0.143, platform: doks-s, source: measured-price}
+    g-4vcpu-16gb:   {vcpu: 4,  memGiB: 16, usdPerHour: 0.1875, platform: doks-g, source: assumed-linear}
+    g-8vcpu-32gb:   {vcpu: 8,  memGiB: 32, usdPerHour: 0.375, platform: doks-g, source: measured-price}
+    g-16vcpu-64gb:  {vcpu: 16, memGiB: 64, usdPerHour: 0.75,  platform: doks-g, source: measured-price}
+    g-32vcpu-128gb: {vcpu: 32, memGiB: 128, usdPerHour: 1.50, platform: doks-g, source: assumed-linear}
