@@ -285,7 +285,11 @@ single-site MongoDB behaviour is unchanged.*
    curve before the paid run) and 30 s for the 5k → 10k benchmark. The level sets provisioning only; it never fails a
    run (C5(1)). Each join that lowers cost per cycle re-measures the density. K changes only by a planned restart.
 4. **Readiness:** 3,000 tenants on paid dedicated nodes, after the prepaid pair's two cases: storage at scale (no
-   evaluator), and one 200–500-tenant full-stack shake-out. The benchmark is one fixed-shape 5k → 10k case per freeze;
+   evaluator), and one 200–500-tenant full-stack shake-out. *Amended 2026-11-29 (maintainer):* storage at scale runs on
+   the pair only if an evaluator-off harness mode is a small change and the fixture fits the pair's storage; otherwise
+   its signals (restore and seal time, WAL per tenant-day, deep vs shallow cache hits, cohort independence on block
+   storage) come from the paid run's two fresh restores. The shake-out uses a 500-tenant round-4 fixture without the
+   deep slice (C5(5) exception: depth is not its question). The benchmark is one fixed-shape 5k → 10k case per freeze;
    it blocks no migration wave; if 10k does not fit, the 5k point stands. The paid 3k readiness run is approved up to
    $20, stopping to report at $15 (maintainer, 2026-11-29, `MT-R4-PAID-3K-APPROVAL`); the benchmark returns with its own
    figures if it does not fit. The 3k case is a nominal run with a migrating
