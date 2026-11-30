@@ -329,6 +329,11 @@ single-site MongoDB behaviour is unchanged.*
 8. **Outside the corpus:** behaviour inside the client corpus matches single site in both modes; outside it,
    multitenant uses its general translation or a stable, documented 4xx, and no machinery is built to emulate MongoDB.
    API v3's closed operator set is the query contract.
+   *Amended 2026-11-30 (maintainer), one named case:* an unbounded non-id device-status delete (no `_id`, no lower date
+   bound; the shape the core admin tool `cleanstatusdb` sends) is served with a server-side limit: the oldest matching
+   records by `created_at`, up to the existing resolve cap, and the reply carries the true deleted count. Under the cap it
+   matches single site; over it the delete is partial and visible in the count, and running it again continues. Basis
+   (read-derived): the tool displays the count; no corpus client sends this shape.
 9. **Write age:** ordinary uploads and connector writes with clinical events up to 48 hours old are the nominal
    workload; older history arrives through bulk backlog, import or restore as a recovery workload.
 
