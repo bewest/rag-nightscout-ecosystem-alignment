@@ -406,6 +406,12 @@ single-site MongoDB behaviour is unchanged.*
    performance and data-volume closure (`perf-volume-closure`), move to the round-5 candidate, so one campaign qualifies
    the end state. K4's local shake-out on the round-4 freeze with the H4b harness is the measured baseline; it spends
    nothing.*
+   *Amended 2026-11-30 (maintainer), re-qualification after round 6:* the round-6 catalogue cut (D1/D5, D2, D3) is
+   qualified by an affected-input assessment, not a second paid run: the labs and cost checks whose inputs it changes
+   are re-run on the round-6 candidate (at least evaluator slice density, request cost across history depth, deep
+   history under the memory ratio, the seal job and its partition locks, restore and sealer qualification), and the
+   round-5 paid result carries forward for every input the cut leaves unchanged. A lab result that moves outside the
+   capacity model's prediction for the round-5 envelope comes back to the maintainer before the first production tenant.
 5. **Fixtures:** one per catalogue, with a deep slice of 100 tenants at 365 days. Followers are 10 % (an assumption,
    until a census). *Amended 2026-11-30 (maintainer), the pre-sealed boundary:* the product sealer runs once per
    candidate as its own qualification (possible from round 5, once C3(3) leaves one device-status layout, C1(8)).
