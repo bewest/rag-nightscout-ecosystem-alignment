@@ -66,6 +66,14 @@ def score(load, run=None):
             # response; its latency is then negative and counted as such.
             if mark in writes and at >= started.get(mark, writes[mark]) and (mark not in seen or at < seen[mark]):
                 seen[mark] = at
+    # The followers watched until the probe's drain end (probe.json viewerDrainEndMs, same clock), even when the
+    # last frames came earlier; quiet sockets are still observation.
+    try:
+        drain_end = json.loads((load / 'probe.json').read_text()).get('viewerDrainEndMs')
+    except (OSError, ValueError):
+        drain_end = None
+    if isinstance(drain_end, (int, float)) and ledger_end is not None:
+        ledger_end = max(ledger_end, drain_end)
     rows, counts = [], {'DELIVERED': 0, 'LATE': 0, 'MISSING': 0, 'CENSORED': 0, 'UNFOLLOWED': 0}
     for (tenant, key), accepted in sorted(writes.items()):
         if tenant not in followed:

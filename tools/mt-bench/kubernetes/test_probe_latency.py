@@ -45,6 +45,13 @@ class ProbeLatency(unittest.TestCase):
         late = self.score([(A, 1, 1000, 1020)], [(A, 1, 130000)])
         self.assertEqual(late['verdict'], 'FAIL')
 
+    def test_the_probe_drain_end_extends_observation(self):
+        with TemporaryDirectory() as tmp:
+            write(Path(tmp), [(A, 1, 1000, 1020), (A, 99, 1000, 1020)], [(A, 1, 1500)])
+            (Path(tmp) / 'probe.json').write_text(json.dumps({'viewerDrainEndMs': 200000}))
+            r = probe_latency.score(tmp)
+        self.assertEqual((r['verdict'], r['counts']['MISSING']), ('FAIL', 1))
+
     def test_a_frame_before_the_request_cannot_carry_the_write(self):
         r = self.score([(A, 1, 1000, 1020)], [(A, 1, 900), (A, None, 200000)])
         self.assertEqual(r['counts']['MISSING'], 1)
