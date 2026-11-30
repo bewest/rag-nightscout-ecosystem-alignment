@@ -439,9 +439,12 @@ single-site MongoDB behaviour is unchanged.*
 4. **Memory plan:** requests are refitted from median use; the heap ceiling is set at a measured growth factor over
    the live set. Every owned tenant stays resident; the resident maximum is sized to the busiest slice. No active-tenant
    limit is proposed: EV4 measured the non-resident cost (Open) and eviction would save about 3.8 MiB per resident
-   while every cycle of an evicted tenant pays that cost. Idle eviction (`evictAfterMs`) has no effect in serve mode
-   (read-derived, core `e0faa2301` `evaluator-runtime.js:307`); revisit only after a dormant-tenant census shows memory,
-   not the main thread, is the limit.
+   while every cycle of an evicted tenant pays that cost. The memory bound is a size-bounded LRU that already works in
+   serve mode: `NS_EVALUATOR_RESIDENT_MAX` drives `trimResidents()`, which evicts the least recently evaluated tenant,
+   never one mid-evaluation, and keeps its published output and due-time timer, so time-driven alarms still fire
+   (read-derived, core `e0faa2301` `evaluator-runtime.js:144-146,260-274`). Setting the limit below the tenants a slice
+   owns caps memory without new machinery; that is a sizing choice, made from measurement. The separate idle timer
+   (`evictAfterMs`) has no effect in serve mode (`:307`) and is not needed.
 5. **No worker threads.** The evaluator scales by slices and by cost per cycle; plugins run unchanged, and incremental
    evaluation inside plugins is not pursued. Multitenant offers no `dbsize`.
 6. **Settings:** a slow safety-net re-read of every tenant's settings, plus change-driven reads.
