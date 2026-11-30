@@ -44,6 +44,8 @@ def preflight(out, proof):
     evidence = launch_case.read(proof)
     validate_proof = runpy.run_path(str(D / 'qualify-proof.py'))['validate']
     admitted, receipt, cleanup = validate_proof(Path(evidence['receipt']).parent)
+    if receipt['tenants'] != m['standard']['profile']['population']['provisionedTenants']:
+        raise ValueError('PREPAID_FIXTURE_TENANT_COUNT_MISMATCH')
     if evidence != admitted or admitted['case'] == case['case']:
         raise ValueError('PREPAID_FIXTURE_EVIDENCE_MISMATCH')
     if admitted['storageLayout'] != launch_case.read(D/'case.json')['storageLayout']:
@@ -102,7 +104,7 @@ def prewarm(out, m):
     launch_case.apply_object(prepull)
     def ready():
         return launch_case.read(fleet.D/'worker-ids.json') and json.loads(fleet.cmd(
-            K+['-n','bench-control','get','daemonset','prepull-'+RUN,'-o','json']))['status'].get('numberReady') == 4
+            K+['-n','bench-control','get','daemonset','prepull-'+RUN,'-o','json']))['status'].get('numberReady') == C['appCount'] + C['pgCount']
     wait_until(ready, 900, 'DEDICATED_IMAGES_NOT_READY')
 
 
@@ -252,7 +254,7 @@ def run(out, proof, cutoff):
         assert storage['provisioner']=='dobs.csi.digitalocean.com' and storage['reclaimPolicy']=='Delete'
     fleet.baseline()
     rates = fleet.read('opening.json')['rates']
-    hourly = 3*rates[C['appPool']] + rates[C['pgPool']]
+    hourly = C['appCount']*rates[C['appPool']] + C['pgCount']*rates[C['pgPool']]
     forecast_seconds = 1200 + deadline + 1800
     estimate = forecast_seconds * hourly / 3600 + 1.50
     assert estimate <= C['ceilingUsd']
@@ -267,7 +269,7 @@ def run(out, proof, cutoff):
             fleet.create(pool)
         def ready():
             fleet.nodes()
-            return sum(node['ready'] for node in fleet.read('worker-ids.json').values()) == 4
+            return sum(node['ready'] for node in fleet.read('worker-ids.json').values()) == C['appCount'] + C['pgCount']
         wait_until(ready, 1200, 'DEDICATED_NODES_NOT_READY')
         launch_case.pull_secret('bench-control')
         fleet.save('storage-start-intent.json', {'utc':fleet.stamp()})

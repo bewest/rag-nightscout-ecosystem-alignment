@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "name": "3k-paid-round5",
+  "notes": "Round-5 paid 3k readiness case (PAID-READY lane, 2026-11-30). DRAFT inputs for the maintainer. Base: rehearsal-cases/round5-3k-base/campaign.json (k-base/campaign.json with the 3k point id and population). Core pin: claude/round5-integration-20261130 head at authoring; deploy pin: claude/round5-deploy-20261130 @ 5341340; harness pin: the lane's base head (a case cannot name the commit that holds it). Node shapes are option B of paid-readiness-plan-20261130/PLAN-DRAFT.md (2 x g-8vcpu-32gb app + 1 x g-8vcpu-32gb pg) as a placeholder the maintainer may change; hourly figures are read-derived from the plan and are checked against the provider's size list by the launcher's baseline. TODO(maintainer): no 3k PostgreSQL tier exists in the deploy binding (B7); postgresSizing 1k is a placeholder that schedules on g-8vcpu-32gb but is not a 3k sizing, so readiness figures from it are not 3k figures until a tier is decided. TODO: builder receipt is the round-5 3k fixture receipt at the earlier round-5 pins, so the case refuses with CASE_BUILDER_SOURCE_PINS until the fixture is rebuilt at the freeze (B4); app and postgres image references are the earlier round-5 stand-ins until the freeze (B5); caseDeadlineSeconds follows the stand-in fresh COPY load window until K5 measures restore time (B6).",
+  "campaign": "r3knov30",
+  "caseName": "ladder",
+  "base": "/mnt/data/nightscout-workspace/worktrees/alignment/round5-paidready-20261130/tools/mt-bench/kubernetes/rehearsal-cases/round5-3k-base/campaign.json",
+  "pins": {
+    "core": {
+      "checkout": "/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/round5-integration-20261130",
+      "commit": "f8f153bc39da5e618f80f40813ca1acdc9b6d14b"
+    },
+    "deploy": {
+      "checkout": "/mnt/data/nightscout-workspace/worktrees/deploy/round5-deploy-20261130",
+      "commit": "53413405715d0eee8b1b2a084018868b6163ae13"
+    },
+    "harness": "a404ed5607c3e052ec39b7e144a762364efaa22a",
+    "builder": {
+      "receipt": "/mnt/data/nightscout-workspace/artifacts/round5-H5-20261130/cases/fixture-receipt-3k-round5.json"
+    },
+    "appImage": {
+      "reference": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:c5dc5348e0382ecd0a74450b92d31a548a4e8c2f739d8a04d0662a3fd6cbcfd0",
+      "imageId": "sha256:a4a11cfb3c1261160e02fa4fd44184204ef4890377f729709da12b3718d29e1c"
+    },
+    "postgresImage": {
+      "reference": "registry.digitalocean.com/staget1pal0/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15",
+      "imageId": "sha256:21e7e1665c3dd2fdd80ebd9ce6d36fb160d6a4129683b315b6492a71d87bfda7"
+    },
+    "controllerImage": null
+  },
+  "storageLayout": "lean",
+  "tenants": 3000,
+  "slices": {
+    "evaluator": 4,
+    "realtime": 2
+  },
+  "apiReplicas": 2,
+  "pools": {
+    "api": 8
+  },
+  "postgresSizing": "1k",
+  "evaluator": {
+    "roleEnv": "campaign-defaults"
+  },
+  "freshCopy": {
+    "streams": 4,
+    "loadSeconds": 6000,
+    "millicpu": 1600,
+    "memoryMiB": 768,
+    "postgresGiB": 90,
+    "storageClass": "do-block-storage"
+  },
+  "target": {
+    "kind": "paid"
+  },
+  "workload": {
+    "loadSeconds": 600
+  },
+  "storageKeysNamespace": "nsdemo_storagekeys",
+  "runProfile": "service-envelope",
+  "sets": {
+    "served": [
+      [
+        0,
+        2690
+      ]
+    ],
+    "follower": [
+      [
+        2690,
+        2990
+      ]
+    ],
+    "import": [
+      [
+        2990,
+        3000
+      ]
+    ]
+  },
+  "k3": {
+    "count": 300,
+    "cadenceSeconds": 300
+  },
+  "catalogue": {
+    "profile": "f79112f5a97ca631acd59072ab40f38a5847fb53b37e6d6e85b51b2b4426f37b",
+    "entries": "5b109accc86e492536267a16d177800a1bb2cd8ed262f262351d33a5ab246919",
+    "devicestatus": "a2280ebf3a48b750026f47bd6b9dfe09560fa396efafbaa84acd437720fd5883",
+    "treatments": "7e0398a0b7cff03a19a444845c9d1b117b0b821b5d21214f839e4a102d95f7d8",
+    "clock": "864f4f76871a8808b2ae09e22468ad571c466251d6853c9d0e044a5b5192eb9c",
+    "control": "19fa12be6862980c05af9e6b52f1e0be3226bd49f9d756de6c10ae3775cbe57d",
+    "eval_checkpoint": "a6902ab8cece77d4f5efdb09f74235f935f9e438f0df14c399acf890408ada76",
+    "storageKeys": "07d19f1495feccc9e4d47584a8a0dcf9c80e08e37e83bfce432f3003cc37ee2c"
+  },
+  "postgresSettings": {
+    "wal_level": "minimal",
+    "max_wal_senders": "0"
+  },
+  "launch": {
+    "context": "do-sfo2-do-helloworld",
+    "ownerLabel": "fresh-3k-20261130",
+    "appHourlyUsd": 0.375,
+    "pgHourlyUsd": 0.375,
+    "appCount": 2,
+    "pgCount": 1,
+    "appShape": "g-8vcpu-32gb",
+    "pgShape": "g-8vcpu-32gb",
+    "ceilingUsd": 20,
+    "port": 18426,
+    "storeCapacityGiB": 64,
+    "pgTaint": "nominal-pg=only:NoSchedule"
+  }
+}

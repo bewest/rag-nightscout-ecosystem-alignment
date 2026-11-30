@@ -51,7 +51,7 @@ def case(tmp, kind='paid', layout='document', builder_layout=None, fixture_tenan
         c['storageKeysNamespace'] = 'nsdemo_storagekeys'
     if kind == 'paid':
         c['launch'] = {'context': 'ctx', 'ownerLabel': 'owner-1', 'appHourlyUsd': 0.75, 'pgHourlyUsd': 1.0, 'appCount': 3,
-                       'pgCount': 1, 'ceilingUsd': 20, 'port': 18426, 'storeCapacityGiB': 64, 'pgTaint': 'k=v:NoSchedule'}
+                       'pgCount': 1, 'appShape': 'g-16vcpu-64gb', 'pgShape': 'm-16vcpu-128gb', 'ceilingUsd': 20, 'port': 18426, 'storeCapacityGiB': 64, 'pgTaint': 'k=v:NoSchedule'}
     if kind == 'prepaid':
         c['target'] = {'kind': 'prepaid', 'nodes': {'big': 'big-1', 'small': 'small-1'},
                        'placement': {'controller': 'big', 'store': 'small', 'postgres': 'big', 'loadJob': 'small'},
@@ -251,6 +251,8 @@ class CaseFile(unittest.TestCase):
             for edit, code in ((lambda x: x.pop('launch'), 'CASE_LAUNCH_FIELDS'),
                                (lambda x: x['launch'].pop('port'), 'CASE_LAUNCH_FIELDS'),
                                (lambda x: x['launch'].update(ceilingUsd=0), 'CASE_LAUNCH_NUMBERS'),
+                               (lambda x: x['launch'].update(appShape='g-1vcpu-1gb'), 'CASE_LAUNCH_SHAPE'),
+                               (lambda x: x['launch'].update(pgShape=None), 'CASE_LAUNCH_SHAPE'),
                                (lambda x: x['launch'].update(context=''), 'CASE_LAUNCH_TEXT')):
                 bad = copy.deepcopy(c)
                 edit(bad)

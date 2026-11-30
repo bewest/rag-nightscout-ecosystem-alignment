@@ -28,7 +28,6 @@ import case_file
 REGISTRY = 'registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@'
 SCRIPTS = ('fleet.py', 'launch_case.py', 'run.py', 'close_resources.py', 'fit.py', 'observe-case.py', 'verify-close.py',
            'qualify-proof.py', 'case_checks.py', 'prepull-template.json', 'store.yaml')
-POOL_SHAPES = {'app': 'g-16vcpu-64gb', 'pg': 'm-16vcpu-128gb'}
 
 
 class Refused(ValueError):
@@ -74,7 +73,8 @@ def admission(case, manifest, harness=HERE):
             'storeBucket': manifest['store']['bucket'], 'storeCapacityGiB': launch['storeCapacityGiB'],
             'pullSecret': manifest['pullSecret'], 'ceilingUsd': launch['ceilingUsd'],
             'appHourlyUsd': launch['appHourlyUsd'], 'pgHourlyUsd': launch['pgHourlyUsd'],
-            'appCount': launch['appCount'], 'pgCount': launch['pgCount'], 'port': launch['port'],
+            'appCount': launch['appCount'], 'pgCount': launch['pgCount'],
+            'appShape': launch['appShape'], 'pgShape': launch['pgShape'], 'port': launch['port'],
             'controllerImage': manifest['controllerImage'],
             'pins': {'core': case['pins']['core']['commit'], 'deploy': case['pins']['deploy']['commit']},
             'harness': str(harness)}

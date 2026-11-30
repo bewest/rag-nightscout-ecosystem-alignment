@@ -58,7 +58,9 @@ def k_case(case):
 
 
 LAUNCH_FIELDS = {'context', 'ownerLabel', 'appHourlyUsd', 'pgHourlyUsd', 'appCount', 'pgCount', 'ceilingUsd', 'port',
-                 'storeCapacityGiB', 'pgTaint'}
+                 'storeCapacityGiB', 'pgTaint', 'appShape', 'pgShape'}
+# Node shapes the paid launcher may create (provider size slugs); the case file names one for each pool.
+LAUNCH_SHAPES = {'g-4vcpu-16gb', 'g-8vcpu-32gb', 'g-16vcpu-64gb', 'm-8vcpu-64gb', 'm-16vcpu-128gb'}
 
 
 class CaseError(ValueError):
@@ -131,6 +133,7 @@ def validate(case):
         # The paid launcher's admission is derived from the case file (paid_launcher.admission), never from a prior attempt.
         need(isinstance(launch, dict) and set(launch) == LAUNCH_FIELDS, 'CASE_LAUNCH_FIELDS')
         need(all(isinstance(launch[k], str) and launch[k] for k in ('context', 'ownerLabel', 'pgTaint')), 'CASE_LAUNCH_TEXT')
+        need(launch['appShape'] in LAUNCH_SHAPES and launch['pgShape'] in LAUNCH_SHAPES, 'CASE_LAUNCH_SHAPE')
         need(all(type(launch[k]) in (int, float) and launch[k] > 0 for k in
                  ('appHourlyUsd', 'pgHourlyUsd', 'appCount', 'pgCount', 'ceilingUsd', 'port', 'storeCapacityGiB')), 'CASE_LAUNCH_NUMBERS')
     else:

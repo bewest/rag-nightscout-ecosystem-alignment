@@ -95,6 +95,19 @@ class QualifyProof(unittest.TestCase):
             evidence, _, _ = validate(self.folder(layout))
             self.assertEqual((evidence['storageLayout'], evidence['fixtureStatus']), (layout, 'LOADED'))
 
+    def test_the_tenant_count_is_the_proofs_own_not_a_constant(self):
+        global TENANTS
+        saved = TENANTS
+        TENANTS = 3000
+        self.addCleanup(globals().__setitem__, 'TENANTS', saved)
+        (self.root / 'expected-counts.json').write_text(json.dumps(
+            {'full3k': {'collections': COUNTS, 'documents': sum(COUNTS.values())}}))
+        evidence, attested, _ = validate(self.folder('document', name='k3'))
+        self.assertEqual((evidence['fixtureStatus'], attested['tenants']), ('LOADED', 3000))
+        # A receipt whose seeded count differs from its binding's is still refused.
+        self.refused(self.folder('document', name='k3bad', edit=lambda r, i, v: r.update(seededTenants=2999)),
+                     'PREPAID_FIXTURE_TENANT_COUNT')
+
     def test_a_receipt_from_the_other_layout_is_refused(self):
         self.refused(self.folder('lean', bind='document'), 'PREPAID_FIXTURE_LAYOUT_RECEIPT')
         self.refused(self.folder('document', bind='lean'), 'PREPAID_FIXTURE_LEAN_LOAD')

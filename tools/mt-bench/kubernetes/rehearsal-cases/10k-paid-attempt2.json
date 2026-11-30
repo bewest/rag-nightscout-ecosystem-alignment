@@ -23,5 +23,5 @@
   "evaluator": {"roleEnv": "campaign-defaults"},
   "freshCopy": {"streams": 4, "loadSeconds": 6000, "millicpu": 1600, "memoryMiB": 768, "postgresGiB": 100, "storageClass": "do-block-storage"},
   "target": {"kind": "paid"},
-  "launch": {"context": "do-sfo2-do-helloworld", "ownerLabel": "fresh-10k-20261126", "appHourlyUsd": 0.75, "pgHourlyUsd": 1.0, "appCount": 3, "pgCount": 1, "ceilingUsd": 20, "port": 18426, "storeCapacityGiB": 64, "pgTaint": "nominal-pg=only:NoSchedule"}
+  "launch": {"context": "do-sfo2-do-helloworld", "ownerLabel": "fresh-10k-20261126", "appHourlyUsd": 0.75, "pgHourlyUsd": 1.0, "appCount": 3, "pgCount": 1, "appShape": "g-16vcpu-64gb", "pgShape": "m-16vcpu-128gb", "ceilingUsd": 20, "port": 18426, "storeCapacityGiB": 64, "pgTaint": "nominal-pg=only:NoSchedule"}
 }
