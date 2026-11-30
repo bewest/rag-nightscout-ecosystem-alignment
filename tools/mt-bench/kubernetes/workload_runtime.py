@@ -98,8 +98,16 @@ def viewer_roster(c, tenants, need):
 def validate(w, need, tenants=None):
     need(isinstance(w, dict) and set(w) <= {'loadSeconds', 'offeredRps', 'workloadMix',
          'workloadScale', 'logicalPollingClients', 'viewerSetup', 'probeEveryMs', 'probeTenants', 'httpFollowerEveryMs', 'hotFactor', 'pointId', 'setupSeconds', 'runProfile',
-         'driverPlan', 'driverShards', 'driverHeadroom', 'jwtSetupConcurrency', 'probeLedger','evaluatorProgressBudget','drainObservation','latencyObservation','driverShape','catchupGate','rollingRestart','editDeletePercent'}, 'WORKLOAD_FIELDS')
+         'driverPlan', 'driverShards', 'driverHeadroom', 'jwtSetupConcurrency', 'probeLedger','evaluatorProgressBudget','drainObservation','latencyObservation','driverShape','catchupGate','rollingRestart','editDeletePercent','clientMix'}, 'WORKLOAD_FIELDS')
     need('editDeletePercent' not in w or (type(w['editDeletePercent']) in (int, float) and 0 <= w['editDeletePercent'] <= 10), 'WORKLOAD_EDIT_DELETE_PERCENT')
+    if 'clientMix' in w:
+        # Client mix (workloads/client_mix.py): extra client classes riding on the looping-v2 scenarios; config only.
+        need(w.get('driverShape') == 'looping-v2' and isinstance(w['clientMix'], (str, dict)), 'WORKLOAD_CLIENT_MIX_DRIVER_SHAPE')
+        from workloads import client_mix
+        try:
+            client_mix.load(w['clientMix'])
+        except client_mix.MixError:
+            need(False, 'WORKLOAD_CLIENT_MIX')
     # looping-v1/looping-v2 (m7-joined/looping_driver.py): realistic-v1 cadence, writes shaped like the looping
     # fixture (v1) or the AID client model (v2).
     need('driverShape' not in w or (w['driverShape'] in ('looping-v1', 'looping-v2') and w.get('workloadMix') == REALISTIC_MIX
@@ -206,6 +214,9 @@ def environment(w, inherited, need):
         env.update(looping_driver.environment(w['driverShape']))
     # About 1-2 % of writes also run a client-corpus edit/delete sequence on throwaway rows (workload.js header). On for the
     # AID client model (looping-v2, the K cases); `editDeletePercent` sets it, 0 turns it off. Reported signal, never a gate.
+    if 'clientMix' in w:
+        from workloads import client_mix
+        env['M7_CLIENT_MIX'] = client_mix.environment(client_mix.load(w['clientMix']))
     percent = w.get('editDeletePercent', EDIT_DELETE_DEFAULT_PERCENT if w.get('driverShape') == 'looping-v2' else 0)
     if percent:
         env['M7_EDIT_DELETE_PERCENT'] = repr(float(percent))

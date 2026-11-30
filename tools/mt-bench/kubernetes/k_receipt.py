@@ -31,7 +31,7 @@ when a restart segment ran, so the restart is not in the steady figures.
                    timestamp) to stored (the tenant API's srvCreated), and to first sight by the scorer (poll period
                    resolution); its window is the scorer's, scoring start to collection, restart segment included
   importThroughput NO-INSTRUMENT (track 2, K-cohort)
-  clinicalTiming, evaluatorP95, isolation, restartSegment, realtimeCpuPerRead, socketEditDelete
+  clinicalTiming, evaluatorP95, isolation, restartSegment, realtimeCpuPerRead, socketEditDelete, workloadClasses
                    round 5, defined in k_instr.py
   stageSplit       <case>/observer/podlogs CLINICAL_STAGE records joined with the driver's accepted writes and the M3 rows
                    (stage_split.py): accepted → evaluator output (per evaluator pod, the stage K is sized on), accepted →
@@ -50,7 +50,7 @@ UNMEASURED = {'verdict': 'UNMEASURED'}
 NO_INSTRUMENT = {'verdict': 'NO-INSTRUMENT'}
 SIGNALS = ('roleUsage', 'blockReads', 'connections', 'wal', 'connectorPolls', 'followerLag', 'importThroughput',
            'stageSplit', 'clinicalTiming', 'evaluatorP95', 'isolation', 'restartSegment', 'realtimeCpuPerRead',
-           'socketEditDelete')
+           'socketEditDelete', 'workloadClasses')
 BLOCKS = {'blksRead': 'sum by (datname) (increase(pg_stat_database_blks_read[{w}s]))',
           'blksHit': 'sum by (datname) (increase(pg_stat_database_blks_hit[{w}s]))'}
 CONNECTIONS = {'max': 'max by (datname) (max_over_time(pg_stat_database_numbackends[{w}s]))',
@@ -325,7 +325,8 @@ def point_signals(case_dir, load, local):
             'isolation': k_instr.isolation(load),
             'restartSegment': k_instr.restart_segment(load),
             'realtimeCpuPerRead': guarded(k_instr.realtime_cpu_per_read, load, window, local),
-            'socketEditDelete': k_instr.socket_edit_delete(load, window)}
+            'socketEditDelete': k_instr.socket_edit_delete(load, window),
+            'workloadClasses': guarded(k_instr.workload_classes, load, window, None, local)}
 
 
 def signals(runtime, local=None):

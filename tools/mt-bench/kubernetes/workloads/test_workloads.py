@@ -174,6 +174,8 @@ class Coverage(unittest.TestCase):
     def test_all_profile_inputs_generate_existing_workload_without_source_rewrite(self):
         for path in sorted(profiles.HERE.glob('*.json')):
             p = profiles.read(path)
+            if p.get('kind') == 'm7-client-mix':   # a mix is not a profile (client_mix.py validates it)
+                continue
             profiles.validate(p)
             with tempfile.TemporaryDirectory() as tmp:
                 d = Path(tmp) / 'generated'

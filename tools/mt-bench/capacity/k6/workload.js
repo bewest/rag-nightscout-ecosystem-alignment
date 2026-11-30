@@ -30,6 +30,14 @@
 // carry the marker RUN_ID + '-ed', which no readback or frame oracle reads, so an edited or deleted row is never a missing
 // or wrong frame. Counted in m7_edit_delete{op,status_class}; reported signals only, never a gate.
 //
+// M7_CLIENT_MIX (optional, looping-v2 only; kubernetes/workloads/client_mix.py builds it from client-mix-v1.json): extra client
+// classes ride on existing scenarios' iterations by deterministic moduli, the seven scenarios unchanged. (1) v3 chain
+// (status, lastModified, three history reads) after an AAPS tenant's devicestatus post 0, for the polling share by a hash of the
+// roster index; (2) range reads on r_status iterations, aimed at M7_CLIENT_MIX_TARGETS (roster indices; absent or empty: the
+// iteration's tenant); (3) a Loop network-restored backlog on w_treatments_v3 iterations, rows marked RUN_ID + '-bl'.
+// Counted in m7_mix_requests{mix_class,op,status_class}, m7_mix_http_requests, m7_mix_events{mix_class},
+// m7_mix_documents{mix_class} (documents in 2xx backlog requests); never in scenario_* or m7_http_*. No retry, no body kept.
+//
 // Every write carries RUN_ID (entries/devicestatus `device`, treatments `enteredBy`) and a
 // timestamp unique within the run; each accepted write logs one `m7-input-accepted` event.
 import http from 'k6/http';
@@ -68,6 +76,10 @@ if (!Number.isFinite(ED_PERCENT) || ED_PERCENT < 0 || ED_PERCENT > 10) throw Err
 const ED_EVERY = ED_PERCENT > 0 ? Math.max(1, Math.round(100 / ED_PERCENT)) : 0;
 const ED_OPS = ['v1_entry_create', 'v1_entry_delete', 'v3_tx_create', 'v3_tx_patch', 'v3_tx_delete', 'v1_tx_delete'];
 const ED_CLASSES = ['2xx', '4xx', '5xx', 'transport'];
+const MIX = __ENV.M7_CLIENT_MIX === undefined ? null : JSON.parse(__ENV.M7_CLIENT_MIX);
+// Created only with a mix: an absent mix adds no metric object.
+const mixRequests = MIX && new Counter('m7_mix_requests'), mixHttp = MIX && new Counter('m7_mix_http_requests'),
+  mixEvents = MIX && new Counter('m7_mix_events'), mixDocuments = MIX && new Counter('m7_mix_documents');
 const httpAttempts = new Counter('m7_http_attempts'), httpCompleted = new Counter('m7_http_completed'), httpWriteOutcome = new Counter('m7_http_write_outcome');
 
 if (!Number.isSafeInteger(HOT) || HOT < 1 || !TENANTS.length ||
@@ -176,6 +188,40 @@ for (const [name, perCycle] of Object.entries(shapes)) {
     tags: { shape: name },
   };
 }
+// Client mix configuration (see the header). Classes and ops are bounded: tag values come from the configuration.
+const MIX_OPS = [];  // [mix_class, op]
+let MIX_RANGE = [], MIX_TARGETS = [], MIX_BL_EVERY = 0, MIX_BL_LOOPS = [];
+if (MIX !== null) {
+  if (!v2 || MIX.v !== 1) throw Error('M7_CLIENT_MIX_CONFIGURATION');
+  const finite = x => typeof x === 'number' && Number.isFinite(x) && x >= 0;
+  if (MIX.v3) {
+    if (!shapes.w_devicestatus || !(MIX.v3.share >= 0 && MIX.v3.share <= 1)) throw Error('M7_CLIENT_MIX_CONFIGURATION');
+    for (const [op] of MIX.v3.status) MIX_OPS.push(['v3_last_modified', op]);
+    for (const [op] of MIX.v3.history) MIX_OPS.push(['v3_history', op]);
+  }
+  if (MIX.range) {
+    if (!shapes.r_status) throw Error('M7_CLIENT_MIX_CONFIGURATION');
+    // Per-tenant host cadence: r_status iterations per tenant-day. An op rate above it cannot be issued by a modulus.
+    const host = 86400000 / cycleMs('r_status');
+    MIX_RANGE = MIX.range.map(r => {
+      if (!finite(r.perDay) || !Number.isSafeInteger(r.spanDays) || !Number.isSafeInteger(r.chunks) || r.chunks < 1) throw Error('M7_CLIENT_MIX_CONFIGURATION');
+      if (r.perDay > host) throw Error('M7_CLIENT_MIX_RATE');
+      MIX_OPS.push(['range_read', r.op]);
+      return Object.assign({}, r, {every: r.perDay === 0 ? 0 : Math.max(1, Math.round(host / r.perDay))});
+    });
+    if (__ENV.M7_CLIENT_MIX_TARGETS !== undefined) {
+      MIX_TARGETS = JSON.parse(__ENV.M7_CLIENT_MIX_TARGETS);
+      if (!Array.isArray(MIX_TARGETS) || MIX_TARGETS.some(i => !Number.isSafeInteger(i) || i < 0 || i >= TENANTS.length)) throw Error('M7_CLIENT_MIX_TARGETS');
+    }
+  }
+  if (MIX.backlog) {
+    if (!shapes.w_treatments_v3 || !finite(MIX.backlog.everySeconds) || !Number.isSafeInteger(MIX.backlog.gapCycles) || MIX.backlog.gapCycles < 1) throw Error('M7_CLIENT_MIX_CONFIGURATION');
+    for (const op of ['bl_entries', 'bl_treatments', 'bl_devicestatus']) MIX_OPS.push(['backlog', op]);
+    MIX_BL_LOOPS = LOOPERS.filter(i => TENANTS[i].loopKind === 'loop');
+    // w_treatments_v3 runs LOOPERS.length iterations per cycleMs; one event per everySeconds.
+    MIX_BL_EVERY = Math.max(1, Math.round(MIX.backlog.everySeconds * 1000 * LOOPERS.length / cycleMs('w_treatments_v3')));
+  }
+}
 // Zero-valued thresholds make every counter appear in the summary export, including zeros.
 // No per-tenant tag or threshold: per-tenant figures come from the stored rows.
 const thresholds = {writes_ok:['count>=0'],writes_uncertain:['count>=0'],writes_ok_documents:['count>=0'],writes_uncertain_documents:['count>=0'],writes_refused:['count>=0'],responses_refused:['count>=0'],
@@ -186,6 +232,13 @@ if (typeof __VU === 'undefined' || __VU === 0) {
   httpAccountingThresholds(thresholds, Object.keys(shapes));
   thresholds.m7_edit_delete_requests = ['count>=0'];
   for (const op of ED_OPS) for (const c of ED_CLASSES) thresholds[`m7_edit_delete{op:${op},status_class:${c}}`] = ['count>=0'];
+  if (MIX !== null) {
+    thresholds.m7_mix_http_requests = ['count>=0'];
+    for (const cls of new Set(MIX_OPS.map(([c]) => c))) {
+      thresholds[`m7_mix_events{mix_class:${cls}}`] = ['count>=0']; thresholds[`m7_mix_documents{mix_class:${cls}}`] = ['count>=0'];
+    }
+    for (const [cls, op] of MIX_OPS) for (const c of ED_CLASSES) thresholds[`m7_mix_requests{mix_class:${cls},op:${op},status_class:${c}}`] = ['count>=0'];
+  }
   for (const k of ['entries', 'devicestatus', 'treatments', ...(v2 ? ['profile'] : [])]) {
     thresholds[`writes_ok{kind:${k}}`] = ['count>=0']; thresholds[`writes_ok_documents{kind:${k}}`] = ['count>=0'];
   }
@@ -325,6 +378,86 @@ function editDeleteTreatment (t, ms) {
   }
 }
 
+// Client mix requests (header). Expected statuses cover 2xx-4xx so k6's own failure metrics stay with the scenarios.
+// Never touches scenario_* or m7_http_*; no retry; k6 discards the body.
+const mixClass = s => s === 0 ? 'transport' : s < 300 ? '2xx' : s < 500 ? '4xx' : '5xx';
+const mixUrl = (t, path, auth) => BASE + path + (auth === 'v1-token' ? (path.includes('?') ? '&' : '?') + 'token=' + t.token : '');
+const mixParams = (t, op, auth, json) => ({
+  headers: Object.assign({ Host: t.host }, json ? { 'Content-Type': 'application/json' } : {}, auth === 'v3-jwt' ? { Authorization: 'Bearer ' + t.jwt } : {}),
+  timeout: '60s', tags: { name: 'MIX ' + op, shape: 'mix' }, responseCallback: http.expectedStatuses({ min: 200, max: 499 }) });
+const mixCount = (cls, op, res, documents) => {
+  const s = res.status;
+  mixHttp.add(1);
+  mixRequests.add(1, { mix_class: cls, op, status_class: mixClass(s) });
+  if (documents && s >= 200 && s < 300) mixDocuments.add(documents, { mix_class: cls });
+};
+const mixExpand = (path, vars) => path.replace(/\{([A-Za-z]+)\}/g, (_, name) => String(vars[name]));
+function mixGet (t, cls, op, path, auth, vars) {
+  mixCount(cls, op, http.request('GET', mixUrl(t, mixExpand(path, vars), auth), null, mixParams(t, op, auth, false)), 0);
+}
+// AAPS polling chain; the polling share is a hash of the roster index (deterministic, no per-run state).
+function v3Polls (i) { return ((i * 2654435761) >>> 0) % 1000 < MIX.v3.share * 1000; }
+function v3Chain (t, ms) {
+  const vars = { sinceMs: ms - MIX.v3.sinceMs, limit: MIX.v3.limit };
+  mixEvents.add(1, { mix_class: 'v3_last_modified' });
+  for (const [op, path] of MIX.v3.status) mixGet(t, 'v3_last_modified', op, path, 'v3-jwt', vars);
+  mixEvents.add(1, { mix_class: 'v3_history' });
+  for (const [op, path] of MIX.v3.history) mixGet(t, 'v3_history', op, path, 'v3-jwt', vars);
+}
+// Range reads: op k is due on r_status iteration n when (n + 7k) % every_k == every_k - 1; event e = floor((n + 7k) / every_k)
+// goes to the e-th target (the iteration's own tenant when no targets are given) and, for chunked ops, to chunk e % chunks.
+function rangeReads (i) {
+  const n = exec.scenario.iterationInTest, now = stamp();
+  MIX_RANGE.forEach((r, k) => {
+    if (r.every === 0 || (n + 7 * k) % r.every !== r.every - 1) return;
+    const e = Math.floor((n + 7 * k) / r.every), t = TENANTS[MIX_TARGETS.length ? MIX_TARGETS[e % MIX_TARGETS.length] : i];
+    const span = r.spanDays * 86400000, toMs = now - (e % r.chunks) * span, fromMs = toMs - span;
+    mixEvents.add(1, { mix_class: 'range_read' });
+    mixGet(t, 'range_read', r.op, r.path, 'v1-token', { fromMs, toMs, fromIso: iso(fromMs), toIso: iso(toMs), count: r.count });
+  });
+}
+// Loop network-restored backlog (shapes ported from m7-joined/looping-backlog.js, Loop branch): one SGV array, one dose array
+// and the first status chunk fired together, then the remaining status chunks in order. Rows carry RUN_ID + '-bl'.
+function backlogBurst (i, round) {
+  const t = TENANTS[i], B = MIX.backlog, mark = RUN_ID + '-bl', end = stamp(), STEP = 300000;
+  const ts = Array.from({ length: B.gapCycles }, (_, k) => end - (B.gapCycles - 1 - k) * STEP + 1000 + ((i + 31 * round) % 250) * 7);
+  const fill = (text, ms, id) => text.split(LOOP.placeholder).join(iso(ms)).split(LOOP.idPlaceholder).join(id);
+  const sgv = (ms, k) => ({ type: 'sgv', sgv: 90 + (k * 7) % 120, date: ms, dateString: iso(ms), direction: 'Flat', device: mark,
+    noise: 1, filtered: 150000, unfiltered: 150000, rssi: 100, utcOffset: 0 });
+  const status = (set, ms, k) => {
+    const docs = LOOP.devicestatus[set], doc = JSON.parse(fill(docs[k % docs.length], ms, ''));
+    doc.device = mark; return doc;
+  };
+  const tx = [];
+  ts.forEach((ms, k) => {
+    if (((k * 2654435761 + i * 97) >>> 0) % 288 < 226) {
+      const doc = JSON.parse(fill(LOOP.treatments.loop_temp_basal, ms, mark + '.' + i + '.' + round + '.' + tx.length));
+      doc.enteredBy = mark; tx.push(doc);
+    }
+  });
+  const statuses = [];
+  ts.forEach((ms, k) => {
+    statuses.push(status('loop', ms, k));
+    if ((k * 7 + i) % 20 < 7) statuses.push(status('loop_extra', ms + 1000, k));
+  });
+  const request = (op, path, docs) => ({ op, docs: docs.length, req: { method: 'POST', url: mixUrl(t, path, 'v1-token'), body: JSON.stringify(docs),
+    params: mixParams(t, op, 'v1-token', true) } });
+  const send = reqs => {
+    const out = reqs.length === 1 ? [http.request(reqs[0].req.method, reqs[0].req.url, reqs[0].req.body, reqs[0].req.params)] : http.batch(reqs.map(r => r.req));
+    out.forEach((res, k) => mixCount('backlog', reqs[k].op, res, reqs[k].docs));
+  };
+  const parts = Array.from({ length: Math.ceil(statuses.length / B.statusChunk) }, (_, k) => statuses.slice(k * B.statusChunk, (k + 1) * B.statusChunk));
+  mixEvents.add(1, { mix_class: 'backlog' });
+  send([request('bl_entries', B.entries, ts.map(sgv)), request('bl_treatments', B.treatments, tx), request('bl_devicestatus', B.devicestatus, parts[0])]);
+  parts.slice(1).forEach(p => send([request('bl_devicestatus', B.devicestatus, p)]));
+}
+function backlogDue () {
+  const n = exec.scenario.iterationInTest;
+  if (!MIX_BL_LOOPS.length || n % MIX_BL_EVERY !== MIX_BL_EVERY - 1) return;
+  const e = Math.floor(n / MIX_BL_EVERY);
+  backlogBurst(MIX_BL_LOOPS[e % MIX_BL_LOOPS.length], Math.floor(e / MIX_BL_LOOPS.length));
+}
+
 export function w_sgv () {
   const { t } = pick(); const ms = stamp();
   write(t, 'entries', BASE + '/api/v1/entries?token=' + t.token,
@@ -333,15 +466,17 @@ export function w_sgv () {
   if (editDeleteDue()) editDeleteEntry(t, ms);
 }
 export function w_devicestatus () {
-  const { t, post } = pick(); const ms = stamp(); const at = iso(ms);
+  const { i, t, post } = pick(); const ms = stamp(); const at = iso(ms);
   if (v2) {
     const kind = t.loopKind === null ? 'cgm' : t.loopKind;
     const set = kind === 'loop' ? (post ? 'loop_extra' : 'loop') : kind === 'trio' ? (post ? 'trio_enacted' : 'trio_suggested') : kind;
     const docs = LOOP.devicestatus[set];
     const doc = JSON.parse(docs[Math.floor(exec.scenario.iterationInTest / TENANTS.length) % docs.length].split(LOOP.placeholder).join(at));
     doc.device = RUN_ID;
-    return write(t, 'devicestatus', BASE + '/api/v1/devicestatus?token=' + t.token, [doc], {}, [200], 'POST v1 devicestatus',
+    const res = write(t, 'devicestatus', BASE + '/api/v1/devicestatus?token=' + t.token, [doc], {}, [200], 'POST v1 devicestatus',
       kind === 'cgm' ? 'ds_cgm_battery' : 'ds_' + set);
+    if (MIX !== null && MIX.v3 && kind === 'aaps' && post === 0 && v3Polls(i)) v3Chain(t, ms);
+    return res;
   }
   if (looping) {
     const docs = LOOP.documents[t.loopKind];
@@ -391,6 +526,7 @@ export function w_treatments_v3 () {
   if (v2) {
     loopingTreatment(t, i, Math.floor(exec.scenario.iterationInTest / LOOPERS.length), ms);
     if (editDeleteDue() && t.jwt) editDeleteTreatment(t, ms);
+    if (MIX !== null && MIX.backlog) backlogDue();
     return;
   }
   write(t, 'treatments', BASE + '/api/v3/treatments',
@@ -401,7 +537,10 @@ export function w_treatments_v3 () {
 export function r_sgv () { const { t } = pick(); get(t, '/api/v1/entries/sgv.json?count=1', 'GET v1 sgv count=1'); }
 export function r_devicestatus () { const { t } = pick(); get(t, '/api/v1/devicestatus.json?count=1', 'GET v1 devicestatus count=1'); }
 export function r_treatments () { const { t } = pick(); get(t, '/api/v1/treatments.json?count=10', 'GET v1 treatments count=10'); }
-export function r_status () { const { t } = pick(); get(t, '/api/v1/status.json', 'GET v1 status'); }
+export function r_status () {
+  const { i, t } = pick(); get(t, '/api/v1/status.json', 'GET v1 status');
+  if (MIX !== null && MIX.range) rangeReads(i);
+}
 
 // Bounded per-shape HTTP status and outcome counters. Never retain body, URL or error text.
 // classifier:begin (unit-tested by m7-joined/write-classifier.test.cjs, which evaluates this block)

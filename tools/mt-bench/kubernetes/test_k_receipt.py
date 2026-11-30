@@ -155,7 +155,7 @@ class Signals(unittest.TestCase):
         self.assertEqual({k: v['verdict'] for k, v in s.items() if k not in ('pointId', 'window')},
                          {**{name: 'OBSERVED' for name in k_receipt.SIGNALS}, 'importThroughput': 'NO-INSTRUMENT',
                           # round 5: producers this fixture does not hold stay UNMEASURED
-                          **{name: 'UNMEASURED' for name in ('isolation', 'restartSegment', 'realtimeCpuPerRead', 'socketEditDelete')}})
+                          **{name: 'UNMEASURED' for name in ('isolation', 'restartSegment', 'realtimeCpuPerRead', 'socketEditDelete', 'workloadClasses')}})
         usage = s['roleUsage']
         self.assertEqual(usage['samples'], 2, 'a sample outside the window is not counted')
         self.assertEqual((usage['byContainer']['api']['podsMax'], usage['byContainer']['api']['cpuMillicores']['median']), (2, 400.0))
