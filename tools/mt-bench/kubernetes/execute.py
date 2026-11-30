@@ -1201,6 +1201,19 @@ def assess_stage(d, out, c, objects, client):
         state = outcomes.get('verdict','UNMEASURED')
         if state != 'PASS':
             errors.append(k.Refused('K8S_WRITE_OUTCOMES_'+state, state))
+    if out.name == 'load' and c.get('workload', {}).get('logicalPollingClients', 0) > 0:
+        # C5(1) delivered stage (maintainer ruling 2026-11-30): the black-box probe's marks as its follower sockets
+        # received them, on the probe's own clock (probe_latency.py). No stored frame and no database read.
+        import probe_latency
+        delivered = measure(lambda: probe_latency.score(out, runid))
+        if 'rows' in delivered:
+            with (out/'probe-latency-rows.jsonl').open('x') as stream:
+                stream.writelines(json.dumps(row) + '\n' for row in delivered.pop('rows'))
+        k.write(out/'probe-latency.json', delivered)
+        summary['probeDelivered'] = delivered
+        state = delivered.get('verdict', 'UNMEASURED')
+        if state != 'PASS':
+            errors.append(k.Refused('K8S_PROBE_DELIVERED_'+state, state))
     summary['clinical'].update(clinical_detail)
     if out.name == 'load' and 'code' in summary['loadFunctionalChecks'] and (out/'load-functional.json').is_file():
         summary['loadFunctionalChecks'] = {**k.document(out/'load-functional.json'), **summary['loadFunctionalChecks']}
