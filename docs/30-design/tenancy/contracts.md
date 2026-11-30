@@ -149,8 +149,11 @@ single-site MongoDB behaviour is unchanged.*
    column states its operator and that it is leakproof. The catalogue leakproof lint reports findings; it does not rule
    them.
 2. **Cohort independence:** a serving statement's pages do not grow with history depth or with the number of unrelated
-   tenants, unless the maintainer has ruled a named, counted exception (C1(7) is one). A statement that grows without a
-   ruled exception stops the storage lane. Page counts and times are reported signals.
+   tenants, unless the maintainer has ruled a named, counted exception (C1(7) is one). Page counts and times are
+   reported signals. *Standing rule (maintainer, 2026-11-29):* growth found during a round is fixed in the round when
+   the fix is code only; otherwise it becomes a named, counted exception, fixed the next round, without a new index
+   after the round's catalogue cut. The coordinator applies this without a ruling and the contracts owner logs each case.
+   Where an index might be justified, the case joins the index candidates in C3 Open, to be decided under C3(5).
 3. **One layout per collection.** Entries and treatments use typed columns for queried fields and hot scalars, plus
    one `extras` jsonb for the rest, with an integer tenant key. Documents round-trip at the API and are rebuilt in
    Node, not in SQL views. Device status follows C1. *Named gap until round 5 (maintainer, 2026-11-29): serving uses one
@@ -202,6 +205,11 @@ single-site MongoDB behaviour is unchanged.*
     control tables are their own catalogue (`lib/legacy-move/postgres-candidate.json`), its import staging tables are
     session-local, canonical `created_at` is C1(1) and identity is C4. Lane M is track 2; a catalogue need it finds
     goes into a later round's catalogue (`prerelease-schema-in-place`).
+  - **Index candidates** (decided at a freeze under C3(5): query plan, `idx_scan` evidence, a client that sends the
+    query):
+    - `(tenant, date, identifier, _id)` on entries and treatments, for the v3 search with no sort (C4(7) order).
+      Measured in round 4 before the code fix: entries 28 / 81 / 10,837 pages and treatments 19 / 37 / 2,738 at
+      2 / 14 / 2,190 days. No corpus client sends it (census for `v3-default-sort-date-field`, read-derived).
 
 ## <a id="c4-record-identity-writes"></a>C4 — Record identity and the write contract
 
