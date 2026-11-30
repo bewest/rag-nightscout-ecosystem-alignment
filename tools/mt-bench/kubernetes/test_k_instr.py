@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import adapter as k
 import k_instr
 import statement_sampler
 
@@ -72,6 +73,21 @@ class Instr(unittest.TestCase):
         first, second = [json.loads(l) for l in (self.load / 'statements.jsonl').read_text().splitlines()]
         self.assertEqual((first['info'], len(first['rows'])), ({'stats_reset': 's'}, 1))
         self.assertEqual((second['error'], second['rows']), ('JSONDecodeError', []))
+
+
+class StatementReadDatabase(unittest.TestCase):
+    """The statement sampler reads as the local superuser in database postgres (the extension is not in the application database)."""
+    def test_database_is_selectable_and_defaults_to_the_application_database(self):
+        class Client:
+            argv = None
+            def call(self, argv, **options):
+                self.argv = argv
+                return b''
+        for options, expected in (({}, 'nightscout_compose_test'), ({'database': 'postgres'}, 'postgres')):
+            client = Client()
+            k.postgres_read(client, 'pod', 'postgres', 'SELECT 1', **options)
+            self.assertEqual(client.argv[client.argv.index('-d') + 1], expected)
+            self.assertEqual(client.argv[client.argv.index('-U') + 1], 'postgres')
 
 
 if __name__ == '__main__':

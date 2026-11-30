@@ -708,19 +708,22 @@ def table_read_seconds(c):
     return max(1, min(int(os.environ.get('K8S_HISTORY_READ_SECONDS', '900')), deadline(c)))
 
 
-def sql(d, c, objects, query, client=None, timeout=None):
+def sql(d, c, objects, query, client=None, timeout=None, database=None):
     need(isinstance(query, str) and query.strip().startswith('SELECT ') and len(query.encode()) < 131072, 'SQL_READ_ONLY')
     client = client or Client(c)
     # The PostgreSQL Pod of the recorded baseline. A read is not bracketed by two whole-namespace observations:
     # they protected no product property and each one was a dozen more requests that could be lost.
     pod, container = selected_pod(c, active_baseline(d), 'postgres')
-    return postgres_read(client, pod, container, query, **({'timeout': timeout} if timeout else {}))
+    options = ({'timeout': timeout} if timeout else {}) | ({'database': database} if database else {})
+    return postgres_read(client, pod, container, query, **options)
 
 
 def postgres_read(client, pod, container, query, **options):
+    # `database` (default the application database) is for a cluster-wide view whose extension lives elsewhere.
+    database = options.pop('database', 'nightscout_compose_test')
     data = ('BEGIN READ ONLY;\n' + query + '\nROLLBACK;\n').encode()
     fetch = ['-v', 'FETCH_COUNT=128'] if options.get('rows') else []
-    raw = client.call(['exec', '-i', pod, '-c', container, '--', 'psql', '-X', *fetch, '-qAt', '-F', '\t', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'nightscout_compose_test'], data=data, read=False, **options)
+    raw = client.call(['exec', '-i', pod, '-c', container, '--', 'psql', '-X', *fetch, '-qAt', '-F', '\t', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', database], data=data, read=False, **options)
     return raw.decode()
 
 

@@ -789,8 +789,10 @@ def execute(d, c, objects, client, load=False, recovery=False):
             import wal_lsn
             wal = wal_lsn.Sampler(lambda query: k.sql(d, c, objects, query, client), out).start()
             # pg_stat_statements snapshots, started here (before the window) so statement_window can bracket its start.
+            # Read as the local superuser (every role's statements and text; no grant) in database `postgres`, where the
+            # deploy's labMetrics hook creates the extension (never in the application database).
             import statement_sampler
-            statements = statement_sampler.Sampler(lambda query: k.sql(d, c, objects, query, client), out).start()
+            statements = statement_sampler.Sampler(lambda query: k.sql(d, c, objects, query, client, database='postgres'), out).start()
             work_until = k.timestamp(c['deadlines']['workUntil'])
             priming_began = time.monotonic()
             while not (out / '.window').exists():
