@@ -52,7 +52,9 @@ single-site MongoDB behaviour is unchanged.*
 4. **Identity:** on insert, `_id` and `identifier` are unique against the hot rows and the sealed day of the document's
    `created_at` only; there is no uniqueness across other days. *(Corrected 2026-11-29: an earlier text added the
    ObjectId-timestamp day, which `devicestatus-identity-day-bound` (2026-11-28) removed; the write trigger checks
-   `created_at` only.)*
+   `created_at` only.)* *Clarified 2026-11-30 (maintainer, GF review F49):* a device-status `_id` and its `created_at`
+   are a fixed pair. A resend that keeps the `_id` but moves `created_at` to another day is outside the corpus (C4(8);
+   connectors copy both together): it is stored as written, and no cross-day lookup is added to detect or refuse it.
 5. **Bounded reads:** every read is bounded by time or by a cursor. Window reads come from the hot tier, range reads
    serve reports, and v3 `/history` reads changed days only.
 6. **By-id access:** a by-`_id` or by-`identifier` access tries the ObjectId's timestamp day first. A miss or a
@@ -585,6 +587,31 @@ single-site MongoDB behaviour is unchanged.*
    - burstiness is measured as a per-second series folded on its period (wall clock, restore anchor, restart instant);
      it is a reported signal, never a gate (C5(1));
    - the harness defaults to realistic per-tenant phase, and a synchronized scenario is labelled as a worst case.
+10. **Idiomatic first** *(new, approved 2026-11-30, maintainer: "velocity of delivery, simplicity and predictable
+    cloud-native idiomatic design that mirrors what other projects do"; drafted by session -9c, loosened by the
+    contracts owner where the draft prescribed more than the rulings do)*. Where a platform feature or a common pattern
+    solves the problem, prefer it to application logic. This is guidance for choosing, not a gate: a design note that
+    departs from it names the pattern it passes over and why, and nothing is refused for departing.
+    - **Platform before application:** rollout, restart, readiness, scheduling and resource limits use Kubernetes as
+      designed (for example the api restart in C5(6): app drain on SIGTERM plus a manifest `preStop` sleep); application
+      code does not re-implement them. Its own timers (debounce, level pass, drain deadline) follow C7(9). Partitioning,
+      locking, retention and backup use PostgreSQL features where they fit.
+    - **Work shape suggests ownership:** per-tenant work with resident state runs on owned slices (fixed hash ranges,
+      one writer per tenant, durable rows as the truth, memory a cache rebuilt on assignment), as Kafka consumer groups
+      and Temporal shards do; a stateless job that needs a durable queue uses the common `FOR UPDATE SKIP LOCKED`
+      claim pattern (Graphile Worker, River, Oban). K changes by a planned restart (C5(3)).
+    - **Data that grows with time and is read by time** is partitioned by time and maintained by a scheduled job (C1(3)),
+      not by per-request code.
+    - **Scale order:** application roles scale horizontally; PostgreSQL scales vertically first, then read replicas for
+      heavy reads; sharding only when a measured single primary cannot carry the load.
+    - **A standard pattern with a predictable effect is ruled on its basis** and confirmed by the next campaign's signals
+      (C7(3)); no separate lab arm compares it with a custom alternative.
+    - **Support paths stay simple:** a narrow-tier or admin feature keeps single-site behaviour by the cheapest bounded
+      means, with no kept gate or red control of its own.
+    - **Test setup prefers existing paths:** a harness shortcut builds on what the product or platform already provides;
+      lab-only machinery is added when it clearly saves more machine time than it costs to keep.
+    - **Out-of-contract shapes are not emulated:** a shape no corpus client sends gets the general behaviour or a stable
+      4xx (C4(8)); no lookup, index or machinery is added only to detect it.
 
 - **Motivation:** velocity without reintroducing retired machinery, and agents of any model reading only what their
   phase needs.
