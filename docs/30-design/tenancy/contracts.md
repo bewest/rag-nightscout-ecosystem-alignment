@@ -212,6 +212,9 @@ single-site MongoDB behaviour is unchanged.*
     - `(tenant, date, identifier, _id)` on entries and treatments, for the v3 search with no sort (C4(7) order).
       Measured in round 4 before the code fix: entries 28 / 81 / 10,837 pages and treatments 19 / 37 / 2,738 at
       2 / 14 / 2,190 days. No corpus client sends it (census for `v3-default-sort-date-field`, read-derived).
+      *Not needed (2026-11-29):* the in-round code fix reads the existing date indexes with `FETCH FIRST … WITH TIES`
+      and orders the ties in SQL on the bounded set: entries 23 / 22 / 22 pages, treatments 40 / 42 / 36 (measured,
+      core `9738a5ba3`). Kept here as a record; reopen only if a client sends the query and pages grow.
 
 ## <a id="c4-record-identity-writes"></a>C4 — Record identity and the write contract
 
