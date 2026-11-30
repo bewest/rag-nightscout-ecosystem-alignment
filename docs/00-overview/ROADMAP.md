@@ -58,9 +58,12 @@ predecessor. Higher waves follow their latest open predecessor.
 ## 3. Multitenant
 
 Multitenant development proceeds independently of the 16.0.0 release. Use the
+[component contracts](../30-design/tenancy/contracts.md) for current rules and the
 [decisions in force](../30-design/tenancy/decisions-in-force.md) for role ownership,
 writer-driven updates, storage and restore policy. The [execution log](../30-design/tenancy/execution-log.md)
-identifies which changes joined each candidate and what its tests measured.
+identifies which changes joined each candidate and what its tests measured. Round 5 leads to
+K5 and the paid readiness decision. The round-6 catalogue cut carries D1/D5, D2 and D3, with the
+5k to 10k benchmark and its K doubling tracked separately.
 
 For a capacity claim, match the application, deployment and harness to the run,
 then read its workload, completed interval, connector results and recovery evidence.
@@ -107,6 +110,11 @@ remaining admission criteria.
 | 1 | `MT-R4-SCAN-COUNTER` | Round 4: count every ruled fallback scan on the multitenant serving path, by rea | `not-started` | &mdash; |
 | 1 | `MT-R4-V3-DEFAULT-SORT` | Round 4: v3 search without a sort orders by the collection's date field, both mo | `not-started` | &mdash; |
 | 1 | `MT-R4-WAL` | Round 4 (WV): write-ahead-log volume attributed per request and tenant-day; stat | `not-started` | &mdash; |
+| 1 | `MT-R5-DELTA` | Round 5 delta: joined candidate, one combined review | `in-progress` | &mdash; |
+| 1 | `MT-R5-K5-HARNESS` | Round 5 K5 harness signals and workload mix | `in-progress` | &mdash; |
+| 1 | `MT-R6-D1` | Round 6 range slices, evaluator read policy and HOT completions | `not-started` | &mdash; |
+| 1 | `MT-R6-MEASUREMENT-FOLLOWUP` | Round 6 measurement and gate follow-up | `not-started` | &mdash; |
+| 1 | `MT-R6-SCALING` | Round 6 benchmark: 5k to 10k with K doubled | `not-started` | &mdash; |
 | 1 | `MT-REALTIME-SOCKET-CAP` | Realtime: remove the per-process socket cap, add disconnect cause codes, an unau | `in-progress` | &mdash; |
 | 1 | `MT-TENANT-EXTENDED-SETTINGS` | Tenant environment carries plugin extended settings so the stale-data alarm can  | `in-flight-upstream` | &mdash; |
 | 1 | `MT-TENANT-REGISTRY` | Tenant registry in PostgreSQL; provisioning separated from bootstrap and lab pri | `in-progress` | &mdash; |
@@ -138,6 +146,8 @@ remaining admission criteria.
 | 2 | `MT-INTERNAL-LISTENER` | Internal listener: one serve.internal per role (Ory pattern, socket default) and | `in-flight-upstream` | `MT-ENDPOINT-TRANSPORT` |
 | 2 | `MT-M6A-JOIN` | M6a: join the accepted owner/OIDC candidate to #8898 and run the final campaign | `in-flight-upstream` | `MT-OIDC-NATIVE` |
 | 2 | `MT-R4-NODE-REBUILD` | Round 4 (S4b, P3): entries and treatments rebuilt in Node from typed columns, ex | `not-started` | `MT-R4-LABEL-DICT` |
+| 2 | `MT-R5-K5` | Round 5 local K5 and the paid readiness plan | `blocked` | `MT-R5-DELTA`, `MT-R5-K5-HARNESS` |
+| 2 | `MT-R6-D2` | Round 6 device-status seal operations | `not-started` | `MT-R6-D1` |
 | 2 | `MT-REALTIME-SHARDING` | M7: realtime tenant sharding, controlled ownership moves and recovery | `in-progress` | `MT-ENDPOINT-TRANSPORT` |
 | 2 | `MT-TENANT-LIVE-ADD` | Running evaluator and realtime pick up newly provisioned tenants without a resta | `in-progress` | `MT-TENANT-REGISTRY` |
 | 3 | `A7A-GATE` | The alarms-on gate itself - nothing here may be marked done by inference | `blocked` | `T44`, `A7A-3`, `A7A-4`, `A7A-7` |
@@ -151,6 +161,7 @@ remaining admission criteria.
 | 3 | `MT-OIDC-SINGLE-PROVISION` | Single-site OIDC: declarative identity-to-role list and a role for signed-in str | `in-flight-upstream` | `MT-M6A-JOIN` |
 | 3 | `MT-OWNERSHIP-OPS` | M6b: operator-assisted ownership add, transfer and recovery | `in-flight-upstream` | `MT-M6A-JOIN` |
 | 3 | `MT-R4-RT-WINDOW` | Round 4 (RT4): realtime builds the browser frame from its own window read, sent  | `not-started` | `MT-R4-NODE-REBUILD` |
+| 3 | `MT-R5-PAID-3K` | Round 5 paid readiness and performance/data-volume closure | `blocked` | `MT-R5-K5` |
 | 4 | `ARCH-SQLITE-SPIKE` | Deferred low priority: hypothetical SQLite and cell adapter probe | `not-started` | `ARCH-SEAM-CONSOLIDATE`, `ARCH-DERIVED-FRAME` |
 | 4 | `DEPLOY-K8S-BINDING` | M7: Kubernetes binding (one Pod per cohort, private socket volume, no-overlap up | `in-progress` | `DEPLOY-TRUST-PROBES` |
 | 4 | `DEPLOY-TREE-HOME` | Move the Compose deploy tree to nightscout-deploy; core keeps the test fixture;  | `in-progress` | `MT-M6B-JOIN` |

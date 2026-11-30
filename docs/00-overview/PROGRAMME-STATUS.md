@@ -10,7 +10,7 @@ this page come from the [work queue](../../queue/README.md).*
 |---|---|---|
 | Single-tenant release | 16.0.0 is the closing candidate on `official/dev`. The modernization train has merged. #8907 makes Modern the default theme and preserves saved choices. The releaser still needs evidence tied to the final build. | [16.0.0 contents](../../releases/cgm-remote-monitor-16.0.0/contents.md) · [testing notes](../../releases/cgm-remote-monitor-16.0.0/testing-notes.md) |
 | Remedial | `v15.0.9` is the shipping tag. Check the affected version and the fix location on each defect before describing operator exposure. | [Backfix register](../30-design/remedial/nightscout-backfix-register.md) · [15.0.9 contents](../../releases/cgm-remote-monitor-15.0.9/contents.md) |
-| Multitenant development | The candidate uses writer-driven clinical updates. The execution log records nominal load, connector delivery and recovery by source, deployment and workload. Multitenant roles are outside the 16.0.0 release. | [Decisions in force](../30-design/tenancy/decisions-in-force.md) · [execution log](../30-design/tenancy/execution-log.md) · [delivery dashboard](../30-design/tenancy/multitenant-delivery-dashboard.md) |
+| Multitenant development | Round 5 is the readiness candidate: the delta, then K5. The execution log records the delta and K5 dependencies and the separate round-6 catalogue cut (D1/D5, D2 and D3), with the benchmark K doubling also in round 6. Multitenant roles are outside the 16.0.0 release. | [Component contracts](../30-design/tenancy/contracts.md) · [decisions in force](../30-design/tenancy/decisions-in-force.md) · [execution log](../30-design/tenancy/execution-log.md) · [delivery dashboard](../30-design/tenancy/multitenant-delivery-dashboard.md) |
 
 <!-- BEGIN GENERATED: horizons -->
 
@@ -18,8 +18,8 @@ this page come from the [work queue](../../queue/README.md).*
 |---|---|---:|---:|---:|
 | **Remedial** | `phase0`, `register-open`, `docs-truth` | 213 | 42 | 8 |
 | **Modernization** | `release-train` | 55 | 8 | 2 |
-| **Multitenant** | `tenancy`, `platform` | 172 | 40 | 25 |
-| | **total** | **442** | **90** | **35** |
+| **Multitenant** | `tenancy`, `platform` | 180 | 44 | 25 |
+| | **total** | **450** | **94** | **35** |
 
 <!-- END GENERATED: horizons -->
 
@@ -169,7 +169,7 @@ An item marked `in-flight-upstream` has been handed to upstream. An item marked
 | `phase0` | 3 |  |  |  |  |  |  | 18 |  | 1 |  |  |  | **22** |
 | `release-train` | 8 | 2 | 1 |  |  |  | 22 | 15 | 2 | 1 |  |  | 4 | **55** |
 | `register-open` | 32 | 5 | 2 | 3 | 6 |  | 56 | 58 | 5 |  |  | 5 |  | **172** |
-| `tenancy` | 32 | 33 |  |  | 6 | 23 | 6 |  |  | 10 | 1 | 16 | 7 | **134** |
+| `tenancy` | 36 | 35 |  |  | 8 | 23 | 6 |  |  | 10 | 1 | 16 | 7 | **142** |
 | `docs-truth` | 7 |  | 1 |  |  |  |  |  |  | 11 |  |  |  | **19** |
 | `backfix2` |  |  |  |  |  |  |  | 2 |  |  |  |  |  | **2** |
 | `platform` | 8 | 2 |  |  |  | 1 | 2 |  |  | 25 |  |  |  | **38** |
@@ -188,14 +188,14 @@ or release image. The release record identifies the tag available to operators.
 
 | the item is waiting for | items | share |
 |---|---:|---:|
-| Maintainer | 401 | 91% |
+| Maintainer | 409 | 91% |
 | SECURITY reviewer | 17 | 4% |
 | Maintainer + a second human | 10 | 2% |
 | SAFETY reviewer | 6 | 1% |
 | Unassigned | 3 | 1% |
 | Whoever edits it next | 3 | 1% |
 | Upstream reviewers | 2 | 0% |
-| **total** | **442** | |
+| **total** | **450** | |
 
 <!-- END GENERATED: reviewer-load -->
 

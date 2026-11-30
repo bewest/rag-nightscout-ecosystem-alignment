@@ -28513,9 +28513,10 @@ items:
     register: []
     gates:
       - no-gate: >
-          A decision, not a property. K4 proposes the plan (C5(4)): paid dedicated nodes for the 3k readiness case
-          (deep slice, followers, rolling restart, the C5(1) gates, two runs from fresh restores) with time, budget,
-          ceiling and stop point. Nothing is spent before approval.
+          A decision, not a property. K4 supplied the baseline only. C5(4) moves paid readiness and
+          performance/data-volume closure to round 5; K5 supplies the measured plan inputs (paid dedicated nodes for
+          the 3k readiness case, two runs from fresh restores) and the approved ceiling and stop point are recorded in
+          the notes. Tracked by MT-R5-PAID-3K. Nothing is spent beyond the approved ceiling.
     blocks_on: []
     evidence:
       - docs/30-design/tenancy/contracts.md
@@ -28559,3 +28560,195 @@ items:
       legacy-topology-retirement (2026-11-17), census rows legacy-topology-retirement. Keeps lib/pool-membership
       (vcpool connector membership, d5, pool-primitive-shared) and fixed-protocol.js. Lane PT, local
       BRIEF-PT-pool-topology-retirement-20261129.md; merges with PR-code in S4a's step 6 slot 1.
+
+  - id: MT-R5-DELTA
+    title: "Round 5 delta: joined candidate, one combined review"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: ""
+    base: main@c2bdf6bc6f
+    state: in-progress
+    blast_radius: >
+      Application image on the round-5 freeze candidate: the changed hint (C2(1)), debounce (C2(5)), evaluator scheduling, code-only growth fixes, realtime CPU sizing (C5(6)); lanes EV, N1, GF, RS, DO. No catalogue change.
+    review: maintainer
+    operator_visible: ''
+    semver: n/a
+    semver_reason: unreleased multitenant preview
+    register: []
+    gates:
+      - no-gate: >
+          Disposition item, no decided pass/fail. The combined review covers the integrated delta and the first realtime frame for a tenant added while roles run (S3 step 4). Deferrals are decided by the coordinator for correctness, safety or measured no-effect and recorded; a missing signal is a missing signal (C5(1)).
+    blocks_on: []
+    evidence:
+      - docs/30-design/tenancy/contracts.md
+      - docs/30-design/tenancy/execution-log.md
+    notes: >
+      Contracts: C2(1), C2(5), C3(2), C5(6), C7(3). Lane detail is kept in local handoffs. Phase 5 is complete in the integration lane; the final delta pins are recorded in the execution log when the review closes. Joined lanes are not inferred from brief wording.
+
+  - id: MT-R5-K5-HARNESS
+    title: "Round 5 K5 harness signals and workload mix"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: ""
+    base: main@c2bdf6bc6f
+    state: in-progress
+    blast_radius: >
+      Tools only: harness signals (HS), the sourced workload mix (WM), the capacity-model extractor and predictions (CM). No product change.
+    review: maintainer
+    operator_visible: ''
+    semver: n/a
+    semver_reason: unreleased multitenant preview
+    register: []
+    gates:
+      - no-gate: >
+          Disposition item, no decided pass/fail. Signals are reported, not gated (C5(1)): source mix, lane effects, prediction recorded at render and error at score. WM build is complete; its smoke and red control run after the cluster is handed over.
+    blocks_on: []
+    evidence:
+      - docs/30-design/tenancy/contracts.md
+      - docs/30-design/tenancy/execution-log.md
+    notes: >
+      Contracts: C5(2), C5(3), C5(5), C7(3). WM measured the H5 fixture's phase spread (2,879 distinct over 2,990 tenants) and left generation and restore unchanged.
+
+  - id: MT-R5-K5
+    title: "Round 5 local K5 and the paid readiness plan"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: ""
+    base: main@c2bdf6bc6f
+    state: blocked
+    blast_radius: >
+      A local campaign and a measured plan; no product change. A separate 500-tenant smoke fixture and the reused qualified 3k materialization.
+    review: maintainer
+    operator_visible: ''
+    semver: n/a
+    semver_reason: unreleased multitenant preview
+    register: []
+    gates:
+      - no-gate: >
+          Disposition item, no decided pass/fail. K5 correctness and the 120 s clinical deadline are the C5(1) gates; latency tiers, densities and the other figures are reported signals. The K5 receipt is recorded in the execution log when it exists.
+    blocks_on: [MT-R5-DELTA, MT-R5-K5-HARNESS]
+    evidence:
+      - docs/30-design/tenancy/contracts.md
+      - docs/30-design/tenancy/execution-log.md
+    notes: >
+      Contracts: C5(1) to C5(6), C7(3). Waits for the delta and harness dispositions, the H5-delta image digests and the WM cluster handover. Reuses the H5 3k fixture when catalogue, encoder and restore match; the cold copy serves exploratory repeats. K5 is local and submits the measured plan for approval under C5(4).
+
+  - id: MT-R5-PAID-3K
+    title: "Round 5 paid readiness and performance/data-volume closure"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: ""
+    base: main@c2bdf6bc6f
+    state: blocked
+    blast_radius: >
+      A spending run on paid dedicated nodes within the approved ceiling and stop point; no product change.
+    review: maintainer
+    operator_visible: ''
+    semver: n/a
+    semver_reason: unreleased multitenant preview
+    register: []
+    gates:
+      - no-gate: >
+          Disposition item, no decided pass/fail beyond C5(1). The run is two fresh materializations of the no-deep readiness fixture with verified teardown; its figures are reported signals.
+    blocks_on: [MT-R5-K5]
+    evidence:
+      - docs/30-design/tenancy/contracts.md
+      - docs/30-design/tenancy/execution-log.md
+    notes: >
+      Contracts: C5(4), C5(5). Waits for K5 and the approved measured plan; budget approval is recorded in MT-R4-PAID-3K-APPROVAL.
+
+  - id: MT-R6-D1
+    title: "Round 6 range slices, evaluator read policy and HOT completions"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: ""
+    base: main@c2bdf6bc6f
+    state: not-started
+    blast_radius: >
+      Catalogue cut: slice rule sha256-range-v1 with expression indexes, role-scoped read policy for the evaluator logins, tenant_notification_schedule retired, HOT completions (D1/D5, D3). D4 label integrity is a measurement before a ruling.
+    review: maintainer
+    operator_visible: ''
+    semver: n/a
+    semver_reason: unreleased multitenant preview
+    register: []
+    gates:
+      - no-gate: >
+          Disposition item, no decided pass/fail. Rulings are in the contracts; the measured counters for D3 and the D4 cost per row are reported signals. Gates are authored with the lane.
+    blocks_on: []
+    evidence:
+      - docs/30-design/tenancy/contracts.md
+      - docs/30-design/tenancy/execution-log.md
+    notes: >
+      Contracts: C2(2), C3(1) and Open, C6(3), C6(4). Joins first at the round-6 catalogue cut, separate from the round-5 delta. No implementation or merge state is recorded here.
+
+  - id: MT-R6-D2
+    title: "Round 6 device-status seal operations"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: ""
+    base: main@c2bdf6bc6f
+    state: not-started
+    blast_radius: >
+      An hourly seal job at a tenant-phased minute, premade partitions, bounded lock on drop (D2 option A).
+    review: maintainer
+    operator_visible: ''
+    semver: n/a
+    semver_reason: unreleased multitenant preview
+    register: []
+    gates:
+      - no-gate: >
+          Disposition item, no decided pass/fail. Gates are authored with the lane. Must land before the first production tenant.
+    blocks_on: [MT-R6-D1]
+    evidence:
+      - docs/30-design/tenancy/contracts.md
+      - docs/30-design/tenancy/execution-log.md
+    notes: >
+      Contract: C1(3). Follows D1 into the round-6 cut. No implementation or merge state is recorded here.
+
+  - id: MT-R6-SCALING
+    title: "Round 6 benchmark: 5k to 10k with K doubled"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: ""
+    base: main@c2bdf6bc6f
+    state: not-started
+    blast_radius: >
+      A measurement case; no product change.
+    review: maintainer
+    operator_visible: ''
+    semver: n/a
+    semver_reason: unreleased multitenant preview
+    register: []
+    gates:
+      - no-gate: >
+          Disposition item, no decided pass/fail. One 5k to 10k case per freeze with K doubled at a planned restart; if 10k does not fit, the 5k point stands (C5(4)). Figures are reported signals.
+    blocks_on: []
+    evidence:
+      - docs/30-design/tenancy/contracts.md
+      - docs/30-design/tenancy/execution-log.md
+    notes: >
+      Contracts: C5(3), C5(4). Qualifying evidence is separate from paid readiness and from the rolling-restart segment in K5.
+
+  - id: MT-R6-MEASUREMENT-FOLLOWUP
+    title: "Round 6 measurement and gate follow-up"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: ""
+    base: main@c2bdf6bc6f
+    state: not-started
+    blast_radius: >
+      Campaign and gate work: the B7b soak and the all-statement cohort check, retirement of gates that read internal state once the black-box probe has run cleanly, a product socket-write counter.
+    review: maintainer
+    operator_visible: ''
+    semver: n/a
+    semver_reason: unreleased multitenant preview
+    register: []
+    gates:
+      - no-gate: >
+          Disposition item, no decided pass/fail. Each follow-up records its own disposition and evidence when taken up.
+    blocks_on: []
+    evidence:
+      - docs/30-design/tenancy/contracts.md
+      - docs/30-design/tenancy/execution-log.md
+    notes: >
+      Contracts: C5(1), C5(2). Recorded as the round-6 list in the execution log.

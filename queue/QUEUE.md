@@ -31,21 +31,21 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 
 | | count |
 |---|---|
-| items | 442 |
+| items | 450 |
 | runnable gates | 462 |
-| explicit `no-gate:` markers | 437 |
+| explicit `no-gate:` markers | 445 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 437 of the 899 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 445 of the 907 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 90 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, BFQ-242, BFQ-243, BFQ-244, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-DS-HISTORY, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE |
-| `in-progress` | 42 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, ARCH-SEAM-CONTRACT, ARCH-SEAM-COMPOSE, ARCH-SEAM-CONSOLIDATE, ST-VIEWS-PROFILE, ARCH-DERIVED-FRAME, MT-ENDPOINT-TRANSPORT, MT-API-FIXED-ROSTER, DEPLOY-TREE-HOME, DEPLOY-VAULT-AGENT, MT-BENCH-BASELINE, MT-REALTIME-SHARDING, MT-SCALE-UNBOUND, MT-EVALUATOR-PARTITION, DEPLOY-K8S-BINDING, MT-CAPACITY-FIXES, MT-TENANT-REGISTRY, MT-TENANT-LIVE-ADD, MT-REALTIME-SOCKET-CAP, MT-AUTHZ-COST, MT-D6-SLOT-READER, BFQ-247, LMOVE-CRED-IMPORT, LMOVE-CONTROLLER, LMOVE-COMPARATOR, LMOVE-EDGE-REF, LMOVE-SETTINGS, LMOVE-VENDOR-SOURCES, MT-R4-EV-FRAME, MT-R4-EV-DS-COPY, MT-R4-EV-SWITCHES |
+| `not-started` | 94 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, BFQ-242, BFQ-243, BFQ-244, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-DS-HISTORY, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, MT-R6-D1, MT-R6-D2, MT-R6-SCALING, MT-R6-MEASUREMENT-FOLLOWUP |
+| `in-progress` | 44 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, ARCH-SEAM-CONTRACT, ARCH-SEAM-COMPOSE, ARCH-SEAM-CONSOLIDATE, ST-VIEWS-PROFILE, ARCH-DERIVED-FRAME, MT-ENDPOINT-TRANSPORT, MT-API-FIXED-ROSTER, DEPLOY-TREE-HOME, DEPLOY-VAULT-AGENT, MT-BENCH-BASELINE, MT-REALTIME-SHARDING, MT-SCALE-UNBOUND, MT-EVALUATOR-PARTITION, DEPLOY-K8S-BINDING, MT-CAPACITY-FIXES, MT-TENANT-REGISTRY, MT-TENANT-LIVE-ADD, MT-REALTIME-SOCKET-CAP, MT-AUTHZ-COST, MT-D6-SLOT-READER, BFQ-247, LMOVE-CRED-IMPORT, LMOVE-CONTROLLER, LMOVE-COMPARATOR, LMOVE-EDGE-REF, LMOVE-SETTINGS, LMOVE-VENDOR-SOURCES, MT-R4-EV-FRAME, MT-R4-EV-DS-COPY, MT-R4-EV-SWITCHES, MT-R5-DELTA, MT-R5-K5-HARNESS |
 | `gate-not-met` | 4 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR, BFQ-248 |
 | `ready-to-push` | 3 | WS-LAB, BFQ-241, BFQ-246 |
-| `blocked` | 12 | T31-REM, T33-REM, A7A-GATE, ID-VALIDATE, ID-V1-LOOKUP, BFQ-72, BFQ-52, BFQ-66, BFQ-154, BFQ-161, BFQ-164, BFQ-245 |
+| `blocked` | 14 | T31-REM, T33-REM, A7A-GATE, ID-VALIDATE, ID-V1-LOOKUP, BFQ-72, BFQ-52, BFQ-66, BFQ-154, BFQ-161, BFQ-164, BFQ-245, MT-R5-K5, MT-R5-PAID-3K |
 | `in-flight-upstream` | 24 | LOOP-UPSTREAM-CARB-EDIT, MT-OIDC-NATIVE, MT-M6A-JOIN, MT-M6B-JOIN, MT-OIDC-SINGLE-PROVISION, MT-OWNERSHIP-OPS, MT-ADMIN-ROLE-OWNERSHIP, MT-ROOT-ADMIN-PARITY, MT-INTERNAL-LISTENER, MT-ACTIVITY-ELIGIBILITY, MT-EXPORT-EXPIRY, MT-ADMIN-LIFECYCLE-FIT, MT-CONSUMER-STALE-RESELECT, MT-TENANT-EXTENDED-SETTINGS, MT-BATCH-JOIN-1110, MT-OWNER-LAST-GUARD, MT-KEY-RETENTION, MT-VAULT-TOKEN-FILE, MT-POOL-PRIMITIVE, MT-CONNECTOR-REVERSE, MT-PERF-DB, MT-PERF-REALTIME, MT-PERF-EVALUATOR, MT-EVAL-COST |
 | `merged-upstream` | 86 | BFQ-177, RT-D3-SUITE, RT-REBASE, RT-TEST-TIERS, RT-CI-DIAGONAL, RT-CI-WEBKIT-REPORTS, RT-CI-FLAKES-8DBB60C2, RT-BOOT-INDEX-AWAIT, RT-CONNECT-TEARDOWN, RT-1, RT-2, RT-3, RT-5, ID-SIMPLE-MATCH, BFQ-09, WRITE-CONTRACT, ARCH-8854, WC-STEP-PATCH, ID-FIRST-MATCH, BFQ-46, BFQ-92, BFQ-93, BFQ-158, RT-CONNECT-PIN-CUTS, RT-NODE-FLOOR-TESTED, BFQ-137, BFQ-145, RT-PR-8730, BFQ-152, BFQ-156, BFQ-157, BFQ-159, BFQ-160, BFQ-163, BFQ-165, BFQ-166, BFQ-167, BFQ-169, BFQ-170, BFQ-172, BFQ-173, BFQ-174, BFQ-176, BFQ-179, BFQ-180, BFQ-182, BFQ-183, BFQ-185, BFQ-186, BFQ-190, BFQ-201, BFQ-202, BFQ-203, BFQ-204, BFQ-205, BFQ-206, BFQ-207, BFQ-209, BFQ-211, BFQ-213, BFQ-214, BFQ-217, BFQ-223, BFQ-224, BFQ-225, BFQ-226, BFQ-219, BFQ-220, BFQ-221, BFQ-222, BFQ-192, BFQ-193, BFQ-194, BFQ-200, BFQ-195, MOD-WRITE-VALIDATION, ST-FILTER-READS, ST-WRITES, ST-COUNT-ONEPATH, PLAT-ENTRY, PLAT-SERVE, DEV-LINT-OVERLAY-REGEX, UI-DRAWER-RESIZE, UI-STALE-SECRET-HASH, BFQ-227, RT-CI-FIXTURES-8896 |
 | `released` | 93 | P0-A, P0-B, P0-C, P0-J, P0-C-REMEDIATE, P0-D, P0-E, P0-F, P0-G, P0-H, P0-I, P0-K, P0-CONNECT-ROLE, BFQ-91, P0-PIN, P0-LOCK, P0-PUBLISH, P0-T01, RT-COUNT0, RT-MONGO-FLOOR, RT-COUNT-COMPAT, RT-TRUST-ONE-SOURCE, RT-LOOP-REMOTE-ADDRESS, RT-0, RT-4, BFQ-10, BFQ-04, BFQ-69, BFQ-40, BFQ-87, BFQ-47, BFQ-90, BFQ-94, FU-RESIDUALS, ADV-RETRO, ADV-ALARM, BF2-AUTH, BF2-BACKPORT, BF2-OPS, BFQ-103, BFQ-106, BFQ-107, BFQ-108, BFQ-97, BFQ-98, BFQ-99, BFQ-100, BFQ-101, BFQ-102, BFQ-109, BFQ-110, BFQ-111, BFQ-112, BFQ-113, BFQ-115, BFQ-116, BFQ-117, BFQ-114, RT-PR-8419, RT-PR-8530, BFQ-118, BFQ-119, BFQ-120, BFQ-121, BFQ-122, BFQ-123, BFQ-124, BFQ-125, BFQ-126, BFQ-127, BFQ-128, BFQ-136, BFQ-80, BFQ-147, RT-PR-8778, RT-PR-8788, RT-PR-8790, BFQ-151, BFQ-73, BFQ-153, BFQ-155, BFQ-CONFIG-DOCS, BFQ-162, BFQ-168, RT-PR-8815, RT-PR-8781, BFQ-134, BFQ-129, BFQ-130, BFQ-131, BFQ-133, BFQ-142, BFQ-146 |
@@ -8639,7 +8639,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 ## Multitenancy programme
 
-`parcel: tenancy` &mdash; 134 items
+`parcel: tenancy` &mdash; 142 items
 
 T3.0 and the DONE-EXCEPT remainders it amends, T4.3, T4.4, the four open §7a
 alarm-readiness items, and the seam branch refresh.
@@ -8780,6 +8780,14 @@ alarm-readiness items, and the seam branch refresh.
 | `MT-R4-RETIRED-NAMES` | Round 4 (PR-code): product dead code removed; a smoke check keeps retired names out | `not-started` | `claude/round4-dead-code` | n/a | 0 run + 1 no-gate |
 | `MT-R4-PAID-3K-APPROVAL` | Round 4 to track 2: approve the shape of the paid 3k readiness run (venue, budget ceiling, stop point) | `answered` | `-` | n/a | 0 run + 1 no-gate |
 | `MT-R4-POOL-RETIRE` | Round 4 (C7(1), C7(4)): retire the pool topology end to end, the intakeProfile path in core and deploy | `not-started` | `claude/round4-pool-retire` | n/a | 0 run + 1 no-gate |
+| `MT-R5-DELTA` | Round 5 delta: joined candidate, one combined review | `in-progress` | `-` | n/a | 0 run + 1 no-gate |
+| `MT-R5-K5-HARNESS` | Round 5 K5 harness signals and workload mix | `in-progress` | `-` | n/a | 0 run + 1 no-gate |
+| `MT-R5-K5` | Round 5 local K5 and the paid readiness plan | `blocked` | `-` | n/a | 0 run + 1 no-gate |
+| `MT-R5-PAID-3K` | Round 5 paid readiness and performance/data-volume closure | `blocked` | `-` | n/a | 0 run + 1 no-gate |
+| `MT-R6-D1` | Round 6 range slices, evaluator read policy and HOT completions | `not-started` | `-` | n/a | 0 run + 1 no-gate |
+| `MT-R6-D2` | Round 6 device-status seal operations | `not-started` | `-` | n/a | 0 run + 1 no-gate |
+| `MT-R6-SCALING` | Round 6 benchmark: 5k to 10k with K doubled | `not-started` | `-` | n/a | 0 run + 1 no-gate |
+| `MT-R6-MEASUREMENT-FOLLOWUP` | Round 6 measurement and gate follow-up | `not-started` | `-` | n/a | 0 run + 1 no-gate |
 
 ### `ST-PG` &mdash; Current-dev PostgreSQL entries adapter and real RLS proof
 
@@ -12947,7 +12955,7 @@ alarm-readiness items, and the seam branch refresh.
 
 **Gates.**
 
-- **NO GATE** &mdash; A decision, not a property. K4 proposes the plan (C5(4)): paid dedicated nodes for the 3k readiness case (deep slice, followers, rolling restart, the C5(1) gates, two runs from fresh restores) with time, budget, ceiling and stop point. Nothing is spent before approval.
+- **NO GATE** &mdash; A decision, not a property. K4 supplied the baseline only. C5(4) moves paid readiness and performance/data-volume closure to round 5; K5 supplies the measured plan inputs (paid dedicated nodes for the 3k readiness case, two runs from fresh restores) and the approved ceiling and stop point are recorded in the notes. Tracked by MT-R5-PAID-3K. Nothing is spent beyond the approved ceiling.
 
 **Evidence.**
 
@@ -12984,6 +12992,241 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/tenancy/execution-log.md`
 
 **Notes.** legacy-topology-retirement (2026-11-17), census rows legacy-topology- retirement. Keeps lib/pool-membership (vcpool connector membership, d5, pool- primitive-shared) and fixed-protocol.js. Lane PT, local BRIEF-PT-pool- topology-retirement-20261129.md; merges with PR-code in S4a's step 6 slot 1.
+
+### `MT-R5-DELTA` &mdash; Round 5 delta: joined candidate, one combined review
+
+| | |
+|---|---|
+| state (claimed) | `in-progress` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `main@c2bdf6bc6f` |
+| worktree | `-` |
+| semver | `n/a` |
+| review | maintainer |
+
+**Blast radius.** Application image on the round-5 freeze candidate: the changed hint (C2(1)), debounce (C2(5)), evaluator scheduling, code-only growth fixes, realtime CPU sizing (C5(6)); lanes EV, N1, GF, RS, DO. No catalogue change.
+
+**What an operator sees.** _Nothing. No operator-visible change._
+
+**Why `n/a`.** unreleased multitenant preview
+
+**Gates.**
+
+- **NO GATE** &mdash; Disposition item, no decided pass/fail. The combined review covers the integrated delta and the first realtime frame for a tenant added while roles run (S3 step 4). Deferrals are decided by the coordinator for correctness, safety or measured no-effect and recorded; a missing signal is a missing signal (C5(1)).
+
+**Evidence.**
+
+- `docs/30-design/tenancy/contracts.md`
+- `docs/30-design/tenancy/execution-log.md`
+
+**Notes.** Contracts: C2(1), C2(5), C3(2), C5(6), C7(3). Lane detail is kept in local handoffs. Phase 5 is complete in the integration lane; the final delta pins are recorded in the execution log when the review closes. Joined lanes are not inferred from brief wording.
+
+### `MT-R5-K5-HARNESS` &mdash; Round 5 K5 harness signals and workload mix
+
+| | |
+|---|---|
+| state (claimed) | `in-progress` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `main@c2bdf6bc6f` |
+| worktree | `-` |
+| semver | `n/a` |
+| review | maintainer |
+
+**Blast radius.** Tools only: harness signals (HS), the sourced workload mix (WM), the capacity- model extractor and predictions (CM). No product change.
+
+**What an operator sees.** _Nothing. No operator-visible change._
+
+**Why `n/a`.** unreleased multitenant preview
+
+**Gates.**
+
+- **NO GATE** &mdash; Disposition item, no decided pass/fail. Signals are reported, not gated (C5(1)): source mix, lane effects, prediction recorded at render and error at score. WM build is complete; its smoke and red control run after the cluster is handed over.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/contracts.md`
+- `docs/30-design/tenancy/execution-log.md`
+
+**Notes.** Contracts: C5(2), C5(3), C5(5), C7(3). WM measured the H5 fixture's phase spread (2,879 distinct over 2,990 tenants) and left generation and restore unchanged.
+
+### `MT-R5-K5` &mdash; Round 5 local K5 and the paid readiness plan
+
+| | |
+|---|---|
+| state (claimed) | `blocked` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `main@c2bdf6bc6f` |
+| worktree | `-` |
+| semver | `n/a` |
+| review | maintainer |
+| blocks on | `MT-R5-DELTA`, `MT-R5-K5-HARNESS` |
+
+**Blast radius.** A local campaign and a measured plan; no product change. A separate 500-tenant smoke fixture and the reused qualified 3k materialization.
+
+**What an operator sees.** _Nothing. No operator-visible change._
+
+**Why `n/a`.** unreleased multitenant preview
+
+**Gates.**
+
+- **NO GATE** &mdash; Disposition item, no decided pass/fail. K5 correctness and the 120 s clinical deadline are the C5(1) gates; latency tiers, densities and the other figures are reported signals. The K5 receipt is recorded in the execution log when it exists.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/contracts.md`
+- `docs/30-design/tenancy/execution-log.md`
+
+**Notes.** Contracts: C5(1) to C5(6), C7(3). Waits for the delta and harness dispositions, the H5-delta image digests and the WM cluster handover. Reuses the H5 3k fixture when catalogue, encoder and restore match; the cold copy serves exploratory repeats. K5 is local and submits the measured plan for approval under C5(4).
+
+### `MT-R5-PAID-3K` &mdash; Round 5 paid readiness and performance/data-volume closure
+
+| | |
+|---|---|
+| state (claimed) | `blocked` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `main@c2bdf6bc6f` |
+| worktree | `-` |
+| semver | `n/a` |
+| review | maintainer |
+| blocks on | `MT-R5-K5` |
+
+**Blast radius.** A spending run on paid dedicated nodes within the approved ceiling and stop point; no product change.
+
+**What an operator sees.** _Nothing. No operator-visible change._
+
+**Why `n/a`.** unreleased multitenant preview
+
+**Gates.**
+
+- **NO GATE** &mdash; Disposition item, no decided pass/fail beyond C5(1). The run is two fresh materializations of the no-deep readiness fixture with verified teardown; its figures are reported signals.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/contracts.md`
+- `docs/30-design/tenancy/execution-log.md`
+
+**Notes.** Contracts: C5(4), C5(5). Waits for K5 and the approved measured plan; budget approval is recorded in MT-R4-PAID-3K-APPROVAL.
+
+### `MT-R6-D1` &mdash; Round 6 range slices, evaluator read policy and HOT completions
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `main@c2bdf6bc6f` |
+| worktree | `-` |
+| semver | `n/a` |
+| review | maintainer |
+
+**Blast radius.** Catalogue cut: slice rule sha256-range-v1 with expression indexes, role-scoped read policy for the evaluator logins, tenant_notification_schedule retired, HOT completions (D1/D5, D3). D4 label integrity is a measurement before a ruling.
+
+**What an operator sees.** _Nothing. No operator-visible change._
+
+**Why `n/a`.** unreleased multitenant preview
+
+**Gates.**
+
+- **NO GATE** &mdash; Disposition item, no decided pass/fail. Rulings are in the contracts; the measured counters for D3 and the D4 cost per row are reported signals. Gates are authored with the lane.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/contracts.md`
+- `docs/30-design/tenancy/execution-log.md`
+
+**Notes.** Contracts: C2(2), C3(1) and Open, C6(3), C6(4). Joins first at the round-6 catalogue cut, separate from the round-5 delta. No implementation or merge state is recorded here.
+
+### `MT-R6-D2` &mdash; Round 6 device-status seal operations
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `main@c2bdf6bc6f` |
+| worktree | `-` |
+| semver | `n/a` |
+| review | maintainer |
+| blocks on | `MT-R6-D1` |
+
+**Blast radius.** An hourly seal job at a tenant-phased minute, premade partitions, bounded lock on drop (D2 option A).
+
+**What an operator sees.** _Nothing. No operator-visible change._
+
+**Why `n/a`.** unreleased multitenant preview
+
+**Gates.**
+
+- **NO GATE** &mdash; Disposition item, no decided pass/fail. Gates are authored with the lane. Must land before the first production tenant.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/contracts.md`
+- `docs/30-design/tenancy/execution-log.md`
+
+**Notes.** Contract: C1(3). Follows D1 into the round-6 cut. No implementation or merge state is recorded here.
+
+### `MT-R6-SCALING` &mdash; Round 6 benchmark: 5k to 10k with K doubled
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `main@c2bdf6bc6f` |
+| worktree | `-` |
+| semver | `n/a` |
+| review | maintainer |
+
+**Blast radius.** A measurement case; no product change.
+
+**What an operator sees.** _Nothing. No operator-visible change._
+
+**Why `n/a`.** unreleased multitenant preview
+
+**Gates.**
+
+- **NO GATE** &mdash; Disposition item, no decided pass/fail. One 5k to 10k case per freeze with K doubled at a planned restart; if 10k does not fit, the 5k point stands (C5(4)). Figures are reported signals.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/contracts.md`
+- `docs/30-design/tenancy/execution-log.md`
+
+**Notes.** Contracts: C5(3), C5(4). Qualifying evidence is separate from paid readiness and from the rolling-restart segment in K5.
+
+### `MT-R6-MEASUREMENT-FOLLOWUP` &mdash; Round 6 measurement and gate follow-up
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `main@c2bdf6bc6f` |
+| worktree | `-` |
+| semver | `n/a` |
+| review | maintainer |
+
+**Blast radius.** Campaign and gate work: the B7b soak and the all-statement cohort check, retirement of gates that read internal state once the black-box probe has run cleanly, a product socket-write counter.
+
+**What an operator sees.** _Nothing. No operator-visible change._
+
+**Why `n/a`.** unreleased multitenant preview
+
+**Gates.**
+
+- **NO GATE** &mdash; Disposition item, no decided pass/fail. Each follow-up records its own disposition and evidence when taken up.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/contracts.md`
+- `docs/30-design/tenancy/execution-log.md`
+
+**Notes.** Contracts: C5(1), C5(2). Recorded as the round-6 list in the execution log.
 
 ---
 
