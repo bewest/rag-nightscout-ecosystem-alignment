@@ -454,7 +454,7 @@ function open (index, jwt) {
   const probed = args.probeTenants === undefined ? tenants.map((_, i) => i)
     : tenants.map((_, i) => i).filter(i => viewers[i] > 0).slice(0, Number(args.probeTenants));
   if (!probed.length || args.probeTenants !== undefined && !(Number(args.probeTenants) >= 1)) throw Error('M7_PROBE_TENANTS');
-  out.args.probeTenants = probed.length;
+  if (args.probeTenants !== undefined) out.args.probeTenants = probed.length;
   // HTTP follower (--httpFollowerEvery MS, with the frame ledger): after each accepted mark, poll the public v1 entries
   // API for it with the tenant's own token until it appears or the 120 s clinical deadline passes; the first sight is
   // one line in <signal dir>/http-reads.jsonl on this process's clock (kubernetes/probe_latency.py).
