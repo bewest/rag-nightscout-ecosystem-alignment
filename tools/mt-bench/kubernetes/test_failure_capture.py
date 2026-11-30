@@ -118,9 +118,10 @@ class FailureCapture(unittest.TestCase):
                 return SimpleNamespace(returncode=0, stdout=value, stderr=b'')
             client = k.Client(c, run=run_rpc)
             import catchup
+            import statement_sampler
             import wal_lsn
-            # The WAL sampler's own reads (wal_lsn.py) would share this fake transport; it is stubbed and checked here.
-            with patch.object(wal_lsn, 'Sampler') as wal, \
+            # The WAL and statement samplers' own reads would share this fake transport; they are stubbed and checked here.
+            with patch.object(wal_lsn, 'Sampler') as wal, patch.object(statement_sampler, 'Sampler') as statements, \
                  patch.object(catchup, 'observer') as collected, \
                  patch.object(module, 'actor', return_value={}), patch('jwt_tenants.attach',side_effect=lambda rows,*args,**kwargs:[{**row,'jwt':'synthetic-jwt'} for row in rows]), \
                  patch.object(k, 'active_baseline', return_value=baseline), \
@@ -135,6 +136,8 @@ class FailureCapture(unittest.TestCase):
                 collected.return_value.finish.assert_called_once()
                 collected.return_value.close.assert_called_once()
                 wal.return_value.start.assert_called_once()
+                statements.return_value.start.assert_called_once()   # started before the load window, stopped with the WAL sampler
+                self.assertGreaterEqual(statements.return_value.start.return_value.stop.call_count, 1)
                 self.assertGreaterEqual(wal.return_value.start.return_value.stop.call_count, 1)
                 self.assertEqual(k.document(out/'drain.json')['rule'], 'last accepted write + 150 s')
 

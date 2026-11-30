@@ -7,7 +7,9 @@
 #      FIXTURE_SCRATCH (data directory parent, default the out dir's parent), FIXTURE_ZSTD_LEVEL (default 3),
 #      FIXTURE_SEED_ROLES (JSON list of generator roles that carry documents, e.g. '["deep"]' for the deep-slice rehearsal),
 #      FIXTURE_CATALOGUE (JSON {kind: ledger digest} the build must find, e.g. a freeze notice's or a receipt's `catalogue`),
-#      FIXTURE_CONTAINER_NAME (the scratch container and network name, default fixture-build-<pid>)
+#      FIXTURE_CONTAINER_NAME (the scratch container and network name, default fixture-build-<pid>),
+#      FIXTURE_IMAGE (a registry tag; when set, the fixture image is built from the directory and pushed, and the
+#      case's builder receipt is written by receipt.py as <out dir>.receipt.json)
 set -euo pipefail
 tool=$1; out=$(realpath -m "$2"); tenants=$3; shards=$4; spec=$(realpath "$5"); source=$(realpath "$6")
 test ! -e "$out"
@@ -38,3 +40,10 @@ docker run --rm ${FIXTURE_DOCKER_ARGS:-} --network "$net" --user "$(id -u):$(id 
   --entrypoint sh "$tool" -c "cd /opt/fixture && node build.cjs /run/request.json" \
   2> >(tee "$parent/$base.build.err" >&2) | tee "$parent/$base.build.json" &
 wait $!
+if [ -n "${FIXTURE_IMAGE:-}" ]; then
+  here=$(cd "$(dirname "$0")" && pwd)
+  docker build -q --build-arg TOOL_IMAGE="$tool" -f "$here/Dockerfile.fixture" -t "$FIXTURE_IMAGE" "$out" >/dev/null
+  docker push -q "$FIXTURE_IMAGE" >/dev/null
+  ref=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$FIXTURE_IMAGE" | grep -m1 "^${FIXTURE_IMAGE%:*}@sha256:")
+  python3 -I "$here/receipt.py" "$out" --image "$ref" --tool "$tool" --out "$parent/$base.receipt.json"
+fi

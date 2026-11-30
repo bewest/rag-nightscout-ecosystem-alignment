@@ -28,10 +28,12 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),http
  const binding={kind:'evaluator-work-v2',pair:{core:'1'.repeat(40),deploy:'2'.repeat(40)},imageId:'sha256:'+'3'.repeat(64),instrument:'4'.repeat(64)};
  const intake=writer?{inputTransport:'writer-driven',trustedWorker:{activity:'synthetic_control'}}:{pgstream:{}};
  const config=o.source({...intake,consumer:'evaluator-sample',postgres:{namespaces:{clock:'synthetic_clock',checkpoint:'synthetic_checkpoint',entries:'synthetic_entries',devicestatus:'synthetic_devicestatus',treatments:'synthetic_treatments'}}},{completedOutput:{namespace:'synthetic_checkpoint',consumer:'evaluator-sample'}},binding);
- const stored=new Map(ids.map(t=>[t,[]])),sockets=[];let ordinal=0,queries=0;
+ const stored=new Map(ids.map(t=>[t,[]])),sockets=[];let ordinal=0,queries=0,httpReads=0;
  const server=http.createServer((req,res)=>{
    const tenant=tenants.find(t=>t.host===req.headers.host);assert(tenant);
    if(req.url.startsWith('/api/v2/authorization/request/')){res.end(JSON.stringify({token:'synthetic-jwt'}));return;}
+   // The HTTP follower's read: this tenant's stored rows, newest first (v1 entries).
+   if(req.method==='GET'&&req.url.startsWith('/api/v1/entries.json?')){httpReads++;res.end(JSON.stringify(stored.get(tenant.id).slice().reverse()));return;}
    let body='';req.on('data',v=>body+=v);req.on('end',()=>{
      const doc={...JSON.parse(body)[0],_id:'synthetic-stored-'+(++ordinal)};if(writer)doc.srvModified=stored.get(tenant.id).length+1;stored.get(tenant.id).push(doc);res.end('{}');
      for(const socket of sockets.filter(s=>s.tenant===tenant.id))socket.deliver('dataUpdate',{sgvs:[{_id:doc._id,mills:doc.date,mgdl:doc.sgv}]});
@@ -45,7 +47,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),http
    const docs=stored.get(tenant),last=docs.at(-1);if(!last)return null;
    const clock=String(docs.length),sgv={_id:last._id,mills:last.date,mgdl:last.sgv},observed=[clock,null,null,null,null,null];
    const result={tenant,stamp:clock,reader:binding,stored:docs,typed:{version:2,contractDigest:createHash('sha256').update(JSON.stringify(digestFields)).digest('hex'),observed,completed:observed,identity:'5'.repeat(64),digest:'6'.repeat(64),revision:clock,generation:null,enabled:true,arrayBounds:true,bodyMetadataAbsent:true},
-     state:{kind:'evaluator-work-v2',observed:{clock},completed:{clock},output:{tenant,identity:'5'.repeat(64),inputCheckpoint:clock,outputRevision:docs.length,contentDigest:'6'.repeat(64),restoreGeneration:null,result:{properties:{bgnow:{mean:last.sgv,last:last.sgv,mills:last.date,sgvs:[sgv]}}},frame:{sgvs:[sgv]}}}};
+     state:{kind:'evaluator-work-v2',observed:{clock},completed:{clock},output:{tenant,identity:'5'.repeat(64),inputCheckpoint:clock,outputRevision:docs.length,contentDigest:'6'.repeat(64),restoreGeneration:null,result:{emitted:[],requested:[],properties:{bgnow:{mean:last.sgv,last:last.sgv,mills:last.date,sgvs:[sgv]}}}}}};
    if(writer){
      result.writer={identity,generation:'1',phase:'active',evaluated:clock};
      result.typed.generation='1';
@@ -78,7 +80,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),http
    return s;
  };
  fs.writeFileSync(path.join(d,'tenants.json'),JSON.stringify(tenants));
- const argv=['node',target,'--base','http://127.0.0.1:'+server.address().port,'--tenants',path.join(d,'tenants.json'),'--runid','synthetic-pipeline','--per','1','--clients','2','--viewerSetup',JSON.stringify({inFlight:bounded?1:64,transport:'websocket-first',scenario:'ordinary',stallSeconds:3}),'--probeEvery','1','--maxWrites','2','--restart','0','--out',path.join(d,'probe.json'),'--signal',path.join(d,'.window')];
+ const argv=['node',target,'--base','http://127.0.0.1:'+server.address().port,'--tenants',path.join(d,'tenants.json'),'--runid','synthetic-pipeline','--per','1','--clients','2','--viewerSetup',JSON.stringify({inFlight:bounded?1:64,transport:'websocket-first',scenario:'ordinary',stallSeconds:3}),'--probeEvery','1','--probeTenants','2','--maxWrites','2','--restart','0','--out',path.join(d,'probe.json'),'--signal',path.join(d,'.window')];
  if(interruptPrime){
    const owners=path.join(d,'viewer-owners.json');
    fs.writeFileSync(owners,JSON.stringify({rule:'sha256-modulo-v1',members:4,byTenant:{[ids[0]]:0,[ids[1]]:3}}));
@@ -86,7 +88,8 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),http
  }
  const child={execFile(exe,args,opts,callback){assert.equal(exe,'synthetic-python');assert.equal(args[1],'clinical-sql');assert.equal(opts.timeout,60000);queries++;return {stdin:{end(query){assert(query.startsWith('SELECT '));if(writer&&query.includes('json_object_agg')){setImmediate(()=>callback(null,JSON.stringify({identity,tenants:Object.fromEntries(ids.map(id=>[id,['1','0']]))})));return;}if(unavailable){setImmediate(()=>callback(Object.assign(Error('observer unavailable'),{code:1}),'',''));return;}setImmediate(()=>callback(null,ids.filter(id=>query.includes("'"+id+"'")).map(row).filter(Boolean).map(r=>JSON.stringify(r)).join('\n')));}}};}};
  if(capacity){
-   argv.push('--witnessSql',witnessSql,'--frameLedger',frameLedger,'--viewerDrainUntil',drainDeadline);
+   argv.push('--witnessSql',witnessSql,'--frameLedger',frameLedger,'--viewerDrainUntil',drainDeadline,'--httpFollowerEvery','100');
+   fs.rmSync(path.join(d,'http-reads.jsonl'),{force:true});   // the modes share one directory
    if(late)argv.push('--drainAfterAcceptMs','900');
    drainEndMs=Date.now()+450;
    fs.writeFileSync(drainDeadline,String(drainEndMs));
@@ -117,6 +120,10 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),http
      assert(frames.some(frame=>frame.keys.entries.includes(1234)));
      assert(frames.every(frame=>frame.atMs<=drainEndMs));
      assert.equal(ledger.attempts,2);assert.equal(probe.window.writes.ok,2);assert.equal(probe.window.deliveredFrames,2);
+     // The HTTP follower saw each accepted mark through the public API, on the probe's clock.
+     const reads=fs.readFileSync(path.join(d,'http-reads.jsonl'),'utf8').trim().split('\n').map(row=>JSON.parse(row));
+     assert(httpReads>=2&&reads.length===2&&reads.every(r=>r.event==='http-read'&&r.atMs<=drainEndMs&&r.documents.probe.length===1));
+     assert.equal(probe.args.httpFollowerEveryMs,100);
      if(witnessSql==='off'){
        assert.equal(queries,0);
        assert.equal(probe.durableOutputObservation.collector.queries,0);

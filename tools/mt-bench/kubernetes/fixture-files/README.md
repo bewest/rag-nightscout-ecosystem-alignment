@@ -39,7 +39,7 @@ The round-4 fixture carries a deep slice of 100 tenants at 365 days inside the 3
 tenant carries the documents of its controller kind's template tenant (the lowest deep ordinal of that kind;
 `looping_history_v2.templates`), so the generator builds three tenant-years instead of 100. Every clone still goes
 through the write step and the encoder under its own tenant and key (its own labels, `_id`s, unique-key check), and the
-restore seals its device status with the core's seal job. `FIXTURE_SEED_ROLES='["deep"]'` builds the deep slice alone
+restore seals its device status (see Restore). `FIXTURE_SEED_ROLES='["deep"]'` builds the deep slice alone
 (every other tenant empty and unseeded), the rehearsal of the slice's cost; the key records `seedRoles`, so it is never
 the campaign's fixture.
 
@@ -57,8 +57,8 @@ of 5-minute cycles) with `shift.cjs` between `zstd -dc` and `psql \copy`: every 
 build window (any key), the numeric `date` and `mills` keys inside the window, and the lean `date` and `created_ms`
 columns. Server stamps (`srvCreated`, `srvModified`, `srv_created`, `srv_modified`) move by
 `srvShiftMs = max(shiftMs, max commissioned clock - build anchor)`, so they stay above every tenant's provisioning
-clock. Device status is stored before sealing: `day` is recomputed from the moved `created_at`, and the restore runs
-the core's own seal job after the load.
+clock. Device status files hold every document hot: `day` is recomputed from the moved `created_at`, and the restore
+seals the days before the product's hot horizon (below).
 
 ## Restore
 
@@ -66,7 +66,7 @@ the core's own seal job after the load.
 request and the target's ledgers and heap columns, drops secondary indexes, copies the key and label tables and then
 `streams` domain files at a time, rebuilds indexes, checks the device-status day against the core's SQL function,
 checks per-tenant indexed counts and first and last times (moved), advances tenant clocks and evaluator pending
-marks, seals device status and runs the serving-role isolation witness. Its last stdout line is the `LOADED` receipt,
+marks and runs the serving-role isolation witness. Its last stdout line is the `LOADED` receipt,
 with `fixture.{keySha256, manifestSha256, buildAnchorUnixMs, shiftMs, srvShiftMs}`.
 
 In Kubernetes the files travel as an image: `Dockerfile.fixture` adds one built directory at `/fixture` to the tool
@@ -80,8 +80,46 @@ python3 -B tools/mt-bench/kubernetes/fixture-files/run.py --context "$CONTEXT" -
   --consumer "$COMPLETED_CONSUMER" --streams 4 --load-timeout "$SECONDS" --load-only --output "$EVIDENCE/receipt.json"
 ```
 
+### Device-status seal (C5(5), clarified 2026-11-30)
+
+The history moves at restore, so sealed bodies cannot be built ahead; they are made at restore by the product's own
+`encode()` (core `lib/storage/devicestatus-days.js`). By default (staged) each device-status file is copied into an
+unlogged staging table whose `resend_order` comes from the heap's own sequence in file order. Rows on or after the
+product's horizon (`HOT_MS` before now) go to the heap; every earlier tenant-day is read back as PostgreSQL's `doc::text`
+in tenant and day order, its day checked against `created_at` (`day.cjs`), encoded, and copied into `devicestatus_days`;
+the seal-lock rows the job would leave are written and the staging schema dropped. No hot row is written and deleted, so
+no `VACUUM` is owed, and the heap's index rebuild and day check cover the hot rows only. The witness adds the sealed
+members per tenant; the census still requires hot + sealed = the manifest's count. `FIXTURE_SEAL=product` loads every row
+hot and runs the product's seal job instead.
+
+**Sealer qualification**, once per sealer identity (core `devicestatus-days.js`, `devicestatus-sealing.js`,
+`catalogue-encoder.js`, `scripts/seal-devicestatus.js`; the catalogue ledgers; the encoder version; Node; this restore's
+`restore.cjs`, `common.cjs`, `day.cjs`, `shift.cjs`):
+
+```bash
+tools/mt-bench/kubernetes/fixture-files/qualify-sealer.sh "$TOOL" "$SMALL_FIXTURE" "$OUT/qualification"
+```
+
+It restores the fixture twice at one anchor and one server-stamp floor (`FIXTURE_SRV_FLOOR`, the request's
+`srvStampFloorUnixMs`: server stamps otherwise follow each run's commissioning clock) with one stream (so
+`resend_order` is deterministic), product then staged,
+compares every table (row count and a digest of its sorted row digests) and sequence of the device-status and storage-key
+namespaces, and writes `receipt.json`: `status` `EQUIVALENT` or `DIFFERENT` (exit 1, with the differing lines),
+`identitySha256`, the identity, and both runs' seal and restore seconds. The product seal seconds are C5(4)'s seal-time
+signal. A run that straddles the horizon's UTC day can differ; run it again.
+
 The paid controller's load-only stage (`fresh_copy.py`, `freshCopy.image`) runs this Job; the case file's
-`pins.builder.receipt` names the fixture image. `restore-local.sh` restores into a locally commissioned PostgreSQL 16
+`pins.builder.receipt` names the fixture image. `receipt.py` writes that receipt from the built directory and the pushed
+image (checksums, manifest, image id, the image's own manifest digest); `build-local.sh` runs it, with the image build
+and push, when `FIXTURE_IMAGE` names a tag:
+
+```bash
+python3 -I tools/mt-bench/kubernetes/fixture-files/receipt.py "$OUT/fixture" --image "$FIXTURE_DIGEST" --tool "$TOOL" \
+  --out "$OUT/fixture.receipt.json"
+```
+
+The receipt carries the key's generator spec; a case whose history differs is refused at render
+(`CASE_FIXTURE_HISTORY_SPEC`) rather than by the restore. `restore-local.sh` restores into a locally commissioned PostgreSQL 16
 container (`commission-local.cjs`) for timing only.
 
 ## Parity

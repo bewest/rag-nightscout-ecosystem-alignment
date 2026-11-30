@@ -1,0 +1,9 @@
+# 5k -> 10k with K doubled (benchmark shape, C5(4)): K solved at 5k, then N and every K doubled at 10k.
+include: [inputs/cost-table.yaml, inputs/fitted-k4r2.json, inputs/overlays/round5-freeze.yaml, inputs/overlays/ev.yaml, inputs/overlays/n1-debounce.yaml, inputs/overlays/gf.yaml, inputs/overlays/do-checkpoint30.yaml, inputs/mixes/provisional-production.yaml, inputs/nodes-do.yaml]
+topology: {tenants: 5000, activeShare: 1.0, kEvaluator: 6, kRealtime: 2, apiReplicas: 2, appNode: g-16vcpu-64gb, pgNode: g-8vcpu-32gb,
+           pgNodeCandidates: [g-4vcpu-16gb, g-8vcpu-32gb, g-16vcpu-64gb, g-32vcpu-128gb], minAppNodes: 2}
+question: {kind: predict}
+sweep:
+  - {name: 5k solved, solve: k-for-n, set: {}}
+  - {name: '10k with N and every K doubled from the 5k solve', solve: double-from-previous, set: {topology.tenants: 10000}}
+  - {name: 10k solved, solve: k-for-n, set: {topology.tenants: 10000}}

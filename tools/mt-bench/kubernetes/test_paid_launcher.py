@@ -27,7 +27,7 @@ ATTEMPT1_ADMISSION = {
     'pgTaint': 'nominal-pg=only:NoSchedule', 'storeNamespace': 'b10nov25-store',
     'storeEndpoint': 'http://s3.b10nov25-store.svc.cluster.local:8333', 'storeBucket': 'b10nov25',
     'storeCapacityGiB': 64, 'pullSecret': 'registry-b10nov25', 'ceilingUsd': 20, 'appHourlyUsd': 0.75, 'pgHourlyUsd': 1.0,
-    'appCount': 3, 'pgCount': 1, 'port': 18426}
+    'appCount': 3, 'pgCount': 1, 'port': 18426}  # no shapes: attempt 1 predates them
 NEEDS = [Path(json.loads(A2.read_text())['base']), Path(json.loads(A2.read_text())['pins']['builder']['receipt'])]
 
 
@@ -70,6 +70,22 @@ class PaidLauncher(unittest.TestCase):
         self.assertEqual((adm['appPool'], adm['pgPool'], adm['storeBucket']), ('b10nov26-app', 'b10nov26-pg', 'b10nov26'))
         self.assertEqual(adm['pins']['core'], 'ea2ea0a52e46e53fcf1beadf30c37680a4548f2e')
         self.assertTrue((self.lane / 'run.py').is_file())
+
+    def test_node_shapes_and_counts_come_from_the_case_file(self):
+        adm = json.loads((self.lane / 'admission.json').read_text())
+        self.assertEqual((adm['appShape'], adm['pgShape'], adm['appCount'], adm['pgCount']),
+                         ('g-16vcpu-64gb', 'm-16vcpu-128gb', 3, 1))
+        got = json.loads(in_lane(self.lane, 'import fleet; print(json.dumps(fleet.SHAPES))').stdout)
+        self.assertEqual(got, {'b10nov26-app': ['g-16vcpu-64gb', 3], 'b10nov26-pg': ['m-16vcpu-128gb', 1]})
+        changed = json.loads(A2.read_text())
+        changed['launch'].update(appShape='g-8vcpu-32gb', appCount=2)
+        path = self.fresh('shapes.json')
+        path.write_text(json.dumps(changed))
+        lane = self.fresh('l-shapes')
+        code, _, err = launcher('prepare', path, lane, '--controller-image', CTRL4)
+        self.assertEqual(code, 0, err)
+        got = json.loads(in_lane(lane, 'import fleet; print(json.dumps(fleet.SHAPES))').stdout)
+        self.assertEqual(got['b10nov26-app'], ['g-8vcpu-32gb', 2])
 
     def test_admission_derived_from_attempt_one_case_equals_attempt_ones_file(self):
         # The derivation is faithful: the attempt-1 case file yields attempt 1's admission, field for field.

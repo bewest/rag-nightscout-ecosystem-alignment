@@ -1,0 +1,9 @@
+# Max density per slice with T1 at planned peak and 0.8 headroom (evaluator and realtime), provisional production mix,
+# DOKS g- nodes. Fleet N matters (scheduler scans grow with all tenants, review C G1), so it is answered at 3k and 10k.
+include: [inputs/cost-table.yaml, inputs/fitted-k4r2.json, inputs/overlays/round5-freeze.yaml, inputs/overlays/ev.yaml, inputs/overlays/n1-debounce.yaml, inputs/overlays/gf.yaml, inputs/overlays/do-checkpoint30.yaml, inputs/mixes/provisional-production.yaml, inputs/nodes-do.yaml]
+topology: {tenants: 3000, activeShare: 1.0, kEvaluator: 4, kRealtime: 2, apiReplicas: 2, appNode: g-16vcpu-64gb, pgNode: g-8vcpu-32gb, minAppNodes: 2}
+question: {kind: density, roles: [evaluator, realtime]}
+sweep:
+  - {name: density at 3k, set: {}}
+  - {name: density at 10k, set: {topology.tenants: 10000, topology.pgNode: g-16vcpu-64gb}}
+  - {name: density at 3k without EV (round-4 scheduler), set: {latency.evaluator.model: fifo}}

@@ -5,7 +5,7 @@ function observe(witness,result,start,end){
  if(!Number.isFinite(witness.sentMono)||!Number.isFinite(start)||!Number.isFinite(end)||end<start||start<witness.sentMono)throw Error('M7_LAG_CLOCK');
  if(witness.durableObservation)return;
  if(result.ready){witness.durableObservation={lowerMs:Math.max(0,(witness.lastNegativeMono??witness.sentMono)-witness.sentMono),upperMs:end-witness.sentMono,queryMs:end-start,...result};}
- else if(['M7_COMPLETION_PENDING','M7_COMPLETION_OUTPUT_CLOCK','M7_COMPLETION_FRAME','M7_COMPLETION_BG_NOW'].includes(result.code))witness.lastNegativeMono=start;
+ else if(['M7_COMPLETION_PENDING','M7_COMPLETION_OUTPUT_CLOCK','M7_COMPLETION_BG_NOW'].includes(result.code))witness.lastNegativeMono=start;
  // Missing rows, invalid typing and failed queries establish no negative bound.
 }
 function stats(values){const a=[...values].sort((a,b)=>a-b),pct=p=>a.length?a[Math.min(a.length-1,Math.ceil(a.length*p)-1)]:null;return {n:a.length,p50:pct(.5),p95:pct(.95),p99:pct(.99),max:a.length?a[a.length-1]:null};}

@@ -248,19 +248,20 @@ class Rendered(unittest.TestCase):
         inv = self.render({**p.point(20), 'tenantCount': 10000})
         self.assertEqual(inv['slices'], {'evaluator': 20, 'realtime': 8})
         ev = inv['connectionBudget']['evaluator']
-        self.assertEqual((ev['residentMax'], ev['memoryRequestMiB'], ev['heapMiB']), (599, 3519, 5279))
+        self.assertEqual((ev['residentMax'], ev['memoryRequestMiB'], ev['heapMiB']), (599, 4461, 5621))
         own = p.ownership(roster(10000), inv)
         self.assertEqual(sum(own['evaluator']['perOrdinal']), 10000)
         self.assertLessEqual(max(own['evaluator']['perOrdinal']), 599)
 
     def test_k_9_16_20_32_budget_memory_and_ownership(self):
-        # Evaluator K above 8 with realtime at its bound of 8 and two api: 322 + 23 x K connections.
+        # Evaluator K above 8 with realtime at its bound of 8 and two api: 322 + 27 x K connections (evaluator pool 8, deploy DO
+        # 5b81fe0), plus 29 for the api surge Pod (api-rolling-update, deploy 6af2c0a); the evaluator memory is 1483 + 4.97 x residents (deploy 9e5a169).
         ids = roster(10000)
-        expected = {9: (529, 1253, 5454), 16: (690, 734, 3918), 20: (782, 599, 3519), 32: (1058, 391, 2903)}
+        expected = {9: (594, 1253, 7711), 16: (783, 734, 5131), 20: (891, 599, 4461), 32: (1215, 391, 3427)}
         for k, (budget, resident, memory) in expected.items():
             inv = self.render({**p.point(k), 'tenantCount': 10000})
             self.assertEqual(inv['slices'], {'evaluator': k, 'realtime': 8})
-            self.assertEqual(budget, 322 + 23 * k)
+            self.assertEqual(budget, 322 + 29 + 27 * k)
             self.assertEqual((inv['connectionBudget']['budget'], inv['connectionBudget']['maxConnections']), (budget, budget))
             ev = inv['connectionBudget']['evaluator']
             self.assertEqual((ev['residentMax'], ev['memoryRequestMiB']), (resident, memory))
@@ -276,14 +277,14 @@ class Rendered(unittest.TestCase):
 
     def test_k_1_2_4_8_budget_memory_and_ownership(self):
         ids = roster(10000)
-        expected = {1: 205, 2: 248, 4: 334, 8: 506}
+        expected = {1: 238, 2: 285, 4: 379, 8: 567}  # incl. the api surge Pod (29); evaluator pool 8 (+4 per Pod)
         for k in (1, 2, 4, 8):
             inv = self.render({**p.point(k), 'tenantCount': 10000})
             self.assertEqual(inv['connectionBudget']['budget'], expected[k])
             self.assertEqual(inv['connectionBudget']['maxConnections'], expected[k])
             ev = inv['connectionBudget']['evaluator']
             self.assertGreaterEqual(ev['residentMax'], -(-10000 // k))
-            self.assertEqual(ev['memoryRequestMiB'], int(-(-(1745 + 2.96 * ev['residentMax']) // 1)))
+            self.assertEqual(ev['memoryRequestMiB'], int(-(-(1483 + 4.97 * ev['residentMax']) // 1)))
             container = next(c for c in inv['workloads']['evaluator']['containers'] if c['name'] == 'evaluator')
             self.assertEqual(container['command'][1], '--max-old-space-size=%d' % ev['heapMiB'])
             self.assertEqual(container['resources']['requests']['memory'], '%dMi' % ev['memoryRequestMiB'])

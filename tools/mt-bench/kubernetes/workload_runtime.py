@@ -7,6 +7,7 @@ import viewer_plan
 
 SHAPES = dict(w_sgv=1, w_devicestatus=1, w_treatments_v3=1,
               r_sgv=5, r_devicestatus=1, r_treatments=1, r_status=1)
+EDIT_DELETE_DEFAULT_PERCENT = 1.5
 SELECTORS = ('OFFERED_RPS', 'M7_WORKLOAD_MIX', 'M7_WORKLOAD_SCALE')
 # Drain (decision drain-ends-on-condition): it ends 120 s (each write's clinical deadline) plus a margin after
 # the last accepted write. The margin covers the last witness poll and frame flush after a deadline.
@@ -96,8 +97,17 @@ def viewer_roster(c, tenants, need):
 
 def validate(w, need, tenants=None):
     need(isinstance(w, dict) and set(w) <= {'loadSeconds', 'offeredRps', 'workloadMix',
-         'workloadScale', 'logicalPollingClients', 'viewerSetup', 'probeEveryMs', 'hotFactor', 'pointId', 'setupSeconds', 'runProfile',
-         'driverPlan', 'driverShards', 'driverHeadroom', 'jwtSetupConcurrency', 'probeLedger','evaluatorProgressBudget','drainObservation','latencyObservation','driverShape','catchupGate','rollingRestart'}, 'WORKLOAD_FIELDS')
+         'workloadScale', 'logicalPollingClients', 'viewerSetup', 'probeEveryMs', 'probeTenants', 'httpFollowerEveryMs', 'hotFactor', 'pointId', 'setupSeconds', 'runProfile',
+         'driverPlan', 'driverShards', 'driverHeadroom', 'jwtSetupConcurrency', 'probeLedger','evaluatorProgressBudget','drainObservation','latencyObservation','driverShape','catchupGate','rollingRestart','editDeletePercent','clientMix'}, 'WORKLOAD_FIELDS')
+    need('editDeletePercent' not in w or (type(w['editDeletePercent']) in (int, float) and 0 <= w['editDeletePercent'] <= 10), 'WORKLOAD_EDIT_DELETE_PERCENT')
+    if 'clientMix' in w:
+        # Client mix (workloads/client_mix.py): extra client classes riding on the looping-v2 scenarios; config only.
+        need(w.get('driverShape') == 'looping-v2' and isinstance(w['clientMix'], (str, dict)), 'WORKLOAD_CLIENT_MIX_DRIVER_SHAPE')
+        from workloads import client_mix
+        try:
+            client_mix.load(w['clientMix'])
+        except client_mix.MixError:
+            need(False, 'WORKLOAD_CLIENT_MIX')
     # looping-v1/looping-v2 (m7-joined/looping_driver.py): realistic-v1 cadence, writes shaped like the looping
     # fixture (v1) or the AID client model (v2).
     need('driverShape' not in w or (w['driverShape'] in ('looping-v1', 'looping-v2') and w.get('workloadMix') == REALISTIC_MIX
@@ -108,6 +118,9 @@ def validate(w, need, tenants=None):
     need(workload_inputs.seconds(w.get('loadSeconds')), 'WORKLOAD_LOAD_SECONDS')
     need(workload_inputs.polling_clients(w.get('logicalPollingClients')), 'WORKLOAD_VIEWERS')
     need(workload_inputs.probe_interval(w.get('probeEveryMs')), 'WORKLOAD_PROBE_INTERVAL')
+    need('probeTenants' not in w or (type(w['probeTenants']) is int and w['probeTenants'] >= 1), 'WORKLOAD_PROBE_TENANTS')
+    need('httpFollowerEveryMs' not in w or (type(w['httpFollowerEveryMs']) is int and 100 <= w['httpFollowerEveryMs'] <= 60000),
+         'WORKLOAD_HTTP_FOLLOWER_EVERY')
     need('probeLedger' not in w or workload_inputs.probe_ledger(w['probeLedger']), 'WORKLOAD_PROBE_LEDGER_BUDGET')
     need(workload_inputs.probe_fits_ledger(w['probeEveryMs'], w['loadSeconds'], w.get('probeLedger')), 'WORKLOAD_PROBE_LEDGER_WINDOW')
     if 'evaluatorProgressBudget' in w:
@@ -199,6 +212,14 @@ def environment(w, inherited, need):
     if 'driverShape' in w:
         import looping_driver
         env.update(looping_driver.environment(w['driverShape']))
+    # About 1-2 % of writes also run a client-corpus edit/delete sequence on throwaway rows (workload.js header). On for the
+    # AID client model (looping-v2, the K cases); `editDeletePercent` sets it, 0 turns it off. Reported signal, never a gate.
+    if 'clientMix' in w:
+        from workloads import client_mix
+        env['M7_CLIENT_MIX'] = client_mix.environment(client_mix.load(w['clientMix']))
+    percent = w.get('editDeletePercent', EDIT_DELETE_DEFAULT_PERCENT if w.get('driverShape') == 'looping-v2' else 0)
+    if percent:
+        env['M7_EDIT_DELETE_PERCENT'] = repr(float(percent))
     return env
 
 

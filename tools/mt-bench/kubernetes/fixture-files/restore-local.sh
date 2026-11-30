@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Local timing: restore one fixture directory into a fresh, locally commissioned PostgreSQL 16 container (removed at the end).
 # usage: restore-local.sh <tool image> <fixture dir> <out dir (new)> <streams> [spec.json]
-# env: FIXTURE_DOCKER_ARGS (extra docker run arguments), FIXTURE_PG_IMAGE (default postgres:16.15), FIXTURE_STORAGE_KEYS (default nsdemo_storagekeys), FIXTURE_ANCHOR (target anchor ms),
+# env: FIXTURE_DOCKER_ARGS (extra docker run arguments), FIXTURE_PG_IMAGE (default postgres:16.15), FIXTURE_STORAGE_KEYS (default nsdemo_storagekeys), FIXTURE_ANCHOR (target anchor ms), FIXTURE_SRV_FLOOR (server-stamp floor ms),
 #      FIXTURE_KEEP=1 keeps the database container (named in out/container) for inspection.
 #      FIXTURE_CONTAINER_NAME names the container and network (default fixture-restore-<pid>).
 set -euo pipefail
@@ -27,10 +27,11 @@ tenants=$(jq '.key.tenants' "$fixture/MANIFEST.json")
 start=$(date +%s.%N)
 run /opt/fixture/commission-local.cjs "postgres://postgres:$pw@$name:5432/nightscout_compose_test" "$tenants" "${FIXTURE_STORAGE_KEYS-nsdemo_storagekeys}" /run/out > "$out/commission.json"
 echo "commission seconds $(echo "$(date +%s.%N) - $start" | bc)" | tee "$out/commission-seconds.txt"
-jq -n --slurpfile m "$fixture/MANIFEST.json" --slurpfile r "$out/roster.json" --argjson streams "$streams" --arg anchor "${FIXTURE_ANCHOR:-}" '
+jq -n --slurpfile m "$fixture/MANIFEST.json" --slurpfile r "$out/roster.json" --argjson streams "$streams" --arg anchor "${FIXTURE_ANCHOR:-}" --arg floor "${FIXTURE_SRV_FLOOR:-}" '
   {namespace:"local", runId:"local", prefix:$m[0].key.layout.prefix, roster:[$r[0][].id], spec:$m[0].key.generator,
    source:$m[0].source, consumer:"evaluator-compose-demo-completed", storageKeysNamespace:$m[0].key.layout.storageKeysNamespace,
-   uuidHandling:$m[0].key.uuidHandling, streams:$streams} + (if $anchor=="" then {} else {anchorUnixMs:($anchor|tonumber)} end)' > "$out/request.json"
+   uuidHandling:$m[0].key.uuidHandling, streams:$streams} + (if $anchor=="" then {} else {anchorUnixMs:($anchor|tonumber)} end)
+   + (if $floor=="" then {} else {srvStampFloorUnixMs:($floor|tonumber)} end)' > "$out/request.json"
 start=$(date +%s.%N)
 run /opt/fixture/restore.cjs > "$out/receipt.json" 2> "$out/restore.err" || { cat "$out/restore.err"; exit 1; }
 echo "restore wall seconds $(echo "$(date +%s.%N) - $start" | bc)" | tee "$out/restore-seconds.txt"

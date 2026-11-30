@@ -11,9 +11,21 @@ import accepted_inputs
 from latency_oracle import key_ms
 
 
-def sql_inputs(since, devicestatus_keys=None):
+# Tenants per readback transaction. The readback used to be one READ ONLY transaction over every tenant (205 s at 3k in
+# K4's shake-out); its snapshot held the xmin horizon and inflated the evaluator's min(work_due_at) ~20x for its whole
+# duration (DIAG-round4-postfreeze-statements-20261130). Each tenant's row is still built inside one snapshot.
+READBACK_TENANTS = 64
+
+
+def sql_inputs(since, devicestatus_keys=None, tenants=None, exclude=None):
     """Read new rows on tenant/time ranges. Each run marker and batch member survives the read.
-    DEVICESTATUS_KEYS: k.devicestatus_layout() (device status on the tenant-day layout is read from its rows)."""
+    DEVICESTATUS_KEYS: k.devicestatus_layout() (device status on the tenant-day layout is read from its rows).
+    TENANTS / EXCLUDE: only these tenant ids, or every tenant but these (uuid strings)."""
+    def ids(values):
+        k.need(all(re.fullmatch('[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}', v) for v in values), 'TENANT_ID')
+        return "'{" + ','.join(values) + "}'::uuid[]"
+    where = ('WHERE t.tenant_id = ANY(' + ids(tenants) + ')' if tenants is not None else
+             'WHERE NOT (t.tenant_id = ANY(' + ids(exclude) + '))' if exclude is not None else '')
     parts = []
     for domain, marker, key in (
         ('entries', 'device', "doc->>'date'"), ('devicestatus', 'device', "doc->>'created_at'"),
@@ -28,7 +40,7 @@ def sql_inputs(since, devicestatus_keys=None):
           json_build_array({key},{detail}) AS key, d.doc->'srvModified' AS stamp
           FROM {tenants} t
           CROSS JOIN LATERAL (SELECT doc FROM {table} WHERE {tenant_column}=t.k AND {time_col} >= {literal(since)}
-            AND doc->>'{marker}' IN {markers} OFFSET 0) d""")
+            AND doc->>'{marker}' IN {markers} OFFSET 0) d {where}""")
     return ' UNION ALL '.join(parts)
 
 
@@ -36,19 +48,28 @@ def snapshot(d, out, c, objects, client, run, *, since=None):
     baseline = k.active_baseline(d)
     pod, container = k.selected_pod(c, baseline, 'postgres')
     keys = None if since is None else k.devicestatus_layout(lambda query: k.postgres_read(client, pod, container, query), since)
-    before, end = accepted_inputs.writer_queries(c['completion'], run, inputs=sql_inputs(since, keys) if since is not None else None)
-    query = before if since is None else 'SELECT * FROM (' + end.rstrip().removesuffix(';') + ') AS observed;'
     name = 'write-baseline.json' if since is None else 'write-readback.jsonl'
     target = out / name
     temp = target.with_suffix('.collecting')
-    # Fetch in batches and stream to disk. Only a successful psql exit seals
+    if since is None:
+        queries = [accepted_inputs.writer_queries(c['completion'], run)[0]]
+    else:
+        # Short transactions: the baseline's tenants in batches, then any other tenant in one last read.
+        known = sorted(read(out/'write-baseline.json', {}).get('tenants', {}))
+        batches = [dict(tenants=known[i:i+READBACK_TENANTS]) for i in range(0, len(known), READBACK_TENANTS)]
+        batches.append(dict(exclude=known) if known else {})
+        queries = ['SELECT * FROM (' + accepted_inputs.writer_queries(c['completion'], run, inputs=sql_inputs(since, keys, **batch))[1]
+                   .rstrip().removesuffix(';') + ') AS observed;' for batch in batches]
+    # Fetch in batches and stream to disk. Only successful psql exits seal
     # the file, including an empty result from a valid source.
     class Rows:
         def run(self, argv, **kwargs):
-            with temp.open('xb') as stream:
+            with temp.open('ab') as stream:
                 result = subprocess.run(argv, **{**kwargs, 'stdout':stream})
             return subprocess.CompletedProcess(argv, result.returncode, stdout=b'', stderr=result.stderr)
-    k.postgres_read(client, pod, container, query, timeout=k.table_read_seconds(c), rows=Rows())
+    k.need(not temp.exists(), 'WRITE_READBACK_COLLECTING_EXISTS')
+    for query in queries:
+        k.postgres_read(client, pod, container, query, timeout=k.table_read_seconds(c), rows=Rows())
     temp.replace(target)
     k.write(out/(name+'.receipt.json'), {'run':run, 'pins':c['pins'], 'namespaceUid':baseline['namespace']['uid'],
                                          'sha256':k.digest(target)})
@@ -137,7 +158,13 @@ def readback(load, run):
                 elif row['outputOK'] and type(row['completed']) is int and type(row['observed']) is int:
                     # An end-of-drain level that covers the whole observed window
                     # covers every stored input in it, including coalesced writes.
-                    if stamp <= int(row['inputCheckpoint']) <= row['evaluated'] and stamp <= row['observed'] == row['completed']:
+                    # The work ledger is the proof: the completed cycle read up to
+                    # `evaluated` (the row's checkpoint) and completed every observed
+                    # version. The body's inputCheckpoint may be older: core keeps an
+                    # unchanged body (same computed results, so the same digest)
+                    # while it advances the clock (typed-checkpoint.js complete(),
+                    # contract C2(2)), e.g. after a note treatment.
+                    if int(row['inputCheckpoint']) <= row['evaluated'] and stamp <= row['evaluated'] and stamp <= row['observed'] == row['completed']:
                         covered = 'COVERED'
                     elif row['evaluated'] < stamp:
                         covered = 'MISSING'

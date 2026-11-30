@@ -156,8 +156,9 @@ def dump(rows_by_table, invariants_ok=True):
         tables[table] = {'foreignRows': 0, '_rows': canon, 'tenants': {
             t: {'rows': len(v), 'digest': hp.hashlib.sha256('\n'.join(v).encode()).hexdigest(),
                 'keySets': hp.key_sets(v)} for t, v in canon.items()}}
-    output = [{'kind': 'evaluator-work-v2', 'output': {'checkpoint': 1, 'frame': {'sgvs': [{'_id': 'a', 'sgv': 100}, {'_id': 'b', 'sgv': 101}]},
-                                                       'result': {'now': 5, 'properties': {'bgnow': {'mean': 100}}}}}]
+    sgvs = [{'_id': 'a', 'mgdl': 100, 'mills': 1}, {'_id': 'b', 'mgdl': 101, 'mills': 2}]
+    output = [{'kind': 'evaluator-work-v2', 'output': {'checkpoint': 1, 'result': {
+        'now': 5, 'emitted': [], 'requested': [], 'properties': {'bgnow': {'mean': 100.5, 'sgvs': sgvs}}}}}]
     return {'version': 1, 'tenants': 1, 'tables': tables, 'globalCounts': {'x.registry': 1},
             'invariants': {'0': {'ok': invariants_ok}},
             'evaluatorOutputs': {'0': [hp.evaluator_output({'projection': output})]}}
@@ -220,7 +221,7 @@ def test_parity_evaluator_output_masks_only_cycle_facts():
     assert out[0]['output']['checkpoint'] == '<masked>' and out[0]['output']['result']['now'] == '<masked>'
     assert hp.compare(dump(base()), b)['verdict'] == 'PASS'
     report = hp.compare(dump(base()), hp.control(b, 'evaluator-output'))
-    assert report['verdict'] == 'FAIL' and '[].output.frame.sgvs:length' in report['differences'][0]['paths']
+    assert report['verdict'] == 'FAIL' and '[].output.result.properties.bgnow.sgvs:length' in report['differences'][0]['paths']
     missing = dump(base()); missing['evaluatorOutputs'] = {}
     assert hp.compare(dump(base()), missing)['differences'][0]['difference'] == 'evaluator output missing'
 

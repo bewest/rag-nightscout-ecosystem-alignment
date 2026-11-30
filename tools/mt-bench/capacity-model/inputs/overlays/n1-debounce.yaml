@@ -1,0 +1,8 @@
+# Overlay: lane N1 (api hints realtime directly) + debounce wait 1 s -> 250 ms (both approved in the round-5 delta).
+meta: {name: n1-debounce, basis: 'BRIEF-R5-N1, DELTA plan; review B 2c (read-derived)'}
+latency:
+  realtime:
+    hintSource: api
+    debounceS: {value: 0.25, source: 'approved 2026-11-30 (DELTA plan), maxWait 5 s kept', confidence: high}
+drivers:
+  rtReadsPerWatchedWrite: {value: 1.0, source: 'assumed: one read per write-clock move of a watched tenant at 250 ms (upper bound; K4 0.91 at 1 s)', confidence: low}

@@ -9,8 +9,8 @@ import populated_history as h
 
 DAY = 86_400_000
 
-
 class FourWeeks(unittest.TestCase):
+    DAYS = h.DAYS_4W
     def setUp(self):
         self.anchor = int(time.time()*1000)//h.STEP_MS*h.STEP_MS - h.STEP_MS
         self.spec = {'mode': h.MODE_4W, 'anchorUnixMs': self.anchor}
@@ -104,7 +104,7 @@ class FourWeeks(unittest.TestCase):
         sealed = len(self.store[key]['/api/v1/devicestatus']) - 288
 
         def logical(base, tenant, devices, first_ms, until):
-            self.assertEqual(first_ms, self.anchor - (h.DAYS_4W * 288 - 1) * h.STEP_MS)
+            self.assertEqual(first_ms, self.anchor - (self.DAYS * 288 - 1) * h.STEP_MS)
             return sum(doc['created_at'] >= h._iso(first_ms)
                        for doc in self.store[tenant['id']]['/api/v1/devicestatus'])
 
@@ -125,7 +125,7 @@ class FourWeeks(unittest.TestCase):
 
         restored = self.fixture(verify_only=True, sql=hot_only, logical_devicestatus_count=logical)
         tenant = next(row for row in restored['tenants'] if row['ordinal'] == 0)
-        self.assertEqual(tenant['devicestatus'], 8064)
+        self.assertEqual(tenant['devicestatus'], self.DAYS * 288)
         self.assertEqual(tenant['devicestatusUnavailable']['fields'], ['devicestatusBytes', 'dsBattery'])
         self.assertIsNone(restored['collections']['devicestatus']['storedDocBytes'])
         self.store[key]['/api/v1/devicestatus'] = self.store[key]['/api/v1/devicestatus'][288:]

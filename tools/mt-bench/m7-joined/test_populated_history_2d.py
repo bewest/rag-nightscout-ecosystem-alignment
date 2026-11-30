@@ -10,6 +10,8 @@ import test_populated_history_4w as four_weeks
 
 
 class TwoDays(four_weeks.FourWeeks):
+    DAYS = h.DAYS_2D  # the inherited sealed-count test derives its window from the mode's days
+
     def setUp(self):
         super().setUp()
         self.spec = {'mode': h.MODE_2D, 'anchorUnixMs': self.anchor}

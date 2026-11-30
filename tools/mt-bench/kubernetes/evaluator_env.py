@@ -6,7 +6,9 @@ standard.caseDefaults.binding (Standard.run); this reads the same place. The rol
 manifest, never written here. Resident limit and evaluator memory are left to the deploy binding's own
 model (connection-budget.libsonnet: residentMax from the owned count per slice, memory request =
 baseMiB + perResidentMiB x residentMax), so inputs carry no NS_EVALUATOR_RESIDENT_MAX and no
-evaluatorMemory, and the evaluator resource override names no memory."""
+evaluatorMemory, and the evaluator resource override names no memory. The one way a case sets the resident limit is
+the case file's `evaluator.residentMax` (C5(8) density experiments), appended by case_file.build_manifest after these
+rows; the campaign roleEnv itself still may not name it."""
 import copy
 import json
 from pathlib import Path

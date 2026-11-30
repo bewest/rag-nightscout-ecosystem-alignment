@@ -289,8 +289,10 @@ class Backlog(unittest.TestCase):
 
     def check_steady_has_no_backlog(self, env):
         self.assertFalse(any(k.startswith('M7_BACKLOG') for k in env), 'BACKLOG_IN_STEADY_ENV')
-        source = (Path(adapter.ROOT) / 'tools/mt-bench/capacity/k6/workload.js').read_text()
-        self.assertNotIn('backlog', source.lower())
+        # Round-5 delta (R5-WM): the script now holds an opt-in Loop backlog riding on w_treatments_v3 iterations under M7_CLIENT_MIX.
+        # The steady load stays backlog-free by configuration: no mix in the environment (m7-joined/test_client_mix_k6.py shows that an
+        # absent mix leaves the script's behaviour identical to the baseline).
+        self.assertNotIn('M7_CLIENT_MIX', env, 'CLIENT_MIX_IN_STEADY_ENV')
         s = evaluate(self.rows, env)['scenarios']
         self.assertEqual(set(s), {'w_sgv', 'w_devicestatus', 'w_treatments_v3', 'r_sgv', 'r_devicestatus', 'r_treatments', 'r_status'})
         measured = sum(1000 * v['rate'] / int(v['timeUnit'].removesuffix('ms')) for v in s.values())

@@ -9,7 +9,6 @@ import math
 from pathlib import Path
 import re
 
-TENANTS = 10000
 DOMAINS = {'entries', 'devicestatus', 'treatments', 'profile'}
 LEDGERS = DOMAINS | {'clock', 'control', 'eval_checkpoint'}
 LEAN_DOMAINS = {'entries', 'treatments'}
@@ -57,7 +56,9 @@ def validate(folder):
     inventory = read(folder / 'inventory.json')
     inputs = read(folder / 'inputs.json')
     source = read(folder / 'source.json')
-    expected = read(folder.parent / 'expected-counts.json')['full10k']
+    # The tenant count is the proof's own binding; run.py preflight requires it to equal the case's.
+    tenants = inputs['tenantCount']
+    expected = read(folder.parent / 'expected-counts.json')['full%dk' % (tenants // 1000)]
     status = attestation['status']
     require(retired['absent'] is True
             and retired['namespace'] == inventory['namespace'] == inputs['namespace']
@@ -75,7 +76,7 @@ def validate(folder):
     if retired.get('namespaceUid') is not None:
         require(attestation['namespaceUid'] == retired['namespaceUid'], 'PREPAID_FIXTURE_NAMESPACE_UID')
     require(attestation['version'] == 1 and status in ('LOADED', 'VERIFIED'), 'PREPAID_FIXTURE_STATUS')
-    require(attestation['tenants'] == attestation['seededTenants'] == inputs['tenantCount'] == TENANTS,
+    require(attestation['tenants'] == attestation['seededTenants'] == inputs['tenantCount'] == tenants,
             'PREPAID_FIXTURE_TENANT_COUNT')
     require(attestation['source'] == source
             and source['core'] == inputs['sourceCommit'] == inventory['sourceCommit']
@@ -97,12 +98,12 @@ def validate(folder):
             and isolation['foreignRows'] == isolation['unboundRows'] == 0, 'PREPAID_FIXTURE_ISOLATION')
     require(seconds(attestation['loadSeconds']) and seconds(attestation['jobSeconds']), 'PREPAID_FIXTURE_LOAD_TIME')
     for name, row in collections.items():
-        require(row['witnesses'] == TENANTS and row['indexes'] and row['rebuiltIndexes'] > 0
+        require(row['witnesses'] == tenants and row['indexes'] and row['rebuiltIndexes'] > 0
                 and digest(row['sha256']) and digest(row['contentSha256']), f'PREPAID_FIXTURE_INDEX_WITNESS:{name}')
         shards = row['shards']
         require(seconds(row['copySeconds']) and seconds(row['indexSeconds'])
                 and len(shards) == attestation['streams']
-                and sum(shard['tenants'] for shard in shards) == TENANTS
+                and sum(shard['tenants'] for shard in shards) == tenants
                 and sum(shard['documents'] for shard in shards) == row['documents']
                 and all(seconds(shard['copySeconds']) for shard in shards), f'PREPAID_FIXTURE_LOAD_SHARDS:{name}')
         if storage == 'lean' and name in LEAN_DOMAINS:
@@ -110,7 +111,7 @@ def validate(folder):
     if status == 'VERIFIED':
         catchup = attestation['catchUp']
         final = catchup['samples'][-1]
-        require(catchup['verdict'] == 'CAUGHT_UP' and final['tenants'] == TENANTS and final['pending'] == 0,
+        require(catchup['verdict'] == 'CAUGHT_UP' and final['tenants'] == tenants and final['pending'] == 0,
                 'PREPAID_FIXTURE_VERIFIED_CATCHUP')
     return ({'case': inventory['runId'], 'fixtureStatus': status, 'storageLayout': storage, 'receipt': str(receipt),
              'cleanup': str(cleanup), 'verifiedAbsence': True}, attestation, retired)

@@ -180,6 +180,12 @@ def package(c, job, script, tenants, *, runid, seconds, run_start_ms, setup_seco
                RUN_START=str(run_start_ms), DURATION=str(w['loadSeconds']), ACCEL='1',
                HOT_FACTOR=str(w.get('hotFactor', 1)),
                SHAPES=','.join(workload_runtime.SHAPES))
+    if 'clientMix' in w:
+        # Range reads land on the deep-history tenants: the history spec's roles over the host-sorted provisioned tenants
+        # (the ordinary roster is a sorted prefix of them when it is partial), as looping_driver.annotate assigns kinds.
+        from workloads import client_mix
+        env['M7_CLIENT_MIX_TARGETS'] = '[]' if planning else json.dumps(client_mix.targets(
+            c['history'], [t['host'] for t in tenants], tenants, provisioned_count=c['tenants']), separators=(',', ':'))
     k.need(all(name in ('BASE_URL', 'TENANTS_FILE', 'RUN_ID') or env.get(name) == value
                for name, value in original_env.items()), 'NATIVE_LOAD_ENVIRONMENT_CONFLICT')
     rendered = copy.deepcopy(job)

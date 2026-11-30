@@ -135,7 +135,7 @@ INSERT INTO {table} VALUES ('{TENANT}','{CONSUMER}-completed',0,
         # new floor gives a definite negative even when older events coalesced.
         def projected(floor, tenant=TENANT):
             return literal(json.dumps([{'kind':'evaluator-work-v2', 'output':{'tenant':tenant,
-                'inputCheckpoint':floor, 'result':{'checkpoint':floor,'properties':{}}, 'frame':{}}}]))
+                'inputCheckpoint':floor, 'result':{'checkpoint':floor,'emitted':[],'requested':[],'properties':{}}}}]))
         self.run_sql(f"""INSERT INTO {checkpoint} VALUES
 ('{TENANT}','{CONSUMER}-completed',1,{projected(1)},2,'{self.digest}',true,
  ARRAY[NULL,NULL,NULL,NULL,NULL,4]::bigint[],ARRAY[NULL,NULL,NULL,NULL,NULL,1]::bigint[],

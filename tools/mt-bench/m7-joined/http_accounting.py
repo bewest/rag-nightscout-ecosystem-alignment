@@ -2,7 +2,7 @@
 import math
 
 SHAPES=('w_sgv','w_devicestatus','w_treatments_v3','r_sgv','r_devicestatus','r_treatments','r_status')
-CATEGORIES=('http_expected','http_refused','http_unexpected','timeout','transport')
+CATEGORIES=('http_expected','http_refused','http_typed_refused','http_unexpected','timeout','transport')
 
 
 def assess(metrics):
@@ -33,7 +33,7 @@ def assess(metrics):
         checks=[sum(statuses.values())==completed,sum(categories.values())==completed,completed<=attempts,
                 statuses['0']==categories['timeout']+categories['transport'],
                 sum(value for status,value in statuses.items() if 400<=int(status)<500)==categories['http_refused']]
-        if outcomes is not None:checks.extend((sum(outcomes.values())==completed,outcomes['accepted']==categories['http_expected'],outcomes['refused']==categories['http_refused'],outcomes['uncertain']==categories['http_unexpected']+categories['timeout']+categories['transport']))
+        if outcomes is not None:checks.extend((sum(outcomes.values())==completed,outcomes['accepted']==categories['http_expected'],outcomes['refused']==categories['http_refused']+categories['http_typed_refused'],outcomes['uncertain']==categories['http_unexpected']+categories['timeout']+categories['transport']))
         reconciled=all(checks)
         result['shapes'][shape]={'attempts':attempts,'completed':completed,'pending':max(0,attempts-completed),
             'responses':completed-statuses['0'],'noResponse':statuses['0'],
@@ -54,7 +54,7 @@ def assess(metrics):
                           'scenario_http_responses', 'scenario_transport_failures'))
     tagged_complete = all(all(fields.values()) for fields in coverage.values())
     result['sourceReconciliation']='UNMEASURED' if not (source_complete and tagged_complete) else 'PASS' if (
-        source['http_reqs']==sum(row['completed'] for row in rows)
+        source['http_reqs']-count('m7_edit_delete_requests')-count('m7_mix_http_requests')==sum(row['completed'] for row in rows)
         and source['scenario_request_attempts']==result['scenario']['attempts']
         and source['scenario_http_responses']==sum(row['responses'] for row in scenario)
         and source['scenario_transport_failures']==sum(row['noResponse'] for row in scenario)) else 'FAIL'

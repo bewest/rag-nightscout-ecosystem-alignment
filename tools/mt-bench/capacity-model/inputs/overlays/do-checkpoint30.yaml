@@ -1,0 +1,4 @@
+# Overlay: lane DO (checkpoint_timeout 15 -> 30 min): clinical full-page images about halve (WV, read-derived).
+meta: {name: do-checkpoint30}
+classes:
+  api_write: {walBytes: 6000, source: 'WV: 83 % of clinical WAL is FPI; about half removed at 30 min (read-derived)', confidence: low}

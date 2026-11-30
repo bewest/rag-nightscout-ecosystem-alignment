@@ -1,0 +1,622 @@
+{
+ "source": "K4 baseline rerun, core e0faa2301, deploy 4b85f3b, harness 8adea73ec7, kind 16 cores (local, CPU-limited)",
+ "points": [
+  {
+   "point": "active-1000",
+   "segment": "steady",
+   "window": [
+    1796026480.304,
+    1796027080.305,
+    600
+   ],
+   "statementBracketS": 600.351320028305,
+   "topology": {
+    "served": 1000,
+    "followers": 300,
+    "active": 1300,
+    "provisioned": 3000,
+    "residents": 3000.0,
+    "kEvaluator": 3,
+    "kRealtime": 1,
+    "apiReplicas": 2,
+    "viewerSockets": 2600,
+    "watchedShareOfServed": 0.9,
+    "probeTenants": 60,
+    "probeEveryMs": 5000
+   },
+   "drivers": {
+    "httpByRoute": {
+     "GET /api/v1/devicestatus/": 16.963025210084034,
+     "GET /api/v1/entries": 15.942857142857141,
+     "GET /api/v1/entries/:spec": 3.335777882352941,
+     "GET /api/v1/profile/": 0.1092436974789916,
+     "GET /api/v1/status": 1.1045897130038456,
+     "GET /api/v1/treatments": 16.968067226890753,
+     "POST /api/v1/devicestatus/": 5.67563025210084,
+     "POST /api/v1/entries/": 4.68235294117647,
+     "POST /api/v1/treatments/": 1.4638655462184873,
+     "POST /api/v3/treatments": 0.64197486075108
+    },
+    "postPerS": 12.463823600246878,
+    "getPerS": 54.42356087266771,
+    "httpPerS": 66.88738447291459,
+    "authChecksPerS": 96.49183414349584,
+    "socketRechecksPerS": 29.604449670581246,
+    "evalAcquisitionsPerS": 11.936134453781513,
+    "evalTimeCyclesPerS": 10.739495798319327,
+    "evalCyclesPerS": 22.670588235294115,
+    "evalFullReadsPerS": 1.7306533113827647,
+    "rtReadsPerS": 7.893711301869992,
+    "rtReadsPerPost": 0.6333298316026903,
+    "evalAcqPerPost": 0.9576623383489709
+   },
+   "measured": {
+    "apiCpuCores": 0.411,
+    "apiWsMiB": 820.132,
+    "evaluatorCpuCores": 1.308,
+    "evaluatorWsMiB": 15905.382,
+    "evaluatorPods": [
+     {
+      "pod": "evaluator-0",
+      "elu": 0.28998099314706255,
+      "cpu": 0.44860694285714237,
+      "cyclesPerS": 7.7445378151260496,
+      "residents": 1036.0,
+      "p95S": 1.508333333333328,
+      "p50S": 0.06699438202247192,
+      "rssMiB": 5342.81796875
+     },
+     {
+      "pod": "evaluator-1",
+      "elu": 0.27703676493435564,
+      "cpu": 0.42677781176470553,
+      "cyclesPerS": 7.436974789915966,
+      "residents": 971.0,
+      "p95S": 1.501999999999994,
+      "p50S": 0.06381138392857143,
+      "rssMiB": 5007.381575520833
+     },
+     {
+      "pod": "evaluator-2",
+      "elu": 0.2755511879435594,
+      "cpu": 0.4239945142857145,
+      "cyclesPerS": 7.4890756302521,
+      "residents": 993.0,
+      "p95S": 1.0940000000000014,
+      "p50S": 0.06416712783619259,
+      "rssMiB": 5157.923860677083
+     }
+    ],
+    "realtimeCpuCores": 0.953,
+    "realtimeWsMiB": 1969.292,
+    "realtimeElu": 0.8056765968582345,
+    "realtimeFrameLagP95S": 1.795195439739413,
+    "realtimePendingTenantsAvg": 7.05,
+    "probeSocketP95S": 2.162,
+    "probeHttpP95S": 0.072,
+    "probeCounts": {
+     "CENSORED": 0,
+     "DELIVERED": 127,
+     "LATE": 0,
+     "MISSING": 0,
+     "UNFOLLOWED": 0
+    },
+    "pgCpuCores": 1.406,
+    "pgWsMiB": 5184.941,
+    "pgBlksHitPerS": 31085.7243697479,
+    "pgBlksReadPerS": 184.9747899159664,
+    "stmtPagesPerS": 25707.25754258749,
+    "stmtCallsPerS": 3262.3531166845087,
+    "stmtExecMsPerS": 807.6169588485935,
+    "stmtWalBPerS": 209315.64703493167,
+    "walLsnBPerS": 231561.8605952585,
+    "walMBPerActiveTenantDay": 15.389957504177183,
+    "httpP95S": {
+     "GET": 0.02363535211319488,
+     "POST": 0.04754476902255061
+    },
+    "nodeCores": 16,
+    "platform": "kind-local"
+   },
+   "classes": {
+    "rt_read": {
+     "callsPerS": 15.787422603739984,
+     "pagesPerS": 7470.59571683551,
+     "walBPerS": 0.0,
+     "execMsPerS": 354.4262191161122,
+     "n": 2
+    },
+    "api_authority": {
+     "callsPerS": 786.54278627677,
+     "pagesPerS": 4583.054801762202,
+     "walBPerS": 0.0,
+     "execMsPerS": 23.709035380032116,
+     "n": 10
+    },
+    "eval_full_read": {
+     "callsPerS": 1.7306533113827647,
+     "pagesPerS": 1534.5281492119732,
+     "walBPerS": 0.0,
+     "execMsPerS": 152.12851306747072,
+     "n": 1
+    },
+    "api_read": {
+     "callsPerS": 658.8042481215041,
+     "pagesPerS": 4031.0563486158417,
+     "walBPerS": 359.4012252522858,
+     "execMsPerS": 69.74011957369513,
+     "n": 57
+    },
+    "api_write": {
+     "callsPerS": 74.21154666221013,
+     "pagesPerS": 2436.470032132245,
+     "walBPerS": 139274.65837179776,
+     "execMsPerS": 80.81868044816251,
+     "n": 15
+    },
+    "eval_cycle": {
+     "callsPerS": 1184.3182088222575,
+     "pagesPerS": 3881.7737585554496,
+     "walBPerS": 67005.90580545971,
+     "execMsPerS": 106.08812300603776,
+     "n": 69
+    },
+    "eval_due_min": {
+     "callsPerS": 10.605456817684372,
+     "pagesPerS": 318.4252180722897,
+     "walBPerS": 155.8037716908659,
+     "execMsPerS": 2.170789511945351,
+     "n": 1
+    },
+    "instrument": {
+     "callsPerS": 5.681673190689713,
+     "pagesPerS": 329.94014236640805,
+     "walBPerS": 32.28776110475795,
+     "execMsPerS": 8.897749860445309,
+     "n": 32
+    },
+    "rt_check": {
+     "callsPerS": 355.02212269634225,
+     "pagesPerS": 690.3324539712183,
+     "walBPerS": 116.41849974895494,
+     "execMsPerS": 5.079068204357806,
+     "n": 28
+    },
+    "eval_sweep": {
+     "callsPerS": 46.08135116400788,
+     "pagesPerS": 284.77658713557815,
+     "walBPerS": 362.17793273070265,
+     "execMsPerS": 3.2908347164238023,
+     "n": 3
+    },
+    "base": {
+     "callsPerS": 123.56764701792012,
+     "pagesPerS": 146.30433392877163,
+     "walBPerS": 2008.9936671466555,
+     "execMsPerS": 1.2678259639107847,
+     "n": 22
+    }
+   }
+  },
+  {
+   "point": "active-2000",
+   "segment": "steady",
+   "window": [
+    1796028165.756,
+    1796028765.756,
+    600
+   ],
+   "statementBracketS": 600.6848621368408,
+   "topology": {
+    "served": 2000,
+    "followers": 300,
+    "active": 2300,
+    "provisioned": 3000,
+    "residents": 3000.0,
+    "kEvaluator": 3,
+    "kRealtime": 1,
+    "apiReplicas": 2,
+    "viewerSockets": 5200,
+    "watchedShareOfServed": 0.9,
+    "probeTenants": 60,
+    "probeEveryMs": 5000
+   },
+   "drivers": {
+    "httpByRoute": {
+     "GET /api/v1/devicestatus/": 16.71596638655462,
+     "GET /api/v1/entries": 14.690756302521006,
+     "GET /api/v1/entries/:spec": 6.667226890756302,
+     "GET /api/v1/status": 2.223529411764706,
+     "GET /api/v1/treatments": 16.71428571428571,
+     "POST /api/v1/devicestatus/": 10.021848739495798,
+     "POST /api/v1/entries/": 7.867226890756301,
+     "POST /api/v1/treatments/": 2.6941176470588233,
+     "POST /api/v3/treatments": 1.322689075630252
+    },
+    "postPerS": 21.905882352941173,
+    "getPerS": 57.01176470588234,
+    "httpPerS": 78.91764705882352,
+    "authChecksPerS": 129.46222703758477,
+    "socketRechecksPerS": 50.54457997876125,
+    "evalAcquisitionsPerS": 19.937815126050417,
+    "evalTimeCyclesPerS": 11.208403361344537,
+    "evalCyclesPerS": 31.147899159663865,
+    "evalFullReadsPerS": 0,
+    "rtReadsPerS": 6.840525305370417,
+    "rtReadsPerPost": 0.3122688780647076,
+    "evalAcqPerPost": 0.9101580481816787
+   },
+   "measured": {
+    "apiCpuCores": 0.525,
+    "apiWsMiB": 1017.312,
+    "evaluatorCpuCores": 1.808,
+    "evaluatorWsMiB": 15941.943,
+    "evaluatorPods": [
+     {
+      "pod": "evaluator-0",
+      "elu": 0.43976295238279806,
+      "cpu": 0.6314199831932753,
+      "cyclesPerS": 10.773109243697478,
+      "residents": 1036.0,
+      "p95S": 5.193121693121691,
+      "p50S": 0.08182947019867551,
+      "rssMiB": 5347.402897135416
+     },
+     {
+      "pod": "evaluator-1",
+      "elu": 0.4175052022409859,
+      "cpu": 0.5833948319327745,
+      "cyclesPerS": 10.285714285714285,
+      "residents": 971.0,
+      "p95S": 3.3658227848101236,
+      "p50S": 0.07924451665312755,
+      "rssMiB": 5026.342578125
+     },
+     {
+      "pod": "evaluator-2",
+      "elu": 0.40799037032797036,
+      "cpu": 0.5798506252100827,
+      "cyclesPerS": 10.0890756302521,
+      "residents": 993.0,
+      "p95S": 3.542993630573246,
+      "p50S": 0.07699167657550535,
+      "rssMiB": 5170.295345052084
+     }
+    ],
+    "realtimeCpuCores": 1.034,
+    "realtimeWsMiB": 2730.144,
+    "realtimeElu": 0.9001987201205852,
+    "realtimeFrameLagP95S": 117.83161622665808,
+    "realtimePendingTenantsAvg": 573.0166666666667,
+    "probeSocketP95S": 160.903,
+    "probeHttpP95S": 0.102,
+    "probeCounts": {
+     "CENSORED": 0,
+     "DELIVERED": 96,
+     "LATE": 34,
+     "MISSING": 0,
+     "UNFOLLOWED": 0
+    },
+    "pgCpuCores": 1.742,
+    "pgWsMiB": 5121.997,
+    "pgBlksHitPerS": 34358.1512605042,
+    "pgBlksReadPerS": 33.53613445378151,
+    "stmtPagesPerS": 28475.0458654033,
+    "stmtCallsPerS": 4386.453140548353,
+    "stmtExecMsPerS": 846.8908908596933,
+    "stmtWalBPerS": 325759.0565940096,
+    "walLsnBPerS": 346884.9495872445,
+    "walMBPerActiveTenantDay": 13.030808541016489,
+    "httpP95S": {
+     "GET": 0.02476311984093511,
+     "POST": 0.06428654292343376
+    },
+    "nodeCores": 16,
+    "platform": "kind-local"
+   },
+   "classes": {
+    "rt_read": {
+     "callsPerS": 13.681050610740835,
+     "pagesPerS": 6454.474291574147,
+     "walBPerS": 0.0,
+     "execMsPerS": 378.6189080592977,
+     "n": 2
+    },
+    "api_authority": {
+     "callsPerS": 1043.8385241963367,
+     "pagesPerS": 5968.955147704727,
+     "walBPerS": 0.0,
+     "execMsPerS": 37.3561278957082,
+     "n": 10
+    },
+    "api_read": {
+     "callsPerS": 819.6943706029873,
+     "pagesPerS": 3852.722360552495,
+     "walBPerS": 618.0445411581327,
+     "execMsPerS": 68.9589732703546,
+     "n": 40
+    },
+    "eval_cycle": {
+     "callsPerS": 1712.2472444888995,
+     "pagesPerS": 5876.628865662736,
+     "walBPerS": 106222.30893753479,
+     "execMsPerS": 214.54802106306613,
+     "n": 72
+    },
+    "api_write": {
+     "callsPerS": 115.3000589254441,
+     "pagesPerS": 3294.1799015225088,
+     "walBPerS": 215825.64697704374,
+     "execMsPerS": 109.08823288786719,
+     "n": 15
+    },
+    "instrument": {
+     "callsPerS": 5.680183096111914,
+     "pagesPerS": 814.2239480784201,
+     "walBPerS": 15.021187595608975,
+     "execMsPerS": 16.41597642384673,
+     "n": 32
+    },
+    "eval_due_min": {
+     "callsPerS": 13.779271830749803,
+     "pagesPerS": 591.3167159506073,
+     "walBPerS": 113.98156390430673,
+     "execMsPerS": 6.411529250628475,
+     "n": 1
+    },
+    "rt_check": {
+     "callsPerS": 479.7074442244833,
+     "pagesPerS": 1111.9191477940792,
+     "walBPerS": 90.31024988214514,
+     "execMsPerS": 8.871553504849295,
+     "n": 28
+    },
+    "eval_sweep": {
+     "callsPerS": 62.79499014810712,
+     "pagesPerS": 367.52715760915464,
+     "walBPerS": 382.2836473406716,
+     "execMsPerS": 5.142358518927127,
+     "n": 3
+    },
+    "base": {
+     "callsPerS": 119.73000242449268,
+     "pagesPerS": 143.0983289544232,
+     "walBPerS": 2491.4594895502237,
+     "execMsPerS": 1.4792099851479001,
+     "n": 22
+    }
+   }
+  },
+  {
+   "point": "active-2690",
+   "segment": "steady",
+   "window": [
+    1796029934.493,
+    1796030528.103765,
+    593
+   ],
+   "statementBracketS": 479.95761013031006,
+   "topology": {
+    "served": 2690,
+    "followers": 300,
+    "active": 2990,
+    "provisioned": 3000,
+    "residents": 3000.0,
+    "kEvaluator": 3,
+    "kRealtime": 1,
+    "apiReplicas": 2,
+    "viewerSockets": 6994,
+    "watchedShareOfServed": 0.9,
+    "probeTenants": 60,
+    "probeEveryMs": 5000
+   },
+   "drivers": {
+    "httpByRoute": {
+     "GET /api/v1/devicestatus/": 18.610357815442562,
+     "GET /api/v1/entries": 15.82054179342315,
+     "GET /api/v1/entries/:spec": 8.966623207301174,
+     "GET /api/v1/status": 2.985528031290743,
+     "GET /api/v1/treatments": 18.608822251195132,
+     "POST /api/v1/devicestatus/": 13.096711574677677,
+     "POST /api/v1/entries/": 10.159930465015211,
+     "POST /api/v1/profile/": 0.005113718673040707,
+     "POST /api/v1/treatments/": 3.566376937563378,
+     "POST /api/v3/treatments": 1.797421410980733
+    },
+    "postPerS": 28.62555410691004,
+    "getPerS": 64.99187309865276,
+    "httpPerS": 93.6174272055628,
+    "authChecksPerS": 151.23210564427333,
+    "socketRechecksPerS": 57.61467843871053,
+    "evalAcquisitionsPerS": 25.66326234970303,
+    "evalTimeCyclesPerS": 13.943488338403593,
+    "evalCyclesPerS": 39.608445603360856,
+    "evalFullReadsPerS": 1.843912840052103,
+    "rtReadsPerS": 7.952785661558053,
+    "rtReadsPerPost": 0.27782119542057343,
+    "evalAcqPerPost": 0.8965158282650699
+   },
+   "measured": {
+    "apiCpuCores": 0.566,
+    "apiWsMiB": 1057.695,
+    "evaluatorCpuCores": 2.174,
+    "evaluatorWsMiB": 15996.067,
+    "evaluatorPods": [
+     {
+      "pod": "evaluator-0",
+      "elu": 0.5023223602590815,
+      "cpu": 0.7461721898305094,
+      "cyclesPerS": 13.684745762711865,
+      "residents": 1036.0,
+      "p95S": 4.593839541547276,
+      "p50S": 0.07966604244694132,
+      "rssMiB": 5390.031808035715
+     },
+     {
+      "pod": "evaluator-1",
+      "elu": 0.48396770713656234,
+      "cpu": 0.7250768427350417,
+      "cyclesPerS": 12.996581196581197,
+      "residents": 971.0,
+      "p95S": 5.797959183673469,
+      "p50S": 0.07630150111785372,
+      "rssMiB": 5029.457759533899
+     },
+     {
+      "pod": "evaluator-2",
+      "elu": 0.4761351666379971,
+      "cpu": 0.6951945203389819,
+      "cyclesPerS": 12.927118644067797,
+      "residents": 993.0,
+      "p95S": 5.477178423236498,
+      "p50S": 0.07396536542412681,
+      "rssMiB": 5172.754858193277
+     }
+    ],
+    "realtimeCpuCores": 1.079,
+    "realtimeWsMiB": 2876.116,
+    "realtimeElu": 0.8999345323251067,
+    "realtimeFrameLagP95S": 165.96852791878172,
+    "realtimePendingTenantsAvg": 815.7394957983194,
+    "probeSocketP95S": 262.533,
+    "probeHttpP95S": 0.397,
+    "probeCounts": {
+     "CENSORED": 0,
+     "DELIVERED": 119,
+     "LATE": 30,
+     "MISSING": 51,
+     "UNFOLLOWED": 0
+    },
+    "pgCpuCores": 1.996,
+    "pgWsMiB": 5256.92,
+    "pgBlksHitPerS": 43300.13675213675,
+    "pgBlksReadPerS": 84.17948717948718,
+    "stmtPagesPerS": 37088.52745384533,
+    "stmtCallsPerS": 5324.2243607851115,
+    "stmtExecMsPerS": 1056.0069998044007,
+    "stmtWalBPerS": 411303.02308656607,
+    "walLsnBPerS": 448483.69118765445,
+    "walMBPerActiveTenantDay": 12.95952873532219,
+    "httpP95S": {
+     "GET": 0.023864057349109555,
+     "POST": 0.046403154593978896
+    },
+    "nodeCores": 16,
+    "platform": "kind-local"
+   },
+   "classes": {
+    "rt_read": {
+     "callsPerS": 15.905571323116106,
+     "pagesPerS": 7321.638256857553,
+     "walBPerS": 0.0,
+     "execMsPerS": 385.78503635920225,
+     "n": 2
+    },
+    "api_authority": {
+     "callsPerS": 1224.5456423546018,
+     "pagesPerS": 6961.806479311385,
+     "walBPerS": 0.0,
+     "execMsPerS": 38.106425775880595,
+     "n": 10
+    },
+    "api_read": {
+     "callsPerS": 966.9937307046573,
+     "pagesPerS": 4412.918881367362,
+     "walBPerS": 825.6583323939971,
+     "execMsPerS": 68.96142471835097,
+     "n": 40
+    },
+    "eval_cycle": {
+     "callsPerS": 2188.782879627182,
+     "pagesPerS": 7872.276468278446,
+     "walBPerS": 144480.51147927987,
+     "execMsPerS": 247.65607007612158,
+     "n": 67
+    },
+    "api_write": {
+     "callsPerS": 150.19451401224404,
+     "pagesPerS": 4236.053261970363,
+     "walBPerS": 262675.82248726237,
+     "execMsPerS": 120.43723854343304,
+     "n": 15
+    },
+    "eval_full_read": {
+     "callsPerS": 1.843912840052103,
+     "pagesPerS": 1528.1745398325145,
+     "walBPerS": 0.0,
+     "execMsPerS": 153.42806583691296,
+     "n": 1
+    },
+    "instrument": {
+     "callsPerS": 5.6921693548275085,
+     "pagesPerS": 1582.4730850580488,
+     "walBPerS": 18.414126192520325,
+     "execMsPerS": 17.616519239489488,
+     "n": 32
+    },
+    "eval_due_min": {
+     "callsPerS": 15.757641592445259,
+     "pagesPerS": 1164.571595912907,
+     "walBPerS": 167.0918395860548,
+     "execMsPerS": 7.494343431753237,
+     "n": 1
+    },
+    "rt_check": {
+     "callsPerS": 555.3219583863581,
+     "pagesPerS": 1367.789542542649,
+     "walBPerS": 54.3256309508684,
+     "execMsPerS": 9.486796612650366,
+     "n": 28
+    },
+    "eval_sweep": {
+     "callsPerS": 80.28208989026851,
+     "pagesPerS": 497.02305988071095,
+     "walBPerS": 619.9589166201847,
+     "execMsPerS": 5.768449330865485,
+     "n": 3
+    },
+    "base": {
+     "callsPerS": 118.90425069935982,
+     "pagesPerS": 143.8022828333967,
+     "walBPerS": 2461.2402742802133,
+     "execMsPerS": 1.2666298797407143,
+     "n": 22
+    }
+   }
+  }
+ ],
+ "evaluatorExtra": [
+  {
+   "point": "attempt2-active-1000",
+   "pods": [
+    {
+     "pod": "evaluator-0",
+     "elu": 0.23157903817774372,
+     "cpu": 0.363334571428572,
+     "cyclesPerS": 7.593277310924369,
+     "residents": 1036.0,
+     "p95S": 0.8786184210526311,
+     "p50S": 0.06169270833333334
+    },
+    {
+     "pod": "evaluator-1",
+     "elu": 0.21980640103821744,
+     "cpu": 0.33988052268907604,
+     "cyclesPerS": 7.3999999999999995,
+     "residents": 971.0,
+     "p95S": 0.6301724137931032,
+     "p50S": 0.05978147762747138
+    },
+    {
+     "pod": "evaluator-2",
+     "elu": 0.2200319034032729,
+     "cpu": 0.3433684991596642,
+     "cyclesPerS": 7.421848739495798,
+     "residents": 993.0,
+     "p95S": 0.7526785714285733,
+     "p50S": 0.058341810783316385
+    }
+   ]
+  }
+ ]
+}

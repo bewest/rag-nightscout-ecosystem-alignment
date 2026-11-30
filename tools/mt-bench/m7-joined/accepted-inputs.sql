@@ -50,8 +50,10 @@ SELECT json_build_object(
   'outputOK', o.projection->0->'output'->>'tenant' = a.tenant_id::text
     AND o.output_restore_generation = l.generation AND o.output_revision > 0
     AND o.output_identity ~ '^[a-f0-9]{64}$' AND o.output_digest ~ '^[a-f0-9]{64}$'
+    -- Contract C2(2): the stored output is the computed results (no browser frame, no window rows).
     AND jsonb_typeof(o.projection->0->'output'->'result'->'properties') = 'object'
-    AND jsonb_typeof(o.projection->0->'output'->'frame') = 'object'
+    AND jsonb_typeof(o.projection->0->'output'->'result'->'emitted') = 'array'
+    AND jsonb_typeof(o.projection->0->'output'->'result'->'requested') = 'array'
     AND (o.projection->0->'output'->>'inputCheckpoint')::bigint BETWEEN 0 AND o.checkpoint
     AND o.projection->0->'output'->>'inputCheckpoint' = o.projection->0->'output'->'result'->>'checkpoint'
 )::text

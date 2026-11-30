@@ -87,6 +87,19 @@ class Identity(unittest.TestCase):
     def write_lines(self,name,rows):
         (self.out/name).write_text(''.join(json.dumps(r)+'\n' for r in rows))
 
+    def test_batched_readback_returns_the_same_tenant_rows(self):
+        # The readback runs as short per-batch transactions (no long snapshot); the union of the batches is the
+        # single read's tenant rows.
+        query = lambda **batch: accepted_inputs.writer_queries(self.config, RUN, inputs=outcomes.sql_inputs(0, **batch))[1]
+        whole = [r for r in self.pg.copy(query().strip().removesuffix(';')) if r['tenant']]
+        parts = []
+        for batch in (dict(tenants=[A]), dict(tenants=[B]), dict(exclude=[A, B])):
+            parts += [r for r in self.pg.copy(query(**batch).strip().removesuffix(';')) if r['tenant']]
+        key = lambda r: r['tenant']
+        self.assertEqual(len(whole), 2)
+        self.assertEqual(sorted(parts, key=key), sorted(whole, key=key))
+        self.assertEqual([r['tenant'] for r in self.pg.copy(query(exclude=[A]).strip().removesuffix(';')) if r['tenant']], [B])
+
     def test_fenced_coalesced_output_and_controlled_losses(self):
         def score(): return outcomes.score(self.out)
         good = score()
@@ -110,6 +123,52 @@ class Identity(unittest.TestCase):
         self.assertIn('durable-coverage-unmeasured',score()['unknowns'])
         print('fresh synthetic reducer control:',json.dumps(good,separators=(',',':')))
 
+    def test_a_retained_body_is_covered_by_the_work_ledger_and_an_unevaluated_write_is_not(self):
+        # Round 4 (C2(2)): unchanged computed results keep the older body (its inputCheckpoint) while the completed
+        # cycle advances the row's checkpoint and clock; the ledger covers every write up to that checkpoint.
+        body = lambda n: (f"projection=jsonb_set(jsonb_set(jsonb_set(projection,'{{0,output,inputCheckpoint}}','{n}'),"
+                          f"'{{0,output,checkpoint}}','{n}'),'{{0,output,result,checkpoint}}','{n}')")
+        self.pg.run_sql(f"UPDATE checkpoint.tenant_consumer_checkpoint SET {body(100)};")
+        self.capture('write-readback.jsonl',self.end)
+        retained = outcomes.score(self.out)
+        self.assertEqual((retained['verdict'], retained['documentCounts']['durable']), ('PASS', {'COVERED':4}), retained)
+        # Red: the completed cycle read only to 102, so the writes stamped 103 and 104 were never evaluated.
+        self.pg.run_sql(f"UPDATE checkpoint.tenant_consumer_checkpoint SET checkpoint=102,{body(102)};")
+        self.capture('write-readback.jsonl',self.end)
+        stale = outcomes.score(self.out)
+        self.assertNotEqual(stale['verdict'], 'PASS', stale)
+        self.assertNotEqual(stale['documentCounts']['durable'], {'COVERED':4}, stale)
+        print('retained-body control:', json.dumps({'retained': retained['documentCounts']['durable'],
+                                                    'unevaluated': stale['documentCounts']['durable'],
+                                                    'verdict': stale['verdict'], 'failures': stale.get('failures')}))
+
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ReadbackTransactions(unittest.TestCase):
+    """No long snapshot: the readback is one short READ ONLY transaction per tenant batch, appended to one sealed file."""
+    def test_snapshot_reads_in_batches(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            tenants = ['%08x-0000-4000-8000-000000000000' % i for i in range(150)]
+            k.write(out/'write-baseline.json', {'identity': ['1', 1, 'db'], 'tenants': {t: ['1', '0'] for t in tenants}})
+            calls = []
+            def read(client, pod, container, query, timeout=None, rows=None):
+                calls.append(query)
+                rows.run(['sh', '-c', 'echo \'{"tenant":null}\''])
+            config = {**writer.CONFIG, 'writerDriven': {'lifecycle': 'lifecycle', 'treatments': 'nsdemo_treatments',
+                                                        'devicestatus': 'nsdemo_devicestatus'}}
+            c = {'completion': config, 'pins': {}}
+            with mock.patch.object(k, 'active_baseline', return_value={'namespace': {'uid': 'u'}}), \
+                 mock.patch.object(k, 'selected_pod', return_value=('pod', 'postgres')), \
+                 mock.patch.object(k, 'devicestatus_layout', return_value=None), \
+                 mock.patch.object(k, 'table_read_seconds', return_value=60), \
+                 mock.patch.object(k, 'postgres_read', side_effect=read):
+                outcomes.snapshot(None, out, c, {}, None, RUN, since=0)
+            self.assertEqual(len(calls), 4)   # 64 + 64 + 22 baseline tenants, then every other tenant
+            self.assertTrue(all(q.count('ANY(') == 4 for q in calls))
+            self.assertEqual(len((out/'write-readback.jsonl').read_text().splitlines()), 4)
+            self.assertFalse((out/'write-readback.collecting').exists())

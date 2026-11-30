@@ -34,7 +34,6 @@
   "pullSecret": "registry-b5nov25",
   "runner": "standard",
   "standard": {
-    "binding": "/mnt/data/nightscout-workspace/worktrees/deploy/5k-render-20261125",
     "caseDefaults": {
       "binding": {
         "apiReplicas": 6,
@@ -72,12 +71,6 @@
               "memory": "1408Mi"
             }
           },
-          "evaluator": {
-            "requests": {
-              "cpu": "700m",
-              "memory": "2903Mi"
-            }
-          },
           "k6": {
             "requests": {
               "cpu": "400m",
@@ -94,18 +87,6 @@
         "roleEnv": {
           "api": [],
           "evaluator": [
-            {
-              "name": "NS_CONSUMER_PASS_PREREAD",
-              "value": "true"
-            },
-            {
-              "name": "NS_EVALUATOR_ORDER",
-              "value": "oldest-first"
-            },
-            {
-              "name": "NS_CONSUMER_ONE_SELECT",
-              "value": "true"
-            },
             {
               "name": "NS_CLINICAL_STAGE_TRACE",
               "value": "0.1"
@@ -125,7 +106,6 @@
       },
       "nodePool": "b10nov25-app"
     },
-    "core": "/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/5k-render-20261125",
     "fixture": {
       "action": "reuse",
       "postgresSize": "100Gi",
@@ -153,8 +133,9 @@
         "anchorUnixMs": 1795626000000,
         "cgmOnlyPercent": 20,
         "cgmOnlyWithoutProfilePercent": 50,
-        "deepHistoryDays": 90,
-        "deepHistoryTenants": 5,
+        "deepHistoryDays": 365,
+        "deepHistoryTenants": 100,
+        "deepTemplateClone": 1,
         "mode": "synthetic-history-looping-2d-v2",
         "phaseSpreadMs": 299000,
         "seed": 20261121
@@ -225,12 +206,14 @@
           "version": 1
         },
         "driverShape": "looping-v2",
+        "httpFollowerEveryMs": 1000,
         "jwtSetupConcurrency": 16,
         "latencyObservation": "offline-v1",
         "loadSeconds": 2400,
         "logicalPollingClients": 26000,
         "pointId": "active-10000",
-        "probeEveryMs": 300000,
+        "probeEveryMs": 5000,
+        "probeTenants": 60,
         "setupSeconds": 382,
         "viewerSetup": {
           "mix": {

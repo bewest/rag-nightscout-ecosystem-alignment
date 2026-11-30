@@ -13,7 +13,8 @@ Targets:
   kind      a local kind cluster: no node selectors
 
 The evaluator and api roleEnv are always the base manifest's standard.caseDefaults.binding.roleEnv (the campaign case
-defaults); a case file cannot carry its own copy.
+defaults); a case file cannot carry its own copy. One exception, for C5(8) density experiments: `evaluator.residentMax`
+(a count) is appended to the evaluator rows as NS_EVALUATOR_RESIDENT_MAX, replacing the binding's rendered limit.
 """
 import copy
 import importlib.util
@@ -38,6 +39,7 @@ POOL_LABEL = 'doks.digitalocean.com/node-pool'
 TOP = {'version', 'name', 'campaign', 'caseName', 'base', 'pins', 'storageLayout', 'tenants', 'slices', 'apiReplicas',
        'pools', 'postgresSizing', 'resources', 'controllerResources', 'postgresSettings', 'evaluator', 'workload', 'population', 'freshCopy', 'store', 'target', 'launch', 'notes', 'storageKeysNamespace',
        'runProfile', 'sets', 'k3', 'stageBounds', 'catalogue', 'rollingRestart', 'points', 'evaluatorTenantsPerSlice'}
+TOP |= {'capacityModel'}   # R5-CM: {scenario, overlays}, the pre-registered capacity prediction (a signal, never a gate)
 # Evaluator K is 1-32 (C5(6)). A case either authors slices.evaluator or gives evaluatorTenantsPerSlice and leaves K to the
 # deploy binding (deploy e7582ab: K = ceil(tenantCount / target), refused above 32); the harness derives the same K.
 MAX_EVALUATOR_K = 32
@@ -56,7 +58,9 @@ def k_case(case):
 
 
 LAUNCH_FIELDS = {'context', 'ownerLabel', 'appHourlyUsd', 'pgHourlyUsd', 'appCount', 'pgCount', 'ceilingUsd', 'port',
-                 'storeCapacityGiB', 'pgTaint'}
+                 'storeCapacityGiB', 'pgTaint', 'appShape', 'pgShape'}
+# Node shapes the paid launcher may create (provider size slugs); the case file names one for each pool.
+LAUNCH_SHAPES = {'g-4vcpu-16gb', 'g-8vcpu-32gb', 'g-16vcpu-64gb', 'm-8vcpu-64gb', 'm-16vcpu-128gb'}
 
 
 class CaseError(ValueError):
@@ -104,7 +108,14 @@ def validate(case):
          and all(type(v) is int and v > 0 for v in slices.values()), 'CASE_SLICES')
     need(target is None or (type(target) is int and target >= 1), 'CASE_EVALUATOR_TENANTS_PER_SLICE')
     need(1 <= evaluator_k(case) <= MAX_EVALUATOR_K, 'CASE_EVALUATOR_K_ABOVE_%d' % MAX_EVALUATOR_K)
-    need(case['evaluator'] == {'roleEnv': 'campaign-defaults'}, 'CASE_EVALUATOR_ENV_MUST_BE_CAMPAIGN_DEFAULTS')
+    evaluator = case['evaluator']
+    need(isinstance(evaluator, dict) and evaluator.get('roleEnv') == 'campaign-defaults'
+         and set(evaluator) <= {'roleEnv', 'residentMax'}, 'CASE_EVALUATOR_ENV_MUST_BE_CAMPAIGN_DEFAULTS')
+    # C5(8) density experiments (signals only): the evaluator resident limit below the tenants a slice owns. Core
+    # evaluator-config.js accepts 1-999999; the deploy binding lets a roleEnv row of the same name replace its rendered
+    # residentMax (deploy 4b85f3b components.libsonnet:77, check/profiles.test.js:219).
+    need('residentMax' not in evaluator or (type(evaluator['residentMax']) is int and 1 <= evaluator['residentMax'] <= 999999),
+         'CASE_EVALUATOR_RESIDENT_MAX')
     pins = case['pins']
     need({'core', 'deploy', 'harness', 'builder', 'appImage', 'postgresImage', 'controllerImage'} <= set(pins), 'CASE_PINS')
     for part in ('core', 'deploy'):
@@ -122,6 +133,7 @@ def validate(case):
         # The paid launcher's admission is derived from the case file (paid_launcher.admission), never from a prior attempt.
         need(isinstance(launch, dict) and set(launch) == LAUNCH_FIELDS, 'CASE_LAUNCH_FIELDS')
         need(all(isinstance(launch[k], str) and launch[k] for k in ('context', 'ownerLabel', 'pgTaint')), 'CASE_LAUNCH_TEXT')
+        need(launch['appShape'] in LAUNCH_SHAPES and launch['pgShape'] in LAUNCH_SHAPES, 'CASE_LAUNCH_SHAPE')
         need(all(type(launch[k]) in (int, float) and launch[k] > 0 for k in
                  ('appHourlyUsd', 'pgHourlyUsd', 'appCount', 'pgCount', 'ceilingUsd', 'port', 'storeCapacityGiB')), 'CASE_LAUNCH_NUMBERS')
     else:
@@ -165,6 +177,10 @@ def validate(case):
         except ValueError:
             need(False, 'CASE_ROLLING_RESTART')
         need(case.get('runProfile', 'service-envelope') == 'service-envelope', 'CASE_ROLLING_RESTART_NEEDS_VIEWERS')
+    if 'capacityModel' in case:
+        spec = case['capacityModel']
+        need(isinstance(spec, dict) and set(spec) <= {'scenario', 'overlays'} and isinstance(spec.get('scenario'), str)
+             and isinstance(spec.get('overlays', []), list) and all(isinstance(o, str) for o in spec.get('overlays', [])), 'CASE_CAPACITY_MODEL')
     if k_case(case):
         validate_k(case)
     else:
@@ -332,6 +348,11 @@ def build_manifest(case, *, check_git=True):
     if 'postgresSizing' in case:
         binding['postgresSizing'] = case['postgresSizing']
     binding['roleEnv'] = campaign_env
+    if 'residentMax' in case['evaluator']:
+        # C5(8): appended after the campaign rows; the binding drops its rendered row of the same name. The campaign
+        # roleEnv itself still may not set it (evaluator_env.role_env above).
+        binding['roleEnv'] = dict(campaign_env, evaluator=[*campaign_env['evaluator'],
+                                  {'name': 'NS_EVALUATOR_RESIDENT_MAX', 'value': str(case['evaluator']['residentMax'])}])
     if case['storageLayout'] == 'lean':
         binding['storageKeysNamespace'] = case['storageKeysNamespace']
     # Explicit request overrides are case inputs (never silent): they are written to the manifest and to verify.json.
@@ -349,12 +370,22 @@ def build_manifest(case, *, check_git=True):
     need(layout == case['storageLayout'], 'CASE_STORAGE_LAYOUT_BUILDER:' + layout)
     # A fixture image (fixture-files) is built for one roster size; its restore refuses any other.
     need(builder.get('tenants', case['tenants']) == case['tenants'], 'CASE_FIXTURE_TENANTS')
+    # The restore refuses a history spec other than the fixture key's generator (restore.cjs FIXTURE_FILES_SPEC) only
+    # once the cluster is up; a receipt from fixture-files/receipt.py carries that generator, so the case refuses it here.
+    if 'generator' in builder:
+        spec = {k: v for k, v in (profile.get('history') or {}).items() if k != 'anchorUnixMs'}
+        need(spec == builder['generator'], 'CASE_FIXTURE_HISTORY_SPEC')
     if k_case(case):
         # (a) the fixture's catalogue ledgers are the ones the case was frozen with (the freeze notice's digests); the
         # restore itself refuses a database whose ledgers differ (restore.cjs FIXTURE_FILES_CATALOGUE).
         need(builder.get('catalogue') == case['catalogue'], 'CASE_CATALOGUE_MISMATCH')
     if check_git:
         subprocess.run(['git', '-C', str(HERE), 'merge-base', '--is-ancestor', source['harness'], pins['harness']], check=True)
+        # A pinned checkout is a local path (the render reads it and the controller image carries it at the same path):
+        # it must exist and stand at its commit, or the case is refused before anything is rendered.
+        for part in ('core', 'deploy'):
+            head = subprocess.run(['git', '-C', pins[part]['checkout'], 'rev-parse', 'HEAD'], capture_output=True, text=True)
+            need(head.returncode == 0 and head.stdout.strip() == pins[part]['commit'], 'CASE_PIN_CHECKOUT_' + part.upper())
     s['freshCopy'] = options = fresh_options(case, builder, s.get('freshCopy'))
     # Store.
     if 'store' in case:

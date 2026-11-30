@@ -51,7 +51,7 @@ def case(tmp, kind='paid', layout='document', builder_layout=None, fixture_tenan
         c['storageKeysNamespace'] = 'nsdemo_storagekeys'
     if kind == 'paid':
         c['launch'] = {'context': 'ctx', 'ownerLabel': 'owner-1', 'appHourlyUsd': 0.75, 'pgHourlyUsd': 1.0, 'appCount': 3,
-                       'pgCount': 1, 'ceilingUsd': 20, 'port': 18426, 'storeCapacityGiB': 64, 'pgTaint': 'k=v:NoSchedule'}
+                       'pgCount': 1, 'appShape': 'g-16vcpu-64gb', 'pgShape': 'm-16vcpu-128gb', 'ceilingUsd': 20, 'port': 18426, 'storeCapacityGiB': 64, 'pgTaint': 'k=v:NoSchedule'}
     if kind == 'prepaid':
         c['target'] = {'kind': 'prepaid', 'nodes': {'big': 'big-1', 'small': 'small-1'},
                        'placement': {'controller': 'big', 'store': 'small', 'postgres': 'big', 'loadJob': 'small'},
@@ -117,6 +117,58 @@ class CaseFile(unittest.TestCase):
         Path(self.tmp.name, 'base.json').write_text(json.dumps(poisoned))
         with self.assertRaisesRegex(Exception, 'RESIDENT_MAX'):
             case_file.build_manifest(c, check_git=False)
+
+    def test_resident_max_lands_last_on_the_evaluator_and_other_names_stay_refused(self):
+        # C5(8): the one case-level evaluator row, after the campaign rows (the binding drops its rendered row).
+        c = case(self.tmp.name)
+        c['evaluator'] = {'roleEnv': 'campaign-defaults', 'residentMax': 600}
+        env = case_file.build_manifest(c, check_git=False)['standard']['caseDefaults']['binding']['roleEnv']
+        self.assertEqual(env['evaluator'], ENV['evaluator'] + [{'name': 'NS_EVALUATOR_RESIDENT_MAX', 'value': '600'}])
+        self.assertEqual((env['api'], env['realtime']), ([], []))
+        for bad in ({'roleEnv': 'campaign-defaults', 'residentMax': 0}, {'roleEnv': 'campaign-defaults', 'residentMax': '600'},
+                    {'roleEnv': 'campaign-defaults', 'residentMax': 600, 'NODE_OPTIONS': '--max-old-space-size=1'},
+                    {'roleEnv': [{'name': 'NS_CONSUMER_ONE_SELECT', 'value': 'false'}]}, {'residentMax': 600}):
+            red = case(self.tmp.name)
+            red['evaluator'] = bad
+            with self.assertRaisesRegex(case_file.CaseError, 'CASE_EVALUATOR_'):
+                case_file.validate(red)
+        # The campaign roleEnv still may not set it, with or without the case field.
+        poisoned = base()
+        poisoned['standard']['caseDefaults']['binding']['roleEnv']['evaluator'].append({'name': 'NS_EVALUATOR_RESIDENT_MAX', 'value': '9'})
+        c = case(self.tmp.name)
+        Path(self.tmp.name, 'base.json').write_text(json.dumps(poisoned))
+        c['evaluator'] = {'roleEnv': 'campaign-defaults', 'residentMax': 600}
+        with self.assertRaisesRegex(Exception, 'RESIDENT_MAX'):
+            case_file.build_manifest(c, check_git=False)
+
+    def test_a_receipt_generator_must_equal_the_history_spec(self):
+        c = case(self.tmp.name)
+        b = base()
+        b['standard']['profile']['history'] = {'anchorUnixMs': 1, 'mode': 'm', 'deepHistoryTenants': 100}
+        Path(self.tmp.name, 'base.json').write_text(json.dumps(b))
+        receipt = json.loads(Path(self.tmp.name, 'builder.json').read_text())
+        receipt['generator'] = {'mode': 'm', 'deepHistoryTenants': 100}
+        Path(self.tmp.name, 'builder.json').write_text(json.dumps(receipt))
+        case_file.build_manifest(c, check_git=False)
+        receipt['generator']['deepHistoryTenants'] = 5
+        Path(self.tmp.name, 'builder.json').write_text(json.dumps(receipt))
+        with self.assertRaisesRegex(case_file.CaseError, 'CASE_FIXTURE_HISTORY_SPEC'):
+            case_file.build_manifest(c, check_git=False)
+
+    def test_a_pinned_checkout_must_stand_at_its_commit(self):
+        import subprocess
+        repo = str(case_file.HERE)
+        head = subprocess.run(['git', '-C', repo, 'rev-parse', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
+        c = case(self.tmp.name)
+        receipt = json.loads(Path(self.tmp.name, 'builder.json').read_text())
+        receipt['source'] = {'core': head, 'deploy': head, 'harness': head}
+        Path(self.tmp.name, 'builder.json').write_text(json.dumps(receipt))
+        c['pins'].update(core={'checkout': repo, 'commit': head}, deploy={'checkout': repo, 'commit': head}, harness=head)
+        case_file.build_manifest(c)
+        missing = copy.deepcopy(c)
+        missing['pins']['deploy']['checkout'] = str(Path(self.tmp.name) / 'removed-worktree')
+        with self.assertRaisesRegex(case_file.CaseError, 'CASE_PIN_CHECKOUT_DEPLOY'):
+            case_file.build_manifest(missing)
 
     def test_prepaid_pins_named_nodes_and_creates_no_provider_pool(self):
         m = self.manifest(kind='prepaid')
@@ -199,6 +251,8 @@ class CaseFile(unittest.TestCase):
             for edit, code in ((lambda x: x.pop('launch'), 'CASE_LAUNCH_FIELDS'),
                                (lambda x: x['launch'].pop('port'), 'CASE_LAUNCH_FIELDS'),
                                (lambda x: x['launch'].update(ceilingUsd=0), 'CASE_LAUNCH_NUMBERS'),
+                               (lambda x: x['launch'].update(appShape='g-1vcpu-1gb'), 'CASE_LAUNCH_SHAPE'),
+                               (lambda x: x['launch'].update(pgShape=None), 'CASE_LAUNCH_SHAPE'),
                                (lambda x: x['launch'].update(context=''), 'CASE_LAUNCH_TEXT')):
                 bad = copy.deepcopy(c)
                 edit(bad)

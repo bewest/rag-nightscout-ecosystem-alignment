@@ -721,7 +721,9 @@ def execute(d, c, objects, client, load=False, recovery=False):
         k.write(probe_roster, workload_runtime.check_probe_roster(c, rows, tenants, k.need))
     argv = [node, str(d / 'probe.cjs'), '--base', c['baseUrl'], '--tenants', probe_roster, '--runid', runid,
             '--per', '2', '--clients', str(settings['logicalPollingClients']), *k.viewer_plan.setup_args(viewer_workload), '--window', str(settings['loadSeconds']),
-            '--probeEvery', str(settings['probeEveryMs'] if load else 1000), '--restart', '0', '--evalTimeout', '120',
+            '--probeEvery', str(settings['probeEveryMs'] if load else 1000),
+            *(['--probeTenants', str(settings['probeTenants'])] if load and 'probeTenants' in settings else []),
+            '--restart', '0', '--evalTimeout', '120',
             '--out', str(out / 'probe.json'), '--signal', str(out / '.window')]
     import plannable
     role = c['roles']['realtime']
@@ -751,7 +753,8 @@ def execute(d, c, objects, client, load=False, recovery=False):
     if identity_run:
         capture_identities()
     if offline_latency:
-        argv += ['--frameLedger', str(out / 'viewer-frames.jsonl'), '--viewerDrainUntil', str(out / '.restart'),
+        argv += [*(['--httpFollowerEvery', str(settings['httpFollowerEveryMs'])] if 'httpFollowerEveryMs' in settings else []),
+                 '--frameLedger', str(out / 'viewer-frames.jsonl'), '--viewerDrainUntil', str(out / '.restart'),
                  '--drainAfterAcceptMs', str(1000 * workload_runtime.DRAIN_AFTER_ACCEPT_SECONDS),
                  '--witnessSql', 'off' if mode == 'offline-v1' else 'on']
     started = time.time()
@@ -762,7 +765,7 @@ def execute(d, c, objects, client, load=False, recovery=False):
     cancel = threading.Event()
     midpoint_failure = []
     restarter = None
-    wal = None
+    wal = statements = None
     def capture_midpoint():
         while not cancel.wait(.1):
             if (out / '.window').exists():
@@ -785,6 +788,11 @@ def execute(d, c, objects, client, load=False, recovery=False):
             # WAL over the window, a K receipt signal (wal_lsn.py): LSN reads while the load runs.
             import wal_lsn
             wal = wal_lsn.Sampler(lambda query: k.sql(d, c, objects, query, client), out).start()
+            # pg_stat_statements snapshots, started here (before the window) so statement_window can bracket its start.
+            # Read as the local superuser (every role's statements and text; no grant) in database `postgres`, where the
+            # deploy's labMetrics hook creates the extension (never in the application database).
+            import statement_sampler
+            statements = statement_sampler.Sampler(lambda query: k.sql(d, c, objects, query, client, database='postgres'), out).start()
             work_until = k.timestamp(c['deadlines']['workUntil'])
             priming_began = time.monotonic()
             while not (out / '.window').exists():
@@ -887,6 +895,8 @@ def execute(d, c, objects, client, load=False, recovery=False):
         finish_backlog_sampler(out, backlog)
         if wal is not None:
             wal.stop()
+        if statements is not None:
+            statements.stop()
         if identity_run:
             capture_identities(stage_since_ms(out))
         if load:
@@ -933,6 +943,8 @@ def execute(d, c, objects, client, load=False, recovery=False):
         finish_backlog_sampler(out, backlog)
         if wal is not None:
             wal.stop()
+        if statements is not None:
+            statements.stop()
         if observer is not None:
             observer.close()
         log.close()
@@ -1201,6 +1213,19 @@ def assess_stage(d, out, c, objects, client):
         state = outcomes.get('verdict','UNMEASURED')
         if state != 'PASS':
             errors.append(k.Refused('K8S_WRITE_OUTCOMES_'+state, state))
+    if out.name == 'load' and c.get('workload', {}).get('logicalPollingClients', 0) > 0:
+        # C5(1) delivered stage (maintainer ruling 2026-11-30): the black-box probe's marks as its follower sockets
+        # received them, on the probe's own clock (probe_latency.py). No stored frame and no database read.
+        import probe_latency
+        delivered = measure(lambda: probe_latency.score(out, runid))
+        if 'rows' in delivered:
+            with (out/'probe-latency-rows.jsonl').open('x') as stream:
+                stream.writelines(json.dumps(row) + '\n' for row in delivered.pop('rows'))
+        k.write(out/'probe-latency.json', delivered)
+        summary['probeDelivered'] = delivered
+        state = delivered.get('verdict', 'UNMEASURED')
+        if state != 'PASS':
+            errors.append(k.Refused('K8S_PROBE_DELIVERED_'+state, state))
     summary['clinical'].update(clinical_detail)
     if out.name == 'load' and 'code' in summary['loadFunctionalChecks'] and (out/'load-functional.json').is_file():
         summary['loadFunctionalChecks'] = {**k.document(out/'load-functional.json'), **summary['loadFunctionalChecks']}

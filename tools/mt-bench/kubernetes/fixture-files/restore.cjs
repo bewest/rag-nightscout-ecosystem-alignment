@@ -4,20 +4,33 @@
 //   2. The target's catalogue ledgers and heap columns must equal the manifest's; its active roster must be the manifest's.
 //   3. Secondary indexes are dropped, the lean key and label tables and every domain file are copied with
 //      `zstd -dc | node shift.cjs | psql \copy` (streams files at a time), indexes rebuilt, indexed witnesses checked.
-//   4. Tenant clocks and evaluator pending marks advance; the product's device-status seal job runs; serving-role witness.
+//   4. Tenant clocks and evaluator pending marks advance; serving-role witness.
+// Device status is sealed at restore (C5(5), clarified 2026-11-30). Staged (the default): each file is copied into an
+// unlogged staging table that takes resend_order from the heap's own sequence; rows on or after the product's hot
+// horizon go to the heap, and every earlier tenant-day is encoded by the product's `encode()` from PostgreSQL's jsonb
+// text, as the seal job's foldDay does, straight into devicestatus_days (no hot row written and deleted).
+// FIXTURE_SEAL=product loads every row hot and runs the product's seal job instead: the sealer qualification
+// (qualify-sealer.sh) restores both ways and compares them.
 // Inputs (Kubernetes Job paths by default): FIXTURE_REQUEST, FIXTURE_DIR, FIXTURE_PG_HOST, FIXTURE_ADMIN_PASSWORD_FILE,
 // FIXTURE_SERVING_URL_FILE. The receipt is the last stdout line.
 const { spawn } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { pipeline } = require('node:stream/promises');
+const { Transform } = require('node:stream');
+const { StringDecoder } = require('node:string_decoder');
+const { to: copyTo, from: copyFrom } = require('pg-copy-streams');
 const c = require('./common.cjs');
+const dayOf = require('./day.cjs');
 
 const { Client } = c.app('node_modules/pg');
 const env = process.env;
 const DIR = env.FIXTURE_DIR || '/fixture';
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const canonical = value => JSON.stringify(value, Object.keys(value).sort());
+const SEAL = env.FIXTURE_SEAL || 'staged';
+const STAGE = 'fixture_stage';
 
 function run (command, args, options = {}) {
   return new Promise((resolve, reject) => {
@@ -114,7 +127,8 @@ function expected (manifest, domain, shiftMs) {
   }));
 }
 
-async function witness (db, domain, selection, byTenant, roster, storageKeysNamespace) {
+// SEALED (staged seal): per tenant id, the count and first and last time of its members encoded outside the heap.
+async function witness (db, domain, selection, byTenant, roster, storageKeysNamespace, sealed = new Map()) {
   const key = selection.timeKey;
   const scoped = selection.tenantColumn + '=' + (selection.lean ? 'k.tenant_key' : 'b.id');
   const edge = order => `(SELECT ${key}::text FROM ${selection.heap}
@@ -128,6 +142,9 @@ async function witness (db, domain, selection, byTenant, roster, storageKeysName
   const cast = key === '"date"' || key === 'created_ms' ? val => val === null ? null : Number(val) : val => val;
   for (const row of result.rows) {
     const want = byTenant.get(row.id);
+    const s = sealed.get(row.id);
+    if (s) Object.assign(row, { n: row.n + s.count, first: row.first === null || s.first < row.first ? s.first : row.first,
+      last: row.last === null || s.last > row.last ? s.last : row.last });
     c.requireThat(row.n === want.count && (!key || (cast(row.first) === want.first && cast(row.last) === want.last)),
       'WITNESS_' + domain.toUpperCase());
     measured.push({ count: row.n, first: want.first, last: want.last, role: want.role, kind: want.kind });
@@ -146,6 +163,81 @@ async function witness (db, domain, selection, byTenant, roster, storageKeysName
 function witnessTenants (manifest, roster) {
   const populated = new Set(manifest.tenants.filter(t => t.seeded && (t.domains?.entries?.count ?? 0) > 0).map(t => t.id));
   return roster.filter(id => populated.has(id)).slice(0, 2);
+}
+
+// COPY text format: a backslash escapes the next character.
+const ESCAPED = { b: '\b', f: '\f', n: '\n', r: '\r', t: '\t', v: '\v' };
+const unescapeText = text => text.includes('\\') ? text.replace(/\\(.)/g, (_, ch) => ESCAPED[ch] ?? ch) : text;
+
+// One staging table's tenant-days before the horizon, in (tenant, day) order, encoded and copied into devicestatus_days.
+async function encodeStage (stage, days, pg, horizon, tally) {
+  const { encode } = c.app('lib/storage/devicestatus-days');
+  const source = new Client({ ...pg, port: Number(pg.port), user: 'postgres', application_name: 'nightscout-fixture-restore' });
+  const sink = new Client({ ...pg, port: Number(pg.port), user: 'postgres', application_name: 'nightscout-fixture-restore' });
+  await source.connect(); await sink.connect();
+  try {
+    await source.query("SET work_mem='256MB'");
+    const utf8 = new StringDecoder('utf8');
+    let rest = '', group = null;
+    const close = push => {
+      if (!group) return;
+      const s = encode(group.members);
+      c.requireThat(new Set(s.ids.map(id => id.toString('hex'))).size === s.count, 'DEVICESTATUS_SEAL_DUPLICATE_MEMBER');
+      push(c.csv([Number(group.tenant), group.day, c.csvValue(s.body), c.csvValue(s.ids, 'bytea[]'),
+        c.csvValue(s.identifiers, 'text[]'), s.maxSrvModified, s.minSrvModified, s.count]));
+      const t = tally.get(group.tenant) ?? { count: 0, days: 0, first: group.first, last: group.last };
+      tally.set(group.tenant, { count: t.count + s.count, days: t.days + 1,
+        first: group.first < t.first ? group.first : t.first, last: group.last > t.last ? group.last : t.last });
+      group = null;
+    };
+    const line = (text, push) => {
+      const [tenant, day, order, createdAt, doc] = text.split('\t');
+      // The product's devicestatus_day_of, mirrored (day.cjs): the day of every sealed member is its created_at's.
+      c.requireThat(dayOf(unescapeText(createdAt)) === day, 'DEVICESTATUS_DAY');
+      if (group && (group.tenant !== tenant || group.day !== day)) close(push);
+      group ??= { tenant, day, members: [], first: createdAt, last: createdAt };
+      group.members.push({ text: unescapeText(doc), resend_order: order });
+      if (createdAt < group.first) group.first = createdAt;
+      if (createdAt > group.last) group.last = createdAt;
+    };
+    const rows = new Transform({
+      transform (chunk, _, done) {
+        try {
+          const lines = (rest + utf8.write(chunk)).split('\n');
+          rest = lines.pop();
+          for (const text of lines) line(text, row => this.push(row));
+          done();
+        } catch (error) { done(error); }
+      },
+      flush (done) {
+        try { if (rest) line(rest, row => this.push(row)); close(row => this.push(row)); done(); } catch (error) { done(error); }
+      }
+    });
+    await pipeline(source.query(copyTo(`COPY (SELECT tenant, day, resend_order, doc->>'created_at', doc::text FROM ${stage}
+      WHERE day < '${horizon}' ORDER BY tenant, day) TO STDOUT`)), rows,
+    sink.query(copyFrom(`COPY ${days} (tenant,day,body,ids,identifiers,max_srv_modified,min_srv_modified,count) FROM STDIN WITH (FORMAT csv)`)));
+  } finally {
+    await source.end(); await sink.end();
+  }
+}
+
+// The staged seal after the copy: hot rows into the heap, sealed days encoded, the seal locks the job would leave, staging
+// dropped. Returns the sealed members per tenant id for the witness.
+async function stageSeal (db, pick, stages, keys, pg, streams) {
+  const horizon = new Date(Date.now() - c.app('lib/storage/devicestatus-sealing').HOT_MS).toISOString().slice(0, 10);
+  let hot = 0;
+  for (const stage of stages) {
+    hot += (await db.query(`INSERT INTO ${pick.heap} (tenant,doc,day,resend_order) SELECT tenant,doc,day,resend_order
+      FROM ${stage} WHERE day >= $1::date`, [horizon])).rowCount;
+  }
+  const tally = new Map();
+  await pool(stages, streams, stage => encodeStage(stage, c.relation(pick.namespace, 'devicestatus_days'), pg, horizon, tally));
+  const ids = new Map((await db.query('SELECT tenant_key::text AS key, tenant_id::text AS id FROM ' + keys +
+    ' WHERE tenant_key = ANY($1::int[])', [[...tally.keys()]])).rows.map(row => [row.key, row.id]));
+  await db.query('INSERT INTO ' + c.relation(pick.namespace, 'tenant_seal_lock') + ' (tenant_id) SELECT unnest($1::uuid[])', [[...ids.values()]]);
+  await db.query('DROP SCHEMA ' + STAGE + ' CASCADE');
+  await db.query('ANALYZE ' + c.relation(pick.namespace, 'devicestatus_days'));
+  return { horizon, hot, sealed: new Map([...tally].map(([key, row]) => [ids.get(key), row])) };
 }
 
 async function servingWitness (db, connectionString, entries, keys) {
@@ -178,6 +270,7 @@ async function main () {
   c.app('lib/storage/tenant-scope').setTenancyMode('multi');
   const start = performance.now();
   const cfg = input();
+  c.requireThat(['staged', 'product'].includes(SEAL), 'SEAL_MODE');
   const timings = {};
   let t = performance.now();
   const { manifest, manifestSha256 } = await verifyFiles(cfg);
@@ -222,7 +315,10 @@ async function main () {
     c.requireThat(clocks.length === cfg.roster.length, 'CLOCK_ROSTER');
     const original = new Map(clocks.map(row => [row.tenant_id, Number(row.last_stamp)]));
     // Server stamps stay above every commissioned clock: one offset for all rows, so no per-row database work.
-    const srvShiftMs = Math.max(shiftMs, Math.max(...original.values()) - manifest.buildAnchorUnixMs);
+    // A stated floor (srvStampFloorUnixMs) makes two restores' server stamps equal (the sealer qualification).
+    const floor = cfg.srvStampFloorUnixMs ?? 0;
+    c.requireThat(Number.isSafeInteger(floor), 'SRV_STAMP_FLOOR');
+    const srvShiftMs = Math.max(shiftMs, Math.max(...original.values(), floor) - manifest.buildAnchorUnixMs);
     const savedIndexes = {};
     for (const d of c.DOMAINS) {
       const heap = domains[d].heap;
@@ -252,12 +348,29 @@ async function main () {
     const sealedDomain = c.DOMAINS.find(d => domains[d].sealed);
     const seal = c.app('scripts/seal-devicestatus');
     if (sealedDomain) await seal.ensurePartitions(db, { namespace: domains[sealedDomain].namespace });
+    const work = manifest.files.filter(f => f.domain).sort((a, b) => b.rows - a.rows);
+    // Staged seal: one unlogged staging table per device-status file, numbered from the heap's resend_order sequence.
+    const staging = new Map();
+    if (sealedDomain && SEAL === 'staged') {
+      const sequence = (await db.query('SELECT pg_get_serial_sequence($1, $2) AS name', [domains[sealedDomain].heap, 'resend_order'])).rows[0].name;
+      await db.query('CREATE SCHEMA ' + STAGE);
+      for (const [i, file] of work.filter(f => f.domain === sealedDomain).entries()) {
+        staging.set(file, STAGE + '.devicestatus_' + i);
+        await db.query(`CREATE UNLOGGED TABLE ${STAGE}.devicestatus_${i} (tenant integer NOT NULL, doc jsonb NOT NULL, day date NOT NULL,
+          resend_order bigint NOT NULL DEFAULT nextval('${sequence}'))`);
+      }
+    }
     t = performance.now();
     const options = { shiftMs, srvShiftMs, buildAnchorUnixMs: manifest.buildAnchorUnixMs };
-    const work = manifest.files.filter(f => f.domain).sort((a, b) => b.rows - a.rows);
     const copied = await pool(work, cfg.streams, file =>
-      copyFile(file, domains[file.domain].heap, file.columns, { ...options, columns: file.columns }, pg));
+      copyFile(file, staging.get(file) ?? domains[file.domain].heap, file.columns, { ...options, columns: file.columns }, pg));
     timings.copySeconds = (performance.now() - t) / 1000;
+    let staged = null;
+    if (staging.size) {
+      t = performance.now();
+      staged = await stageSeal(db, domains[sealedDomain], [...staging.values()], c.relation(bindings.storageKeys, 'storage_tenant_keys'), pg, cfg.streams);
+      timings.sealSeconds = (performance.now() - t) / 1000;
+    }
 
     t = performance.now();
     const results = {};
@@ -285,7 +398,8 @@ async function main () {
       const daySeconds = (performance.now() - mark) / 1000;
       const files = copied.filter(([file]) => file.domain === d);
       mark = performance.now();
-      const witnessed = await witness(db, d, pick, expected(manifest, d, shiftMs), cfg.roster, bindings.storageKeys);
+      const witnessed = await witness(db, d, pick, expected(manifest, d, shiftMs), cfg.roster, bindings.storageKeys,
+        d === sealedDomain && staged ? staged.sealed : undefined);
       results[d] = { documents: manifest.documents[d], files: files.length,
         copySeconds: files.reduce((sum, [, seconds]) => sum + seconds, 0), rebuiltIndexes: savedIndexes[d].length, indexSeconds,
         analyzeSeconds, ...(pick.sealed ? { daySeconds } : {}), witnessSeconds: (performance.now() - mark) / 1000, ...witnessed };
@@ -301,19 +415,23 @@ async function main () {
     for (const [i, tenant] of seeded.entries()) await writer.mark(db.query.bind(db), pending, tenant.id, { floor: floors[i], at: pendingAtMs });
     await db.query('COMMIT');
     timings.indexAndWitnessSeconds = (performance.now() - t) / 1000;
-    // The product's seal job: every row stays readable exactly once, hot or sealed.
+    // Every row stays readable exactly once, hot or sealed.
     if (sealedDomain) {
-      t = performance.now();
       const pick = domains[sealedDomain];
-      const owner = new URL('postgres://' + pg.host + ':' + pg.port + '/' + pg.database);
-      owner.username = 'postgres'; owner.password = pg.password;
-      const job = await seal.sealAll({ ownerConnectionString: owner.toString(), connectionString: servingUrl, namespace: pick.namespace });
+      let job = null;
+      if (SEAL === 'product') {
+        t = performance.now();
+        const owner = new URL('postgres://' + pg.host + ':' + pg.port + '/' + pg.database);
+        owner.username = 'postgres'; owner.password = pg.password;
+        job = await seal.sealAll({ ownerConnectionString: owner.toString(), connectionString: servingUrl, namespace: pick.namespace });
+        timings.sealSeconds = (performance.now() - t) / 1000;
+      }
       const hot = (await db.query(`SELECT count(*)::int AS n FROM ${pick.heap}`)).rows[0].n;
       const sealed = (await db.query(`SELECT COALESCE(sum(count),0)::int AS n, count(*)::int AS days FROM ${c.relation(pick.namespace, 'devicestatus_days')}`)).rows[0];
       c.requireThat(hot + sealed.n === manifest.documents[sealedDomain], 'DEVICESTATUS_SEAL_CENSUS');
-      results[sealedDomain].seal = { tenants: job.tenants, sealed: job.sealed, partitionsCreated: job.created.length,
-        partitionsDropped: job.dropped.length, hot, sealedDocuments: sealed.n, sealedTenantDays: sealed.days };
-      timings.sealSeconds = (performance.now() - t) / 1000;
+      results[sealedDomain].seal = { mode: SEAL, ...(job ? { tenants: job.tenants, sealed: job.sealed, partitionsCreated: job.created.length,
+        partitionsDropped: job.dropped.length } : { tenants: staged.sealed.size, sealed: sealed.n, horizon: staged.horizon }),
+      hot, sealedDocuments: sealed.n, sealedTenantDays: sealed.days };
     }
     const isolation = await servingWitness(db, servingUrl, domains.entries, witnessTenants(manifest, cfg.roster));
     return { version: 1, status: 'LOADED', streams: cfg.streams, history: { ...cfg.spec, anchorUnixMs: anchor },

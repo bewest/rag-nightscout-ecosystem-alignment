@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "kind": "m7-client-mix",
+  "name": "client-mix-v1",
+  "basis": "Round-5 client mix (lane R5-WM). Each class rides on an existing k6 scenario's iterations by a deterministic modulus; the seven scenarios, the driver plan and the roster codec are unchanged. Labels: sourced = a corpus record id or an AID-model line (aid = artifacts/plannable-scale-20261121/aid-model/RESULTS.md); assumed = no corpus or census rate. No rate here is measured. Requires driverShape looping-v2.",
+  "documentation": {
+    "uploads": {
+      "label": "sourced",
+      "sources": ["aid §2"],
+      "note": "Loop, Trio, AAPS and CGM-only uploads are the existing looping-v2 shape (entries 1 per cycle; devicestatus 1.35, 2, 1 and 1 per cycle; treatments 1 request per 400 s). Not part of this file. Connector pass-through (connect-sink-write) is owned by the vcpool connector stage."
+    },
+    "editDelete": {
+      "field": "editDeletePercent",
+      "defaultPercent": 1.5,
+      "label": "assumed",
+      "sources": ["xdripswift-delete-by-date-in", "aaps-treatments-edit-delete", "trio-delete-by-id"],
+      "note": "Owned by R5-X, not driven from this file: 1.5 percent of w_sgv and w_treatments_v3 iterations run a create and delete (v1 entries by date $in), a v3 create, PATCH and DELETE by identifier, or a v1 delete by find[id][$eq], on throwaway rows marked RUN_ID-ed. Shapes are sourced; the share is assumed (no corpus or census rate). Operations alternate rather than following the writer family. Edits are seconds old; sealed-day edits are not exercised. Set the share with workload.editDeletePercent (0 turns it off)."
+    },
+    "notDriven": [
+      "Trio and AAPS network-restored backlog (m7-joined/looping-backlog.js is its own scenario)",
+      "web socket edits (ns-client-socket-edits): socket writes; the database side is counted by k_instr.socket_edit_delete",
+      "Glooko checkpoint device-status deletes (connector stage)",
+      "xDrip iOS 365-day import (xdripswift-import)",
+      "AAPS 100-day first load (once per install)"
+    ]
+  },
+  "classes": {
+    "v3_last_modified": {
+      "family": "AAPS",
+      "label": "assumed",
+      "shapeLabel": "sourced",
+      "sources": ["aid §1 AAPS \"Reads\" (NSClientV3Plugin.kt:362-379,1153-1167)"],
+      "cadence": "one chain per AAPS devicestatus post (300 s) for the polling share",
+      "pollingShare": 0.5,
+      "note": "Websocket off. The polling share is assumed. lastModified has no corpus record (aid §1 only). Profile and food history are omitted in steady state (only fetched when lastModified changes; assumed).",
+      "ops": {
+        "v3_status": {"method": "GET", "path": "/api/v3/status", "auth": "v3-jwt"},
+        "v3_last_modified": {"method": "GET", "path": "/api/v3/lastModified", "auth": "v3-jwt"}
+      }
+    },
+    "v3_history": {
+      "family": "AAPS",
+      "label": "assumed",
+      "shapeLabel": "sourced",
+      "sources": ["aaps-history-entries", "aaps-history-treatments", "aaps-history-devicestatus"],
+      "chainWith": "v3_last_modified",
+      "sinceSeconds": 300,
+      "limit": 500,
+      "note": "Runs in the same chain as v3_last_modified (the share lives there). sinceMs is the iteration's nominal time minus sinceSeconds (assumed).",
+      "ops": {
+        "v3_entries_history": {"method": "GET", "path": "/api/v3/entries/history/{sinceMs}?limit={limit}", "auth": "v3-jwt"},
+        "v3_treatments_history": {"method": "GET", "path": "/api/v3/treatments/history/{sinceMs}?limit={limit}", "auth": "v3-jwt"},
+        "v3_devicestatus_history": {"method": "GET", "path": "/api/v3/devicestatus/history/{sinceMs}?limit={limit}", "auth": "v3-jwt"}
+      }
+    },
+    "range_read": {
+      "family": "followers and reports",
+      "label": "assumed",
+      "shapeLabel": "sourced",
+      "sources": ["loopfollow-stats-entries", "loopfollow-treatments", "ns-report-entries", "ns-report-treatments", "ns-report-devicestatus"],
+      "cadence": "rides on r_status iterations; population rate per op, targets are deep-history tenants",
+      "note": "LoopFollow statistics: 14 days once per tenant-day, 90 days once per tenant-week. Nightscout report: one report per tenant-week is 14 chunks of 14 days across three routes (42 requests), so each route is 2 requests per tenant-day. Rates are assumed (no census). A rate above the host per-tenant cadence (r_status) is refused.",
+      "ops": {
+        "lf14_entries": {"method": "GET", "path": "/api/v1/entries.json?find[dateString][$gte]={fromIso}&find[type][$ne]=cal&count={count}", "auth": "v1-token", "spanDays": 14, "chunks": 1, "count": 16128, "perTenantPerDay": 1},
+        "lf14_treatments": {"method": "GET", "path": "/api/v1/treatments.json?find[created_at][$gte]={fromIso}&find[created_at][$lte]={toIso}&count={count}", "auth": "v1-token", "spanDays": 14, "chunks": 1, "count": 5000, "perTenantPerDay": 1},
+        "lf90_entries": {"method": "GET", "path": "/api/v1/entries.json?find[dateString][$gte]={fromIso}&find[type][$ne]=cal&count={count}", "auth": "v1-token", "spanDays": 90, "chunks": 1, "count": 103680, "perTenantPerDay": 0.142857},
+        "lf90_treatments": {"method": "GET", "path": "/api/v1/treatments.json?find[created_at][$gte]={fromIso}&find[created_at][$lte]={toIso}&count={count}", "auth": "v1-token", "spanDays": 90, "chunks": 1, "count": 9000, "perTenantPerDay": 0.142857},
+        "report_entries": {"method": "GET", "path": "/api/v1/entries.json?find[date][$gte]={fromMs}&find[date][$lt]={toMs}&count={count}", "auth": "v1-token", "spanDays": 14, "chunks": 14, "count": 10000, "perTenantPerDay": 2},
+        "report_treatments": {"method": "GET", "path": "/api/v1/treatments.json?find[created_at][$gte]={fromIso}&find[created_at][$lt]={toIso}&count={count}", "auth": "v1-token", "spanDays": 14, "chunks": 14, "count": 1000, "perTenantPerDay": 2},
+        "report_devicestatus": {"method": "GET", "path": "/api/v1/devicestatus.json?find[created_at][$gte]={fromIso}&find[created_at][$lt]={toIso}", "auth": "v1-token", "spanDays": 14, "chunks": 14, "count": 0, "perTenantPerDay": 2}
+      }
+    },
+    "backlog": {
+      "family": "Loop",
+      "label": "assumed",
+      "shapeLabel": "sourced",
+      "sources": ["aid §1 \"Network-restored backlog\""],
+      "cadence": "rides on w_treatments_v3 iterations; one event per everySeconds per run, replayed for the next Loop tenant in round-robin order",
+      "everySeconds": 1800,
+      "gapCycles": 900,
+      "statusChunk": 25,
+      "note": "75 hour catch-up (3 days and 3 hours, so the oldest statuses cross the 72 hour hot horizon): one SGV array POST (900), one dose array POST, statuses 1.35 per cycle in POSTs of 25; the three types fire together, then the remaining statuses in order. Rows are marked RUN_ID-bl. The frequency is assumed (population estimate 1 per Loop tenant per 90 days, set above it so a 30 minute point exercises the fold path once).",
+      "ops": {
+        "bl_entries": {"method": "POST", "path": "/api/v1/entries", "auth": "v1-token"},
+        "bl_treatments": {"method": "POST", "path": "/api/v1/treatments", "auth": "v1-token"},
+        "bl_devicestatus": {"method": "POST", "path": "/api/v1/devicestatus", "auth": "v1-token"}
+      }
+    }
+  }
+}

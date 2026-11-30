@@ -269,3 +269,26 @@ metadata can differ. A finite arm requires all its rows to remain visible in the
 entries window through its work deadline. Choose a new shared anchor and fresh fixtures if the
 pair ages out. Physical footprint, ordinary request count, acknowledgement latency and clinical
 completion remain measurements for the selected candidate.
+
+## Client mix (client-mix-v1)
+
+[client-mix-v1.json](client-mix-v1.json) is the round-5 client mix as data: per class (`v3_last_modified`, `v3_history`,
+`range_read`, `backlog`) the family, ops with path templates, spans, counts, limits, the nominal rate, a `label` and the
+`sources`. **`sourced`** means a corpus record id or an AID-model line (`aid §n`); **`assumed`** means no corpus or census rate.
+Shapes are sourced; every rate in the file is assumed, and none is measured. Select it with `workload.clientMix:
+"client-mix-v1"` (or an inline object of the same schema) on a `looping-v2` case; absent, the generator and its environment are
+unchanged. `client_mix.py` validates strictly (unknown keys refuse, op names `^[a-z0-9_]{1,40}$`, rates finite and not
+negative), builds `M7_CLIENT_MIX` and the deep-tenant targets, and computes the read-derived offered rates.
+
+**Piggyback rule.** The seven k6 scenarios stay as they are; each class rides on an existing scenario's iterations by a
+deterministic modulus (header of `capacity/k6/workload.js`): the v3 chain after an AAPS tenant's devicestatus post 0 for the polling
+share (hash of the roster index); range reads on `r_status` iterations, aimed at the `deep`-history tenants
+(`M7_CLIENT_MIX_TARGETS`, from `native_load.package`), refused when an op's rate exceeds the host per-tenant cadence
+(`M7_CLIENT_MIX_RATE`); the Loop backlog on `w_treatments_v3` iterations, rows marked `RUN_ID-bl`. Edits and deletes stay on
+`editDeletePercent` (R5-X); the file records that row as documentation only. Counters: `m7_mix_requests{mix_class,op,status_class}`,
+`m7_mix_http_requests` (subtracted in `http_accounting.py`), `m7_mix_events`, `m7_mix_documents`; the receipt key `workloadClasses`
+reduces them. These are signals, not gates.
+
+**Red control.** The same case with `editDeletePercent: 0`, the v3 `pollingShare` 0 and every range-read `perTenantPerDay` 0
+issues none of those requests (the counters publish as zeros); uploads and the backlog stay nonzero.
+Tests: `m7-joined/test_client_mix_k6.py`, `kubernetes/test_client_mix.py`.

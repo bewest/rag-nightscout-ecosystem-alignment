@@ -1,0 +1,20 @@
+# 3k paid sizing (round-5 delta candidate, read-derived costs), DOKS dedicated g- nodes (platform factor 1.5, ASSUMED),
+# planned peak = nominal x mix peakFactor, T1 at peak with 0.8 headroom. Two mixes: the readiness case (K5 mix, all
+# 2,690 served + 300 followers active; peak 1.5 assumed) and the provisional production mix (all 3,000 active).
+include: [inputs/cost-table.yaml, inputs/fitted-k4r2.json, inputs/overlays/round5-freeze.yaml, inputs/overlays/ev.yaml, inputs/overlays/n1-debounce.yaml, inputs/overlays/gf.yaml, inputs/overlays/do-checkpoint30.yaml, inputs/nodes-do.yaml]
+topology: {tenants: 3000, kEvaluator: 4, kRealtime: 2, apiReplicas: 2, appNode: g-16vcpu-64gb, pgNode: g-8vcpu-32gb,
+           pgNodeCandidates: [g-4vcpu-16gb, g-8vcpu-32gb, g-16vcpu-64gb, g-32vcpu-128gb], minAppNodes: 2}
+question: {kind: k-for-n}
+sweep:
+  - name: 3k readiness case (K5 mix, 2,990 active, peak 1.5 assumed)
+    include: [inputs/mixes/k4-looping-v2.yaml, inputs/mixes/k5-delta-additions.yaml]
+    set: {topology.activeTenants: 2990, mix.peakFactor: {value: 1.5, label: assumed}}
+  - name: 3k production (provisional mix, all active)
+    include: [inputs/mixes/provisional-production.yaml]
+    set: {topology.activeShare: 1.0}
+  - name: 3k readiness case on g-8 app nodes
+    include: [inputs/mixes/k4-looping-v2.yaml, inputs/mixes/k5-delta-additions.yaml]
+    set: {topology.activeTenants: 2990, mix.peakFactor: {value: 1.5, label: assumed}, topology.appNode: g-8vcpu-32gb}
+  - name: 3k production on g-8 app nodes
+    include: [inputs/mixes/provisional-production.yaml]
+    set: {topology.activeShare: 1.0, topology.appNode: g-8vcpu-32gb}

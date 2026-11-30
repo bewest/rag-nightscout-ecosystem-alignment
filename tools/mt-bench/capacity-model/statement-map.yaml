@@ -1,0 +1,44 @@
+# Statement -> operation-class map for pg_stat_statements receipts (first matching rule wins).
+# Used by receipt_drivers.py to attribute in-window statement pages, calls and WAL to the cost-table classes.
+# A class's "driver" (cost-table.yaml) is the rate its unit cost is divided by.
+# role: pg_stat_statements role name ('*' any); match: Python regex on the first 200 chars of the statement text;
+# minPagesPerCall: optional lower bound (splits the full window read from the tail read of the same text).
+default: unmapped
+rules:
+  # instrument (harness sampler, psql cursors): excluded from product cost
+  - {role: postgres, class: instrument}
+  # evaluator full window reads (self-check, first load): 818-887 pages/call at K4
+  - {role: nsdemo_evaluator, match: '^WITH w AS MATERIALIZED', minPagesPerCall: 500, class: eval_full_read}
+  # evaluator scheduler scans that grow with all tenants (review C G1; min(work_due_at) removed by B2 in round 5)
+  - {role: nsdemo_evaluator, match: 'min\(work_due_at\)', class: eval_due_min}
+  - {role: nsdemo_evaluator, match: '^SELECT tenant_id::text AS tenant,(contract_digest,)?work_version', class: eval_sweep}
+  - {role: nsdemo_evaluator, class: eval_cycle}
+  - {role: nsdemo_lifetime_evaluator, class: eval_cycle}
+  - {role: nsdemo_outbox, class: eval_cycle}
+  - {role: nsdemo_suppression, class: eval_cycle}
+  # realtime window read (+ its label map read): per realtime read
+  - {role: nsdemo_realtime, match: '^WITH w AS MATERIALIZED', class: rt_read}
+  - {role: nsdemo_realtime, match: '^SELECT t\.tenant_key, l\.label_key', class: rt_read}
+  # realtime per-hint check (clock scan, settings, operation window): per write-clock move
+  - {role: nsdemo_realtime, class: rt_check}
+  - {role: nsdemo_lifetime_realtime, class: rt_check}
+  - {role: nsdemo_display_reader, class: rt_check}
+  # api authority work: per authenticated request and per socket recheck
+  - {role: nsdemo_api, match: '^SELECT NOT EXISTS', class: api_authority}
+  - {role: nsdemo_api, match: '^SELECT c\.anonymous_roles', class: api_authority}
+  - {role: nsdemo_api, match: 'operation-window-current', class: api_authority}
+  - {role: nsdemo_api, match: '^SELECT version::text,paused,suspended FROM "nsdemo_control"\.tenant_activity', class: api_authority}
+  - {role: nsdemo_lifetime_api, class: api_authority}
+  # api write path: per accepted POST
+  - {role: nsdemo_api, match: '^(INSERT|UPDATE|DELETE|WITH binding|WITH inserted|WITH deleted|WITH updated)', class: api_write}
+  - {role: nsdemo_api, match: 'write_clock|FOR UPDATE|writer-pending-mark|devicestatus-sealed-read|devicestatus_days', class: api_write}
+  # api reads: per GET
+  - {role: nsdemo_api, class: api_read}
+  # fixed background (registry follow, vault pool, activity reader, ui)
+  - {role: '*', class: base}
+
+# Statements whose own call rate is a driver (not a cost class): receipt_drivers.py sums callsPerS over matching rows.
+driverStatements:
+  authChecks: {role: nsdemo_api, match: '^SELECT NOT EXISTS'}                 # one per authenticated request and per socket recheck
+  rtReads: {role: nsdemo_realtime, match: '^WITH w AS MATERIALIZED'}          # realtime window reads
+  evalFullReads: {role: nsdemo_evaluator, match: '^WITH w AS', minPagesPerCall: 500}   # evaluator full window reads (self-check, first load)

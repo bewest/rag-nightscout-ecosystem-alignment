@@ -37,10 +37,17 @@ CREATE TABLE syn_checkpoint.tenant_consumer_checkpoint (tenant_id uuid, consumer
 """
 
 
-def completed_row(*, checkpoint, observed, completed, restore, result_generation, digest=DIGEST):
-    output = {'tenant': TENANT, 'inputCheckpoint': checkpoint, 'checkpoint': checkpoint,
-              'result': {'checkpoint': checkpoint, 'progress': 'level-window', 'generation': str(result_generation),
-                         'properties': {}}, 'frame': {}}
+def completed_row(*, checkpoint, observed, completed, restore, result_generation, digest=DIGEST, round3_body=False,
+                  input_checkpoint=None):
+    # Round 4 (contract C2(2), core typed-checkpoint.js): the stored output is the computed results, with no
+    # browser frame and no window rows. round3_body: the frame-carrying body without the computed alarm results.
+    # input_checkpoint: a retained body (unchanged computed results) from an earlier cycle; the row's checkpoint moves on.
+    body = checkpoint if input_checkpoint is None else input_checkpoint
+    result = {'checkpoint': body, 'progress': 'level-window', 'generation': str(result_generation), 'properties': {}}
+    output = {'tenant': TENANT, 'inputCheckpoint': body, 'checkpoint': body,
+              'result': result, **({'frame': {}} if round3_body else {})}
+    if not round3_body:
+        result.update(emitted=[], requested=[])
     projection = json.dumps([{'kind': 'evaluator-work-v2', 'output': output}])
     return (f"INSERT INTO syn_checkpoint.tenant_consumer_checkpoint VALUES ('{TENANT}','{CONFIG['consumer']}',{checkpoint},"
             f"ARRAY[{observed},1,1,1,NULL,1],ARRAY[{completed},1,1,1,NULL,1],2,'{digest}',true,'{projection}',1,"
@@ -76,6 +83,11 @@ class WriterSQL(unittest.TestCase):
     def test_covered_when_completed_clock_reaches_the_observed_floor_at_the_tenant_generation(self):
         self.assertEqual(run_case(1, completed_row(checkpoint=101, observed=910, completed=910, restore=1,
                                                    result_generation=1)), {'ON_TIME': 1})
+
+    def test_an_output_without_the_computed_results_is_not_covered(self):
+        # Red control for the round-4 output check: a frame and no computed alarm results proves nothing.
+        self.assertEqual(run_case(1, completed_row(checkpoint=101, observed=910, completed=910, restore=1,
+                                                   result_generation=1, round3_body=True)), {'UNMEASURED': 1})
 
     def test_completed_clock_below_the_floor_is_not_covered(self):
         self.assertEqual(run_case(1, completed_row(checkpoint=101, observed=910, completed=909, restore=1,

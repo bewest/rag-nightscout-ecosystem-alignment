@@ -59,6 +59,17 @@ class LoopingV2(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'WORKLOAD_DRIVER_SHAPE'):
             runtime.validate(dict(w, driverShape='looping-backlog-v1'), need)
 
+    def test_edit_delete_share_is_on_for_looping_v2_and_configurable(self):
+        w = {'workloadMix': 'realistic-v1', 'driverShape': 'looping-v2', 'loadSeconds': 1800, 'logicalPollingClients': 0,
+             'probeEveryMs': 300000}
+        self.assertEqual(runtime.environment(w, {}, need)['M7_EDIT_DELETE_PERCENT'], '1.5')
+        self.assertEqual(runtime.environment(dict(w, editDeletePercent=2), {}, need)['M7_EDIT_DELETE_PERCENT'], '2.0')
+        self.assertNotIn('M7_EDIT_DELETE_PERCENT', runtime.environment(dict(w, editDeletePercent=0), {}, need))
+        self.assertNotIn('M7_EDIT_DELETE_PERCENT', runtime.environment(dict(w, driverShape='looping-v1'), {}, need))
+        for bad in (-1, 11, 'x', None, True):
+            with self.assertRaisesRegex(ValueError, 'WORKLOAD_EDIT_DELETE_PERCENT'):
+                runtime.validate(dict(w, editDeletePercent=bad), need)
+
     def test_active_prefix_uses_client_kinds_from_the_whole_seed(self):
         base = profile.read(profile.HERE / 'realistic-1000.json')
         base['history'] = looping_driver.reference_spec_v2()

@@ -1,0 +1,8 @@
+# K4 baseline rerun shape (round 4 cost table, K4 mix): 1,000 / 2,000 / 2,690 served + 300 followers, kind 16 cores.
+include: [inputs/cost-table.yaml, inputs/fitted-k4r2.json, inputs/mixes/k4-looping-v2.yaml, inputs/nodes-do.yaml]
+topology: {tenants: 3000, kEvaluator: 3, kRealtime: 1, apiReplicas: 2, appNode: kind-16, pgNode: kind-16, minAppNodes: 1}
+question: {kind: predict}
+sweep:
+  - {name: k4-1000, set: {topology.activeTenants: 1300}}
+  - {name: k4-2000, set: {topology.activeTenants: 2300}}
+  - {name: k4-2690, set: {topology.activeTenants: 2990}}
