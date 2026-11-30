@@ -9,7 +9,8 @@
 // unlogged staging table that takes resend_order from the heap's own sequence; rows on or after the product's hot
 // horizon go to the heap, and every earlier tenant-day is encoded by the product's `encode()` from PostgreSQL's jsonb
 // text, as the seal job's foldDay does, straight into devicestatus_days (no hot row written and deleted).
-// FIXTURE_SEAL=product loads every row hot and runs the product's seal job instead.
+// FIXTURE_SEAL=product loads every row hot and runs the product's seal job instead: the sealer qualification
+// (qualify-sealer.sh) restores both ways and compares them.
 // Inputs (Kubernetes Job paths by default): FIXTURE_REQUEST, FIXTURE_DIR, FIXTURE_PG_HOST, FIXTURE_ADMIN_PASSWORD_FILE,
 // FIXTURE_SERVING_URL_FILE. The receipt is the last stdout line.
 const { spawn } = require('node:child_process');
@@ -314,7 +315,10 @@ async function main () {
     c.requireThat(clocks.length === cfg.roster.length, 'CLOCK_ROSTER');
     const original = new Map(clocks.map(row => [row.tenant_id, Number(row.last_stamp)]));
     // Server stamps stay above every commissioned clock: one offset for all rows, so no per-row database work.
-    const srvShiftMs = Math.max(shiftMs, Math.max(...original.values()) - manifest.buildAnchorUnixMs);
+    // A stated floor (srvStampFloorUnixMs) makes two restores' server stamps equal (the sealer qualification).
+    const floor = cfg.srvStampFloorUnixMs ?? 0;
+    c.requireThat(Number.isSafeInteger(floor), 'SRV_STAMP_FLOOR');
+    const srvShiftMs = Math.max(shiftMs, Math.max(...original.values(), floor) - manifest.buildAnchorUnixMs);
     const savedIndexes = {};
     for (const d of c.DOMAINS) {
       const heap = domains[d].heap;

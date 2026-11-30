@@ -92,6 +92,22 @@ no `VACUUM` is owed, and the heap's index rebuild and day check cover the hot ro
 members per tenant; the census still requires hot + sealed = the manifest's count. `FIXTURE_SEAL=product` loads every row
 hot and runs the product's seal job instead.
 
+**Sealer qualification**, once per sealer identity (core `devicestatus-days.js`, `devicestatus-sealing.js`,
+`catalogue-encoder.js`, `scripts/seal-devicestatus.js`; the catalogue ledgers; the encoder version; Node; this restore's
+`restore.cjs`, `common.cjs`, `day.cjs`, `shift.cjs`):
+
+```bash
+tools/mt-bench/kubernetes/fixture-files/qualify-sealer.sh "$TOOL" "$SMALL_FIXTURE" "$OUT/qualification"
+```
+
+It restores the fixture twice at one anchor and one server-stamp floor (`FIXTURE_SRV_FLOOR`, the request's
+`srvStampFloorUnixMs`: server stamps otherwise follow each run's commissioning clock) with one stream (so
+`resend_order` is deterministic), product then staged,
+compares every table (row count and a digest of its sorted row digests) and sequence of the device-status and storage-key
+namespaces, and writes `receipt.json`: `status` `EQUIVALENT` or `DIFFERENT` (exit 1, with the differing lines),
+`identitySha256`, the identity, and both runs' seal and restore seconds. The product seal seconds are C5(4)'s seal-time
+signal. A run that straddles the horizon's UTC day can differ; run it again.
+
 The paid controller's load-only stage (`fresh_copy.py`, `freshCopy.image`) runs this Job; the case file's
 `pins.builder.receipt` names the fixture image. `receipt.py` writes that receipt from the built directory and the pushed
 image (checksums, manifest, image id, the image's own manifest digest); `build-local.sh` runs it, with the image build
