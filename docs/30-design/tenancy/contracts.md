@@ -145,8 +145,15 @@ single-site MongoDB behaviour is unchanged.*
   - The window role's name and declaration (S4a step 1).
   - The jitter bound for reconnect storms: accepted 2026-11-29 as a constant, 0–1000 ms on a tenant's cold first read,
     only while every refresh slot is busy.
-  - For the freeze: a general api→realtime `changed` hint from the existing post-commit sender, so frames follow any
-    write without waiting for the evaluator's wake.
+  - A general api→realtime `changed` hint from the existing post-commit sender, so frames follow any write without
+    waiting for the evaluator's wake. *Deferred to K5 (2026-11-30):* it changes latency only; reopen if K5's realtime
+    frame lag p95 under load, with realtime K ≥ 2, exceeds C5(2)'s display level.
+  - *Candidate, recorded (maintainer, 2026-11-30):* an authority-changed hint from the same post-commit helper to
+    `realtime[slice(t)]`, which then rechecks that tenant's sockets at once, so the periodic socket recheck becomes a
+    slower resync (no version column, no change capture: the hint carries no data). It would make socket revocation
+    prompt (today ≤ 45 s; single site never rechecks) and remove most socket credential rechecks (about 49 of 143
+    verification reads per second at K4's 2,690, measured). Judged on K5's numbers beside the `changed` hint. HTTP keeps
+    reading authority per request (option A of the round-5 authority question; `authority-recheck-deferred` stands).
   - *Approved for round 5 (maintainer, 2026-11-30; now in C2(5)):* window re-reads are debounced per tenant as single site coalesces
     its data reload (leading edge, 1 s wait, 5 s maximum wait; `lib/server/bootevent.js:361-385` at official
     `ca1652d60`), beside the existing one-in-flight guard of (5).
@@ -249,6 +256,12 @@ single-site MongoDB behaviour is unchanged.*
       *Not needed (2026-11-29):* the in-round code fix reads the existing date indexes with `FETCH FIRST … WITH TIES`
       and orders the ties in SQL on the bounded set: entries 23 / 22 / 22 pages, treatments 40 / 42 / 36 (measured,
       core `9738a5ba3`). Kept here as a record; reopen only if a client sends the query and pages grow.
+    - *Admitted for round 5 (maintainer, 2026-11-30):* partial `(tenant_id) WHERE activated` on
+      `tenant_lifecycle_recommission`, for the per-request credential verification's previous-profile check
+      (`lib/secrets/legacy-postgres.js:19-20`), which otherwise scans every tenant's recommission rows: 16 / 22 / 190
+      pages at 0 / 300 / 9,000 rows of other tenants, 18 with the index (measured, FORCE RLS, NOBYPASSRLS login). Key
+      `uuid_eq`, leakproof; predicate a boolean column (C3(1) clarification); read policy unchanged. One entry per
+      activated recommission. `idx_scan` evidence is owed from the round-5 campaign.
 
 ## <a id="c4-record-identity-writes"></a>C4 — Record identity and the write contract
 
