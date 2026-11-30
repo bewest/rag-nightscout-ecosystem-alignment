@@ -433,8 +433,11 @@ single-site MongoDB behaviour is unchanged.*
 3. **Device status:** one copy per row in the resident window. The fitted-status variant is not built, because the
    Glooko checkpoint deletes inside the window.
 4. **Memory plan:** requests are refitted from median use; the heap ceiling is set at a measured growth factor over
-   the live set. An active-tenant limit is brought to the maintainer, with the numbers, only after EV4's non-resident
-   measurement.
+   the live set. Every owned tenant stays resident; the resident maximum is sized to the busiest slice. No active-tenant
+   limit is proposed: EV4 measured the non-resident cost (Open) and eviction would save about 3.8 MiB per resident
+   while every cycle of an evicted tenant pays that cost. Idle eviction (`evictAfterMs`) has no effect in serve mode
+   (read-derived, core `e0faa2301` `evaluator-runtime.js:307`); revisit only after a dormant-tenant census shows memory,
+   not the main thread, is the limit.
 5. **No worker threads.** The evaluator scales by slices and by cost per cycle; plugins run unchanged, and incremental
    evaluation inside plugins is not pursued. Multitenant offers no `dbsize`.
 6. **Settings:** a slow safety-net re-read of every tenant's settings, plus change-driven reads.
@@ -448,5 +451,7 @@ single-site MongoDB behaviour is unchanged.*
 - **Consolidates:** `stateful-evaluator-resident-window`, `evaluator-memory-round4`,
   `evaluator-residency-measure-then-cap`, `evaluator-switches-adopted` (mechanism half), `evaluator-scaling-strategy`,
   `dbsize-out-of-multitenant-initial`, `evaluator-settings-safety-net`.
-- **Open:** the non-resident cost, measured by EV4 on the integrated head after the projection removal of C2(2)
-  (corrected 2026-11-29: `evaluator-residency-measure-then-cap` said S4b's head, before the frame left the checkpoint).
+- **Closed 2026-11-29:** the non-resident cost, measured once by EV4 on `e0faa2301` (warm cache, local): +44–121 ms
+  Node CPU and +46–58 ms PostgreSQL CPU per evaluation, 11–74× the pages and 3.7–4.7× the time to output of a resident
+  cycle, identical output; history depth adds little (the full read is bounded by the 2-day window). Live heap
+  3.757 MiB per resident at 256 residents, flat against 128.
