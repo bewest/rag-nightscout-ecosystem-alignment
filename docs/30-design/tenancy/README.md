@@ -2,19 +2,18 @@
 
 *Living contributor and operator index. Architecture and planning references checked against the [component contracts](contracts.md), 2026-11-30.*
 
-Start with [How multitenant Nightscout works](how-multitenant-nightscout-works.md). It follows one write from the public API to a follower, then uses that path to explain how to plan capacity, rollouts and recovery. For table ownership and restore boundaries, see the [database diagrams](../../../site/pages/multitenant-database-design.html) and [SQL guide](sql-and-migration-architecture.md).
+Start with the [runtime topology](runtime-topology.md). Follow one accepted upload to the evaluator and its followers, then see how changing replica counts affects delivery. For table ownership and restore boundaries, see the [database diagrams](../../../site/pages/multitenant-database-design.html) and [SQL guide](sql-and-migration-architecture.md).
 
-The [component contracts](contracts.md) own the rules in force. Use the [decisions index](decisions-in-force.md) for topics outside those clauses. [Programme status](../../00-overview/PROGRAMME-STATUS.md) identifies the current candidate and its qualification. The [dashboard](multitenant-delivery-dashboard.md) records milestone decisions and the [queue](../../../queue/QUEUE.md) tracks individual work items.
+The [component contracts](contracts.md) own the rules in force. Use the [decisions index](decisions-in-force.md) for topics outside those clauses. A design can be adopted before it is built. A measurement qualifies the candidate, workload and deployment it exercised.
 
 ## State, sequencing and decisions
 
-| Document | Owns |
+| Question | Where to look |
 |---|---|
-| [Delivery dashboard](multitenant-delivery-dashboard.md) | Generated milestone claims and the acceptance ledger. Edit the queue and `multitenant-delivery-status.json`, then `make queue`. |
-| [Delivery roadmap](multitenant-delivery-roadmap.md#milestones-and-continuous-integration) | Delivery boundaries and the M0–M5, M6a–M6d and M7 promotion criteria. |
-| [Completion schedule](multitenant-integration-batching-plan-2026-11-06.md#5-current-completion-schedule-adopted-2026-11-06) | November batch sequence and [completion-focused coordination](multitenant-integration-batching-plan-2026-11-06.md#completion-focused-coordination). |
-| [M5/M6 decision index](m5-m6-decision-list.md) | Settled M5/M6 policy questions from the November 10 review. |
-| [Production critical path](production-critical-path.md) | Production closure criteria, diagnostic/acceptance sequencing and conditional topology/HA decisions; current measurements are in the execution log. |
+| What is integrated, what is still open, and what runs next? | [Programme status](../../00-overview/PROGRAMME-STATUS.md) for the current candidate and sequence. The [work queue](../../../queue/QUEUE.md) records each item’s claim, gates and blockers. |
+| How does a change reach a measured candidate? | [C7 round process](contracts.md#c7-round-process) for scoped effect tests, review and integrated qualification. [Dated coordinator rulings](execution-log.md) record adjustments for individual rounds. |
+| What closes a milestone or qualifies a deployment? | [Delivery roadmap](multitenant-delivery-roadmap.md#milestones-and-continuous-integration) for promotion boundaries. [Production critical path](production-critical-path.md#what-blocks-the-path-and-what-closes-it) for the evidence needed for a selected deployment and recovery envelope. |
+| What did the November delivery plans cover? | [Generated milestone ledger](multitenant-delivery-dashboard.md) for source-dated claims and acceptance. [November 6 batching plan](multitenant-integration-batching-plan-2026-11-06.md) and [November 10 M5/M6 decision index](m5-m6-decision-list.md) for their original scopes. |
 
 ## Decisions and contracts
 

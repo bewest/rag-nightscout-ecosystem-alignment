@@ -1,10 +1,10 @@
 # Evaluator, realtime and API communication
 
-*Living contributor reference. The multitenant contracts govern the following sequence, including the November 30 round-5 changes. The single-site data reload and clinical runtime stay in process. [How multitenant Nightscout works](how-multitenant-nightscout-works.md)*
+*Living contributor reference. The multitenant contracts govern the following sequence, including the November 30 round-5 changes. The single-site data reload and clinical runtime stay in process. [How multitenant Nightscout works](runtime-topology.md)*
 
 ## From a write to a viewer
 
-The API commits the tenant's clinical changes together with its write-clock movement and pending work. After commit it wakes the owning evaluator and sends the owning realtime worker a best-effort clock-changed hint. The hint names the tenant. Each receiver reads the durable state it needs. The evaluator's tenant wake can also prompt realtime to check, and a five-second level check catches a missed hint. See the [write-to-follower diagram](how-multitenant-nightscout-works.md#from-an-upload-to-a-follower) and [C2(1–3,5–6)](contracts.md#c2-evaluator-realtime).
+The API commits the tenant's clinical changes together with its write-clock movement and pending work. After commit it wakes the owning evaluator and sends the owning realtime worker a best-effort clock-changed hint. The hint names the tenant. Each receiver reads the durable state it needs. The evaluator's tenant wake can also prompt realtime to check, and a five-second level check catches a missed hint. See the [write-to-follower diagram](runtime-topology.md#from-an-upload-to-a-follower) and [C2(1–3,5–6)](contracts.md#c2-evaluator-realtime).
 
 ### Bounded clinical input
 
@@ -29,6 +29,10 @@ Realtime forwards a socket mutation, ack or snooze to the API with the client's 
 ## Recovery, compatibility and qualification
 
 Supported maintenance writers use the post-commit helper or finish with a tenant re-sweep. A restore generation change discards the old resident window. Check an accepted write separately against durable evaluator completion and each enabled follower path. The 120-second deadline ends at socket receipt, the alarm handoff to a provider, or the availability of a fresh REST response, as appropriate. Measure any provider's onward delivery separately. [C2(1,9–10)](contracts.md#c2-evaluator-realtime) · [C5(1–2)](contracts.md#c5-capacity-latency)
+
+### What was measured
+
+**Measured in synthetic runs, 2026-11-30.** A one-tenant Compose test with realtime K=1 and the evaluator stopped measured lone-write-to-frame p95 of 124 ms with the hint (core `470eafa7c`) and 3,982 ms on its base (`771912e6b`). Removing the realtime target returned the delay to the base range. In a different test, the round-4 local cluster (core `e0faa2301`, deploy `4b85f3b`, evaluator K=3, realtime K=1) observed the 1,000-served point. At 2,000 served, 34 of 130 socket marks were late or missing while HTTP readers returned fresh data within 0.4 s. These runs answer different questions about wake-up latency and socket capacity. [Local cluster evidence](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/5a5260026895c40f365e624f32ef6a2842c22a2b/docs/30-design/tenancy/execution-log.md#L1278) · [Single-tenant effect measurement](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/5a5260026895c40f365e624f32ef6a2842c22a2b/docs/30-design/tenancy/execution-log.md#L1289)
 
 ## Retained reference
 

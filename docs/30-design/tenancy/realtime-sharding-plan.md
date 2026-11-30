@@ -1,6 +1,6 @@
 # Realtime sharding, composition and recovery
 
-*Living contributor and operator reference. Read the [runtime guide](how-multitenant-nightscout-works.md) for the delivery contract. The edge and realtime use the same tenant-to-slice function. Each tenant's connections, clock hints and alarm handoffs reach that tenant's owner. Kubernetes binds owners to StatefulSet ordinals. A K change uses a planned restart. [C2(1)](contracts.md#c2-evaluator-realtime) · [C5(3,6)](contracts.md#c5-capacity-latency)*
+*Living contributor and operator reference. Read the [runtime guide](runtime-topology.md) for the delivery contract. The edge and realtime use the same tenant-to-slice function. Each tenant's connections, clock hints and alarm handoffs reach that tenant's owner. Kubernetes binds owners to StatefulSet ordinals. A K change uses a planned restart. [C2(1)](contracts.md#c2-evaluator-realtime) · [C5(3,6)](contracts.md#c5-capacity-latency)*
 
 ## Client and alarm semantics
 

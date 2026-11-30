@@ -2,7 +2,7 @@
 
 <a id="private-api-composition-deployment-bindings-and-fixed-roster-scaling"></a>
 
-*Living contributor reference. The November 10 fixed-roster expansion plan is retained below for its evidence. For current role placement and the Kubernetes binding, read [How multitenant Nightscout works](how-multitenant-nightscout-works.md) and [Deployment bindings](deployment-bindings-and-public-names.md).*
+*Living contributor reference. The November 10 fixed-roster expansion plan is retained below for its evidence. For current role placement and the Kubernetes binding, read [How multitenant Nightscout works](runtime-topology.md) and [Deployment bindings](deployment-bindings-and-public-names.md).*
 
 <a id="implemented-foundation-and-remaining-boundary"></a>
 ## Endpoint and compatibility contract

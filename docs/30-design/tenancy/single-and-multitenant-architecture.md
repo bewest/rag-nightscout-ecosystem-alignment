@@ -1,6 +1,6 @@
 # Single and multitenant Nightscout: architecture and compatibility
 
-*Living contributor reference. Read-derived from the November 30 contracts. For role placement, delivery paths and planning, start with [How multitenant Nightscout works](how-multitenant-nightscout-works.md).*
+*Living contributor reference. Read-derived from the November 30 contracts. For role placement, delivery paths and planning, start with [How multitenant Nightscout works](runtime-topology.md).*
 
 ## The two executable paths
 

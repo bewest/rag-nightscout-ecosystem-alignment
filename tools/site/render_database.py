@@ -165,7 +165,7 @@ def main():
     out = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Multitenant database and component ownership</title><style>{CSS}</style></head><body><main>
 <header><h1>Multitenant database and component ownership</h1>
 <p class="provenance">Living contributor reference · read-derived from the <a href="{SOURCE_URL}">SQL guide</a> and component contracts at <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/{sha}/{SOURCE}">{sha[:9]}</a>.</p>
-<p>Start with <a href="how-multitenant-nightscout-works.html">How multitenant Nightscout works</a> for the upload, follower and deployment paths.</p>
+<p>Start with <a href="../../docs/30-design/tenancy/runtime-topology.html">How multitenant Nightscout works</a> for the upload, follower and deployment paths.</p>
 <nav aria-label="Review sections"><a href="#placement">Transaction and role boundaries</a><a href="#ownership">Component ownership</a><a href="#database">Storage families</a><a href="#diagrams">Sealing and restore</a></nav></header>
 <section id="placement" class="placement">{placement}</section>
 <section id="ownership"><h2>Component ownership</h2><div class="owners">{owners}</div></section>

@@ -190,7 +190,7 @@ for private drafts. Every page needs an entry in `site/pages/pages.yaml`:
 
 ### Multitenant guides
 
-The [architecture guide](../../docs/30-design/tenancy/how-multitenant-nightscout-works.md) follows the path from an accepted write to a follower. The [SQL reference](../../docs/30-design/tenancy/sql-and-migration-architecture.md) owns the database tables, grants and restore diagrams. Both rich pages list the component contracts and decisions index as inputs. When a rule changes, review the guide, its database detail and the planning documents that cite the clause. Commit the source corrections, run `render_multitenancy.py` and `render_database.py` with the site Python, and set each manifest entry to the revision its renderer prints. The platform map has its own Markdown and JSON sources and uses `render_nextgen.py`.
+The existing [runtime topology](../../docs/30-design/tenancy/runtime-topology.md) is published directly from Markdown. The [SQL reference](../../docs/30-design/tenancy/sql-and-migration-architecture.md) supplies the database ownership tables and diagrams to the rich database page. Review its contract and decision inputs when the rules change. Commit the sources, run `tools/site/render_database.py` with the site Python and set its manifest entry to the source revision the renderer prints. The platform map uses `tools/site/render_nextgen.py` with its Markdown and JSON sources.
 
 ### API reference pages (Redoc)
 

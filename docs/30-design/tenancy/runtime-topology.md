@@ -1,6 +1,8 @@
 # Multitenant runtime topology
 
-*Living contributor and operator reference. Role boundaries below are read-derived from the November 30 component contracts. Start with [How multitenant Nightscout works](how-multitenant-nightscout-works.md) for the path from an upload to its followers.*
+*Living contributor and operator reference. The [component contracts](contracts.md) define the design. [Programme status](../../00-overview/PROGRAMME-STATUS.md) tracks qualification and release scope.*
+
+A family running a single Nightscout site keeps its MongoDB store and its in-process display and alarm runtime. Multitenant mode lets many sites share API processes, workers and a PostgreSQL primary. Each site still has its own identity, credentials, records, settings and alarms. The modes share Nightscout handlers and clinical plugins. Compatibility follows the operations clients send and the results they rely on. [Mode comparison](single-and-multitenant-architecture.md#the-two-executable-paths) · [C4(3–8), client writes and reads](contracts.md#c4-record-identity-writes)
 
 ## Component inventory and operator-topic readiness
 
@@ -15,6 +17,21 @@
 
 The deployment supplies public routes, private reachability, the PostgreSQL primary, credentials and migrations. The registry resolves public names to stable tenant identities. Serving roles check their own dependencies before they become ready. Cold tenant state warms with bounded concurrency. [C2(1–8)](contracts.md#c2-evaluator-realtime) · [C6(1–7)](contracts.md#c6-isolation) · [Roles and listeners](decisions-in-force.md#roles-listeners-and-horizontal-shape)
 
+## From an upload to a follower
+
+**Current contract, including the round-5 delivery changes.** A successful API transaction stores the records, advances the tenant's write clock and marks evaluator work pending. The clock orders changes for v3 history. Event time still describes when the reading or treatment occurred. The pending mark lets the evaluator recover work if a wake-up is lost. [C2(1–3)](contracts.md#c2-evaluator-realtime) · [C4(5–6)](contracts.md#c4-record-identity-writes)
+
+    API commits records, history clock and pending work
+      ├─ wake evaluator → read pending work → commit result and next due time
+      │                                         └─ eligible alarm → notification handoff
+      └─ wake realtime  → read committed window changes → frame to authorized socket
+
+    REST follower polls → API reads authorized output available at request time
+
+The evaluator catches missed wake-ups by sweeping pending work. Realtime coalesces hints per tenant (250 ms wait, five-second maximum), reads the committed window and checks periodically for missed changes. A polling follower can read fresh data even when a socket misses its frame. From acceptance, allow 120 seconds for durable evaluation and independently for each enabled follower path. Observe socket receipt, eligible alarm delivery or provider handoff, and the availability of fresh authorized REST output. Caller polling intervals and onward provider delivery add separate delays. [Communication and recovery](evaluator-realtime-communication.md) · [C2(5–10)](contracts.md#c2-evaluator-realtime) · [C5(1)](contracts.md#c5-capacity-latency)
+
+For a restore, maintenance suspends and drains the affected tenant. The database generation check fences old operations and workers rebuild their windows before serving the new generation. See [database ownership and restore](../../../site/pages/multitenant-database-design.html) and the [operator runbook](operations-runbook.md) for the sequence and precautions.
+
 ## Logical REST cohesion and worker placement
 
 A Service can balance REST requests among equivalent API pods. A socket must reach the realtime process that owns its tenant. The edge and the worker therefore use the same static tenant-to-slice mapping. Each evaluator or realtime StatefulSet ordinal owns one slice for its role. The two roles have independent slice counts (K). A newly provisioned tenant maps to an existing slice. Changing K requires a planned restart and matching routes. The API uses a RollingUpdate Deployment with a disruption budget and a bounded drain on SIGTERM. [C2(1)](contracts.md#c2-evaluator-realtime) · [C5(3,6)](contracts.md#c5-capacity-latency) · [Deployment binding](deployment-bindings-and-public-names.md#what-a-kubernetes-binding-must-preserve)
@@ -27,10 +44,16 @@ Readiness says whether the role can serve. A tenant's pending work, completed ve
 
 Plan one vertically sized PostgreSQL primary on its own node. Budget every replica's bounded connection pools, fixed side connections, transient clients and reserves. Fit evaluator and realtime requests and K to the planned workload, both T1 stages and restart recovery. Assess deeper history, follower mix and the busiest slice when transferring a fit to a different deployment. Fleet placement across databases remains a separate design question. [C5(2–6,8)](contracts.md#c5-capacity-latency) · [Production criteria](production-critical-path.md#what-blocks-the-path-and-what-closes-it)
 
+### Planning a change to replica counts
+
+Suppose viewers are getting frames late while recent REST reads are fast. Trace one accepted write to the socket and compare frame lag by realtime slice with evaluator completion lag. If a realtime slice exhausts its CPU building windows, another API pod consumes more database connections and leaves the same worker serving those viewers. The deployment choices are to give realtime more CPU or to increase its K at a planned restart. For the latter, match the edge routes to the new owners, budget their database connections, and account for sockets reconnecting to cold windows. A ready pod can take traffic while tenant windows warm with bounded concurrency. Pace the rollout by that warm-up time and spread retries with jitter. [C2(5–7)](contracts.md#c2-evaluator-realtime) · [C5(2,3,6)](contracts.md#c5-capacity-latency) · [C7(9)](contracts.md#c7-round-process)
+
+Kubernetes supplies placement, endpoint updates, workload replacement and scheduled jobs. PostgreSQL supplies transactions, row policies and locks. Nightscout resolves tenant authority and worker ownership, checks the restore generation, and observes delivery at the follower. Use those boundaries to predict what a change will affect. Measure the uncertain parts on the selected workload. [Deployment decisions](decisions-in-force.md#deployment-repository-and-kubernetes) · [C6(2–5)](contracts.md#c6-isolation) · [C7(3)](contracts.md#c7-round-process)
+
 <a id="work-needed-to-reach-the-target"></a>
 ## Qualification and delivery boundaries
 
-Functional acceptance applies to the source, workload and binding actually exercised. Current qualification and planning live in [programme status](../../00-overview/PROGRAMME-STATUS.md) and the [delivery dashboard](multitenant-delivery-dashboard.md).
+Functional acceptance applies to the source, workload and binding actually exercised. Use the [production criteria](production-critical-path.md) to plan the measurements and [programme status](../../00-overview/PROGRAMME-STATUS.md) for current qualification.
 
 ## Read the diagrams
 

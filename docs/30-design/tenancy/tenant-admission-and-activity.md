@@ -1,6 +1,6 @@
 # Tenant admission, activity and recovery
 
-*Living contributor and operator reference. The activity decisions govern which operations a site permits. The restore contract governs which generation of its data an operation can use. For the complete role map, see [How multitenant Nightscout works](how-multitenant-nightscout-works.md).*
+*Living contributor and operator reference. The activity decisions govern which operations a site permits. The restore contract governs which generation of its data an operation can use. For the complete role map, see [How multitenant Nightscout works](runtime-topology.md).*
 
 <a id="one-logical-api-does-not-require-one-listener-or-process"></a>
 ## API replicas and authority

@@ -1,6 +1,6 @@
 # Tenancy topology plates
 
-*Contributor reference to historical drawings. The [current write-to-follower diagram](../how-multitenant-nightscout-works.md#from-an-upload-to-a-follower) shows independent evaluation, socket updates and REST reads. Current placement is described in [Deployment bindings](../deployment-bindings-and-public-names.md#what-a-kubernetes-binding-must-preserve).*
+*Contributor reference to historical drawings. The [current write-to-follower diagram](../runtime-topology.md#from-an-upload-to-a-follower) shows independent evaluation, socket updates and REST reads. Current placement is described in [Deployment bindings](../deployment-bindings-and-public-names.md#what-a-kubernetes-binding-must-preserve).*
 
 | Retained plate | Scope of the drawing |
 |---|---|

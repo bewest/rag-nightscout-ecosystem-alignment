@@ -1,6 +1,6 @@
 # Ordering, history and restore responsibilities
 
-*Living contributor reference. The table separates the time of an event, the order in which clients see changes, and the evaluator's progress. See [How multitenant Nightscout works](how-multitenant-nightscout-works.md) for the path from a committed input to a follower.*
+*Living contributor reference. The table separates the time of an event, the order in which clients see changes, and the evaluator's progress. See [How multitenant Nightscout works](runtime-topology.md) for the path from a committed input to a follower.*
 
 ## Four separate meanings
 

@@ -18,15 +18,6 @@
 # tracked .md page the banner links to). The page must show an
 # element with data-site-banner="api-status" whose data-api-status matches.
 pages:
-  how-multitenant-nightscout-works.html:
-    kind: living
-    sources:
-      - docs/30-design/tenancy/how-multitenant-nightscout-works.md
-      - docs/30-design/tenancy/contracts.md
-      - docs/30-design/tenancy/decisions-in-force.md
-      - tools/site/render_multitenancy.py
-    source_commit: 783f811ef184c0068c38193168448454dd39492c
-    render: tools/site/render_multitenancy.py
   multitenant-database-design.html:
     kind: living
     sources:

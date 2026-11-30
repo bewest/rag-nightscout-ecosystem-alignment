@@ -2,7 +2,7 @@
 
 *Living contributor reference. The storage design is read-derived from the [component contracts](contracts.md) at alignment `ffaaf008c6` (2026-11-30). The table names below were checked at cgm-remote-monitor `771912e6b`. Clauses effective at the round-6 catalogue cut are labelled separately. [Programme status](../../00-overview/PROGRAMME-STATUS.md) owns qualification.*
 
-Start with [How multitenant Nightscout works](how-multitenant-nightscout-works.md) for the path from an upload to a follower. This reference covers the PostgreSQL rows each component can read or write, which state survives a tenant restore, and when a catalogue change takes effect. The [database and component ownership page](../../../site/pages/multitenant-database-design.html) renders the ownership tables and diagrams.
+Start with [How multitenant Nightscout works](runtime-topology.md) for the path from an upload to a follower. This reference covers the PostgreSQL rows each component can read or write, which state survives a tenant restore, and when a catalogue change takes effect. The [database and component ownership page](../../../site/pages/multitenant-database-design.html) renders the ownership tables and diagrams.
 
 ## Supported database ownership contract
 
@@ -62,6 +62,8 @@ The scheduled fold runs hourly, spreads daily work by tenant and permits one run
 ### Record identity and the history clock
 
 Clinical time describes when a measurement or treatment happened. The tenant write clock orders server modifications for v3 history. A physical delete from a display-window domain stamps the clock at transaction end and moves the delete floor, so a watched window can re-read and discard a removed record. Client resend matching uses the declared per-collection keys. Where multiple matches can exist, `resend_order` selects the earliest insertion. Entries de-duplicate on date and type. [C4(1–7)](contracts.md#c4-record-identity-writes)
+
+For device-status cleanup by date without a lower bound or record ID, the multitenant write contract orders matches oldest first and deletes up to the existing resolve cap. The returned count tells the operator how many records were removed. Repeating the operation continues with the remaining matches. [C4(8), device-status delete](contracts.md#c4-record-identity-writes)
 
 <a id="kubernetes-scalability-smell-test"></a>
 

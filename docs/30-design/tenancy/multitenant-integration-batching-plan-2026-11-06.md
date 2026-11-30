@@ -1,13 +1,8 @@
 # Multitenant integration batching plan
 
-*Contributor-facing living coordination plan, refreshed 2026-11-15. This page owns
-capability boundaries, integration order and verification depth. The
-[queue](../../../queue/work-queue.yaml) owns claimed item state; the
-[dashboard](multitenant-delivery-dashboard.md) owns recorded milestone claims;
-[release contents](../../../releases/cgm-remote-monitor-16.0.0/contents.md) and the
-[integration record](../remedial/rc-16.0.0-integration-record.md) own actual source,
-acceptance and publication. The [retained batching journal](../../archive/tenancy/multitenant-integration-batching-journal-2026-11-06.md)
-preserves the original dispatch and all captured evidence.*
+*Contributor-facing historical plan. Adopted 2026-11-06 and refreshed 2026-11-15. It records how the November A/B/C batches were joined and which evidence each milestone required. The [batching journal](../../archive/tenancy/multitenant-integration-batching-journal-2026-11-06.md) retains the original dispatch and captured results.*
+
+For current work, start at [programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons). [C7](contracts.md#c7-round-process) governs integration and testing, including targeted effect tests, controls for new kept gates and one full campaign on the freeze. The [execution log](execution-log.md) records round-specific rulings and results, the [queue](../../../queue/work-queue.yaml) owns work-item claims and the [roadmap](multitenant-delivery-roadmap.md#milestones-and-continuous-integration) owns promotion criteria. The procedures and assignments below describe the November batches.
 
 ## Completion-focused coordination
 
@@ -42,7 +37,7 @@ material architectural unknown may have a separate owner.
 <a id="1-historical-measured-basis"></a>
 ## 1. Evidence and ownership
 
-Use the [current acceptance bundle](../../../reports/tenancy/operation-window-acceptance-2026-11-07/README.md)
+Use the [November acceptance bundle](../../../reports/tenancy/operation-window-acceptance-2026-11-07/README.md)
 for the published restore/Compose candidate, and the
 [M5/M6 decision index](m5-m6-decision-list.md) for adopted policy and open
 implementation/measurement work. A dated journal or local handoff does not assign
@@ -108,12 +103,12 @@ scope; it does not establish capacity, high availability or a new deployment.
 
 The [B1–B7 dispatch](../../archive/tenancy/multitenant-integration-batching-journal-2026-11-06.md#4-historical-b1b7-dispatch)
 preserves original branch identities, commands, predictions, failures, controls
-and ownership. Those completed/older lanes are evidence inputs, not today's task
-list. The schedule below governs further work.
+and ownership. Their results informed the November schedule below.
 
-## 5. Current completion schedule (adopted 2026-11-06)
+<a id="5-current-completion-schedule-adopted-2026-11-06"></a>
+## 5. November completion schedule
 
-The A/B/C table records the integration boundaries of the November batches. For current work, follow the [candidate 5 qualification and discovery record](execution-log.md#candidate-5-qualification-and-nominal-discovery), [test tiers](multitenancy-decisions.md#capacity-test-tiers) and [M7 admission criteria](production-critical-path.md).
+The A/B/C table records which capabilities joined each November batch and what remained at that boundary. The [production critical path](production-critical-path.md) describes how to qualify an intended deployment.
 
 | Completion stage | Accepted capability and evidence | Remaining integration boundary |
 |---|---|---|
@@ -136,7 +131,8 @@ Each has one to four queue items with one gate each; the
 Native acceptance runs through a disposable harness; no lead reservation or grant is
 required.
 
-### Criterion matrix for the next frozen candidate
+<a id="criterion-matrix-for-the-next-frozen-candidate"></a>
+### Criterion matrix used for the November batches
 
 The coordinator records actual source, instrument, command/selector, artifact,
 control and verdict for each applicable
@@ -170,7 +166,7 @@ head, requires a clean tree and removes its containers
 the earlier grant/reservation ceremony is retired.
 
 Local evolving handoffs live in `/mnt/data/nightscout-workspace/artifacts/handoffs/`.
-The latest execution-log update points to current combined ownership; the
+The [execution log](execution-log.md) records subsequent rounds. The
 [archived lane roster](../../archive/tenancy/multitenant-integration-batching-journal-2026-11-06.md#6-lane-ownership-and-coordination)
 retains earlier responsibilities and traps. Never take an old “active” label as
 a present assignment. Preserve peer drafts and existing worktrees; inspect the
@@ -185,6 +181,4 @@ provider selection or operator admission. The full captured predecessor at
 alignment `8792fc7a3d62f59629ed94bac168dcad5d9aa3c7` is retained in the
 [batching journal](../../archive/tenancy/multitenant-integration-batching-journal-2026-11-06.md),
 including its unique measurements, failed predictions and historical assignments.
-Git retains intermediate revisions. Correct coordination here, decisions in their
-canonical home and new acceptance in release/integration records; do not append
-execution journals to the current schedule.
+Git retains intermediate revisions. Record subsequent multitenant acceptance in the [execution log](execution-log.md) with its candidate and evidence.

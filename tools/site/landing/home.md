@@ -33,7 +33,7 @@ under **More**.
 
 ## Where to start
 
-- [How multitenant Nightscout works](site/pages/how-multitenant-nightscout-works.html) follows an upload through storage, evaluation and delivery. It explains tenant isolation, recovery and how to size the deployment.
+- [How multitenant Nightscout works](docs/30-design/tenancy/runtime-topology.md) follows an upload through storage, evaluation and delivery. It explains tenant isolation, recovery and how to size the deployment.
 - [Multitenant database and component ownership](site/pages/multitenant-database-design.html) shows which roles can read or change each tenant's data and how restore preserves that boundary.
 - [Reviewer onboarding](docs/00-overview/REVIEWER-ONBOARDING.md): read this
   first if you are considering reviewing work here.

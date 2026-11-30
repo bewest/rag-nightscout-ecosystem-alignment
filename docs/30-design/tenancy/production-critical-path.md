@@ -2,7 +2,7 @@
 
 *Contributor- and operator-facing living planning guide. Read-derived from the [component contracts](contracts.md). [Programme status](../../00-overview/PROGRAMME-STATUS.md) owns current qualification and the [milestone roadmap](multitenant-delivery-roadmap.md) owns promotion criteria.*
 
-Production admission applies to a particular workload, deployment and recovery envelope. Start with [how multitenant Nightscout works](how-multitenant-nightscout-works.md) to identify the responsibilities in that envelope.
+Production admission applies to a particular workload, deployment and recovery envelope. Start with [how multitenant Nightscout works](runtime-topology.md) to identify the responsibilities in that envelope.
 
 <a id="immediate-m7-priority"></a>
 <a id="workload-and-resource-envelope"></a>
@@ -11,7 +11,20 @@ Production admission applies to a particular workload, deployment and recovery e
 1. Describe the clients and their demand. Separate active uploaders, upstream connector polling, connected viewers, read request classes and time-driven evaluations. Include retained history depth, a migrating cohort and catch-up after interruption. Label workload assumptions and match the synthetic inputs to those questions. [C4(9)](contracts.md#c4-record-identity-writes) · [C5(4–5)](contracts.md#c5-capacity-latency)
 2. Identify the resource each operation uses. Add interchangeable API replicas for request load within the declared database connection budget. Size evaluator slices for resident memory and clinical work, and realtime slices for watched tenants and window-read and socket CPU. Give the PostgreSQL primary dedicated capacity. Change K by planned restart with matching routes. Kubernetes schedules requests, rolls the API and runs migration or maintenance Jobs. Nightscout supplies the tenant binding, durable checkpoint and generation fence those platform operations depend on. [C2(1–7)](contracts.md#c2-evaluator-realtime) · [C5(3,6)](contracts.md#c5-capacity-latency) · [C6(2,5)](contracts.md#c6-isolation)
 3. Predict demand from the measured cost and rate of each operation. Compare per-role predictions with the retained run and refit. Size slice density from both hot-path stages at planned peak and recovery after a restart. T1–T4 percentiles describe responsiveness. Apply the 120-second correctness rule to each enabled follower path independently, and check stored writes, accurate and authorized output and datastore health. Missing observations stay UNMEASURED. [C5(1–3)](contracts.md#c5-capacity-latency)
-4. Distinguish the questions answered by the readiness case on dedicated resources and the separate benchmark across a K change. The readiness workload includes follower polling, migrating history and unprimed catch-up. The benchmark measures headroom across slices. The [qualified evidence and outstanding work](../../00-overview/PROGRAMME-STATUS.md) determine which conclusions transfer to the selected deployment. [C5(4–5)](contracts.md#c5-capacity-latency)
+4. Distinguish the questions answered by the readiness case on dedicated resources and the separate benchmark across a K change. The paid 3,000-tenant readiness workload includes follower polling, migrating history and unprimed catch-up on two fresh materializations. The separate benchmark grows from 5,000 to 10,000 with a planned K change. The benchmark measures headroom across slices. The [qualified evidence and outstanding work](../../00-overview/PROGRAMME-STATUS.md) determine which conclusions transfer to the selected deployment. [C5(4–5)](contracts.md#c5-capacity-latency)
+
+### Latency objectives and slice sizing
+
+**Sizing signals.** Report p95 by request class and stage. For uploads, report both acceptance-to-evaluator-output and acceptance-to-delivered-frame. Lost or uncertain accepted writes, late or missing output after drain, wrong, stale or foreign output, isolation or authorization failures, an unhealthy datastore, and an untyped, unknown or hard completion failure are correctness failures. These checks still apply during recovery. [C5(1–4)](contracts.md#c5-capacity-latency)
+
+| Tier | User-visible operation | Nominal p95 | Planned peak p95 |
+|---|---|---:|---:|
+| T1 hot | Entries, treatments and device-status uploads to evaluator output and delivered frames, socket updates | ≤1 s | ≤2 s |
+| T2 common reads | Recent entries and treatments, profile, status, v3 last-modified sync | ≤1 s | ≤2 s |
+| T3 occasional | Reports, range reads over days or weeks, edits, deletes and catch-up bursts | ≤5 s | ≤10 s |
+| T4 rare | Deep history, restore, rebuild, cold load and slice-count changes | Bounded and reported | Bounded and reported |
+
+Plan tenants per slice at 80% of the largest measured density that meets both T1 stages at planned peak and recovers from the planned restart within 120 seconds. The [communication measurements](evaluator-realtime-communication.md#what-was-measured) illustrate how a fast HTTP read can coexist with a missed socket deadline. [C5(1–4)](contracts.md#c5-capacity-latency)
 
 ## The proposed first production boundary
 
@@ -123,7 +136,7 @@ credentials and clinical traces out of public plans and metric labels.
 | Alias changes, tenant movement and partial provisioning | Stable identity, routing publication and recoverable reconciliation. |
 | Sharing, revocation and support journeys | Current-owner/session proof and separately scoped delegation requirements. |
 
-Estimate the monthly footprint from measured role costs at the stated mix. For storage, multiply the matched, index-inclusive bytes per tenant-day by the retained depth and population in each cohort. Account for WAL, backups, copies and recovery space separately. Apply the deployment’s rates for nodes, disk and network and include operating costs and capacity surviving the declared failure. A per-tenant estimate names its denominator, rates and assumptions. [C3(5)](contracts.md#c3-storage-catalogue) · [C5(2–6)](contracts.md#c5-capacity-latency)
+Estimate the monthly footprint from measured role costs at the stated mix. For storage, measure hot and sealed bytes including indexes on the same documents as single-site MongoDB with Snappy. Compare with the C3 planning budget of 1.2–2× MongoDB volume. Multiply measured bytes per tenant-day by each cohort’s retained tenant-days. Account for WAL, backups, copies and recovery space separately. Apply the deployment’s rates for nodes, disk and network and include operating costs and capacity surviving the declared failure. A per-tenant estimate names its denominator, rates and assumptions. [C3(5)](contracts.md#c3-storage-catalogue) · [C5(2–6)](contracts.md#c5-capacity-latency)
 
 ## Retained planning baseline
 

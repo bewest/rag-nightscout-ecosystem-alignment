@@ -1,6 +1,6 @@
 # Deployment bindings, public names and load behavior
 
-*Living contributor and operator reference. The deployment repository owns Compose and Kubernetes bindings. This page maps application responsibilities to ordinary deployment resources. Read [How multitenant Nightscout works](how-multitenant-nightscout-works.md) for the request, evaluation and display paths. [Deployment decisions](decisions-in-force.md#deployment-repository-and-kubernetes)*
+*Living contributor and operator reference. The deployment repository owns Compose and Kubernetes bindings. This page maps application responsibilities to ordinary deployment resources. Read [How multitenant Nightscout works](runtime-topology.md) for the request, evaluation and display paths. [Deployment decisions](decisions-in-force.md#deployment-repository-and-kubernetes)*
 
 <a id="portability-is-distinct-from-distributed-application-ownership"></a>
 ## What a Kubernetes binding must preserve

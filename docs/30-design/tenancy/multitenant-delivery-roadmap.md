@@ -1,29 +1,21 @@
 # Multitenant delivery roadmap
 
-This page owns delivery boundaries and milestone promotion criteria. The [dashboard](multitenant-delivery-dashboard.md) records dated milestone decisions. The [queue](../../../queue/work-queue.yaml) owns work items and gates. The [execution log](execution-log.md) records the source and scope of each multitenant experiment.
+*Living contributor roadmap. This page defines delivery boundaries and the criteria used for milestone promotion. The dated results below identify the candidate each campaign exercised.*
 
 ## Reading and execution order
 
-Use the [reading guide](README.md) to select a contract and the [batching plan](multitenant-integration-batching-plan-2026-11-06.md#completion-focused-coordination) for integration practice. For the present candidate, read the [qualification and discovery record](execution-log.md#candidate-5-qualification-and-nominal-discovery). Earlier joins retain the evidence identified at each milestone.
+| Question | Record to use |
+|---|---|
+| What is being qualified now, and what follows it? | [Programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons) identifies the candidate and sequence. The [queue](../../../queue/work-queue.yaml) owns individual claims and prerequisites. Use `make queue-status` for measured gate results. |
+| How do changes reach a candidate? | [C7(1–4,7)](contracts.md#c7-round-process) defines lane ownership, integration, testing and when to seek a ruling. Each lane runs affected tests. A lane that predicts a cost reduction measures that quantity on the workload that exposed it and checks output equivalence where behavior could change. One integrator joins the changes for one full suite and campaign at the freeze. The [execution log](execution-log.md) records round-specific review and sequencing rulings. |
+| What counts as completion? | The [milestone criteria](#milestones-and-continuous-integration) define the scope. A promotion records a verdict against each applicable criterion on the named candidate. The [dashboard](multitenant-delivery-dashboard.md) retains dated promotions and their evidence. [Production admission](production-critical-path.md) also requires qualification of the intended deployment and workload under [C5](contracts.md#c5-capacity-latency). |
 
-Delivery uses three completion stages: **A**, data/control/clients through M4;
-**B**, durable runtime for M5; **C**, synthetic operations for M6, split on
-2026-11-09 into M6a–M6d, followed by M7 production readiness. Independent
-implementation and early uncertainty proofs may proceed in parallel. Freeze one
-coherent candidate for comprehensive acceptance; do not rerun accepted campaigns
-merely because a new session resumes. Promotion requires the complete criterion
-list below, with actual commands, source/instrument revisions, artifacts and
-verdicts on the applicable final tree.
+<a id="current-implementation-and-remaining-qualification"></a>
+## Implementation and qualification
 
-Use the [current M5/M6 decision list](m5-m6-decision-list.md) for remaining human
-questions and measurement prerequisites. Prefer a minimal working reference with
-explicitly deferred enhancements; do not substitute a component pass for a milestone.
+The [runtime topology](runtime-topology.md) explains where roles run. The [communication guide](evaluator-realtime-communication.md) follows an accepted write through evaluator work and follower delivery. Use the [component contracts](contracts.md) for the behavior the candidate must satisfy and the [decisions in force](decisions-in-force.md) for topics outside those contracts.
 
-## Current implementation and remaining qualification
-
-The [runtime topology](runtime-topology.md) describes static ownership and deployment placement. The [communication guide](evaluator-realtime-communication.md) describes writer-driven work discovery, clinical completion and delivery. The November [pgstream qualification](../../../reports/tenancy/pgstream-idiomatic-2026-11-14/README.md#streamlined-runtime-integration--2026-11-16) and its recovery rehearsals remain measurements of that earlier source.
-
-Candidate 5 has local source qualification and a mixed connector discovery point. The recorded capacity verdict, measured outcomes and larger direct-upload experiments have their own scopes. [Candidate record](execution-log.md#candidate-5-qualification-and-nominal-discovery) · [Production admission](production-critical-path.md)
+The [November pgstream qualification](../../../reports/tenancy/pgstream-idiomatic-2026-11-14/README.md#streamlined-runtime-integration--2026-11-16) and the [candidate 5 connector discovery](execution-log.md#candidate-5-qualification-and-nominal-discovery) are measurements of their named sources and workloads. Later readiness rounds have their own candidate and evidence in [programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons).
 
 ## Supported boundary and owner journeys
 
@@ -134,7 +126,7 @@ and native acceptance remain UNMEASURED.
 records M0–M4; R73 records functional M5. The later
 [operation-window family](../../../reports/tenancy/operation-window-acceptance-2026-11-07/README.md)
 records restore/restart and packaged reference acceptance; the [dashboard](multitenant-delivery-dashboard.md)
-displays milestone claims. The criteria below retain their adopted scope.
+displays dated milestone claims. The [November batching plan](multitenant-integration-batching-plan-2026-11-06.md#5-current-completion-schedule-adopted-2026-11-06) shows how these milestones were grouped for delivery. The criteria below retain their adopted scope.
 
 The [release promotion decisions](multitenancy-decisions.md#multitenant-promotion-bars-2026-11-06)
 fix the scope of these bars. In particular, M2 is its table cell; human
@@ -160,23 +152,9 @@ an intentional PG-only difference. No threshold is invented by a passing lab.
 M6 was split into M6a–M6d and M7 on 2026-11-09 ([decision](multitenancy-decisions.md#m6-split-and-queue-collapse)). The acceptance families below keep their text; the family-to-milestone mapping is: bounded owner API → M6a; operator-assisted ownership, lifecycle and trust (keys, deletion) → M6b; deployment trust rows → M6c; operations and clients → M7 (Android) with populated backup/restore retained in M6b; operating envelope and final review → M7.
 
 CI is cumulative: keep default single/Mongo tests green and run explicit PG suites
-as they become applicable. Publish pending/unsupported inventory. Each isolation
-property needs positive own-tenant behavior and a meaningful red control against
-the actual implementation. A component pass is not a parent milestone pass.
+as they become applicable. Publish pending/unsupported inventory. Isolation coverage exercises own-tenant behavior and foreign-tenant refusal. [C7(4)](contracts.md#c7-round-process) governs when to run a break-it control. The coordinator evaluates the whole milestone against its criteria.
 
-Use the adopted [durable event contract](durable-event-delivery-contract-2026-11-06.md)
-for D6/D-EVENT reconciliation. A process-local event is not a durable bus. Before
-consumer admission, prove commit coupling, durable checkpoints, ordering, complete
-cohorts, duplication/deletion/config invalidation and crash/replay boundaries.
-The event carries the transaction's **final floor**, as decided in the
-[B7 record](multitenancy-decisions.md#b7-durable-multitenant-delivery-2026-11-06).
-Time-only ticks drive time-based alarms. The separately scheduled bounded snapshot
-reconciliation recovers current rows and absence after missed wakes; neither
-mechanism promises recovery of every intermediate transition.
-D23 forwards socket writes/acks unchanged from the reader `realtime` role to the
-internal `api` write endpoint with the `socket` source label; client behavior and
-current authority must be measured at that boundary. Failed forwarding yields
-no acknowledgement so the existing client no-ack retry applies.
+The November M5 reference exercised commit ordering, missed wakes, snapshot reconciliation, crash recovery and socket write forwarding. The [B7 source and acceptance contract](durable-event-delivery-contract-2026-11-06.md) retains the transport assumptions used for that campaign. For the current writer-driven path, use [C2](contracts.md#c2-evaluator-realtime) for evaluator and realtime behavior and [C5(1–2)](contracts.md#c5-capacity-latency) for the clinical deadline on each enabled follower path and the latency objectives.
 
 For deletion, the adopted retention decision keeps Transit keys and the export
 artifact for a 30-day window, then an operator destroys the keys. The artifact
@@ -184,7 +162,8 @@ must contain every ciphertext/key reference before secret/audit rows are removed
 The decision is in the [promotion record](multitenancy-decisions.md#multitenant-promotion-bars-2026-11-06);
 implementation and destroy/after-window refusal evidence remain separate.
 
-## Current bounded proof and remaining admission
+<a id="current-bounded-proof-and-remaining-admission"></a>
+## November reference campaigns and their limits
 
 [R73](../remedial/rc-16.0.0-integration-record.md#r73-durable-runtime-operations-batch) accepts the functional M5 reference on one host and records its final
 comprehensive verification. These synthetic native records retain their declared
@@ -193,28 +172,22 @@ observations, not a fresh current-HEAD campaign. The later accepted ed2 referenc
 PR #8898; its [publication and alignment CI record](../../../reports/tenancy/operation-window-acceptance-2026-11-07/published-ed2-2026-11-08.json)
 is distinct from dev merge, release and production/default admission.
 
-| Recorded proof | Boundary and remaining work |
+| Recorded proof | Scope and outstanding work at the time |
 |---|---|
 | [M5 PostgreSQL](../../../reports/tenancy/m5-runtime-2026-11-07/postgres/README.md) | Current-state/evaluator recovery, restricted-role durable alarm/request state and controlled consumer handoff. Actual roles/browser have their separate home below. |
 | [M5 reference roles/browser](../../../reports/tenancy/m5-runtime-2026-11-07/roles/README.md) | Separate API/realtime/evaluator roles on one host using scheduled snapshot polling, typed write compatibility, current recipient/configuration authority, alarm controls and a controlled same-origin browser. Server handoff, recipient event and browser presentation are separate observations; no evaluator-to-device journey, `LISTEN` handshake, notification-transport latency or live provider delivery is established. |
 | [M6 SQL operations](../../../reports/tenancy/m6-ops-2026-11-07/postgres/README.md) | Populated catalogue/artifact fidelity, supported upgrade/rollback, interruption and deletion ceremony under fixture quiescence. This earlier whole-deployment restore proof does not establish tenant-local restore; later evidence is listed separately below. Whole-deployment rollback includes other tenants. |
 | [Native tenant-local restore and restart](../../../reports/tenancy/operation-window-acceptance-2026-11-07/c23-native-accepted/README.md) | c23 fixed-cohort separate-role controller proof: restore with forward history, rollback/uncertainty refusal, B continuity and fresh shared-role restart while A remains suspended. Direct SQL writers and multi-host coordination remain outside this cooperative protocol. |
 | [Packaged Compose and clients](../../../reports/tenancy/operation-window-acceptance-2026-11-07/README.md) | ed2 exact image/cold UI/main+alarm sockets, tenant-local restore/client convergence, actual pinned clients and full nonbrowser acceptance. Browser/native c23 and enabled corpus39f4 retain their own attribution. This answers feasibility and bounded compatibility questions; capacity, HA and production admission remain open. |
-
 | [M6a joined candidate](../../../reports/tenancy/m6a-join-2026-11-09/README.md) | Owner/OIDC, the disposable-harness OIDC matrix and the internal service contracts joined to #8898. Real identity-provider interoperability is synthetic only. |
 | [M6b joined candidate](../../../reports/tenancy/m6b-join-2026-11-10/b70ad83f-acceptance/README.md) | Listener composition, key retention, operator-assisted ownership and single-site OIDC provisioning on one frozen head. Ownership in a serving role, real role processes over Compose and the production key custodian remain open. |
 | [Vault Agent sidecar](../../../reports/tenancy/vault-agent-2026-11-09/README.md), [connector sync](../../../reports/tenancy/connector-sync-2026-11-10/README.md) | M6c Vault connectivity and the M6d outbound connector lab. Identity-provider profile, live trust probes and the remaining connector scope are open queue items. |
 
-The [execution log](execution-log.md) records subsequent candidate evidence. The
-[dashboard](multitenant-delivery-dashboard.md) lists the M6a–M6d and M7 items with
-their claimed state. Measured operating budgets are M7 work. The
-[current decision index](m5-m6-decision-list.md) separates human choices from
-implementation and measurement work.
+The [November 10 decision index](m5-m6-decision-list.md) records the policy and remaining work at that join. The [execution log](execution-log.md) records later candidate results. For present planning use [programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons) and the [queue](../../../queue/work-queue.yaml).
 
 ## M5/M6 acceptance families
 
-These refine the milestone cells above into observable results. They are required
-coverage, not new passing measurements. The coordinator records actual source,
+These are the acceptance families for the M5/M6 reference. Implementation-specific checks describe the November candidate. Current implementations use the [component contracts](contracts.md) for the mechanisms that satisfy those product outcomes. The coordinator records actual source,
 command, control, artifact and verdict per family on the assembled candidate.
 A deferred enhancement is named explicitly; it does not silently lower another bar.
 
@@ -269,7 +242,4 @@ The hub observes/routes; the AID controller owns dosing decisions/reconciliation
 
 The [archived delivery journal](../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md)
 retains the original dispatches, acceptance commands, failed experiments, controls,
-capacity holds and source-scoped checkpoints. It describes its captured period,
-not today's assignment or acceptance. Its unique evidence remains retrievable;
-future measurements belong in the integration/release records, and current
-coordination belongs in the dashboard and completion schedule.
+capacity holds and source-scoped checkpoints. Subsequent multitenant measurements belong in the [execution log](execution-log.md). The [programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons) links the current qualification sequence.

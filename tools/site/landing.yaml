@@ -48,7 +48,6 @@ orders:
   # Current tenancy review path first; distinct older proposals and evidence
   # stay available afterward without relocation or rewritten captures.
   docs/30-design/tenancy:
-    - how-multitenant-nightscout-works.md
     - contracts.md
     - decisions-in-force.md
     - runtime-topology.md
