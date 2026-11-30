@@ -52,6 +52,25 @@ class ProbeLatency(unittest.TestCase):
             r = probe_latency.score(tmp)
         self.assertEqual((r['verdict'], r['counts']['MISSING']), ('FAIL', 1))
 
+    def test_the_http_follower_is_judged_on_its_own(self):
+        def run(http_rows):
+            with TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                write(d, [(A, 1, 1000, 1020), (B, 2, 2000, 2010)], [(A, 1, 1500), (B, 2, 2600)])
+                (d / 'probe.json').write_text(json.dumps({'viewerDrainEndMs': 200000, 'args': {'httpFollowerEveryMs': 1000}}))
+                if http_rows is not None:
+                    (d / 'http-reads.jsonl').write_text(''.join(json.dumps(dict(
+                        event='http-read', version=1, run=RUN, tenant=t, atMs=at, documents={'probe': [[k, '']]})) + '\n'
+                        for t, k, at in http_rows))
+                return probe_latency.score(tmp)
+        both = run([(A, 1, 2100), (B, 2, 3010)])
+        self.assertEqual((both['verdict'], both['transports']['http']['p95Ms'], both['transports']['sockets']['p95Ms']),
+                         ('PASS', 1080, 590))
+        # Red: the HTTP reader never saw mark 2 (sockets did).
+        one = run([(A, 1, 2100)])
+        self.assertEqual((one['verdict'], one['transports']['http']['counts']['MISSING']), ('FAIL', 1))
+        self.assertEqual(run(None)['transports']['http']['counts']['MISSING'], 2)
+
     def test_a_frame_before_the_request_cannot_carry_the_write(self):
         r = self.score([(A, 1, 1000, 1020)], [(A, 1, 900), (A, None, 200000)])
         self.assertEqual(r['counts']['MISSING'], 1)

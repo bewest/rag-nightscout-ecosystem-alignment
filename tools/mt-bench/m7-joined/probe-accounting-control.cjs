@@ -29,7 +29,7 @@ const {create}=require('./probe-accounting.cjs');
    const request=(...args)=>context.request(...args,40).then(r=>{statuses.push(r.status);return r;});
    const before=snapshots.length;
    vm.runInNewContext(body,{accounting,t:{id,host:id,token:'SYNTHETIC'},writers,writes,byTenant,e,p:{sent:e.sent},args:{runid:'synthetic-loopback'},
-     fs,path,frameLedger:true,signalDir,date,request,encodeURIComponent,Date});
+     fs,path,frameLedger:true,signalDir,date,request,encodeURIComponent,Date,HTTP_EVERY:0});
    assert(snapshots.length>before);assert.equal(snapshots.at(-1).byTenant[id].pending,1); // BEFORE async HTTP
    const pending={run:'synthetic-loopback',tenant:id,domain:'probe',key:String(date),startedAtMs:e.sent,outcome:'pending'};
    assert.deepEqual(evidenceRows().at(-1),pending);

@@ -5,7 +5,11 @@ through the public API on a fixed schedule that does not wait for responses (ope
 record every frame that carries a probe mark (`viewer-frames.jsonl`, `documents.probe`). Both ledgers are written by
 the same process with Date.now(), so
 
-    latency = first follower frame carrying the mark - the write's accepted response time
+    latency = first follower sighting of the mark - the write's accepted response time
+
+Followers: the probe's sockets (frames) and, when the probe ran with --httpFollowerEvery, an HTTP reader polling the
+public v1 entries API with the tenant's token (`http-reads.jsonl`). Each transport is judged alone; the verdict is FAIL
+if either fails, UNMEASURED if either is unmeasured.
 
 needs no clock offset. Nothing reads the database or a stored frame.
 
@@ -53,54 +57,70 @@ def score(load, run=None):
             writes[key] = rec['responseAtMs']
         elif rec['outcome'] != 'pending':
             refused += 1
-    seen, followed, ledger_end = {}, set(), None
-    for frame in lines(load / 'viewer-frames.jsonl'):
-        if frame.get('run') != run:
-            continue
-        at = frame['atMs']
-        followed.add(frame['tenant'])
-        ledger_end = at if ledger_end is None else max(ledger_end, at)
-        for key, _ in (frame.get('documents') or {}).get('probe', []):
-            mark = (frame['tenant'], int(key))
-            # A frame before the request started cannot carry the write (same clock). A frame may beat the HTTP
-            # response; its latency is then negative and counted as such.
-            if mark in writes and at >= started.get(mark, writes[mark]) and (mark not in seen or at < seen[mark]):
-                seen[mark] = at
-    # The followers watched until the probe's drain end (probe.json viewerDrainEndMs, same clock), even when the
-    # last frames came earlier; quiet sockets are still observation.
     try:
-        drain_end = json.loads((load / 'probe.json').read_text()).get('viewerDrainEndMs')
+        probe = json.loads((load / 'probe.json').read_text())
     except (OSError, ValueError):
-        drain_end = None
-    if isinstance(drain_end, (int, float)) and ledger_end is not None:
-        ledger_end = max(ledger_end, drain_end)
-    rows, counts = [], {'DELIVERED': 0, 'LATE': 0, 'MISSING': 0, 'CENSORED': 0, 'UNFOLLOWED': 0}
-    for (tenant, key), accepted in sorted(writes.items()):
-        if tenant not in followed:
-            state, lag = 'UNFOLLOWED', None
-        elif (tenant, key) in seen:
-            lag = seen[(tenant, key)] - accepted
-            state = 'DELIVERED' if lag <= DEADLINE_MS else 'LATE'
+        probe = {}
+    # The followers watched until the probe's drain end (probe.json viewerDrainEndMs, same clock), even when the
+    # last frames came earlier; quiet followers are still observation.
+    drain_end = probe.get('viewerDrainEndMs') if isinstance(probe.get('viewerDrainEndMs'), (int, float)) else None
+
+    def sightings(path, event, all_followed):
+        seen, followed, ledger_end = {}, set(), None
+        for row in lines(path):
+            if row.get('run') != run or row.get('event') not in (event, None):
+                continue
+            at = row['atMs']
+            followed.add(row['tenant'])
+            ledger_end = at if ledger_end is None else max(ledger_end, at)
+            for key, _ in (row.get('documents') or {}).get('probe', []):
+                mark = (row['tenant'], int(key))
+                # A sighting before the request started cannot carry the write (same clock). One may beat the HTTP
+                # response; its latency is then negative and counted as such.
+                if mark in writes and at >= started.get(mark, writes[mark]) and (mark not in seen or at < seen[mark]):
+                    seen[mark] = at
+        if drain_end is not None and (ledger_end is not None or all_followed):
+            ledger_end = drain_end if ledger_end is None else max(ledger_end, drain_end)
+        return seen, (None if all_followed else followed), ledger_end
+
+    transports = {'sockets': sightings(load / 'viewer-frames.jsonl', 'viewer-frame', False)}
+    # The HTTP follower polls every accepted mark's tenant, so every mark is followed; no file means nothing was seen.
+    if (probe.get('args') or {}).get('httpFollowerEveryMs'):
+        transports['http'] = sightings(load / 'http-reads.jsonl', 'http-read', True)
+    result, rows = {}, {}
+    for name, (seen, followed, ledger_end) in transports.items():
+        counts = {'DELIVERED': 0, 'LATE': 0, 'MISSING': 0, 'CENSORED': 0, 'UNFOLLOWED': 0}
+        for (tenant, key), accepted in sorted(writes.items()):
+            if followed is not None and tenant not in followed:
+                state, lag = 'UNFOLLOWED', None
+            elif (tenant, key) in seen:
+                lag = seen[(tenant, key)] - accepted
+                state = 'DELIVERED' if lag <= DEADLINE_MS else 'LATE'
+            else:
+                lag = None
+                state = 'MISSING' if ledger_end is not None and ledger_end - accepted >= DEADLINE_MS else 'CENSORED'
+            counts[state] += 1
+            rows.setdefault((tenant, key), {'tenant': tenant, 'key': key, 'acceptedAtMs': accepted})[name] = {'state': state, 'latencyMs': lag}
+        lags = [r[name]['latencyMs'] for r in rows.values() if r[name]['state'] in ('DELIVERED', 'LATE')]
+        if counts['LATE'] or counts['MISSING']:
+            verdict = 'FAIL'
+        elif not writes or counts['CENSORED'] or counts['UNFOLLOWED'] == len(writes):
+            verdict = 'UNMEASURED'
         else:
-            lag = None
-            state = 'MISSING' if ledger_end is not None and ledger_end - accepted >= DEADLINE_MS else 'CENSORED'
-        counts[state] += 1
-        rows.append({'tenant': tenant, 'key': key, 'acceptedAtMs': accepted, 'state': state, 'latencyMs': lag})
-    lags = [r['latencyMs'] for r in rows if r['state'] in ('DELIVERED', 'LATE')]
-    if counts['LATE'] or counts['MISSING']:
-        verdict = 'FAIL'
-    elif not writes or counts['CENSORED'] or counts['UNFOLLOWED'] == len(writes):
-        verdict = 'UNMEASURED'
-    else:
-        verdict = 'PASS'
-    measured = len(lags)
-    return {'version': 1, 'kind': 'probe-delivered-latency-v1', 'runId': run, 'clock': 'probe process Date.now()',
+            verdict = 'PASS'
+        n = len(lags)
+        result[name] = {'verdict': verdict, 'counts': counts, 'negative': sum(1 for v in lags if v < 0),
+                        'p50Ms': pct(lags, 50), 'p95Ms': pct(lags, 95), 'maxMs': max(lags) if lags else None,
+                        'bands': {'%ds' % (b // 1000): {'within': sum(1 for v in lags if v <= b),
+                                                        'share': round(sum(1 for v in lags if v <= b) / n, 4) if n else None}
+                                  for b in BANDS_MS}}
+    verdicts = [v['verdict'] for v in result.values()]
+    verdict = 'FAIL' if 'FAIL' in verdicts else 'UNMEASURED' if 'UNMEASURED' in verdicts else 'PASS'
+    # Top level keeps the socket figures (the original shape); each transport is under `transports`.
+    return {'version': 2, 'kind': 'probe-delivered-latency-v2', 'runId': run, 'clock': 'probe process Date.now()',
             'deadlineMs': DEADLINE_MS, 'verdict': verdict, 'acceptedMarks': len(writes), 'refusedOrUncertain': refused,
-            'counts': counts, 'negative': sum(1 for v in lags if v < 0), 'p50Ms': pct(lags, 50), 'p95Ms': pct(lags, 95), 'maxMs': max(lags) if lags else None,
-            'bands': {'%ds' % (b // 1000): {'within': sum(1 for v in lags if v <= b),
-                                            'share': round(sum(1 for v in lags if v <= b) / measured, 4) if measured else None}
-                      for b in BANDS_MS},
-            'rows': rows}
+            **{k: v for k, v in result['sockets'].items() if k != 'verdict'}, 'transports': result,
+            'rows': [rows[k] for k in sorted(rows)]}
 
 
 def main(argv=None):

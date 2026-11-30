@@ -753,7 +753,8 @@ def execute(d, c, objects, client, load=False, recovery=False):
     if identity_run:
         capture_identities()
     if offline_latency:
-        argv += ['--frameLedger', str(out / 'viewer-frames.jsonl'), '--viewerDrainUntil', str(out / '.restart'),
+        argv += [*(['--httpFollowerEvery', str(settings['httpFollowerEveryMs'])] if 'httpFollowerEveryMs' in settings else []),
+                 '--frameLedger', str(out / 'viewer-frames.jsonl'), '--viewerDrainUntil', str(out / '.restart'),
                  '--drainAfterAcceptMs', str(1000 * workload_runtime.DRAIN_AFTER_ACCEPT_SECONDS),
                  '--witnessSql', 'off' if mode == 'offline-v1' else 'on']
     started = time.time()

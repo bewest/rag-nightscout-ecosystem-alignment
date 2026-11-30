@@ -455,6 +455,27 @@ function open (index, jwt) {
     : tenants.map((_, i) => i).filter(i => viewers[i] > 0).slice(0, Number(args.probeTenants));
   if (!probed.length || args.probeTenants !== undefined && !(Number(args.probeTenants) >= 1)) throw Error('M7_PROBE_TENANTS');
   out.args.probeTenants = probed.length;
+  // HTTP follower (--httpFollowerEvery MS, with the frame ledger): after each accepted mark, poll the public v1 entries
+  // API for it with the tenant's own token until it appears or the 120 s clinical deadline passes; the first sight is
+  // one line in <signal dir>/http-reads.jsonl on this process's clock (kubernetes/probe_latency.py).
+  const HTTP_EVERY = frameLedger && args.httpFollowerEvery !== undefined ? Number(args.httpFollowerEvery) : 0;
+  if (HTTP_EVERY && !(HTTP_EVERY >= 100)) throw Error('M7_HTTP_FOLLOWER_EVERY');
+  if (HTTP_EVERY) out.args.httpFollowerEveryMs = HTTP_EVERY;
+  const httpFollow = async (t, date, acceptedAt) => {
+    const marker = args.runid + '-probe', until = acceptedAt + 120000 + HTTP_EVERY;
+    // The newest few probe readings (v1 sorts by date, newest first); a probed tenant gets one mark per rotation.
+    const query = '/api/v1/entries.json?find%5Bdevice%5D=' + encodeURIComponent(marker) + '&count=5&token=' + encodeURIComponent(t.token);
+    while (Date.now() <= until && Date.now() <= viewerDrainEnd) {
+      const r = await request('GET', t, query, null, HTTP_EVERY * 5);
+      let rows = null; try { rows = JSON.parse(r.body); } catch {}
+      if (r.status === 200 && Array.isArray(rows) && rows.some(row => row?.device === marker && row?.date === date)) {
+        fs.appendFileSync(path.join(signalDir, 'http-reads.jsonl'), JSON.stringify({event: 'http-read', version: 1, run: args.runid,
+          tenant: t.id, atMs: r.responseAt, documents: {probe: [[date, '']]}}) + '\n', {mode: 0o600});
+        return;
+      }
+      await sleep(HTTP_EVERY);
+    }
+  };
   const writers = []; let k = 0; const stride = probed.length > 7 ? 7919 % probed.length || 1 : 1;
   while ((!out.sqlObserverFailure || args.viewerDrainUntil) && !fs.existsSync(path.join(signalDir, '.restart')) && (args.maxWrites===undefined || k<Number(args.maxWrites))) {
     const i = probed[(k * stride) % probed.length]; k++;
@@ -478,6 +499,7 @@ function open (index, jwt) {
       if(accounting)accounting.settle(attempt,r.status);
       evidence({outcome:r.status===200?'accepted':r.status===0||r.status>=500?'uncertain':'refused',status:r.status,responseAtMs:r.responseAt??Date.now()});
       if (r.status === 200) { writes.ok++; byTenant[t.id] = (byTenant[t.id] || 0) + 1; e.acked = r.responseAt; e.acceptedMono=r.responseMono; e.sentMono=r.requestStart; } else { writes.failed++; e.evaluatedAt = -1; }
+      if (r.status === 200 && HTTP_EVERY) writers.push(httpFollow(t, date, r.responseAt));
     }));
     if(completionSource){const until=Date.now()+PROBE;while(Date.now()<until&&!fs.existsSync(path.join(signalDir,'.restart')))await sleep(Math.min(1000,until-Date.now()));}else await sleep(PROBE);
   }

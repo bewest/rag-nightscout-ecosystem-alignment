@@ -96,7 +96,7 @@ def viewer_roster(c, tenants, need):
 
 def validate(w, need, tenants=None):
     need(isinstance(w, dict) and set(w) <= {'loadSeconds', 'offeredRps', 'workloadMix',
-         'workloadScale', 'logicalPollingClients', 'viewerSetup', 'probeEveryMs', 'probeTenants', 'hotFactor', 'pointId', 'setupSeconds', 'runProfile',
+         'workloadScale', 'logicalPollingClients', 'viewerSetup', 'probeEveryMs', 'probeTenants', 'httpFollowerEveryMs', 'hotFactor', 'pointId', 'setupSeconds', 'runProfile',
          'driverPlan', 'driverShards', 'driverHeadroom', 'jwtSetupConcurrency', 'probeLedger','evaluatorProgressBudget','drainObservation','latencyObservation','driverShape','catchupGate','rollingRestart'}, 'WORKLOAD_FIELDS')
     # looping-v1/looping-v2 (m7-joined/looping_driver.py): realistic-v1 cadence, writes shaped like the looping
     # fixture (v1) or the AID client model (v2).
@@ -109,6 +109,8 @@ def validate(w, need, tenants=None):
     need(workload_inputs.polling_clients(w.get('logicalPollingClients')), 'WORKLOAD_VIEWERS')
     need(workload_inputs.probe_interval(w.get('probeEveryMs')), 'WORKLOAD_PROBE_INTERVAL')
     need('probeTenants' not in w or (type(w['probeTenants']) is int and w['probeTenants'] >= 1), 'WORKLOAD_PROBE_TENANTS')
+    need('httpFollowerEveryMs' not in w or (type(w['httpFollowerEveryMs']) is int and 100 <= w['httpFollowerEveryMs'] <= 60000),
+         'WORKLOAD_HTTP_FOLLOWER_EVERY')
     need('probeLedger' not in w or workload_inputs.probe_ledger(w['probeLedger']), 'WORKLOAD_PROBE_LEDGER_BUDGET')
     need(workload_inputs.probe_fits_ledger(w['probeEveryMs'], w['loadSeconds'], w.get('probeLedger')), 'WORKLOAD_PROBE_LEDGER_WINDOW')
     if 'evaluatorProgressBudget' in w:

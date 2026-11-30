@@ -224,6 +224,7 @@
           "version": 1
         },
         "driverShape": "looping-v2",
+        "httpFollowerEveryMs": 1000,
         "jwtSetupConcurrency": 16,
         "latencyObservation": "offline-v1",
         "loadSeconds": 2400,
