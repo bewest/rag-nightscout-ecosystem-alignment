@@ -75,6 +75,10 @@ invariant an agent writes stays *proposed* until the maintainer ratifies it.
   decision is deleted, citing the decision, together with code only it exercised; retired code is
   never restored to make a test pass.
 
+- `tests/ci.test.env` in cgm-remote-monitor points Mongo at the local mongod (127.0.0.1:27017, MongoDB
+  3.6.8, shared). Never run tests against it: copy the env file and point Mongo at your own container,
+  and read the server version before labelling a run.
+
 **Storage on this workstation:** new worktrees, run outputs and lane handoffs go on
 `/mnt/data/nightscout-workspace`, laid out by its `WORKSPACE-LAYOUT.txt`. If it is not mounted,
 stop and report it. Live runs, fixtures and existing evidence stay where they are. An alignment

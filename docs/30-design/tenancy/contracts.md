@@ -157,7 +157,9 @@ single-site MongoDB behaviour is unchanged.*
    leakproof operators, or (form 2) a definer lookup that takes the tenant from the binding and returns keys only.
    Form 2 has no current user and stays proposed. Anything else is a named exception with a counter. A new index or
    column states its operator and that it is leakproof. The catalogue leakproof lint reports findings; it does not rule
-   them.
+   them. *Clarified (maintainer, 2026-11-30):* a partial index's `WHERE` predicate need not be leakproof when its keys
+   are leakproof operators and its plan is measured under row-level security (FORCE RLS, a NOBYPASSRLS login); the
+   predicate filters rows the policy already admits and is not a lookup key.
 2. **Cohort independence:** a serving statement's pages do not grow with history depth or with the number of unrelated
    tenants, unless the maintainer has ruled a named, counted exception (C1(7) is one). Page counts and times are
    reported signals. *Standing rule (maintainer, 2026-11-29):* growth found during a round is fixed in the round when
@@ -229,6 +231,13 @@ single-site MongoDB behaviour is unchanged.*
       usable `created_at` (`WHERE created_ms IS NULL`), for the v1 default-sort reads and the v3 no-sort search that
       read them (round-4 named exception 5). Measured on a probe: 137 → 12 buffers at 3,000 such rows, also under
       row-level security; key operator `int4eq`, leakproof. `idx_scan` evidence is owed from the round-5 campaign.
+    - *Admitted for round 5 (maintainer, 2026-11-30):* partial `(tenant, created_ms) WHERE extras ? 'mills'` on lean
+      treatments rows, for the follower window's `mills` arm (every header-authenticated v1 treatments read; clients
+      that store `mills`: Nightguard, AndroidAPS). Without it the arm examines every in-window row (575 at count 1,
+      reproduced); with it 0 rows and 6 buffers, planned under row-level security. Keys `int4eq`, `int8ge`/`int8le`,
+      leakproof; predicate `jsonb_exists` admitted by the C3(1) clarification. It replaces, on the lean layout, the
+      `mills` half of the document layout's follower-exception index deleted with that layout. `idx_scan` evidence is
+      owed from the round-5 campaign.
     - `(tenant, date, identifier, _id)` on entries and treatments, for the v3 search with no sort (C4(7) order).
       Measured in round 4 before the code fix: entries 28 / 81 / 10,837 pages and treatments 19 / 37 / 2,738 at
       2 / 14 / 2,190 days. No corpus client sends it (census for `v3-default-sort-date-field`, read-derived).
