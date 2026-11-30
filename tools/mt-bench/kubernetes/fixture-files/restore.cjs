@@ -141,12 +141,18 @@ async function witness (db, domain, selection, byTenant, roster, storageKeysName
     deep: measured.flatMap((row, ordinal) => row.role === 'deep' ? [{ ordinal, ...row }] : []) };
 }
 
-async function servingWitness (db, connectionString, entries, roster) {
+// The witness tenants: the first two in roster order that the fixture gives entries (in a whole fixture, the first two
+// of the roster; in a one-slice rehearsal, the first two of that slice).
+function witnessTenants (manifest, roster) {
+  const populated = new Set(manifest.tenants.filter(t => t.seeded && (t.domains?.entries?.count ?? 0) > 0).map(t => t.id));
+  return roster.filter(id => populated.has(id)).slice(0, 2);
+}
+
+async function servingWitness (db, connectionString, entries, keys) {
   await c.app('lib/server/serve/role-readiness').identity({ connectionString }, 'api');
   const serving = new Client({ connectionString, connectionTimeoutMillis: 5000 });
   await serving.connect();
   try {
-    const keys = roster.slice(0, 2);
     const query = `SELECT tenant_id::text AS tenant,count(*)::int AS n FROM ${entries.table}
       WHERE tenant_id=ANY($1::uuid[]) GROUP BY tenant_id ORDER BY tenant_id`;
     const admin = (await db.query(query, [keys])).rows;
@@ -309,7 +315,7 @@ async function main () {
         partitionsDropped: job.dropped.length, hot, sealedDocuments: sealed.n, sealedTenantDays: sealed.days };
       timings.sealSeconds = (performance.now() - t) / 1000;
     }
-    const isolation = await servingWitness(db, servingUrl, domains.entries, cfg.roster);
+    const isolation = await servingWitness(db, servingUrl, domains.entries, witnessTenants(manifest, cfg.roster));
     return { version: 1, status: 'LOADED', streams: cfg.streams, history: { ...cfg.spec, anchorUnixMs: anchor },
       tenants: cfg.roster.length, seededTenants: seeded.length, source: cfg.source, postgres: state.version,
       dataChecksums: state.checksums, walLevel: state.wal_level, catalogue, collections: results,
@@ -324,7 +330,8 @@ async function main () {
   }
 }
 
-main().then(record => console.log(JSON.stringify(record)), error => {
+if (require.main !== module) module.exports = { witnessTenants, servingWitness };
+else main().then(record => console.log(JSON.stringify(record)), error => {
   // PostgreSQL's detail/context can include an entire synthetic row.
   const code = /^FIXTURE_FILES_[A-Z_]+$/.test(error.message) ? error.message : error.code || error.name;
   console.error(JSON.stringify({ status: 'FAILED', code, constraint: error.constraint }));
