@@ -153,7 +153,13 @@ single-site MongoDB behaviour is unchanged.*
     slower resync (no version column, no change capture: the hint carries no data). It would make socket revocation
     prompt (today ≤ 45 s; single site never rechecks) and remove most socket credential rechecks (about 49 of 143
     verification reads per second at K4's 2,690, measured). Judged on K5's numbers beside the `changed` hint. HTTP keeps
-    reading authority per request (option A of the round-5 authority question; `authority-recheck-deferred` stands).
+    reading authority per request (option A of the round-5 authority question; `authority-recheck-deferred` stands),
+    on the basis of parity with single site's next-request revocation and correctness across api replicas.
+  - *Candidate, recorded (maintainer, 2026-11-30):* an authorization cache in the api, versioned or with a time limit,
+    judged on K5's share of PostgreSQL pages spent in authority statements and PostgreSQL CPU.
+  - The three candidates above are K5 signals, not gates: realtime frame-lag p95 at realtime K ≥ 2 (`changed` hint);
+    socket-recheck credential reads per second (authority hint); authority statements' page share and PostgreSQL CPU
+    (authorization cache).
   - *Approved for round 5 (maintainer, 2026-11-30; now in C2(5)):* window re-reads are debounced per tenant as single site coalesces
     its data reload (leading edge, 1 s wait, 5 s maximum wait; `lib/server/bootevent.js:361-385` at official
     `ca1652d60`), beside the existing one-in-flight guard of (5).
