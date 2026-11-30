@@ -412,6 +412,9 @@ single-site MongoDB behaviour is unchanged.*
    history under the memory ratio, the seal job and its partition locks, restore and sealer qualification), and the
    round-5 paid result carries forward for every input the cut leaves unchanged. A lab result that moves outside the
    capacity model's prediction for the round-5 envelope comes back to the maintainer before the first production tenant.
+   The paid run waits for R6-SEALCMP's verdict on the device-status seal (it already waits for L-DEEP and L-COH to
+   size its tier): if the seal stays, the run goes ahead on the round-5 candidate; if retiring it is ruled, the stored
+   layout changes and the paid run moves to the round-6 freeze (option (a)).
 5. **Fixtures:** one per catalogue, with a deep slice of 100 tenants at 365 days. Followers are 10 % (an assumption,
    until a census). *Amended 2026-11-30 (maintainer), the pre-sealed boundary:* the product sealer runs once per
    candidate as its own qualification (possible from round 5, once C3(3) leaves one device-status layout, C1(8)).
