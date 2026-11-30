@@ -93,7 +93,7 @@ class WorkloadScale(unittest.TestCase):
   import workload_runtime as kube
   for scale in (.1,1,16):
    w={'loadSeconds':1800,'workloadMix':'realistic-v1','workloadScale':scale,
-      'logicalPollingClients':100,'probeEveryMs':5000,'setupSeconds':1800,'drainSeconds':600}
+      'logicalPollingClients':100,'probeEveryMs':5000,'setupSeconds':1800}
    kube.validate(w,adapter.require,tenants=1000)
    cycles,rates=kube.rates(w,1000)
    local=adapter.rate_offer({'tenants':1000,'cadence':w})
