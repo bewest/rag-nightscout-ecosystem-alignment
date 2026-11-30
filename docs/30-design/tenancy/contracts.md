@@ -356,6 +356,10 @@ single-site MongoDB behaviour is unchanged.*
 1. **Gates:** only these fail a run: an accepted write not stored or uncertain; a clinical output later than 120 s
    after acceptance, or missing at the end of drain; wrong, foreign-scope or stale clinical output; cross-tenant access
    or an authorization breach; an unhealthy datastore; a failed completion whose reason is untyped, unknown or hard.
+   *Clarified 2026-11-30 (maintainer):* the 120 s deadline applies to each enabled follower path on its own: for a
+   path the server pushes (socket frame, alarm handed to a notification provider) the clock stops at that delivery or
+   handoff; for a path the client pulls (REST polling) it stops when a fresh request would return the output, not at
+   the client's next poll. Delivery after handoff to an outside provider is reported, not gated.
    Latency p95 is no longer a gate at any level **(new, approved)**: the p95 ≤ 30 s gates in `round3-evidence-pruned`
    and `k-ladder-before-paid` are superseded. Everything else is a reported figure, and a missing signal is
    `UNMEASURED`, never green.
