@@ -16,7 +16,8 @@ Signals, per load point (runtime/points/<id>/packet/load in points mode, else ru
 file, `UNMEASURED` with a reason when that file is absent or holds nothing inside the point's window. The window is the
 controller's measured load window (window.json loadStartedAt to loadEndedAt), cut at rolling-restart.json restartStartedAt
 when a restart segment ran, so the restart is not in the steady figures.
-  roleUsage        <case>/observer/samples.jsonl (case_observer, kubectl top pods --containers): CPU millicores and working
+  roleUsage        <case>/cluster-tsdb.tar (cluster-metrics/snapshot.sh, kubelet cAdvisor) when present, else
+                   <case>/observer/samples.jsonl (case_observer, kubectl top pods --containers): CPU millicores and working
                    set per container name summed over its pods per sample (api, evaluator, realtime, vcpool = connector,
                    postgres = PostgreSQL CPU and memory, the exporter and others as they appear)
   blockReads       <load>/metrics-tsdb.tar via metrics-snapshot.json (labMetrics; postgres_exporter pg_stat_database):
@@ -192,6 +193,37 @@ def role_usage(samples, window):
                                 'workingSetMiB': o.distribution(v['workingSetMiB'])} for c, v in sorted(roles.items())}}
 
 
+def role_usage_cluster(archive, namespace, window, local, step=60):
+    """Per container name in the run namespace, from the cluster metrics stack's retained TSDB (cluster-metrics/,
+    kubelet cAdvisor): CPU millicores (2 m rate) and working set MiB, summed over the container's pods at each step."""
+    import case_observer as o
+    if not Path(archive).is_file():
+        return None
+    selector = '{namespace="%s",container!="",container!="POD"}' % namespace
+    prom = local(archive)
+    try:
+        series = {
+            'cpuMillicores': prom.query_range('1000 * sum by (container)(rate(container_cpu_usage_seconds_total%s[2m]))' % selector,
+                                              window['start'], window['end'], step),
+            'workingSetMiB': prom.query_range('sum by (container)(container_memory_working_set_bytes%s) / 1048576' % selector,
+                                              window['start'], window['end'], step),
+            'pods': prom.query_range('count by (container)(container_memory_working_set_bytes%s)' % selector,
+                                     window['start'], window['end'], step)}
+    finally:
+        prom.close()
+    roles = {}
+    for name, rows in series.items():
+        for row in rows:
+            roles.setdefault(row['labels'].get('container'), {})[name] = [float(v) for _, v in row['values']]
+    roles.pop(None, None)
+    if not roles:
+        return unmeasured('no cAdvisor series for namespace %s inside the window' % namespace)
+    return {'verdict': 'OBSERVED', 'source': 'cluster Prometheus (kubelet cAdvisor), cluster-tsdb.tar', 'stepSeconds': step,
+            'byContainer': {c: {'podsMax': int(max(v.get('pods') or [0])),
+                                'cpuMillicores': o.distribution(v.get('cpuMillicores', [])),
+                                'workingSetMiB': o.distribution(v.get('workingSetMiB', []))} for c, v in sorted(roles.items())}}
+
+
 def prometheus(load, window, local):
     receipt = read(load / 'metrics-snapshot.json')
     if receipt is None:
@@ -265,7 +297,10 @@ def point_signals(case_dir, load, local):
     import wal_lsn
     blocks, connections = prometheus(load, window, local)
     return {'window': window,
-            'roleUsage': role_usage(Path(case_dir) / 'observer' / 'samples.jsonl', window),
+            # The cluster metrics stack's cAdvisor series when its snapshot was retained, else the kubectl top samples.
+            'roleUsage': (role_usage_cluster(Path(case_dir) / 'cluster-tsdb.tar',
+                                             (read(load / 'before.json') or {}).get('namespace', {}).get('name'), window, local)
+                          or role_usage(Path(case_dir) / 'observer' / 'samples.jsonl', window)),
             'blockReads': blocks, 'connections': connections,
             'wal': wal_lsn.over(load / wal_lsn.FILE, window['start'], window['end']),
             'connectorPolls': connector_polls(load / 'upstream-counters.jsonl'),

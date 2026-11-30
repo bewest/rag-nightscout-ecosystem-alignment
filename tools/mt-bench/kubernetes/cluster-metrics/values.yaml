@@ -1,0 +1,35 @@
+# kube-prometheus-stack for capacity clusters (kind or DOKS): per-pod CPU and memory (kubelet cAdvisor) and object state
+# (kube-state-metrics) only. The roles' nightscout_* series and postgres_exporter stay on each run namespace's own lab
+# Prometheus (deploy lab-metrics.libsonnet), the only scraper the run namespace's NetworkPolicies admit.
+defaultRules: {create: false}
+alertmanager: {enabled: false}
+grafana: {enabled: false}
+nodeExporter: {enabled: false}
+kubeApiServer: {enabled: false}
+kubeControllerManager: {enabled: false}
+kubeScheduler: {enabled: false}
+kubeEtcd: {enabled: false}
+kubeProxy: {enabled: false}
+coreDns: {enabled: false}
+kubelet:
+  enabled: true
+  serviceMonitor:
+    cAdvisor: true
+    probes: false
+    resource: false
+kubeStateMetrics: {enabled: true}
+kube-state-metrics:
+  resources: {requests: {cpu: 20m, memory: 64Mi}}
+prometheusOperator:
+  resources: {requests: {cpu: 20m, memory: 64Mi}}
+prometheus:
+  prometheusSpec:
+    # The lab Prometheus image (deploy lab-metrics.libsonnet, v3.5.0): it has a shell for the snapshot exec, and
+    # case_observer reads retained snapshots with the same image locally.
+    image: {registry: docker.io, repository: prom/prometheus, tag: v3.5.0,
+            sha: 63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996}
+    scrapeInterval: 15s
+    retention: 3d
+    resources: {requests: {cpu: 100m, memory: 512Mi}}
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
