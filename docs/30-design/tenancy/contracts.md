@@ -38,6 +38,12 @@ single-site MongoDB behaviour is unchanged.*
 3. **Sealed tier:** one immutable compressed row per tenant-day. Any change to a sealed day (edit, delete, late arrival,
    restore) rewrites that whole tenant-day row; nothing is updated in place. Retention stays "keep everything" in both
    modes: no age-based trimming is built (if one is ruled later, it removes whole days).
+   *Amended 2026-11-30 (maintainer, round-6 ruling D2; effective at the round-6 catalogue cut):* routine folds of days past the horizon run in the
+   scheduled seal job, not in the write path; a write rewrites only the sealed days it changes. The job runs hourly
+   (Kubernetes `CronJob`, `concurrencyPolicy: Forbid`, at a minute offset other than :00; Compose, one looping service).
+   Partitions are premade by `CREATE` then `ATTACH`; an emptied day is dropped under a bounded `lock_timeout` (about
+   200 ms), retried with jitter. The DEFAULT partition stays. Hot identity probes (C1(4)) still visit every attached hot
+   partition; the job keeps that count constant.
 4. **Identity:** on insert, `_id` and `identifier` are unique against the hot rows and the sealed day of the document's
    `created_at` only; there is no uniqueness across other days. *(Corrected 2026-11-29: an earlier text added the
    ObjectId-timestamp day, which `devicestatus-identity-day-bound` (2026-11-28) removed; the write trigger checks
@@ -84,7 +90,8 @@ single-site MongoDB behaviour is unchanged.*
 2. **Evaluator checkpoint:** each tenant's checkpoint holds the work ledger (observed and completed versions, due time,
    pending mark, M1 lag), the delivery anchors (content digest, output revision, restore generation) and the computed
    results realtime still needs. It does not hold the browser frame or window rows, and the frame leaves the content
-   digest.
+   digest. *Amended 2026-11-30 (maintainer, round-6 ruling D3; effective at the round-6 catalogue cut):* completions are HOT updates: the due time has no index,
+   the table sets a `fillfactor`, and the durable state stays exact.
 3. **Completion** is one conditional `UPDATE … WHERE` against the versions read, with no row lock held across client
    work; zero rows means re-read and recompute. A failed cycle retries with bounded backoff inside the clinical
    deadline, logging once on entering failure and once on recovery, with a failure metric by reason and a gauge of
@@ -176,6 +183,10 @@ single-site MongoDB behaviour is unchanged.*
    them. *Clarified (maintainer, 2026-11-30):* a partial index's `WHERE` predicate need not be leakproof when its keys
    are leakproof operators and its plan is measured under row-level security (FORCE RLS, a NOBYPASSRLS login); the
    predicate filters rows the policy already admits and is not a lookup key.
+   *Amended 2026-11-30 (maintainer, round-6 ruling D1/D5; effective at the round-6 catalogue cut):* this clause governs statements run under a tenant-bound policy. A
+   trusted worker's statements on an operational table under its role-scoped `USING (true)` policy (C6(3)) are not
+   lookups under row-level security for this clause; their index keys need not be leakproof (for example the slice key
+   `substr(sha256(tenant_id::text::bytea),1,8)`), and their plans are measured under the deployed policies.
 2. **Cohort independence:** a serving statement's pages do not grow with history depth or with the number of unrelated
    tenants, unless the maintainer has ruled a named, counted exception (C1(7) is one). Page counts and times are
    reported signals. *Standing rule (maintainer, 2026-11-29):* growth found during a round is fixed in the round when
@@ -241,6 +252,14 @@ single-site MongoDB behaviour is unchanged.*
     control tables are their own catalogue (`lib/legacy-move/postgres-candidate.json`), its import staging tables are
     session-local, canonical `created_at` is C1(1) and identity is C4. Lane M is track 2; a catalogue need it finds
     goes into a later round's catalogue (`prerelease-schema-in-place`).
+  - *Admitted for round 6 (maintainer, 2026-11-30, round-6 rulings D1, D3, D5):* the slice rule `sha256-range-v1`
+    (a range of the 8-byte sha256 prefix of the tenant id, independent of K) with expression indexes on
+    `substr(sha256(tenant_id::text::bytea),1,8)` on the evaluator checkpoint and the two notification tables; no stored
+    column. Node and SQL compute the same slice. The rule changes only at a planned restart, all roles together, and a
+    role refuses to run against a different running rule; tenants re-home once at the round-6 restart. The evaluator's
+    slice-scoped scans stop growing with K × N, which closes that growth item at the round-6 cut. The due-time index is
+    dropped (C2(2)). Label integrity (foreign key or the api writer alone) is ruled after the round-6 lane measures µs,
+    WAL and multixacts per row.
   - **Index candidates** (decided at a freeze under C3(5): query plan, `idx_scan` evidence, a client that sends the
     query):
     - *Admitted for round 5 (maintainer, 2026-11-30):* partial `treatments_tenant_untimed` on treatments rows with no
@@ -435,7 +454,16 @@ single-site MongoDB behaviour is unchanged.*
    tenant A fails on tenant B.
 3. **Grants per role:**
    - api: read and write;
-   - evaluator: trusted worker;
+   - evaluator: trusted worker. *Amended 2026-11-30 (maintainer, round-6 ruling D1/D5; effective at the round-6 catalogue cut):* its operational tables (the work
+     checkpoint; the notification requests and producer state for discovery; the lifecycle windows, activity, write
+     clock, settings and operator policy, read-only) keep ENABLE and FORCE row-level security and their tenant policy
+     for every other role. The evaluator's own logins get one role-scoped permissive policy `USING (true)`: SELECT and
+     the granted UPDATE columns on the checkpoint; SELECT only elsewhere. Writes to notification requests, heads and
+     producer state keep the tenant policy (binding on the write). Its clinical reads stay tenant-bound (C6(2)). An
+     evaluator write to an operational table is keyed by the tenant bound during the read that produced it; a
+     statement over several tenants joins each record by that tenant and refuses unless every record is written. A
+     privilege test fails if a `USING (true)` policy names any role other than the trusted logins, or if a trusted
+     login holds more than SELECT on a clinical table;
    - realtime: the write clock and checkpoint metadata, plus a read-only, tenant-bound role with SELECT on everything
      building the frame reads: the clinical collections the frame carries, and the tenant's settings and profile
      (C2(5)). Its row-level-security policy binds the tenant; the window is bounded by realtime's own queries (C3(2)),
@@ -445,7 +473,8 @@ single-site MongoDB behaviour is unchanged.*
      The realtime login holds no direct clinical grants of its own; it reads only through the inherited role, so
      leftover direct grants (for example on a restored fixture) are revoked.
    - No role gains a grant that a ruling has not named.
-4. **Definer functions** take the tenant from the binding and return keys only.
+4. **Definer functions** take the tenant from the binding and return keys only. *Amended 2026-11-30 (maintainer, round-6 ruling D5; effective at the round-6 catalogue cut):* `tenant_notification_schedule` is retired: discovery is a plain statement under the outbox login's role-scoped read
+   policy. `tenant_notification_mark_ack` (alarm, serving) is unchanged.
 5. **Restore** is suspend, drain, replace, activate, under a tenant generation fence. A write takes the tenant lock,
    reads the generation and compares it again before commit. A read skips the lock only inside a read-only
    REPEATABLE READ transaction that reads the generation in the same snapshot. Restore keeps the tenant id; a clone
