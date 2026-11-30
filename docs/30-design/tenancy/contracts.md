@@ -188,6 +188,14 @@ single-site MongoDB behaviour is unchanged.*
    tenant (staff wave); from then on every change ships as a forward-only migration tested from the previously released
    catalogue, on a baseline squashed once.
 8. **Fixtures** are rebuilt per catalogue, not migrated.
+9. **Per-write work (new, approved 2026-11-30, maintainer):** a serving role's work for one write (pages read, rows
+   decoded, output rebuilt) is bounded by the rows the write changed plus a constant, except for named full reads:
+   first load, restore generation change, settings identity change, and a change the writer could not describe
+   exactly. Full-read reasons are counted. The cost table reports pages per write for a dense looping tenant written
+   while other tenants write (time-major heap), not only for sparse, bulk-loaded tenants. Page counts are signals; the
+   per-write bound is checked by a targeted test. Basis (measured, local `DIAG-round4-postfreeze-statements-20261130.md`):
+   realtime re-read its whole display window on every write, 948–1,111 pages at K4's shake-out, against 108–135 in a
+   lab of sparse tenants; round 5 applies it to realtime (A4, debounce) and the evaluator's due lookup (B2).
 
 - **Motivation:** isolation under row-level security, together with a predictable cost per request for every corpus
   client (v1, v3, socket). Operators need a fixture rebuild only once per round.
@@ -399,7 +407,10 @@ single-site MongoDB behaviour is unchanged.*
 3. **Evidence by predictability:** a change whose effect the code predicts is evidenced by a targeted test with a red
    control (when that test is a new kept gate, C7(4)), and nothing more. Measurement is kept for answers the code
    cannot predict: nominal service at scale, deep history under memory pressure, lock behaviour under load after a
-   concurrency change, and legacy-move capacity.
+   concurrency change, and legacy-move capacity. *Amended 2026-11-30 (maintainer):* a predicted performance or volume change ships
+   with a targeted effect test that measures the predicted quantity (pages, rows, calls, bytes) in a lab, on the shape
+   that showed the cost, plus an equivalence oracle where output could change. The integrated candidate is qualified
+   once, together: one review, one full suite, one campaign.
 4. **Testing (round 4; ruled in the round-4 regroup, recorded here — new, approved):**
    - Affected tests only per lane, and the full suite once at the freeze.
    - A red control once, in its cheapest form, and only for a new kept gate; none for signals, re-runs or probes.
