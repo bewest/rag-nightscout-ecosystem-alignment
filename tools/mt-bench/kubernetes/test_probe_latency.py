@@ -33,7 +33,21 @@ class ProbeLatency(unittest.TestCase):
         r = self.score([(A, 1, 1000, 1020), (B, 2, 2000, 2010)],
                        [(A, None, 500), (A, 1, 1900), (A, 1, 1800), (B, 2, 18010), (A, None, 200000)])
         self.assertEqual((r['verdict'], r['counts']['DELIVERED'], r['p95Ms']), ('PASS', 2, 16000))
-        self.assertEqual({k: v['within'] for k, v in r['bands'].items()}, {'1s': 1, '2s': 1, '5s': 1, '15s': 1, '30s': 2})
+        self.assertEqual({k: v['within'] for k, v in r['bands'].items()}, {'500ms': 0, '1s': 1, '2s': 1, '5s': 1, '15s': 1, '30s': 2})
+        # p50 and p99 beside p95, and the sample size behind them (F29)
+        self.assertEqual((r['n'], r['p50Ms'], r['p99Ms']), (2, 780, 16000))
+
+    def test_tags_split_the_marks_and_a_tag_without_a_delivered_mark_is_unmeasured(self):
+        with TemporaryDirectory() as tmp:
+            write(Path(tmp), [(A, 1, 1000, 1020), (B, 2, 2000, 2010)], [(A, 1, 1500), (B, 2, 2300)])
+            r = probe_latency.score(tmp, tags={A: 'deep', B: 'shallow', 'ffffffff-0000-4000-8000-000000000000': 'deep'})
+        by_tag = r['transports']['sockets']['byTag']
+        self.assertEqual((by_tag['deep']['n'], by_tag['shallow']['n']), (1, 1))
+        self.assertEqual(by_tag['deep']['bands']['500ms']['within'], 1)
+        with TemporaryDirectory() as tmp:
+            write(Path(tmp), [(B, 2, 2000, 2010)], [(B, 2, 2300)])
+            r = probe_latency.score(tmp, tags={A: 'deep', B: 'shallow'})
+        self.assertEqual(r['transports']['sockets']['byTag']['deep']['verdict'], 'UNMEASURED')
 
     def test_red_control_a_mark_never_written_is_never_green(self):
         # The probe recorded an acceptance for a mark no follower ever receives (never written).

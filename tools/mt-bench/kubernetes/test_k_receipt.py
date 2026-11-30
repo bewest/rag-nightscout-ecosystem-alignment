@@ -155,7 +155,9 @@ class Signals(unittest.TestCase):
         self.assertEqual({k: v['verdict'] for k, v in s.items() if k not in ('pointId', 'window')},
                          {**{name: 'OBSERVED' for name in k_receipt.SIGNALS}, 'importThroughput': 'NO-INSTRUMENT',
                           # round 5: producers this fixture does not hold stay UNMEASURED
-                          **{name: 'UNMEASURED' for name in ('isolation', 'restartSegment', 'realtimeCpuPerRead', 'socketEditDelete')}})
+                          **{name: 'UNMEASURED' for name in ('isolation', 'restartSegment', 'realtimeCpuPerRead', 'socketEditDelete')},
+                          # lane HS: the fake Prometheus answers no role series, there is no probe ledger, and pages by tag are never measured
+                          **{name: 'UNMEASURED' for name in ('sliceRows', 'bindingResource', 'pagesByTag', 'probeLatency')}})
         usage = s['roleUsage']
         self.assertEqual(usage['samples'], 2, 'a sample outside the window is not counted')
         self.assertEqual((usage['byContainer']['api']['podsMax'], usage['byContainer']['api']['cpuMillicores']['median']), (2, 400.0))
@@ -184,6 +186,7 @@ class Signals(unittest.TestCase):
                 gone = {field} | ({'connections'} if field == 'blockReads' else set())
                 # round 5: producers this fixture never holds, and the reductions of the stage split
                 gone |= {'isolation', 'restartSegment', 'realtimeCpuPerRead', 'socketEditDelete'}
+                gone |= {'sliceRows', 'bindingResource', 'pagesByTag', 'probeLatency'}   # lane HS, see test_every_producer_present_is_observed
                 gone |= {'clinicalTiming', 'evaluatorP95'} if field == 'stageSplit' else set()
                 self.assertEqual({k for k, v in s.items() if isinstance(v, dict) and v.get('verdict') == 'UNMEASURED'}, gone)
 

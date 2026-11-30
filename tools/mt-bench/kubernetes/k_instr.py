@@ -48,8 +48,15 @@ def clinical_timing(split):
         if stage.get('verdict') != 'OBSERVED' or not window:
             out['stages'][name] = unmeasured(stage.get('reason') or 'stage not observed')
             continue
-        out['stages'][name] = {'verdict': 'OBSERVED', 'n': window['n'], 'p95Ms': window['p95Ms'], 'maxMs': window['maxMs'],
+        out['stages'][name] = {'verdict': 'OBSERVED', 'n': window['n'], 'p50Ms': window.get('p50Ms'), 'p95Ms': window['p95Ms'],
+                               'p99Ms': window.get('p99Ms'), 'maxMs': window['maxMs'], 'bands': window.get('bands'),
                                'unmatched': window['unmatched'], 'censored': window['censored']}
+    # F30: the same stages split by tag (deep-history tenants against shallow ones), steady window.
+    tagged = split.get('byTag')
+    out['byTag'] = {tag: {name: {k: v[k] for k in ('n', 'p50Ms', 'p95Ms', 'p99Ms', 'maxMs', 'bands')}
+                          for name, v in stages.items() if name in ('acceptedToEvaluatorOutput', 'acceptedToDeliveredFrame')}
+                    for tag, stages in sorted(tagged.items())} if tagged and 'verdict' not in tagged else \
+        unmeasured((tagged or {}).get('reason') or 'no stage split by tag')
     if all(s['verdict'] != 'OBSERVED' for s in out['stages'].values()):
         return unmeasured('no clinical stage observed: ' + '; '.join(s['reason'] for s in out['stages'].values()))
     return out

@@ -66,12 +66,16 @@ class Instr(unittest.TestCase):
                          'UNMEASURED')
 
     def test_sampler_writes_a_line_before_anything_else_and_a_failed_read_is_a_gap(self):
-        reads = iter([json.dumps({'stats_reset': 's', 'rows': [{'queryid': '1'}]}), 'not json'])
+        reads = iter([json.dumps({'stats_reset': 's', 'rows': [{'queryid': '1'}], 'waits': {'Lock:transactionid': 2, 'Running': 1},
+                                  'states': {'active': 3, 'idle': 9}}), 'not json'])
         sampler = statement_sampler.Sampler(lambda query: next(reads), self.load)
         sampler.sample()
         sampler.sample()
         first, second = [json.loads(l) for l in (self.load / 'statements.jsonl').read_text().splitlines()]
         self.assertEqual((first['info'], len(first['rows'])), ({'stats_reset': 's'}, 1))
+        self.assertEqual((first['waits'], first['states']['active']), ({'Lock:transactionid': 2, 'Running': 1}, 3),
+                         'one pg_stat_activity wait-event sample per line (F28)')
+        self.assertNotIn('waits', second)
         self.assertEqual((second['error'], second['rows']), ('JSONDecodeError', []))
 
 
