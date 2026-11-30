@@ -137,7 +137,7 @@ class TierWorkflow(unittest.TestCase):
             _, argv = runner.validate_config(value)
         args = adapter.parser().parse_args(['prepare', '--directory', '/tmp/plan-only', *argv])
         local = adapter.cadence_options(args)
-        keys = ('loadSeconds', 'setupSeconds', 'drainSeconds', 'logicalPollingClients', 'hotFactor',
+        keys = ('loadSeconds', 'setupSeconds', 'logicalPollingClients', 'hotFactor',
                 'probeEveryMs', 'offeredRps')
         kube = {key: local[key] for key in keys}
         workload_runtime.validate(kube, adapter.require)
