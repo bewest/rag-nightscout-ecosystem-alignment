@@ -1,0 +1,11 @@
+# Round-6 paid 3k readiness case (rehearsal-cases/3k-paid-round6.json), pre-registered before the run (C5(3)). READ-DERIVED;
+# a signal, never a gate. K5 mix (2,690 served + 300 followers active), evaluator K = 3 and realtime K = 6 (execution log
+# 2026-12-01), api 2; app nodes g-8vcpu-32gb, PostgreSQL on the deploy's 3k tier node g-8vcpu-32gb. Same includes as K5.
+include: [inputs/cost-table.yaml, inputs/fitted-k4r2.json, inputs/overlays/round5-freeze.yaml, inputs/overlays/ev.yaml,
+          inputs/overlays/n1-debounce.yaml, inputs/overlays/gf.yaml, inputs/overlays/do-checkpoint30.yaml,
+          inputs/mixes/k4-looping-v2.yaml, inputs/mixes/k5-delta-additions.yaml, inputs/nodes-do.yaml]
+topology: {tenants: 3000, activeTenants: 2990, kEvaluator: 3, kRealtime: 6, apiReplicas: 2, appNode: g-8vcpu-32gb, pgNode: g-8vcpu-32gb, minAppNodes: 2}
+question: {kind: predict, name: R6-PAID-3K-K3-K6}
+sweep:
+  - {name: R6-PAID nominal, set: {}}
+  - {name: R6-PAID planned peak 1.5 (assumed), set: {mix.peakFactor: {value: 1.5, label: assumed}}}
