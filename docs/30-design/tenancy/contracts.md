@@ -532,6 +532,21 @@ single-site MongoDB behaviour is unchanged.*
      already holds the authority, grants it per cohort. Order corrected the same day: authority follows enroll, because a tenant has no lifecycle row to authorize until enroll creates it.)* Basis (reproduced, FIX-CONFIRM): with the grants above, `load` next refused with
      `LIFECYCLE_RESTORE_AUTHORITY_REFUSED` (`maintenance-window.js:84`) until the authority was commissioned by hand;
      operators need mass maintenance, restore and import to be economical and invisible to users.
+   - device-status seal job: *Ruled 2026-12-01 (maintainer, R6-D2 deploy stop at C6(7); effective at the round-6
+     cut):* the hourly seal job (C1(3)) has dedicated logins of its own. The job uses them and no other identity holds
+     them. (a) The seal owner is a login that is a member of the table-owner role. Its only purpose is the device-status
+     day-partition DDL (create, attach, detach, drop) and the emptiness reads that precede a drop. (b) The seal
+     operator is a tenant-bound login with the device-status serving grants plus the lifecycle operator grants it
+     needs to run under the generation fence, as the restore test's restorer does. Both credentials are per-deployment
+     Secrets mounted only into the seal CronJob (Compose: the seal service), seeded by provisioning beside the other
+     role credentials; neither is on a multitenant interface (C6(7)). The seal job is not a serving role. C6(1)'s
+     refusal of owners and `BYPASSRLS` still applies to every serving login, and a privilege test fails if a serving
+     login or the migration login is a member of the table-owner role. Whether the seal owner needs `BYPASSRLS`, or
+     whether table ownership with `row_security = off` is enough, is measured by the deploy lane's privilege test,
+     not assumed. Basis (read-derived, R6-D2 deploy lane): the table owner is created `NOLOGIN`
+     (`bindings/compose/multitenant/bootstrap.js:149`). In Kubernetes only the provisioning superuser can run the
+     partition DDL. The alternatives were rejected: superuser in an hourly job, or widening the legacy-move migration
+     login to table ownership.
    - No role gains a grant that a ruling has not named.
 4. **Definer functions** take the tenant from the binding and return keys only. *Amended 2026-11-30 (maintainer, round-6 ruling D5; effective at the round-6 catalogue cut):* `tenant_notification_schedule` is retired: discovery is a plain statement under the outbox login's role-scoped read
    policy. `tenant_notification_mark_ack` (alarm, serving) is unchanged.
