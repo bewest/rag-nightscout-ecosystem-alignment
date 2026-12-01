@@ -455,7 +455,10 @@ single-site MongoDB behaviour is unchanged.*
    maintainer) by CPU per window read and per watched socket, fitted from K5 (K4's realtime saturated at K = 1)*; it
    scales vertically by its
    requests and horizontally by raising realtime K with a planned restart (static hash ownership), with no new
-   parameter.
+   parameter. *Realtime restart (maintainer, 2026-12-01):* a realtime pod accepts sockets only once `/healthz/ready`
+   holds. socket-edge routes a tenant to its slice by ordinal, so readiness cannot steer the connection to another pod.
+   While the owning slice is not ready, socket-edge answers 503 with a jittered `Retry-After` instead of forwarding a
+   socket the slice would refuse. No new parameter: the jitter bound is a constant.
 7. **The utilization curve** (maintainer, 2026-11-29; local H4/K4 brief): K4 reports p95 against slice utilization,
    for both stages, and the slices needed for the evaluator stage at 1, 2, 5, 15 and 30 s for 3k, from runs already
    planned.
@@ -493,8 +496,18 @@ single-site MongoDB behaviour is unchanged.*
 
 ## <a id="c6-isolation"></a>C6 — Tenancy security and isolation
 
-1. **Serving roles** never own tables or bypass row-level security (readiness refuses a superuser or `BYPASSRLS`
-   login: current code, read-derived).
+1. **Serving roles** never own tables or bypass row-level security. *Boot and readiness (maintainer, 2026-12-01):* a
+   serving role checks only what it needs to serve safely now: it connects, the migration ledger is at the head its
+   code expects, and its own login is not a superuser and has no `BYPASSRLS`. It runs no catalogue-structure or
+   database-wide privilege audit, at boot, on a startup probe or during recovery. Catalogue and privilege verification
+   runs once per deployment in admin or the deploy's pre-start step
+   ([catalogue-verification-admin-owned](multitenancy-decisions.md#catalogue-verification-admin-owned),
+   [platform-verification-removal](multitenancy-decisions.md#platform-verification-removal)). It ignores objects the
+   catalogue does not own (extensions, operator monitoring objects), except one narrow check: no function that a
+   serving login can execute runs as `SECURITY DEFINER` under an owner that can bypass row-level security. Code at
+   round-6 integration `951c4b1ca` does not conform yet: every serving role runs `admit(…, { lifetime: true })`, a
+   database-wide privilege and exact-catalogue audit, at boot, and the Kubernetes startup probe calls
+   `/healthz/isolation` (read-derived). Lane DIAG-PGSS inventories the checks; a fix lane follows.
 2. **Tenant binding:** the binding is transaction-local, and a session without a binding sees nothing. A token for
    tenant A fails on tenant B.
 3. **Grants per role:**
