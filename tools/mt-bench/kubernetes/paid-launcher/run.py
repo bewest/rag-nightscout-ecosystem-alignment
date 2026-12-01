@@ -55,7 +55,7 @@ def preflight(out, proof):
     if admitted.get('kind') == 'fixture-files':
         # The fixture-files restore of the pinned fixture at the case's tenants and streams (qualify-proof.py).
         proof_checks['bind_files'](admitted, receipt, launch_case.read(case_file['pins']['builder']['receipt']),
-                                   options, expected, m['standard']['profile']['history'])
+                                   options, m['standard']['profile']['history'])
         assert options['image'] == launch_case.read(out/'verify.json')['builder']
         return finish_preflight(out, m, cleanup)
     observed_image = receipt['observedImageId'].split('@')[-1].removeprefix('containerd://').removeprefix('docker://')

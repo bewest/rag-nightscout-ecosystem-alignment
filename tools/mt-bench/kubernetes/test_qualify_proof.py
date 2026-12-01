@@ -219,24 +219,24 @@ class FixtureFilesProof(unittest.TestCase):
         (folder / 'container').write_text('fixture-restore-1\n')
         self.refused(folder, 'PREPAID_FIXTURE_CLEANUP')
 
-    def test_the_proof_binds_to_the_case_builder_streams_pins_and_history(self):
+    def test_the_proof_binds_to_the_case_builder_streams_catalogue_and_history(self):
         folder = files_folder(self.root)
         evidence, receipt, _ = validate(folder)
         builder = {'manifestSha256': receipt['fixture']['manifestSha256'], 'keySha256': '3' * 64, 'toolImage': TOOL,
-                   'reference': FIXTURE_IMAGE}
+                   'reference': FIXTURE_IMAGE, 'catalogue': dict(receipt['catalogue'])}
         options = {'image': FIXTURE_IMAGE, 'streams': 4}
-        pins = {'core': SOURCE['core'], 'deploy': SOURCE['deploy']}
         history = dict(SPEC, anchorUnixMs=5)
-        bind_files(evidence, receipt, builder, options, pins, history)
+        bind_files(evidence, receipt, builder, options, history)
+        # Not keyed by commits (brittle-check-removal): a restore at other core and deploy commits binds.
+        bind_files(evidence, dict(receipt, source=dict(receipt['source'], core='7' * 40, deploy='8' * 40)), builder, options, history)
         for label, args in {
-                'manifest': (dict(builder, manifestSha256='5' * 64), options, pins, history),
-                'image': (dict(builder, toolImage='other@sha256:' + '6' * 64), options, pins, history),
-                'streams': (builder, dict(options, streams=1), pins, history),
-                'pins': (builder, options, dict(pins, core='7' * 40), history),
-                'history': (builder, options, pins, dict(history, seed=1))}.items():
+                'manifest': (dict(builder, manifestSha256='5' * 64), options, history),
+                'image': (dict(builder, toolImage='other@sha256:' + '6' * 64), options, history),
+                'streams': (builder, dict(options, streams=1), history),
+                'catalogue': (dict(builder, catalogue=dict(builder['catalogue'], entries='9' * 64)), options, history),
+                'history': (builder, options, dict(history, seed=1))}.items():
             with self.subTest(label), self.assertRaisesRegex(ValueError, 'PREPAID_FIXTURE_CANDIDATE_MISMATCH:' + label):
                 bind_files(evidence, receipt, *args)
-
 
 if __name__ == '__main__':
     unittest.main()

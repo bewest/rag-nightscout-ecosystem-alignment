@@ -217,11 +217,13 @@ class CaseFile(unittest.TestCase):
         with self.assertRaisesRegex(case_file.CaseError, 'DOCUMENT_HAS_STORAGE_KEYS'):
             case_file.validate(c)
 
-    def test_builder_source_must_match_the_core_and_deploy_pins(self):
+    def test_the_fixture_is_not_keyed_by_the_commits_it_was_built_at(self):
+        # brittle-check-removal: a fixture built at other core and deploy commits serves the case when what it depends on
+        # (catalogue, encoder, generator spec, layout) matches.
         c = case(self.tmp.name)
         c['pins']['core']['commit'] = SHA('9')
-        with self.assertRaisesRegex(case_file.CaseError, 'BUILDER_SOURCE_PINS'):
-            case_file.build_manifest(c, check_git=False)
+        c['pins']['deploy']['commit'] = SHA('8')
+        case_file.build_manifest(c, check_git=False)
 
     def test_refusals(self):
         for label, change in (('unknown', lambda c: c.update(hosted=True)), ('slices', lambda c: c['slices'].pop('realtime')),

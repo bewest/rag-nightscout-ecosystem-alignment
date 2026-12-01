@@ -62,6 +62,23 @@ class KCase(unittest.TestCase):
         self.refuses('CASE_CATALOGUE_MISMATCH', catalogue=other)
         self.refuses('CASE_CATALOGUE', catalogue={'entries': 'short'})
 
+    def test_an_encoder_mismatch_is_refused_and_a_lean_k_case_names_its_encoder(self):
+        receipt = Path(self.tmp.name) / 'builder.json'
+        c = k_case(self.tmp.name, encoder='1' * 16)
+        doc = json.loads(receipt.read_bytes())
+        doc['encoder'] = '1' * 16
+        receipt.write_text(json.dumps(doc))
+        case_file.build_manifest(c, check_git=False)
+        c['encoder'] = '2' * 16
+        with self.assertRaisesRegex(case_file.CaseError, 'CASE_ENCODER_MISMATCH'):
+            case_file.build_manifest(c, check_git=False)
+        self.refuses('CASE_ENCODER', encoder='short')
+        lean = k_case(self.tmp.name, storageLayout='lean', storageKeysNamespace='nsdemo_storagekeys')
+        with self.assertRaisesRegex(case_file.CaseError, 'CASE_ENCODER'):
+            case_file.validate(lean)
+        with self.assertRaisesRegex(case_file.CaseError, 'CASE_K_FIELD_WITHOUT_SETS'):
+            case_file.validate(dict(tc.case(self.tmp.name), encoder='1' * 16))
+
     def test_a_warm_up_storage_request_before_the_window_is_refused(self):  # control (b)
         for key in ('warmupSeconds', 'cacheWarmUp'):
             self.refuses('CASE_WARMUP_BEFORE_WINDOW', workload={'driverShape': 'looping-v2', 'catchupGate': {}, key: 60})

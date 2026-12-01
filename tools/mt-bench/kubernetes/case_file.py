@@ -39,6 +39,7 @@ POOL_LABEL = 'doks.digitalocean.com/node-pool'
 TOP = {'version', 'name', 'campaign', 'caseName', 'base', 'pins', 'storageLayout', 'tenants', 'slices', 'apiReplicas',
        'pools', 'postgresSizing', 'resources', 'controllerResources', 'postgresSettings', 'evaluator', 'workload', 'population', 'freshCopy', 'store', 'target', 'launch', 'notes', 'storageKeysNamespace',
        'runProfile', 'sets', 'k3', 'stageBounds', 'catalogue', 'rollingRestart', 'points', 'evaluatorTenantsPerSlice'}
+TOP |= {'encoder'}         # the catalogue encoder's VERSION (core lib/storage/catalogue-encoder.js) the fixture is keyed by
 TOP |= {'capacityModel'}   # R5-CM: {scenario, overlays}, the pre-registered capacity prediction (a signal, never a gate)
 # Evaluator K is 1-32 (C5(6)). A case either authors slices.evaluator or gives evaluatorTenantsPerSlice and leaves K to the
 # deploy binding (deploy e7582ab: K = ceil(tenantCount / target), refused above 32); the harness derives the same K.
@@ -184,7 +185,7 @@ def validate(case):
     if k_case(case):
         validate_k(case)
     else:
-        need('k3' not in case and 'catalogue' not in case, 'CASE_K_FIELD_WITHOUT_SETS')
+        need('k3' not in case and 'catalogue' not in case and 'encoder' not in case, 'CASE_K_FIELD_WITHOUT_SETS')
     return case
 
 
@@ -206,6 +207,9 @@ def validate_k(case):
     catalogue = case.get('catalogue')
     need(isinstance(catalogue, dict) and catalogue and all(isinstance(k, str) and re.fullmatch('[0-9a-f]{64}', str(v))
          for k, v in catalogue.items()), 'CASE_CATALOGUE')
+    # A lean fixture is written by the core's catalogue encoder; the case names the encoder version it was frozen with.
+    if case.get('storageLayout') == 'lean' or 'encoder' in case:
+        need(re.fullmatch('[0-9a-f]{16}', str(case.get('encoder'))), 'CASE_ENCODER')
 
 
 def load(path):
@@ -365,7 +369,10 @@ def build_manifest(case, *, check_git=True):
     # Fixture image (pins.builder.receipt) and its restore.
     builder = read(pins['builder']['receipt'])
     source = builder['source']
-    need(all(source[k] == pins[k]['commit'] for k in ('core', 'deploy')), 'CASE_BUILDER_SOURCE_PINS')
+    # The fixture is keyed by what it depends on, not by the commits it was built at (brittle-check-removal: run identity
+    # is the image digest plus the run configuration): the catalogue ledgers and the encoder (K case, below), the
+    # generator spec and the layout. The restore refuses the same mismatches again (restore.cjs ENCODER_VERSION,
+    # FIXTURE_FILES_CATALOGUE, FIXTURE_FILES_SPEC).
     layout = builder.get('storageLayout', 'document')
     need(layout == case['storageLayout'], 'CASE_STORAGE_LAYOUT_BUILDER:' + layout)
     # A fixture image (fixture-files) is built for one roster size; its restore refuses any other.
@@ -379,6 +386,7 @@ def build_manifest(case, *, check_git=True):
         # (a) the fixture's catalogue ledgers are the ones the case was frozen with (the freeze notice's digests); the
         # restore itself refuses a database whose ledgers differ (restore.cjs FIXTURE_FILES_CATALOGUE).
         need(builder.get('catalogue') == case['catalogue'], 'CASE_CATALOGUE_MISMATCH')
+        need(builder.get('encoder') == case.get('encoder'), 'CASE_ENCODER_MISMATCH')
     if check_git:
         subprocess.run(['git', '-C', str(HERE), 'merge-base', '--is-ancestor', source['harness'], pins['harness']], check=True)
         # A pinned checkout is a local path (the render reads it and the controller image carries it at the same path):

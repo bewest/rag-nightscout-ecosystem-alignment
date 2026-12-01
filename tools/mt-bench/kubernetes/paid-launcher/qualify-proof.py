@@ -7,7 +7,7 @@ Two proof shapes:
   `loaded-receipt.json` from `fixture-files/run.py --load-only`), that fixture's `MANIFEST.json`, and `tool-image` (the
   tool image the restore ran, written by `restore-local.sh`). Counts, seeded tenants, catalogue and history come from
   the MANIFEST, which must be the one the receipt restored (`fixture.manifestSha256`). `bind_files` then ties the proof
-  to the case: the builder receipt's manifest and tool image, the case's streams, pins and history.
+  to the case: the builder receipt's manifest, tool image and catalogue, the case's streams and history.
 - **Lane C's historical prepaid proof** (document or lean J6 layout, `expected-counts.json` beside the folder): a lean
   receipt must show the lean load (that namespace, minimal WAL, COPY FREEZE, one stream); a document receipt carries
   none of those."""
@@ -113,9 +113,10 @@ def files_proof(folder, receipt, attestation):
              'streams': attestation['streams'], 'walLevel': attestation.get('walLevel')}, attestation, retired)
 
 
-def bind_files(admitted, receipt, builder, options, pins, history):
+def bind_files(admitted, receipt, builder, options, history):
     """The fixture-files proof is the case's: the builder receipt's fixture (MANIFEST digest, key, tool image) and the
-    case's COPY streams, source pins and history. A Kubernetes restore also names the fixture image it pulled."""
+    case's COPY streams and history; the restored catalogue is the builder's. A Kubernetes restore also names the fixture
+    image it pulled."""
     require(admitted.get('kind') == 'fixture-files', 'FIXTURE_PROOF_KIND')
     require(receipt['fixture']['manifestSha256'] == builder['manifestSha256'] == admitted['manifestSha256']
             and receipt['fixture']['keySha256'] == builder['keySha256'], 'PREPAID_FIXTURE_CANDIDATE_MISMATCH:manifest')
@@ -123,7 +124,9 @@ def bind_files(admitted, receipt, builder, options, pins, history):
             'PREPAID_FIXTURE_CANDIDATE_MISMATCH:image')
     require('image' not in receipt or receipt['image'] == options['image'], 'PREPAID_FIXTURE_CANDIDATE_MISMATCH:image')
     require(receipt['streams'] == options['streams'], 'PREPAID_FIXTURE_CANDIDATE_MISMATCH:streams')
-    require(all(receipt['source'][k] == pins[k] for k in ('core', 'deploy')), 'PREPAID_FIXTURE_CANDIDATE_MISMATCH:pins')
+    # Keyed by what the fixture depends on, not by commits (brittle-check-removal): the restored catalogue ledgers are the
+    # builder's (the MANIFEST's catalogue is checked against the restore in files_proof).
+    require(receipt['catalogue'] == builder['catalogue'], 'PREPAID_FIXTURE_CANDIDATE_MISMATCH:catalogue')
     observed = {k: v for k, v in receipt['history'].items() if k != 'anchorUnixMs'}
     require(observed == {k: v for k, v in history.items() if k != 'anchorUnixMs'}, 'PREPAID_FIXTURE_CANDIDATE_MISMATCH:history')
 
