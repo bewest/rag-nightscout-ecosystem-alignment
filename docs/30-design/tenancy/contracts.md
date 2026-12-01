@@ -406,27 +406,16 @@ single-site MongoDB behaviour is unchanged.*
    exception: depth is not its question); for round 5 the smoke case is 500 tenants. The benchmark is one 5k → 10k case
    per freeze, with K doubled at a planned restart between its points (scheduled for round 6); it blocks no migration
    wave; if 10k does not fit, the 5k point stands. The paid 3k readiness run is approved up to
-   $20, stopping to report at $15 (maintainer, 2026-11-29, `MT-R4-PAID-3K-APPROVAL`; confirmed for the round-5 candidate
-   2026-11-30); the benchmark returns with its own
-   figures if it does not fit. *(Amended 2026-11-30, maintainer: K doubles so the benchmark measures scaling across slices
-   and the K-change restart; wording consolidated the same day from the records reconciliation.)* The 3k case is a nominal run with a migrating
-   cohort loading history, the follower pool polling, and an unprimed catch-up. Spending needs an approved plan and
-   budget. *Amended 2026-11-30 (maintainer): round 5 is pulled forward. The paid 3k readiness run, and the
-   performance and data-volume closure (`perf-volume-closure`), move to the round-5 candidate, so one campaign qualifies
-   the end state. K4's local shake-out on the round-4 freeze with the H4b harness is the measured baseline; it spends
-   nothing.*
-   *Amended 2026-11-30 (maintainer), re-qualification after round 6:* the round-6 catalogue cut (D1/D5, D2, D3) is
-   qualified by an affected-input assessment, not a second paid run: the labs and cost checks whose inputs it changes
-   are re-run on the round-6 candidate (at least evaluator slice density, request cost across history depth, deep
-   history under the memory ratio, the seal job and its partition locks, restore and sealer qualification), and the
-   round-5 paid result carries forward for every input the cut leaves unchanged. A lab result that moves outside the
-   capacity model's prediction for the round-5 envelope comes back to the maintainer before the first production tenant.
-   The paid run waits for R6-SEALCMP's verdict on the device-status seal (it already waits for L-DEEP and L-COH to
-   size its tier): if the seal stays, the run goes ahead on the round-5 candidate; if retiring it is ruled, the stored
-   layout changes and the paid run moves to the round-6 freeze (option (a)).
-   *Ruled 2026-11-30 (maintainer):* the seal stays, so the paid run goes ahead on the round-5 candidate (core
-   `8017c4406`) once L-DEEP and L-COH size its tier. Basis (measured, R6-SEALCMP): plain rows in daily partitions with
-   lz4 take 13.7× the bytes per tenant-day, indexes included; the gap comes from compressing per row instead of per day.
+   $20, stopping to report at $15 (maintainer, 2026-11-29, `MT-R4-PAID-3K-APPROVAL`); the benchmark returns with its
+   own figures if it does not fit. The benchmark doubles K at its planned restart, so it measures scaling across slices
+   and the K-change restart. The 3k case is a nominal run with a migrating cohort loading history, the follower pool
+   polling, and an unprimed catch-up. Spending needs an approved plan and budget.
+   **Target (maintainer, 2026-12-01):** the paid 3k readiness run measures the round-6 freeze (execution log, "Ruling,
+   the paid 3k run targets round 6"; heads in "Update, R6-RTREADY merged; round-6 freeze heads"), so one campaign
+   qualifies the end state, including the performance and data-volume closure (`perf-volume-closure`). Labs on round 5
+   (L-DEEP, L-COH, L-RTPROF, L-RTK6) and the K5 rerun are its sizing inputs, not separate qualification; no round-6
+   re-run of them is owed. The device-status seal stays (ruled 2026-11-30; measured, R6-SEALCMP: plain rows in daily
+   lz4 partitions take 13.7× the bytes per tenant-day, indexes included).
 5. **Fixtures:** one per catalogue, with a deep slice of 100 tenants at 365 days. Followers are 10 % (an assumption,
    until a census). *Amended 2026-11-30 (maintainer), the pre-sealed boundary:* the product sealer runs once per
    candidate as its own qualification (possible from round 5, once C3(3) leaves one device-status layout, C1(8)).
