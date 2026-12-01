@@ -52,5 +52,52 @@ class LabActors(unittest.TestCase):
             k.observe(self.c, self.objects, self.client)
 
 
+def add_cronjob(test, name='devicestatus-seal', rendered=True, owner_uid=None):
+    """A rendered CronJob and one Job it started: the Job carries no run label (the CronJob controller copies only
+    jobTemplate.metadata), its pod does (the pod template's labels)."""
+    c, client = test.c, test.client
+    meta = {'name': name, 'namespace': c['namespace'], 'labels': {c['ownerLabel']: c['runId']}}
+    cron = {'apiVersion': 'batch/v1', 'kind': 'CronJob', 'metadata': meta,
+            'spec': {'schedule': '17 * * * *', 'jobTemplate': {'spec': {'template': {'metadata': {'labels': dict(meta['labels'])},
+                                                                               'spec': {'containers': [{'name': name}]}}}}}}
+    if rendered:
+        test.rendered.append(cron)
+        test.objects = k.validate(c, test.inventory, test.rendered)
+        client.objects['CronJob/' + name] = dict(copy.deepcopy(cron), metadata=dict(meta, uid='uid-' + name, resourceVersion='10'))
+    job = name + '-29000017'
+    client.objects['Job/' + job] = {'apiVersion': 'batch/v1', 'kind': 'Job', 'metadata': {
+        'name': job, 'namespace': c['namespace'], 'uid': 'uid-' + job, 'resourceVersion': '11',
+        'ownerReferences': [{'kind': 'CronJob', 'name': name, 'uid': owner_uid or 'uid-' + name, 'controller': True}]}}
+    client.pods.append({'kind': 'Pod', 'apiVersion': 'v1', 'metadata': {
+        'name': job + '-x', 'namespace': c['namespace'], 'uid': job + '-pod', 'resourceVersion': '12', 'labels': dict(meta['labels']),
+        'ownerReferences': [{'kind': 'Job', 'name': job, 'uid': 'uid-' + job, 'controller': True}]},
+        'spec': {'nodeName': 'synthetic-worker', 'containers': [{'name': name}]}, 'status': {'phase': 'Succeeded'}})
+
+
+class ScheduledJobs(unittest.TestCase):
+    """Deploy round 6 renders the device-status seal as an hourly CronJob; the census records its Jobs' pods apart
+    from the role pods and still refuses a Job of any CronJob the render does not hold."""
+    def setUp(self):
+        self.c, self.inventory, self.rendered, self.client = separate_fixture()
+        self.objects = k.validate(self.c, self.inventory, self.rendered)
+
+    def test_a_pod_of_the_rendered_cronjob_is_recorded_not_refused(self):
+        add_cronjob(self)
+        seen = k.observe(self.c, self.objects, self.client)
+        self.assertEqual([(r['workload'], r['job']) for r in seen['scheduledJobs'].values()],
+                         [('CronJob/devicestatus-seal', 'devicestatus-seal-29000017')])
+        self.assertIn('CronJob/devicestatus-seal', seen['objects'])
+        self.assertFalse(any(name.startswith('devicestatus-seal') for name in seen['pods']))
+
+    def test_a_job_of_an_unrendered_or_replaced_cronjob_is_refused(self):
+        add_cronjob(self, rendered=False)
+        with self.assertRaisesRegex(Exception, 'POD_CONTROLLER'):
+            k.observe(self.c, self.objects, self.client)
+        self.setUp()
+        add_cronjob(self, owner_uid='uid-another')
+        with self.assertRaisesRegex(Exception, 'POD_CONTROLLER'):
+            k.observe(self.c, self.objects, self.client)
+
+
 if __name__ == '__main__':
     unittest.main()

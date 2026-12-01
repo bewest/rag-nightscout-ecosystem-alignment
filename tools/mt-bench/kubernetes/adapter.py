@@ -53,7 +53,9 @@ PLURALS = {'StatefulSet': ('apps/v1', 'statefulsets'), 'Deployment': ('apps/v1',
            'RoleBinding': ('rbac.authorization.k8s.io/v1', 'rolebindings'),
            'ResourceQuota': ('v1', 'resourcequotas'), 'LimitRange': ('v1', 'limitranges'),
            # Deploy 6af2c0a60: the api Deployment's PodDisruptionBudget, owned and cleaned like the rest.
-           'PodDisruptionBudget': ('policy/v1', 'poddisruptionbudgets')}
+           'PodDisruptionBudget': ('policy/v1', 'poddisruptionbudgets'),
+           # Deploy round 6: the hourly device-status seal (core C1(3)); its Jobs are admitted by scheduled_job().
+           'CronJob': ('batch/v1', 'cronjobs')}
 
 
 class Refused(RuntimeError):
@@ -428,6 +430,24 @@ def controller(obj):
     return refs[0]
 
 
+def scheduled_job(c, client, ref, objects, cleanup=False):
+    """The rendered CronJob that owns the Job REF names, or None. A CronJob's Jobs are created by Kubernetes on its
+    schedule, so they are never in the render; their pods are recorded apart from the role census."""
+    if ref['kind'] != 'Job':
+        return None
+    job = client.get('Job', ref['name'], cleanup)
+    # The CronJob controller copies only jobTemplate.metadata onto its Jobs, and the deploy's seal CronJob sets none,
+    # so the Job carries no run label; it is bound by namespace and by its owner reference's uid to the rendered CronJob.
+    need(job['metadata'].get('namespace') == c['namespace'] and job['metadata']['uid'] == ref['uid'], 'POD_CONTROLLER')
+    parent = [r for r in job['metadata'].get('ownerReferences', []) if r.get('controller') is True]
+    if len(parent) != 1 or parent[0]['kind'] != 'CronJob':
+        return None
+    name = 'CronJob/' + parent[0]['name']
+    row = objects.get(name)
+    need(row is not None and row['uid'] == parent[0]['uid'], 'POD_CONTROLLER')
+    return name, job
+
+
 SETUP_JOBS = {'Job/primer', 'Job/provision'}
 
 
@@ -547,6 +567,13 @@ def observe(c, by_key, client, baseline=None, *, cleanup=False, restarted_role=N
             ref = controller(rs)
         name = ref['kind'] + '/' + ref['name']
         parent = result['objects'].get(name)
+        scheduled = scheduled_job(c, client, ref, result['objects'], cleanup) if parent is None and name not in by_key else None
+        if scheduled is not None:
+            cron, job = scheduled
+            result.setdefault('scheduledJobs', {})[pod['metadata']['name']] = {**meta(pod), 'workload': cron,
+                'job': ref['name'], 'jobUid': job['metadata']['uid'], 'nodeName': pod['spec'].get('nodeName'),
+                'phase': pod.get('status', {}).get('phase')}
+            continue
         if parent is None and name not in by_key:
             actor, owner = lab_actor(c, client, ref, cleanup)
             result.setdefault('labActors', {})[pod['metadata']['name']] = {**meta(pod), 'class': actor, 'workload': name,

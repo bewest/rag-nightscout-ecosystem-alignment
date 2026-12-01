@@ -42,9 +42,10 @@ def planned(out):
     pods = defaultdict(list)
     for doc in docs:
         for item in doc['items']:
-            if item['kind'] not in ('Job', 'Deployment', 'StatefulSet'):
+            if item['kind'] not in ('Job', 'Deployment', 'StatefulSet', 'CronJob'):
                 continue
-            spec = item['spec']
+            # A CronJob (the hourly device-status seal, deploy round 6) holds one Job's pod at a time (Forbid).
+            spec = item['spec']['jobTemplate']['spec'] if item['kind'] == 'CronJob' else item['spec']
             pod = spec['template']['spec']
             assert not any(pod.get(key) for key in ('affinity','topologySpreadConstraints','nodeName','hostNetwork'))
             pool = pod['nodeSelector'][POOL]

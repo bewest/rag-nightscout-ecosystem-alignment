@@ -34,6 +34,14 @@ def reference(value):
     return p
 
 
+# Workloads whose pods the scheduler places. A CronJob (deploy round 6: the hourly device-status seal, core C1(3))
+# carries its pod template one level down, under spec.jobTemplate.
+POD_KINDS = ('Deployment','StatefulSet','Job','CronJob')
+
+def pod_spec(obj):
+    spec = obj['spec']['jobTemplate']['spec'] if obj['kind'] == 'CronJob' else obj['spec']
+    return spec['template']['spec']
+
 def startup_preflight(intent, environment, objects):
     phases=intent['profile'].get('phases',{})
     authored=workload_inputs.startup_selection(phases,need).get('kubernetes',{})
@@ -161,11 +169,11 @@ def fixture_config(path, capture=False):
         for obj in stage_objects[stage]:
             rendered.append(obj)
             kind=obj['kind'];meta=obj['metadata']
-            need(kind in ('Namespace','ClusterRoleBinding','ConfigMap','Service','Secret','ServiceAccount','Role','RoleBinding','NetworkPolicy','ResourceQuota','LimitRange','PodDisruptionBudget','Deployment','StatefulSet','Job'),'RESOURCE_UNSUPPORTED')
+            need(kind in ('Namespace','ClusterRoleBinding','ConfigMap','Service','Secret','ServiceAccount','Role','RoleBinding','NetworkPolicy','ResourceQuota','LimitRange','PodDisruptionBudget','Deployment','StatefulSet','Job','CronJob'),'RESOURCE_UNSUPPORTED')
             need(kind in ('Namespace','ClusterRoleBinding') or meta['namespace']==e['namespace'],'STAGE_NAMESPACE')
             need(kind!='Service' or obj['spec'].get('type','ClusterIP')=='ClusterIP','NEW_BILLABLE_RESOURCE')
-            if scheduler and kind in ('Deployment','StatefulSet','Job'):
-                need(not obj['spec']['template']['spec'].get('nodeName'), 'SCHEDULER_BYPASSED')
+            if scheduler and kind in POD_KINDS:
+                need(not pod_spec(obj).get('nodeName'), 'SCHEDULER_BYPASSED')
     startup=startup_preflight(m,e,rendered)
     primer_preflight=None
     if primer is not None and 'seed' in inventory:
