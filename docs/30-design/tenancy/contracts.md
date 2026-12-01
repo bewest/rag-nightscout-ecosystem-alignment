@@ -458,7 +458,20 @@ single-site MongoDB behaviour is unchanged.*
    parameter. *Realtime restart (maintainer, 2026-12-01):* a realtime pod accepts sockets only once `/healthz/ready`
    holds. socket-edge routes a tenant to its slice by ordinal, so readiness cannot steer the connection to another pod.
    While the owning slice is not ready, socket-edge answers 503 with a jittered `Retry-After` instead of forwarding a
-   socket the slice would refuse. No new parameter: the jitter bound is a constant.
+   socket the slice would refuse. No new parameter: the jitter bound is a constant. *Amended 2026-12-01 (maintainer,
+   after L-RTK6, A + B):*
+   - (A) A restarted realtime slice reports ready only after it has loaded current frames for its slice's active
+     tenants, within a constant bound. Because sockets are refused until ready (above), the slice cannot wait for
+     sockets to name its tenants; it loads them from what it already reads. A StatefulSet rolling update then restarts
+     the slices one after another, each starting once the previous one holds current frames. A primed tenant with no
+     socket is released under C2(7)'s existing rule.
+   - (B) The full-read concurrency for realtime (`REFRESH_CONCURRENCY`, `lib/server/serve/preview-realtime.js:13`,
+     today 2) rises to the measured value that fits realtime's database pool (`pool-config.js:29`, max 4).
+   - Basis (measured, L-RTK6, 3k, K = 6, n = 1): all six restarted at once took 149.9 s to the last current frame
+     (fails 120 s). One at a time, each after the previous recovered, took 62–102 s per slice (passes). Full reads were
+     not CPU-bound (ELU about 0.5, about 400 ms wall time each, 2 in flight). Read-derived: with readiness turning true
+     before frames are current, a rollout overlaps first loads.
+   - Confirmed by a minimal lab before the paid run (lane R6-RTREADY).
 7. **The utilization curve** (maintainer, 2026-11-29; local H4/K4 brief): K4 reports p95 against slice utilization,
    for both stages, and the slices needed for the evaluator stage at 1, 2, 5, 15 and 30 s for 3k, from runs already
    planned.
