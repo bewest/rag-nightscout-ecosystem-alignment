@@ -705,7 +705,9 @@ def execute(d, c, objects, client, load=False, recovery=False):
         import stage as connector_stage
         inventory = json.loads((d / 'inventory.json').read_text())
         placement = dict(inventory.get('placement') or {}, imagePullSecrets=inventory.get('imagePullSecrets') or [])
-        connector_stage.start(client.call, c, tenants, out, placement=placement)
+        pod, container = k.selected_pod(c, k.active_baseline(d), 'postgres')
+        connector_stage.start(client.call, c, tenants, out, placement=placement,
+                              read_sql=lambda query: k.postgres_read(client, pod, container, query, timeout=120))
     capture_bookend(d, out, c, objects, client, 'progress-before')
     runid = stage_runid(c, name)
     (out / 'runid').write_text(runid)

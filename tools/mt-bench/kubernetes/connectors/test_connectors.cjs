@@ -117,6 +117,44 @@ test('score: a follower that already holds history is expected only above its fl
   assert.deepEqual([missing.verdict, missing.misses], ['FAIL', 1]);
 });
 
+test('score: with the close read a record stored after the sliding read left it is late, and a record never stored is told apart', async () => {
+  const historyStartMs = 1795450000000, enteredAt = historyStartMs + 2 * HOUR, from = enteredAt, until = enteredAt + 30 * 60000;
+  const input = { historyStartMs, tenants: [{ site: 's1', enteredAt }] };
+  const lines = [];
+  for (const kind of Object.keys(upstream.KINDS)) {
+    for (const r of upstream.records('s1', kind, { historyStartMs, untilMs: until })) {
+      const key = upstream.keyOf(kind, r), available = Math.max(key, enteredAt);
+      lines.push({ t: 'seen', site: 's1', kind, key, srvCreated: available + 30000, seenAt: available + 35000, id: r._id });
+    }
+  }
+  const live = upstream.records('s1', 'entries', { historyStartMs, untilMs: until - 360000 }).map(r => r.date).filter(k => k >= enteredAt);
+  const [lateKey, lostKey] = live;
+  const options = { from, until, missAfterMs: 360000 };
+  const without = lines.filter(l => !(l.kind === 'entries' && (l.key === lateKey || l.key === lostKey)));
+  // no close read: both are misses, neither confirmed
+  const a = score.summarize(input, without, options);
+  assert.deepEqual([a.misses, a.missesNeverStored, a.missesUnconfirmed, a.late], [2, 0, 2, 0]);
+  // the close read (score.cjs final, against a fake api) finds the late one with its srvCreated, never the lost one
+  const store = { entries: lines.filter(l => l.kind === 'entries' && l.key !== lostKey && l.key !== lateKey).map(l => l.key).concat([lateKey]) };
+  const out = [];
+  const read = async (origin, host, route) => {
+    const kind = route.includes('entries') ? 'entries' : route.includes('treatments') ? 'treatments' : 'devicestatus';
+    const keys = kind === 'entries' ? store.entries : [];
+    return { status: 200, body: keys.map(k => ({ device: 'synthetic-upstream', date: k, _id: String(k), srvCreated: k === lateKey ? lateKey + 500000 : k + 30000 })) };
+  };
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'score-final-'));
+  fs.writeFileSync(path.join(dir, 'input.json'), JSON.stringify({ apiOrigin: 'http://api.test', historyStartMs, tenants: [{ site: 's1', host: 't.test', token: 'x' }] }));
+  await score.final({ SCORE_INPUT_FILE: path.join(dir, 'input.json') }, line => out.push(line), { read, now: () => until + 60000 });
+  assert.equal(out.filter(l => l.t === 'final' && l.complete).length, 3);
+  const closing = out.filter(l => l.t === 'final' || (l.t === 'seen' && l.key === lateKey));
+  const b = score.summarize(input, [...without, ...closing], options);
+  assert.deepEqual([b.misses, b.missesNeverStored, b.missesUnconfirmed, b.late], [1, 1, 0, 1]);
+  // a close read that hit the row limit is not a confirmation
+  const truncated = closing.map(l => l.t === 'final' ? { ...l, complete: false } : l);
+  const c = score.summarize(input, [...without, ...truncated], options);
+  assert.deepEqual([c.missesNeverStored, c.missesUnconfirmed], [0, 1]);
+});
+
 test('a later point scores its own live misses and duplicates after one connector entry', () => {
   const historyStartMs = 1795450000000, enteredAt = historyStartMs + HOUR;
   const from = enteredAt + HOUR, until = from + 20 * 60000;
