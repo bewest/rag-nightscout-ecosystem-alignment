@@ -78,7 +78,7 @@ class ActualStages(unittest.TestCase):
             m={'profile':'pgstream-sample','runPurpose':'discovery','generator':{'ready':True}}
             for name in ('frozen','experiment_host','verify','verify_generator','pin_service_images'):stack.enter_context(patch.object(a,name))
             stack.enter_context(patch.object(a,'image',return_value='synthetic'))
-            stack.enter_context(patch.object(a,'deployment_plan',return_value=[('commission','compose',['run'])]))
+            stack.enter_context(patch.object(a,'deployment_plan',return_value=[('provision','compose',['run'])]))
             stage=stack.enter_context(patch.object(a,'compose',side_effect=RuntimeError('STOP_BEFORE_ACTOR')))
             stack.enter_context(patch.object(a.time,'time',return_value=1000));stack.enter_context(a.command_deadline(10000))
             with self.assertRaisesRegex(RuntimeError,'STOP_BEFORE_ACTOR'):a.deploy(root,m)

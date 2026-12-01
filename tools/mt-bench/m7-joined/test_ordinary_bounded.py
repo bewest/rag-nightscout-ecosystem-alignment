@@ -58,7 +58,7 @@ class OrdinaryBounded(unittest.TestCase):
                 (d/'core/deploy/multitenant').mkdir(parents=True)
             def command(argv,**kw):
                 if str(argv[0])=='tar':
-                    for name in ('commission-restore.js','publish-primer.js'):(d/'core/deploy/multitenant'/name).touch()
+                    for name in ('publish-primer.js',):(d/'core/deploy/multitenant'/name).touch()
                 return b''
             def setup(directory,m):
                 self.assertEqual(m['dependencyReuse'],args.dependency_qualification)

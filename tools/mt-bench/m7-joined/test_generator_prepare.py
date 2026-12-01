@@ -30,7 +30,7 @@ def prepare_fixture(target, concurrency=1, overlay_kind="directory"):
         if argv[0]=='git' and 'archive' in argv:return b''
         overlay=target/'core/deploy/multitenant'
         if argv[0]=='tar':
-            for file in ('commission-restore.js','publish-primer.js','compose.yaml'):(overlay/file).write_text('synthetic\n')
+            for file in ('publish-primer.js','compose.yaml'):(overlay/file).write_text('synthetic\n')
             return b''
         if argv[0]=='node' and argv[1].endswith('/prepare.js'):
             (target/'state').mkdir();(overlay/'.env').write_text('SYNTHETIC=1\n');return ''
@@ -60,7 +60,7 @@ class GeneratorPreparation(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp);peer=root/'peer';peer.mkdir();(peer/'sentinel').write_text('preserve')
             m=prepare_fixture(root/'absent',overlay_kind='absent');self.assertTrue(m['prepared'])
-            self.assertTrue((root/'absent/core/deploy/multitenant/commission-restore.js').is_file())
+            self.assertTrue((root/'absent/core/deploy/multitenant/publish-primer.js').is_file())
             for kind in ('symlink','file'):
                 with self.assertRaisesRegex(RuntimeError,'M7_DEPLOY_OVERLAY_PATH_REFUSED'):prepare_fixture(root/kind,overlay_kind=kind)
                 self.assertEqual((peer/'sentinel').read_text(),'preserve')

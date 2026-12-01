@@ -1135,7 +1135,6 @@ def deployment_plan(config,pgstream=False,primer_concurrency_value=1,platform_ve
         ("bootstrap","compose",["--profile","ops","run","--rm","bootstrap"]),
         ("admin-feed","compose",[*start,"admin",*(["feed-reader"] if not pgstream else [])]),
         ("provision","compose",["--profile","ops","run","--rm","primer","node","deploy/multitenant/prime.js","provision"]),
-        ("commission","compose",["--profile","ops","run","--rm","--no-deps","bootstrap","node","deploy/multitenant/commission-restore.js"]),
         *(([("platform-verify","compose",["--profile","ops","run","--rm","--no-deps","primer","node","deploy/multitenant/platform-verify.js"])]) if platform_verification else []),
         ("apis","compose",[*start,*apis]),
         ("prime","compose",["--profile","ops","run","--rm","--no-deps","primer","node","deploy/multitenant/prime.js","prime",*prime_options]),
@@ -1144,16 +1143,13 @@ def deployment_plan(config,pgstream=False,primer_concurrency_value=1,platform_ve
     if verified_serving(config):
         require(platform_verification, 'M7_PLATFORM_STARTUP_CAPABILITY_MISSING')
         stages = {row[0]: row for row in plan}
-        commission = stages['commission'][2]
-        commission[commission.index('bootstrap'):commission.index('bootstrap')] = [
-            '--env=NS_DEMO_TENANTS='+config['services']['primer']['environment']['NS_DEMO_TENANTS']]
         # Start the Vault process so bootstrap can initialize or unseal it.
         # The infrastructure stage needs PostgreSQL ready for its SQL setup.
         stages['vault-start'] = ('vault-start', 'compose', ['up','-d','--no-build','--pull','never','vault'])
         stages['infrastructure'] = ('infrastructure', 'compose', [*start, 'postgres'])
         stages['serving'] = ('serving', 'compose', [*start, *roster, 'ui', 'nginx'])
         return [stages[name] for name in ('vault-start', 'infrastructure', 'bootstrap', 'admin-feed',
-                                          'platform-verify', 'serving', 'provision', 'commission', 'prime', 'publish-primer')]
+                                          'platform-verify', 'serving', 'provision', 'prime', 'publish-primer')]
     return plan
 
 

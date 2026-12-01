@@ -34,7 +34,7 @@ python3 tools/mt-bench/m7-joined/adapter.py down /private/new-diagnostic-cell
 ```
 
 The shared shipping deployment logic is reused: infrastructure/bootstrap, admin/feed,
-provision, restore commissioning, API instances, DATA prime, local private publisher,
+provision, API instances, DATA prime, local private publisher,
 remaining roles/UI/nginx. Exact instance health and source/binding errors stay errors;
 this diagnostic adds no surrogate or weakened role. A selected sharded placement
 continues to refuse without its committed controlled-replacement helper. Matching

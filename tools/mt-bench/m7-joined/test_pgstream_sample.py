@@ -204,7 +204,7 @@ class Sample(unittest.TestCase):
             def command(argv,**options):
                 if argv[0]=='tar':
                     overlay=d/'core/deploy/multitenant'
-                    for name in ('compose.yaml','commission-restore.js','publish-primer.js'):(overlay/name).write_text('synthetic')
+                    for name in ('compose.yaml','publish-primer.js'):(overlay/name).write_text('synthetic')
                     return ''
                 if argv[0]=='node':
                     calls.append((argv,options))

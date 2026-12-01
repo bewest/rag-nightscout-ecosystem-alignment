@@ -95,12 +95,12 @@ class Contract(unittest.TestCase):
             self.assertEqual(value['windows']['load']['roles']['api']['dockerMemoryBytesMax'],1024**2)
             (root/'idle/docker-stats.tsv').write_text('t\tcontainer\tcpu_pct\tmem\n')
             self.assertFalse(measurements(root,{'project':'owned','tenants':2})['complete'])
-    def test_shipping_deployment_orders_commission_api_prime_publish_before_remaining_roles(self):
+    def test_shipping_deployment_orders_api_prime_publish_before_remaining_roles(self):
         config={'services':{name:{'command':['node','entrypoint.js',role]} for name,role in [('api','api'),('api-2','api'),('realtime','realtime'),('evaluator','evaluator'),('tenant-admin','tenant-admin')]}}
         plan=adapter.deployment_plan(config)
-        self.assertEqual([row[0] for row in plan],['infrastructure','bootstrap','admin-feed','provision','commission','apis','prime','publish-primer','remaining-roles'])
+        self.assertEqual([row[0] for row in plan],['infrastructure','bootstrap','admin-feed','provision','apis','prime','publish-primer','remaining-roles'])
         self.assertNotIn('realtime',next(r[2] for r in plan if r[0]=='apis'))
-        self.assertIn('commission-restore.js',' '.join(next(r[2] for r in plan if r[0]=='commission')))
+        self.assertNotIn('commission',[row[0] for row in plan])
         self.assertEqual(next(r[1] for r in plan if r[0]=='publish-primer'),'local')
     def test_remote_pilot_is_distinct_and_does_not_skip_750(self):
         pair={'core':'a'*40,'deploy':'b'*40};row={'pair':pair,'hostIdentity':'d'*64,'instrument':'c'*64,'imageId':'sha256:'+'e'*64,'verdict':'PASS','measurements':{'complete':True},'profileSelection':PROFILE,'settingsFingerprintObservation':OBS,'profile':'remote-pilot','replicas':1}

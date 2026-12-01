@@ -58,8 +58,7 @@ A pilot does not satisfy the3,000 capacity gate or claim10,000. `prepare` accept
 explicit diagnostic seed counts1..10000; main `ladder` still fixes1k→3k→5k→10k.
 
 Deployment sequence mirrors the committed product binding:
-infrastructure → bootstrap → admin/feed → primer provision → commissioning restore
-via bootstrap's `commission-restore.js` → API instances → primer prime → local
+infrastructure → bootstrap → admin/feed → primer provision → API instances → primer prime → local
 `publish-primer.js` custody handoff → remaining roles/UI/nginx. Exact fixed-instance
 health remains a product gate; the adapter cannot substitute another instance.
 A selected sharded placement refuses raw restart with
