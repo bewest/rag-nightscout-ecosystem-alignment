@@ -517,6 +517,14 @@ single-site MongoDB behaviour is unchanged.*
      design decision at least temporarily"); reviewed at the round-4 freeze against RT4's measured needs.*
      The realtime login holds no direct clinical grants of its own; it reads only through the inherited role, so
      leftover direct grants (for example on a restored fixture) are revoked.
+   - migration (legacy move): the maintenance operator grants with the native selection, minus the activity-table
+     write of the recommission control (round-3 O7). *Ruled 2026-12-01 (maintainer, FIX-LMGEN option B):* it also
+     holds the recommission readiness grants (SELECT, INSERT, UPDATE(`activated`) on `tenant_lifecycle_recommission`;
+     SELECT(`artifact_digest`) on `tenant_lifecycle_key_retention`), so its restore window is admitted on the native
+     catalogue through the one admission path every window uses; it still holds no UPDATE on `tenant_activity`.
+     Basis (reproduced, FIX-LMGEN): without them every legacy-move `load` returned 409 at its generation step
+     (`operation-window-readiness.js:93`, then `recommission-readiness.js:31`) and a loaded tenant's display stayed
+     empty until its next write.
    - No role gains a grant that a ruling has not named.
 4. **Definer functions** take the tenant from the binding and return keys only. *Amended 2026-11-30 (maintainer, round-6 ruling D5; effective at the round-6 catalogue cut):* `tenant_notification_schedule` is retired: discovery is a plain statement under the outbox login's role-scoped read
    policy. `tenant_notification_mark_ack` (alarm, serving) is unchanged.
