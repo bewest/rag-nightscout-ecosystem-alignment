@@ -536,7 +536,13 @@ single-site MongoDB behaviour is unchanged.*
      not assumed. Basis (read-derived, R6-D2 deploy lane): the table owner is created `NOLOGIN`
      (`bindings/compose/multitenant/bootstrap.js:149`). In Kubernetes only the provisioning superuser can run the
      partition DDL. The alternatives were rejected: superuser in an hourly job, or widening the legacy-move migration
-     login to table ownership.
+     login to table ownership. *Amended 2026-12-01 (maintainer, after R6-D2-DEPLOY measured that the seal owner needs
+     `BYPASSRLS`):* the seal owner's reach is narrowed to device-status. The device-status tables get their own
+     NOLOGIN owner role, and the seal owner is a member of that role only. Partitions the job creates are owned by that
+     role (the job sets that role before its DDL). The change is a forward migration that core readiness's owner
+     comparison accepts. **Deferred:** it is owed before the first operator tenant, not at the round-6 cut. Until then
+     the seal owner as built (a member of the table-owner role, with `BYPASSRLS`, deploy `6acaf67`) runs only on lab,
+     fixture and capacity deployments with synthetic data.
    - No role gains a grant that a ruling has not named.
 4. **Definer functions** take the tenant from the binding and return keys only. *Amended 2026-11-30 (maintainer, round-6 ruling D5; effective at the round-6 catalogue cut):* `tenant_notification_schedule` is retired: discovery is a plain statement under the outbox login's role-scoped read
    policy. `tenant_notification_mark_ack` (alarm, serving) is unchanged.
