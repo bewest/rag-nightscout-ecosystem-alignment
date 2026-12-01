@@ -404,7 +404,8 @@ single-site MongoDB behaviour is unchanged.*
    its signals (restore and seal time (seal time from the sealer's qualification under C5(5), amended 2026-11-30), WAL per tenant-day, deep vs shallow cache hits, cohort independence on block
    storage) come from the paid run's two fresh restores. The shake-out uses a no-deep fixture of its candidate (C5(5)
    exception: depth is not its question); for round 5 the smoke case is 500 tenants. The benchmark is one 5k → 10k case
-   per freeze, with K doubled at a planned restart between its points (scheduled for round 6); it blocks no migration
+   per freeze, with K doubled at a planned restart between its points (deferred until after the first operator,
+   maintainer 2026-12-01: the first operator needs 1k–3k); it blocks no migration
    wave; if 10k does not fit, the 5k point stands. The paid 3k readiness run is approved up to
    $20, stopping to report at $15 (maintainer, 2026-11-29, `MT-R4-PAID-3K-APPROVAL`); the benchmark returns with its
    own figures if it does not fit. The benchmark doubles K at its planned restart, so it measures scaling across slices
@@ -617,6 +618,11 @@ single-site MongoDB behaviour is unchanged.*
    once, together: one review, one full suite, one campaign.
 4. **Testing (round 4; ruled in the round-4 regroup, recorded here — new, approved):**
    - Affected tests only per lane, and the full suite once at the freeze.
+   - **Venue (maintainer, 2026-12-01):** the workstation runs targeted labs that test a prediction or verify a fix
+     (one component or path, its own containers, pinned cores). Whole-system behaviour (multi-node rollouts, cloud
+     block storage, the full workload mix at scale) runs on Kubernetes nodes, prepaid or paid as the case needs. No
+     whole-system campaign runs on the workstation: shared cores and host memory make it flaky (K5's host-memory
+     exhaustion).
    - A red control once, in its cheapest form, and only for a new kept gate; none for signals, re-runs or probes.
    - None for removals, **except** removing a mechanism that protects restore fencing, one writer per tenant, the
      clinical deadline, isolation or authorization: that removal keeps a break-it control
