@@ -505,9 +505,10 @@ single-site MongoDB behaviour is unchanged.*
    [platform-verification-removal](multitenancy-decisions.md#platform-verification-removal)). It ignores objects the
    catalogue does not own (extensions, operator monitoring objects), except one narrow check: no function that a
    serving login can execute runs as `SECURITY DEFINER` under an owner that can bypass row-level security. Code at
-   round-6 integration `951c4b1ca` does not conform yet: every serving role runs `admit(…, { lifetime: true })`, a
-   database-wide privilege and exact-catalogue audit, at boot, and the Kubernetes startup probe calls
-   `/healthz/isolation` (read-derived). Lane DIAG-PGSS inventories the checks; a fix lane follows.
+   round-6 integration `951c4b1ca` does not conform yet. With an extension installed, tenant-admin, ui and admin each
+   refuse at start because each runs its own database-wide sweep of the login's reach (measured, DIAG-PGSS); api,
+   realtime and evaluator start. The serving roles' isolation check is a catalogue audit on the Kubernetes startup
+   probe (read-derived). Lane FIX-BOOT brings the code to this clause on the round-6 integration branch.
 2. **Tenant binding:** the binding is transaction-local, and a session without a binding sees nothing. A token for
    tenant A fails on tenant B.
 3. **Grants per role:**
