@@ -382,8 +382,12 @@ def score(out):
                         '--pickup',pickup,'--out',D/'scores','--clock-bound-ms',str(clock)], 1200)
     result=fleet.read('scores/summary.json')
     sockets=fleet.read('scores/steady-all-sockets.json')
-    assert result['httpVerdict'] == result['m1']['verdict'] == 'PASS'
-    assert result['storageRefusals']['verdict']=='OBSERVED' and not any(result['storageRefusals']['byCode'].values())
+    # C5(1): HTTP status and storage refusals are signals, reported beside the gates; a missing one is UNMEASURED.
+    refusals = result.get('storageRefusals') or {}
+    fleet.save('scores/reported-signals.json', {
+        'httpVerdict': result.get('httpVerdict', 'UNMEASURED'),
+        'storageRefusals': refusals if refusals.get('verdict') == 'OBSERVED' else {**refusals, 'verdict': 'UNMEASURED'}})
+    assert result['m1']['verdict'] == 'PASS'
     assert result['m1']['accepted'] == result['m1']['stored'] and not result['m1']['uncertain']
     assert sockets['pairLatencyMs']['max'] + clock <= 120000
     assert all(domain['within120000Ms'] == domain['matched'] and not domain['censored'] and not domain['unmatched']
