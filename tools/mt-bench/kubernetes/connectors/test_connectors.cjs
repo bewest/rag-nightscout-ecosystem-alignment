@@ -257,3 +257,46 @@ test('poll: the read window starts at the history start for one miss-after windo
   assert.strictEqual(lines.filter(l => l.t === 'seen').length, 6, 'first sightings once per document, not per read');
   assert.strictEqual(lines.find(l => l.t === 'sweep').rows, 6);
 });
+
+test('bounds: $gt/$gte/$lt/$lte on entries date (ms) and dateString, created_at elsewhere; a bad value is refused', () => {
+  const q = text => new URLSearchParams(text);
+  assert.deepEqual(upstream.bounds('entries', q('find[date][$gte]=100&find[date][$lt]=200')), [99, 199]);
+  assert.deepEqual(upstream.bounds('entries', q('find[dateString][$gt]=1970-01-01T00:00:00.100Z')), [100, Infinity]);
+  assert.deepEqual(upstream.bounds('treatments', q('find[created_at][$lt]=1970-01-01T00:00:00.200Z')), [-Infinity, 199]);
+  assert.deepEqual(upstream.bounds('devicestatus', q('')), [-Infinity, Infinity]);
+  assert.equal(upstream.bounds('entries', q('find[date][$lt]=soon')), null);
+});
+
+test('the product loader REST source and enroll credential reads see N history days of a migrating site', async t => {
+  const rest = path.join(CORE, 'lib/tenant-archive/sources/rest.js');
+  if (!fs.existsSync(path.join(CORE, 'node_modules/mongodb')) || !fs.existsSync(rest)) return t.skip('NS_CORE_ROOT has no loader REST source');
+  const crypto = require('node:crypto');
+  const now = Date.now(), days = 3, historyStartMs = now - days * 86400000, secret = 'synthetic-root-secret-0123456789';
+  const up = await serve({ sites: { m0: { secret, historyStartMs }, c0: 'connector-token' }, historyStartMs: now - HOUR });
+  try {
+    const source = require(rest).create({ url: up.origin + '/s/m0', credential: secret, pageSize: 500 });
+    for (const kind of ['entries', 'treatments', 'devicestatus']) {
+      const read = [];
+      for await (const doc of source.documents(kind)) read.push(String(doc._id));
+      const expected = upstream.records('m0', kind, { historyStartMs, untilMs: Date.now() }).map(r => r._id);
+      assert.deepEqual(new Set(read), new Set(expected), kind);
+      assert.equal(read.length, expected.length, kind + ' read once each');
+      assert.ok(expected.length >= days * (kind === 'treatments' ? 47 : 287), kind + ' covers the history days');
+    }
+    for (const kind of ['profile', 'food', 'activity']) {
+      const read = [];
+      for await (const doc of source.documents(kind)) read.push(doc);
+      assert.deepEqual(read, [], kind);
+    }
+    // Enroll's credential carry (core lib/legacy-move/credentials.js): v2 roles and subjects with api-secret sha1(root).
+    const headers = { 'api-secret': crypto.createHash('sha1').update(secret).digest('hex') };
+    const roles = await fetch(up.origin + '/s/m0/api/v2/authorization/roles', { headers });
+    const subjects = await fetch(up.origin + '/s/m0/api/v2/authorization/subjects', { headers });
+    assert.equal(roles.status, 200);
+    assert.deepEqual((await roles.json()).map(r => r.name), ['admin', 'readable']);
+    assert.deepEqual((await subjects.json()).map(s => s.roles), [['admin'], ['readable']]);
+    // Another site's secret, or none, is refused; the connector site keeps its token flow and its shallow history.
+    assert.equal((await fetch(up.origin + '/s/c0/api/v2/authorization/roles', { headers })).status, 401);
+    assert.equal((await fetch(up.origin + '/s/m0/api/v1/entries.json?count=1')).status, 401);
+  } finally { await up.close(); }
+});
