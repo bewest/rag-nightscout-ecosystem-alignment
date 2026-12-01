@@ -430,7 +430,7 @@ single-site MongoDB behaviour is unchanged.*
 6. **Deployment shape:** resource requests follow typical use, and the scheduler decides placement. One PostgreSQL
    primary on its own node, grown vertically, with a 1 GiB memory-backed `/dev/shm`. Capacity load starts after
    autovacuum on the large tables and a warm volume, and api connections are not added until read latency is within
-   target. `max_connections` comes from the declared connection budget. Evaluator K is 1–32 and realtime K 1–8. The api
+   target. `max_connections` comes from the declared connection budget. Evaluator K and realtime K are each 1–32 (realtime raised from 1–8, maintainer 2026-12-01, so the 5k → 10k benchmark can hold the measured 3k density per slice). The api
    is a `RollingUpdate` Deployment of two or more replicas with a PodDisruptionBudget. *Amended 2026-11-30
    (maintainer), the standard Kubernetes shutdown pattern for api:* the app drains on SIGTERM (closes its listener,
    finishes in-flight requests, closes idle keep-alives, exits by its deadline); the manifest carries a `preStop` sleep of
