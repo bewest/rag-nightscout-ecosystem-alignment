@@ -424,6 +424,9 @@ single-site MongoDB behaviour is unchanged.*
    The paid run waits for R6-SEALCMP's verdict on the device-status seal (it already waits for L-DEEP and L-COH to
    size its tier): if the seal stays, the run goes ahead on the round-5 candidate; if retiring it is ruled, the stored
    layout changes and the paid run moves to the round-6 freeze (option (a)).
+   *Ruled 2026-11-30 (maintainer):* the seal stays, so the paid run goes ahead on the round-5 candidate (core
+   `8017c4406`) once L-DEEP and L-COH size its tier. Basis (measured, R6-SEALCMP): plain rows in daily partitions with
+   lz4 take 13.7× the bytes per tenant-day, indexes included; the gap comes from compressing per row instead of per day.
 5. **Fixtures:** one per catalogue, with a deep slice of 100 tenants at 365 days. Followers are 10 % (an assumption,
    until a census). *Amended 2026-11-30 (maintainer), the pre-sealed boundary:* the product sealer runs once per
    candidate as its own qualification (possible from round 5, once C3(3) leaves one device-status layout, C1(8)).
