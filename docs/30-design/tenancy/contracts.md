@@ -49,6 +49,15 @@ single-site MongoDB behaviour is unchanged.*
    readiness (C2(7)). An emptied day is dropped only after an emptiness check in the same transaction that holds the
    lock. Lock waits seen by tenant lifecycle operations (suspend, restore, delete) are a reported signal of the D2 lane
    and its soak; a measured impact that matters comes back for a ruling.
+   *Amended 2026-11-30 (maintainer, R6-LOCK ruling):* partitions are premade about 7 days ahead, pg_partman style: the
+   child is built empty outside any parent lock (`LIKE … INCLUDING INDEXES` with a bound `CHECK`), then attached alone
+   under `lock_timeout` about 200 ms, retried with jitter on every hourly run (no single long retry loop).
+   `CREATE TABLE … PARTITION OF` is not used. Rows in the DEFAULT partition are moved into the unattached child before
+   the attach (repair only). The child's foreign key to `storage_tenant_keys` stays (D4 unchanged); the tenant-key
+   function looks the key up before inserting, so a tenant that already has a key takes no write lock on the key table.
+   Basis (measured, R6-LOCK, signals): the frozen form deadlocks with ordinary writers (`40P01`, ~1 s stalls); the attach
+   form returned no writer errors, stalls ≤ ~215 ms per attempt at 1–3 days ahead and ≤ 41 ms with no timeouts at
+   8 days ahead; each empty premade partition adds about 0.1 page per insert.
 4. **Identity:** on insert, `_id` and `identifier` are unique against the hot rows and the sealed day of the document's
    `created_at` only; there is no uniqueness across other days. *(Corrected 2026-11-29: an earlier text added the
    ObjectId-timestamp day, which `devicestatus-identity-day-bound` (2026-11-28) removed; the write trigger checks
