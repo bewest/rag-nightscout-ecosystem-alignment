@@ -536,6 +536,10 @@ single-site MongoDB behaviour is unchanged.*
      on `tenant_lifecycle_key_retention`), so its restore window is admitted through the one path every window uses. It
      holds no UPDATE on `tenant_activity` (round-3 O7). Restore authority: C6(5). *(Ruled 2026-12-01, FIX-LMGEN option B;
      basis and history in the execution log.)*
+   - admin (deployment admin API): *Ruled 2026-12-01 (maintainer):* besides its provisioning grants, its database login
+     holds SELECT, INSERT and UPDATE(`active`) on `tenant_lifecycle_restore_authority`, under row-security policies
+     for that login only, so the admin API can revoke or restore one tenant's operator access for one role (C6(5)).
+     Nothing else is widened.
    - device-status seal job: *Ruled 2026-12-01 (maintainer, R6-D2 deploy stop at C6(7); effective at the round-6
      cut):* the hourly seal job (C1(3)) has dedicated logins of its own. The job uses them and no other identity holds
      them. (a) The seal owner is a login that is a member of the table-owner role. Its only purpose is the device-status
@@ -572,6 +576,8 @@ single-site MongoDB behaviour is unchanged.*
    as a revocation. Per-cohort granting is removed. Serving identities still hold no operator grant; the generation
    fence and suspend, drain, replace, activate are unchanged. Basis: the row added an operator step, not a barrier,
    because only the deploy's bootstrap identity, which can already do anything, writes it (D7 design note).
+   The deployment admin API revokes and restores it (`PUT /v1/tenants/{id}/restore-authority/{role}`, body
+   `{"active": false|true}`; ruled 2026-12-01). Deactivating a tenant's site is a separate question, not ruled.
 6. **Operational catalogues** stay out of per-tenant export, restore and delete. The pre-restore census of connected
    writers is retired (`unclear-rows-resolved`, 2026-11-18); a role's write privileges are checked by a privilege test.
    A tenant's defect is handled as that tenant's, not the deployment's. *(Corrected 2026-11-29.)*
