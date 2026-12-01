@@ -736,7 +736,7 @@ def execute(d, c, objects, client, load=False, recovery=False):
     if count is not None:
         members = int(count)
         owners = out / 'viewer-owners.json'
-        k.write(owners, {'rule': 'sha256-modulo-v1', 'members': members,
+        k.write(owners, {'rule': 'sha256-range-v1', 'members': members,
                          'byTenant': {row['id']: plannable.bucket(row['id'], members) for row in rows}})
         argv += ['--viewerOwners', str(owners)]
     setup = settings.get('setupSeconds', 310)

@@ -76,7 +76,7 @@ def verify_config(manifest, config):
     edge = config['services'].get('socket-edge', {})
     require(edge.get('command') == EDGE_COMMAND, 'M7_STATIC_EDGE_COMMAND')
     env = edge.get('environment', {})
-    expected = {'version': 1, 'rule': 'sha256-modulo-v1', 'count': count,
+    expected = {'version': 1, 'rule': 'sha256-range-v1', 'count': count,
                 'upstreams': [f'http://{service("realtime", i)}:1339/' for i in range(count)]}
     try:
         route = json.loads(env.get('NS_REALTIME_STATIC_ROUTE_MAP', ''))

@@ -506,7 +506,7 @@ places and checks readiness of each Pod against `replicas`
 (`ROLE_POD_UNMEASURED` when one is missing), and the load step budgets each Pod
 on its own node. api replicas and realtime or evaluator K>1 need no topology
 extension. Evaluator progress at K>1 asks each ordinal only for the tenants it
-owns under `sha256-modulo-v1` (core `lib/pool-membership/slice.js`); the shares
+owns under `sha256-range-v1` (core `lib/pool-membership/slice.js`); the shares
 together must cover every tenant exactly once. K=1 reads and file names are
 unchanged.
 

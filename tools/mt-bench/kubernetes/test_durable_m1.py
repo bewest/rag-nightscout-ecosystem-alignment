@@ -139,9 +139,9 @@ class DurableSource(unittest.TestCase):
         self.assertEqual(value['figures']['crossCheck']['prometheusUnmeasured'], ['M1_NOT_EXPORTED', 'M1_SLICE_MISSING'])
 
     def test_slice_of_matches_the_core_rule(self):
-        # core lib/pool-membership/slice.js bucket(): sha256(tenant) first 8 bytes, unsigned, mod K.
+        # core lib/pool-membership/slice.js bucket(): sha256-range-v1: floor(p*K/2^64), p the first 8 bytes of sha256(tenant).
         script = ("const {createHash}=require('node:crypto');const t=process.argv[1];"
-                  "console.log(Number(createHash('sha256').update(t,'utf8').digest().readBigUInt64BE(0)%3n))")
+                  "console.log(Number(createHash('sha256').update(t,'utf8').digest().readBigUInt64BE(0)*3n>>64n))")
         for tenant in (A, B, C):
             expected = int(subprocess.check_output(['node', '-e', script, tenant], timeout=10))
             self.assertEqual(cv.slice_of(tenant, 3), expected)

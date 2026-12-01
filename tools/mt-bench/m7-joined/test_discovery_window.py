@@ -38,7 +38,7 @@ class StaticSliceProgress(unittest.TestCase):
         import json
         import evaluator_progress as p
         ids=['30000002-3333-4333-8333-000000000002','11111111-1111-4111-8111-111111111111',
-             '22222222-2222-4222-8222-222222222222','3000000f-3333-4333-8333-00000000000f']
+             'ffffffff-ffff-4fff-bfff-ffffffffffff','3000000f-3333-4333-8333-00000000000f']
         services=['evaluator','evaluator-2']
         self.assertEqual({p.bucket(t,2) for t in ids},{0,1})
         asked=[]
@@ -50,7 +50,7 @@ class StaticSliceProgress(unittest.TestCase):
             rows=[{'tenant':t,'admitted':True,'ready':True,'code':None,'evaluation':{'alert':None},'cycles':1,
                    'progress':{'generation':1,'completedAcquisitions':1,'completedTimeCycles':0,'failedCompletions':0,'lastCompletedAgeMs':1},
                    'jobs':dict.fromkeys(p.JOB_FLAGS,False),'dueAt':None,'dueReason':None} for t in selected]
-            configured={'ordinal':ordinal,'mode':'static','count':2,'rule':'sha256-modulo-v1','leaseMs':None}
+            configured={'ordinal':ordinal,'mode':'static','count':2,'rule':'sha256-range-v1','leaseMs':None}
             return json.dumps({'selected':selected,'selfOrdinal':ordinal,'selfMode':'static','selfCount':2,
                                'view':{'kind':'evaluator','runtimeId':'5c35b258-f6ef-4af6-9a93-7fe985d38d7'+str(ordinal),
                                        'configured':configured,'observed':None,'gate':{'eligible':True,'reason':None,'members':2},'tenants':rows}})+'\n'
@@ -64,7 +64,7 @@ class StaticSliceProgress(unittest.TestCase):
     def test_each_static_slice_is_asked_only_for_its_share(self):
         observer,asked=self.run_load(2)
         self.assertIsNone(observer.failure)
-        self.assertEqual(observer.rounds[0]['slices'],{'rule':'sha256-modulo-v1','count':2})
+        self.assertEqual(observer.rounds[0]['slices'],{'rule':'sha256-range-v1','count':2})
         self.assertEqual(sorted(t for _,chosen in asked for t in chosen),sorted(observer.ids))
         # Red: without the static topology every slice is asked for every tenant and refuses.
         observer,_=self.run_load(None)

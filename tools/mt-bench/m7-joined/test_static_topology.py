@@ -94,7 +94,7 @@ class StaticTopology(unittest.TestCase):
         for name,row in cfg['services'].items():
             if name.startswith(('evaluator','realtime')):row['restart']='unless-stopped'
         cfg['services']['socket-edge']={'command':s.EDGE_COMMAND,'restart':'unless-stopped','environment':{
-            'NS_REALTIME_STATIC_COUNT':'2','NS_REALTIME_STATIC_ROUTE_MAP':json.dumps({'version':1,'rule':'sha256-modulo-v1','count':2,'upstreams':['http://realtime:1339/','http://realtime-2:1339/']})}}
+            'NS_REALTIME_STATIC_COUNT':'2','NS_REALTIME_STATIC_ROUTE_MAP':json.dumps({'version':1,'rule':'sha256-range-v1','count':2,'upstreams':['http://realtime:1339/','http://realtime-2:1339/']})}}
         # The writer overlay's ordinal addresses and target settings (deploy writer-driven.js).
         settings={'NS_INPUT_TRANSPORT':'writer-driven','NS_EVALUATOR_SLICES':'2','NS_REALTIME_SLICES':'2',
                   'NS_EVALUATOR_SLICE_URL':'http://evaluator-{i}.evaluator:19002/','NS_REALTIME_SLICE_URL':'http://realtime-{i}.realtime-peers:19003/'}
@@ -123,7 +123,7 @@ class StaticTopology(unittest.TestCase):
         for name,ordinal,rid,owner in [('evaluator',0,R,A),('evaluator-2',1,S,B)]:
             frame=fixture.frame(ids=[A,B],ordinal=ordinal,runtime=rid)
             frame.update(selfMode='static',selfCount=2)
-            frame['view']['configured'].update(mode='static',count=2,rule='sha256-modulo-v1',leaseMs=None)
+            frame['view']['configured'].update(mode='static',count=2,rule='sha256-range-v1',leaseMs=None)
             frame['view']['observed']=None;frame['view']['gate']['members']=2
             for row in frame['view']['tenants']:
                 row['admitted']=row['tenant']==owner

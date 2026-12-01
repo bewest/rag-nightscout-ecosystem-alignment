@@ -15,7 +15,7 @@ requests-typical-scheduler-decides.
               The fixture catalog key is K-free for writer-driven, so one 10k seed restores into
               every K (fixture_catalog.K_FREE_TRANSPORTS).
     ownership every roster tenant is owned exactly once by a live ordinal of each sliced role
-              (sha256-modulo-v1, core lib/pool-membership/slice.js); a K that leaves a tenant
+              (sha256-range-v1, core lib/pool-membership/slice.js); a K that leaves a tenant
               unowned refuses.
     connections  offline, from the retained TSDB snapshot (postgres_exporter ns_activity_backends,
               already scraped; nothing new polls the database): client backends in use, peak and by
@@ -86,10 +86,10 @@ def deploy_binding(source=None):
 
 
 def bucket(tenant, members):
-    """core lib/pool-membership/slice.js bucket(): sha256(id) first 8 bytes, unsigned, mod members."""
+    """core lib/pool-membership/slice.js bucket(): sha256-range-v1: floor(p*K/2^64), p the first 8 bytes of sha256(id), unsigned big-endian."""
     need(isinstance(tenant, str) and UUID.fullmatch(tenant), 'TENANT_ID')
     need(type(members) is int and 1 <= members <= 1024, 'MEMBERS')
-    return int.from_bytes(hashlib.sha256(tenant.encode()).digest()[:8], 'big') % members
+    return (int.from_bytes(hashlib.sha256(tenant.encode()).digest()[:8], 'big') * members) >> 64
 
 
 def point(k, *, realtime_k=None, api_replicas=2, pools=None, evaluator_memory=None, lab_metrics=True, role_env=None):

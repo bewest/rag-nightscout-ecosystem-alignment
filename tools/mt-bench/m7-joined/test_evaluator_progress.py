@@ -185,7 +185,7 @@ class Progress(unittest.TestCase):
             value=self.frame(ids,ordinal=ordinal,runtime=f'99999999-9999-4999-8999-{index:012x}')
             value.update(selfMode='static',selfCount=len(services))
             view=value['view']
-            view['configured'].update(mode='static',count=len(services),rule='sha256-modulo-v1',leaseMs=None)
+            view['configured'].update(mode='static',count=len(services),rule='sha256-range-v1',leaseMs=None)
             view['gate']['members']=len(services)
             view['observed']=None
             for i,row in enumerate(view['tenants']):
