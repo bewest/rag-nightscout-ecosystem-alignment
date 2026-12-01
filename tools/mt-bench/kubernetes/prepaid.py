@@ -75,8 +75,10 @@ def allowed_nodes(pod, nodes):
 
 
 # Jobs that run through the load and so hold their requests beside the serving pods: the load driver (stage `k6`) and the
-# campaign controller (controller-render.json). Every other Job of a case (provision, primer, connector entry, the fresh
-# COPY restore) has finished before the load starts, and the fit does not count it.
+# campaign controller (controller-render.json). The fresh COPY restore (`bulk-fixture`) is counted too, on PostgreSQL's
+# node: the serving roles are up while it runs (R6-SHAKEOUT attempt 1, 2026-12-01: its 800m request found 537m free on
+# that node and stayed Pending). Every other Job (provision, primer, connector entry) has finished before the serving
+# roles hold their requests together with the load, and the fit does not count it.
 RUNNING_JOBS = frozenset({'k6'})
 # The stated headroom: the share of allocatable the steady pods should leave unrequested on the target. Reported only.
 HEADROOM_SHARE = 0.2
@@ -113,15 +115,20 @@ def planned(out, case, m=None, nodes=None):
             allowed = allowed_nodes(pod, nodes)
             rows += [(item['metadata']['name'] + ('-%d' % i if spec.get('replicas', 1) > 1 else ''), cpu, memory, allowed)
                      for i in range(spec.get('replicas', spec.get('parallelism', 1)))]
+    fresh = (m.get('standard') or {}).get('freshCopy')
+    if fresh:
+        t = case['target']
+        pinned = {t['nodes'][t['placement']['postgres']]} & nodes if t['kind'] == 'prepaid' else None
+        rows.append(('fresh-copy(bulk-fixture)', int(fresh['millicpu']), int(fresh['memoryMiB']) * 2**20, pinned))
     return rows
 
 
 def finished_jobs(out, case, m=None):
-    """Names of the case's Jobs that finish before the load, and the fresh COPY restore: not counted by the fit."""
+    """Names of the case's Jobs that finish before the serving roles and the load hold their requests: not counted."""
     m = m or json.loads((Path(out)/'campaign.json').read_bytes())
     names = [item['metadata']['name'] for controller, doc in _case_docs(out, case, m) if not controller
              for item in doc['items'] if item['kind'] == 'Job' and item['metadata']['name'] not in RUNNING_JOBS]
-    return names + ['fresh-copy(bulk-fixture)']
+    return names
 
 
 def connector_actors(run):
@@ -202,6 +209,12 @@ def fit(rows, detail, excluded=()):
             'largerThanEveryAllowedNode': [r[0] for r in rows if not any(
                 (r[3] is None or n in r[3]) and d['allocatable']['millicpus'] >= r[1] and d['allocatable']['memoryBytes'] >= r[2]
                 for n, d in detail.items())],
+            'pinnedByNode': {n: {'millicpus': sum(r[1] for r in rows if r[3] == {n}),
+                                 'memoryBytes': sum(r[2] for r in rows if r[3] == {n}),
+                                 'free': d['free'],
+                                 'leftAfterPinned': {'millicpus': d['free']['millicpus'] - sum(r[1] for r in rows if r[3] == {n}),
+                                                     'memoryBytes': d['free']['memoryBytes'] - sum(r[2] for r in rows if r[3] == {n})}}
+                             for n, d in detail.items()},
             'pods': [{'pod': r[0], 'millicpus': r[1], 'memoryBytes': r[2],
                       'allowed': sorted(r[3]) if r[3] is not None else 'unconstrained'} for r in rows]}
 

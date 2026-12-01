@@ -99,16 +99,16 @@ class FitCountsEveryDeployment(unittest.TestCase):
         render(self.out, placement={'affinity': affinity, 'nodeSelector': {}})
         c = case(self.tmp.name, kind='prepaid')
         rows = {r[0]: r for r in prepaid.planned(self.out, c)}
-        self.assertEqual(set(rows), {'vcpool', 'campaign-b1', 's3', 'nightscout-upstream', 'connector-score'})
+        self.assertEqual(set(rows), {'vcpool', 'campaign-b1', 's3', 'nightscout-upstream', 'connector-score', 'fresh-copy(bulk-fixture)'})
         self.assertEqual(rows['nightscout-upstream'][1:], (20, 64 * 2**20, {'small-1'}))
         self.assertEqual(rows['connector-score'][1:], (20, 64 * 2**20, {'small-1'}))
         nodes = {'items': [node('big-1', '4', 8), node('small-1', '2', 2)]}
         reads = {('get', 'nodes'): nodes, ('get', 'pods', '-A'): {'items': [pod('other', 'small-1', '0', '700Mi')]}}
         report = rehearse.fit(c, self.out, lambda *a: reads[a])
         self.assertEqual(report['verdict'], 'REPORTED')
-        self.assertEqual(report['requested']['pods'], 5)
-        self.assertEqual(report['requested']['memoryBytes'], (128 + 512 + 512 + 64 + 64) * 2**20)
-        self.assertEqual(report['notCounted']['finishedJobs'], ['fresh-copy(bulk-fixture)'])
+        self.assertEqual(report['requested']['pods'], 6)
+        self.assertEqual(report['requested']['memoryBytes'], (128 + 512 + 512 + 64 + 64 + 256) * 2**20)
+        self.assertEqual(report['notCounted']['finishedJobs'], [])
 
     def test_jobs_that_finish_before_the_load_are_not_counted(self):
         render(self.out, connectors=False)
@@ -118,8 +118,24 @@ class FitCountsEveryDeployment(unittest.TestCase):
         (run/'primer.json').write_text(json.dumps({'items': [job('primer'), job('connector-entry')]}))
         (run/'foundation.json').write_text(json.dumps({'items': [job('k6')]}))
         c = case(self.tmp.name, kind='prepaid')
-        self.assertEqual(sorted(r[0] for r in prepaid.planned(self.out, c)), ['campaign-b1', 'k6', 's3', 'vcpool'])
-        self.assertEqual(prepaid.finished_jobs(self.out, c), ['primer', 'connector-entry', 'fresh-copy(bulk-fixture)'])
+        self.assertEqual(sorted(r[0] for r in prepaid.planned(self.out, c)), ['campaign-b1', 'fresh-copy(bulk-fixture)', 'k6', 's3', 'vcpool'])
+        self.assertEqual(prepaid.finished_jobs(self.out, c), ['primer', 'connector-entry'])
+
+    def test_the_fresh_copy_restore_is_counted_on_the_postgres_node(self):
+        """R6-SHAKEOUT attempt 1: the restore runs while the serving roles hold their requests; pinned to PostgreSQL's
+        node, it found 537m free for an 800m request and stayed Pending. The fit counts it there and reports each
+        node's pinned requests against its free capacity."""
+        render(self.out, connectors=False)
+        c = case(self.tmp.name, kind='prepaid')
+        rows = {r[0]: r for r in prepaid.planned(self.out, c)}
+        postgres_node = c['target']['nodes'][c['target']['placement']['postgres']]
+        self.assertEqual(rows['fresh-copy(bulk-fixture)'][1:], (100, 256 * 2**20, {postgres_node}))
+        nodes = {'items': [node('big-1', '4', 8), node('small-1', '2', 2)]}
+        reads = {('get', 'nodes'): nodes, ('get', 'pods', '-A'): {'items': []}}
+        report = rehearse.fit(c, self.out, lambda *a: reads[a])
+        pinned = report['pinnedByNode'][postgres_node]
+        self.assertGreaterEqual(pinned['millicpus'], 100)
+        self.assertEqual(pinned['leftAfterPinned']['millicpus'], pinned['free']['millicpus'] - pinned['millicpus'])
 
     def test_a_run_without_connector_tenants_adds_no_actor(self):
         render(self.out, connectors=False)
