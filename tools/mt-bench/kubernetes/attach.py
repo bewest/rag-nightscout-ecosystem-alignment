@@ -192,6 +192,21 @@ try:
         options = control['freshCopy']
         pins = dict(pair, harness=k.instrument()['commit'])
         roster_sha = sha(roster)
+        alarms = m['profile']['workload'].get('catchupAlarms')
+        if alarms is not None:
+            # The alarm subset (catchup_alarms.py, C5(1) gate): timeago alerts through admin's environment PUT, before the
+            # restore, while the tenants hold no clinical data, so the catch-up after the restore's pending mark is unprimed.
+            import catchup_alarms, tenant_sets
+            sys.path.insert(0, str(K/'connectors'))
+            import stage as connector_stage
+            sets = m['profile']['population'].get('sets')
+            tail = tenant_sets.ordinals(tenant_sets.validate(sets, len(tenants))['import']) if sets else []
+            inv = read(d/'inventory.json')
+            placement = dict(inv.get('placement') or {}, imagePullSecrets=inv.get('imagePullSecrets') or [])
+            cfg['catchupAlarms'] = catchup_alarms.enable(connector_stage.kubectl_call(kub), catchup_alarms.subset(tenants, alarms['share'], tail),
+                                                         alarms, ns, e['images']['app'], {cfg['ownerLabel']: e['runId']}, placement,
+                                                         seconds=max(60, min(900, int(until - time.time()))))
+            write(live/'catchup-alarms-enable.json', cfg['catchupAlarms'])
         result = fresh_copy.run(execute, options, m['profile'], d/'inventory.json', roster, pins,
                                 cfg['completion'], cfg['context'], live)
         if fresh_copy.identity(kub, e['runId']) != uids or sha(roster) != roster_sha:

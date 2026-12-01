@@ -406,18 +406,23 @@ def owned(c, obj):
     need(m.get('labels', {}).get(c['ownerLabel']) == c['runId'], 'PEER_RESOURCE_REFUSED')
 
 
-# Lab actors: run-labelled Deployments the harness itself creates at load, admitted by label and by
-# controller name (as native_join admits the k6 Job). Today only the vcpool connector lab
-# (connectors/stage.py): the synthetic upstream and the scorer. Any other unrendered controller is refused.
+# Lab actors: run-labelled controllers the harness itself creates, admitted by label and by controller name (as
+# native_join admits the k6 Job): the vcpool connector lab (connectors/stage.py: the synthetic upstream and the scorer),
+# the cohort move Job and the alarm-subset Job, each only when its case selected it. Any other unrendered controller is refused.
 LAB_ACTOR_LABEL = 'nightscout.org/lab-actor'
-LAB_ACTORS = {'vcpool-connector': {'Deployment/nightscout-upstream', 'Deployment/connector-score'}}
+LAB_ACTORS = {'vcpool-connector': {'Deployment/nightscout-upstream', 'Deployment/connector-score'},
+              # cohort_move.py: the migrating cohort's operator Job; catchup_alarms.py: the alarm subset's operator Job.
+              'cohort-move': {'Job/cohort-move'}, 'catchup-alarms': {'Job/catchup-alarms'}}
+# The workload field a lab actor class needs (any other class: none beyond its own check below).
+LAB_ACTOR_FIELDS = {'cohort-move': 'cohortMove', 'catchup-alarms': 'catchupAlarms'}
 
 
 def lab_actor(c, client, ref, cleanup=False):
     """The lab actor class of an unrendered controller, or a refusal (POD_CONTROLLER)."""
     name = ref['kind'] + '/' + ref['name']
     kinds = [actor for actor, names in LAB_ACTORS.items() if name in names]
-    need(len(kinds) == 1 and (kinds[0] != 'vcpool-connector' or c.get('connectors')), 'POD_CONTROLLER')
+    need(len(kinds) == 1 and (kinds[0] != 'vcpool-connector' or c.get('connectors'))
+         and (kinds[0] not in LAB_ACTOR_FIELDS or (c.get('workload') or {}).get(LAB_ACTOR_FIELDS[kinds[0]])), 'POD_CONTROLLER')
     actual = client.get(ref['kind'], ref['name'], cleanup)
     owned(c, actual)
     need(actual['metadata']['uid'] == ref['uid'] and actual['metadata'].get('labels', {}).get(LAB_ACTOR_LABEL) == kinds[0], 'POD_CONTROLLER')

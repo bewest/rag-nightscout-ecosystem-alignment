@@ -30,7 +30,13 @@ when a restart segment ran, so the restart is not in the steady figures.
   followerLag      <load>/connector-score.json (connectors/score.cjs): per upstream record, source availability (its
                    timestamp) to stored (the tenant API's srvCreated), and to first sight by the scorer (poll period
                    resolution); its window is the scorer's, scoring start to collection, restart segment included
-  importThroughput NO-INSTRUMENT (track 2, K-cohort)
+  importThroughput <load>/cohort-move.json and cohort-plan.json (cohort_move.py, case field cohortMove): per-tenant load seconds
+                   (the gap between consecutive load receipts of the cohort verb, the first from the load request) and rows per
+                   domain from GET /v1/migration/status, cohort wall time, and the probe's socket latency p95 for marks accepted
+                   inside vs outside the load interval (probe-latency-rows.jsonl); NOT_SELECTED when the case has no cohort
+  catchupAlarms    <load>/catchup-alarms.json (catchup_alarms.py, case field catchupAlarms): the C5(1) alarm gate's record,
+                   repeated here beside the signals (the gate itself is judged in execute.assess_stage); NOT_SELECTED without
+                   an alarm subset
   clinicalTiming, evaluatorP95, isolation, restartSegment, realtimeCpuPerRead, socketEditDelete, workloadClasses
                    round 5, defined in k_instr.py
   stageSplit       <case>/observer/podlogs CLINICAL_STAGE records joined with the driver's accepted writes and the M3 rows
@@ -56,8 +62,8 @@ import stage_split
 import tenant_sets
 
 UNMEASURED = {'verdict': 'UNMEASURED'}
-NO_INSTRUMENT = {'verdict': 'NO-INSTRUMENT'}
-SIGNALS = ('roleUsage', 'blockReads', 'connections', 'wal', 'connectorPolls', 'followerLag', 'importThroughput',
+NOT_SELECTED = {'verdict': 'NOT_SELECTED'}
+SIGNALS = ('roleUsage', 'blockReads', 'connections', 'wal', 'connectorPolls', 'followerLag', 'importThroughput', 'catchupAlarms',
            'stageSplit', 'clinicalTiming', 'evaluatorP95', 'isolation', 'restartSegment', 'realtimeCpuPerRead',
            'socketEditDelete', 'sliceRows', 'bindingResource', 'pagesByTag', 'probeLatency', 'workloadClasses')
 BLOCKS = {'blksRead': 'sum by (datname) (increase(pg_stat_database_blks_read[{w}s]))',
@@ -338,12 +344,23 @@ def harness_checkout():
             'dirty': bool(git('status', '--porcelain', '--', here))}
 
 
-def point_signals(case_dir, load, local, tags=None):
+def selected_signals(load, selected, window):
+    """The case-selected actors' signals: the cohort's import throughput and the alarm gate's record."""
+    import cohort_move
+    out = {}
+    out['importThroughput'] = guarded(cohort_move.throughput, load, window) if 'cohortMove' in selected else NOT_SELECTED
+    if 'catchupAlarms' in selected:
+        out['catchupAlarms'] = read(load / 'catchup-alarms.json') or unmeasured('no catchup-alarms.json')
+    else:
+        out['catchupAlarms'] = NOT_SELECTED
+    return out
+
+
+def point_signals(case_dir, load, local, tags=None, selected=frozenset()):
     window = steady_window(load)
     if window is None:
-        return {'window': unmeasured('no window.json'), **{name: unmeasured('no window.json') for name in SIGNALS
-                                                               if name != 'importThroughput'},
-                'importThroughput': NO_INSTRUMENT}
+        return {'window': unmeasured('no window.json'), **{name: unmeasured('no window.json') for name in SIGNALS},
+                **selected_signals(load, selected, None)}
     import wal_lsn
     split = stage_split.from_load(load, Path(case_dir) / 'observer' / 'podlogs', tags=tags)
     blocks, connections = prometheus(load, window, local)
@@ -357,7 +374,7 @@ def point_signals(case_dir, load, local, tags=None):
             'wal': wal_lsn.over(load / wal_lsn.FILE, window['start'], window['end']),
             'connectorPolls': connector_polls(load / 'upstream-counters.jsonl'),
             'followerLag': follower_lag(load / 'connector-score.json'),
-            'importThroughput': NO_INSTRUMENT,
+            **selected_signals(load, selected, window),
             'stageSplit': split,
             # Round 5 (k_instr.py): reductions of the split and the retained files, signals only.
             'clinicalTiming': k_instr.clinical_timing(split),
@@ -420,11 +437,12 @@ def node_cores(path):
         return None
 
 
-def signals(runtime, local=None, tags=None):
+def signals(runtime, local=None, tags=None, case=None):
     if local is None:
         import case_observer
         local = case_observer.LocalPrometheus
-    return [{'pointId': point, **point_signals(Path(runtime).parent, load, local, tags)} for point, load in load_dirs(runtime)]
+    selected = frozenset(field for field in ('cohortMove', 'catchupAlarms') if field in (case or {}))
+    return [{'pointId': point, **point_signals(Path(runtime).parent, load, local, tags, selected)} for point, load in load_dirs(runtime)]
 
 
 def restore_receipt(runtime):
@@ -476,7 +494,7 @@ def build(case, runtime, roster, *, evidence_id, judge, heads=None, local=None):
     served_ids = member_ids(roster, parsed['served'])
     loads = load_dirs(runtime)
     counts = served_counts(case, len(loads))
-    per_signals = signals(runtime, local, tags=deep_tags(case, roster))
+    per_signals = signals(runtime, local, tags=deep_tags(case, roster), case=case)
     points = [{'pointId': point, 'servedTenants': count, 'transitions': transitions(restore, load.parent),
                'assessors': assessors(load, served_ids[:count], judge),
                # signals only, no thresholds (no-invented-gates)

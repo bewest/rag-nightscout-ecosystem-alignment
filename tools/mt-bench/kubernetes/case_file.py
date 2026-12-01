@@ -41,6 +41,8 @@ TOP = {'version', 'name', 'campaign', 'caseName', 'base', 'pins', 'storageLayout
        'runProfile', 'sets', 'k3', 'stageBounds', 'catalogue', 'rollingRestart', 'points', 'evaluatorTenantsPerSlice'}
 TOP |= {'encoder'}         # the catalogue encoder's VERSION (core lib/storage/catalogue-encoder.js) the fixture is keyed by
 TOP |= {'capacityModel'}   # R5-CM: {scenario, overlays}, the pre-registered capacity prediction (a signal, never a gate)
+TOP |= {'cohortMove'}      # cohort_move.py: a migrating cohort loading history inside the window (C5(4); M1 (a), M2)
+TOP |= {'catchupAlarms'}   # catchup_alarms.py: time-driven alarms for a share of tenants, gated in the catch-up (C5(1))
 # Evaluator K is 1-32 (C5(6)). A case either authors slices.evaluator or gives evaluatorTenantsPerSlice and leaves K to the
 # deploy binding (deploy e7582ab: K = ceil(tenantCount / target), refused above 32); the harness derives the same K.
 MAX_EVALUATOR_K = 32
@@ -182,6 +184,24 @@ def validate(case):
         spec = case['capacityModel']
         need(isinstance(spec, dict) and set(spec) <= {'scenario', 'overlays'} and isinstance(spec.get('scenario'), str)
              and isinstance(spec.get('overlays', []), list) and all(isinstance(o, str) for o in spec.get('overlays', [])), 'CASE_CAPACITY_MODEL')
+    # Earlier points copy the final profile; the cohort and the alarm subset belong to one point, so neither combines with points.
+    need(not ('points' in case and ('cohortMove' in case or 'catchupAlarms' in case)), 'CASE_COHORT_OR_ALARMS_WITH_POINTS')
+    if 'cohortMove' in case:
+        import cohort_move
+        try:
+            cohort_move.validate(case['cohortMove'], case.get('workload', {}).get('loadSeconds'))
+        except ValueError as error:
+            need(False, 'CASE_COHORT_MOVE:' + str(error))
+        # The cohort's sites are the synthetic upstream's (connectors/stage.py), which runs with the follower set.
+        need(k_case(case) and case['sets'].get('follower'), 'CASE_COHORT_MOVE_NEEDS_THE_FOLLOWER_UPSTREAM')
+    if 'catchupAlarms' in case:
+        import catchup_alarms
+        try:
+            catchup_alarms.validate(case['catchupAlarms'])
+        except ValueError as error:
+            need(False, 'CASE_CATCHUP_ALARMS:' + str(error))
+        # The clock starts at the fresh-copy restore's pending mark.
+        need('freshCopy' in case, 'CASE_CATCHUP_ALARMS_NEED_A_FRESH_COPY')
     if k_case(case):
         validate_k(case)
     else:
@@ -298,6 +318,9 @@ def build_manifest(case, *, check_git=True):
         viewers = workload_profile.stock_viewers(profile['workload'], profile['population']['ordinaryRosterTenants'])
         need(case.get('workload', {}).get('logicalPollingClients', viewers) == viewers, 'CASE_K_VIEWERS_FOLLOW_THE_SERVED_SET:%d' % viewers)
         profile['workload']['logicalPollingClients'] = viewers
+    for field in ('cohortMove', 'catchupAlarms'):
+        if field in case:
+            profile['workload'][field] = copy.deepcopy(case[field])
     run_profile = case.get('runProfile', 'service-envelope')
     need(run_profile in RUN_PROFILES, 'CASE_RUN_PROFILE')
     profile['workload']['runProfile'] = run_profile

@@ -154,9 +154,11 @@ def enter_in_reader(kubectl, pod, rows, c, directory, cutoff, now=None, run=subp
     return path
 
 
-def start(call, c, tenants, out, now=None, placement=None, read_sql=None):
+def start(call, c, tenants, out, now=None, placement=None, read_sql=None, cohort_sites=None):
+    """`cohort_sites` ({name: {secret, historyStartMs}}, cohort_move.upstream_sites): migrating sites the upstream also serves,
+    each behind a Service of its own name."""
     try:
-        return _start(call, c, tenants, out, now, placement, read_sql)
+        return _start(call, c, tenants, out, now, placement, read_sql, cohort_sites)
     except Exception as error:
         failure_evidence(call, out, error)
         raise
@@ -177,7 +179,7 @@ def place_with(placement, objects):
     return shared
 
 
-def _start(call, c, tenants, out, now=None, placement=None, read_sql=None):
+def _start(call, c, tenants, out, now=None, placement=None, read_sql=None, cohort_sites=None):
     entered_in_reader = bool(c['connectors'].get('planFile'))
     if entered_in_reader:
         p = json.loads(Path(c['connectors']['planFile']).read_text())
@@ -189,6 +191,10 @@ def _start(call, c, tenants, out, now=None, placement=None, read_sql=None):
     else:
         p = plan(c, tenants, now)
     labels = {'nightscout.org/run-id': c['runId']}
+    cohort_sites = dict(cohort_sites or {})
+    if cohort_sites:
+        connectors.need(not set(cohort_sites) & set(p['secrets']['ns-upstream-sites']), 'COHORT_SITE_TAKEN')
+        p = dict(p, secrets=dict(p['secrets'], **{'ns-upstream-sites': {**p['secrets']['ns-upstream-sites'], **cohort_sites}}))
     for name in SECRETS:
         if entered_in_reader and name == 'ns-connector-entry':
             continue
@@ -196,7 +202,8 @@ def _start(call, c, tenants, out, now=None, placement=None, read_sql=None):
         call(['create', 'secret', 'generic', name, '--from-file=' + key + '=/dev/stdin', '-o', 'name'],
              data=json.dumps(p['secrets'][name]).encode(), read=False)
         call(['label', 'secret', name, 'nightscout.org/run-id=' + c['runId']], read=False)
-    objects = connectors.manifests(c['namespace'], c['connectors']['image'], p['historyStartMs'], labels, connectors.timing_of(c))
+    objects = connectors.manifests(c['namespace'], c['connectors']['image'], p['historyStartMs'], labels, connectors.timing_of(c),
+                                   cohort_sites=sorted(cohort_sites))
     place_with(placement, objects)
     call(['apply', '-f', '-', '-o', 'name'], data=json.dumps({'apiVersion': 'v1', 'kind': 'List', 'items': objects}).encode(), read=False)
     ready(call, connectors.UPSTREAM)

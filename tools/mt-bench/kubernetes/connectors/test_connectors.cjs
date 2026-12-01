@@ -300,3 +300,32 @@ test('the product loader REST source and enroll credential reads see N history d
     assert.equal((await fetch(up.origin + '/s/m0/api/v1/entries.json?count=1')).status, 401);
   } finally { await up.close(); }
 });
+
+test('a migrating site answers at the root path of its own origin (Host: <site>[:port]), as the legacy move enrolls it', async () => {
+  const crypto = require('node:crypto'), http = require('node:http');
+  const now = Date.now(), historyStartMs = now - 2 * HOUR, secret = 'synthetic-root-secret-0123456789';
+  const up = await serve({ sites: { 'cohort-0': { secret, historyStartMs }, c0: 'connector-token' }, historyStartMs: now - HOUR });
+  const port = up.server.address().port;
+  const get = (host, route, headers = {}) => new Promise((resolve, reject) => {
+    http.get({ host: '127.0.0.1', port, path: route, headers: { host, ...headers } }, res => {
+      let body = ''; res.on('data', chunk => { body += chunk; });
+      res.on('end', () => resolve({ status: res.statusCode, body: body ? JSON.parse(body) : null }));
+    }).on('error', reject);
+  });
+  try {
+    const auth = { 'api-secret': crypto.createHash('sha1').update(secret).digest('hex') };
+    const roles = await get('cohort-0:' + port, '/api/v2/authorization/roles', auth);
+    assert.equal(roles.status, 200);
+    assert.deepEqual(roles.body.map(r => r.name), ['admin', 'readable']);
+    assert.equal((await get('cohort-0', '/api/v2/authorization/subjects', auth)).body.length, 2);
+    const from = historyStartMs, to = historyStartMs + HOUR;
+    const window = await get('cohort-0:' + port, '/api/v1/entries.json?find[date][$gte]=' + from + '&find[date][$lt]=' + to + '&count=100', auth);
+    assert.deepEqual(window.body.map(r => r._id), upstream.records('cohort-0', 'entries', { historyStartMs, sinceMs: from - 1, untilMs: to - 1 }).map(r => r._id));
+    assert.deepEqual((await get('cohort-0', '/api/v1/food.json', auth)).body, []);
+    // The /s/<site>/ form still works; a connector (token-form) site, an unknown host and a missing secret are refused.
+    assert.equal((await get('127.0.0.1:' + port, '/s/cohort-0/api/v2/authorization/roles', auth)).status, 200);
+    assert.equal((await get('c0:' + port, '/api/v2/authorization/roles', auth)).status, 404);
+    assert.equal((await get('cohort-9:' + port, '/api/v2/authorization/roles', auth)).status, 404);
+    assert.equal((await get('cohort-0:' + port, '/api/v2/authorization/roles')).status, 401);
+  } finally { await up.close(); }
+});

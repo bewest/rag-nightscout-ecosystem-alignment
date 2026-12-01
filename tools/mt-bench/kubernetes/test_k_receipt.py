@@ -39,7 +39,7 @@ class Receipt(unittest.TestCase):
         self.assertEqual(point['assessors'], k_receipt.UNMEASURED)
         self.assertEqual({k: v['verdict'] for k, v in point['signals'].items()},
                          {**{name: 'UNMEASURED' for name in k_receipt.SIGNALS}, 'window': 'UNMEASURED',
-                          'importThroughput': 'NO-INSTRUMENT'})
+                          'importThroughput': 'NOT_SELECTED', 'catchupAlarms': 'NOT_SELECTED'})
         self.assertEqual(self.seen, [])
 
     def evidence(self, packet):
@@ -153,7 +153,7 @@ class Signals(unittest.TestCase):
         self.point(self.runtime / 'packet/load')
         (s,) = self.signals()
         self.assertEqual({k: v['verdict'] for k, v in s.items() if k not in ('pointId', 'window')},
-                         {**{name: 'OBSERVED' for name in k_receipt.SIGNALS}, 'importThroughput': 'NO-INSTRUMENT',
+                         {**{name: 'OBSERVED' for name in k_receipt.SIGNALS}, 'importThroughput': 'NOT_SELECTED', 'catchupAlarms': 'NOT_SELECTED',
                           # round 5: producers this fixture does not hold stay UNMEASURED
                           **{name: 'UNMEASURED' for name in ('isolation', 'restartSegment', 'realtimeCpuPerRead', 'socketEditDelete', 'workloadClasses')},
                           # lane HS: the fake Prometheus answers no role series, there is no probe ledger, and pages by tag are never measured
@@ -199,6 +199,25 @@ class Signals(unittest.TestCase):
         self.assertEqual((last['window']['end'], last['window']['seconds']), (2600.0, 600.0))
         self.assertEqual(first['roleUsage']['samples'], 2)
         self.assertEqual(last['wal']['verdict'], 'UNMEASURED', 'one LSN sample before the cut: no difference')
+
+
+class SelectedActors(unittest.TestCase):
+    """A case that selects the cohort and the alarm subset reads their records; absent records are UNMEASURED."""
+    def test_selected_signals(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            load = Path(tmp)
+            sel = frozenset({'cohortMove', 'catchupAlarms'})
+            absent = k_receipt.selected_signals(load, sel, None)
+            self.assertEqual({k: v['verdict'] for k, v in absent.items()}, {'importThroughput': 'UNMEASURED', 'catchupAlarms': 'UNMEASURED'})
+            put(load / 'catchup-alarms.json', {'verdict': 'PASS', 'tenants': 3})
+            put(load / 'cohort-move.json', {'verdict': 'OBSERVED', 'result': {'version': 1, 'enrollAttempts': 1, 'startedAtMs': 1,
+                'loadStartedAtMs': 2, 'loadEndedAtMs': 3002, 'load': {'ok': True}, 'tenants': [{'tenant': 'a', 'loadOk': True, 'loadAt': 3002, 'rows': {'entries': 5}}]}})
+            present = k_receipt.selected_signals(load, sel, {'start': 0, 'end': 10})
+            self.assertEqual(present['catchupAlarms']['verdict'], 'PASS')
+            self.assertEqual(present['importThroughput']['verdict'], 'OBSERVED')
+            self.assertEqual(present['importThroughput']['tenants'][0]['loadSeconds'], 3.0)
+            self.assertEqual({k: v['verdict'] for k, v in k_receipt.selected_signals(load, frozenset(), None).items()},
+                             {'importThroughput': 'NOT_SELECTED', 'catchupAlarms': 'NOT_SELECTED'})
 
 
 if __name__ == '__main__':

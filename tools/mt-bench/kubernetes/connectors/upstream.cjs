@@ -15,7 +15,8 @@
 //   GET /s/<site>/api/v1/entries.json?find[date][$gte]=<ms>&find[date][$lt]=<ms>&count=N   (a window, [from, to))
 //   the same on treatments and devicestatus with find[created_at][...]=<ISO>; food.json and activity.json -> []
 // A site is "<site>": "<token>" (history from UPSTREAM_HISTORY_START_MS) or "<site>": {"secret", "historyStartMs"}
-// (a migrating site with its own history depth).
+// (a migrating site with its own history depth). A migrating site also answers at the root path of its own origin
+// (Host: <site>[:port]), which is what the legacy move enrolls.
 // Data is synthetic looping data, a pure function of (site, time): a CGM entry and a loop
 // devicestatus every 5 minutes, a correction bolus every 30 minutes, each visible once the clock
 // passes its timestamp, from historyStartMs on. The scorer uses the same generator, so the
@@ -120,7 +121,12 @@ function createServer ({ sites, historyStartMs, now = Date.now, secret = crypto.
     const reply = (status, body) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(body)); };
     const url = new URL(req.url, 'http://upstream.invalid');
     if (url.pathname === '/healthz') return reply(200, { ok: true, ...counters });
-    const m = /^\/s\/([a-z0-9-]{1,32})(\/api\/.*)$/.exec(url.pathname);
+    // A migrating site (object form) is also its own origin: the legacy move enrolls a bare origin and calls
+    // <origin>/api/... (core lib/legacy-move/credentials.js), so a request at the root path names its site by the first
+    // label of its Host header (one Service per cohort site, connectors.py cohort_services).
+    const byHost = /^([a-z0-9-]{1,32})(?:[.:]|$)/.exec(String(req.headers.host || ''));
+    const m = /^\/s\/([a-z0-9-]{1,32})(\/api\/.*)$/.exec(url.pathname) ||
+      (byHost && typeof sites[byHost[1]] === 'object' && Object.hasOwn(sites, byHost[1]) && /^\/api\//.test(url.pathname) ? [null, byHost[1], url.pathname] : null);
     if (req.method !== 'GET' || !m || !Object.hasOwn(sites, m[1])) { counters.refused += 1; return reply(404, { status: 404 }); }
     const [, site, route] = m;
     const auth = /^\/api\/v2\/authorization\/request\/([^/]+)$/.exec(route);
