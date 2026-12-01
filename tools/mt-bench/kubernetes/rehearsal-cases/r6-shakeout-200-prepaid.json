@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "name": "r6-shakeout-200-prepaid",
+  "notes": "Round-6 Kubernetes shake-out on the prepaid cluster before the first paid launch, at no spend (execution log 2026-12-01, 'Ruling, cohort load login, catch-up alarm gate, paid spend; Kubernetes shake-out first'; C5(4) the 200-500-tenant full-stack shake-out on a no-deep fixture; C7(4) whole-system behaviour on Kubernetes nodes). Lane R6-PAID-COHORT2. WHAT IT EXERCISES on the paid head: the seal CronJob (rendered by the deploy), the migration login (seeded by every deploy seed) and the cohort actor (cohortMove: 3 new cohort tenants, 14 history days each, enrolled and loaded through move.js by an operator Job 120 s into the window; the loader is admin's child writing as the migration login), the catch-up alarm gate (catchupAlarms: every 10th seeded tenant gets timeago alerts through admin before the restore; warnMins 5 so the due bound, anchor + 5 min, falls inside a quick shallow restore's catch-up rather than after the load starts; the paid case keeps the default 15), realtime priming (K 2), one rolling restart of api, evaluator, connector and realtime (240 s each), and the unprimed catch-up (catchupGate from the base, deadline 1200 s). WORKLOAD: 180 served (looping-v2, client-mix-v1) + 20 followers through the connector pool (k3 cadence 300 s), no import tail; 600 s window. FIXTURE: the 200-tenant shallow lean fixture the fixture lane builds (generator spec-200.json: no deep slice); its builder receipt path is filled by the coordinator (pins.builder.receipt). TOPOLOGY: evaluator K 1, realtime K 2, api 2, no PostgreSQL tier (deploy default settings) with authored requests. PLACEMENT (the prepaid target names two nodes, big and small): PostgreSQL, the fresh COPY restore and the campaign controller on bigger-tenant-runners-3jmrn8 (the only node with room for PostgreSQL, live read 2026-12-01: free ~3.17 cores / ~5.4 GiB); the evidence store and the k6 load Job on additional-apps-3jmx4l (free ~1.1 cores / ~1.1-2.1 GiB); every app role may land on either of the two (node affinity In both). Requests are authored small for shared nodes (resources, controllerResources); the offline fit and the coordinator's live fit report them. PROVISIONAL PINS, one line each: pins.deploy (this lane's deploy branch head until -d0 merges it into round-6 integration; then the merged head), pins.appImage and pins.controllerImage (round-5 K5 stand-ins here; the image rebuilt from the merged head), pins.builder.receipt (the 200-tenant fixture's receipt), pins.harness (the harness head the run uses). Synthetic data only.",
+  "campaign": "r6shk",
+  "caseName": "ladder",
+  "base": "/mnt/data/nightscout-workspace/worktrees/alignment/fix-harness-20261201/tools/mt-bench/kubernetes/rehearsal-cases/r6-shakeout-200-base/campaign.json",
+  "pins": {
+    "core": {
+      "checkout": "/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/round6-integration-20261201",
+      "commit": "7b3a134f03f8b55fd8f4f10c2c0aa5b9180d5ffa"
+    },
+    "deploy": {
+      "checkout": "/mnt/data/nightscout-workspace/worktrees/nightscout-deploy/r6-paid-cohortjob-20261201",
+      "commit": "e66432e4b982006f7aa82d00b812e2b98cb625dd"
+    },
+    "harness": "0f755d48e0da05f4f72a4a82826e79d19f2c4a50",
+    "builder": {
+      "receipt": "/mnt/data/nightscout-workspace/artifacts/r6-paid-fixture-20261201/shakeout-200.receipt.json"
+    },
+    "appImage": {
+      "reference": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:c5dc5348e0382ecd0a74450b92d31a548a4e8c2f739d8a04d0662a3fd6cbcfd0",
+      "imageId": "sha256:a4a11cfb3c1261160e02fa4fd44184204ef4890377f729709da12b3718d29e1c"
+    },
+    "postgresImage": {
+      "reference": "registry.digitalocean.com/staget1pal0/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15",
+      "imageId": "sha256:21e7e1665c3dd2fdd80ebd9ce6d36fb160d6a4129683b315b6492a71d87bfda7"
+    },
+    "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:897b2d9d618ddc0c1f094283c5ee4b27bb82f29afdddb6a28d553ac1f6903dfe"
+  },
+  "storageLayout": "lean",
+  "tenants": 200,
+  "slices": {
+    "evaluator": 1,
+    "realtime": 2
+  },
+  "apiReplicas": 2,
+  "pools": {
+    "api": 8
+  },
+  "resources": {
+    "api": {
+      "requests": {
+        "cpu": "100m",
+        "memory": "256Mi"
+      }
+    },
+    "evaluator": {
+      "requests": {
+        "cpu": "300m",
+        "memory": "768Mi"
+      }
+    },
+    "realtime": {
+      "requests": {
+        "cpu": "100m",
+        "memory": "256Mi"
+      }
+    },
+    "k6": {
+      "requests": {
+        "cpu": "100m",
+        "memory": "256Mi"
+      }
+    },
+    "postgres": {
+      "requests": {
+        "cpu": "1000m",
+        "memory": "1Gi"
+      }
+    }
+  },
+  "controllerResources": {
+    "requests": {
+      "cpu": "500m",
+      "memory": "1Gi"
+    },
+    "limits": {
+      "cpu": "2000m",
+      "memory": "3Gi"
+    }
+  },
+  "evaluator": {
+    "roleEnv": "campaign-defaults"
+  },
+  "freshCopy": {
+    "streams": 2,
+    "loadSeconds": 900,
+    "millicpu": 800,
+    "memoryMiB": 512,
+    "postgresGiB": 10,
+    "storageClass": "do-block-storage"
+  },
+  "target": {
+    "kind": "prepaid",
+    "nodes": {
+      "big": "bigger-tenant-runners-3jmrn8",
+      "small": "additional-apps-3jmx4l"
+    },
+    "placement": {
+      "controller": "big",
+      "store": "small",
+      "postgres": "big",
+      "loadJob": "small"
+    },
+    "storeNamespace": "r6shk-store",
+    "pullSecretSource": {
+      "namespace": "default",
+      "name": "registry-staget1pal0"
+    }
+  },
+  "store": {
+    "capacityGiB": 32
+  },
+  "workload": {
+    "loadSeconds": 600,
+    "clientMix": "client-mix-v1"
+  },
+  "storageKeysNamespace": "nsdemo_storagekeys",
+  "runProfile": "service-envelope",
+  "sets": {
+    "served": [
+      [
+        0,
+        180
+      ]
+    ],
+    "follower": [
+      [
+        180,
+        200
+      ]
+    ]
+  },
+  "k3": {
+    "count": 20,
+    "cadenceSeconds": 300
+  },
+  "stageBounds": {
+    "restore": 900,
+    "catchup": 1200,
+    "commissioning": 600,
+    "viewer-priming": 600
+  },
+  "rollingRestart": {
+    "segmentSeconds": 960,
+    "roles": [
+      "api",
+      "evaluator",
+      "connector",
+      "realtime"
+    ],
+    "perRoleSeconds": 240
+  },
+  "cohortMove": {
+    "tenants": 3,
+    "historyDays": 14,
+    "startAfterSeconds": 120,
+    "deadlineSeconds": 1200
+  },
+  "catchupAlarms": {
+    "share": 0.1,
+    "warnMins": 5
+  },
+  "catalogue": {
+    "profile": "f79112f5a97ca631acd59072ab40f38a5847fb53b37e6d6e85b51b2b4426f37b",
+    "entries": "5b109accc86e492536267a16d177800a1bb2cd8ed262f262351d33a5ab246919",
+    "devicestatus": "a2280ebf3a48b750026f47bd6b9dfe09560fa396efafbaa84acd437720fd5883",
+    "treatments": "7e0398a0b7cff03a19a444845c9d1b117b0b821b5d21214f839e4a102d95f7d8",
+    "clock": "864f4f76871a8808b2ae09e22468ad571c466251d6853c9d0e044a5b5192eb9c",
+    "control": "22614234027fee7a1c2dad1e102a3d9717dd0c856197190e1c4f23c7cfd7c4a9",
+    "eval_checkpoint": "2a4f645157c8edaec59c7e1da13c6b1f277832010de6f346564a7d487e44a294",
+    "storageKeys": "e284d4db4bc0d541094056d0aeebe35efb39438eda7909ad164c2235ac3ee488"
+  },
+  "encoder": "1ed526e625532b93"
+}
