@@ -423,7 +423,8 @@ async function main () {
         t = performance.now();
         const owner = new URL('postgres://' + pg.host + ':' + pg.port + '/' + pg.database);
         owner.username = 'postgres'; owner.password = pg.password;
-        job = await seal.sealAll({ ownerConnectionString: owner.toString(), connectionString: servingUrl, namespace: pick.namespace });
+        // A restore seals every pending tenant (core 951c4b1ca scripts/seal-devicestatus.js, option all; C1(3), C5(5)): the phase split would leave a short-history tenant hot.
+        job = await seal.sealAll({ ownerConnectionString: owner.toString(), connectionString: servingUrl, namespace: pick.namespace, all: true });
         timings.sealSeconds = (performance.now() - t) / 1000;
       }
       const hot = (await db.query(`SELECT count(*)::int AS n FROM ${pick.heap}`)).rows[0].n;
