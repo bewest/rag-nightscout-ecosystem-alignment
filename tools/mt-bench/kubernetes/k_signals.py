@@ -26,6 +26,8 @@ from pathlib import Path
 
 ELU_BOUND = 0.9   # the decided figure (brief R5-HS, register F28)
 ROLES = ('evaluator', 'realtime', 'api')
+HOST_MEM_AVAILABLE_LOW = 0.10   # reported levels, not gates: MemAvailable at or below this share of MemTotal, or major page faults at or above
+HOST_MAJFAULT_RATE = 1000.0     # this rate per second, is flagged as a placement limitation (K5 rerun: 2.3 GB of 64 GB available, ~6,600/s)
 NODE_CPU_SATURATED = 0.8   # a reported level, not a gate: node CPU use at or above this share of its allotted cores is flagged as a placement limitation
 
 
@@ -120,6 +122,35 @@ def activity(path, window):
             'topWaits': [{'event': k, 'samples': v, 'share': round(v / active, 4)} for k, v in top] if active else []}
 
 
+def host_memory(path, window):
+    """Host MemAvailable (min) and major page-fault rate (max) over the window, from host_memory.py's log. A reported signal:
+    `placementLimitation` is set at HOST_MEM_AVAILABLE_LOW or HOST_MAJFAULT_RATE, nothing fails. UNMEASURED without samples."""
+    rows = []
+    try:
+        for line in Path(path).read_text().splitlines():
+            try:
+                at, avail, total, faults = (float(x) for x in line.split())
+            except ValueError:
+                continue
+            rows.append((at, avail, total, faults))
+    except OSError:
+        return unmeasured('no host-memory.log (host_memory.py was not run beside the case)')
+    # one sample before the window anchors the first fault rate
+    inside = [r for r in rows if window['start'] <= r[0] <= window['end']]
+    if not inside:
+        return unmeasured('no host memory sample inside the window')
+    before = [r for r in rows if r[0] < window['start']]
+    series = ([before[-1]] if before else []) + inside
+    rates = [(b[3] - a[3]) / (b[0] - a[0]) for a, b in zip(series, series[1:]) if b[0] > a[0] and b[3] >= a[3]]
+    low = min(inside, key=lambda r: r[1])
+    share = low[1] / low[2]
+    top = max(rates) if rates else None
+    flag = share <= HOST_MEM_AVAILABLE_LOW or (top is not None and top >= HOST_MAJFAULT_RATE)
+    return {'verdict': 'OBSERVED', 'samples': len(inside), 'availableMinMiB': round(low[1] / 1024), 'totalMiB': round(low[2] / 1024),
+            'availableMinShare': round(share, 4), 'majorFaultsPerSecMax': round(top, 1) if top is not None else None,
+            'placementLimitation': flag}
+
+
 def cluster(server, namespace, window):
     """Per-container CPU throttling share and PostgreSQL CPU against its cores, from the cluster Prometheus (cAdvisor)."""
     w = max(1, int(window['end'] - window['start']))
@@ -138,11 +169,12 @@ def cluster(server, namespace, window):
             'nodeCpu': {'used': node_used.get(None), 'allocatable': node_alloc.get(None)}}
 
 
-def binding_resource(slices, activity_signal, cluster_figures, node_cores=None):
+def binding_resource(slices, activity_signal, cluster_figures, node_cores=None, host=None):
     """The first-binding-resource line. slices: slice_rows(); activity_signal: activity(); cluster_figures: cluster() or None.
     node_cores: the cores the node is allotted when that is fewer than the kubelet advertises (a cpuset pin of a kind node),
     else the advertised allocatable is the base. Node CPU is a reported signal: at or above NODE_CPU_SATURATED the line adds
-    a placement limitation, it never fails anything."""
+    a placement limitation, it never fails anything. host: host_memory(), a reported candidate (min available memory, max
+    major-fault rate) that is listed and flagged but never ranked and never makes the line UNMEASURED."""
     missing, candidates = [], {}
     if not isinstance(slices, dict) or slices.get('verdict') != 'OBSERVED':
         missing.append('eventLoop: ' + str((slices or {}).get('reason') or 'no slice rows'))
@@ -188,6 +220,14 @@ def binding_resource(slices, activity_signal, cluster_figures, node_cores=None):
                                      node['used'], allotted, 'cpuset pin' if node_cores else 'kubelet allocatable')}
     elif cluster_figures is not None:
         candidates['nodeCpu'] = {'ratio': None, 'bound': None, 'measure': 'UNMEASURED: no node CPU or allocatable series in the cluster snapshot'}
+    host_flag = False
+    if isinstance(host, dict) and host.get('verdict') == 'OBSERVED':
+        host_flag = host['placementLimitation']
+        candidates['hostMemory'] = {'ratio': None, 'bound': None, 'placementLimitation': host_flag,
+                                    'measure': 'host MemAvailable min %d MiB of %d (%.1f%%), major page faults max %s/s; reported, not ranked' % (
+                                        host['availableMinMiB'], host['totalMiB'], 100 * host['availableMinShare'], host['majorFaultsPerSecMax'])}
+    else:
+        candidates['hostMemory'] = {'ratio': None, 'bound': None, 'measure': 'UNMEASURED: ' + str((host or {}).get('reason') or 'no host memory sampler')}
     if not isinstance(activity_signal, dict) or activity_signal.get('verdict') != 'OBSERVED':
         missing.append('waitEvents: ' + str((activity_signal or {}).get('reason') or 'no pg_stat_activity samples'))
     else:
@@ -209,8 +249,10 @@ def binding_resource(slices, activity_signal, cluster_figures, node_cores=None):
             'line': '%s %s (%s)%s%s' % (first, ranked[first]['ratio'], ranked[first]['measure'],
                                         '' if ranked[first]['bound'] else '; no decided bound crossed',
                                         '; node CPU at %s of its allotted cores: a placement limitation, the roles had little CPU headroom' % candidates['nodeCpu']['ratio']
-                                        if placement else ''),
-            'placementLimitation': placement, **out}
+                                        if placement else '') +
+            ('; host memory low (available %s MiB min, major faults %s/s max): a placement limitation, the host paged' % (
+                host['availableMinMiB'], host['majorFaultsPerSecMax']) if host_flag else ''),
+            'placementLimitation': placement or host_flag, **out}
 
 
 def pages_by_tag():

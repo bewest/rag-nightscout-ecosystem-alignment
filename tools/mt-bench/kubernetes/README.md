@@ -1130,3 +1130,22 @@ the node is allotted, from the cluster Prometheus (cAdvisor and kube-state-metri
 in `<case dir>/kind-node-cpuset.txt` (`cpuset=0-8`) when present, else the kubelet's allocatable, which does not see a
 cpuset pin. At 0.8 or more the line adds a placement limitation: roles without CPU limits show no throttling series, so
 this is where a saturated node appears. It is a reported signal, not a gate.
+
+`bindingResource.candidates.hostMemory` reports the host's minimum `MemAvailable` and maximum major-page-fault rate over
+the steady window, read from `<case dir>/host-memory.log`. The cluster Prometheus has no node-level memory series, so the
+launcher runs `python3 host_memory.py <case dir> [interval seconds]` in the background for the run (one line per 10 s by
+default) and stops it afterwards. At `MemAvailable` <= 10 % of `MemTotal` or >= 1,000 major faults/s the line adds a host
+placement limitation (`placementLimitation: true`); the candidate is listed, never ranked and never makes the line
+UNMEASURED. Reported levels, not gates. A run without the sampler shows the candidate UNMEASURED.
+
+Optional memory cap for a local kind node (a recommendation, not a launcher default): a node that can take all of the
+host's memory can push the host into paging (K5 rerun: 2.3 GB available, ~6,600 major faults/s, 5xx in the restart
+segment). `docker update --memory <size> --memory-swap <size> <kind node container>` caps it; choose the size from the
+host's `MemTotal` less what the other lanes and the OS need, and record it beside `kind-node-cpuset.txt`.
+
+Write refusals. A mutation answered 503 `STORAGE_TIMEOUT` or `STORAGE_BUSY` (core `lib/storage/failures.js`: connection
+refusals that committed nothing) is counted refused by the workload; `STORAGE_UNAVAILABLE`, `STORAGE_COMMIT_UNKNOWN`, other
+5xx, timeouts and transport errors stay uncertain. The stored-write gate (`execute.accepted_writes`) resolves uncertain
+writes through the in-cluster readback (`write-outcomes.jsonl`, `write_outcomes.readback_resolution`): PRESENT counts as
+stored, ABSENT as not stored, and the gate is UNMEASURED only for rows the readback cannot resolve (or when an
+acknowledged write is absent).

@@ -340,6 +340,32 @@ def score(load, rows_path=None):
             'access':access_layers(load.parent)}
 
 
+def readback_resolution(out):
+    """What the in-cluster readback says about the run's uncertain writes, read from <out>/write-outcomes.jsonl.
+    None when the ledger is absent. A write is resolved when its stored identity was observed (PRESENT or ABSENT);
+    `unresolved` counts uncertain or pending rows the readback could not resolve (UNMEASURED, ambiguous or unattributed)
+    and `acceptedAbsent` acknowledged writes missing from storage. `uncertainPresent` and `uncertain` split by ordinary/probe."""
+    path = Path(out) / 'write-outcomes.jsonl'
+    if not path.is_file():
+        return None
+    r = {'unresolved': 0, 'acceptedAbsent': 0, 'uncertain': {'ordinary': 0, 'probe': 0}, 'uncertainPresent': {'ordinary': 0, 'probe': 0}}
+    for line in path.read_text().splitlines():
+        row = json.loads(line)
+        domain, outcome, status = row[1], row[4], row[5]
+        side = 'probe' if domain == 'probe' else 'ordinary'
+        if outcome == 'accepted' and status in ('ABSENT', 'DUPLICATE'):
+            r['acceptedAbsent'] += 1
+        if outcome in ('uncertain', 'pending'):
+            r['uncertain'][side] += 1
+            if status == 'PRESENT':
+                r['uncertainPresent'][side] += 1
+            elif status != 'ABSENT':
+                r['unresolved'] += 1
+        elif outcome in ('AMBIGUOUS', 'UNATTRIBUTED'):
+            r['unresolved'] += 1
+    return r
+
+
 def attach_access(result, packet):
     """Use the last measured access check; preserve each independent load outcome."""
     authority = access_layers(packet)

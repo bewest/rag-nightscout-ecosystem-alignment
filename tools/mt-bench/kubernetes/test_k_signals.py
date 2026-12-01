@@ -140,6 +140,35 @@ class Binding(unittest.TestCase):
         self.assertEqual((calm['firstBinding'], calm['placementLimitation']), ('elu:evaluator', False))
         self.assertEqual(self.line(0.2, cluster={**CLUSTER, 'nodeCpu': {'used': None, 'allocatable': None}})['candidates']['nodeCpu']['ratio'], None)
 
+    def test_host_memory_min_available_and_max_major_fault_rate_flag_a_placement_limitation_not_a_failure(self):
+        import host_memory
+        statements(self.path)
+        f = Path(self.tmp.name) / 'host-memory.log'
+        total = 64144 * 1024
+        # one sample before the window anchors the rate; ample memory, ~5 faults/s: observed, not flagged
+        f.write_text(''.join('%d %d %d %d\n' % (t, 42240 * 1024, total, 1000 + 5 * (t - 900)) for t in range(900, 1700, 100)))
+        calm = k_signals.host_memory(f, WINDOW)
+        self.assertEqual((calm['verdict'], calm['placementLimitation'], calm['majorFaultsPerSecMax']), ('OBSERVED', False, 5.0))
+        # K5 rerun shape: 2.3 GB available and ~6,600 major faults/s
+        f.write_text(''.join('%d %d %d %d\n' % (t, (2300 if t >= 1200 else 42240) * 1024, total, 1000 + 6600 * max(0, t - 1200)) for t in range(900, 1700, 100)))
+        tight = k_signals.host_memory(f, WINDOW)
+        self.assertEqual((tight['availableMinMiB'], tight['majorFaultsPerSecMax'], tight['placementLimitation']), (2300, 6600.0, True))
+        line = k_signals.binding_resource(k_signals.slice_rows(Fake(0.2), WINDOW), k_signals.activity(self.path, WINDOW), CLUSTER, None, tight)
+        self.assertEqual((line['verdict'], line['placementLimitation'], line['candidates']['hostMemory']['ratio']), ('OBSERVED', True, None))
+        self.assertIn('host memory low', line['line'])
+        self.assertFalse(line['bound'])
+        # no sampler file or no sample in the window: reported UNMEASURED on the candidate, the line stays OBSERVED
+        gone = k_signals.host_memory(Path(self.tmp.name) / 'absent.log', WINDOW)
+        self.assertEqual(gone['verdict'], 'UNMEASURED')
+        quiet = k_signals.binding_resource(k_signals.slice_rows(Fake(0.2), WINDOW), k_signals.activity(self.path, WINDOW), CLUSTER, None, gone)
+        self.assertEqual((quiet['verdict'], quiet['placementLimitation']), ('OBSERVED', False))
+        self.assertTrue(quiet['candidates']['hostMemory']['measure'].startswith('UNMEASURED'))
+        # the sampler writes the line the reader parses
+        meminfo, vmstat = Path(self.tmp.name) / 'meminfo', Path(self.tmp.name) / 'vmstat'
+        meminfo.write_text('MemTotal:       65683456 kB\nMemAvailable:   43253760 kB\n')
+        vmstat.write_text('pgfault 5\npgmajfault 77\n')
+        self.assertEqual(host_memory.sample(meminfo, vmstat, clock=lambda: 1234.5), '1234 43253760 65683456 77')
+
     def test_node_cores_reads_a_recorded_cpuset(self):
         import k_receipt
         f = Path(self.tmp.name) / 'cpuset.txt'

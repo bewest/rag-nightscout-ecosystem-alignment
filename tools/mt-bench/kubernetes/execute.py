@@ -1059,10 +1059,20 @@ def accepted_writes(out, c, values, metrics=None):
     k.need(known, 'ACCEPTED_WRITE_UNMEASURED', 'UNMEASURED')
     import rolling_restart
     rolling_restart.segment_signals(out)
-    k.need((counts.get('uncertain') == 0 or rolling_restart.window_clean(out)) and counts.get('accepted') == counts.get('stored'),
+    # Uncertain writes (a 5xx that does not say whether the row committed) are resolved by the in-cluster readback
+    # (write-outcomes.jsonl): the gate then measures stored writes. It stays UNMEASURED for rows the readback cannot resolve.
+    import write_outcomes
+    seen = write_outcomes.readback_resolution(out)
+    resolved = seen is not None and seen['unresolved'] == 0 and seen['acceptedAbsent'] == 0
+    ordinary_resolved = resolved and seen['uncertain']['ordinary'] == counts.get('uncertain')
+    extra = seen['uncertainPresent']['ordinary'] if ordinary_resolved else 0
+    k.need((counts.get('uncertain') == 0 or rolling_restart.window_clean(out) or ordinary_resolved) and counts.get('accepted') + extra == counts.get('stored'),
            'WORKLOAD_WRITE_UNCERTAIN', 'UNMEASURED')
     ledger = k.document(out / 'probe-accounting.json')
-    k.need(sum(r['accepted'] for r in ledger['byTenant'].values()) > 0 and all(r['uncertain'] == r['refused'] == r['pending'] == 0 for r in ledger['byTenant'].values()), 'ACCEPTED_WRITE_UNMEASURED', 'UNMEASURED')
+    probe_rows = ledger['byTenant'].values()
+    probe_clear = all(r['uncertain'] == r['refused'] == r['pending'] == 0 for r in probe_rows)
+    probe_resolved = resolved and all(r['pending'] == 0 for r in probe_rows) and seen['uncertain']['probe'] == sum(r['uncertain'] for r in probe_rows)
+    k.need(sum(r['accepted'] for r in probe_rows) > 0 and (probe_clear or probe_resolved), 'ACCEPTED_WRITE_UNMEASURED', 'UNMEASURED')
     return counts
 
 

@@ -406,7 +406,8 @@ def hs_signals(case_dir, load, window, local):
         gap = unmeasured('local Prometheus ' + type(error).__name__)
         return gap, k_signals.binding_resource(gap, k_signals.activity(load / 'statements.jsonl', window), None)
     return rows, k_signals.binding_resource(rows, k_signals.activity(load / 'statements.jsonl', window), figures,
-                                            node_cores(Path(case_dir) / 'kind-node-cpuset.txt'))
+                                            node_cores(Path(case_dir) / 'kind-node-cpuset.txt'),
+                                            k_signals.host_memory(Path(case_dir) / 'host-memory.log', window))
 
 
 def node_cores(path):

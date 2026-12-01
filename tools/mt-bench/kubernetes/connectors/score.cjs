@@ -17,6 +17,11 @@
 // = first sight - availability (resolution: the poll period). A miss is a scored record not stored
 // within missAfter seconds of availability. A duplicate is a record time stored more than once.
 // Backfill (records older than the connector's entry) is scored apart: its latency starts at entry.
+// A tenant that already holds history (a follower restored from a fixture) is not backfilled below its newest stored
+// record: the connector resumes after it (nightscout-connect sinceFor(last_known)). `tenants[].floorMs` is that record's
+// time; the expected set for the tenant starts at floorMs + 1. Without it the expected set starts at historyStartMs.
+// Limit: the poll's sliding read (since()) never re-reads a record older than its window, so a record stored later than
+// that is counted as a miss, not late; read a miss figure as an upper bound when stores can lag past miss-after.
 const crypto = require('node:crypto');
 const http = require('node:http');
 const fs = require('node:fs');
@@ -118,7 +123,7 @@ function summarize (input, lines, { from, until, missAfterMs = 360000 }) {
   let scored = 0, backfillScored = 0;
   for (const tenant of input.tenants) {
     for (const kind of KIND_NAMES) {
-      for (const rec of upstream.records(tenant.site, kind, { historyStartMs: input.historyStartMs, untilMs: until - missAfterMs, timing: input.timing })) {
+      for (const rec of upstream.records(tenant.site, kind, { historyStartMs: Number.isFinite(tenant.floorMs) ? Math.max(input.historyStartMs, tenant.floorMs + 1) : input.historyStartMs, untilMs: until - missAfterMs, timing: input.timing })) {
         const t = upstream.keyOf(kind, rec), k = tenant.site + ':' + kind + ':' + t;
         const isBackfill = t < tenant.enteredAt;
         const available = isBackfill ? tenant.enteredAt : t;

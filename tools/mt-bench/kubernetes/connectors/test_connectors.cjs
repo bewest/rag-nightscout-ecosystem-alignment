@@ -95,6 +95,28 @@ test('score: complete and on time passes; a missing record, a late record and a 
   assert.deepEqual([d.verdict, d.duplicates], ['FAIL', 1]);
 });
 
+test('score: a follower that already holds history is expected only above its floor (tenants[].floorMs)', () => {
+  const historyStartMs = 1795450000000, enteredAt = historyStartMs + 2 * HOUR, from = enteredAt, until = enteredAt + 20 * 60000;
+  const floorMs = historyStartMs + 90 * 60000;   // newest record the tenant already held; the connector resumes after it
+  const lines = [];
+  for (const kind of Object.keys(upstream.KINDS)) {
+    for (const r of upstream.records('s1', kind, { historyStartMs: floorMs + 1, untilMs: until })) {
+      const key = upstream.keyOf(kind, r), available = Math.max(key, enteredAt);
+      lines.push({ t: 'seen', site: 's1', kind, key, srvCreated: available + 30000, seenAt: available + 35000, id: r._id });
+    }
+  }
+  const options = { from, until, missAfterMs: 360000 };
+  const whole = score.summarize({ historyStartMs, tenants: [{ site: 's1', enteredAt }] }, lines, options);
+  assert.equal(whole.verdict, 'FAIL'); assert.ok(whole.misses > 0, 'without a floor the overlap with held history is counted as misses');
+  const floored = score.summarize({ historyStartMs, tenants: [{ site: 's1', enteredAt, floorMs }] }, lines, options);
+  assert.equal(floored.verdict, 'PASS', JSON.stringify(floored));
+  assert.ok(floored.backfill.scored > 0 && floored.backfill.scored < whole.backfill.scored);
+  // Red: a record above the floor that is not stored still fails.
+  const key = upstream.records('s1', 'entries', { historyStartMs: floorMs + 1, untilMs: until - 360000 })[0].date;
+  const missing = score.summarize({ historyStartMs, tenants: [{ site: 's1', enteredAt, floorMs }] }, lines.filter(l => !(l.kind === 'entries' && l.key === key)), options);
+  assert.deepEqual([missing.verdict, missing.misses], ['FAIL', 1]);
+});
+
 test('a later point scores its own live misses and duplicates after one connector entry', () => {
   const historyStartMs = 1795450000000, enteredAt = historyStartMs + HOUR;
   const from = enteredAt + HOUR, until = from + 20 * 60000;
