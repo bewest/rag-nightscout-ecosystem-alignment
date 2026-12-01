@@ -524,10 +524,12 @@ single-site MongoDB behaviour is unchanged.*
      catalogue through the one admission path every window uses; it still holds no UPDATE on `tenant_activity`.
      Basis (reproduced, FIX-LMGEN): without them every legacy-move `load` returned 409 at its generation step
      (`operation-window-readiness.js:93`, then `recommission-readiness.js:31`) and a loaded tenant's display stayed
-     empty until its next write. *Ruled 2026-12-01 (maintainer, FIX-CONFIRM follow-up):* enrolling a tenant for a
-     legacy move also gives the migration role that tenant's restore authority, in the enroll step, so a cohort move
-     needs no per-tenant operator step; an existing revocation is still honoured, and no serving identity gains a
-     way to grant restore authority. Basis (reproduced, FIX-CONFIRM): with the grants above, `load` next refused with
+     empty until its next write. *Ruled 2026-12-01 (maintainer, FIX-CONFIRM follow-up):* the deploy's move command
+     gives the migration role restore authority for the whole cohort in one call before it enrolls the cohort, so a
+     cohort move needs no per-tenant operator step; an existing revocation is still honoured, and no serving identity
+     gains a way to grant restore authority. *(Amended the same day: originally "in the enroll step"; core cannot
+     grant it without a row-security-bypassing owner or a new catalogue policy, so the deployment operator, which
+     already holds the authority, grants it per cohort.)* Basis (reproduced, FIX-CONFIRM): with the grants above, `load` next refused with
      `LIFECYCLE_RESTORE_AUTHORITY_REFUSED` (`maintenance-window.js:84`) until the authority was commissioned by hand;
      operators need mass maintenance, restore and import to be economical and invisible to users.
    - No role gains a grant that a ruling has not named.
