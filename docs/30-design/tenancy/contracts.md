@@ -517,21 +517,11 @@ single-site MongoDB behaviour is unchanged.*
      design decision at least temporarily"); reviewed at the round-4 freeze against RT4's measured needs.*
      The realtime login holds no direct clinical grants of its own; it reads only through the inherited role, so
      leftover direct grants (for example on a restored fixture) are revoked.
-   - migration (legacy move): the maintenance operator grants with the native selection, minus the activity-table
-     write of the recommission control (round-3 O7). *Ruled 2026-12-01 (maintainer, FIX-LMGEN option B):* it also
-     holds the recommission readiness grants (SELECT, INSERT, UPDATE(`activated`) on `tenant_lifecycle_recommission`;
-     SELECT(`artifact_digest`) on `tenant_lifecycle_key_retention`), so its restore window is admitted on the native
-     catalogue through the one admission path every window uses; it still holds no UPDATE on `tenant_activity`.
-     Basis (reproduced, FIX-LMGEN): without them every legacy-move `load` returned 409 at its generation step
-     (`operation-window-readiness.js:93`, then `recommission-readiness.js:31`) and a loaded tenant's display stayed
-     empty until its next write. *Ruled 2026-12-01 (maintainer, FIX-CONFIRM follow-up):* the deploy's move command
-     enrolls the cohort (enroll creates each tenant), then gives the migration role restore authority for the whole cohort in one call, then loads, so a
-     cohort move needs no per-tenant operator step; an existing revocation is still honoured, and no serving identity
-     gains a way to grant restore authority. *(Amended the same day: originally "in the enroll step"; core cannot
-     grant it without a row-security-bypassing owner or a new catalogue policy, so the deployment operator, which
-     already holds the authority, grants it per cohort. Order corrected the same day: authority follows enroll, because a tenant has no lifecycle row to authorize until enroll creates it.)* Basis (reproduced, FIX-CONFIRM): with the grants above, `load` next refused with
-     `LIFECYCLE_RESTORE_AUTHORITY_REFUSED` (`maintenance-window.js:84`) until the authority was commissioned by hand;
-     operators need mass maintenance, restore and import to be economical and invisible to users.
+   - migration (legacy move): the maintenance operator grants with the native selection, plus the recommission
+     readiness grants (SELECT, INSERT, UPDATE(`activated`) on `tenant_lifecycle_recommission`; SELECT(`artifact_digest`)
+     on `tenant_lifecycle_key_retention`), so its restore window is admitted through the one path every window uses. It
+     holds no UPDATE on `tenant_activity` (round-3 O7). Restore authority: C6(5). *(Ruled 2026-12-01, FIX-LMGEN option B;
+     basis and history in the execution log.)*
    - device-status seal job: *Ruled 2026-12-01 (maintainer, R6-D2 deploy stop at C6(7); effective at the round-6
      cut):* the hourly seal job (C1(3)) has dedicated logins of its own. The job uses them and no other identity holds
      them. (a) The seal owner is a login that is a member of the table-owner role. Its only purpose is the device-status
@@ -555,6 +545,13 @@ single-site MongoDB behaviour is unchanged.*
    REPEATABLE READ transaction that reads the generation in the same snapshot. Restore keeps the tenant id; a clone
    gets a new id and new secrets. While a site is suspended, refused requests (uploads included) return 423
    `TENANT_SUSPENDED`; paused reads return 423 `TENANT_PAUSED`.
+   **Restore authority.** Through round 5 a window needs an active per-tenant authority row for its role
+   (`maintenance-window.js:84`), and the deploy's move command grants it per cohort after enroll. *Ruled 2026-12-01
+   (maintainer, D7 item 1; effective at the round-6 cut):* authority is per deployment and per operator role. A role that
+   holds the operator grants of C6(3) is admitted unless the tenant has an inactive authority row for that role, which acts
+   as a revocation. Per-cohort granting is removed. Serving identities still hold no operator grant; the generation
+   fence and suspend, drain, replace, activate are unchanged. Basis: the row added an operator step, not a barrier,
+   because only the deploy's bootstrap identity, which can already do anything, writes it (D7 design note).
 6. **Operational catalogues** stay out of per-tenant export, restore and delete. The pre-restore census of connected
    writers is retired (`unclear-rows-resolved`, 2026-11-18); a role's write privileges are checked by a privilege test.
    A tenant's defect is handled as that tenant's, not the deployment's. *(Corrected 2026-11-29.)*
