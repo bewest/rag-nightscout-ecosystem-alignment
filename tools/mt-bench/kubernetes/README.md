@@ -1113,3 +1113,20 @@ checked sums against its signed digest. Mutable child data between the two termi
 continuous full-parent audit. An unversioned child key keeps the original series and public
 signatures. Rebuilding or importing that historical child regenerates from its first cycle.
 Routine traffic restores use the registered child attestation.
+
+## Controller-image dependencies check and node CPU signal
+
+`controller-image/build.sh --template` refuses to build unless `<driver.dependencies>/node_modules` exists and its
+`controller-image/tree_digest.py` digest (mode bit, size and sha256 of every file, every link, every directory) equals the
+template's `driver.nodeModules`. A dependencies directory emptied of `node_modules` made a K5 smoke UNMEASURED; a bare
+`npm ci` cannot reproduce the recorded tree (core's `postinstall` client bundle in `node_modules/.cache` and the
+optional dependencies are part of it). Rebuilding the recorded dependencies tree: copy `node_modules` byte for byte
+(`cp -a`, links and modes kept) from a controller image or archive that carries the recorded tree, then run
+`python3 controller-image/tree_digest.py DEPENDENCIES_DIR TEMPLATE/native-run-template.json` and rebuild only when it
+exits 0.
+
+The K receipt's `bindingResource` carries a `nodeCpu` candidate: CPU of every container on the node against the cores
+the node is allotted, from the cluster Prometheus (cAdvisor and kube-state-metrics). The allotment is the cpuset recorded
+in `<case dir>/kind-node-cpuset.txt` (`cpuset=0-8`) when present, else the kubelet's allocatable, which does not see a
+cpuset pin. At 0.8 or more the line adds a placement limitation: roles without CPU limits show no throttling series, so
+this is where a saturated node appears. It is a reported signal, not a gate.

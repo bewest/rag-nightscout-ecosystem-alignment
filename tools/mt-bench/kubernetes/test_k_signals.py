@@ -127,6 +127,28 @@ class Binding(unittest.TestCase):
         self.assertEqual((line['verdict'], line['candidates']['cpuThrottling']['ratio']), ('OBSERVED', 0.0))
         self.assertEqual(self.line(0.2, cluster={**CLUSTER, 'throttledShare': {}, 'cpuCores': {}})['verdict'], 'UNMEASURED')
 
+    def test_node_cpu_against_allotted_cores_flags_a_placement_limitation_as_a_signal_not_a_failure(self):
+        busy = {**CLUSTER, 'nodeCpu': {'used': 8.03, 'allocatable': 16.0}}
+        # kubelet allocatable alone (16 cores): 0.50, not flagged; the 9-core cpuset pin: 0.89, flagged and named first.
+        self.assertFalse(self.line(0.79, cluster=busy)['placementLimitation'])
+        pinned = k_signals.binding_resource(k_signals.slice_rows(Fake(0.79), WINDOW), k_signals.activity(self.path, WINDOW), busy, 9)
+        self.assertEqual((pinned['verdict'], pinned['firstBinding'], pinned['bound'], pinned['placementLimitation']),
+                         ('OBSERVED', 'nodeCpu', False, True))
+        self.assertIn('placement limitation', pinned['line'])
+        # without the node series the same case still names the event loop and carries no flag
+        calm = self.line(0.79)
+        self.assertEqual((calm['firstBinding'], calm['placementLimitation']), ('elu:evaluator', False))
+        self.assertEqual(self.line(0.2, cluster={**CLUSTER, 'nodeCpu': {'used': None, 'allocatable': None}})['candidates']['nodeCpu']['ratio'], None)
+
+    def test_node_cores_reads_a_recorded_cpuset(self):
+        import k_receipt
+        f = Path(self.tmp.name) / 'cpuset.txt'
+        f.write_text('kind node cpuset=0-8\n')
+        self.assertEqual(k_receipt.node_cores(f), 9)
+        f.write_text('cpuset=0-3,8,10-11')
+        self.assertEqual(k_receipt.node_cores(f), 7)
+        self.assertIsNone(k_receipt.node_cores(Path(self.tmp.name) / 'absent'))
+
     def test_activity_ignores_samples_outside_the_window(self):
         statements(self.path)
         self.assertEqual(k_signals.activity(self.path, {'start': 5000, 'end': 6000})['verdict'], 'UNMEASURED')

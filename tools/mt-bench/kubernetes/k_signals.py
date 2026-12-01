@@ -16,6 +16,8 @@ deep/shallow read pages. Signals only: nothing here fails a run (C5(1), no-inven
                     candidate was not looked at. With all measured, a crossed decided bound is named first, else the highest
                     reported ratio (a ratio is not strictly comparable across resources; it is the order to look in, not a verdict; counts such as active
                     backends are reported and not ranked).
+                    Node CPU (all containers against the node's allotted cores) is a further reported candidate; at or above
+                    NODE_CPU_SATURATED the line carries a placement limitation (roles without CPU limits show no throttling).
   pages_by_tag      read pages of deep against shallow tenants: UNMEASURED with its reason. pg_stat_statements carries no
                     tenant, and no product counter splits pages by tenant; the stage figures by tag are in stage_split.
 """
@@ -24,6 +26,7 @@ from pathlib import Path
 
 ELU_BOUND = 0.9   # the decided figure (brief R5-HS, register F28)
 ROLES = ('evaluator', 'realtime', 'api')
+NODE_CPU_SATURATED = 0.8   # a reported level, not a gate: node CPU use at or above this share of its allotted cores is flagged as a placement limitation
 
 
 def unmeasured(reason):
@@ -127,11 +130,19 @@ def cluster(server, namespace, window):
     used = by(server, 'sum by(container)(rate(container_cpu_usage_seconds_total%s[%ds]))' % (sel, w), at, 'container')
     limit = by(server, 'max by(container)(kube_pod_container_resource_limits{namespace="%s",resource="cpu"})' % namespace, at, 'container')
     request = by(server, 'max by(container)(kube_pod_container_resource_requests{namespace="%s",resource="cpu"})' % namespace, at, 'container')
-    return {'throttledShare': thr, 'cpuCores': used, 'limit': limit, 'request': request}
+    # Node CPU: every container of every namespace on the cluster (the kubelet exports no root-cgroup series), against the
+    # cores the kubelet advertises as allocatable. Pods without CPU limits show no throttling, so saturation shows only here.
+    node_used = by(server, 'sum(rate(container_cpu_usage_seconds_total{container!="",container!="POD"}[%ds]))' % w, at, 'container')
+    node_alloc = by(server, 'max(kube_node_status_allocatable{resource="cpu"})', at, 'container')
+    return {'throttledShare': thr, 'cpuCores': used, 'limit': limit, 'request': request,
+            'nodeCpu': {'used': node_used.get(None), 'allocatable': node_alloc.get(None)}}
 
 
-def binding_resource(slices, activity_signal, cluster_figures):
-    """The first-binding-resource line. slices: slice_rows(); activity_signal: activity(); cluster_figures: cluster() or None."""
+def binding_resource(slices, activity_signal, cluster_figures, node_cores=None):
+    """The first-binding-resource line. slices: slice_rows(); activity_signal: activity(); cluster_figures: cluster() or None.
+    node_cores: the cores the node is allotted when that is fewer than the kubelet advertises (a cpuset pin of a kind node),
+    else the advertised allocatable is the base. Node CPU is a reported signal: at or above NODE_CPU_SATURATED the line adds
+    a placement limitation, it never fails anything."""
     missing, candidates = [], {}
     if not isinstance(slices, dict) or slices.get('verdict') != 'OBSERVED':
         missing.append('eventLoop: ' + str((slices or {}).get('reason') or 'no slice rows'))
@@ -167,6 +178,16 @@ def binding_resource(slices, activity_signal, cluster_figures):
                                          'bound': None}
         else:
             missing.append('cluster: no PostgreSQL CPU or core figure')
+    node, placement = (cluster_figures or {}).get('nodeCpu') or {}, False
+    allotted = node_cores or node.get('allocatable')
+    if node.get('used') is not None and allotted:
+        ratio = node['used'] / allotted
+        placement = ratio >= NODE_CPU_SATURATED
+        candidates['nodeCpu'] = {'ratio': round(ratio, 4), 'bound': None, 'placementLimitation': placement,
+                                 'measure': 'node CPU %.2f cores in use (all containers; kubelet and system excluded, so a lower bound) against %s allotted cores (%s)' % (
+                                     node['used'], allotted, 'cpuset pin' if node_cores else 'kubelet allocatable')}
+    elif cluster_figures is not None:
+        candidates['nodeCpu'] = {'ratio': None, 'bound': None, 'measure': 'UNMEASURED: no node CPU or allocatable series in the cluster snapshot'}
     if not isinstance(activity_signal, dict) or activity_signal.get('verdict') != 'OBSERVED':
         missing.append('waitEvents: ' + str((activity_signal or {}).get('reason') or 'no pg_stat_activity samples'))
     else:
@@ -185,8 +206,11 @@ def binding_resource(slices, activity_signal, cluster_figures):
     ranked = {k: v for k, v in ranked.items() if v['bound']} or ranked   # a decided bound crossed outranks a reported ratio
     first = max(ranked, key=lambda k: ranked[k]['ratio'])
     return {'verdict': 'OBSERVED', 'firstBinding': first, 'bound': bool(ranked[first]['bound']),
-            'line': '%s %s (%s)%s' % (first, ranked[first]['ratio'], ranked[first]['measure'],
-                                      '' if ranked[first]['bound'] else '; no decided bound crossed'), **out}
+            'line': '%s %s (%s)%s%s' % (first, ranked[first]['ratio'], ranked[first]['measure'],
+                                        '' if ranked[first]['bound'] else '; no decided bound crossed',
+                                        '; node CPU at %s of its allotted cores: a placement limitation, the roles had little CPU headroom' % candidates['nodeCpu']['ratio']
+                                        if placement else ''),
+            'placementLimitation': placement, **out}
 
 
 def pages_by_tag():

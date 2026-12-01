@@ -42,7 +42,7 @@ if [ -n "$template" ]; then
   # Core keeps its history: fixture reuse across images checks migration ancestry (fixture_copy.can_migrate_forward).
   checkout "$core"; checkout "$deploy" --depth 1
   template=$(cd "$template" && pwd)
-  python3 - "$template" "$ctx/ws" "$ctx/Dockerfile" <<'PY'
+  python3 - "$template" "$ctx/ws" "$ctx/Dockerfile" "$here" <<'PY'
 import json, shutil, sys
 from pathlib import Path
 template, ws = Path(sys.argv[1]), Path(sys.argv[2])
@@ -50,6 +50,12 @@ control = json.loads((template/'lifecycle-input.json').read_bytes())
 run = json.loads((template/'native-run-template.json').read_bytes())
 paths = [template, Path(control['toolsDirectory']), Path(control['k6']), Path(control['readonlyGuard']),
          Path(run['driver']['node']), Path(run['driver']['dependencies'])]
+# A dependencies directory emptied or rebuilt differently from the recorded tree makes a smoke UNMEASURED: refuse here.
+sys.path.insert(0, str(Path(sys.argv[4])))
+import tree_digest
+msg = tree_digest.check(run['driver']['dependencies'], run['driver']['nodeModules'])
+if msg:
+    sys.exit('build.sh refuses: ' + msg)
 for p in paths:
     target = ws/p.relative_to('/')
     target.parent.mkdir(parents=True, exist_ok=True)

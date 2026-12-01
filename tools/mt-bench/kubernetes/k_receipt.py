@@ -405,7 +405,18 @@ def hs_signals(case_dir, load, window, local):
     except Exception as error:   # an unread snapshot is a gap, never a pass
         gap = unmeasured('local Prometheus ' + type(error).__name__)
         return gap, k_signals.binding_resource(gap, k_signals.activity(load / 'statements.jsonl', window), None)
-    return rows, k_signals.binding_resource(rows, k_signals.activity(load / 'statements.jsonl', window), figures)
+    return rows, k_signals.binding_resource(rows, k_signals.activity(load / 'statements.jsonl', window), figures,
+                                            node_cores(Path(case_dir) / 'kind-node-cpuset.txt'))
+
+
+def node_cores(path):
+    """Cores of a cpuset pin recorded in the case directory ('... cpuset=0-8'), or None: then the kubelet's allocatable is the base."""
+    import re
+    try:
+        match = re.search(r'cpuset=([0-9,-]+)', Path(path).read_text())
+        return sum(int(b) - int(a) + 1 if b else 1 for a, _, b in (part.partition('-') for part in match.group(1).split(','))) if match else None
+    except (OSError, ValueError):
+        return None
 
 
 def signals(runtime, local=None, tags=None):
