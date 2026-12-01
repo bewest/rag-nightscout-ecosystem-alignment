@@ -539,9 +539,11 @@ single-site MongoDB behaviour is unchanged.*
      on `tenant_lifecycle_key_retention`), so its restore window is admitted through the one path every window uses. It
      holds no UPDATE on `tenant_activity` (round-3 O7). Restore authority: C6(5). *(Ruled 2026-12-01, FIX-LMGEN option B;
      basis and history in the execution log.)*
-     The cohort's history load (`nightscout load`) runs as the migration login, in its own Kubernetes Job that mounts
-     the migration Secret and a scratch volume (Compose: the operator command), holding only the restore-mode inserts
-     the load needs. *(Ruled 2026-12-01, maintainer: M1 option (a).)*
+     The cohort's history load runs on the product path: the legacy-move controller in admin starts the loader as its
+     child process (`lib/legacy-move/tools.js:84-88`), as the migration login read from admin's existing credential
+     file (no connection string rendered), holding only the restore-mode inserts the load needs; the cohort Job runs
+     only `move.js`, holds no database credential, and the output directory is a scratch volume. *(Ruled 2026-12-01,
+     maintainer, M1 (a) as corrected after reading the load path.)*
    - admin (deployment admin API): *Ruled 2026-12-01 (maintainer):* besides its provisioning grants, its database login
      holds SELECT, INSERT and UPDATE(`active`) on `tenant_lifecycle_restore_authority`, under row-security policies
      for that login only, so the admin API can revoke or restore one tenant's operator access for one role (C6(5)).
