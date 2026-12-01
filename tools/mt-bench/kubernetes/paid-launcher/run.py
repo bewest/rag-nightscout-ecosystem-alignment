@@ -42,15 +42,22 @@ def preflight(out, proof):
     paid_launcher.check_admission(C, launch_case.read(D/'case.json'), m, Path(C['harness']))
     case = paid_launcher.check_case(out, m, C)
     evidence = launch_case.read(proof)
-    validate_proof = runpy.run_path(str(D / 'qualify-proof.py'))['validate']
-    admitted, receipt, cleanup = validate_proof(Path(evidence['receipt']).parent)
+    proof_checks = runpy.run_path(str(D / 'qualify-proof.py'))
+    admitted, receipt, cleanup = proof_checks['validate'](Path(evidence['receipt']).parent)
     if receipt['tenants'] != m['standard']['profile']['population']['provisionedTenants']:
         raise ValueError('PREPAID_FIXTURE_TENANT_COUNT_MISMATCH')
     if evidence != admitted or admitted['case'] == case['case']:
         raise ValueError('PREPAID_FIXTURE_EVIDENCE_MISMATCH')
-    if admitted['storageLayout'] != launch_case.read(D/'case.json')['storageLayout']:
+    case_file = launch_case.read(D/'case.json')
+    if admitted['storageLayout'] != case_file['storageLayout']:
         raise ValueError('PREPAID_FIXTURE_LAYOUT_MISMATCH')
     expected = m['standard']['profile']['referencePins']
+    if admitted.get('kind') == 'fixture-files':
+        # The fixture-files restore of the pinned fixture at the case's tenants and streams (qualify-proof.py).
+        proof_checks['bind_files'](admitted, receipt, launch_case.read(case_file['pins']['builder']['receipt']),
+                                   options, expected, m['standard']['profile']['history'])
+        assert options['image'] == launch_case.read(out/'verify.json')['builder']
+        return finish_preflight(out, m, cleanup)
     observed_image = receipt['observedImageId'].split('@')[-1].removeprefix('containerd://').removeprefix('docker://')
     observed_history = {key: value for key, value in receipt['history'].items() if key != 'anchorUnixMs'}
     planned_history = {key: value for key, value in m['standard']['profile']['history'].items() if key != 'anchorUnixMs'}
@@ -60,6 +67,10 @@ def preflight(out, proof):
             and observed_history == planned_history):
         raise ValueError('PREPAID_FIXTURE_CANDIDATE_MISMATCH')
     assert options['image'] == launch_case.read(out/'verify.json')['builder']
+    return finish_preflight(out, m, cleanup)
+
+
+def finish_preflight(out, m, cleanup):
     host = launch_case.read(out/'campaign-preflight.json')['host']
     mount = Path(fleet.cmd(['findmnt','-T',str(D),'-n','-o','TARGET']).strip()).resolve()
     workspace = D.parents[1]
@@ -243,7 +254,8 @@ def run(out, proof, cutoff):
     manifest = out/'campaign.json'
     assert not port_in_use() and not (D/'armed.json').exists(), 'CAMPAIGN_ALREADY_STARTED'
     deadline = m['caseDeadlineSeconds']
-    assert not fleet.cmd(K+['get','namespace',cleaned['namespace'],'--ignore-not-found','-o','name']).strip()
+    # A local fixture-files proof has no namespace; a Kubernetes one must be gone from this cluster.
+    assert not cleaned['namespace'] or not fleet.cmd(K+['get','namespace',cleaned['namespace'],'--ignore-not-found','-o','name']).strip()
     do('projected-fit.log', PY+[D/'fit.py', out], 90)
     do('preallocation-dry-run.log', K+['apply','--dry-run=server','-f',out/'controller-render.json'], 60)
     classes = {m['standard']['freshCopy']['storageClass']}

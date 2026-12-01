@@ -122,6 +122,12 @@ The receipt carries the key's generator spec; a case whose history differs is re
 (`CASE_FIXTURE_HISTORY_SPEC`) rather than by the restore. `restore-local.sh` restores into a locally commissioned PostgreSQL 16
 container (`commission-local.cjs`) for timing only.
 
+The paid launcher's pre-spend restore proof (`paid-launcher/qualify-proof.py`, `run.py --proof`) is one
+`restore-local.sh` output folder for the pinned fixture at the case's tenants and `freshCopy.streams`, with the fixture's
+`MANIFEST.json` copied in: `restore-local.sh "$TOOL" "$FIXTURE_DIR" "$PROOF" 4 && cp "$FIXTURE_DIR/MANIFEST.json"
+"$PROOF/" && python3 -I tools/mt-bench/kubernetes/paid-launcher/qualify-proof.py "$PROOF" > "$PROOF.json"`. `$TOOL` is
+the builder receipt's `toolImage`; counts come from the MANIFEST the receipt restored.
+
 ## Parity
 
 `compare.py` compares a restored namespace with the authenticated v1 API reference at the build anchor (restore with
