@@ -461,7 +461,15 @@ single-site MongoDB behaviour is unchanged.*
      (fails 120 s). One at a time, each after the previous recovered, took 62–102 s per slice (passes). Full reads were
      not CPU-bound (ELU about 0.5, about 400 ms wall time each, 2 in flight). Read-derived: with readiness turning true
      before frames are current, a rollout overlaps first loads.
-   - Confirmed by a minimal lab before the paid run (lane R6-RTREADY).
+   - Lab R6-RTREADY (measured, 3k, K = 6, n = 1; execution log "Result, R6-RTREADY restart lab"). A rolling restart
+     (next slice at ready + 15 s, the StatefulSet shape) passes: last current frame 63–95 s per slice, 0 sockets
+     over 120 s. All six slices at once fails at 204 s under shared-core contention.
+   - *Owed before the first operator tenant (maintainer, 2026-12-01; execution log "Ruling, owed before the first
+     operator tenant"; it does not block the paid run):*
+     - a priming slice admits sockets for its already-primed tenants;
+     - priming without per-tenant api authorization;
+     - a typed `REALTIME_NOT_READY`.
+     A Kubernetes node-loss scenario measures them.
 7. **The utilization curve** (maintainer, 2026-11-29; local H4/K4 brief): K4 reports p95 against slice utilization,
    for both stages, and the slices needed for the evaluator stage at 1, 2, 5, 15 and 30 s for 3k, from runs already
    planned.
