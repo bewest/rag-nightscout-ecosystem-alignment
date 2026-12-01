@@ -8,25 +8,25 @@
   "pins": {
     "core": {
       "checkout": "/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/round6-integration-20261201",
-      "commit": "00a8e41c4ce630180b54e59a473630f766242100"
+      "commit": "f1bd79fea8c2ecbe8a4a1552148810e0f199f0eb"
     },
     "deploy": {
-      "checkout": "/mnt/data/nightscout-workspace/worktrees/nightscout-deploy/r6-paid-pgtier-20261201",
-      "commit": "45ad0e9038a44aef5b7617d89310cab73f2820d5"
+      "checkout": "/mnt/data/nightscout-workspace/worktrees/nightscout-deploy/r6pf-deploy-c021212",
+      "commit": "c021212cebf029c524a16c5985324e1111ec766e"
     },
-    "harness": "0f755d48e0da05f4f72a4a82826e79d19f2c4a50",
+    "harness": "a4b420ed3c4a3bd01d4b98b0cd62f990c1a87628",
     "builder": {
-      "receipt": "/mnt/data/nightscout-workspace/artifacts/round5-B4-20261130/out/fixture3k.receipt.json"
+      "receipt": "/mnt/data/nightscout-workspace/artifacts/r6-paid-fixture-20261201/out/fixture3k.receipt.json"
     },
     "appImage": {
-      "reference": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:c5dc5348e0382ecd0a74450b92d31a548a4e8c2f739d8a04d0662a3fd6cbcfd0",
-      "imageId": "sha256:a4a11cfb3c1261160e02fa4fd44184204ef4890377f729709da12b3718d29e1c"
+      "reference": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:754d6e0d0ad668c453565861a86805d6a327170f699f6405f8f19dc5fdad0a73",
+      "imageId": "sha256:a5a3f0131570ae69f2995a2c89b5b7868dddde439dcd9e13e0b79d647db10c04"
     },
     "postgresImage": {
       "reference": "registry.digitalocean.com/staget1pal0/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15",
       "imageId": "sha256:21e7e1665c3dd2fdd80ebd9ce6d36fb160d6a4129683b315b6492a71d87bfda7"
     },
-    "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:897b2d9d618ddc0c1f094283c5ee4b27bb82f29afdddb6a28d553ac1f6903dfe"
+    "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:827abcc2c8282996742a1e512a024d59b0d3e689562d60e505331ef5a76c9f46"
   },
   "storageLayout": "lean",
   "tenants": 3000,
