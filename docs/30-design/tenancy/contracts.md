@@ -525,11 +525,11 @@ single-site MongoDB behaviour is unchanged.*
      Basis (reproduced, FIX-LMGEN): without them every legacy-move `load` returned 409 at its generation step
      (`operation-window-readiness.js:93`, then `recommission-readiness.js:31`) and a loaded tenant's display stayed
      empty until its next write. *Ruled 2026-12-01 (maintainer, FIX-CONFIRM follow-up):* the deploy's move command
-     gives the migration role restore authority for the whole cohort in one call before it enrolls the cohort, so a
+     enrolls the cohort (enroll creates each tenant), then gives the migration role restore authority for the whole cohort in one call, then loads, so a
      cohort move needs no per-tenant operator step; an existing revocation is still honoured, and no serving identity
      gains a way to grant restore authority. *(Amended the same day: originally "in the enroll step"; core cannot
      grant it without a row-security-bypassing owner or a new catalogue policy, so the deployment operator, which
-     already holds the authority, grants it per cohort.)* Basis (reproduced, FIX-CONFIRM): with the grants above, `load` next refused with
+     already holds the authority, grants it per cohort. Order corrected the same day: authority follows enroll, because a tenant has no lifecycle row to authorize until enroll creates it.)* Basis (reproduced, FIX-CONFIRM): with the grants above, `load` next refused with
      `LIFECYCLE_RESTORE_AUTHORITY_REFUSED` (`maintenance-window.js:84`) until the authority was commissioned by hand;
      operators need mass maintenance, restore and import to be economical and invisible to users.
    - No role gains a grant that a ruling has not named.
