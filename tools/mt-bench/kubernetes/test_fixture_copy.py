@@ -116,6 +116,17 @@ class FixtureCopy(unittest.TestCase):
         self.assertTrue(all(fc.FIXTURE_LABEL in c[0][-1] for c in cluster.calls if c[0][0] == 'patch'))
         self.assertEqual(summary['tenants'], 8)
 
+    def test_the_seal_secrets_are_fixture_secrets_so_a_new_fixture_captures_them(self):
+        for name in ('ns-credentials-seal', 'ns-config-seal', 'ns-config-api'):
+            self.assertTrue(fc.fixture_secret(name), name)
+        self.assertFalse(fc.fixture_secret('ns-pull-secret'))
+
+    def test_lifecycle_seeds_the_seal_secrets_after_the_seed_and_before_the_stores(self):
+        text = (Path(__file__).parent/'lifecycle.py').read_text()
+        seed = text.index("secret_script,'seed',ns"); seal = text.index("secret_script,'seal-seed',ns"); stores = text.index("install('stores')", seal)
+        self.assertLess(text.index('fixture_copy.import_secrets'), seal)
+        self.assertLess(seed, seal); self.assertLess(seal, stores)
+
     def test_seed_records_data_checksums_and_captures_without_the_record(self):
         # Decision fixture-data-checksums: the manifest carries SHOW data_checksums when it could be read.
         _, chosen, summary = self.seeded()
