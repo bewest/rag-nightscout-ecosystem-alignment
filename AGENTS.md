@@ -83,6 +83,9 @@ invariant an agent writes stays *proposed* until the maintainer ratifies it.
 `/mnt/data/nightscout-workspace`, laid out by its `WORKSPACE-LAYOUT.txt`. If it is not mounted,
 stop and report it. Live runs, fixtures and existing evidence stay where they are. An alignment
 worktree has no `externals/`; link the main checkout's `externals/work` into it if a gate needs it.
+Docker data and kind volumes live on the system disk `/`, not `/mnt/data`: check `df -h /` as well
+before a restore. A lane that finishes removes what it created (containers, volumes, local images,
+scratch data directories, worktrees) and records in its handoff what it kept and why.
 
 **The public repository**
 - No names, emails, identifiers or glucose traces from user data. Synthetic data only. No
