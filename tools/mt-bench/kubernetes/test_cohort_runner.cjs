@@ -2,6 +2,7 @@
 // node --test tools/mt-bench/kubernetes/test_cohort_runner.cjs
 //   NS_DEPLOY_MOVE=<deploy checkout>/bindings/compose/multitenant/move.js (the product's move.js the image carries)
 // The cohort Job's runner against a stub admin: enroll retried until admin's cohort Secret answers, one load, the status rows.
+// The stub's load receipt carries `at` as core does, an ISO string (R6-SHAKEOUT attempt 3: a number-only read left loadAt null).
 const test = require('node:test'), assert = require('node:assert/strict'), http = require('node:http'), fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const runner = require('./cohort-runner.cjs');
 const MOVE = process.env.NS_DEPLOY_MOVE || '/mnt/data/nightscout-workspace/worktrees/nightscout-deploy/r6-paid-cohortjob-20261201/bindings/compose/multitenant/move.js';
@@ -20,7 +21,7 @@ async function admin (refusals) {
       if (req.url.startsWith('/v1/migration/status?cohort=')) {
         const row = (tenant, at) => ({ name: tenant, ok: true, detail: { status: [{ name: 'state', ok: true, detail: 'loaded' },
           { name: 'load', ok: true, detail: { at, perDomain: { entries: { admitted: 4032 }, devicestatus: { admitted: 4032 }, food: { admitted: 0 } }, failed: [] } }] } });
-        return reply(200, { ok: true, checked: [row(A, 2000), row(B, 3000)] });
+        return reply(200, { ok: true, checked: [row(A, new Date(2000).toISOString()), row(B, new Date(3000).toISOString())] });
       }
       reply(404, {});
     });

@@ -11,6 +11,12 @@
 const fs = require('node:fs');
 const MOVE = process.env.COHORT_MOVE_MODULE || '/opt/app/deploy/multitenant/move.js';
 
+// A core receipt's `at` is an ISO string (core lib/legacy-move/receipt.js); epoch ms for the cohort's arithmetic.
+function receiptMs (at) {
+  const ms = typeof at === 'string' ? Date.parse(at) : NaN;
+  return Number.isFinite(ms) ? ms : null;
+}
+
 function summarize (status, plan) {
   const rows = Array.isArray(status?.checked) ? status.checked : [];
   return plan.tenants.map(({ tenant }) => {
@@ -18,7 +24,7 @@ function summarize (status, plan) {
     const load = (row?.detail?.status || []).find(r => r && r.name === 'load');
     const perDomain = load?.detail?.perDomain;
     return { tenant, statusOk: row ? row.ok === true : null, loadOk: load ? load.ok === true : null,
-      loadAt: typeof load?.detail?.at === 'number' ? load.detail.at : null,
+      loadAt: receiptMs(load?.detail?.at),
       rows: perDomain && typeof perDomain === 'object'
         ? Object.fromEntries(Object.entries(perDomain).map(([domain, d]) => [domain, typeof d?.admitted === 'number' ? d.admitted : null])) : null,
       failed: load?.detail?.failed || null };
