@@ -23,7 +23,8 @@ class PaidFit(unittest.TestCase):
             shutil.copyfile(HERE / 'paid-launcher' / name, d / name)
         value = {'campaign': 'syn', 'context': 'synthetic', 'harness': str(HERE), 'ownerLabel': 'syn-owner',
                  'appPool': 'syn-app', 'pgPool': 'syn-pg', 'appShape': 'g-8vcpu-32gb', 'pgShape': 'g-8vcpu-32gb',
-                 'appCount': 3, 'pgCount': 1, 'pgTaint': 'nominal-pg=only:NoSchedule', **admission}
+                 'appCount': 3, 'pgCount': 1, 'pgTaint': 'nominal-pg=only:NoSchedule',
+                 'paidTaint': 'nightscout.org/paid-run=syn:NoSchedule', **admission}
         (d / 'admission.json').write_text(json.dumps(value))
         saved = {name: sys.modules.pop(name) for name in ('fit', 'fleet', 'launch_case') if name in sys.modules}
         sys.path.insert(0, str(d))
@@ -55,14 +56,19 @@ class PaidFit(unittest.TestCase):
                     'status': {'allocatable': {'cpu': '7880m', 'memory': '28Gi'},
                                'conditions': [{'type': 'Ready', 'status': 'True'}] +
                                [{'type': t, 'status': 'False'} for t in ('MemoryPressure', 'DiskPressure', 'PIDPressure')]}}
-        nodes = [node('a1', 'syn-app'), node('a2', 'syn-app'),
-                 node('p1', 'syn-pg', [{'key': 'db', 'value': 'only', 'effect': 'NoSchedule'}])]
+        paid = {'key': 'nightscout.org/paid-run', 'value': 'syn', 'effect': 'NoSchedule'}
+        nodes = [node('a1', 'syn-app', [paid]), node('a2', 'syn-app', [paid]),
+                 node('p1', 'syn-pg', [paid, {'key': 'db', 'value': 'only', 'effect': 'NoSchedule'}])]
         def cmd(argv, timeout=90):
             return json.dumps({'items': nodes if 'nodes' in argv else []})
         fit.fleet.cmd = cmd
         free = fit.live({'nodePools': ['syn-app', 'syn-pg']})
         self.assertEqual([len(free['syn-app']), len(free['syn-pg'])], [2, 1])
-        nodes[2]['spec']['taints'][0]['key'] = 'nominal-pg'
+        nodes[2]['spec']['taints'][1]['key'] = 'nominal-pg'
+        with self.assertRaises(AssertionError):
+            fit.live({'nodePools': ['syn-app', 'syn-pg']})
+        nodes[2]['spec']['taints'][1]['key'] = 'db'
+        nodes[0]['spec']['taints'] = []   # a paid node without the paid-run taint is refused
         with self.assertRaises(AssertionError):
             fit.live({'nodePools': ['syn-app', 'syn-pg']})
 

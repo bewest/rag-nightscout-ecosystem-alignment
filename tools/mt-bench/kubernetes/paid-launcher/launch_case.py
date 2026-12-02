@@ -63,6 +63,8 @@ def store_resources():
         if obj['kind'] == 'Deployment':
             pod = obj['spec']['template']['spec']
             pod['nodeSelector'] = {POOL_LABEL: C['appPool']}
+            key, _, rest = C['paidTaint'].partition('=')
+            pod['tolerations'] = [{'key': key, 'operator': 'Equal', 'value': rest.rsplit(':', 1)[0], 'effect': 'NoSchedule'}]
     return templates
 
 

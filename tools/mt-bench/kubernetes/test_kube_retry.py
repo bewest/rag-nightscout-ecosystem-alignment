@@ -111,5 +111,78 @@ class Tunnel(unittest.TestCase):
         self.assertEqual(f.starts, 30)
 
 
+class Through(unittest.TestCase):
+    """rehearse.through_forward: a campaign.py call lost to a killed port-forward is asked again once it is back."""
+    class F:
+        def __init__(self):
+            self.process, self.up, self.ensured = object(), False, 0
+
+        def alive(self):
+            return self.up
+
+        def ensure(self):
+            self.ensured += 1
+            self.up = True
+
+    def test_status_is_repeated_after_the_tunnel_is_restored_and_apply_is_not(self):
+        f, seen = self.F(), []
+
+        def run(argv, data=None, env=None):
+            seen.append(argv[3])
+            if len(seen) == 2:
+                f.up = False
+                raise RuntimeError('STEP_FAILED')
+            return 'ok'
+        sh = rehearse.through_forward(run, f)
+        self.assertEqual(sh(['py', '-B', 'campaign.py', 'status', 'm']), 'ok')   # ensure, call 1
+        self.assertEqual(sh(['py', '-B', 'campaign.py', 'status', 'm']), 'ok')   # call 2 fails, ensure, call 3
+        self.assertEqual(seen, ['status'] * 3)
+        calls = []
+
+        def broken(argv, data=None, env=None):
+            calls.append(1)
+            f.up = False
+            raise RuntimeError('STEP_FAILED')
+        with self.assertRaises(RuntimeError):
+            rehearse.through_forward(broken, f)(['py', '-B', 'campaign.py', 'apply', 'm'])
+        self.assertEqual(len(calls), 1)
+
+    def test_a_failure_with_the_tunnel_up_is_raised_at_once(self):
+        f = self.F()
+        f.up = True
+        calls = []
+
+        def broken(argv, data=None, env=None):
+            calls.append(1)
+            raise RuntimeError('STEP_FAILED')
+        with self.assertRaises(RuntimeError):
+            rehearse.through_forward(broken, f)(['py', '-B', 'campaign.py', 'collect', 'm'])
+        self.assertEqual(len(calls), 1)
+
+
+class Inject(unittest.TestCase):
+    def test_the_survival_shim_answers_with_eof_n_times_and_the_call_then_succeeds(self):
+        import os
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, 'inject')
+            open(path, 'w').write('2')
+            os.environ['NS_KUBE_RETRY_INJECT'] = path
+            self.addCleanup(os.environ.pop, 'NS_KUBE_RETRY_INJECT')
+            fake = Fake((0, b'real', b''))
+            slept = []
+            done = kube_retry.run(KUBE + ['get', 'job', 'x'], runner=fake, sleep=slept.append, capture_output=True, check=True)
+            self.assertEqual((done.stdout, fake.calls, slept, open(path).read()), (b'real', 1, [4, 8], '0'))
+            self.assertEqual(len(open(path + '.log').read().splitlines()), 2)
+            open(path, 'w').write('1')
+            fake = Fake((0, b'', b''))
+            kube_retry.run(KUBE + ['create', '-f', '-'], runner=fake, sleep=slept.append, capture_output=True)   # a write: not injected
+            self.assertEqual(open(path).read(), '1')
+
+    def test_no_file_no_effect(self):
+        fake = Fake((0, b'real', b''))
+        self.assertEqual(kube_retry.run(KUBE + ['get', 'pods'], runner=fake, capture_output=True).stdout, b'real')
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -119,7 +119,7 @@ def live(m):
         assert all(conditions.get(kind) == 'False' for kind in ('MemoryPressure','DiskPressure','PIDPressure'))
         blocked = {(t['key'], t.get('value'), t['effect']) for t in n['spec'].get('taints', ())
                    if t['effect'] in ('NoSchedule','NoExecute')}
-        expected = {taint(fleet.C['pgTaint'])} if pool == m['nodePools'][1] else set()
+        expected = {taint(fleet.C['paidTaint'])} | ({taint(fleet.C['pgTaint'])} if pool == m['nodePools'][1] else set())
         assert blocked == expected
         cap = n['status']['allocatable']
         size = (quantity(cap['cpu'], True, k.need), quantity(cap['memory'], False, k.need))

@@ -5,6 +5,7 @@ from the shared control plane. A call whose verb is a read (`get`, `wait`, `logs
 `apply` is repeated with bounded back-off (5 tries over about 60 s) when kubectl's own message names a transport error
 (EOF, connection refused or reset, i/o timeout, TLS handshake timeout, HTTP 429 or 5xx). Any other failure, any other
 verb, and a subprocess timeout are returned or raised at once, exactly as `subprocess.run` would."""
+import os
 import re
 import subprocess
 import sys
@@ -39,6 +40,25 @@ def transient(stderr):
     return bool(TRANSIENT.search(stderr or b''))
 
 
+def injected(argv, environ=None):
+    """Survival-case shim: while the file named by NS_KUBE_RETRY_INJECT (default /work/inject-transport-error, the
+    controller's scratch volume) holds a positive count, a retryable call is answered with kubectl's EOF message instead
+    of being run, and the count falls by one; each use is appended to `<file>.log`. Absent file: no effect."""
+    path = (environ or os.environ).get('NS_KUBE_RETRY_INJECT', '/work/inject-transport-error')
+    try:
+        with open(path) as f:
+            left = int(f.read().strip() or 0)
+        if left <= 0 or verb(argv) not in VERBS:
+            return False
+        with open(path, 'w') as f:
+            f.write(str(left - 1))
+        with open(path + '.log', 'a') as f:
+            f.write('%s %s %d left\n' % (time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), verb(argv), left - 1))
+        return True
+    except (OSError, ValueError):
+        return False
+
+
 def run(argv, *, pauses=PAUSES, sleep=time.sleep, runner=None, left=None, **kwargs):
     """`subprocess.run(argv, **kwargs)` with the retry above. `check` keeps its meaning: with check=True the final
     failure raises CalledProcessError. stderr is captured to be read; when the caller did not ask for it, it is
@@ -51,7 +71,8 @@ def run(argv, *, pauses=PAUSES, sleep=time.sleep, runner=None, left=None, **kwar
     runner = runner or subprocess.run
     repeatable = verb(argv) in VERBS
     for pause in (*pauses, None):
-        done = runner(argv, **kwargs)
+        done = (subprocess.CompletedProcess(argv, 1, b'', b'Unable to connect to the server: EOF\n') if injected(argv)
+                else runner(argv, **kwargs))
         failed = done.returncode != 0
         if (not failed or pause is None or not repeatable or not transient(done.stderr)
                 or left is not None and left() <= pause + 1):

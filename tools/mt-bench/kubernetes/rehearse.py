@@ -67,7 +67,7 @@ def render(case, out, controller_image=None):
     standard_case.prepare(Path(s['template']), Path(s['binding']), out/'profile.json', directory,
         core=Path(s['core']), namespace_prefix=s['namespacePrefix'],
         app_image=s['images']['app']['reference'], postgres_image=s['images']['postgres']['reference'],
-        binding_extra=out/'binding.json', inspect=runner.inspect, node_pool=d.get('nodePool'), node_name=d.get('nodeName'),
+        binding_extra=out/'binding.json', inspect=runner.inspect, node_pool=d.get('nodePool'), node_name=d.get('nodeName'), taint=d.get('taint'),
         controller_job=(campaign.CONTROL_NS, campaign.controller_name(m)), window_seconds=window,
         fresh_copy=s['freshCopy'], stage_bounds=s.get('stageBounds'))
     observed = preflight.case(directory, port_range=m['controllerPortRange'], window_seconds=window)
@@ -246,11 +246,26 @@ def run_prepaid(case, out, context, port=None):
            'NS_EVIDENCE_REGION': 'us-east-1', 'NS_EVIDENCE_ADDRESSING': 'path'}
     forward = Forward(context, case['target']['storeNamespace'], port, log=Path(out)/'forward.log')
 
-    def sh(argv, data=None, env=None):
-        if 'campaign.py' in ' '.join(map(str, argv[:3])) and forward.process is not None:
-            forward.ensure()
-        return shell(argv, data, env)
+    sh = through_forward(shell, forward)
     return prepaid.run(case, out, context, sh, report, store_env=env, forward=forward)
+
+
+def through_forward(run, forward, tries=3):
+    """`run(argv, data, env)` for the workstation's campaign.py calls with the store tunnel kept up: the tunnel is
+    restored before each call, and a status, collect or close call that fails while the tunnel is down is asked again
+    (a killed port-forward mid-call). `apply` creates objects and is never repeated."""
+    def sh(argv, data=None, env=None):
+        call = 'campaign.py' in ' '.join(map(str, argv[:3]))
+        if call and forward.process is not None:
+            forward.ensure()
+        for attempt in range(tries):
+            try:
+                return run(argv, data, env)
+            except RuntimeError:
+                if not call or forward.process is None or forward.alive() or attempt == tries - 1 or str(argv[3]) == 'apply':
+                    raise
+                forward.ensure()
+    return sh
 
 
 def diff(a, b, normalize=False, rename=None):

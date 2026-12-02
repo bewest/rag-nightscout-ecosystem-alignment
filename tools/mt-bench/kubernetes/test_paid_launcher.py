@@ -178,6 +178,62 @@ class PaidLauncher(unittest.TestCase):
         done = in_lane(lane, 'import run; print(json.dumps([run.port_in_use(), run.port_ready()]))')
         self.assertEqual(json.loads(done.stdout), [True, False])
 
+    # A dropped store tunnel is reconnected and never ends the run (ruling 4435af51e8); only the run's deadline does.
+    def test_a_dropped_tunnel_is_reconnected_and_only_the_deadline_gives_up(self):
+        code = '''
+import run
+from datetime import datetime, timedelta, timezone
+t0 = datetime(2026, 12, 2, tzinfo=timezone.utc)
+clock = [t0]
+def now(): return clock[0]
+def sleep(s): clock[0] += timedelta(seconds=s)
+class Tunnel:
+    def __init__(self, drops): self.drops, self.ups = drops, 0
+    def alive(self): return self.drops == 0
+    def keep(self):
+        if self.drops:
+            self.drops -= 1
+            raise RuntimeError('STORE_FORWARD_NOT_READY')
+        self.ups += 1
+class Never(Tunnel):
+    def keep(self): raise RuntimeError('STORE_FORWARD_NOT_READY')
+    def alive(self): return False
+out = {}
+tunnel = Tunnel(3)
+run.keep_tunnel(tunnel, t0 + timedelta(minutes=30), sleep, now)
+out['reconnected_after_three_failures'] = [tunnel.ups, (now() - t0).seconds]
+tunnel = Tunnel(0); calls = []
+def step():
+    calls.append(1)
+    if len(calls) == 1:
+        tunnel.drops = 1                  # the tunnel dropped under the step
+        raise RuntimeError('step lost')
+    return 'done'
+run.port_ready = lambda: tunnel.drops == 0
+out['step_asked_again'] = [run.through_tunnel(tunnel, t0 + timedelta(minutes=30), step, sleep, now), len(calls)]
+tunnel = Tunnel(0)
+def real():
+    raise RuntimeError('real failure')
+try:
+    run.through_tunnel(tunnel, t0 + timedelta(minutes=30), real, sleep, now)
+    out['real_failure'] = 'swallowed'
+except RuntimeError as e:
+    out['real_failure'] = str(e)
+clock[0] = t0
+try:
+    run.keep_tunnel(Never(0), t0 + timedelta(seconds=60), sleep, now)
+    out['deadline'] = 'no error'
+except RuntimeError as e:
+    out['deadline'] = [str(e), (now() - t0).seconds]
+print(json.dumps(out))
+'''
+        got = json.loads(in_lane(self.lane, code).stdout)
+        self.assertEqual(got['reconnected_after_three_failures'], [1, 30])
+        self.assertEqual(got['step_asked_again'], ['done', 2])
+        self.assertEqual(got['real_failure'], 'real failure')
+        self.assertEqual(got['deadline'][0], 'STORE_FORWARD_NOT_READY')
+        self.assertGreaterEqual(got['deadline'][1], 60)
+
     # Retirement timers: the arithmetic attempt 1 used (offline-controls/red-green.log) and the arming.
     def test_timers_active_with_room_pass_and_each_defect_is_refused(self):
         code = '''

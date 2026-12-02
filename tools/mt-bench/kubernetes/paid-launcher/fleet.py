@@ -154,6 +154,8 @@ def create(name):
     shape, count = SHAPES[name]
     args = POOL + ['create', CLUSTER, '--name', name, '--size', shape, '--count', str(count),
                    '--tag', C['ownerLabel'], '--label', 'lane=' + C['ownerLabel']]
+    # Both pools carry the paid-run taint (only this run's pods tolerate it); the PostgreSQL pool also its own.
+    args.extend(['--taint', C['paidTaint']])
     if name == C['pgPool']:
         args.extend(['--taint', C['pgTaint']])
     # Record our one bounded request before the provider can accept it.

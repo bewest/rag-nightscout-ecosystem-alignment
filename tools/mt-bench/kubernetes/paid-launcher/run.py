@@ -174,6 +174,34 @@ def stop_tunnel(tunnel):
     tunnel.stop()
 
 
+def keep_tunnel(tunnel, give_up, sleep=time.sleep, now=None):
+    """Bring the store tunnel back if it ended, as often as it takes until `give_up` (the run's own deadline, a datetime).
+    A dropped tunnel is never a reason to retire the pools (maintainer ruling 4435af51e8): the run ends on completion,
+    on its deadline or on an explicit stop."""
+    now = now or fleet.now
+    while True:
+        try:
+            return tunnel.keep()
+        except RuntimeError as error:
+            if str(error) != 'STORE_FORWARD_NOT_READY' or now() >= give_up:
+                raise
+            sleep(10)
+
+
+def through_tunnel(tunnel, give_up, step, sleep=time.sleep, now=None):
+    """Run `step` with the tunnel up. A step that fails while the tunnel is down is asked again once it is back; a step
+    that fails with the tunnel up is a real failure and is raised."""
+    now = now or fleet.now
+    while True:
+        keep_tunnel(tunnel, give_up, sleep, now)
+        try:
+            return step()
+        except Exception:
+            if (tunnel.alive() and port_ready()) or now() >= give_up:
+                raise
+            sleep(5)
+
+
 def rescue_before_retire(out, tunnel):
     stop = datetime.fromisoformat(fleet.read('armed.json')['retireAt'])
     retry = None
@@ -263,7 +291,7 @@ def run(out, cutoff):
         do('dry-run.log', K+['apply','--dry-run=server','-f',out/'controller-render.json'], 60)
         tunnel = port_forward()
         try:
-            wait_until(port_ready, 60, 'STORE_FORWARD_NOT_READY')
+            keep_tunnel(tunnel, datetime.fromisoformat(fleet.read('armed.json')['retireAt']))
             check_timers(fleet.active_timer, fleet.read('armed.json'), fleet.now(), deadline+PICKUP_SECONDS-300)
             do('apply.log', PY+[D/'launch_case.py', 'apply', manifest], 120)
             return collect(manifest, tunnel)
@@ -342,7 +370,7 @@ def collect(manifest, tunnel):
     try:
         stop = datetime.fromisoformat(fleet.read('armed.json')['retireAt'])
         while fleet.now() < stop - timedelta(seconds=PICKUP_SECONDS):
-            tunnel.keep()
+            keep_tunnel(tunnel, stop - timedelta(seconds=PICKUP_SECONDS))
             assert monitor.poll() is None, 'WORKSTATION_OBSERVER_EXITED'
             close_resources.observe()
             with (D/'disk-free.jsonl').open('a') as free:
@@ -360,14 +388,15 @@ def collect(manifest, tunnel):
             time.sleep(25)
         else:
             raise TimeoutError('CASE_NOT_SEALED_IN_PICKUP_WINDOW')
-        do('collect.log', launch+['collect', manifest], pickup_timeout(stop, RESCUE_SECONDS, PICKUP_SECONDS))
+        until = stop - timedelta(seconds=RESCUE_SECONDS)
+        through_tunnel(tunnel, until, lambda: do('collect.log', launch+['collect', manifest], pickup_timeout(stop, RESCUE_SECONDS, PICKUP_SECONDS)))
         report = fleet.read('collect.log')
         if report['kept'] and not report['failures']:
             retain_and_clear_staging(report, stop)
-            do('collect-final.log', launch+['collect', manifest], pickup_timeout(stop, RESCUE_SECONDS, PICKUP_SECONDS))
+            through_tunnel(tunnel, until, lambda: do('collect-final.log', launch+['collect', manifest], pickup_timeout(stop, RESCUE_SECONDS, PICKUP_SECONDS)))
             report = fleet.read('collect-final.log')
         assert not report['failures'] and not report['kept'] and not report['pending']
-        do('native-close.log', launch+['close', manifest], pickup_timeout(stop, RESCUE_SECONDS, 120))
+        through_tunnel(tunnel, until, lambda: do('native-close.log', launch+['close', manifest], pickup_timeout(stop, RESCUE_SECONDS, 120)))
         return report['collected'][C['caseName']]
     finally:
         (D/'observation-ended').touch()

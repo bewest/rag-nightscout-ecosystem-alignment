@@ -90,6 +90,7 @@ def admission(case, manifest, harness=HERE):
     return {'campaign': campaign, 'caseName': case['caseName'], 'namespacePrefix': 'ns-synth-',
             'ownerLabel': launch['ownerLabel'], 'context': launch['context'],
             'appPool': pools[0], 'pgPool': pools[1], 'pgTaint': launch['pgTaint'],
+            'paidTaint': case_file.paid_taint(campaign),
             'storeNamespace': campaign + '-store', 'storeEndpoint': manifest['store']['endpoint'],
             'storeBucket': manifest['store']['bucket'], 'storeCapacityGiB': launch['storeCapacityGiB'],
             'pullSecret': manifest['pullSecret'], 'ceilingUsd': launch['ceilingUsd'],

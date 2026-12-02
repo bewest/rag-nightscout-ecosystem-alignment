@@ -500,11 +500,39 @@ def prepaid_placement(case):
     return shared, by_workload
 
 
+PAID_TAINT_KEY = 'nightscout.org/paid-run'
+
+
+def paid_taint(campaign):
+    """The NoSchedule taint both paid pools carry, key=value:Effect. Only this run's own pods tolerate it (a pod of
+    another lane on the shared cluster is not admitted to the paid nodes; r6p3k's pools were shared with a peer's pod)."""
+    return '%s=%s:NoSchedule' % (PAID_TAINT_KEY, campaign)
+
+
+def tolerates(pod_spec, taints):
+    """True when every (key, value, effect) taint in `taints` is tolerated by the pod spec (Equal or Exists)."""
+    def one(taint):
+        key, value, effect = taint
+        for t in pod_spec.get('tolerations') or ():
+            if t.get('effect') not in (None, '', effect):
+                continue
+            if t.get('operator', 'Equal') == 'Exists' and t.get('key', '') in ('', key):
+                return True
+            if t.get('operator', 'Equal') == 'Equal' and t.get('key') == key and t.get('value', '') == (value or ''):
+                return True
+        return False
+    return all(one(t) for t in taints)
+
+
 def apply_target(m, case):
     s = m['standard']
     defaults = s['caseDefaults']
     kind = case['target']['kind']
     if kind == 'paid':
+        # Workloads, the load Job and the fresh COPY Job take the toleration through the run's shared placement; the
+        # controller Job and the evidence store through these fields.
+        defaults['taint'] = '%s=%s' % (PAID_TAINT_KEY, m['campaign'])
+        m['controllerTolerations'] = [{'key': PAID_TAINT_KEY, 'operator': 'Equal', 'value': m['campaign'], 'effect': 'NoSchedule'}]
         return
     binding = defaults['binding']
     for key in ('postgresNode',):

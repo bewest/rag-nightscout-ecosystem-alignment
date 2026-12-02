@@ -237,6 +237,7 @@ def render(m):
                         'serviceAccountName': name, 'restartPolicy': 'Never',
                         **({'imagePullSecrets': [{'name': m['pullSecret']}]} if m.get('pullSecret') else {}),
                         **({'nodeSelector': m['controllerNodeSelector']} if m.get('controllerNodeSelector') else {}),
+                        **({'tolerations': m['controllerTolerations']} if m.get('controllerTolerations') else {}),
                         'containers': [{'name': 'controller', 'image': m['controllerImage'], 'imagePullPolicy': 'IfNotPresent',
                                         'command': command,
                                         'env': env + [{'name': 'NS_CAMPAIGN_POD', 'valueFrom': {'fieldRef': {'fieldPath': 'metadata.name'}}}],
