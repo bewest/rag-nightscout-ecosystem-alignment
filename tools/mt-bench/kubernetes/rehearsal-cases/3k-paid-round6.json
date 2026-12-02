@@ -133,9 +133,5 @@
   },
   "catchupAlarms": {
     "share": 0.1
-  },
-  "fromSnapshot": {
-    "fixtureId": "r6rq3k-ladder-a1",
-    "directory": "/mnt/data/nightscout-workspace/artifacts/r6-snapshots"
   }
 }

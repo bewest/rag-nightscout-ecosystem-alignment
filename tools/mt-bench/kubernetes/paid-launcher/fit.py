@@ -36,9 +36,7 @@ def planned(out):
     m = launch_case.read(out/'campaign.json')
     apps, pg = m['nodePools']
     stage_dir = out/(m['campaign']+'-ladder-a1')/'stages'
-    # A restore qualification (restoreOnly) never installs the serving roles (lifecycle.py).
-    skip = {'serving.json'} if m['standard'].get('restoreOnly') else set()
-    docs = [launch_case.read(x) for x in sorted(stage_dir.glob('*.json')) if x.name not in skip]
+    docs = [launch_case.read(x) for x in sorted(stage_dir.glob('*.json'))]
     docs += [launch_case.read(out/'controller-render.json'), {'items':launch_case.store_resources()}]
     pods = defaultdict(list)
     for doc in docs:

@@ -1099,23 +1099,6 @@ labelled contents; `fixture_copy.py delete DIR CONTEXT` ends the fixture (the CS
 the provider snapshots) and retires its catalog entry. `python3 m7-joined/fixture_catalog.py list`
 shows the catalog. Snapshots and restored volumes are billed storage.
 
-**Restore qualification and runs from its capture** (C5(4)(1)-(2), C5(5); `snapshot_store.py`). A case with
-`restoreOnly: {snapshotClass, keepDirectory}` runs the PostgreSQL node and one app node: stores, provision, private
-admin and the primer, no serving roles and no load. `restore_only.py` runs the fresh COPY restore with the disk sampled
-every 10 s (`pg_wal`, base, temp, volume, `pg_stat_database` temp), reads the size at LOADED
-(`storage_parity/postgres-allocation.sql`, per schema), runs `CHECKPOINT`, and lifecycle.py captures the four claims
-as above (Retain contents labelled `nightscout.org/fixture=<run id>`). The controller publishes the capture as
-`snapshot-<run id>` (ConfigMap + Secret) in bench-control; the launcher exports it to `keepDirectory/<run id>/` (0700,
-the only copy of the Secrets) before the campaign close deletes it. `scores/restore-qualification.json` reports restore
-time, peak disk by component, size at LOADED and bytes per tenant-day at rest over the fixture MANIFEST's tenant-days.
-A case with `fromSnapshot: {fixtureId, directory}` imports that directory before the controller starts and clones the
-claims from the capture instead of running the restore Job (PostgreSQL's claim at least the snapshot's size and
-`freshCopy.postgresGiB`); it reads the volume once before the serving roles start (`volume-warm.json`), records the
-snapshot's age (`snapshot-age.json`), starts the catch-up clock at its evaluators' start, and is refused before spend
-when it would end outside the premade partition window (core `scripts/seal-devicestatus.js` `AHEAD_DAYS`) or the
-fixture's clinical window. Teardown lists the named capture as kept and counts any other fixture-labelled content of
-the campaign. Retire it with `fixture_copy.py delete DIR CONTEXT`, then remove the directory.
-
 A fixture built with `history_continuation.derive` carries the `calendar-append-v1` recipe in
 its child key. It reuses the parent's registered physical handles and logical digest, seeks the
 terminal SGV for each tenant and refuses an already occupied tail before posting. The two-day
