@@ -468,7 +468,11 @@ single-site MongoDB behaviour is unchanged.*
      operator tenant"; it does not block the paid run):*
      - a priming slice admits sockets for its already-primed tenants;
      - priming without per-tenant api authorization;
-     - a typed `REALTIME_NOT_READY`.
+     - a typed `REALTIME_NOT_READY`;
+     - *(maintainer, 2026-12-02; execution log "Ruling, socket close on invalidation")* a restore, generation or
+       datastore invalidation closes the tenant's sockets by transport, so the client reconnects and receives a full
+       frame, as `STORAGE_CONTINUITY` does. Revocation and tenant removal keep the namespace disconnect, which ends
+       the client's reconnect.
      A Kubernetes node-loss scenario measures them.
 7. **The utilization curve** (maintainer, 2026-11-29; local H4/K4 brief): K4 reports p95 against slice utilization,
    for both stages, and the slices needed for the evaluator stage at 1, 2, 5, 15 and 30 s for 3k, from runs already
