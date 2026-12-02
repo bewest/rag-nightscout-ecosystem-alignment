@@ -386,7 +386,8 @@ restore and node loss leave the capacity run").*
      or handoff;
    - for a pulled path (REST polling), it stops when a fresh request would return the output, not at the client's
      next poll;
-   - a time-driven alarm during catch-up is timed from max(alarm due, catch-up start);
+   - catch-up after a restore, like the restore itself, is T4 (C5(2)): alarms and outputs during it are timed from
+     max(alarm due, catch-up start) and reported, not gated;
    - delivery after handoff to an outside provider is reported, not gated.
 
    Latency percentiles are not gates. Everything else is a reported figure, and a missing signal is `UNMEASURED`,
@@ -399,9 +400,9 @@ restore and node loss leave the capacity run").*
        updates to followers. p95 ≤ 1 s / ≤ 2 s.
      - **T2 common reads:** v1 recent entries and treatments, profile, status, v3 `lastModified` sync. ≤ 1 s / ≤ 2 s.
      - **T3 occasional:** range reads over days or weeks, reports, edits and deletes, catch-up bursts. ≤ 5 s / ≤ 10 s.
-     - **T4 rare:** deep history, restore, rebuild, cold load after restart, a planned rolling restart, K change, a
-       cold start of the whole system. Bounded and reported; the C5(1) deadline does not gate a planned rolling
-       restart's segment.
+     - **T4 rare:** deep history, restore and the catch-up after it, rebuild, cold load after restart, a planned
+       rolling restart, K change, a cold start of the whole system. Bounded and reported; the C5(1) deadline does
+       not gate these segments.
    - WAL per tenant-day; bytes per tenant-day at rest; pages per statement; 5xx; CPU and memory per role against
      prediction; convergence signals (C7(6)).
 3. **K sizing.**
