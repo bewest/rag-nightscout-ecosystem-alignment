@@ -681,7 +681,10 @@ restore and node loss leave the capacity run").*
    once, together: one review, one full suite, one campaign. A read-derived prediction triggers at most the smallest lab
    that can confirm it, never a fix; a fix waits for the measurement (maintainer, 2026-12-02).
 4. **Testing (round 4; ruled in the round-4 regroup, recorded here — new, approved):**
-   - Affected tests only per lane, and the full suite once at the freeze.
+   - Affected tests only per lane, and the full suite once at the freeze. *Amended 2026-12-02 (maintainer):* once a
+     candidate's full suite has run, operations and recovery work (deploy binding, drills, harness, configuration and
+     small core changes to boot, restart or scheduling paths) merges on its affected tests plus the targeted drill or
+     lab for the behaviour it changes; the full suite is not re-run for it, and runs again at the next product freeze.
    - **Venue (maintainer, 2026-12-01):** the workstation runs targeted labs that test a prediction or verify a fix
      (one component or path, its own containers, pinned cores). Whole-system behaviour (multi-node rollouts, cloud
      block storage, the full workload mix at scale) runs on Kubernetes nodes, prepaid or paid as the case needs. No
