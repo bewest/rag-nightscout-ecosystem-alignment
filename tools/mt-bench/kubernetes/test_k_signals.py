@@ -76,8 +76,34 @@ class Bands(unittest.TestCase):
         self.assertEqual((by['deep']['acceptedToDeliveredFrame']['p50Ms'], by['shallow']['acceptedToDeliveredFrame']['p50Ms']), (5000, 400))
         self.assertEqual(out['tagCounts'], {'deep': 1, 'shallow': 1})
 
+    def test_a_complete_logged_before_acceptance_is_joined_on_the_stored_stamp(self):
+        # the evaluator completed and logged 0.8 s before the HTTP response reached the driver; the later recheck must not win
+        writes = [(DEEP, 'devicestatus', 7, 10000)]
+        recs = {'evaluator.complete': {DEEP: [(9200, 'e0', {'covered': '500'}), (190000, 'e0', {'covered': '500'})]}}
+        out = stage_split.split(writes, recs, [], None, stored={(DEEP, 'devicestatus', 7): 500})
+        window = out['stages']['acceptedToEvaluatorOutput']['window']
+        self.assertEqual((window['n'], window['maxMs']), (1, 0))
+        self.assertEqual(out['joinedByClock'], 0)
+        # a write with no stored stamp keeps the clock join and is counted
+        clock = stage_split.split(writes, recs, [], None)
+        self.assertEqual((clock['stages']['acceptedToEvaluatorOutput']['window']['maxMs'], clock['joinedByClock']), (180000, 1))
+
     def test_red_control_without_tags_the_split_by_tag_is_unmeasured(self):
         self.assertEqual(self.split(None)['byTag']['verdict'], 'UNMEASURED')
+
+
+class SteadyWal(unittest.TestCase):
+    def test_the_cohort_span_is_left_out_and_full_page_images_are_shown_beside_the_pieces(self):
+        import wal_lsn
+        with tempfile.TemporaryDirectory() as tmp:
+            lsn, stm = Path(tmp) / 'wal.jsonl', Path(tmp) / 'statements.jsonl'
+            # 100 B/s outside the cohort span (40-60 s), 1,000 B/s inside it
+            lsn.write_text(''.join(json.dumps({'at': t, 'lsn': '0/%X' % (100 * t + (900 * (min(t, 60) - 40) if t > 40 else 0))}) + '\n'
+                                   for t in range(0, 101, 10)))
+            stm.write_text(''.join(json.dumps({'at': t, 'rows': [{'walFpi': 5 if t < 70 else 25}]}) + '\n' for t in range(0, 101, 10)))
+            out = wal_lsn.steady(lsn, 0, 100, [(40, 60)], stm)
+        self.assertEqual((out['verdict'], out['bytesPerSecond'], [p['fullPageImages'] for p in out['pieces']]), ('OBSERVED', 100.0, [0, 20]))
+        self.assertEqual(out['seconds'], 80.0)
 
 
 class Rows(unittest.TestCase):

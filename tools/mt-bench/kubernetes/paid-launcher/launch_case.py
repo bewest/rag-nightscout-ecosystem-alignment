@@ -93,7 +93,7 @@ def operate(action, manifest):
                NS_EVIDENCE_ACCESS_KEY=key['accessKey'], NS_EVIDENCE_SECRET_KEY=key['secretKey'],
                NS_EVIDENCE_REGION='us-east-1', NS_EVIDENCE_ADDRESSING='path')
     args = [sys.executable, '-B', str(HARNESS / 'campaign.py'), action, str(manifest)]
-    if action in ('apply', 'close', 'census', 'snapshot-export', 'snapshot-import'):
+    if action in ('apply', 'close', 'census'):
         args += ['--context', C['context']]
     if action == 'apply':
         args.append('--create-bucket')
@@ -107,7 +107,7 @@ if __name__ == '__main__':
     sub = parser.add_subparsers(dest='action', required=True)
     sub.add_parser('render-store')
     sub.add_parser('store')
-    for mode in ('apply', 'close', 'status', 'collect', 'census', 'snapshot-export', 'snapshot-import'):
+    for mode in ('apply', 'close', 'status', 'collect', 'census'):
         sub.add_parser(mode).add_argument('manifest')
     args = parser.parse_args()
     if args.action == 'render-store':

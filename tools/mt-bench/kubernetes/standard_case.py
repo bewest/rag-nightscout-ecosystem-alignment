@@ -198,7 +198,7 @@ def _launch(bound):
 def prepare(template_case, binding, profile_path, output, *, app_image, postgres_image=None,
             namespace_prefix=NAMESPACE_PREFIX, core=None, taint=None, inspect=None, fixture=None, node_name=None, resources_file=None, binding_extra=None,
             node_pool=None, writer_publication=None, next_points=(), controller_job=None, window_seconds=None,
-            fresh_copy=None, stage_bounds=None, snapshot=None):
+            fresh_copy=None, stage_bounds=None):
     output = output.resolve()
     inputs = (template_case, binding)
     k.need(all(not output.is_relative_to(path.resolve()) for path in inputs),
@@ -210,7 +210,7 @@ def prepare(template_case, binding, profile_path, output, *, app_image, postgres
     try:
         return _materialize(template_case,binding,profile_path,output,core,taint,
                             app_image,postgres_image,namespace_prefix,inspect,fixture,node_name,resources_file,binding_extra,
-                            node_pool,writer_publication,next_points,controller_job,window_seconds,fresh_copy,stage_bounds,snapshot)
+                            node_pool,writer_publication,next_points,controller_job,window_seconds,fresh_copy,stage_bounds)
     except Exception as error:
         failed = output.with_name(output.name+'.failed-'+str(time.time_ns()))
         output.rename(failed)
@@ -242,15 +242,7 @@ def finish_control(output, selected_control, fresh_copy, stage_bounds):
 def _materialize(template_case, binding, profile_path, output, core, taint,
                  app_image, postgres_image, namespace_prefix, inspect, fixture=None, node_name=None, resources_file=None, binding_extra=None,
                  node_pool=None, writer_publication=None, next_points=(), controller_job=None, window_seconds=None,
-                 fresh_copy=None, stage_bounds=None, snapshot=None):
-    """`snapshot` (snapshot_store.py): {'restoreOnly': {...}} renders the four-claim snapshot objects for the restore
-    qualification's capture; {'fromSnapshot': {...}} comes with `fixture` (a fixture_copy restore selection of the capture)
-    and the fresh COPY options, whose restore Job it replaces."""
-    snapshot = snapshot or {}
-    from_snapshot = snapshot.get('fromSnapshot')
-    restore_only = snapshot.get('restoreOnly')
-    k.need(not (from_snapshot and restore_only) and (not from_snapshot or (fixture or {}).get('mode') == 'restore')
-           and (not snapshot or fresh_copy is not None), 'STANDARD_SNAPSHOT_SCOPE')
+                 fresh_copy=None, stage_bounds=None):
     template_case = template_case.resolve()
     binding = binding.resolve()
     output = output.resolve()
@@ -329,11 +321,10 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
     setup_allowance = env['workDeadlineSeconds'] - prior['profile']['phases']['workSeconds']
     # The work grant is the sum of what the plan asks for (budget.py). It is refused here, offline, when it ends
     # after the restored fixture stops being eligible or does not fit the controller's window.
-    restored = fixture is not None and fixture['mode'] == 'restore' and not from_snapshot
+    restored = fixture is not None and fixture['mode'] == 'restore'
     # A case that seeds its own history before load is granted the seed's writes and verification as well.
     if fresh_copy is not None:
-        # A run from the snapshot keeps the fresh COPY grant: its warm read and the unprimed catch-up take its place.
-        k.need(fixture is None or from_snapshot, 'FRESH_COPY_SCOPE')
+        k.need(fixture is None, 'FRESH_COPY_SCOPE')
         copy_fixture.validate(fresh_copy, profile, namespace_prefix)
         seeded = copy_fixture.grant(fresh_copy)
     else:
@@ -445,9 +436,6 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
         k.write(output/'stages/fresh-copy-claims.json',
                 fixture_copy.render(jsonnet, binding/'bindings/kubernetes/lib', namespace, run_id,
                                     copy_fixture.claims(fresh_copy, fixture_copy.SEED_SIZES)))
-    if restore_only:
-        k.write(output/'stages/fixture-snapshots.json',
-                fixture_copy.snapshot_objects(jsonnet, binding/'bindings/kubernetes/lib', namespace, run_id, restore_only))
 
     k.write(output/'intent.json',intent)
     env.update(namespace=namespace,runId=run_id,images=images,tenantCount=tenants,sourceCommit=source['coreCommit'],
@@ -481,12 +469,6 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
         selected_control['loadPoints'] = [point['workload']['pointId'] for point in profiles]
     if fixture:
         selected_control['fixture'] = fixture
-    if restore_only:
-        claims = copy_fixture.claims(fresh_copy, fixture_copy.SEED_SIZES)
-        selected_control['restoreOnly'] = dict(restore_only, directory=str(output/'runtime'/'snapshot'),
-                                               storageClass=claims['storageClass'], sizes=claims['sizes'])
-    if from_snapshot:
-        selected_control['fromSnapshot'] = dict(from_snapshot)
     finish_control(output, selected_control, fresh_copy, stage_bounds)
     native_join.prepare_case(output,selection)
     instance = {'config':str(output/'native-run-template.json'),'render':str(output/'render.json'),

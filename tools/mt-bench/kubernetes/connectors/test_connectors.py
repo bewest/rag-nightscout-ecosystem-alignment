@@ -227,7 +227,8 @@ class Floors(unittest.TestCase):
             private = json.loads((out / 'connector-score-input.private.json').read_text())
         self.assertEqual([t.get('floorMs') for t in private['tenants']], [1795450000000 + i for i in range(4)] + [None])
         self.assertEqual((record['floors']['verdict'], record['floors']['tenants'], record['floors']['withoutRecord']), ('OBSERVED', 4, 1))
-        self.assertIn('SELECT tenant_id::text, max(', queries[0])   # read-only, synthetic upstream records excluded
+        self.assertIn('SELECT t.id::text, (SELECT e."date"', queries[0])   # read-only, one index seek per tenant
+        self.assertIn('ORDER BY e."date" DESC LIMIT 1', queries[0])
         self.assertIn("NOT IN ('synthetic-upstream','synthetic-loop')", queries[0])
         # red: without a reader, or when the read fails, no floor is written and the record says so
         with tempfile.TemporaryDirectory() as d:

@@ -64,27 +64,12 @@ def render(case, out, controller_image=None):
     directory = out/rid
     window = m['caseDeadlineSeconds'] - 300
     d = s['caseDefaults']
-    # Snapshot paths (snapshot_store.py): a restore qualification renders its four snapshot objects; a run from a capture
-    # renders the static contents and clones when the capture is on this workstation, else the fresh COPY path with the
-    # snapshot render recorded as pending (the controller renders it from the imported capture).
-    snapshot, fixture, snapshot_render = {}, None, None
-    if s.get('restoreOnly'):
-        snapshot, snapshot_render = {'restoreOnly': s['restoreOnly']}, 'restore-only'
-    if s.get('fromSnapshot'):
-        import fixture_copy
-        spec = s['fromSnapshot']
-        source = Path(spec['directory']) / spec['fixtureId']
-        if (source / fixture_copy.MANIFEST).is_file():
-            snapshot, snapshot_render = {'fromSnapshot': spec}, 'from-snapshot'
-            fixture = dict(fixture_copy.selection('restore', source), postgresSize='%dGi' % s['freshCopy']['postgresGiB'])
-        else:
-            snapshot_render = 'PENDING_CAPTURE:' + str(source)
     standard_case.prepare(Path(s['template']), Path(s['binding']), out/'profile.json', directory,
         core=Path(s['core']), namespace_prefix=s['namespacePrefix'],
         app_image=s['images']['app']['reference'], postgres_image=s['images']['postgres']['reference'],
         binding_extra=out/'binding.json', inspect=runner.inspect, node_pool=d.get('nodePool'), node_name=d.get('nodeName'),
         controller_job=(campaign.CONTROL_NS, campaign.controller_name(m)), window_seconds=window,
-        fresh_copy=s['freshCopy'], stage_bounds=s.get('stageBounds'), fixture=fixture, snapshot=snapshot or None)
+        fresh_copy=s['freshCopy'], stage_bounds=s.get('stageBounds'))
     observed = preflight.case(directory, port_range=m['controllerPortRange'], window_seconds=window)
     save(out/'case-preflight.json', observed)
     if observed['verdict'] != 'PASS':
@@ -99,8 +84,7 @@ def render(case, out, controller_image=None):
          evaluatorTenantsPerSlice=case.get('evaluatorTenantsPerSlice'),
          tenantsPerEvaluatorSlice=round(case_file.tenants_per_slice(case), 1),
          target=case['target']['kind'], storageLayout=case['storageLayout'],
-         requestOverrides={k: case[k] for k in ('resources', 'controllerResources', 'postgresSettings') if k in case},
-         **({'snapshot': snapshot_render} if snapshot_render else {})))
+         requestOverrides={k: case[k] for k in ('resources', 'controllerResources', 'postgresSettings') if k in case}))
     save(out/'controller-render.json', campaign.render(m))
     if case.get('capacityModel'):
         save(out/'capacity-prediction.json', capacity_prediction(case['capacityModel']))

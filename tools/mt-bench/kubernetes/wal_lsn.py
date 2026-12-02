@@ -75,3 +75,52 @@ def over(path, start, end):
             'bytes': last - first, 'seconds': round(last_at - first_at, 3),
             'bytesPerSecond': round((last - first) / (last_at - first_at), 1), 'samples': len(rows),
             'coverage': 'first to last sample inside the window; up to one sampling interval at each end is outside it'}
+
+
+def fpi_counts(path):
+    """[(at, cumulative full-page images)] from statements.jsonl (statement_sampler.py: the top statements' walFpi summed
+    per sample). Counts only: pg_stat_statements has no FPI bytes."""
+    path = Path(path)
+    out = []
+    if path.is_file():
+        for line in path.read_text().splitlines():
+            try:
+                row = json.loads(line)
+                if row.get('rows'):
+                    out.append((row['at'], sum(r.get('walFpi') or 0 for r in row['rows'])))
+            except (ValueError, KeyError, TypeError, AttributeError):
+                continue
+    return out
+
+
+def steady(path, start, end, exclude=(), statements=None):
+    """WAL over [start, end] with the EXCLUDE spans [(start, end)] (the cohort load) removed, as a rate: the load's own bytes
+    do not belong in a steady per-tenant-day figure (launch 2b: the cohort load was about half the window's WAL). Each kept
+    piece is read first to last good sample, like `over`. Full-page images follow a checkpoint, not the traffic, so their
+    counts are reported beside the pieces (from STATEMENTS, statements.jsonl, when given) and a piece with a checkpoint
+    inside it shows as a jump; a rate over less than one checkpoint cycle is not a per-cycle figure."""
+    pieces, cursor = [], start
+    for lo, hi in sorted(e for e in exclude if e[1] > start and e[0] < end):
+        if lo > cursor:
+            pieces.append((cursor, min(lo, end)))
+        cursor = max(cursor, hi)
+    if cursor < end:
+        pieces.append((cursor, end))
+    fpi = fpi_counts(statements) if statements else []
+    rows, seconds, total = [], 0.0, 0
+    for lo, hi in pieces:
+        got = over(path, lo, hi)
+        if got['verdict'] != 'OBSERVED':
+            continue
+        row = {'start': lo, 'end': hi, 'bytes': got['bytes'], 'seconds': got['seconds'], 'bytesPerSecond': got['bytesPerSecond']}
+        inside = [c for at, c in fpi if lo <= at <= hi]
+        if len(inside) >= 2:
+            row['fullPageImages'] = inside[-1] - inside[0]
+        rows.append(row)
+        seconds += got['seconds']
+        total += got['bytes']
+    if not rows:
+        return {'verdict': 'UNMEASURED', 'reason': 'no kept piece of the window has two LSN samples'}
+    return {'verdict': 'OBSERVED', 'method': 'LSN difference outside the excluded spans', 'excluded': [list(e) for e in exclude],
+            'pieces': rows, 'bytes': total, 'seconds': round(seconds, 3), 'bytesPerSecond': round(total / seconds, 1),
+            'fullPageImagesNote': 'counts of full-page images from pg_stat_statements, per piece; a checkpoint inside a piece raises them'}
