@@ -14,9 +14,9 @@
       "checkout": "/mnt/data/nightscout-workspace/worktrees/nightscout-deploy/r6pf-deploy-c021212",
       "commit": "c021212cebf029c524a16c5985324e1111ec766e"
     },
-    "harness": "503a6a7960f9162680baa895998c91b8b9cc9fdd",
+    "harness": "ad3fae2de44b8d4987691cae71912fa40e878757",
     "builder": {
-      "receipt": "/mnt/data/nightscout-workspace/artifacts/r6-paid-fixture-20261201/out/fixture3k.receipt.json"
+      "receipt": "/mnt/data/nightscout-workspace/artifacts/r6-paid-fixture-20261201/out/fixture3k.r2.receipt.json"
     },
     "appImage": {
       "reference": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:754d6e0d0ad668c453565861a86805d6a327170f699f6405f8f19dc5fdad0a73",
@@ -26,7 +26,7 @@
       "reference": "registry.digitalocean.com/staget1pal0/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15",
       "imageId": "sha256:21e7e1665c3dd2fdd80ebd9ce6d36fb160d6a4129683b315b6492a71d87bfda7"
     },
-    "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:2f12cb08db844f3527ab6e03a9957ba4cd5cb15cb0d01aa54bd0f39ecee9fa26"
+    "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:81af19cd7fd1e5b30fa7d9f83417ed5207a98e17d7ad2b9b6cb80312002ef88c"
   },
   "storageLayout": "lean",
   "tenants": 3000,
