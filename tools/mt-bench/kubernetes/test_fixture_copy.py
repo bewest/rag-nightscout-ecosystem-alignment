@@ -271,7 +271,8 @@ class KeyedFixture(unittest.TestCase):
         target = commit('candidate')
         self.run_keyed('build', 'seed')
         saved = self.key
-        self.key = {**saved, 'schema': 'migrations-tree:' + 'd'*40}
+        # A later core with a new migration: the migrations tree and the encoder VERSION (a function of it) both move.
+        self.key = {**saved, 'schema': 'migrations-tree:' + 'd'*40, 'encoder': 'e'*16}
         with mock.patch.object(self.sc, 'resolve_image', return_value={'core': target}):
             self.run_keyed('reuse', 'forward')
         chosen = self.prepared[-1][1]
@@ -280,7 +281,7 @@ class KeyedFixture(unittest.TestCase):
         manifest = fc.read_manifest(chosen['directory'])
         fc.check_restore(manifest, 8, PG, key=self.key, forward=chosen['forward'])
         for field, value in [('history', {'mode': 'other'}), ('seed', 'other'), ('postgresImage', 'other'),
-                             ('transport', 'pgstream'), ('tenants', 10)]:
+                             ('transport', 'pgstream'), ('tenants', 10), ('grants', '9'*16)]:
             with self.subTest(field=field), self.assertRaisesRegex(fc.Refused, 'FORWARD_SOURCE_CHANGED'):
                 fc.check_restore(manifest, 8, PG, key={**self.key, field: value}, forward=chosen['forward'])
         self.assertFalse(fc.can_migrate_forward(self.root, target, self.source))

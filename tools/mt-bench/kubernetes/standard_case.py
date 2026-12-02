@@ -42,9 +42,9 @@ def resolve_image(reference, inspect=None):
 
 
 def fixture_key(template_case, profile_path, *, app_image, postgres_image=None, core=None, binding_extra=None,
-                seed='default', inspect=None, encoder=None):
-    """The fixture key of the case `prepare` would materialize from the same inputs. `encoder` answers the application
-    image's catalogue encoder VERSION (default: read from the local image, fixture_catalog.encoder_version)."""
+                seed='default', inspect=None, image_inputs=None):
+    """The fixture key of the case `prepare` would materialize from the same inputs. `image_inputs` answers the application
+    image's key fields, encoder and grants (default: read from the local image, fixture_catalog.image_inputs)."""
     import fixture_catalog
     template_case = template_case.resolve()
     profile = k.document(profile_path)
@@ -56,7 +56,7 @@ def fixture_key(template_case, profile_path, *, app_image, postgres_image=None, 
     postgres = resolve_image(postgres_image or inputs['images']['postgres'], inspect)
     k.need(app['core'], 'FIXTURE_IMAGE_CORE_REVISION_REQUIRED')
     return fixture_catalog.key(
-        tenants=profile['population']['provisionedTenants'], encoder=(encoder or fixture_catalog.encoder_version)(app_image),
+        tenants=profile['population']['provisionedTenants'], **(image_inputs or fixture_catalog.image_inputs)(app_image),
         postgres_image=postgres['imageId'],
         schema=fixture_catalog.schema((core or Path(control['coreRepository'])).resolve(), app['core']),
         transport=inputs.get('inputTransport', 'pgstream'), seed=seed, history=profile.get('history'),
@@ -148,7 +148,7 @@ def prepare_points(case, profiles, instance):
 
 
 def keyed(action, template_case, binding, profile_path, output, *, seed='default', catalog=None,
-          storage_class=None, snapshot_class=None, postgres_size=None, launch=None, encoder=None, **options):
+          storage_class=None, snapshot_class=None, postgres_size=None, launch=None, image_inputs=None, **options):
     """Find the fixture by key. `reuse` restores it into the case at OUTPUT, building and registering
     it first on a miss (the seed case is OUTPUT-seed); `build` only builds and registers (case OUTPUT)."""
     import fixture_catalog
@@ -156,7 +156,7 @@ def keyed(action, template_case, binding, profile_path, output, *, seed='default
     output = output.resolve()
     catalog = catalog or fixture_catalog.Catalog()
     key = fixture_key(template_case, profile_path, seed=seed, **{name: options.get(name) for name in
-                      ('app_image', 'postgres_image', 'core', 'binding_extra', 'inspect')}, encoder=encoder)
+                      ('app_image', 'postgres_image', 'core', 'binding_extra', 'inspect')}, image_inputs=image_inputs)
     following = options.get('next_points') or []
     if following:
         k.need(action == 'reuse', 'WORKLOAD_POINTS_REQUIRE_TRAFFIC_CASE')

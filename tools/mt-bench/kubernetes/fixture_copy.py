@@ -100,9 +100,10 @@ def slices_record(inventory):
 
 
 def same_fixture_data(source, target):
-    """Only the application image and its migration tree may change on a forward restore."""
-    return {k: v for k, v in source.items() if k not in ('image', 'schema')} == {
-        k: v for k, v in target.items() if k not in ('image', 'schema')}
+    """Only the migration tree and the encoder (a function of that tree) may change on a forward restore; `migrate up`
+    brings the data forward. The grants digest may not (fixture_catalog.GRANT_SOURCES: a restore does not re-apply them)."""
+    return {k: v for k, v in source.items() if k not in ('schema', 'encoder')} == {
+        k: v for k, v in target.items() if k not in ('schema', 'encoder')}
 
 
 def can_migrate_forward(repository, source, target):

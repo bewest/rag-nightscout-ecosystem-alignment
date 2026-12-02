@@ -8,6 +8,7 @@ is what decides whether a restore can stand in for a fresh seed:
     schema           git tree id of the core `migrations/` directory at the image's core commit
     encoder          the core catalogue encoder's VERSION in the application image (lib/storage/catalogue-encoder.js),
                      or null for an image without one: what writes the lean rows of a populated history
+    grants           temporary: a digest of the image's sources that define what only a fresh seed applies (GRANT_SOURCES)
     postgresImage    PostgreSQL image id (the data directory format)
     transport        input transport, "pgstream" or "writer-driven" (legacy snapshots: pgstream)
     history          populated-history spec, or null for the ordinary seed
@@ -46,9 +47,26 @@ IMAGE_ID = re.compile(r'sha256:[0-9a-f]{64}')
 ENCODER = re.compile(r'[0-9a-f]{16}')
 # The encoder's VERSION read with the image's own node and modules; null when the image has no encoder (the rule
 # kubernetes/fixture-files/common.cjs applies to a fixture image).
-ENCODER_SCRIPT = ("let v=null;try{v=require('/opt/app/lib/storage/catalogue-encoder').VERSION}catch(e){"
-                  "if(!(e.code==='MODULE_NOT_FOUND'&&/catalogue-encoder/.test(e.message)))throw e}"
-                  "process.stdout.write(JSON.stringify(v))")
+# Temporary (execution log, "Ruling and results, setup cost", 2026-12-02, item 3): the deploy bootstrap applies these
+# only on a fresh seed (bootstrap.js fresh branch); its existing-deployment branch (a restore) does not re-apply them.
+# A fixture seeded under other definitions would restore without them, so they are keyed: the management-authority
+# grants (with the tenant-phase grants they include), the output and eval_checkpoint grants (the latter inline in
+# bootstrap.js), the clinical reserved-connection grants, the trusted-policy check, and the Vault transit mount, ACL
+# policies and tokens (registry-bootstrap.js). Remove GRANT_SOURCES and the `grants` field when the existing-deployment
+# bootstrap re-applies grants and Vault policies on every start (same ruling, item 4).
+GRANT_SOURCES = ('lib/management-sessions/authority.js', 'lib/tenant-lifecycle/tenant-phase.js',
+                 'lib/trusted-worker/policy-check.js', 'deploy/multitenant/bootstrap.js',
+                 'deploy/multitenant/output-grants.js', 'deploy/multitenant/clinical-isolation.js',
+                 'deploy/multitenant/registry-bootstrap.js')
+# Both read with the image's own node: the encoder VERSION (null when the image has none, the rule
+# kubernetes/fixture-files/common.cjs applies to a fixture image) and the sha256 over GRANT_SOURCES (path and content;
+# an absent file counts as absent).
+IMAGE_SCRIPT = ("const c=require('crypto'),fs=require('fs');let v=null;"
+                "try{v=require('/opt/app/lib/storage/catalogue-encoder').VERSION}catch(e){"
+                "if(!(e.code==='MODULE_NOT_FOUND'&&/catalogue-encoder/.test(e.message)))throw e}"
+                "const h=c.createHash('sha256');for(const f of JSON.parse(process.argv[1])){h.update(f+'\\0');"
+                "try{h.update(fs.readFileSync('/opt/app/'+f))}catch(e){if(e.code!=='ENOENT')throw e;h.update('absent')}"
+                "h.update('\\0')}process.stdout.write(JSON.stringify({encoder:v,grants:h.digest('hex').slice(0,16)}))")
 SEED = re.compile(r'[a-z0-9][a-z0-9-]{0,39}')
 
 
@@ -68,19 +86,22 @@ def schema(core_repository, core_commit):
         text=True, timeout=15).strip()
 
 
-def encoder_version(image, run=subprocess.check_output):
-    """The catalogue encoder VERSION inside a local application image (offline, no mounts), or None."""
-    out = run(['docker', 'run', '--rm', '--network', 'none', '--entrypoint', 'node', image, '-e', ENCODER_SCRIPT],
-              text=True, timeout=120)
+def image_inputs(image, run=subprocess.check_output):
+    """The key fields read from a local application image (offline, no mounts): {'encoder', 'grants'}."""
+    out = run(['docker', 'run', '--rm', '--network', 'none', '--entrypoint', 'node', image, '-e', IMAGE_SCRIPT,
+               json.dumps(GRANT_SOURCES)], text=True, timeout=120)
     value = json.loads(out)
-    need(value is None or (isinstance(value, str) and ENCODER.fullmatch(value)), 'ENCODER')
+    need(isinstance(value, dict) and set(value) == {'encoder', 'grants'}, 'IMAGE_INPUTS')
+    need(value['encoder'] is None or (isinstance(value['encoder'], str) and ENCODER.fullmatch(value['encoder'])), 'ENCODER')
+    need(isinstance(value['grants'], str) and ENCODER.fullmatch(value['grants']), 'GRANTS')
     return value
 
 
-def key(*, tenants, encoder, postgres_image, schema, transport='pgstream', seed='default', history=None,
+def key(*, tenants, encoder, postgres_image, schema, grants=None, transport='pgstream', seed='default', history=None,
         evaluator_slices=1):
     need(type(tenants) is int and tenants > 0, 'TENANTS')
     need(encoder is None or (isinstance(encoder, str) and ENCODER.fullmatch(encoder)), 'ENCODER')
+    need(grants is None or (isinstance(grants, str) and ENCODER.fullmatch(grants)), 'GRANTS')
     need(IMAGE_ID.fullmatch(postgres_image or ''), 'IMAGE_ID')
     need(isinstance(schema, str) and schema.startswith('migrations-tree:'), 'SCHEMA')
     need(transport in TRANSPORTS, 'TRANSPORT')
@@ -91,8 +112,8 @@ def key(*, tenants, encoder, postgres_image, schema, transport='pgstream', seed=
             and not history.get('additionalSeedRows'):
         history = None
     need(history is None or isinstance(history, dict), 'HISTORY')
-    value = {'tenants': tenants, 'seed': seed, 'schema': schema, 'encoder': encoder, 'postgresImage': postgres_image,
-             'transport': transport, 'history': history}
+    value = {'tenants': tenants, 'seed': seed, 'schema': schema, 'encoder': encoder, 'grants': grants,
+             'postgresImage': postgres_image, 'transport': transport, 'history': history}
     if transport not in K_FREE_TRANSPORTS:
         value['evaluatorSlices'] = evaluator_slices
     return value

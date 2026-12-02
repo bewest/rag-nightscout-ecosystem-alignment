@@ -75,14 +75,10 @@ def verify_config(manifest, config):
             'M7_STATIC_SERVICE_COVERAGE')
     edge = config['services'].get('socket-edge', {})
     require(edge.get('command') == EDGE_COMMAND, 'M7_STATIC_EDGE_COMMAND')
-    env = edge.get('environment', {})
-    expected = {'version': 1, 'rule': 'sha256-range-v1', 'count': count,
-                'upstreams': [f'http://{service("realtime", i)}:1339/' for i in range(count)]}
-    try:
-        route = json.loads(env.get('NS_REALTIME_STATIC_ROUTE_MAP', ''))
-    except (ValueError, TypeError):
-        raise RuntimeError('M7_STATIC_EDGE_ROUTES') from None
-    require(env.get('NS_REALTIME_STATIC_COUNT') == str(count) and route == expected, 'M7_STATIC_EDGE_ROUTES')
+    # The selected worker count reaches the edge. The route map itself is the binding's: static-ownership.js renders the
+    # upstreams from the same worker list as the realtime services and refuses a map whose length is not this count
+    # when the edge starts, so the harness does not restate its addresses.
+    require(edge.get('environment', {}).get('NS_REALTIME_STATIC_COUNT') == str(count), 'M7_STATIC_EDGE_ROUTES')
     require(edge.get('restart') in ('on-failure', 'unless-stopped') and
             all(config['services'][name].get('restart') in ('on-failure', 'unless-stopped') for name in instances if instances[name]['role'] != 'api'),
             'M7_STATIC_PLATFORM_RESTART')

@@ -6,8 +6,9 @@ that file and its render; nothing is read from an earlier attempt.
       render the case into LANE/render, write LANE/admission.json and LANE/case.json, copy the launcher scripts
       (paid-launcher/) into LANE. Offline; creates only files under LANE.
   paid_launcher.py dry CASE LANE [--controller-image ...] [--admission FILE]
-      prepare, then run every offline admission check the live run makes first. FILE, if given, is checked
-      against the case instead of the derived admission (a prior attempt's admission is refused).
+      prepare, then run every offline admission check the live run makes first, and read the core and deploy checkouts
+      baked in the local controller image (they must be at the case's commits). FILE, if given, is checked against the
+      case instead of the derived admission (a prior attempt's admission is refused).
   paid_launcher.py launch CASE LANE --proof P --cutoff ISO [--controller-image ...]
       prepare, then exec LANE/run.py. Calls the provider and creates cluster objects: the live phase only.
 
@@ -18,6 +19,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
@@ -57,6 +59,22 @@ def load_case(path, controller=None):
     refuse(pinned or given, 'CONTROLLER_IMAGE_REQUIRED')
     refuse(not (pinned and given and pinned != given), 'CONTROLLER_DIGEST_MISMATCH')
     return dict(case, pins=dict(case['pins'], controllerImage=pinned or given))
+
+
+def baked_commit(reference, checkout):
+    """HEAD of the checkout at CHECKOUT inside the local controller image (no pull, no network), or None."""
+    done = subprocess.run(['docker', 'run', '--rm', '--pull', 'never', '--network', 'none', '--entrypoint', 'git', reference,
+                           '-C', str(checkout), 'rev-parse', 'HEAD'], capture_output=True, text=True, timeout=120)
+    return done.stdout.strip() if done.returncode == 0 else None
+
+
+def check_controller_pins(case, baked=baked_commit):
+    """The controller runs the core and deploy checkouts at the paths case_file.pin_checkout derives (build.sh bakes them
+    there). An image without them at the case's commits passes every other offline check and fails on the fleet."""
+    for part in case_file.PIN_REPOSITORIES:
+        commit = case['pins'][part]['commit']
+        refuse(baked(case['pins']['controllerImage'], case_file.pin_checkout(part, commit)) == commit,
+               'CONTROLLER_PINS_MISMATCH:' + part)
 
 
 def admission(case, manifest, harness=HERE):
@@ -120,12 +138,13 @@ def prepare(case_path, lane, controller=None):
     return case, manifest, adm
 
 
-def dry(case_path, lane, controller=None, admission_file=None):
+def dry(case_path, lane, controller=None, admission_file=None, baked=baked_commit):
     case, manifest, adm = prepare(case_path, lane, controller)
     if admission_file:
         check_admission(json.loads(Path(admission_file).read_bytes()), case, manifest)
     check_admission(json.loads((Path(lane) / 'admission.json').read_bytes()), case, manifest)
     check_case(Path(lane) / 'render', manifest, adm)
+    check_controller_pins(case, baked)
     result = {'verdict': 'ACCEPT', 'campaign': adm['campaign'], 'controllerImage': adm['controllerImage'],
               'pools': [adm['appPool'], adm['pgPool']], 'caseDeadlineSeconds': manifest['caseDeadlineSeconds']}
     if adm.get('nodeLoss') and not adm['nodeLoss'].get('snapshot'):
@@ -159,6 +178,7 @@ def main(argv=None):
             _, _, adm = prepare(args.case, args.lane, args.controller_image)
             lane = Path(args.lane)
             check_case(lane / 'render', json.loads((lane / 'render/campaign.json').read_bytes()), adm)
+            check_controller_pins(json.loads((lane / 'case.json').read_bytes()))
             os.execv(sys.executable, [sys.executable, '-B', str(lane / 'run.py'), '--output', str(lane / 'render'),
                                       '--proof', args.proof, '--cutoff', args.cutoff])
     except (Refused, case_file.CaseError) as error:

@@ -33,17 +33,44 @@ class Key(unittest.TestCase):
         with self.assertRaises(TypeError):
             fc.key(tenants=8, image='sha256:' + 'a'*64, postgres_image=PG, schema=SCHEMA)
 
-    def test_encoder_version_is_read_from_the_image_or_null(self):
+    def test_image_inputs_are_read_from_the_image_in_one_run(self):
         calls = []
         def run(argv, **kw):
             calls.append(argv)
             return answers.pop(0)
-        answers = ['"0123456789abcdef"', 'null', '"not-a-version"']
-        self.assertEqual(fc.encoder_version('img@sha256:' + 'a'*64, run=run), '0123456789abcdef')
-        self.assertIsNone(fc.encoder_version('img', run=run))
-        with self.assertRaises(fc.Refused):
-            fc.encoder_version('img', run=run)
+        answers = ['{"encoder":"0123456789abcdef","grants":"fedcba9876543210"}', '{"encoder":null,"grants":"fedcba9876543210"}',
+                   '{"encoder":"not-a-version","grants":"fedcba9876543210"}', '{"encoder":null}']
+        self.assertEqual(fc.image_inputs('img@sha256:' + 'a'*64, run=run), {'encoder': '0123456789abcdef', 'grants': 'fedcba9876543210'})
+        self.assertIsNone(fc.image_inputs('img', run=run)['encoder'])
+        for _ in range(2):
+            with self.assertRaises(fc.Refused):
+                fc.image_inputs('img', run=run)
         self.assertEqual(calls[0][:8], ['docker', 'run', '--rm', '--network', 'none', '--entrypoint', 'node', 'img@sha256:' + 'a'*64])
+        self.assertEqual(json.loads(calls[0][-1]), list(fc.GRANT_SOURCES))
+
+    def test_grants_digest_is_a_key_field(self):
+        # Ruling 2026-12-02 item 3 (temporary): a different grants/policy digest is a different fixture.
+        self.assertNotEqual(fc.digest(key(grants='1'*16)), fc.digest(key(grants='2'*16)))
+        with self.assertRaises(fc.Refused):
+            key(grants='short')
+
+    @unittest.skipUnless(shutil.which('node'), 'node is not installed')
+    def test_grants_digest_moves_with_a_grant_source_and_not_with_an_unrelated_file(self):
+        # The image's own script, run with this machine's node against a scratch /opt/app stand-in.
+        with tempfile.TemporaryDirectory() as tmp:
+            app = Path(tmp)
+            for name in fc.GRANT_SOURCES + ('lib/server/unrelated.js',):
+                (app/name).parent.mkdir(parents=True, exist_ok=True)
+                (app/name).write_text('// ' + name + '\n')
+            script = fc.IMAGE_SCRIPT.replace("'/opt/app/'", repr(str(app) + '/'))
+
+            def read():
+                return json.loads(subprocess.check_output(['node', '-e', script, json.dumps(fc.GRANT_SOURCES)], text=True))['grants']
+            base = read()
+            (app/'lib/server/unrelated.js').write_text('// changed\n')
+            self.assertEqual(read(), base)                       # an unrelated core change: same key (hit)
+            (app/'deploy/multitenant/registry-bootstrap.js').write_text('// another Vault policy\n')
+            self.assertNotEqual(read(), base)                    # a grant source change: another key (miss)
 
     def test_the_ordinary_seed_history_is_no_history(self):
         ordinary = {'additionalSeedRows': 0, 'mode': 'existing-provisioner-only', 'retention': 'UNMEASURED'}

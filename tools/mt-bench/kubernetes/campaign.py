@@ -621,12 +621,12 @@ class StandardRunner:
                     'org.opencontainers.image.revision': image.get('core'), 'org.nightscout.deploy.revision': image.get('deploy')}}}
         raise Refused('CAMPAIGN_IMAGE_NOT_IN_MANIFEST')
 
-    def encoder(self, reference):
-        """The application image's catalogue encoder VERSION (the fixture key), answered from the manifest like inspect."""
+    def image_inputs(self, reference):
+        """The application image's fixture-key fields (fixture_catalog.image_inputs), answered from the manifest like inspect."""
         for image in self.s['images'].values():
             if image['reference'] == reference:
-                need('encoder' in image, 'CAMPAIGN_IMAGE_ENCODER_NOT_IN_MANIFEST')
-                return image['encoder']
+                need('encoder' in image and 'grants' in image, 'CAMPAIGN_IMAGE_INPUTS_NOT_IN_MANIFEST')
+                return {'encoder': image['encoder'], 'grants': image['grants']}
         raise Refused('CAMPAIGN_IMAGE_NOT_IN_MANIFEST')
 
     def launch_observed(self, directory, remaining, popen=subprocess.Popen):
@@ -707,7 +707,7 @@ class StandardRunner:
                                            storage_class=fixture.get('storageClass', 'do-block-storage'),
                                            snapshot_class=fixture.get('snapshotClass', 'do-block-storage'),
                                            postgres_size=fixture.get('postgresSize'), launch=self.refuse_seed,
-                                           encoder=self.encoder, **options)
+                                           image_inputs=self.image_inputs, **options)
         else:
             prepared = standard_case.prepare(Path(self.s['template']), Path(self.s['binding']), profile, directory,
                                              fresh_copy=self.s.get('freshCopy'), stage_bounds=self.s.get('stageBounds'),
