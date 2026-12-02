@@ -12,6 +12,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -273,35 +274,47 @@ def fixture_request(config):
     return {**config, 'prepare': plain}, options.get('fixture-seed', 'default')
 
 
+def image_id(parsed):
+    return parsed.image_id or parsed.image
+
+
 def fixture_key(config, seed):
+    """The key is what the data is; the image that will restore it is `fixture_image`."""
     import fixture_catalog
     _, argv = validate_config(config)
     parsed = a.parser().parse_args(['prepare', '--directory', '/tmp/m7-runner-validation', *argv])
+    environment = json.loads(subprocess.check_output(['docker', 'image', 'inspect', '--format', '{{json .Config.Env}}',
+                                                      parsed.postgres_image], text=True, timeout=30))
     return fixture_catalog.key(
-        tenants=parsed.tenants, image=parsed.image_id or parsed.image, postgres_image=parsed.postgres_image,
-        schema=fixture_catalog.schema(parsed.core_repo, parsed.core_commit),
+        tenants=parsed.tenants, postgres_major=fixture_catalog.postgres_major(environment),
         transport=getattr(parsed, 'input_transport', None) or 'pgstream', seed=seed, history=config.get('history'),
         evaluator_slices=parsed.static_workers or 1)
 
 
+def fixture_image(config):
+    _, argv = validate_config(config)
+    return image_id(a.parser().parse_args(['prepare', '--directory', '/tmp/m7-runner-validation', *argv]))
+
+
 def resolve_fixture(config, seed, root, catalog=None, build=None):
-    """Look the key up: a hit restores that copy; a miss builds and registers it first (case ROOT-seed)."""
+    """Look the key up: a hit restores that copy; a miss builds and registers it first (case ROOT-seed). Whether the
+    copy serves this image is the ordinary start's decision (`refused_restore`), never predicted here."""
     import fixture_catalog
     catalog = catalog or fixture_catalog.Catalog()
-    key = fixture_key(config, seed)
-    hit, lookup = catalog.lookup(key, 'compose'), 'hit'
+    key, image = fixture_key(config, seed), fixture_image(config)
+    hit, lookup = catalog.lookup(key, 'compose', image), 'hit'
     if not hit:
-        hit, lookup = (build or build_fixture)(config, key, root.with_name(root.name + '-seed'), catalog), 'miss'
+        hit, lookup = (build or build_fixture)(config, key, root.with_name(root.name + '-seed'), catalog, image), 'miss'
     snapshot = Path(hit['directory'])
     require(a.document(snapshot/'key.json') == key, 'M7_FIXTURE_KEY_CHANGED')
     selected = {**config, 'prepare': {**config['prepare'], 'fixture-snapshot': str(snapshot)}}
-    return selected, {'key': key, 'digest': hit['digest'], 'lookup': lookup, 'snapshot': str(snapshot)}
+    return selected, {'key': key, 'image': image, 'digest': hit['digest'], 'lookup': lookup, 'snapshot': str(snapshot)}
 
 
-def build_fixture(config, key, root, catalog):
+def build_fixture(config, key, root, catalog, image=None):
     """A fresh point that deploys (bootstrap, roles, provision, prime), stops and copies its volumes
     and state into the catalog, then cleans up. It sends no traffic."""
-    directory = catalog.reserve(key, 'compose')
+    directory = catalog.reserve(key, 'compose', image)
     failure = None
     try:
         prepare(config, root, one_shot=True)
@@ -321,8 +334,51 @@ def build_fixture(config, key, root, catalog):
             until = time.monotonic() + 10
             while (root/'guard-job.json').exists() and guard_alive(root) and time.monotonic() < until:
                 time.sleep(.05)
-    return catalog.register(key, 'compose', {'snapshot': a.document(directory/'snapshot.json'), 'buildCase': str(root),
-                                             'captureSeconds': a.document(root/'fixture/fixture-capture.json').get('seconds')})
+    record = catalog.register(key, 'compose', {'snapshot': a.document(directory/'snapshot.json'), 'buildCase': str(root),
+                                               'captureSeconds': a.document(root/'fixture/fixture-capture.json').get('seconds')})
+    if record.get('replaces'):   # the copy `migrate up` refused for this image: a Compose copy is plain files
+        shutil.rmtree(record['replaces'], ignore_errors=True)
+    return record
+
+
+def refused_restore(root, catalog=None):
+    """The deploy of a restored fixture failed: when the bootstrap stage recorded a `migrate up` refusal (a migration the
+    image does not know, a changed checksum, a record that is not a catalogue prefix: adapter `MIGRATE_REFUSALS`), record
+    it against the image (the catalogue stops offering the copy to it) and return the code; otherwise None."""
+    import fixture_catalog
+    root = Path(root)
+    if not (root/'fixture-key.json').exists() or not (root/'fixture/deployment-stages.json').exists():
+        return None
+    keyed = a.document(root/'fixture-key.json')
+    found = next((row['migrateRefusal'] for row in a.document(root/'fixture/deployment-stages.json')
+                  if row.get('migrateRefusal')), None)
+    if keyed.get('lookup') != 'hit' or not found:
+        return None
+    (catalog or fixture_catalog.Catalog()).refuse(keyed['key'], 'compose', keyed['image'], found)
+    return found
+
+
+def deploy_stage(root, d):
+    """The ordinary start. A restored fixture whose `migrate up` refuses ends the run `M7_FIXTURE_REFUSED:<code>`."""
+    try:
+        stage(root, 'deploy', ['deploy', str(d)])
+    except BaseException as error:
+        refusal = refused_restore(root)
+        if refusal:
+            raise RuntimeError('M7_FIXTURE_REFUSED:' + refusal) from error
+        raise
+
+
+def rebuilding(directory, attempt):
+    """Run `attempt` (prepare and execute at DIRECTORY). A restored fixture the ordinary start refused is recorded by
+    `execute`; the refused attempt's directory is set aside and the run goes again, now a miss that builds fresh."""
+    try:
+        return attempt()
+    except Exception as error:
+        if not str(error).startswith('M7_FIXTURE_REFUSED'):
+            raise
+    directory.rename(directory.with_name(directory.name + '-refused'))
+    return attempt()
 
 
 def prepare(config_file, directory, *, one_shot=False, candidate=None):
@@ -738,7 +794,7 @@ def execute(directory, rehearsal=False):
     try:
         if rehearsal:
             generated_control(root, d, m)
-        stage(root, 'deploy', ['deploy', str(d)])
+        deploy_stage(root, d)
         stage(root, 'preflight', ['preflight', str(d), '--k6-image', config['k6Image']])
         # Essential source/runtime/instrument checks stay in adapter preflight.
         optional_preflight(root, d)
@@ -766,7 +822,8 @@ def execute(directory, rehearsal=False):
             result['elapsedSeconds'] = (time.monotonic_ns() - state['startedMonoNs']) / 1e9
         point_results.publish_compose(root, result)
         auto_catalog(root, write)
-    require(failure is None, 'M7_RUNNER_POINT_INCOMPLETE')
+    refused = failure is not None and failure.get('code', '').startswith('M7_FIXTURE_REFUSED')
+    require(failure is None, failure['code'] if refused else 'M7_RUNNER_POINT_INCOMPLETE')
     return result
 
 
@@ -969,9 +1026,9 @@ def main():
         request = fixture_request(config)
         require(request is not None, 'M7_FIXTURE_REQUEST')
         catalog = fixture_catalog.Catalog()
-        key = fixture_key(*request)
-        hit = catalog.lookup(key, 'compose')
-        record = hit or build_fixture(request[0], key, Path(args.directory).resolve(), catalog)
+        key, image = fixture_key(*request), fixture_image(request[0])
+        hit = catalog.lookup(key, 'compose', image)
+        record = hit or build_fixture(request[0], key, Path(args.directory).resolve(), catalog, image)
         return print(json.dumps({'fixture': 'hit' if hit else 'built', 'digest': record['digest'],
                                  'directory': record['directory'], 'status': record['status']}, indent=2))
     if args.action == 'identity':
@@ -982,12 +1039,13 @@ def main():
     if args.action in ('prepare', 'run'):
         directory = Path(args.directory).resolve()
         if not getattr(args, 'standard_case', False):
-            root = prepare(args.config, directory, one_shot=args.action == 'run', candidate=args.candidate)
-            return execute(root) if args.action == 'run' else root
+            if args.action == 'prepare':
+                return prepare(args.config, directory, candidate=args.candidate)
+            return rebuilding(directory, lambda: execute(prepare(args.config, directory, one_shot=True, candidate=args.candidate)))
         directory.mkdir(mode=0o700, parents=True, exist_ok=False)
         raw = directory / 'raw'
         try:
-            return execute(prepare(args.config, raw, one_shot=True, candidate=args.candidate))
+            return rebuilding(raw, lambda: execute(prepare(args.config, raw, one_shot=True, candidate=args.candidate)))
         except BaseException as error:
             if not raw.exists():
                 raw.mkdir(mode=0o700)

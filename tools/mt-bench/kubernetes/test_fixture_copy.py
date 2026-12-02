@@ -230,15 +230,15 @@ class KeyedFixture(unittest.TestCase):
         self.sc, self.root = standard_case, Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root)
         self.catalog = fixture_catalog.Catalog(self.root/'catalog.json')
-        self.key = fixture_catalog.key(tenants=8, image='sha256:' + 'a'*64, postgres_image='sha256:' + 'b'*64,
-                                       schema='migrations-tree:' + 'c'*40, transport='writer-driven')
+        self.key = fixture_catalog.key(tenants=8, postgres_major=16, transport='writer-driven')
         self.prepared, self.launched = [], []
         def prepare(template, binding, profile, output, *, fixture, **options):
             self.prepared.append((output.name, fixture))
             return {'case': output.name}
         def fixture_key(*args, **kwargs):
             return self.key
-        patches = [mock.patch.object(self.sc, 'prepare', prepare), mock.patch.object(self.sc, 'fixture_key', fixture_key)]
+        patches = [mock.patch.object(self.sc, 'prepare', prepare), mock.patch.object(self.sc, 'fixture_key', fixture_key),
+                   mock.patch.object(self.sc, 'resolve_image', return_value={'imageId': 'sha256:' + 'a'*64})]
         for p in patches:
             p.start()
             self.addCleanup(p.stop)
@@ -258,60 +258,21 @@ class KeyedFixture(unittest.TestCase):
                              storage_class='do-block-storage', snapshot_class='do-block-storage',
                              launch=launch or self.launch, app_image='x', core=self.root, **options)
 
-    def test_another_application_image_is_a_miss_and_builds_its_own_fixture(self):
-        # Execution log, "Ruling, fixture identity is the data spec" (2026-12-02), item 3: until the existing-deployment
-        # bootstrap converges, the key carries the application image and no reuse crosses images. The retired forward
-        # restore across images (a later core restoring an ancestor's fixture) is deleted with this test's predecessor.
-        self.run_keyed('build', 'seed')
-        saved = self.key
-        self.key = {**saved, 'image': 'sha256:' + 'e'*64}
-        self.run_keyed('reuse', 'later-image')
-        (seed_case, seed), (_, restore) = self.prepared[-2:]
-        self.assertEqual((seed_case, seed['mode'], restore['lookup'], len(self.launched)), ('later-image-seed', 'seed', 'miss', 2))
-        self.assertNotIn('forward', restore)
-        self.key = saved
-        self.run_keyed('reuse', 'same-image')
+    def test_another_application_image_hits_the_same_fixture_until_its_start_refuses_it(self):
+        # Ruling "fixture identity is the data spec" (2026-12-02): the key holds no image, so a later image restores the
+        # copy and the ordinary start decides. A refusal recorded against that image makes the copy a miss for it.
+        later, other = 'sha256:' + 'e'*64, 'sha256:' + 'f'*64
+        with mock.patch.object(self.sc, 'resolve_image', return_value={'imageId': later}):
+            self.run_keyed('build', 'seed')
+            self.run_keyed('reuse', 'later-image')
+            self.assertEqual((self.prepared[-1][1]['lookup'], len(self.launched)), ('hit', 1))
+            self.catalog.refuse(self.key, 'kubernetes', later, 'MIG_UNKNOWN')
+            self.run_keyed('reuse', 'again')
+            (seed_case, seed), (_, restore) = self.prepared[-2:]
+            self.assertEqual((seed_case, seed['mode'], restore['lookup'], len(self.launched)), ('again-seed', 'seed', 'miss', 2))
+        with mock.patch.object(self.sc, 'resolve_image', return_value={'imageId': other}):
+            self.run_keyed('reuse', 'third')
         self.assertEqual((self.prepared[-1][1]['lookup'], len(self.launched)), ('hit', 2))
-
-    def test_previously_migrated_child_checks_original_seed_and_immediate_source(self):
-        original, immediate, target = '1'*40, '2'*40, '3'*40
-        manifest = {'fixtureId': RID, 'coreCommit': immediate, 'key': self.key, 'tenants': 8,
-                    'postgresImage': PG, 'inputTransport': 'writer-driven'}
-        record = {'identity': {'fixtureId': RID, 'seedCase': str(self.root)}}
-        previous = {'state': 'existing-demo-unsealed', 'seededFrom': original, 'sourceCommit': immediate}
-        runtime = self.root/'runtime'
-        runtime.mkdir()
-        (runtime/'fixture-capture.json').write_text(json.dumps({'fixtureId': RID}))
-        receipt = runtime/'fixture-forward.json'
-        receipt.write_text(json.dumps(previous))
-        target_key = self.key
-        for source in [manifest, dict(manifest, bootstrapSeedCore=original)]:
-            origin = fc.bootstrap_origin(source, record)
-            forward = fc.forward_selection(source, origin, target)
-            self.assertEqual((forward['seededFrom'], forward['sourceCore']), (original, immediate))
-            fc.check_restore(source, 8, PG, key=target_key, forward=forward)
-            migrated = dict(previous, sourceCommit=target)
-            self.assertEqual(fc.migration_receipt(json.dumps(migrated), forward), migrated)
-            with self.assertRaisesRegex(fc.Refused, 'FORWARD_BOOTSTRAP_SOURCE'):
-                fc.migration_receipt(json.dumps(dict(migrated, seededFrom=immediate)), forward)
-            with self.assertRaisesRegex(fc.Refused, 'FORWARD_BOOTSTRAP_SOURCE'):
-                fc.migration_receipt(json.dumps(dict(migrated, previousSourceCommit=original)), forward)
-            with self.assertRaisesRegex(fc.Refused, 'FORWARD_SOURCE_CHANGED'):
-                fc.check_restore(dict(source, coreCommit=original), 8, PG, key=target_key, forward=forward)
-        receipt.write_text(json.dumps(dict(previous, sourceCommit=target)))
-        with self.assertRaisesRegex(fc.Refused, 'FORWARD_SOURCE_CHANGED'):
-            fc.bootstrap_origin(manifest, record)
-        receipt.unlink()
-        self.assertEqual(fc.bootstrap_origin(dict(manifest, bootstrapSeedCore=original), record), original)
-        self.assertEqual(fc.bootstrap_origin(manifest, record), immediate)
-
-    def test_restore_forward_requires_the_migrated_seed_at_the_expected_core(self):
-        forward = {'seededFrom': 'old', 'target': 'new'}
-        row = {'state': 'existing-demo-unsealed', 'seededFrom': 'old', 'sourceCommit': 'new'}
-        self.assertEqual(fc.migration_receipt(json.dumps(row), forward), row)
-        for change in [{'seededFrom': 'another'}, {'sourceCommit': 'other'}, {'state': 'fresh'}]:
-            with self.subTest(change=change), self.assertRaisesRegex(fc.Refused, 'FORWARD_BOOTSTRAP'):
-                fc.migration_receipt(json.dumps({**row, **change}), forward)
 
     def test_a_miss_builds_registers_and_restores_then_the_next_run_hits(self):
         self.assertEqual(self.run_keyed('reuse', 'run-1'), {'case': 'run-1'})
@@ -359,17 +320,13 @@ class KeyedFixture(unittest.TestCase):
                 'inputTransport': 'writer-driven'}, 1e12)
         first = self.run_keyed('build', 'parent', launch=capture)
         original = fc.read_manifest(first['directory'])
-        original['bootstrapSeedCore'] = 'b' * 40
-        (Path(first['directory'])/fc.MANIFEST).write_text(json.dumps(original))
         child = history_continuation.derive(parent, first['digest'], original['historyLogicalSha256'], 4)
         self.key = dict(self.key, history=child)
-        with mock.patch.object(self.sc, 'resolve_image', return_value={'core': 'a' * 40}):
-            second = self.run_keyed('build', 'child', launch=capture)
+        second = self.run_keyed('build', 'child', launch=capture)
         selected = self.prepared[-1][1]
         self.assertEqual((selected['mode'], selected['directory'], selected['digest']),
                          ('restore', first['directory'], first['digest']))
         self.assertEqual(selected['captureAs']['directory'], second['directory'])
-        self.assertEqual(fc.read_manifest(second['directory'])['bootstrapSeedCore'], 'b' * 40)
         self.assertNotEqual(first['digest'], second['digest'])
         self.assertEqual(original, fc.read_manifest(first['directory']))
         self.assertTrue(set(original['handles'].values()).isdisjoint(fc.read_manifest(second['directory'])['handles'].values()))

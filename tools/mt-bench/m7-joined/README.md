@@ -190,16 +190,20 @@ The lab client provisions through the private admin API and primes through DATA 
 its private `primer/tenants.json` and exchanges DATA tokens before starting k6.
 
 Set `prepare.fixture` to `reuse` (and optionally `prepare.fixture-seed` to a seed name) to start from
-a cold fixture found by key (`fixture_catalog.py`: tenant count, seed name, core migrations tree,
-application and PostgreSQL image ids, input transport, populated history and, for a K-bound transport,
-`static-workers`). On a catalog hit the runner restores that copy of PostgreSQL, Vault, private
+a cold fixture found by key (`fixture_catalog.py`: what the stored data is, namely tenant count, seed name,
+PostgreSQL major version, input transport, populated history and, for a K-bound transport,
+`static-workers`; never the application image). Whether a copy can serve the candidate image is decided by
+starting it: `migrate up` against the copy's applied-migrations record, then readiness. A `migrate up`
+refusal (`MIG_UNKNOWN`, `MIG_DRIFT`, `MIG_HISTORY` in the deploy log) is recorded against that image, the run
+ends `M7_FIXTURE_REFUSED:<code>`, its directory is set aside as `DIRECTORY-refused` and the run goes again once, now
+a miss that builds fresh and replaces the copy. On a catalog hit the runner restores that copy of PostgreSQL, Vault, private
 settings and primer state into the fresh Compose project. On a miss it first builds the fixture in a
 sibling point `DIRECTORY-seed`: an ordinary deploy (bootstrap, roles, provision, prime) without
 traffic, `adapter.py fixture-capture` (stop the project, deployment `fixture.js snapshot` into the
 catalog directory), cleanup, register. `runner.py fixture-build CONFIG DIRECTORY` builds and
 registers ahead of time. The point records the lookup in `fixture-key.json` and the restore in
 `fixture-restore.json`. A hand-named `prepare.fixture-snapshot` is refused. Vary the workload or
-viewers in each run; a different population or image is a different key.
+viewers in each run; a different population is a different key.
 
 ## Instrument
 

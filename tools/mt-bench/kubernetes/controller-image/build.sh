@@ -43,7 +43,6 @@ checkout() {  # core|deploy COMMIT [git fetch options] -> the derived checkout, 
 }
 if [ -n "$template" ]; then
   [ -n "$core" ] && [ -n "$deploy" ] || { echo "--template needs --core and --deploy" >&2; exit 2; }
-  # Core keeps its history: fixture reuse across images checks migration ancestry (fixture_copy.can_migrate_forward).
   checkout core "$core"; checkout deploy "$deploy" --depth 1
   template=$(cd "$template" && pwd)
   python3 - "$template" "$ctx/ws" "$ctx/Dockerfile" "$here" <<'PY'

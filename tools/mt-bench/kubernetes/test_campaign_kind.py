@@ -179,8 +179,7 @@ class Kind(unittest.TestCase):
         import fixture_catalog
         import fixture_copy
         with tempfile.TemporaryDirectory() as tmp:
-            key = fixture_catalog.key(tenants=1000, image='sha256:' + 'c' * 64, postgres_image='sha256:' + 'd' * 64,
-                                      schema='migrations-tree:kind', transport='writer-driven')
+            key = fixture_catalog.key(tenants=1000, postgres_major=16, transport='writer-driven')
             catalog = fixture_catalog.Catalog(Path(tmp) / 'ws/catalog.json')
             directory = catalog.reserve(key, 'kubernetes')
             directory.mkdir(mode=0o700)
