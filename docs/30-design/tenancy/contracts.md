@@ -369,139 +369,158 @@ single-site MongoDB behaviour is unchanged.*
 
 ## <a id="c5-capacity-latency"></a>C5 — Capacity, latency and sizing
 
-1. **Gates:** only these fail a run: an accepted write not stored or uncertain; a clinical output later than 120 s
-   after acceptance, or missing at the end of drain; wrong, foreign-scope or stale clinical output; cross-tenant access
-   or an authorization breach; an unhealthy datastore; a failed completion whose reason is untyped, unknown or hard.
-   *Clarified 2026-11-30 (maintainer):* the 120 s deadline applies to each enabled follower path on its own: for a
-   path the server pushes (socket frame, alarm handed to a notification provider) the clock stops at that delivery or
-   handoff; for a path the client pulls (REST polling) it stops when a fresh request would return the output, not at
-   the client's next poll. Delivery after handoff to an outside provider is reported, not gated.
-   Latency p95 is no longer a gate at any level **(new, approved)**: the p95 ≤ 30 s gates in `round3-evidence-pruned`
-   and `k-ladder-before-paid` are superseded. Everything else is a reported figure, and a missing signal is
-   `UNMEASURED`, never green.
+*This section states the current rule. The ruling behind each clause, with its date and evidence, is in the
+[execution log](execution-log.md); it was rewritten to the current rule on 2026-12-02 (execution log "Ruling,
+restore and node loss leave the capacity run").*
+
+1. **Gates.** Only these fail a run:
+   - an accepted write not stored, or uncertain;
+   - a clinical output later than 120 s after acceptance, or missing at the end of drain;
+   - wrong, foreign-scope or stale clinical output;
+   - cross-tenant access or an authorization breach;
+   - an unhealthy datastore;
+   - a failed completion whose reason is untyped, unknown or hard.
+
+   The 120 s deadline applies to each enabled follower path on its own:
+   - for a pushed path (a socket frame, or an alarm handed to a notification provider), the clock stops at delivery
+     or handoff;
+   - for a pulled path (REST polling), it stops when a fresh request would return the output, not at the client's
+     next poll;
+   - a time-driven alarm during catch-up is timed from max(alarm due, catch-up start);
+   - delivery after handoff to an outside provider is reported, not gated.
+
+   Latency percentiles are not gates. Everything else is a reported figure, and a missing signal is `UNMEASURED`,
+   never green.
 2. **Signals** are reported, not gated:
-   - latency per stage (accepted → evaluator output → delivered frame) and per request class, against the **latency
-     tiers** *(amended 2026-11-30, maintainer; replaces "nominal p95 2–5 s, sub-second the stretch" and the 30 s
-     marker)*. Rarer use may take longer; common hot paths are fast, as single site delivers in about a second:
+   - latency per stage (accepted → evaluator output → delivered frame) and per request class, against the
+     **latency tiers** (a nominal / planned-peak pair for each). Common hot paths are fast, as a single site delivers
+     in about a second, and rarer use may take longer:
      - **T1 hot:** uploads (entries, device status, treatments) → delivered frame and → evaluator output; socket
-       updates to followers. p95 ≤ 1 s nominal, ≤ 2 s at planned peak.
+       updates to followers. p95 ≤ 1 s / ≤ 2 s.
      - **T2 common reads:** v1 recent entries and treatments, profile, status, v3 `lastModified` sync. ≤ 1 s / ≤ 2 s.
      - **T3 occasional:** range reads over days or weeks, reports, edits and deletes, catch-up bursts. ≤ 5 s / ≤ 10 s.
-     - **T4 rare:** deep history, restore, rebuild, cold load after restart, K change. Bounded and reported.
-     The tiers are sizing inputs and signals; none fails a run (C5(1));
-   - WAL per tenant-day; bytes per tenant-day; pages per statement; 5xx; CPU and memory per role against prediction;
-     convergence signals (C7(6)).
-3. **K sizing:** planned tenants per slice is 0.8 × the largest measured density that meets the level for the case and
-   recovers from a planned restart inside 120 s. *Amended 2026-11-30 (maintainer):* the level is T1 at planned peak
-   (C5(2): p95 ≤ 2 s) for both T1 stages, evaluator output and delivered frame, for the 3k readiness case and the
-   5k → 10k benchmark alike (replaces 5 s and 30 s; K4's fit gave the same nodes at 3k for every level from 1 s to
-   30 s, read-derived). Each role's density comes from the capacity model's per-operation costs and the workload mix,
-   refitted from every campaign. The level sets provisioning only; it never fails a
-   run (C5(1)). Each join that lowers cost per cycle re-measures the density. K changes only by a planned restart.
-4. **Readiness:** 3,000 tenants on paid dedicated nodes, after the prepaid pair's two cases: storage at scale (no
-   evaluator), and one 200–500-tenant full-stack shake-out. *Amended 2026-11-29 (maintainer):* storage at scale runs on
-   the pair only if an evaluator-off harness mode is a small change and the fixture fits the pair's storage; otherwise
-   its signals (restore and seal time (seal time from the sealer's qualification under C5(5), amended 2026-11-30), WAL per tenant-day, deep vs shallow cache hits, cohort independence on block
-   storage) come from the paid run's two fresh restores. The shake-out uses a no-deep fixture of its candidate (C5(5)
-   exception: depth is not its question); for round 5 the smoke case is 500 tenants. The benchmark is one 5k → 10k case
-   per freeze, with K doubled at a planned restart between its points (deferred until after the first operator,
-   maintainer 2026-12-01: the first operator needs 1k–3k); it blocks no migration
-   wave; if 10k does not fit, the 5k point stands. The paid 3k readiness run is approved up to
-   $20, stopping to report at $15 (maintainer, 2026-11-29, `MT-R4-PAID-3K-APPROVAL`); the benchmark returns with its
-   own figures if it does not fit. The benchmark doubles K at its planned restart, so it measures scaling across slices
-   and the K-change restart. The 3k case is a nominal run with a migrating cohort loading history, the follower pool
-   polling, and an unprimed catch-up. Spending needs an approved plan and budget.
-   **Target (maintainer, 2026-12-01):** the paid 3k readiness run measures the round-6 freeze (execution log, "Ruling,
-   the paid 3k run targets round 6"; heads in "Update, R6-RTREADY merged; round-6 freeze heads"), so one campaign
-   qualifies the end state, including the performance and data-volume closure (`perf-volume-closure`). Labs on round 5
-   (L-DEEP, L-COH, L-RTPROF, L-RTK6) and the K5 rerun are its sizing inputs, not separate qualification; no round-6
-   re-run of them is owed. The device-status seal stays (ruled 2026-11-30; measured, R6-SEALCMP: plain rows in daily
-   lz4 partitions take 13.7× the bytes per tenant-day, indexes included).
-5. **Fixtures:** one per catalogue, with a deep slice of 100 tenants at 365 days. Followers are 10 % (an assumption,
-   until a census). *Amended 2026-11-30 (maintainer), the pre-sealed boundary:* the product sealer runs once per
-   candidate as its own qualification (possible from round 5, once C3(3) leaves one device-status layout, C1(8)).
-   Capacity runs, the paid readiness run included, materialize from a pre-sealed fixture whose sealed days are shown
-   equivalent to what the product sealer writes from the same hot rows (an equivalence oracle, checked per fixture
-   build). Readiness still uses two fresh database materializations; exploratory repetitions may clone one qualified
-   materialization. Seal time is reported from the sealer's qualification, not from the capacity run. *Clarified
-   2026-11-30 (maintainer):* "pre-sealed" is met by sealing at restore with the product's own `encode()` from the same
-   fixture files (the restore shifts history onto the current grid, so sealed bytes cannot be built ahead), with
-   equivalence checked once per sealer identity (sealer code, catalogue, encoder, Node version, restore script). Basis
-   (measured, K4 2026-11-30): the seal was 2,396 of 4,448 s of a local 3k restore.
-6. **Deployment shape:** resource requests follow typical use, and the scheduler decides placement. One PostgreSQL
-   primary on its own node, grown vertically, with a 1 GiB memory-backed `/dev/shm`. Capacity load starts after
-   autovacuum on the large tables and a warm volume, and api connections are not added until read latency is within
-   target. `max_connections` comes from the declared connection budget. Evaluator K and realtime K are each 1–32 (realtime raised from 1–8, maintainer 2026-12-01, so the 5k → 10k benchmark can hold the measured 3k density per slice). The api
-   is a `RollingUpdate` Deployment of two or more replicas with a PodDisruptionBudget. *Amended 2026-12-02
-   (maintainer):* the realtime and evaluator StatefulSets also carry a PodDisruptionBudget (`maxUnavailable: 1`), so a
-   node drain takes their slices down one at a time. They also carry a default topology spread across hostnames
-   (maxSkew 1), so losing one node takes only that node's share of the slices. The spread evens slice counts across
-   nodes; it does not forbid several slices on one node, and density stays C5(3)'s. *Amended 2026-11-30
-   (maintainer), the standard Kubernetes shutdown pattern for api:* the app drains on SIGTERM (closes its listener,
-   finishes in-flight requests, closes idle keep-alives, exits by its deadline); the manifest carries a `preStop` sleep of
-   about 5 s, during which the pod keeps serving while endpoints update, `maxUnavailable: 0`, and
-   `terminationGracePeriodSeconds` above sleep plus drain. Kubernetes timing lives in the manifest, not the app; probes,
-   the PodDisruptionBudget and other rollout defaults are unchanged. Availability during a rollout stays a reported
-   signal (502/504, uncertain writes), confirmed by K5's restart segment. Basis (measured, K4 2026-11-30): 19 × 502 and
-   19 × 504 in K4's rolling-restart segment. *Amended 2026-11-30
-   (maintainer):* realtime is sized by watched tenants (it holds a tenant only while it has sockets, C2(7)), at about
-   3.7–5 MiB per watched tenant (read-derived, round 5 measures heap per watched tenant) *and (amended 2026-11-30,
-   maintainer) by CPU per window read and per watched socket, fitted from K5 (K4's realtime saturated at K = 1)*; it
-   scales vertically by its
-   requests and horizontally by raising realtime K with a planned restart (static hash ownership), with no new
-   parameter. *Realtime restart (maintainer, 2026-12-01):* a realtime pod accepts sockets only once `/healthz/ready`
-   holds. socket-edge routes a tenant to its slice by ordinal, so readiness cannot steer the connection to another pod.
-   While the owning slice is not ready, socket-edge answers 503 with a jittered `Retry-After` instead of forwarding a
-   socket the slice would refuse. No new parameter: the jitter bound is a constant. *Amended 2026-12-01 (maintainer,
-   after L-RTK6, A + B):*
-   - (A) A restarted realtime slice reports ready only after it has loaded current frames for its slice's active
-     tenants, within a constant bound. Because sockets are refused until ready (above), the slice cannot wait for
-     sockets to name its tenants; it loads them from what it already reads. A StatefulSet rolling update then restarts
-     the slices one after another, each starting once the previous one holds current frames. A primed tenant with no
-     socket is released under C2(7)'s existing rule.
-   - (B) The full-read concurrency for realtime (`REFRESH_CONCURRENCY`, `lib/server/serve/preview-realtime.js:13`,
-     today 2) rises to the measured value that fits realtime's database pool (`pool-config.js:29`, max 4).
-   - Basis (measured, L-RTK6, 3k, K = 6, n = 1): all six restarted at once took 149.9 s to the last current frame
-     (fails 120 s). One at a time, each after the previous recovered, took 62–102 s per slice (passes). Full reads were
-     not CPU-bound (ELU about 0.5, about 400 ms wall time each, 2 in flight). Read-derived: with readiness turning true
-     before frames are current, a rollout overlaps first loads.
-   - Lab R6-RTREADY (measured, 3k, K = 6, n = 1; execution log "Result, R6-RTREADY restart lab"). A rolling restart
-     (next slice at ready + 15 s, the StatefulSet shape) passes: last current frame 63–95 s per slice, 0 sockets
-     over 120 s. All six slices at once fails at 204 s under shared-core contention.
-   - *Owed before the first operator tenant (maintainer, 2026-12-01; execution log "Ruling, owed before the first
-     operator tenant"; it does not block the paid run):*
+     - **T4 rare:** deep history, restore, rebuild, cold load after restart, K change, a cold start of the whole
+       system. Bounded and reported.
+   - WAL per tenant-day; bytes per tenant-day at rest; pages per statement; 5xx; CPU and memory per role against
+     prediction; convergence signals (C7(6)).
+3. **K sizing.**
+   - Planned tenants per slice is 0.8 × the largest measured density that meets T1 at planned peak (p95 ≤ 2 s) for
+     both T1 stages and recovers from a planned restart inside 120 s.
+   - Each role's density comes from the capacity model's per-operation costs and the workload mix, refitted from
+     every campaign. A join that lowers cost per cycle re-measures it.
+   - The level sets provisioning only and never fails a run.
+   - K changes only by a planned restart.
+4. **Readiness and the run sequence.**
+   - **Readiness bar:** 3,000 tenants on paid dedicated nodes, measuring the round-6 freeze candidate, so one
+     campaign qualifies the end state, including the performance and data-volume closure (`perf-volume-closure`).
+   - **Before any spend:** one prepaid full-stack shake-out of 200–500 tenants on a fixture without the deep slice
+     (depth is not its question). Every new harness path runs there once, where the prepaid cluster can express it.
+   - **The paid sequence for a candidate, each run scored on its own:**
+     1. *Restore qualification.* One fresh restore on the PostgreSQL node alone, under the paid settings. It reports
+        restore time, peak disk by component (WAL, base, temp) and size at LOADED; these are T4 and volume signals.
+        At LOADED it checkpoints and takes a volume snapshot, which is the candidate's materialization (C5(5)).
+     2. *Capacity run.* PostgreSQL's volume is created from that snapshot. The workload is nominal load, a migrating
+        cohort loading history, the follower pool polling, an unprimed catch-up and a rolling restart. Starting from
+        the snapshot is a restore from backup of the snapshot's age, and the age is reported. A miss is fixed and
+        re-run from the same snapshot.
+     3. *Node loss.* A short run from the same snapshot, gated as C5(6) states. The Kubernetes node-removal timeline
+        is measured first, outside spend.
+   - **Sizing inputs, not separate qualification:** the round-5 labs (L-DEEP, L-COH, L-RTPROF, L-RTK6, L-EVD) and
+     the K5 rerun.
+   - **Budget:** the paid readiness sequence is approved up to $20, stopping to report at $15
+     (`MT-R4-PAID-3K-APPROVAL`), with cost reported before each launch. Spending needs an approved plan and budget.
+   - **Benchmark:** one 5k → 10k case per freeze, deferred until after the first operator (who needs 1k–3k). It
+     doubles K at a planned restart between its points, so it measures scaling across slices and the K-change
+     restart. It blocks no migration wave. If 10k does not fit, the 5k point stands. It returns with its own budget.
+5. **Fixtures and materialization.**
+   - One fixture per catalogue, with a deep slice of 100 tenants at 365 days. Followers are 10 % (an assumption,
+     until a census).
+   - The product sealer runs once per candidate as its own qualification, and seal time is reported from it.
+   - The restore seals with the product's own `encode()` from the fixture files (the restore shifts history onto the
+     current grid, so sealed bytes cannot be built ahead). Equivalence with the product sealer is checked once per
+     sealer identity (sealer code, catalogue, encoder, Node version, restore script).
+   - The restore qualification's volume snapshot (C5(4)) materializes every capacity and node-loss run of the
+     candidate:
+     - it is kept by name until the candidate retires, and teardown keeps it;
+     - its age stays inside the premade partition window (C1(3)).
+   - The device-status seal stays: plain rows in daily lz4 partitions take 13.7× the bytes per tenant-day, indexes
+     included.
+6. **Deployment shape.**
+   - **PostgreSQL:**
+     - Resource requests follow typical use, and the scheduler decides placement.
+     - One PostgreSQL primary on its own node, grown vertically, with a 1 GiB memory-backed `/dev/shm`.
+     - Its volume covers the measured restore peak with margin, not only the size at LOADED.
+     - Capacity load starts after autovacuum on the large tables and a warm volume.
+     - api connections are not added until read latency is within target.
+     - `max_connections` comes from the declared connection budget.
+   - **Slices:** evaluator K and realtime K are each 1–32.
+   - **api:**
+     - A `RollingUpdate` Deployment of two or more replicas, with `maxUnavailable: 0` and a PodDisruptionBudget.
+     - The app drains on SIGTERM: it closes its listener, finishes in-flight requests, closes idle keep-alives and
+       exits by its deadline.
+     - The manifest carries a `preStop` sleep of about 5 s, while endpoints update, and
+       `terminationGracePeriodSeconds` above sleep plus drain.
+     - Kubernetes timing lives in the manifest, not the app.
+     - Availability during a rollout (502/504, uncertain writes) is a reported signal.
+   - **Realtime and evaluator StatefulSets:**
+     - Each carries a PodDisruptionBudget (`maxUnavailable: 1`) and a default topology spread across hostnames
+       (maxSkew 1).
+     - The spread evens slice counts across nodes and still lets several slices share a node; density stays C5(3)'s.
+   - **Realtime sizing:**
+     - Sized by watched tenants (it holds a tenant only while it has sockets, C2(7)), by heap per watched tenant and
+       by CPU per window read and per watched socket, all fitted from campaigns.
+     - It scales vertically by its requests, and horizontally by raising realtime K with a planned restart (static
+       hash ownership), with no new parameter.
+   - **Realtime restart:**
+     - A realtime pod accepts sockets only once `/healthz/ready` holds.
+     - socket-edge routes a tenant to its slice by ordinal. While the owning slice is not ready, it answers 503 with
+       a jittered `Retry-After` (a constant bound).
+     - A restarted slice reports ready only after it has loaded current frames for its slice's active tenants,
+       within a constant bound. It loads them from what it already reads, so a StatefulSet rolling update restarts
+       slices one after another, each once the previous holds current frames.
+     - A primed tenant with no socket is released under C2(7).
+     - Realtime's full-read concurrency (`REFRESH_CONCURRENCY`, `lib/server/serve/preview-realtime.js`) is the
+       measured value that fits realtime's database pool (`pool-config.js`).
+   - **Owed before the first operator tenant** (not blocking the paid readiness sequence):
      - a priming slice admits sockets for its already-primed tenants;
-     - priming without per-tenant api authorization;
+     - priming without per-tenant api authorization (each socket is still authorized at admission);
      - a typed `REALTIME_NOT_READY`;
-     - *(maintainer, 2026-12-02; execution log "Ruling, socket close on invalidation")* a restore, generation or
-       datastore invalidation closes the tenant's sockets by transport, so the client reconnects and receives a full
-       frame, as `STORAGE_CONTINUITY` does. Revocation and tenant removal keep the namespace disconnect, which ends
-       the client's reconnect.
-     A Kubernetes node-loss scenario measures them. *(maintainer, 2026-12-02)* The gated scenario loses one app node
-     of three, with the slices spread as in the deployment shape above. C5(1)'s 120 s deadline applies to it. A cold
-     start of the whole system (every slice at once) is a T4 event under C5(2): bounded and reported, not gated.
-7. **The utilization curve** (maintainer, 2026-11-29; local H4/K4 brief): K4 reports p95 against slice utilization,
-   for both stages, and the slices needed for the evaluator stage at 1, 2, 5, 15 and 30 s for 3k, from runs already
-   planned.
-8. **Density experiments** (maintainer, 2026-11-29): when a point is cheap and repeatable (local or already-paid
-   capacity, a fixture already restored), K4 and later campaigns measure denser packing: the evaluator resident limit
-   below the tenants a slice owns (for example 100 %, about 60 % and about 40 %), and more tenants per slice on smaller
-   memory requests. Each point is one run, repeated only if it disagrees with the prediction, and reports memory per
-   role, evaluator CPU, rebuild (eviction) counts and both stage latencies. Capacity is measured on active tenants
-   (maintainer): with every tenant active, a lower resident limit trades memory for rebuild CPU on every evicted
-   tenant's next upload, so each point gives that exchange rate and shows whether a slice is bound by memory or by CPU.
-   They are signals that inform sizing (C5(3)), C8(4)'s resident limit and the node shapes; they never block the
-   readiness campaign or a paid run.
+     - a restore, generation or datastore invalidation closes the tenant's sockets by transport, so the client
+       reconnects and receives a full frame, as `STORAGE_CONTINUITY` does. Revocation and tenant removal keep the
+       namespace disconnect, which ends the client's reconnect.
+   - **Node loss:** the gated scenario loses one app node of three, with slices spread. C5(1)'s 120 s deadline applies
+     to it. A cold start of the whole system is T4: bounded and reported, not gated.
+   - **Basis (measured, n = 1):**
+     - Realtime restart (R6-RTREADY, 3k, K = 6): a rolling restart passes, with the last current frame 63–95 s per
+       slice; all six slices at once fail at 204 s.
+     - Realtime heap (L-RTPROF): 1.95 MiB per watched tenant. K5's process memory, about 4 GiB at about 770 watched,
+       is refitted from the paid run.
+7. **The utilization curve.** Capacity campaigns report p95 against slice utilization for both T1 stages. For 3k they
+   also report the evaluator slices needed at levels of 1, 2, 5, 15 and 30 s, from runs already planned.
+8. **Density experiments.** When a point is cheap and repeatable (local or already-paid capacity, a materialization
+   already made), campaigns measure denser packing:
+   - the evaluator resident limit below the tenants a slice owns (for example 100 %, about 60 % and about 40 %);
+   - more tenants per slice on smaller memory requests.
+
+   Each point is one run, repeated only if it disagrees with the prediction. It reports memory per role, evaluator
+   CPU, rebuild (eviction) counts and both stage latencies. Capacity is measured on active tenants: with every tenant
+   active, a lower resident limit trades memory for rebuild CPU on each evicted tenant's next upload. Each point
+   gives that exchange rate and shows whether a slice is bound by memory or by CPU. These points are signals that
+   inform C5(3), C8(4)'s resident limit and the node shapes. They never block the readiness sequence.
 
 - **Motivation:**
   - Operators size for 1k–3k tenants; 10k is 2× the largest known provider.
   - Users notice display latency.
   - Runs fail only on product properties.
+  - A run that must pass every stage at once loses all its measurements to one failure: paid launch 1 stopped on a
+    full disk in its restore.
 - **Basis (measured):**
   - At 1,000 served, p95 was 2.65–2.88 s with 3 slices and 14.35–15.63 s with 2.
   - About 250 per slice gave 5.7 s (Xeon 8168).
   - Restart segments ran 10.1–82.6 s.
   - WAL grew by 789–951 B/s per served tenant (KL, KP).
+  - K5 rerun at 3k: T1 at peak held (evaluator output p95 0.90 s, delivered frame p95 1.7 s); WAL 10.1 MB per active
+    tenant-day; restored database 14.5 GiB.
 - **Consolidates:** `display-latency-levels`, `latency-objectives`, `k-sized-for-nominal-at-3k`,
   `evaluator-capacity-headroom`, `performance-signals-not-gates`, `capacity-characterize-not-gate`,
   `outcome-evaluator-gate`, `four-product-failures`, `deadline-from-acceptance`, `k-restart-correctness-gates`,
@@ -514,6 +533,9 @@ single-site MongoDB behaviour is unchanged.*
 - **Open:**
   - `k-ladder-before-paid` still places the 3k case on the prepaid pair; C5(4) (`readiness-venue-split`) supersedes it.
   - The follower census.
+  - The Kubernetes node-removal timeline. If replacing a lost slice takes longer than the deadline allows, then
+    shortening eviction or deleting the Node on droplet loss is a one-writer-per-tenant question: the evaluator has
+    no lease.
 
 ## <a id="c6-isolation"></a>C6 — Tenancy security and isolation
 
@@ -644,7 +666,8 @@ single-site MongoDB behaviour is unchanged.*
    concurrency change, and legacy-move capacity. *Amended 2026-11-30 (maintainer):* a predicted performance or volume change ships
    with a targeted effect test that measures the predicted quantity (pages, rows, calls, bytes) in a lab, on the shape
    that showed the cost, plus an equivalence oracle where output could change. The integrated candidate is qualified
-   once, together: one review, one full suite, one campaign.
+   once, together: one review, one full suite, one campaign. A read-derived prediction triggers at most the smallest lab
+   that can confirm it, never a fix; a fix waits for the measurement (maintainer, 2026-12-02).
 4. **Testing (round 4; ruled in the round-4 regroup, recorded here — new, approved):**
    - Affected tests only per lane, and the full suite once at the freeze.
    - **Venue (maintainer, 2026-12-01):** the workstation runs targeted labs that test a prediction or verify a fix
