@@ -9,7 +9,7 @@ that file and its render; nothing is read from an earlier attempt.
       prepare, then run every offline admission check the live run makes first, and compare the local controller image's
       core and deploy labels with the case's commits. FILE, if given, is checked against the
       case instead of the derived admission (a prior attempt's admission is refused).
-  paid_launcher.py launch CASE LANE --proof P --cutoff ISO [--controller-image ...]
+  paid_launcher.py launch CASE LANE --cutoff ISO [--controller-image ...]
       prepare, then exec LANE/run.py. Calls the provider and creates cluster objects: the live phase only.
 
 A refusal exits 2 and prints its code on stderr.
@@ -29,7 +29,7 @@ import case_file
 
 REGISTRY = 'registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@'
 SCRIPTS = ('fleet.py', 'launch_case.py', 'run.py', 'close_resources.py', 'fit.py', 'observe-case.py', 'verify-close.py',
-           'qualify-proof.py', 'case_checks.py', 'prepull-template.json', 'store.yaml')
+           'case_checks.py', 'prepull-template.json', 'store.yaml')
 
 
 class Refused(ValueError):
@@ -110,7 +110,7 @@ def check_admission(given, case, manifest, harness=HERE):
 
 
 def check_case(out, manifest, adm):
-    """The proof-independent checks run.py makes before it touches a provider."""
+    """The checks run.py makes before it touches a provider."""
     import case_checks
     report = json.loads((Path(out) / 'verify.json').read_bytes())
     case = case_checks.selected(manifest, adm['caseName'])
@@ -166,7 +166,6 @@ def main(argv=None):
         if name == 'dry':
             p.add_argument('--admission')
         if name == 'launch':
-            p.add_argument('--proof', required=True)
             p.add_argument('--cutoff', required=True)
     args = parser.parse_args(argv)
     try:
@@ -183,7 +182,7 @@ def main(argv=None):
             check_case(lane / 'render', json.loads((lane / 'render/campaign.json').read_bytes()), adm)
             check_controller_pins(json.loads((lane / 'case.json').read_bytes()))
             os.execv(sys.executable, [sys.executable, '-B', str(lane / 'run.py'), '--output', str(lane / 'render'),
-                                      '--proof', args.proof, '--cutoff', args.cutoff])
+                                      '--cutoff', args.cutoff])
     except (Refused, case_file.CaseError) as error:
         print(str(error), file=sys.stderr)
         return 2

@@ -5,7 +5,6 @@ from datetime import datetime, timedelta
 import hashlib
 import json
 from pathlib import Path
-import runpy
 import shutil
 import socket
 import subprocess
@@ -33,48 +32,19 @@ def do(log, argv, timeout=90):
         subprocess.run(argv, stdout=stream, stderr=subprocess.STDOUT, timeout=timeout, check=True)
 
 
-def preflight(out, proof):
+def preflight(out):
+    """Admission, controller and pins are the case file's (paid_launcher.check_case). The fixture binding (builder receipt
+    <-> manifest, catalogue, encoder, history spec, tenants, layout) was checked when the case rendered
+    (case_file.build_manifest); the restore itself refuses the same mismatches again. No local restore is required."""
     m = launch_case.read(out/'campaign.json')
-    options = m['standard']['freshCopy']
-    # The admission, controller digest and pins are the case file's (paid_launcher.check_case); nothing of attempt 1.
     paid_launcher.check_admission(C, launch_case.read(D/'case.json'), m, Path(C['harness']))
-    case = paid_launcher.check_case(out, m, C)
-    evidence = launch_case.read(proof)
-    proof_checks = runpy.run_path(str(D / 'qualify-proof.py'))
-    admitted, receipt, cleanup = proof_checks['validate'](Path(evidence['receipt']).parent)
-    if receipt['tenants'] != m['standard']['profile']['population']['provisionedTenants']:
-        raise ValueError('PREPAID_FIXTURE_TENANT_COUNT_MISMATCH')
-    if evidence != admitted or admitted['case'] == case['case']:
-        raise ValueError('PREPAID_FIXTURE_EVIDENCE_MISMATCH')
-    case_file = launch_case.read(D/'case.json')
-    if admitted['storageLayout'] != case_file['storageLayout']:
-        raise ValueError('PREPAID_FIXTURE_LAYOUT_MISMATCH')
-    expected = m['standard']['profile']['referencePins']
-    if admitted.get('kind') == 'fixture-files':
-        # The fixture-files restore of the pinned fixture at the case's tenants and streams (qualify-proof.py).
-        proof_checks['bind_files'](admitted, receipt, launch_case.read(case_file['pins']['builder']['receipt']),
-                                   options, m['standard']['profile']['history'])
-        assert options['image'] == launch_case.read(out/'verify.json')['builder']
-        return finish_preflight(out, m, cleanup)
-    observed_image = receipt['observedImageId'].split('@')[-1].removeprefix('containerd://').removeprefix('docker://')
-    observed_history = {key: value for key, value in receipt['history'].items() if key != 'anchorUnixMs'}
-    planned_history = {key: value for key, value in m['standard']['profile']['history'].items() if key != 'anchorUnixMs'}
-    if not (receipt['image'] == options['image'] and receipt['streams'] == options['streams']
-            and observed_image in (options['imageId'], options['image'].rsplit('@', 1)[1])
-            and all(receipt['source'][key] == expected[key] for key in ('core', 'deploy'))
-            and observed_history == planned_history):
-        raise ValueError('PREPAID_FIXTURE_CANDIDATE_MISMATCH')
-    assert options['image'] == launch_case.read(out/'verify.json')['builder']
-    return finish_preflight(out, m, cleanup)
-
-
-def finish_preflight(out, m, cleanup):
+    paid_launcher.check_case(out, m, C)
     host = launch_case.read(out/'campaign-preflight.json')['host']
     mount = Path(fleet.cmd(['findmnt','-T',str(D),'-n','-o','TARGET']).strip()).resolve()
     workspace = D.parents[1]
     if mount not in (workspace, workspace.parent) or shutil.disk_usage(D).free <= host['storeNeededBytes']:
         raise ValueError('WORKSPACE_MOUNT_OR_EVIDENCE_SPACE')
-    return m, cleanup
+    return m
 
 
 def wait_until(check, seconds, message):
@@ -247,13 +217,11 @@ def retry_visible_pools(report, cutoff):
                 print(name, type(error).__name__, file=log)
 
 
-def run(out, proof, cutoff):
-    m, cleaned = preflight(out, proof)
+def run(out, cutoff):
+    m = preflight(out)
     manifest = out/'campaign.json'
     assert not port_in_use() and not (D/'armed.json').exists(), 'CAMPAIGN_ALREADY_STARTED'
     deadline = m['caseDeadlineSeconds']
-    # A local fixture-files proof has no namespace; a Kubernetes one must be gone from this cluster.
-    assert not cleaned['namespace'] or not fleet.cmd(K+['get','namespace',cleaned['namespace'],'--ignore-not-found','-o','name']).strip()
     do('projected-fit.log', PY+[D/'fit.py', out], 90)
     do('preallocation-dry-run.log', K+['apply','--dry-run=server','-f',out/'controller-render.json'], 60)
     classes = {m['standard']['freshCopy']['storageClass']}
@@ -437,7 +405,6 @@ def score(out):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--proof', type=Path)
     parser.add_argument('--cutoff')
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--score', action='store_true')
@@ -448,9 +415,9 @@ def main(argv=None):
     elif args.score:
         return score(args.output)
     else:
-        if not args.proof or not args.cutoff:
-            parser.error('Live runs require --proof and --cutoff')
-        outcome = run(args.output, args.proof, args.cutoff)
+        if not args.cutoff:
+            parser.error('Live runs require --cutoff')
+        outcome = run(args.output, args.cutoff)
         print(json.dumps({'nativeOutcome': outcome, 'providerRetired': True}))
         # The verdict is computed after the provider is retired: it reads only the collected evidence.
         return score(args.output) if outcome == 'scored' else 1

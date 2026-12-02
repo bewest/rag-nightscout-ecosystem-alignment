@@ -7,7 +7,7 @@
 set -euo pipefail
 tool=$1; fixture=$(realpath "$2"); out=$(realpath -m "$3"); streams=$4
 test ! -e "$out"; mkdir -p "$out"; chmod 700 "$out"
-# The paid launcher's restore proof (paid-launcher/qualify-proof.py) binds this tool to the builder receipt's toolImage.
+# The tool image the restore ran, for the record of a local restore.
 printf '%s\n' "$tool" > "$out/tool-image"
 name=${FIXTURE_CONTAINER_NAME:-fixture-restore-$$}; net=$name; pw=$(head -c16 /dev/urandom | od -An -tx1 | tr -d ' \n')
 data=$(mktemp -d "$(dirname "$out")/.pgdata-XXXX")
