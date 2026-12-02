@@ -515,7 +515,7 @@ def density(cfg, role='evaluator'):
 
 def c53_density(cfg):
     """C5(3) as amended 2026-12-02: planned tenants per slice = 0.8 x the largest density that meets T1 at planned peak
-    (p95 <= 2 s, both T1 stages); K = ceil(active / planned). Densities are per mean slice (imbalance 1). Recovery from
+    (p95 <= 2 s, both T1 stages); K = max(2, ceil(active / planned)). Densities are per mean slice (imbalance 1). Recovery from
     a planned restart at that K is reported (recoverS*, against the soft target), never a bound."""
     t0 = cfg['topology']
     N = t0.get('activeTenants', num(t0.get('activeShare'), 1.0) * t0['tenants'])
@@ -540,7 +540,7 @@ def c53_density(cfg):
         d_t1 = largest(lambda per: at(per)['binding']['ratios'][t1] <= 1)
         o = at(d_t1)
         planned = share * d_t1
-        k = int(math.ceil(N / planned - 1e-9))
+        k = max(2, int(math.ceil(N / planned - 1e-9)))   # at least 2 slices per slice role (C5(3), ruling d8f296a7a4)
         c = copy.deepcopy(cfg)
         c['topology'][key] = k
         rec = evaluate(c)['recovery'].get(role, {})
