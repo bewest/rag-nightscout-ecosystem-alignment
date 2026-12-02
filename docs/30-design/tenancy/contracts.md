@@ -399,8 +399,9 @@ restore and node loss leave the capacity run").*
        updates to followers. p95 ≤ 1 s / ≤ 2 s.
      - **T2 common reads:** v1 recent entries and treatments, profile, status, v3 `lastModified` sync. ≤ 1 s / ≤ 2 s.
      - **T3 occasional:** range reads over days or weeks, reports, edits and deletes, catch-up bursts. ≤ 5 s / ≤ 10 s.
-     - **T4 rare:** deep history, restore, rebuild, cold load after restart, K change, a cold start of the whole
-       system. Bounded and reported.
+     - **T4 rare:** deep history, restore, rebuild, cold load after restart, a planned rolling restart, K change, a
+       cold start of the whole system. Bounded and reported; the C5(1) deadline does not gate a planned rolling
+       restart's segment.
    - WAL per tenant-day; bytes per tenant-day at rest; pages per statement; 5xx; CPU and memory per role against
      prediction; convergence signals (C7(6)).
 3. **K sizing.**
@@ -685,7 +686,11 @@ restore and node loss leave the capacity run").*
      block storage, the full workload mix at scale) runs on Kubernetes nodes, prepaid or paid as the case needs. No
      whole-system campaign runs on the workstation: shared cores and host memory make it flaky (K5's host-memory
      exhaustion).
-   - A red control once, in its cheapest form, and only for a new kept gate; none for signals, re-runs or probes.
+   - Code not yet in production (multitenant has no operator yet) is verified by its affected tests and by the one
+     campaign per candidate. A red control is needed only for a new kept gate that protects isolation,
+     authorization, one writer per tenant, restore fencing or the 120 s clinical deadline, once, in its cheapest
+     form. Harness, setup-cost, configuration and reporting changes need none, and neither do signals, re-runs or
+     probes. Briefs do not ask for red controls by default.
    - None for removals, **except** removing a mechanism that protects restore fencing, one writer per tenant, the
      clinical deadline, isolation or authorization: that removal keeps a break-it control
      (`architecture-justified-removal`).
