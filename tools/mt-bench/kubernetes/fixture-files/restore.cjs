@@ -347,7 +347,15 @@ async function main () {
     timings.keysSeconds = (performance.now() - t) / 1000;
     const sealedDomain = c.DOMAINS.find(d => domains[d].sealed);
     const seal = c.app('scripts/seal-devicestatus');
-    if (sealedDomain) await seal.ensurePartitions(db, { namespace: domains[sealedDomain].namespace });
+    // The day partitions belong to the parent's owner, as the deployment's own seal job leaves them: built here as
+    // `postgres` they are unreadable to the seal owner (a member of the table-owner role), whose emptiness read before a
+    // drop then fails 42501 (R6-SHAKEOUT attempt 4, first seal after a UTC day boundary; core seal-devicestatus.js:182).
+    if (sealedDomain) {
+      const parent = domains[sealedDomain].namespace + '.devicestatus_rows';
+      const owner = (await db.query('SELECT pg_get_userbyid(relowner) AS owner FROM pg_class WHERE oid = $1::regclass', [parent])).rows[0].owner;
+      await db.query('SET ROLE "' + owner.replace(/"/g, '""') + '"');
+      try { await seal.ensurePartitions(db, { namespace: domains[sealedDomain].namespace }); } finally { await db.query('RESET ROLE'); }
+    }
     const work = manifest.files.filter(f => f.domain).sort((a, b) => b.rows - a.rows);
     // Staged seal: one unlogged staging table per device-status file, numbered from the heap's resend_order sequence.
     const staging = new Map();
