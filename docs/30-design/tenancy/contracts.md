@@ -559,7 +559,11 @@ single-site MongoDB behaviour is unchanged.*
      basis and history in the execution log.)*
      The cohort's history load runs on the product path: the legacy-move controller in admin starts the loader as its
      child process (`lib/legacy-move/tools.js:84-88`), as the migration login read from admin's existing credential
-     file (no connection string rendered), holding only the restore-mode inserts the load needs; the cohort Job runs
+     file (no connection string rendered), holding the load grant set only: reads and column inserts on the tables the
+     load writes, plus the row locks it takes (seal lock `UPDATE(tenant_id)`, clock floor `UPDATE(last_stamp)`, the
+     resend-order sequence); no UPDATE or DELETE of rows and no view writes (core `insertionGrants` mode `load`, deploy
+     `migration.js`, which revokes the rest on bootstrap). A window repair, which deletes rows, is refused for this
+     login. The cohort Job runs
      only `move.js`, holds no database credential, and the output directory is a scratch volume. *(Ruled 2026-12-01,
      maintainer, M1 (a) as corrected after reading the load path.)*
    - admin (deployment admin API): *Ruled 2026-12-01 (maintainer):* besides its provisioning grants, its database login
@@ -582,11 +586,13 @@ single-site MongoDB behaviour is unchanged.*
      partition DDL. The alternatives were rejected: superuser in an hourly job, or widening the legacy-move migration
      login to table ownership. *Amended 2026-12-01 (maintainer, after R6-D2-DEPLOY measured that the seal owner needs
      `BYPASSRLS`):* the seal owner's reach is narrowed to device-status. The device-status tables get their own
-     NOLOGIN owner role, and the seal owner is a member of that role only. Partitions the job creates are owned by that
-     role (the job sets that role before its DDL). The change is a forward migration that core readiness's owner
-     comparison accepts. **Deferred:** it is owed before the first operator tenant, not at the round-6 cut. Until then
-     the seal owner as built (a member of the table-owner role, with `BYPASSRLS`, deploy `6acaf67`) runs only on lab,
-     fixture and capacity deployments with synthetic data.
+     NOLOGIN owner role (`<prefix>_devicestatus_owner`, no `BYPASSRLS`), which owns the whole device-status catalogue
+     (rows, days, view, seal lock, functions, partitions) and nothing outside it. The seal owner is a member of that role
+     only (INHERIT, SET) and keeps `BYPASSRLS`. The job builds a partition as its own login and hands it to the parent's
+     owner before attaching it. It does not run the DDL under that role, because ATTACH's foreign-key check fails under a
+     role without `BYPASSRLS` (measured, R6-PARTOWN). Deploy provisioning sets the ownership on fresh and existing
+     deployments; no migration changes. Built on core `57f9c49a5` and deploy `0566829` (GRANTS-NARROW); in effect from
+     the image built after the paid launch-1 head.
    - No role gains a grant that a ruling has not named.
 4. **Definer functions** take the tenant from the binding and return keys only. *Amended 2026-11-30 (maintainer, round-6 ruling D5; effective at the round-6 catalogue cut):* `tenant_notification_schedule` is retired: discovery is a plain statement under the outbox login's role-scoped read
    policy. `tenant_notification_mark_ack` (alarm, serving) is unchanged.
