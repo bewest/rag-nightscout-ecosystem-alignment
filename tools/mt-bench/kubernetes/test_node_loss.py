@@ -41,6 +41,7 @@ def placement():
     is elsewhere. b and c are candidates; c has no single-replica collateral, so c wins."""
     pods = [pod('postgres-0', 'pg', 'postgres', containers=('postgres',)),
             pod('realtime-0', 'a', 'realtime'), pod('evaluator-0', 'a', 'evaluator'), pod('k6-x', 'a', 'k6', owner='Job'),
+            pod('api-1', 'a', 'api', owner='ReplicaSet'),
             pod('realtime-1', 'b', 'realtime'), pod('evaluator-1', 'b', 'evaluator'), pod('edge-1', 'b', 'edge', owner='ReplicaSet'),
             pod('realtime-2', 'c', 'realtime'), pod('evaluator-2', 'c', 'evaluator'), pod('api-2', 'c', 'api', owner='ReplicaSet'),
             pod('s3-1', 'd', namespace=STORE, owner='ReplicaSet'), pod('controller', 'd', namespace='bench-control', owner='Job'),
@@ -72,6 +73,32 @@ class Selection(unittest.TestCase):
         pods.append(pod('prometheus-abc', 'c', owner='ReplicaSet'))
         got = nl.select(pods, nodes, namespace=NS, mode='droplet', store_namespace=STORE, eligible={'a', 'b', 'c', 'd'})
         self.assertEqual(got['node'], 'b')
+
+    def test_a_single_replica_vault_socket_edge_or_api_refuses_its_node_and_singletons_are_recorded(self):
+        pods, nodes = placement()
+        pods.append(pod('vault-0', 'c', 'vault'))
+        got = nl.select(pods, nodes, namespace=NS, mode='droplet', store_namespace=STORE, eligible={'a', 'b', 'c', 'd'})
+        self.assertEqual(got['node'], 'b')
+        self.assertIn('carries a single-replica vault pod: vault-0', got['refused']['c'])
+        self.assertEqual({r['name']: r['node'] for r in got['singletons'] if r['component'] in ('vault', 'edge', 'api')},
+                         {'vault-0': 'c', 'edge-1': 'b'})   # api has two replicas: not a singleton
+        self.assertEqual(got['singletonsLost'], ['edge-1'])
+        # a singleton socket-edge or api refuses its node too; admin and ui may share it (reported in singletonsLost)
+        for extra, refused in ((pod('socket-edge-0', 'b', 'socket-edge'), True),
+                               (pod('admin-0', 'b', 'admin'), False), (pod('ui-0', 'b', 'ui'), False)):
+            got = nl.select(pods + [extra], nodes, namespace=NS, mode='droplet', store_namespace=STORE, eligible={'a', 'b', 'c', 'd'})
+            if refused:
+                self.assertEqual(got['status'], 'REFUSED')
+                self.assertIn('carries a single-replica socket-edge pod: socket-edge-0', got['refused']['b'])
+            else:
+                self.assertEqual(got['node'], 'b')
+                self.assertIn(extra['metadata']['name'], got['singletonsLost'])
+        lone_api = [p for p in placement()[0] if p['metadata']['name'] != 'api-1']
+        got = nl.select(lone_api, nodes, namespace=NS, mode='droplet', store_namespace=STORE, eligible={'a', 'b', 'c', 'd'})
+        self.assertIn('carries a single-replica api pod: api-2', got['refused']['c'])
+        self.assertEqual(got['node'], 'b')
+        got = nl.select(lone_api, nodes, namespace=NS, mode='pods', eligible={'c'})
+        self.assertEqual(got['status'], 'REFUSED')   # pods mode would delete the only api
 
     def test_pods_mode_has_no_exclusions_and_records_only_own_pods(self):
         pods, nodes = placement()

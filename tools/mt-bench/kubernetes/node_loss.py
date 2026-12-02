@@ -52,6 +52,8 @@ SLICED = ('realtime', 'evaluator')
 # Run pods that are the harness's own instruments, read from the shake-out's pod names (attempt 5, read-derived): the lab
 # metrics, the followers' synthetic upstream and the connector scorer. A node carrying one is refused in droplet mode.
 HARNESS_PREFIXES = ('prometheus-', 'nightscout-upstream-', 'connector-score-')
+# Single-replica workloads whose loss would cut the clinical path for every tenant: refused on the lost node.
+PROTECTED_SINGLETONS = ('vault', 'socket-edge', 'api')
 POLL_SECONDS = 2.0
 SAVE_SECONDS = 30
 STABLE_SECONDS = 20
@@ -82,6 +84,32 @@ def condition(obj, kind):
 
 def component(pod):
     return ((pod.get('metadata') or {}).get('labels') or {}).get(LABEL)
+
+
+def owner_key(pod):
+    owners = (pod.get('metadata') or {}).get('ownerReferences') or ()
+    if owners and owners[0].get('name'):
+        return owners[0].get('kind'), owners[0]['name']
+    return owner_kind(pod), pod['metadata']['name'].rsplit('-', 1)[0]
+
+
+def singletons(pods, namespace):
+    """The run's long-running pods whose workload has one replica (Jobs and DaemonSets left out), with their nodes."""
+    groups = {}
+    for p in pods:
+        if p['metadata'].get('namespace') == namespace and owner_kind(p) not in ('Job', 'DaemonSet'):
+            groups.setdefault(owner_key(p), []).append(p)
+    return sorted(({'name': p['metadata']['name'], 'workload': '%s/%s' % key, 'component': component(p),
+                    'node': (p.get('spec') or {}).get('nodeName')}
+                   for key, rows in groups.items() if len(rows) == 1 for p in rows), key=lambda r: r['name'])
+
+
+def protected(row, mode):
+    """A singleton the lost node may not carry (coordinator ruling 2026-12-02, until the maintainer decides): Vault,
+    socket-edge and api on the clinical path; admin and ui may share the node and their loss is reported. Pods mode
+    deletes only serving pods, so there only a singleton api counts."""
+    names = ('api',) if mode == 'pods' else PROTECTED_SINGLETONS
+    return row['component'] in names or row['name'].startswith(tuple(n + '-' for n in names))
 
 
 def owner_kind(pod):
@@ -225,6 +253,7 @@ def select(pods, nodes, *, namespace, mode, store_namespace=None, control_namesp
         if node and (pod.get('status') or {}).get('phase') not in ('Succeeded', 'Failed'):
             by_node.setdefault(node, []).append(pod)
     candidates, refused = [], {}
+    single = singletons([p for rows in by_node.values() for p in rows], namespace)
     for node in sorted(by_node):
         here = by_node[node]
         mine = [p for p in here if p['metadata'].get('namespace') == namespace]
@@ -238,6 +267,8 @@ def select(pods, nodes, *, namespace, mode, store_namespace=None, control_namesp
             reasons.append('does not carry both realtime and evaluator')
         collateral = sorted(p['metadata']['name'] for p in mine
                             if component(p) not in SLICED + ('api',) and owner_kind(p) not in ('Job', 'DaemonSet'))
+        reasons += ['carries a single-replica %s pod: %s' % (row['component'] or 'run', row['name'])
+                    for row in single if row['node'] == node and protected(row, mode)]
         if mode == 'droplet':
             for p in here:
                 ns, kind, name = p['metadata'].get('namespace'), owner_kind(p), p['metadata']['name']
@@ -260,13 +291,14 @@ def select(pods, nodes, *, namespace, mode, store_namespace=None, control_namesp
             candidates.append((len(collateral), -(sliced['realtime'] + sliced['evaluator']), node, sliced, collateral))
     if not candidates:
         return {'status': 'REFUSED', 'reason': 'no node carries realtime and evaluator without an excluded pod',
-                'refused': refused}
+                'refused': refused, 'singletons': single}
     candidates.sort()
     _, _, node, sliced, collateral = candidates[0]
     return {'status': 'SELECTED', 'node': node, 'slicedPods': sliced,
             'why': 'carries %d realtime and %d evaluator pods of the run and no excluded pod; fewest other single-replica run '
                    'pods (%d), then most sliced pods, then name' % (sliced['realtime'], sliced['evaluator'], len(collateral)),
-            'collateral': collateral,
+            'collateral': collateral, 'singletons': single,
+            'singletonsLost': [row['name'] for row in single if row['node'] == node],
             'candidates': [row[2] for row in candidates], 'refused': refused,
             'podsOnNode': sorted([{'namespace': p['metadata'].get('namespace'), 'name': p['metadata']['name'],
                                    'component': component(p), 'owner': owner_kind(p), 'uid': p['metadata']['uid']}
