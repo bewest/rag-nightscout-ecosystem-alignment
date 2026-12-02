@@ -21,6 +21,7 @@ output, read-only.
 | `capmodel.py` | The evaluator: `predict`, `k-for-n`, `density`, `db-bind`, `sweep`. |
 | `receipt_drivers.py` | Any K run's receipt to `drivers.json` (statement window, lab TSDB, cAdvisor TSDB, `wal-lsn.jsonl`). |
 | `fit.py`, `backtest.py` | Refit coefficients from a `drivers.json`; leave-one-point-out back-test (`out/backtest-k4.txt` is the K4 reference). |
+| `wal_split.py` | A run's load packet to WAL by statement class and role, LSN per interval, and the steady estimate (floor + one checkpoint's FPI transient). |
 | `mixmap.py` | WM's `client-mix-v1.json` through the key map, with its sourced/assumed labels. |
 | `prediction.py` | The case field `capacityModel: {scenario, overlays}`: `predict` at render (`capacity-prediction.json`), `score` in the K receipt. A convergence signal (C7(6)), never a gate. |
 | `observations/` | The K4 `drivers.json`. Raw run output stays outside Git. |
@@ -146,6 +147,74 @@ The load is the run's own (no peak factor). Source: `scenarios/k5-predictions.ya
 - the evaluator p95 law under EV;
 - the platform factor, which no measurement covers.
 
+## WAL refit from paid launch 2b (2026-12-02; lane WAL-REFIT)
+
+Source: launch 2b's load packet (`statements.jsonl`, `wal-lsn.jsonl`, `write-outcomes.jsonl`; PostgreSQL 16.16,
+`wal_level` replica, data checksums on, `wal_compression` lz4, `checkpoint_timeout` 30 min). Reproduce with
+`python3 wal_split.py <packet>/load`. Figures are measured unless labelled. Raw output stays outside Git.
+
+**Why the receipt read 21.9 MB per active tenant-day against a model of 9.8 (13.9 at the assumed 1.5 peak).** The
+receipt's window (rel 5–580 s, 435.2 MB LSN) held three things the model's steady figure does not:
+
+| part of the window | statement WAL | MB per active tenant-day |
+|---|---|---|
+| the cohort loader (`nsdemo_migration`, 10 tenants × 30 days, 367,102 rows, 545 B per row, 60.0k FPI) | 200.4 MB (47.9 %) | 10.1 |
+| the first ~360 s of a timed checkpoint's full-page images on the clinical tables (redo point at ~rel 220 s) | ~60 MB (read-derived: excess over the floor) | ~3.0 |
+| steady traffic between them | ~158 MB | ~7.9 |
+
+Statement WAL sums to 418.3 MB; LSN adds 4 % (435.2 MB).
+
+The model is not low. Its steady figure is the right quantity; the window measured a different one.
+
+**Steady WAL (measured, method read-derived).** Floor (rel 1702–2005 s: after the evaluator's catch-up, before the next
+redo point, no cohort): 281 kB/s LSN, 8.12 MB per active tenant-day, FPI ~0. One complete checkpoint transient (rel
+217–641 s) adds 69.6 MB of `nsdemo_api` statement WAL above the floor; the second transient (rel ~2020 s) was cut by
+the load's end and ran 15 % above the first over its first 150 s. Floor + one transient spread over 1,800 s =
+**9.2 MB per active tenant-day** (318 kB/s LSN at 2,990 active), against the model's 9.8. Redo to redo (rel 217–2005 s,
+which also holds the cohort tail, the rolling restart and catch-up) gives 10.3, or 8.2 without the cohort's statements.
+
+| class (floor) | share of statement WAL | note |
+|---|---|---|
+| `tenant_consumer_checkpoint` updates (evaluator 3 statements, api `writer-pending-mark`) | 53.4 % | ~1.14 kB per updated row; the largest steady writer |
+| outbox notification state, requests, heads | 17.5 % | |
+| clinical device status rows | 17.0 % | |
+| clinical entries, treatments | 8.5 % | most of their WAL is the checkpoint transient's FPI |
+| write clock, secret audit, other | 3.5 % | |
+
+**Refit (`inputs/overlays/r6-paid-wal.yaml`, scenario `scenarios/r6-paid-3k-walrefit.yaml`):**
+- `api_write` 6,000 → **5,130 B** per accepted write (measured: api statement WAL floor + transient over 27.12 writes/s);
+- `eval_cycle` 3,340 → **3,800 B** per cycle (evaluator + outbox WAL measured, 152.0 kB/s; the cycle count is the
+  model's 40.05/s, read-derived: statements do not count cycles);
+- `base` 2,320 → **1,300 B/s**; `walLsnFactor` stays 1.09 (measured 1.040–1.089 across intervals).
+- Result: 3k nominal **9.5 MB per active tenant-day, 28.5 GB/day**; planned peak 1.5 (assumed) 13.5, 40.3 GB/day
+  (was 9.8 / 29.2 and 13.9 / 41.6). The model's write rate is 28.96/s against the run's 27.1/s, which is why it
+  reads 9.5 where the run measured 9.2.
+
+**Bytes at rest.** The receipt's ~344 KB per tenant-day divided a pgstats sample taken ~2 min before LOADED (05:59:42,
+14,527,601,687 B, during the index rebuild) by 42,270 tenant-days. The first sample after LOADED (06:03:14) holds
+15,581,477,911 B: **368.6 KB per tenant-day**, +0.6 % against R6-PGSIZE's 366.5 KB and −1 % against the storage
+projection's refit. The projection's `bytes.*` need no refit. During the load the database grew 63.9 MB in 1,705 s
+after the cohort (~1.1 MB per active tenant-day); that is unsealed device-status rows and dead row versions before
+the hourly seal and vacuum, the projection's hot-row term, not long-run growth (read-derived).
+
+**What changes for operators (read-derived from the figures above):**
+- The volume rule (C5(6)) is unchanged: its WAL term is 1.5 × `max_wal_size`, and steady WAL per 30-minute checkpoint
+  is ~0.6 GB at 3k nominal and ~0.85 GB at the assumed peak, far under the tier's 8 GB, so checkpoints stay timed.
+  The WAL peak that fills pg_wal is the restore's (R6-PGSIZE 8.24 GB, capped by `max_wal_size`). Tier claims stay
+  3k 300 GiB, 1k 110 GiB.
+- WAL archive and replica traffic: ~28.5 GB/day at 3k nominal (~40 GB/day at the assumed peak), ~9.6 GB/day at 1k.
+  A 7-day point-in-time window holds ~200 GB of archived WAL at 3k nominal.
+- Migrating history writes ~0.67 MB of WAL per migrated tenant-day (one 30-day synthetic cohort), about 1.8 × its
+  bytes at rest. One loader ran at ~2 MB/s, under the ~4.4 MB/s at which 8 GB of WAL fills inside 30 minutes and
+  forces requested checkpoints. At 3k with 50 % × 6 years, migration writes ~2.2 TB of WAL; archive and replica
+  sizing during a migration follow the migration, not steady traffic.
+
+**Not split by this evidence:** FPI bytes per statement (pg_stat_statements gives FPI counts only, so the transient is
+the excess over the floor); the evaluator's cycle count; the second checkpoint transient's full size; dead space over
+months. The steady figure is one run's single floor and single complete transient (n = 1). A whole checkpoint cycle
+with no cohort and no restart would measure the steady figure directly; R6-RECOVERY-DIAG's harness fix (report WAL
+over such an interval, FPI apart) gives it from the next capacity run with no lab.
+
 ## 3. Answers (round-5 delta costs, read-derived; DOKS g- nodes at an ASSUMED platform factor of 1.5; peak 1.5 assumed)
 
 | question | answer (scenario) |
@@ -174,8 +243,8 @@ The load is the run's own (no peak factor). Source: `scenarios/k5-predictions.ya
 - every question in §3.
 
 **Code needed:**
-1. **Refit from any K receipt.** `extract_k4.py` hard-codes K4's paths. The harness `statement_sampler.py` lacks
-   `wal_bytes`, `wal_fpi` and `rows` (WV's sampler has them), so WAL per class cannot be refitted from a harness receipt.
+1. **Refit from any K receipt.** `extract_k4.py` hard-codes K4's paths. The harness statement sampler now records
+   `walBytes`, `walFpi` and `rows` (round-6 paid `statements.jsonl`); `wal_split.py` refits WAL per class from them.
 2. **Resident limit and eviction (C8(4)/(5)).** There is no rebuild-per-miss term. Add `residentShare` and a full-read
    cost per evicted upload. This is small: one driver and one class.
 3. **Evaluator latency under EV.** Refitting s95, S̄ and cs² needs M1 split by dispatch kind and the queue wait (EV
@@ -214,7 +283,8 @@ A Sonnet follow-up can implement this as specified.
 - **The platform factor (1.5 for DOKS g-) and the peak factor (1.5) are assumed.** The 3k and 10k dollars scale with
   both.
 - **K4 is one head, one host and three points**, with realtime saturated at two of them.
-- **WAL is at `wal_level` minimal.** Replica WAL is not modelled.
+- **WAL:** the K4 coefficients are at `wal_level` minimal; the `r6-paid-wal` overlay is fitted at `wal_level` replica
+  (paid launch 2b). Archive and replica traffic are the same bytes; neither is modelled as extra.
 - **PG memory is held at 5.2 GiB.** That is K4's 1k-tier working set; deep-history buffer needs are not modelled.
 - **Evaluator CPU has no per-resident GC term.** Base CPU is fitted at ~1,000 residents per slice. The L3 3k-fixture row
   (1,560 per slice) is an extrapolation.

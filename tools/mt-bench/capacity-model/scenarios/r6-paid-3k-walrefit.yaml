@@ -1,0 +1,11 @@
+# Round-6 paid 3k (as scenarios/r6-paid-3k.yaml on the harness branch, pre-registered) with the launch 2b WAL refit
+# overlay (inputs/overlays/r6-paid-wal.yaml). READ-DERIVED projection from measured coefficients; a signal, never a gate.
+include: [inputs/cost-table.yaml, inputs/fitted-k4r2.json, inputs/overlays/round5-freeze.yaml, inputs/overlays/ev.yaml,
+          inputs/overlays/n1-debounce.yaml, inputs/overlays/gf.yaml, inputs/overlays/do-checkpoint30.yaml,
+          inputs/overlays/r6-paid-wal.yaml,
+          inputs/mixes/k4-looping-v2.yaml, inputs/mixes/k5-delta-additions.yaml, inputs/nodes-do.yaml]
+topology: {tenants: 3000, activeTenants: 2990, kEvaluator: 3, kRealtime: 6, apiReplicas: 2, appNode: g-8vcpu-32gb, pgNode: g-8vcpu-32gb, minAppNodes: 2}
+question: {kind: predict, name: R6-PAID-3K-K3-K6-WALREFIT}
+sweep:
+  - {name: R6-PAID nominal (WAL refit), set: {}}
+  - {name: R6-PAID planned peak 1.5 (assumed; WAL refit), set: {mix.peakFactor: {value: 1.5, label: assumed}}}
