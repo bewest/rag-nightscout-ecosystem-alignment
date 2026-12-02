@@ -353,8 +353,12 @@ async function main () {
     if (sealedDomain) {
       const parent = domains[sealedDomain].namespace + '.devicestatus_rows';
       const owner = (await db.query('SELECT pg_get_userbyid(relowner) AS owner FROM pg_class WHERE oid = $1::regclass', [parent])).rows[0].owner;
-      await db.query('SET ROLE "' + owner.replace(/"/g, '""') + '"');
-      try { await seal.ensurePartitions(db, { namespace: domains[sealedDomain].namespace }); } finally { await db.query('RESET ROLE'); }
+      // Built as the connection's own role (the table owner role is NOBYPASSRLS, so ATTACH's foreign-key validation against the
+      // forced-RLS key table fails 42501 under SET ROLE), then handed to the parent's owner.
+      await seal.ensurePartitions(db, { namespace: domains[sealedDomain].namespace });
+      for (const row of (await db.query(`SELECT c.oid::regclass::text AS child FROM pg_inherits i JOIN pg_class c ON c.oid = i.inhrelid WHERE i.inhparent = $1::regclass AND c.relowner <> (SELECT relowner FROM pg_class WHERE oid = $1::regclass)`, [parent])).rows) {
+        await db.query('ALTER TABLE ' + row.child + ' OWNER TO "' + owner.replace(/"/g, '""') + '"');
+      }
     }
     const work = manifest.files.filter(f => f.domain).sort((a, b) => b.rows - a.rows);
     // Staged seal: one unlogged staging table per device-status file, numbered from the heap's resend_order sequence.
