@@ -76,6 +76,18 @@ class Bands(unittest.TestCase):
         self.assertEqual((by['deep']['acceptedToDeliveredFrame']['p50Ms'], by['shallow']['acceptedToDeliveredFrame']['p50Ms']), (5000, 400))
         self.assertEqual(out['tagCounts'], {'deep': 1, 'shallow': 1})
 
+    def test_a_complete_logged_before_acceptance_is_joined_on_the_stored_stamp(self):
+        # the evaluator completed and logged 0.8 s before the HTTP response reached the driver; the later recheck must not win
+        writes = [(DEEP, 'devicestatus', 7, 10000)]
+        recs = {'evaluator.complete': {DEEP: [(9200, 'e0', {'covered': '500'}), (190000, 'e0', {'covered': '500'})]}}
+        out = stage_split.split(writes, recs, [], None, stored={(DEEP, 'devicestatus', 7): 500})
+        window = out['stages']['acceptedToEvaluatorOutput']['window']
+        self.assertEqual((window['n'], window['maxMs']), (1, 0))
+        self.assertEqual(out['joinedByClock'], 0)
+        # a write with no stored stamp keeps the clock join and is counted
+        clock = stage_split.split(writes, recs, [], None)
+        self.assertEqual((clock['stages']['acceptedToEvaluatorOutput']['window']['maxMs'], clock['joinedByClock']), (180000, 1))
+
     def test_red_control_without_tags_the_split_by_tag_is_unmeasured(self):
         self.assertEqual(self.split(None)['byTag']['verdict'], 'UNMEASURED')
 

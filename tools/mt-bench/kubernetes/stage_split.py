@@ -7,8 +7,11 @@ probe's writes. Here the writes are the driver's accepted writes (the k6 `m7-inp
 reads), and the records are the evaluator and realtime pod logs the case observer follows (<case>/observer/podlogs).
 
   accepted → evaluator output   per accepted write of a traced tenant: the first `evaluator.complete` record of that
-                                tenant at or after acceptance. Grouped per evaluator pod (one pod per slice), which is the
-                                stage K is sized on (C5(3)).
+                                tenant whose `covered` is at or after the write's stored stamp (write-outcomes.jsonl,
+                                field 6[0]); lag max(0, complete.at - acceptedAt), since the evaluator can complete and
+                                log before the HTTP response reaches the driver. A write with no stored stamp falls back
+                                to the first complete at or after acceptance and is counted in `joinedByClock`. Grouped
+                                per evaluator pod (one pod per slice), which is the stage K is sized on (C5(3)).
   accepted → frame sent         the first `realtime.frame` record of that tenant with sent > 0 at or after acceptance
                                 (realtime's own send; traced tenants only).
   accepted → delivered frame    the M3 oracle's rows (m3-latency-rows.jsonl: viewer receipt), every viewed tenant. This
@@ -86,6 +89,36 @@ def first_at_or_after(rows, at, keep=lambda row: True):
     return None
 
 
+def first_covering(rows, stamp):
+    """The first evaluator.complete (when, pod) whose `covered` is at or after STAMP, else None."""
+    for when, pod, row in rows:
+        try:
+            covered = int(row.get('covered'))   # the record carries the stamp as a decimal string
+        except (TypeError, ValueError):
+            continue
+        if covered >= stamp:
+            return when, pod
+    return None
+
+
+def stamps(load):
+    """{(tenant, domain, keyMs): stored stamp} from write-outcomes.jsonl; {} when the file is absent."""
+    out = {}
+    try:
+        stream = open(Path(load) / 'write-outcomes.jsonl')
+    except OSError:
+        return out
+    with stream:
+        for line in stream:
+            try:
+                row = json.loads(line)
+                if isinstance(row[6], list) and row[6] and isinstance(row[6][0], (int, float)):
+                    out[(row[0], row[1], row[2])] = row[6][0]
+            except (ValueError, IndexError, TypeError):
+                continue
+    return out
+
+
 def window(load):
     def read(name):
         try:
@@ -101,8 +134,9 @@ def window(load):
             'cutMs': cut * 1000 if isinstance(cut, (int, float)) and start < cut < end else None}
 
 
-def split(writes, recs, delivered, win, end_ms=None, tags=None):
-    """writes: [(tenant, domain, keyMs, acceptedAtMs, ...)]; recs: records(); delivered: M3 rows. -> stage summary."""
+def split(writes, recs, delivered, win, end_ms=None, tags=None, stored=None):
+    """writes: [(tenant, domain, keyMs, acceptedAtMs, ...)]; recs: records(); delivered: M3 rows;
+    stored: {(tenant, domain, keyMs): stamp} from stamps(), the evaluator join key. -> stage summary."""
     complete = recs.get('evaluator.complete', {})
     frames = recs.get('realtime.frame', {})
     traced = set(complete) | set(recs.get('evaluator.receipt', {}))
@@ -123,16 +157,23 @@ def split(writes, recs, delivered, win, end_ms=None, tags=None):
         late = last is not None and last - at >= DEADLINE_MS
         misses[stage][part][0 if late else 1] += 1
 
-    for tenant, _domain, _key, at, *_ in writes:
+    by_clock = 0
+    for tenant, domain, key, at, *_ in writes:
         if tenant not in traced or not inside(at):
             continue
         part = segment(at)
-        hit = first_at_or_after(complete.get(tenant, ()), at)
+        stamp = (stored or {}).get((tenant, domain, key))
+        if stamp is None:
+            by_clock += 1
+            hit = first_at_or_after(complete.get(tenant, ()), at)
+        else:
+            hit = first_covering(complete.get(tenant, ()), stamp)
         if hit:
-            lags['evaluator'][part].append(hit[0] - at)
+            lag = max(0, hit[0] - at)
+            lags['evaluator'][part].append(lag)
             if part == 'window':
-                per_pod.setdefault(hit[1], []).append(hit[0] - at)
-                tagged('evaluator', tenant, hit[0] - at)
+                per_pod.setdefault(hit[1], []).append(lag)
+                tagged('evaluator', tenant, lag)
         else:
             miss('evaluator', part, at)
         sent = first_at_or_after(frames.get(tenant, ()), at, lambda row: (row.get('sent') or 0) > 0)
@@ -148,6 +189,7 @@ def split(writes, recs, delivered, win, end_ms=None, tags=None):
             if segment(row['acceptedAtMs']) == 'window':
                 tagged('delivered', row.get('tenant'), row['lagMs'])
     out = {'version': 1, 'kind': 'stage-split-v1', 'bandsMs': list(BANDS_MS), 'tracedTenants': len(traced),
+           'joinedByClock': by_clock,
            'clockBasis': 'driver, evaluator and realtime wall clocks; one host on kind, offset not measured across nodes',
            'stages': {}}
     names = {'evaluator': 'acceptedToEvaluatorOutput', 'sent': 'acceptedToFrameSent', 'delivered': 'acceptedToDeliveredFrame'}
@@ -194,7 +236,7 @@ def from_load(load, podlogs, tags=None):
     if rows.is_file():
         delivered = [json.loads(line) for line in rows.read_text().splitlines() if line.strip()]
     win = window(load)
-    out = split(writes, records(podlogs), delivered, win, end_ms=win['endMs'] if win else None, tags=tags)
+    out = split(writes, records(podlogs), delivered, win, end_ms=win['endMs'] if win else None, tags=tags, stored=stamps(load))
     out.update(run=run, driver=counts, window=win)
     evaluator = out['stages']['acceptedToEvaluatorOutput']
     out['verdict'] = evaluator['verdict']   # the stage K is sized on (C5(3)); the others are reported beside it
