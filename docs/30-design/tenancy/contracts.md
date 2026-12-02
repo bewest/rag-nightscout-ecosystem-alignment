@@ -447,7 +447,11 @@ restore and node loss leave the capacity run").*
    - **PostgreSQL:**
      - Resource requests follow typical use, and the scheduler decides placement.
      - One PostgreSQL primary on its own node, grown vertically, with a 1 GiB memory-backed `/dev/shm`.
-     - Its volume covers the measured restore peak with margin, not only the size at LOADED.
+     - Its volume, for operators: max(P12 + 1.5 × WAL peak, (P0 + 1.5 × WAL peak) / 0.70), rounded up to 10 GiB, where
+       P0 and P12 are the projected bytes at rest now and at 12 months; an alert at 70 % used, with online growth.
+       The deploy's tier defaults follow it with no migrated history (3k = 300 GiB, 1k = 110 GiB); operators who
+       migrate history size up from the projection table. A test run sizes its volume from its own measured restore
+       peak instead.
      - Capacity load starts after autovacuum on the large tables and a warm volume.
      - api connections are not added until read latency is within target.
      - `max_connections` comes from the declared connection budget.
@@ -534,7 +538,14 @@ restore and node loss leave the capacity run").*
   p95 gate only (superseded), `round3-evidence-pruned`.
 - **Open:**
   - `k-ladder-before-paid` still places the 3k case on the prepaid pair; C5(4) (`readiness-venue-split`) supersedes it.
-  - The follower census.
+  - The follower census, which sets the production mix.
+  - Inputs to the volume rule that are not yet measured, each of which can change an operator's volume:
+    - dead space over months (the projection assumes 10 %, read-derived); closes from the first operator's
+      monthly table statistics;
+    - the density of migrated history (the projection is an upper bound for a Loop-only roster, +40 % against
+      L-DEEP); closes from the first migration wave's bytes per migrated tenant-day;
+    - the product's own restore peak from a backup (the fixture tool's peak is a harness figure); closes by
+      recording peak disk use in the existing restore drill.
 
 ## <a id="c6-isolation"></a>C6 — Tenancy security and isolation
 
