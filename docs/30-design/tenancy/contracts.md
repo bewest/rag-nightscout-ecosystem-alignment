@@ -424,8 +424,7 @@ restore and node loss leave the capacity run").*
         migrating cohort loading history, the follower pool polling, an unprimed catch-up and a rolling restart.
         Starting from the snapshots is a restore from backup of the snapshots' age, and the age is reported; the
         catch-up clock starts at the run's own evaluator start. A miss is fixed and re-run from the same snapshots.
-     3. *Node loss.* A short run from the same snapshots, gated as C5(6) states. The Kubernetes node-removal timeline
-        is measured first, outside spend.
+     There is no node-loss run: node loss is reported, not gated (C5(6)).
    - **Sizing inputs, not separate qualification:** the round-5 labs (L-DEEP, L-COH, L-RTPROF, L-RTK6, L-EVD) and
      the K5 rerun.
    - **Budget:** the paid readiness sequence is approved up to $20, stopping to report at $15
@@ -440,8 +439,8 @@ restore and node loss leave the capacity run").*
    - The restore seals with the product's own `encode()` from the fixture files (the restore shifts history onto the
      current grid, so sealed bytes cannot be built ahead). Equivalence with the product sealer is checked once per
      sealer identity (sealer code, catalogue, encoder, Node version, restore script).
-   - The restore qualification's snapshots of the fixture's four claims (C5(4)) materialize every capacity and
-     node-loss run of the candidate:
+   - The restore qualification's snapshots of the fixture's four claims (C5(4)) materialize every capacity run of
+     the candidate:
      - they are kept by name, labelled with the fixture id, until the candidate retires, and teardown keeps them;
      - the database is bound to the synthetic Secrets it was seeded with, so those Secrets are kept privately on the
        workstation with the snapshots, never in Git or the evidence store;
@@ -491,8 +490,12 @@ restore and node loss leave the capacity run").*
      - a restore, generation or datastore invalidation closes the tenant's sockets by transport, so the client
        reconnects and receives a full frame, as `STORAGE_CONTINUITY` does. Revocation and tenant removal keep the
        namespace disconnect, which ends the client's reconnect.
-   - **Node loss:** the gated scenario loses one app node of three, with slices spread. C5(1)'s 120 s deadline applies
-     to it. A cold start of the whole system is T4: bounded and reported, not gated.
+   - **Node loss is the platform's concern and is reported, not gated.** Kubernetes and the cloud controller replace
+     a lost node's pods with their defaults; the application adds no eviction, force-delete or lease machinery. A
+     StatefulSet pod is not recreated while its Node object exists, which is what keeps one evaluator writer per
+     slice. Recovery is reported as the measured platform timeline (one-node pool, n = 1: NotReady 51 s, Node
+     deleted 61 s, replacement Ready 114 s after the droplet was deleted) plus the slice's priming time from the
+     capacity run. A cold start of the whole system is T4: bounded and reported, not gated.
    - **Basis (measured, n = 1):**
      - Realtime restart (R6-RTREADY, 3k, K = 6): a rolling restart passes, with the last current frame 63–95 s per
        slice; all six slices at once fail at 204 s.
@@ -536,9 +539,6 @@ restore and node loss leave the capacity run").*
 - **Open:**
   - `k-ladder-before-paid` still places the 3k case on the prepaid pair; C5(4) (`readiness-venue-split`) supersedes it.
   - The follower census.
-  - The Kubernetes node-removal timeline. If replacing a lost slice takes longer than the deadline allows, then
-    shortening eviction or deleting the Node on droplet loss is a one-writer-per-tenant question: the evaluator has
-    no lease.
 
 ## <a id="c6-isolation"></a>C6 — Tenancy security and isolation
 
