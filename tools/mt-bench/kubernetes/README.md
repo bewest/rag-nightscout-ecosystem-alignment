@@ -506,7 +506,7 @@ places and checks readiness of each Pod against `replicas`
 (`ROLE_POD_UNMEASURED` when one is missing), and the load step budgets each Pod
 on its own node. api replicas and realtime or evaluator K>1 need no topology
 extension. Evaluator progress at K>1 asks each ordinal only for the tenants it
-owns under `sha256-modulo-v1` (core `lib/pool-membership/slice.js`); the shares
+owns under `sha256-range-v1` (core `lib/pool-membership/slice.js`); the shares
 together must cover every tenant exactly once. K=1 reads and file names are
 unchanged.
 
@@ -1099,6 +1099,23 @@ labelled contents; `fixture_copy.py delete DIR CONTEXT` ends the fixture (the CS
 the provider snapshots) and retires its catalog entry. `python3 m7-joined/fixture_catalog.py list`
 shows the catalog. Snapshots and restored volumes are billed storage.
 
+**Restore qualification and runs from its capture** (C5(4)(1)-(2), C5(5); `snapshot_store.py`). A case with
+`restoreOnly: {snapshotClass, keepDirectory}` runs the PostgreSQL node and one app node: stores, provision, private
+admin and the primer, no serving roles and no load. `restore_only.py` runs the fresh COPY restore with the disk sampled
+every 10 s (`pg_wal`, base, temp, volume, `pg_stat_database` temp), reads the size at LOADED
+(`storage_parity/postgres-allocation.sql`, per schema), runs `CHECKPOINT`, and lifecycle.py captures the four claims
+as above (Retain contents labelled `nightscout.org/fixture=<run id>`). The controller publishes the capture as
+`snapshot-<run id>` (ConfigMap + Secret) in bench-control; the launcher exports it to `keepDirectory/<run id>/` (0700,
+the only copy of the Secrets) before the campaign close deletes it. `scores/restore-qualification.json` reports restore
+time, peak disk by component, size at LOADED and bytes per tenant-day at rest over the fixture MANIFEST's tenant-days.
+A case with `fromSnapshot: {fixtureId, directory}` imports that directory before the controller starts and clones the
+claims from the capture instead of running the restore Job (PostgreSQL's claim at least the snapshot's size and
+`freshCopy.postgresGiB`); it reads the volume once before the serving roles start (`volume-warm.json`), records the
+snapshot's age (`snapshot-age.json`), starts the catch-up clock at its evaluators' start, and is refused before spend
+when it would end outside the premade partition window (core `scripts/seal-devicestatus.js` `AHEAD_DAYS`) or the
+fixture's clinical window. Teardown lists the named capture as kept and counts any other fixture-labelled content of
+the campaign. Retire it with `fixture_copy.py delete DIR CONTEXT`, then remove the directory.
+
 A fixture built with `history_continuation.derive` carries the `calendar-append-v1` recipe in
 its child key. It reuses the parent's registered physical handles and logical digest, seeks the
 terminal SGV for each tenant and refuses an already occupied tail before posting. The two-day
@@ -1113,3 +1130,39 @@ checked sums against its signed digest. Mutable child data between the two termi
 continuous full-parent audit. An unversioned child key keeps the original series and public
 signatures. Rebuilding or importing that historical child regenerates from its first cycle.
 Routine traffic restores use the registered child attestation.
+
+## Controller-image dependencies check and node CPU signal
+
+`controller-image/build.sh --template` refuses to build unless `<driver.dependencies>/node_modules` exists and its
+`controller-image/tree_digest.py` digest (mode bit, size and sha256 of every file, every link, every directory) equals the
+template's `driver.nodeModules`. A dependencies directory emptied of `node_modules` made a K5 smoke UNMEASURED; a bare
+`npm ci` cannot reproduce the recorded tree (core's `postinstall` client bundle in `node_modules/.cache` and the
+optional dependencies are part of it). Rebuilding the recorded dependencies tree: copy `node_modules` byte for byte
+(`cp -a`, links and modes kept) from a controller image or archive that carries the recorded tree, then run
+`python3 controller-image/tree_digest.py DEPENDENCIES_DIR TEMPLATE/native-run-template.json` and rebuild only when it
+exits 0.
+
+The K receipt's `bindingResource` carries a `nodeCpu` candidate: CPU of every container on the node against the cores
+the node is allotted, from the cluster Prometheus (cAdvisor and kube-state-metrics). The allotment is the cpuset recorded
+in `<case dir>/kind-node-cpuset.txt` (`cpuset=0-8`) when present, else the kubelet's allocatable, which does not see a
+cpuset pin. At 0.8 or more the line adds a placement limitation: roles without CPU limits show no throttling series, so
+this is where a saturated node appears. It is a reported signal, not a gate.
+
+`bindingResource.candidates.hostMemory` reports the host's minimum `MemAvailable` and maximum major-page-fault rate over
+the steady window, read from `<case dir>/host-memory.log`. The cluster Prometheus has no node-level memory series, so the
+launcher runs `python3 host_memory.py <case dir> [interval seconds]` in the background for the run (one line per 10 s by
+default) and stops it afterwards. At `MemAvailable` <= 10 % of `MemTotal` or >= 1,000 major faults/s the line adds a host
+placement limitation (`placementLimitation: true`); the candidate is listed, never ranked and never makes the line
+UNMEASURED. Reported levels, not gates. A run without the sampler shows the candidate UNMEASURED.
+
+Optional memory cap for a local kind node (a recommendation, not a launcher default): a node that can take all of the
+host's memory can push the host into paging (K5 rerun: 2.3 GB available, ~6,600 major faults/s, 5xx in the restart
+segment). `docker update --memory <size> --memory-swap <size> <kind node container>` caps it; choose the size from the
+host's `MemTotal` less what the other lanes and the OS need, and record it beside `kind-node-cpuset.txt`.
+
+Write refusals. A mutation answered 503 `STORAGE_TIMEOUT` or `STORAGE_BUSY` (core `lib/storage/failures.js`: connection
+refusals that committed nothing) is counted refused by the workload; `STORAGE_UNAVAILABLE`, `STORAGE_COMMIT_UNKNOWN`, other
+5xx, timeouts and transport errors stay uncertain. The stored-write gate (`execute.accepted_writes`) resolves uncertain
+writes through the in-cluster readback (`write-outcomes.jsonl`, `write_outcomes.readback_resolution`): PRESENT counts as
+stored, ABSENT as not stored, and the gate is UNMEASURED only for rows the readback cannot resolve (or when an
+acknowledged write is absent).

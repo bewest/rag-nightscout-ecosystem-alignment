@@ -803,7 +803,7 @@ an earlier point whose control was not run.
 New deployment pins that contain `platform-startup.js` require an explicit
 `--tenant-readiness serve` or `--tenant-readiness all`. The resolved configuration,
 diagnostic receipt and frozen serving environments carry that selection. The
-`platform-verify` job calls the private admin API after commission and before API
+`platform-verify` job calls the private admin API after provision and before API
 launch. Its process receives no database or Vault credential. Older deployment
 pins keep their original stage sequence.
 

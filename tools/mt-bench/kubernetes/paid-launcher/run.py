@@ -17,8 +17,6 @@ import launch_case
 from fleet import C, D, K, RUN
 
 PY = [sys.executable, '-B']
-A = D.parent
-TERRA = A / '10k-readiness-20261125/offline-controls'   # score-case.py only
 from case_checks import check_timers
 import close_resources
 import paid_launcher
@@ -42,15 +40,22 @@ def preflight(out, proof):
     paid_launcher.check_admission(C, launch_case.read(D/'case.json'), m, Path(C['harness']))
     case = paid_launcher.check_case(out, m, C)
     evidence = launch_case.read(proof)
-    validate_proof = runpy.run_path(str(D / 'qualify-proof.py'))['validate']
-    admitted, receipt, cleanup = validate_proof(Path(evidence['receipt']).parent)
+    proof_checks = runpy.run_path(str(D / 'qualify-proof.py'))
+    admitted, receipt, cleanup = proof_checks['validate'](Path(evidence['receipt']).parent)
     if receipt['tenants'] != m['standard']['profile']['population']['provisionedTenants']:
         raise ValueError('PREPAID_FIXTURE_TENANT_COUNT_MISMATCH')
     if evidence != admitted or admitted['case'] == case['case']:
         raise ValueError('PREPAID_FIXTURE_EVIDENCE_MISMATCH')
-    if admitted['storageLayout'] != launch_case.read(D/'case.json')['storageLayout']:
+    case_file = launch_case.read(D/'case.json')
+    if admitted['storageLayout'] != case_file['storageLayout']:
         raise ValueError('PREPAID_FIXTURE_LAYOUT_MISMATCH')
     expected = m['standard']['profile']['referencePins']
+    if admitted.get('kind') == 'fixture-files':
+        # The fixture-files restore of the pinned fixture at the case's tenants and streams (qualify-proof.py).
+        proof_checks['bind_files'](admitted, receipt, launch_case.read(case_file['pins']['builder']['receipt']),
+                                   options, m['standard']['profile']['history'])
+        assert options['image'] == launch_case.read(out/'verify.json')['builder']
+        return finish_preflight(out, m, cleanup)
     observed_image = receipt['observedImageId'].split('@')[-1].removeprefix('containerd://').removeprefix('docker://')
     observed_history = {key: value for key, value in receipt['history'].items() if key != 'anchorUnixMs'}
     planned_history = {key: value for key, value in m['standard']['profile']['history'].items() if key != 'anchorUnixMs'}
@@ -60,6 +65,10 @@ def preflight(out, proof):
             and observed_history == planned_history):
         raise ValueError('PREPAID_FIXTURE_CANDIDATE_MISMATCH')
     assert options['image'] == launch_case.read(out/'verify.json')['builder']
+    return finish_preflight(out, m, cleanup)
+
+
+def finish_preflight(out, m, cleanup):
     host = launch_case.read(out/'campaign-preflight.json')['host']
     mount = Path(fleet.cmd(['findmnt','-T',str(D),'-n','-o','TARGET']).strip()).resolve()
     workspace = D.parents[1]
@@ -243,7 +252,8 @@ def run(out, proof, cutoff):
     manifest = out/'campaign.json'
     assert not port_in_use() and not (D/'armed.json').exists(), 'CAMPAIGN_ALREADY_STARTED'
     deadline = m['caseDeadlineSeconds']
-    assert not fleet.cmd(K+['get','namespace',cleaned['namespace'],'--ignore-not-found','-o','name']).strip()
+    # A local fixture-files proof has no namespace; a Kubernetes one must be gone from this cluster.
+    assert not cleaned['namespace'] or not fleet.cmd(K+['get','namespace',cleaned['namespace'],'--ignore-not-found','-o','name']).strip()
     do('projected-fit.log', PY+[D/'fit.py', out], 90)
     do('preallocation-dry-run.log', K+['apply','--dry-run=server','-f',out/'controller-render.json'], 60)
     classes = {m['standard']['freshCopy']['storageClass']}
@@ -257,7 +267,13 @@ def run(out, proof, cutoff):
     hourly = C['appCount']*rates[C['appPool']] + C['pgCount']*rates[C['pgPool']]
     forecast_seconds = 1200 + deadline + 1800
     estimate = forecast_seconds * hourly / 3600 + 1.50
+    if C.get('nodeLoss'):
+        # The node-loss run reads its database from the capacity run's snapshot (C5(5)); without one it does not launch.
+        assert C['nodeLoss'].get('snapshot'), 'NODE_LOSS_SNAPSHOT_UNSET'
+        # Worst case: the pool replaces the lost droplet and the replacement bills one more full app-node hour.
+        estimate += rates[C['appPool']]
     assert estimate <= C['ceilingUsd']
+    snapshot_age(m, forecast_seconds)
     cutoff = datetime.fromisoformat(cutoff)
     assert fleet.now() + timedelta(seconds=forecast_seconds+PICKUP_SECONDS) < cutoff
     fleet.save('live-forecast.json', {'utc':fleet.stamp(), 'hourlyUsd':hourly, 'estimateUsd':estimate,
@@ -285,6 +301,10 @@ def run(out, proof, cutoff):
         try:
             wait_until(port_ready, 60, 'STORE_FORWARD_NOT_READY')
             check_timers(fleet.active_timer, fleet.read('armed.json'), fleet.now(), deadline+PICKUP_SECONDS-300)
+            if m['standard'].get('fromSnapshot'):
+                # The capture's Secrets and manifest, from the workstation's private directory into bench-control under
+                # this campaign's label (deleted by its close); never the evidence store.
+                do('snapshot-import.log', PY+[D/'launch_case.py', 'snapshot-import', manifest], 60)
             do('apply.log', PY+[D/'launch_case.py', 'apply', manifest], 120)
             return collect(manifest, tunnel)
         except (Exception, KeyboardInterrupt):
@@ -320,10 +340,72 @@ def run(out, proof, cutoff):
                 wait_until(check_absence,max(1,left),'PROVIDER_CLEANUP_NOT_VERIFIED_BY_CUTOFF')
 
 
+def snapshot_age(m, run_seconds):
+    """A run from a snapshot: its age at launch, refused before any spend when the run would end outside the premade
+    partition window (C1(3), C5(5)) or the fixture's clinical window (fresh_copy.loaded refuses that in the controller)."""
+    spec = m['standard'].get('fromSnapshot')
+    if not spec:
+        return None
+    import fixture_copy
+    import snapshot_store
+    record = snapshot_store.age(fixture_copy.read_manifest(Path(spec['directory']) / spec['fixtureId']), spec, run_seconds,
+                                int(time.time() * 1000))
+    fleet.save('snapshot-age.json', record)
+    snapshot_store.require_inside(record)
+    assert record['insideClinicalWindow'], 'SNAPSHOT_OUTSIDE_CLINICAL_WINDOW'
+    return record
+
+
+def score_restore_only(pickup):
+    """The restore qualification's report (restore_only.summarize). Exit 0 when the snapshot was captured."""
+    import restore_only
+    case = json.loads((D/'case.json').read_text())
+    report = restore_only.summarize(pickup, case['pins']['builder']['receipt'])
+    (D/'scores').mkdir(exist_ok=True)
+    (D/'scores'/'restore-qualification.json').write_text(json.dumps(report, indent=1) + '\n')
+    print(json.dumps(report, indent=1))
+    return 0 if report['captured'] else 1
+
+
+def node_loss_actor(stop):
+    """The standalone node-loss run's workstation side (node_loss.Actor, droplet mode): waits for the controller's armed
+    marker in the evidence store, deletes one app node's droplet through the provider (fleet.delete_droplet), and records
+    the timeline in node-loss-event.json. A replacement droplet is recorded by fleet.nodes (worker-ids.json) for custody."""
+    import threading
+    import node_loss
+    spec = {k: v for k, v in C['nodeLoss'].items() if k != 'snapshot'}
+    store = evidence_store()
+    key = node_loss.marker_key(RUN, C['caseName'])
+
+    def marker():
+        try:
+            return json.loads(store.get(key))
+        except Exception:
+            return None
+    last = [0.0]
+
+    def record_nodes():
+        if time.monotonic() - last[0] >= 30:
+            last[0] = time.monotonic()
+            with (D/'node-loss-nodes.log').open('a') as log:
+                print(fleet.stamp(), fleet.cmd([sys.executable, '-B', str(D/'fleet.py'), 'nodes'], timeout=60).strip(), file=log)
+    eligible = {name for name, row in fleet.read('worker-ids.json').items() if row['pool'] == C['appPool']}
+    actor = node_loss.Actor(spec, kube=lambda argv: fleet.cmd(K + argv, timeout=60), marker=marker,
+                            save=lambda doc: fleet.save(node_loss.EVENT, doc), namespace=close_resources.NS,
+                            store_namespace=C['storeNamespace'], eligible=eligible, delete_droplet=fleet.delete_droplet,
+                            record_nodes=record_nodes, stop=stop)
+    thread = threading.Thread(target=actor.run, daemon=True)
+    thread.start()
+    return thread
+
+
 def collect(manifest, tunnel):
     with (D/'observer-process.log').open('ab') as log:
         monitor = subprocess.Popen(PY+[D/'observe-case.py'], stdout=log, stderr=subprocess.STDOUT)
     launch = PY+[D/'launch_case.py']
+    import threading
+    loss_stop = threading.Event()
+    loss = node_loss_actor(loss_stop) if C.get('nodeLoss') else None
     try:
         stop = datetime.fromisoformat(fleet.read('armed.json')['retireAt'])
         while fleet.now() < stop - timedelta(seconds=PICKUP_SECONDS):
@@ -352,30 +434,41 @@ def collect(manifest, tunnel):
             do('collect-final.log', launch+['collect', manifest], pickup_timeout(stop, RESCUE_SECONDS, PICKUP_SECONDS))
             report = fleet.read('collect-final.log')
         assert not report['failures'] and not report['kept'] and not report['pending']
+        if json.loads(manifest.read_bytes())['standard'].get('restoreOnly'):
+            # Before the close deletes them: the capture's manifest and Secrets to restoreOnly.keepDirectory, only there.
+            do('snapshot-export.log', PY+[D/'launch_case.py', 'snapshot-export', manifest], pickup_timeout(stop, RESCUE_SECONDS, 120))
         do('native-close.log', launch+['close', manifest], pickup_timeout(stop, RESCUE_SECONDS, 120))
         return report['collected'][C['caseName']]
     finally:
         (D/'observation-ended').touch()
+        loss_stop.set()
+        if loss is not None:
+            loss.join(timeout=30)
         monitor.terminate()
         monitor.wait(timeout=15)
 
 
 def score(out):
+    """The run's C5(1) verdict (k_receipt.collected): the collected attempt's seal checked, then the gate lines from the
+    offline sources, written to the pickup as k-receipt.json and to scores/c5-verdict.txt. Exit 0 only on PASS."""
+    import k_receipt
     pickup = D/'collected'/C['caseName']/'attempt-1'
-    seal = fleet.read(str(pickup.relative_to(D)/'SEAL.json'))
-    assert seal['status'] == 'scored' and seal['files']['runtime/fresh-copy-receipt.json']
-    samples = [json.loads(line) for line in (D/'clock-samples.jsonl').read_text().splitlines()]
-    clock = max(sample['worstPairBoundMs'] for sample in samples)
-    do('score.log', PY+[TERRA/'score-case.py','--manifest',out/'campaign.json','--case',C['caseName'],
-                        '--pickup',pickup,'--out',D/'scores','--clock-bound-ms',str(clock)], 1200)
-    result=fleet.read('scores/summary.json')
-    sockets=fleet.read('scores/steady-all-sockets.json')
-    assert result['httpVerdict'] == result['m1']['verdict'] == 'PASS'
-    assert result['storageRefusals']['verdict']=='OBSERVED' and not any(result['storageRefusals']['byCode'].values())
-    assert result['m1']['accepted'] == result['m1']['stored'] and not result['m1']['uncertain']
-    assert sockets['pairLatencyMs']['max'] + clock <= 120000
-    assert all(domain['within120000Ms'] == domain['matched'] and not domain['censored'] and not domain['unmatched']
-               for domain in result['allViewerDomains'].values())
+    if json.loads((D/'case.json').read_text()).get('restoreOnly'):
+        return score_restore_only(pickup)
+    receipt = k_receipt.collected(pickup, json.loads((D/'case.json').read_text()))
+    (D/'scores').mkdir(exist_ok=True)
+    (D/'scores'/'c5-verdict.txt').write_text('\n'.join(k_receipt.lines(receipt)) + '\n')
+    print('\n'.join(k_receipt.lines(receipt)))
+    ok = receipt['verdict'] == 'PASS' and receipt['seal']['status'] == 'scored'
+    if C.get('nodeLoss'):
+        # The node-loss verdict, scored on its own over the lost slices' tenants (node_loss.receipt), after the run's.
+        import node_loss
+        event = json.loads((D/node_loss.EVENT).read_text()) if (D/node_loss.EVENT).is_file() else None
+        doc = node_loss.receipt(pickup, json.loads((D/'case.json').read_text()), event, receipt)
+        (D/'scores'/'c5-nodeloss-verdict.txt').write_text('\n'.join(node_loss.lines(doc)) + '\n')
+        print('\n'.join(node_loss.lines(doc)))
+        ok = ok and doc['verdict'] == 'PASS'
+    return 0 if ok else 1
 
 
 def main(argv=None):
@@ -390,13 +483,14 @@ def main(argv=None):
     if args.rescue:
         rescue()
     elif args.score:
-        score(args.output)
+        return score(args.output)
     else:
         if not args.proof or not args.cutoff:
             parser.error('Live runs require --proof and --cutoff')
         outcome = run(args.output, args.proof, args.cutoff)
         print(json.dumps({'nativeOutcome': outcome, 'providerRetired': True}))
-        return 0 if outcome == 'scored' else 1
+        # The verdict is computed after the provider is retired: it reads only the collected evidence.
+        return score(args.output) if outcome == 'scored' else 1
 
 
 if __name__ == '__main__':

@@ -544,12 +544,12 @@ export function r_status () {
 
 // Bounded per-shape HTTP status and outcome counters. Never retain body, URL or error text.
 // classifier:begin (unit-tested by m7-joined/write-classifier.test.cjs, which evaluates this block)
-// A typed storage refusal that committed nothing: HTTP 503 whose JSON body is {"error":"STORAGE_TIMEOUT"}
-// (core lib/server/tenant-app/storage-unavailable.js; the PostgreSQL statement missed its local deadline, "the
-// transaction was not committed"). STORAGE_COMMIT_UNKNOWN (a lost COMMIT reply) and every other 5xx stay uncertain.
+// A typed storage refusal that committed nothing: HTTP 503 whose JSON body is {"error":"STORAGE_TIMEOUT"} (the PostgreSQL
+// statement missed its local deadline) or {"error":"STORAGE_BUSY"} (no pooled client came free; core lib/storage/failures.js
+// lists both as "PostgreSQL connection refusals that committed nothing", answered by lib/server/tenant-app/storage-unavailable.js). STORAGE_COMMIT_UNKNOWN (a lost COMMIT reply) and every other 5xx stay uncertain.
 // Only the code is read from the body, nothing else is retained. The write-outcome readback (kubernetes/write_outcomes.py)
 // stays the check: a refused write whose row is present is `refused-document-stored`.
-const UNCOMMITTED_REFUSALS = ['STORAGE_TIMEOUT'];
+const UNCOMMITTED_REFUSALS = ['STORAGE_TIMEOUT', 'STORAGE_BUSY'];
 function uncommittedRefusal(response) {
   if (!response || response.status !== 503 || typeof response.body !== 'string' || response.body.length > 512) return false;
   try { const v = JSON.parse(response.body); return UNCOMMITTED_REFUSALS.includes(v && (v.error || v.code)); } catch (e) { return false; }

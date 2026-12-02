@@ -696,6 +696,10 @@ def execute(d, c, objects, client, load=False, recovery=False):
     k.write(out / 'before.json', before)
     k.write(out / 'driver.json', readback)
     backlog = None
+    cohort_plan = cohort_sites = None
+    if load and settings.get('cohortMove'):
+        # The migrating cohort (cohort_move.py): its sites ride the connector lab's synthetic upstream.
+        k.need(c.get('connectors'), 'COHORT_MOVE_NEEDS_THE_CONNECTOR_UPSTREAM')
     if load and settings.get('catchupGate') is not None:
         admitted = wait_for_catchup(d, out, c, objects, client, settings["catchupGate"])
         backlog = start_backlog_sampler(d, out, c, objects, client, settings["catchupGate"], admitted)
@@ -705,7 +709,14 @@ def execute(d, c, objects, client, load=False, recovery=False):
         import stage as connector_stage
         inventory = json.loads((d / 'inventory.json').read_text())
         placement = dict(inventory.get('placement') or {}, imagePullSecrets=inventory.get('imagePullSecrets') or [])
-        connector_stage.start(client.call, c, tenants, out, placement=placement)
+        pod, container = k.selected_pod(c, k.active_baseline(d), 'postgres')
+        if settings.get('cohortMove'):
+            # Admin's cohort Secret (roots and legacy environments) before the upstream serves the cohort's sites.
+            import cohort_move
+            cohort_plan, cohort_sites = cohort_move.start(client.call, c, out, settings['cohortMove'], c['connectors']['image'], placement, None)
+        connector_stage.start(client.call, c, tenants, out, placement=placement,
+                              read_sql=lambda query: k.postgres_read(client, pod, container, query, timeout=120),
+                              cohort_sites=cohort_sites)
     capture_bookend(d, out, c, objects, client, 'progress-before')
     runid = stage_runid(c, name)
     (out / 'runid').write_text(runid)
@@ -734,7 +745,7 @@ def execute(d, c, objects, client, load=False, recovery=False):
     if count is not None:
         members = int(count)
         owners = out / 'viewer-owners.json'
-        k.write(owners, {'rule': 'sha256-modulo-v1', 'members': members,
+        k.write(owners, {'rule': 'sha256-range-v1', 'members': members,
                          'byTenant': {row['id']: plannable.bucket(row['id'], members) for row in rows}})
         argv += ['--viewerOwners', str(owners)]
     setup = settings.get('setupSeconds', 310)
@@ -765,6 +776,8 @@ def execute(d, c, objects, client, load=False, recovery=False):
     cancel = threading.Event()
     midpoint_failure = []
     restarter = None
+    loss_thread = None
+    cohort_actor = None
     wal = statements = None
     def capture_midpoint():
         while not cancel.wait(.1):
@@ -825,6 +838,10 @@ def execute(d, c, objects, client, load=False, recovery=False):
                 ordinary = looping_driver.annotate(c['history'], tenants, ordinary)
             env['TENANTS_FILE'] = str(jwt_tenants.write(out / 'k6-tenants.private.json', ordinary))
             load_process_started = time.time()
+            if cohort_plan is not None:
+                import cohort_move
+                cohort_actor = cohort_move.Actor(client.call, cohort_plan, c['namespace'], c['connectors']['image'],
+                                                 {c['ownerLabel']: c['runId']}, out, placement).start(load_process_started)
             if settings.get('rollingRestart'):
                 import rolling_restart
                 def settle():
@@ -833,6 +850,17 @@ def execute(d, c, objects, client, load=False, recovery=False):
                     k.write(d / 'restart.json', {'role': 'rolling-restart', 'status': 'OBSERVED', 'before': initial, 'after': after,
                                                  'startedAt': time.time(), 'endedAt': time.time(), 'persistentRecovery': 'NOT_EXERCISED'})
                 restarter = rolling_restart.start(settings['rollingRestart'], client, out, cancel, settle)
+            if settings.get('nodeLoss'):
+                # The standalone node-loss run (node_loss.py): arm at eventAtSeconds, follow the pods; the workstation acts.
+                import node_loss
+                def loss_settle():
+                    initial = k.document(d / 'observation.initial.json')
+                    after = k.observe(c, objects, client, initial, measure_actors=c.get('nativeLoad') is not None)
+                    k.write(d / 'restart.json', {'role': 'node-loss', 'status': 'OBSERVED', 'before': initial, 'after': after,
+                                                 'startedAt': time.time(), 'endedAt': time.time(), 'persistentRecovery': 'NOT_EXERCISED'})
+                loss_cancel = threading.Event()
+                loss_thread = node_loss.start(settings['nodeLoss'], client, out, loss_cancel, begin=load_process_started,
+                                              settle=loss_settle)
             if 'driverPlan' in settings:
                 if c.get('nativeLoad') is not None:
                     import native_join
@@ -866,6 +894,10 @@ def execute(d, c, objects, client, load=False, recovery=False):
                 k.write(out/'probe-exit.json', {'verdict':'UNMEASURED', 'code':'K8S_PROBE_DRAIN_DEADLINE',
                                                 'returncode':process.returncode})
             reported = probe_drain(out / 'probe.json')
+            if loss_thread is not None:
+                # The load has ended: stop following pods and write the final record before the evidence closes.
+                loss_cancel.set()
+                loss_thread.join(timeout=30)
             if restarter is not None:
                 restarter.join(timeout=60)
                 try:
@@ -907,6 +939,16 @@ def execute(d, c, objects, client, load=False, recovery=False):
                 # Independent clinical evidence survives a missing writer receipt or storage mismatch.
                 findings = getattr(error, 'oracleFindings', None)
             observer.finish(out, drain_end=drain_end, storage=findings)
+            if cohort_actor is not None:
+                # The cohort Job ends on its own deadline; the drain waits for it no longer than the case allows.
+                cohort_actor.finish(time.time() + max(0, min(k.deadline(c) - 300, cohort_plan['spec']['deadlineSeconds'])))
+            if settings.get('catchupAlarms'):
+                # C5(1) gate on the alarm subset (catchup_alarms.py): one read at drain end; judged in assess_stage.
+                import catchup_alarms
+                pg_pod, pg_container = k.selected_pod(c, k.active_baseline(d), 'postgres')
+                catchup_alarms.record(out, c.get('catchupAlarms'), (c.get('freshCopy') or {}).get('receipt'),
+                                      load_started * 1000 if isinstance(load_started, (int, float)) else None, c['completion'],
+                                      lambda query: k.postgres_read(client, pg_pod, pg_container, query, timeout=120))
         midpoint.join(timeout=min(60, k.deadline(c)))
         if midpoint_failure:
             raise midpoint_failure[0]
@@ -939,6 +981,8 @@ def execute(d, c, objects, client, load=False, recovery=False):
         raise
     finally:
         cancel.set()
+        if loss_thread is not None:
+            loss_cancel.set()
         stop_process(process)
         finish_backlog_sampler(out, backlog)
         if wal is not None:
@@ -1059,10 +1103,20 @@ def accepted_writes(out, c, values, metrics=None):
     k.need(known, 'ACCEPTED_WRITE_UNMEASURED', 'UNMEASURED')
     import rolling_restart
     rolling_restart.segment_signals(out)
-    k.need((counts.get('uncertain') == 0 or rolling_restart.window_clean(out)) and counts.get('accepted') == counts.get('stored'),
+    # Uncertain writes (a 5xx that does not say whether the row committed) are resolved by the in-cluster readback
+    # (write-outcomes.jsonl): the gate then measures stored writes. It stays UNMEASURED for rows the readback cannot resolve.
+    import write_outcomes
+    seen = write_outcomes.readback_resolution(out)
+    resolved = seen is not None and seen['unresolved'] == 0 and seen['acceptedAbsent'] == 0
+    ordinary_resolved = resolved and seen['uncertain']['ordinary'] == counts.get('uncertain')
+    extra = seen['uncertainPresent']['ordinary'] if ordinary_resolved else 0
+    k.need((counts.get('uncertain') == 0 or rolling_restart.window_clean(out) or ordinary_resolved) and counts.get('accepted') + extra == counts.get('stored'),
            'WORKLOAD_WRITE_UNCERTAIN', 'UNMEASURED')
     ledger = k.document(out / 'probe-accounting.json')
-    k.need(sum(r['accepted'] for r in ledger['byTenant'].values()) > 0 and all(r['uncertain'] == r['refused'] == r['pending'] == 0 for r in ledger['byTenant'].values()), 'ACCEPTED_WRITE_UNMEASURED', 'UNMEASURED')
+    probe_rows = ledger['byTenant'].values()
+    probe_clear = all(r['uncertain'] == r['refused'] == r['pending'] == 0 for r in probe_rows)
+    probe_resolved = resolved and all(r['pending'] == 0 for r in probe_rows) and seen['uncertain']['probe'] == sum(r['uncertain'] for r in probe_rows)
+    k.need(sum(r['accepted'] for r in probe_rows) > 0 and (probe_clear or probe_resolved), 'ACCEPTED_WRITE_UNMEASURED', 'UNMEASURED')
     return counts
 
 
@@ -1226,6 +1280,15 @@ def assess_stage(d, out, c, objects, client):
         state = delivered.get('verdict', 'UNMEASURED')
         if state != 'PASS':
             errors.append(k.Refused('K8S_PROBE_DELIVERED_'+state, state))
+    if out.name == 'load' and c.get('workload', {}).get('catchupAlarms'):
+        # C5(1) (maintainer ruling 2026-12-01): the alarm subset's handoffs during the unprimed catch-up (catchup_alarms.py).
+        import catchup_alarms
+        alarms = k.document(out/catchup_alarms.RECORD) if (out/catchup_alarms.RECORD).is_file() else \
+            {'verdict': 'UNMEASURED', 'reason': 'no ' + catchup_alarms.RECORD}
+        summary['catchupAlarms'] = alarms
+        refused = catchup_alarms.refusal(alarms)
+        if refused:
+            errors.append(k.Refused(*refused))
     summary['clinical'].update(clinical_detail)
     if out.name == 'load' and 'code' in summary['loadFunctionalChecks'] and (out/'load-functional.json').is_file():
         summary['loadFunctionalChecks'] = {**k.document(out/'load-functional.json'), **summary['loadFunctionalChecks']}

@@ -47,7 +47,7 @@ def execute(label,args,deadline=1800):
             result=subprocess.run([str(x) for x in args],stdout=f,stderr=subprocess.STDOUT,timeout=remaining)
         except subprocess.TimeoutExpired:
             # A diagnostic stop, not a verdict: report where the stage was and keep the namespace for diagnosis.
-            stage_bounds.stop_if_bound(stage,stop,remaining,runtime,began,path.read_text(errors='replace')[-300:],str(path))
+            stage_bounds.stop_if_bound(stage,stop,remaining,runtime,began,path.read_text(errors='replace')[-300:],str(path),kubectl=kub)
             raise
     if result.returncode:
         if label == 'load' and point and phase_actors.scored_failure(packet):
@@ -149,7 +149,7 @@ try:
         write(live/'populated-history.json', prepare_history(m['profile']['history'], tenants, cfg['baseUrl'],
                                                             sql, until, 0))
         raise SystemExit(0)
-    if control.get('fixture', {}).get('mode') == 'restore' and m['profile']['history'] != BASELINE:
+    if control.get('fixture', {}).get('mode') == 'restore' and m['profile']['history'] != BASELINE and 'fromSnapshot' not in control:
         cfg['restoredHistory'] = True
         # Reuse runs no history census: the fixture record's import-time readback digest stands for it.
         record = read(Path(control['fixture']['directory'])/'fixture.json')
@@ -177,6 +177,50 @@ try:
         if first['rosterSha256'] != sha(roster) or list(fresh_copy.identity(kub, e['runId'])) != first['identity']:
             raise ValueError('K8S_FRESH_COPY_DATABASE_OR_ROSTER_CHANGED')
         cfg['freshCopy'] = first
+    elif 'fromSnapshot' in control:
+        # C5(4)(2): the four claims are clones of the restore qualification's capture; no restore Job runs. Its receipt
+        # stands for this run's, with this run's namespace, PostgreSQL Pod and source, and the catch-up clock from this
+        # run's evaluator start (fresh_copy.from_snapshot). Outside the premade partition window (C1(3)) the run stops.
+        import fresh_copy, fixture_copy, snapshot_store
+        native = json.loads(subprocess.check_output(kub + ['get', 'job', 'k6', '-o', 'json'], timeout=15))
+        if (native['metadata']['labels'].get('nightscout.org/run-id') != e['runId']
+                or native['spec'].get('suspend') is not True or native.get('status', {}).get('startTime')):
+            raise ValueError('K8S_FRESH_COPY_DRIVER_EARLY')
+        uids = fresh_copy.identity(kub, e['runId'])
+        if uids[0] != uid:
+            raise ValueError('K8S_FRESH_COPY_NAMESPACE_CHANGED')
+        manifest = fixture_copy.read_manifest(control['fixture']['directory'])
+        source_info = control['fromSnapshot']
+        if manifest['fixtureId'] != source_info['fixtureId']:
+            raise ValueError('K8S_FROM_SNAPSHOT_FIXTURE_ID')
+        record = snapshot_store.require_inside(snapshot_store.age(manifest, source_info, max(0, until - time.time()),
+                                                                  int(time.time() * 1000)))
+        warm = read(runtime/'volume-warm.json') if (runtime/'volume-warm.json').is_file() else {'status': 'UNMEASURED'}
+        pods = json.loads(subprocess.check_output(kub + ['get', 'pods', '-l', 'app.kubernetes.io/component=evaluator,nightscout.org/run-id=' + e['runId'],
+                                                         '-o', 'json'], timeout=15))['items']
+        starts = [dt.datetime.fromisoformat(s['state']['running']['startedAt'].replace('Z', '+00:00')).timestamp()
+                  for p in pods for s in p.get('status', {}).get('containerStatuses', []) if 'running' in s.get('state', {})]
+        if not pods or len(starts) < len(pods):
+            raise ValueError('K8S_FROM_SNAPSHOT_EVALUATOR_START')
+        pins = dict(pair, harness=k.instrument()['commit'])
+        options = control['freshCopy']
+        receipt = fresh_copy.from_snapshot(manifest['restore'], uids, pins, int(max(starts) * 1000),
+                                           dict(record, warm=warm, evaluatorPods=len(pods)))
+        fresh_copy.loaded(receipt, options, m['profile'], pins, uids, until)
+        alarms = m['profile']['workload'].get('catchupAlarms')
+        if alarms is not None:
+            enabled = manifest.get('catchupAlarms')
+            if not (enabled and enabled.get('spec') == __import__('catchup_alarms').validate(alarms)):
+                raise ValueError('K8S_FROM_SNAPSHOT_CATCHUP_ALARMS_CHANGED')
+            cfg['catchupAlarms'] = enabled
+            write(live/'catchup-alarms-enable.json', enabled)
+        write(live/'snapshot-age.json', receipt['snapshot'])
+        cfg['freshCopy'] = {'options': options, 'source': pins, 'rosterSha256': sha(roster),
+                            'receipt': receipt, 'identity': list(uids)}
+        if inside is not None:
+            fixture.read_roster(kub, primer, inventory, runtime/'connector-reader', cfg['tenants'], until, location, None, inside)
+            k.need(plan_file.is_file(), 'CONNECTOR_PLAN_MISSING')
+            cfg['connectors']['planFile'] = str(plan_file)
     elif 'freshCopy' in control:
         import fresh_copy
         if read(runtime/'fixture.json')['reuse'] == 'reused':
@@ -192,6 +236,21 @@ try:
         options = control['freshCopy']
         pins = dict(pair, harness=k.instrument()['commit'])
         roster_sha = sha(roster)
+        alarms = m['profile']['workload'].get('catchupAlarms')
+        if alarms is not None:
+            # The alarm subset (catchup_alarms.py, C5(1) gate): timeago alerts through admin's environment PUT, before the
+            # restore, while the tenants hold no clinical data, so the catch-up after the restore's pending mark is unprimed.
+            import catchup_alarms, tenant_sets
+            sys.path.insert(0, str(K/'connectors'))
+            import stage as connector_stage
+            sets = m['profile']['population'].get('sets')
+            tail = tenant_sets.ordinals(tenant_sets.validate(sets, len(tenants))['import']) if sets else []
+            inv = read(d/'inventory.json')
+            placement = dict(inv.get('placement') or {}, imagePullSecrets=inv.get('imagePullSecrets') or [])
+            cfg['catchupAlarms'] = catchup_alarms.enable(connector_stage.kubectl_call(kub), catchup_alarms.subset(tenants, alarms['share'], tail),
+                                                         alarms, ns, e['images']['app'], {cfg['ownerLabel']: e['runId']}, placement,
+                                                         seconds=max(60, min(900, int(until - time.time()))))
+            write(live/'catchup-alarms-enable.json', cfg['catchupAlarms'])
         result = fresh_copy.run(execute, options, m['profile'], d/'inventory.json', roster, pins,
                                 cfg['completion'], cfg['context'], live)
         if fresh_copy.identity(kub, e['runId']) != uids or sha(roster) != roster_sha:

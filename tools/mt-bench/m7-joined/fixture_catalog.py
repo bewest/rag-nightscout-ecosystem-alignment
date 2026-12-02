@@ -6,7 +6,10 @@ is what decides whether a restore can stand in for a fresh seed:
     tenants          provisioned tenant count
     seed             fixture seed name (default "default"); a new name forces an independent copy
     schema           git tree id of the core `migrations/` directory at the image's core commit
-    image            application image id (the config digest, the same on Compose and Kubernetes)
+    image            application image id (the config digest, the same on Compose and Kubernetes). Interim: no reuse
+                     crosses images until the existing-deployment bootstrap converges (execution log, "Ruling, fixture
+                     identity is the data spec", 2026-12-02, item 3); `schema` is redundant with it and kept so keys stay
+                     equal to the ones the pre-HARNESS-PINS harness branches write to the same catalog
     postgresImage    PostgreSQL image id (the data directory format)
     transport        input transport, "pgstream" or "writer-driven" (legacy snapshots: pgstream)
     history          populated-history spec, or null for the ordinary seed

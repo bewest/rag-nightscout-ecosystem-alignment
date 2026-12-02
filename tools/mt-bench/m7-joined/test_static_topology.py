@@ -32,6 +32,31 @@ def manifest(k=2,n=2):
             'staticTopology':{'kind':s.KIND,'workers':k}}
 
 
+def writer_config():
+    """Two static workers under the writer overlay (deploy writer-driven.js ordinal addresses and target settings)."""
+    from test_role_instances import config as role_config
+    cfg=role_config()
+    for name,row in cfg['services'].items():
+        if name.startswith(('evaluator','realtime')):row['restart']='unless-stopped'
+    # The map as deploy c021212 static-ownership.js renders it (ordinal peer aliases).
+    cfg['services']['socket-edge']={'command':s.EDGE_COMMAND,'restart':'unless-stopped','environment':{
+        'NS_REALTIME_STATIC_COUNT':'2','NS_REALTIME_STATIC_ROUTE_MAP':json.dumps({'version':1,'rule':'sha256-range-v1','count':2,
+            'upstreams':['http://realtime-0.realtime-peers:1339/','http://realtime-1.realtime-peers:1339/']})}}
+    # The writer overlay's ordinal addresses and target settings (deploy writer-driven.js).
+    settings={'NS_INPUT_TRANSPORT':'writer-driven','NS_EVALUATOR_SLICES':'2','NS_REALTIME_SLICES':'2',
+              'NS_EVALUATOR_SLICE_URL':'http://evaluator-{i}.evaluator:19002/','NS_REALTIME_SLICE_URL':'http://realtime-{i}.realtime-peers:19003/'}
+    cfg['services']['tenant-admin']={'environment':{}}
+    for name,row in cfg['services'].items():
+        if name=='socket-edge':continue
+        row['environment'].update(settings)
+    for role,zone,port in [('evaluator','evaluator',19002),('realtime','realtime-peers',19003)]:
+        for i in range(2):
+            row=cfg['services'][s.service(role,i)]
+            row.update(hostname=f'{role}-{i}',networks={'backend':{'aliases':[f'{role}-{i}.{zone}']}})
+            row['environment']['NS_SERVE_INTERNAL_PORT']=str(port)
+    return cfg
+
+
 class StaticTopology(unittest.TestCase):
     def setUp(self):
         self.pin=patch.object(a,'instrument',return_value={'sha256':'d'*64});self.pin.start();self.addCleanup(self.pin.stop)
@@ -87,26 +112,17 @@ class StaticTopology(unittest.TestCase):
         self.assertNotIn('socket-edge',a.service_roster(broken))
         self.assertIn('socket-edge',a.service_roster(config))
 
+    def test_edge_route_map_is_the_bindings_and_the_selected_count_must_reach_the_edge(self):
+        # Brief HARNESS-REUSE-FOLLOWUP item 1: the harness does not restate the binding's upstream addresses.
+        cfg=writer_config()
+        self.assertEqual(set(s.verify_config(manifest(),cfg)),{'api','api-2','evaluator','evaluator-2','realtime','realtime-2'})
+        cfg['services']['socket-edge']['environment']['NS_REALTIME_STATIC_COUNT']='3'
+        with self.assertRaisesRegex(RuntimeError,'M7_STATIC_EDGE_ROUTES'):s.verify_config(manifest(),cfg)
+
     def test_runtime_edge_and_attached_original_owner_refuse_missing_or_foreign(self):
-        from test_role_instances import config as role_config, rows as role_rows
+        from test_role_instances import rows as role_rows
         from contract import OWNER
-        cfg=role_config();m={**manifest(),'owner':'a'*32,'project':'ns-static-test','imageId':'sha256:'+'b'*64}
-        for name,row in cfg['services'].items():
-            if name.startswith(('evaluator','realtime')):row['restart']='unless-stopped'
-        cfg['services']['socket-edge']={'command':s.EDGE_COMMAND,'restart':'unless-stopped','environment':{
-            'NS_REALTIME_STATIC_COUNT':'2','NS_REALTIME_STATIC_ROUTE_MAP':json.dumps({'version':1,'rule':'sha256-modulo-v1','count':2,'upstreams':['http://realtime:1339/','http://realtime-2:1339/']})}}
-        # The writer overlay's ordinal addresses and target settings (deploy writer-driven.js).
-        settings={'NS_INPUT_TRANSPORT':'writer-driven','NS_EVALUATOR_SLICES':'2','NS_REALTIME_SLICES':'2',
-                  'NS_EVALUATOR_SLICE_URL':'http://evaluator-{i}.evaluator:19002/','NS_REALTIME_SLICE_URL':'http://realtime-{i}.realtime-peers:19003/'}
-        cfg['services']['tenant-admin']={'environment':{}}
-        for name,row in cfg['services'].items():
-            if name=='socket-edge':continue
-            row['environment'].update(settings)
-        for role,zone,port in [('evaluator','evaluator',19002),('realtime','realtime-peers',19003)]:
-            for i in range(2):
-                row=cfg['services'][s.service(role,i)]
-                row.update(hostname=f'{role}-{i}',networks={'backend':{'aliases':[f'{role}-{i}.{zone}']}})
-                row['environment']['NS_SERVE_INTERNAL_PORT']=str(port)
+        cfg=writer_config();m={**manifest(),'owner':'a'*32,'project':'ns-static-test','imageId':'sha256:'+'b'*64}
         values=role_rows({'services':{k:v for k,v in cfg['services'].items() if k not in ('socket-edge','tenant-admin')}},m)
         edge={'Id':'physical-edge','Image':m['imageId'],'Config':{'Cmd':s.EDGE_COMMAND,'Labels':{OWNER:m['owner'],'com.docker.compose.project':m['project'],'com.docker.compose.service':'socket-edge'}},'State':{'Running':True,'Pid':90,'StartedAt':'2026-11-17T00:00:00Z'}}
         values.append(edge);self.assertEqual(s.verify_runtime(m,cfg,values)['status'],'VERIFIED')
@@ -123,7 +139,7 @@ class StaticTopology(unittest.TestCase):
         for name,ordinal,rid,owner in [('evaluator',0,R,A),('evaluator-2',1,S,B)]:
             frame=fixture.frame(ids=[A,B],ordinal=ordinal,runtime=rid)
             frame.update(selfMode='static',selfCount=2)
-            frame['view']['configured'].update(mode='static',count=2,rule='sha256-modulo-v1',leaseMs=None)
+            frame['view']['configured'].update(mode='static',count=2,rule='sha256-range-v1',leaseMs=None)
             frame['view']['observed']=None;frame['view']['gate']['members']=2
             for row in frame['view']['tenants']:
                 row['admitted']=row['tenant']==owner

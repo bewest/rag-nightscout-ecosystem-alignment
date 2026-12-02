@@ -51,6 +51,12 @@ class Lifecycle(unittest.TestCase):
                 refusal('STARTUP_PREFLIGHT_CHANGED',lambda:put(path,wrong),lambda:put(path,frozen))
                 stage=case/'stages/stores.json'
                 refusal('STAGE_NAMESPACE',lambda:put(stage,{'items':[dict(kind='ConfigMap',metadata={'namespace':'foreign'})]}),lambda:put(stage,{'items':[]}))
+                # The round-6 deploy renders the device-status seal as a CronJob: accepted, its pod read under jobTemplate.
+                cron=dict(kind='CronJob',metadata={'name':'devicestatus-seal','namespace':e['namespace']},
+                          spec={'schedule':'17 * * * *','jobTemplate':{'spec':{'template':{'spec':{'containers':[]}}}}})
+                put(stage,{'items':[cron]});self.assertEqual(l.fixture_config(path),frozen);put(stage,{'items':[]})
+                self.assertEqual(l.pod_spec(cron),{'containers':[]})
+                self.assertEqual(l.pod_spec({'kind':'Job','spec':{'template':{'spec':{'nodeName':'n'}}}}),{'nodeName':'n'})
                 options={'concurrency':64,'maxTenants':20000}
                 intent['profile']['phases']['primerOptions']=options
                 put(files['intent'],intent)

@@ -55,14 +55,15 @@ def due_fields(row):
 def validate_ids(ids):
     need(isinstance(ids,list) and 1<=len(ids)<=POLICY['maxTenants'] and len(set(ids))==len(ids) and all(isinstance(v,str) and UUID.fullmatch(v) for v in ids),'M7_EVALUATOR_PROGRESS_TENANTS')
 
-SLICE_RULE='sha256-modulo-v1'
+SLICE_RULE='sha256-range-v1'
 SERVICE=re.compile(r'evaluator(?:-([2-9]|[12][0-9]|3[0-2]))?')
 
 def bucket(tenant,members):
     """Core lib/pool-membership/slice.js bucket(): the first 8 bytes of
-    sha256(tenant id, UTF-8) as an unsigned big-endian integer, modulo K."""
+    sha256(tenant id, UTF-8) as an unsigned big-endian integer p; rule
+    sha256-range-v1: the ordinal is floor(p*K/2^64)."""
     need(isinstance(tenant,str) and UUID.fullmatch(tenant) and type(members) is int and 1<=members<=1024,'M7_EVALUATOR_PROGRESS_SLICE')
-    return int.from_bytes(hashlib.sha256(tenant.encode('utf-8')).digest()[:8],'big')%members
+    return int.from_bytes(hashlib.sha256(tenant.encode('utf-8')).digest()[:8],'big')*members>>64
 
 def service_ordinal(service):
     """Compose service names: evaluator is ordinal 0, evaluator-<i+1> is ordinal i."""
@@ -73,7 +74,7 @@ def service_ordinal(service):
 def partition(services,ids):
     """Each static slice answers only for the tenants it owns (core
     evaluator-inspection.js refuses a foreign selector), so a sliced read asks
-    each ordinal for exactly its sha256-modulo-v1 share. Together the shares
+    each ordinal for exactly its sha256-range-v1 share. Together the shares
     cover every id once. An empty share is unmeasured: the ordinal's runtime
     identity could not be read."""
     ordinals={service:service_ordinal(service) for service in services}
@@ -156,7 +157,7 @@ def _round_view(services,ids,fetch,warming=False,allow_unavailable=False,allow_c
                 need(type(configured.get('count')) is int and type(page.get('selfCount')) is int
                      and configured['count']==len(services)==page['selfCount'] and match is not None
                      and position==int(match[1] or 1)-1 and position<len(services)
-                     and configured.get('rule')=='sha256-modulo-v1' and 'leaseMs' in configured and configured['leaseMs'] is None
+                     and configured.get('rule')=='sha256-range-v1' and 'leaseMs' in configured and configured['leaseMs'] is None
                      and 'observed' in view and view['observed'] is None
                      and type(view.get('gate',{}).get('members')) is int and view['gate']['members']==len(services),
                      'M7_EVALUATOR_STATIC_CONFIGURATION','FAIL')
@@ -358,7 +359,7 @@ def decode_rounds(value,tenants,services,*,allow_unavailable=False,allow_clinica
         if selected_static or any('static' in row for row in raw['instances'].values()):
             count=len(services)
             need(not selected_static or selected_static=={'kind':'static-hash-v1','workers':count},'M7_EVALUATOR_STATIC_CONFIGURATION','FAIL')
-            need(all(row.get('static')=={'count':count,'rule':'sha256-modulo-v1','observed':None} for row in raw['instances'].values()),'M7_EVALUATOR_STATIC_CONFIGURATION','FAIL')
+            need(all(row.get('static')=={'count':count,'rule':'sha256-range-v1','observed':None} for row in raw['instances'].values()),'M7_EVALUATOR_STATIC_CONFIGURATION','FAIL')
         need(integer(raw.get('queries')) and integer(raw.get('bytes')) and type(raw.get('wallSeconds')) in (int,float) and math.isfinite(raw['wallSeconds']) and raw['wallSeconds']>=0,'M7_EVALUATOR_PROGRESS_OVERHEAD')
         owners={};all_rows={service:{} for service in services};rows=raw.get('rows')
         need(isinstance(rows,list) and len(rows)==tenants*len(services) and 1<=tenants<=POLICY['maxTenants'],'M7_EVALUATOR_PROGRESS_COVERAGE','FAIL')

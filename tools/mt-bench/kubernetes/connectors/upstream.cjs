@@ -8,6 +8,15 @@
 //   GET /s/<site>/api/v1/treatments.json?find[created_at][$gt]=ISO&count=N
 //   GET /s/<site>/api/v1/devicestatus.json?find[created_at][$gt]=ISO&count=N
 //   GET /s/<site>/api/v1/profiles.json, /api/v1/profile.json -> []
+// and what the product's legacy move reads of a site (core lib/legacy-move/credentials.js, the loader's REST source
+// lib/tenant-archive/sources/rest.js through comparator readWindow), with `api-secret: sha1(<site secret>)`:
+//   GET /s/<site>/api/v2/authorization/roles, /subjects   -> shipping-style roles and two synthetic subjects
+//   GET /s/<site>/api/v1/entries.json?find[date][$lt]=<ms>&count=1               (the oldest-record probe)
+//   GET /s/<site>/api/v1/entries.json?find[date][$gte]=<ms>&find[date][$lt]=<ms>&count=N   (a window, [from, to))
+//   the same on treatments and devicestatus with find[created_at][...]=<ISO>; food.json and activity.json -> []
+// A site is "<site>": "<token>" (history from UPSTREAM_HISTORY_START_MS) or "<site>": {"secret", "historyStartMs"}
+// (a migrating site with its own history depth). A migrating site also answers at the root path of its own origin
+// (Host: <site>[:port]), which is what the legacy move enrolls.
 // Data is synthetic looping data, a pure function of (site, time): a CGM entry and a loop
 // devicestatus every 5 minutes, a correction bolus every 30 minutes, each visible once the clock
 // passes its timestamp, from historyStartMs on. The scorer uses the same generator, so the
@@ -77,33 +86,67 @@ const keyOf = (kind, doc) => kind === 'entries' ? Number(doc.date) : Date.parse(
 
 function bearerFor (secret, site, token) { return 'synthetic.' + crypto.createHmac('sha256', secret).update(site + ':' + token).digest('hex'); }
 
+// The bounds a v1 find query puts on a kind's time field, as [sinceMs exclusive, untilMs inclusive]: $gt/$gte/$lt/$lte
+// on entries `date` (ms) or `dateString`, and on `created_at` (ISO) elsewhere. null when a value does not parse.
+function bounds (kind, params) {
+  const fields = kind === 'entries' ? ['date', 'dateString'] : ['created_at'];
+  let since = -Infinity, until = Infinity;
+  for (const field of fields) {
+    for (const op of ['$gt', '$gte', '$lt', '$lte']) {
+      const raw = params.get('find[' + field + '][' + op + ']');
+      if (raw === null) continue;
+      const ms = field === 'date' ? Number(raw) : Date.parse(raw);
+      if (!Number.isFinite(ms)) return null;
+      if (op === '$gt') since = Math.max(since, ms);
+      if (op === '$gte') since = Math.max(since, ms - 1);
+      if (op === '$lt') until = Math.min(until, ms - 1);
+      if (op === '$lte') until = Math.min(until, ms);
+    }
+  }
+  return [since, until];
+}
+const siteSecret = value => typeof value === 'string' ? value : value.secret;
+const sha1 = text => crypto.createHash('sha1').update(text).digest('hex');
+// What enroll carries from a site (credentials.js mapLegacy): roles as the shipping defaults hold them, two subjects.
+const ROLES = Object.freeze([{ name: 'admin', permissions: ['*'] }, { name: 'readable', permissions: ['*:*:read'] }]);
+const subjects = site => [{ _id: hex('subject:' + site + ':uploader'), name: 'uploader', roles: ['admin'], notes: 'synthetic' },
+  { _id: hex('subject:' + site + ':follower'), name: 'follower', roles: ['readable'], notes: 'synthetic' }];
+
 function createServer ({ sites, historyStartMs, now = Date.now, secret = crypto.randomBytes(16), timing = DEFAULT_TIMING }) {
   timingOf(timing);
+  const historyOf = site => typeof sites[site] === 'object' ? sites[site].historyStartMs : historyStartMs;
   const counters = { requests: 0, refused: 0, served: 0 };
   const server = http.createServer((req, res) => {
     counters.requests += 1;
     const reply = (status, body) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(body)); };
     const url = new URL(req.url, 'http://upstream.invalid');
     if (url.pathname === '/healthz') return reply(200, { ok: true, ...counters });
-    const m = /^\/s\/([a-z0-9-]{1,32})(\/api\/.*)$/.exec(url.pathname);
+    // A migrating site (object form) is also its own origin: the legacy move enrolls a bare origin and calls
+    // <origin>/api/... (core lib/legacy-move/credentials.js), so a request at the root path names its site by the first
+    // label of its Host header (one Service per cohort site, connectors.py cohort_services).
+    const byHost = /^([a-z0-9-]{1,32})(?:[.:]|$)/.exec(String(req.headers.host || ''));
+    const m = /^\/s\/([a-z0-9-]{1,32})(\/api\/.*)$/.exec(url.pathname) ||
+      (byHost && typeof sites[byHost[1]] === 'object' && Object.hasOwn(sites, byHost[1]) && /^\/api\//.test(url.pathname) ? [null, byHost[1], url.pathname] : null);
     if (req.method !== 'GET' || !m || !Object.hasOwn(sites, m[1])) { counters.refused += 1; return reply(404, { status: 404 }); }
     const [, site, route] = m;
     const auth = /^\/api\/v2\/authorization\/request\/([^/]+)$/.exec(route);
+    const token = siteSecret(sites[site]);
     if (auth) {
-      if (auth[1] !== sites[site]) { counters.refused += 1; return reply(401, { status: 401 }); }
+      if (auth[1] !== token) { counters.refused += 1; return reply(401, { status: 401 }); }
       const iat = Math.floor(now() / 1000);
-      return reply(200, { token: bearerFor(secret, site, sites[site]), iat, exp: iat + 8 * 3600 });
+      return reply(200, { token: bearerFor(secret, site, token), iat, exp: iat + 8 * 3600 });
     }
-    if (req.headers.authorization !== 'Bearer ' + bearerFor(secret, site, sites[site])) { counters.refused += 1; return reply(401, { status: 401 }); }
-    if (route === '/api/v1/profiles.json' || route === '/api/v1/profile.json') return reply(200, []);
+    const viaSecret = req.headers['api-secret'] === sha1(token);
+    if (!viaSecret && req.headers.authorization !== 'Bearer ' + bearerFor(secret, site, token)) { counters.refused += 1; return reply(401, { status: 401 }); }
+    if (route === '/api/v2/authorization/roles') return reply(200, ROLES);
+    if (route === '/api/v2/authorization/subjects') return reply(200, subjects(site));
+    if (['/api/v1/profiles.json', '/api/v1/profile.json', '/api/v1/food.json', '/api/v1/activity.json'].includes(route)) return reply(200, []);
     const coll = /^\/api\/v1\/(entries|treatments|devicestatus)\.json$/.exec(route);
     if (!coll) { counters.refused += 1; return reply(404, { status: 404 }); }
-    const kind = coll[1], field = KINDS[kind].field;
-    const since = url.searchParams.get('find[' + field + '][$gt]');
-    const sinceMs = since ? Date.parse(since) : -Infinity;
+    const kind = coll[1], window = bounds(kind, url.searchParams);
     const count = Math.min(Number(url.searchParams.get('count') || 10), 10000);
-    if (Number.isNaN(sinceMs) || !Number.isSafeInteger(count) || count < 1) { counters.refused += 1; return reply(400, { status: 400 }); }
-    const out = records(site, kind, { historyStartMs, sinceMs, untilMs: now(), limit: count, timing });
+    if (!window || !Number.isSafeInteger(count) || count < 1) { counters.refused += 1; return reply(400, { status: 400 }); }
+    const out = records(site, kind, { historyStartMs: historyOf(site), sinceMs: window[0], untilMs: Math.min(now(), window[1]), limit: count, timing });
     counters.served += out.length;
     return reply(200, out);
   });
@@ -120,4 +163,4 @@ if (require.main === module && process.argv[2] === 'serve') {
   server.listen(Number(process.env.PORT || 1337), '0.0.0.0', () => console.log(JSON.stringify({ state: 'upstream-listening', sites: Object.keys(sites).length, historyStartMs, timing })));
   process.on('SIGTERM', () => server.close(() => process.exit(0)));
 }
-module.exports = { STEP, KINDS, TIMINGS, DEFAULT_TIMING, phase, offset, at, record, records, keyOf, createServer };
+module.exports = { STEP, KINDS, TIMINGS, DEFAULT_TIMING, phase, offset, at, record, records, keyOf, bounds, subjects, createServer };

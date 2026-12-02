@@ -30,6 +30,7 @@ COLLECTIONS = ['entries', 'treatments', 'devicestatus']
 UPSTREAM = 'nightscout-upstream'
 PORT = 1337
 LABEL = 'app.kubernetes.io/component'
+SITE = __import__('re').compile('[a-z]([a-z0-9-]{0,30}[a-z0-9])?')   # a site name that is also a Service name (upstream.cjs: 1-32)
 
 
 def need(value, code):
@@ -115,8 +116,14 @@ def timing_of(c):
     return value
 
 
-def manifests(namespace, image, history_start_ms, run_labels=None, timing='aid-v1'):
-    """Upstream, its policy and the scorer. Secrets are created separately (kubectl create secret)."""
+def manifests(namespace, image, history_start_ms, run_labels=None, timing='aid-v1', cohort_sites=()):
+    """Upstream, its policy and the scorer. Secrets are created separately (kubectl create secret).
+
+    `cohort_sites` (cohort_move.py): migrating sites the legacy move enrolls by origin. Each gets a Service of its own name
+    on the upstream Pod (upstream.cjs resolves a root-path request by its Host header), and the policy admits admin, whose
+    loader and enroll read them (core lib/legacy-move, the loader runs as admin's child)."""
+    need(all(isinstance(n, str) and SITE.fullmatch(n) and n not in (UPSTREAM, 'connector-score') for n in cohort_sites)
+         and len(set(cohort_sites)) == len(cohort_sites), 'CONNECTOR_COHORT_SITES')
     labels = dict(run_labels or {})
     meta = lambda name, component: {'name': name, 'namespace': namespace, 'labels': dict(labels, **{LABEL: component})}
     hardened = {'runAsUser': 1000, 'runAsGroup': 1000, 'runAsNonRoot': True, 'readOnlyRootFilesystem': True,
@@ -162,9 +169,13 @@ def manifests(namespace, image, history_start_ms, run_labels=None, timing='aid-v
              'spec': {'selector': {LABEL: 'upstream'}, 'ports': [{'name': 'http', 'port': PORT, 'targetPort': 'http'}]}},
             {'apiVersion': 'networking.k8s.io/v1', 'kind': 'NetworkPolicy', 'metadata': meta('upstream-from-vcpool', 'network'),
              'spec': {'podSelector': {'matchLabels': {LABEL: 'upstream'}}, 'policyTypes': ['Ingress'],
-                      'ingress': [{'from': [{'podSelector': {'matchLabels': {LABEL: c}}} for c in ('vcpool', 'operator')],
+                      'ingress': [{'from': [{'podSelector': {'matchLabels': {LABEL: c}}}
+                                            for c in ('vcpool', 'operator', *(('admin',) if cohort_sites else ()))],
                                    'ports': [{'protocol': 'TCP', 'port': PORT}]}]}},
-            deployment('connector-score', 'operator', score_pod)]
+            deployment('connector-score', 'operator', score_pod),
+            *[{'apiVersion': 'v1', 'kind': 'Service', 'metadata': meta(name, 'upstream'),
+               'spec': {'selector': {LABEL: 'upstream'}, 'ports': [{'name': 'http', 'port': PORT, 'targetPort': 'http'}]}}
+              for name in cohort_sites]]
 
 
 if __name__ == '__main__':

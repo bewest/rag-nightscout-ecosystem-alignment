@@ -88,7 +88,7 @@ def continuation_capture(catalog, child, target_core):
     parent_key = dict(child_key, history=history_continuation.parent_spec(spec))
     k.need(manifest.get('key') == entry['key'] and manifest['fixtureId'] == record['identity']['fixtureId']
            and manifest['handles'] == record['identity'].get('providerSnapshots')
-           and fixture_copy.same_fixture_data(entry['key'], parent_key), 'CONTINUATION_PARENT_MISMATCH')
+           and entry['key'] == parent_key, 'CONTINUATION_PARENT_MISMATCH')
     chosen = fixture_copy.selection('restore', record['directory'])
     child = dict(child, snapshotNames={part: 'child-' + name for part, name in fixture_copy.SNAPSHOTS.items()})
     origin = fixture_copy.bootstrap_origin(manifest, record)
@@ -160,32 +160,9 @@ def keyed(action, template_case, binding, profile_path, output, *, seed='default
         k.need(action == 'reuse', 'WORKLOAD_POINTS_REQUIRE_TRAFFIC_CASE')
         point_profiles(k.document(profile_path), following)
     hit = catalog.lookup(key, 'kubernetes')
+    # No reuse crosses images (execution log, "Ruling, fixture identity is the data spec", 2026-12-02, item 3): the key
+    # carries the application image, so a lookup either hits this image's fixture or builds one.
     lookup = 'hit' if hit else 'miss'
-    forward = None
-    if not hit and key['transport'] == 'writer-driven':
-        # Look at the seed manifest only when a ready record matches all workload and database inputs.
-        candidates = []
-        for entry in catalog.entries().values():
-            record = entry['platforms'].get('kubernetes', {})
-            if record.get('status') == 'ready' and fixture_copy.same_fixture_data(entry['key'], key):
-                candidates.append((record['builtAt'], entry['key']))
-        if candidates:
-            repository = options.get('core') or Path(k.document(template_case/'lifecycle-input.json')['coreRepository'])
-            target = resolve_image(options['app_image'], options.get('inspect'))['core']
-            for _, source_key in sorted(candidates, key=lambda item: item[0], reverse=True):
-                record = catalog.lookup(source_key, 'kubernetes')
-                if not record:
-                    continue
-                manifest = fixture_copy.read_manifest(record['directory'])
-                k.need(manifest.get('key') == source_key and manifest['fixtureId'] == record['identity']['fixtureId'],
-                       'FIXTURE_CATALOG_MANIFEST_MISMATCH')
-                if fixture_copy.can_migrate_forward(repository, manifest.get('coreCommit'), target):
-                    hit, lookup = record, 'forward'
-                    origin = fixture_copy.bootstrap_origin(manifest, record)
-                    k.need(origin == manifest['coreCommit'] or
-                           fixture_copy.can_migrate_forward(repository, origin, manifest['coreCommit']), 'FIXTURE_FORWARD_ANCESTRY')
-                    forward = fixture_copy.forward_selection(manifest, origin, target)
-                    break
     if not hit:
         seed_case = output if action == 'build' else output.with_name(output.name + '-seed')
         directory = catalog.reserve(key, 'kubernetes')
@@ -206,12 +183,10 @@ def keyed(action, template_case, binding, profile_path, output, *, seed='default
             'fixtureId': manifest['fixtureId'], 'volumeSnapshotContents': manifest['seedContents'],
             'providerSnapshots': manifest['handles'], 'seedCase': str(seed_case)})
     if action == 'build':
-        return {'fixture': lookup, 'digest': hit['digest'], 'directory': hit['directory'], 'status': hit['status'],
-                **({'forward': forward} if forward else {})}
+        return {'fixture': lookup, 'digest': hit['digest'], 'directory': hit['directory'], 'status': hit['status']}
     chosen = fixture_copy.selection('restore', hit['directory'])
     return prepare(template_case, binding, profile_path, output,
-                   fixture={**chosen, 'key': key, 'digest': hit['digest'], 'lookup': lookup,
-                            **({'forward': forward} if forward else {})}, **options)
+                   fixture={**chosen, 'key': key, 'digest': hit['digest'], 'lookup': lookup}, **options)
 
 
 def _launch(bound):
@@ -223,7 +198,7 @@ def _launch(bound):
 def prepare(template_case, binding, profile_path, output, *, app_image, postgres_image=None,
             namespace_prefix=NAMESPACE_PREFIX, core=None, taint=None, inspect=None, fixture=None, node_name=None, resources_file=None, binding_extra=None,
             node_pool=None, writer_publication=None, next_points=(), controller_job=None, window_seconds=None,
-            fresh_copy=None, stage_bounds=None):
+            fresh_copy=None, stage_bounds=None, snapshot=None):
     output = output.resolve()
     inputs = (template_case, binding)
     k.need(all(not output.is_relative_to(path.resolve()) for path in inputs),
@@ -235,7 +210,7 @@ def prepare(template_case, binding, profile_path, output, *, app_image, postgres
     try:
         return _materialize(template_case,binding,profile_path,output,core,taint,
                             app_image,postgres_image,namespace_prefix,inspect,fixture,node_name,resources_file,binding_extra,
-                            node_pool,writer_publication,next_points,controller_job,window_seconds,fresh_copy,stage_bounds)
+                            node_pool,writer_publication,next_points,controller_job,window_seconds,fresh_copy,stage_bounds,snapshot)
     except Exception as error:
         failed = output.with_name(output.name+'.failed-'+str(time.time_ns()))
         output.rename(failed)
@@ -267,7 +242,15 @@ def finish_control(output, selected_control, fresh_copy, stage_bounds):
 def _materialize(template_case, binding, profile_path, output, core, taint,
                  app_image, postgres_image, namespace_prefix, inspect, fixture=None, node_name=None, resources_file=None, binding_extra=None,
                  node_pool=None, writer_publication=None, next_points=(), controller_job=None, window_seconds=None,
-                 fresh_copy=None, stage_bounds=None):
+                 fresh_copy=None, stage_bounds=None, snapshot=None):
+    """`snapshot` (snapshot_store.py): {'restoreOnly': {...}} renders the four-claim snapshot objects for the restore
+    qualification's capture; {'fromSnapshot': {...}} comes with `fixture` (a fixture_copy restore selection of the capture)
+    and the fresh COPY options, whose restore Job it replaces."""
+    snapshot = snapshot or {}
+    from_snapshot = snapshot.get('fromSnapshot')
+    restore_only = snapshot.get('restoreOnly')
+    k.need(not (from_snapshot and restore_only) and (not from_snapshot or (fixture or {}).get('mode') == 'restore')
+           and (not snapshot or fresh_copy is not None), 'STANDARD_SNAPSHOT_SCOPE')
     template_case = template_case.resolve()
     binding = binding.resolve()
     output = output.resolve()
@@ -346,10 +329,11 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
     setup_allowance = env['workDeadlineSeconds'] - prior['profile']['phases']['workSeconds']
     # The work grant is the sum of what the plan asks for (budget.py). It is refused here, offline, when it ends
     # after the restored fixture stops being eligible or does not fit the controller's window.
-    restored = fixture is not None and fixture['mode'] == 'restore'
+    restored = fixture is not None and fixture['mode'] == 'restore' and not from_snapshot
     # A case that seeds its own history before load is granted the seed's writes and verification as well.
     if fresh_copy is not None:
-        k.need(fixture is None, 'FRESH_COPY_SCOPE')
+        # A run from the snapshot keeps the fresh COPY grant: its warm read and the unprimed catch-up take its place.
+        k.need(fixture is None or from_snapshot, 'FRESH_COPY_SCOPE')
         copy_fixture.validate(fresh_copy, profile, namespace_prefix)
         seeded = copy_fixture.grant(fresh_copy)
     else:
@@ -461,6 +445,9 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
         k.write(output/'stages/fresh-copy-claims.json',
                 fixture_copy.render(jsonnet, binding/'bindings/kubernetes/lib', namespace, run_id,
                                     copy_fixture.claims(fresh_copy, fixture_copy.SEED_SIZES)))
+    if restore_only:
+        k.write(output/'stages/fixture-snapshots.json',
+                fixture_copy.snapshot_objects(jsonnet, binding/'bindings/kubernetes/lib', namespace, run_id, restore_only))
 
     k.write(output/'intent.json',intent)
     env.update(namespace=namespace,runId=run_id,images=images,tenantCount=tenants,sourceCommit=source['coreCommit'],
@@ -494,6 +481,12 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
         selected_control['loadPoints'] = [point['workload']['pointId'] for point in profiles]
     if fixture:
         selected_control['fixture'] = fixture
+    if restore_only:
+        claims = copy_fixture.claims(fresh_copy, fixture_copy.SEED_SIZES)
+        selected_control['restoreOnly'] = dict(restore_only, directory=str(output/'runtime'/'snapshot'),
+                                               storageClass=claims['storageClass'], sizes=claims['sizes'])
+    if from_snapshot:
+        selected_control['fromSnapshot'] = dict(from_snapshot)
     finish_control(output, selected_control, fresh_copy, stage_bounds)
     native_join.prepare_case(output,selection)
     instance = {'config':str(output/'native-run-template.json'),'render':str(output/'render.json'),

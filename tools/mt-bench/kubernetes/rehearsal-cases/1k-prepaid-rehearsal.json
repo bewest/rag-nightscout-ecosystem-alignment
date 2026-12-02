@@ -7,11 +7,9 @@
   "base": "/mnt/data/nightscout-workspace/artifacts/10k-readiness-20261125/offline/campaign.json",
   "pins": {
     "core": {
-      "checkout": "/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/5k-render-20261125",
       "commit": "ea2ea0a52e46e53fcf1beadf30c37680a4548f2e"
     },
     "deploy": {
-      "checkout": "/mnt/data/nightscout-workspace/worktrees/deploy/5k-render-20261125",
       "commit": "2467d3a986385eda8634f4a5e8486e9226c42816"
     },
     "harness": "716509def06eff54f2896477e1fcd7edd6d77921",

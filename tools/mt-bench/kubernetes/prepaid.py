@@ -75,8 +75,10 @@ def allowed_nodes(pod, nodes):
 
 
 # Jobs that run through the load and so hold their requests beside the serving pods: the load driver (stage `k6`) and the
-# campaign controller (controller-render.json). Every other Job of a case (provision, primer, connector entry, the fresh
-# COPY restore) has finished before the load starts, and the fit does not count it.
+# campaign controller (controller-render.json). The fresh COPY restore (`bulk-fixture`) is counted too, on PostgreSQL's
+# node: the serving roles are up while it runs (R6-SHAKEOUT attempt 1, 2026-12-01: its 800m request found 537m free on
+# that node and stayed Pending). Every other Job (provision, primer, connector entry) has finished before the serving
+# roles hold their requests together with the load, and the fit does not count it.
 RUNNING_JOBS = frozenset({'k6'})
 # The stated headroom: the share of allocatable the steady pods should leave unrequested on the target. Reported only.
 HEADROOM_SHARE = 0.2
@@ -85,7 +87,9 @@ HEADROOM_SHARE = 0.2
 def _case_docs(out, case, m):
     out = Path(out)
     run = out/('%s-%s-a1' % (m['campaign'], case['caseName']))
-    docs = [(False, json.loads(p.read_bytes())) for p in sorted((run/'stages').glob('*.json'))]
+    # A restore qualification (restoreOnly) never installs the serving roles (lifecycle.py).
+    skip = {'serving.json'} if case.get('restoreOnly') else set()
+    docs = [(False, json.loads(p.read_bytes())) for p in sorted((run/'stages').glob('*.json')) if p.name not in skip]
     docs.append((True, json.loads((out/'controller-render.json').read_bytes())))
     docs.append((False, {'items': store_resources(case)}))
     docs.append((False, {'items': connector_actors(run)}))
@@ -113,15 +117,20 @@ def planned(out, case, m=None, nodes=None):
             allowed = allowed_nodes(pod, nodes)
             rows += [(item['metadata']['name'] + ('-%d' % i if spec.get('replicas', 1) > 1 else ''), cpu, memory, allowed)
                      for i in range(spec.get('replicas', spec.get('parallelism', 1)))]
+    fresh = (m.get('standard') or {}).get('freshCopy')
+    if fresh:
+        t = case['target']
+        pinned = {t['nodes'][t['placement']['postgres']]} & nodes if t['kind'] == 'prepaid' else None
+        rows.append(('fresh-copy(bulk-fixture)', int(fresh['millicpu']), int(fresh['memoryMiB']) * 2**20, pinned))
     return rows
 
 
 def finished_jobs(out, case, m=None):
-    """Names of the case's Jobs that finish before the load, and the fresh COPY restore: not counted by the fit."""
+    """Names of the case's Jobs that finish before the serving roles and the load hold their requests: not counted."""
     m = m or json.loads((Path(out)/'campaign.json').read_bytes())
     names = [item['metadata']['name'] for controller, doc in _case_docs(out, case, m) if not controller
              for item in doc['items'] if item['kind'] == 'Job' and item['metadata']['name'] not in RUNNING_JOBS]
-    return names + ['fresh-copy(bulk-fixture)']
+    return names
 
 
 def connector_actors(run):
@@ -202,6 +211,12 @@ def fit(rows, detail, excluded=()):
             'largerThanEveryAllowedNode': [r[0] for r in rows if not any(
                 (r[3] is None or n in r[3]) and d['allocatable']['millicpus'] >= r[1] and d['allocatable']['memoryBytes'] >= r[2]
                 for n, d in detail.items())],
+            'pinnedByNode': {n: {'millicpus': sum(r[1] for r in rows if r[3] == {n}),
+                                 'memoryBytes': sum(r[2] for r in rows if r[3] == {n}),
+                                 'free': d['free'],
+                                 'leftAfterPinned': {'millicpus': d['free']['millicpus'] - sum(r[1] for r in rows if r[3] == {n}),
+                                                     'memoryBytes': d['free']['memoryBytes'] - sum(r[2] for r in rows if r[3] == {n})}}
+                             for n, d in detail.items()},
             'pods': [{'pod': r[0], 'millicpus': r[1], 'memoryBytes': r[2],
                       'allowed': sorted(r[3]) if r[3] is not None else 'unconstrained'} for r in rows]}
 
@@ -249,7 +264,11 @@ class Runner:
         pv = json.loads(self.kube('get', 'pv', '-o', 'json') or '{"items":[]}')['items']
         names = {self.store_ns, 'ns-synth-' + self.run_id}
         left += ['pv/' + p['metadata']['name'] for p in pv if (p['spec'].get('claimRef') or {}).get('namespace') in names]
-        left += ['pod/' + p for p in self.pods_on_nodes() if p not in self.baseline]
+        # On a shared prepaid cluster only this run's namespaces count: other owners' Pods on the named nodes come and
+        # go (R6-SHAKEOUT attempt 5: a DaemonSet Pod in `default` recreated mid-run was reported as ours and cut the
+        # volume re-read short). A kind cluster is the lane's own, so any new Pod there still counts.
+        shared = self.case['target']['kind'] == 'prepaid'
+        left += ['pod/' + p for p in self.pods_on_nodes() if p not in self.baseline and (not shared or p.split('/', 1)[0] in names)]
         # The campaign's control objects: a refused close leaves them (kind rehearsal, 2026-11-26).
         label = 'nightscout.org/campaign=' + self.case['campaign']
         for kinds, scope in ((CONTROL_KINDS, ('-n', 'bench-control')), (CLUSTER_KINDS, ())):
@@ -258,6 +277,19 @@ class Runner:
         return left
 
     baseline = ()
+
+    def kept_snapshots(self):
+        """The capture kept on purpose: exactly the contents labelled with the named fixture ids (snapshot_store)."""
+        import snapshot_store
+        named = snapshot_store.expected_ids(self.m.get('standard') or {})
+        if not named:
+            return None
+        try:
+            items = json.loads(self.kube('get', 'volumesnapshotcontents', '-l', snapshot_store.FIXTURE_LABEL, '-o', 'json') or '{"items":[]}')['items']
+        except Exception as error:  # noqa: BLE001 - a listing, reported
+            return {'fixtureIds': named, 'status': 'UNMEASURED', 'reason': type(error).__name__}
+        return {'fixtureIds': named, 'volumeSnapshotContents': snapshot_store.kept(items, named),
+                'reason': 'candidate materialization, kept until the candidate retires (C5(5))'}
 
     def pods_on_nodes(self):
         t = self.case['target']
@@ -278,6 +310,75 @@ class Runner:
             raise Absent('PREPAID_CREATES_NO_PROVIDER_POOLS')
 
 
+def snapshot_age(case, m, clock=None):
+    """A run from a snapshot: its age and windows (snapshot_store.age) over the case deadline; refused outside either."""
+    import time
+    import fixture_copy
+    import snapshot_store
+    spec = m['standard']['fromSnapshot']
+    record = snapshot_store.age(fixture_copy.read_manifest(Path(spec['directory']) / spec['fixtureId']), spec,
+                                m['caseDeadlineSeconds'] + 900, int((clock or time.time)() * 1000))
+    snapshot_store.require_inside(record)
+    if not record['insideClinicalWindow']:
+        raise Absent('SNAPSHOT_OUTSIDE_CLINICAL_WINDOW')
+    return record
+
+
+def verdict(case, out, collect=None):
+    """The run's C5(1) verdict (k_receipt.collected) over the collected attempt, after retirement: it reads only the
+    collected evidence. A run with nothing collected, or a receipt that cannot be built, is UNMEASURED."""
+    import k_receipt
+    attempt = Path(out) / 'collected' / case['caseName'] / 'attempt-1'
+    if not (attempt / 'SEAL.json').is_file():
+        return {'verdict': 'UNMEASURED', 'reason': 'no collected attempt'}
+    try:
+        receipt = (collect or k_receipt.collected)(attempt, case)
+    except Exception as error:   # a receipt that cannot be built is a gap, never a pass
+        return {'verdict': 'UNMEASURED', 'reason': type(error).__name__ + ': ' + str(error)[:200]}
+    return {'verdict': receipt['verdict'], 'receipt': str(attempt / 'k-receipt.json'), 'lines': k_receipt.lines(receipt)}
+
+
+def node_loss_actor(case, r, store_env, out, stop, store=None):
+    """The node-loss run's pods mode on the shared cluster (node_loss.Actor): on the controller's armed marker, delete only
+    this run's serving-role pods on one of the case's named nodes (normal delete), and record node-loss-event.json."""
+    import threading
+    import node_loss
+    if store is None:
+        from evidence_store import Store
+        store = Store(store_env['NS_EVIDENCE_ENDPOINT'], store_env['NS_EVIDENCE_BUCKET'], store_env['NS_EVIDENCE_ACCESS_KEY'],
+                      store_env['NS_EVIDENCE_SECRET_KEY'], timeout=10)
+    key = node_loss.marker_key(case['campaign'], case['caseName'])
+
+    def marker():
+        try:
+            return json.loads(store.get(key))
+        except Exception:
+            return None
+
+    def save(doc):
+        (Path(out) / node_loss.EVENT).write_text(json.dumps(doc, indent=1) + '\n')
+    actor = node_loss.Actor({k: v for k, v in case['nodeLoss'].items() if k != 'snapshot'},
+                            kube=lambda argv: r.kube(*argv), marker=marker, save=save, namespace='ns-synth-' + r.run_id,
+                            store_namespace=r.store_ns, eligible=set(case['target']['nodes'].values()), stop=stop)
+    thread = threading.Thread(target=actor.run, daemon=True)
+    thread.start()
+    return thread
+
+
+def node_loss_verdict(case, out):
+    """The node-loss receipt (node_loss.receipt) over the collected attempt and the run's own k-receipt.json."""
+    import node_loss
+    attempt = Path(out) / 'collected' / case['caseName'] / 'attempt-1'
+    event_file = Path(out) / node_loss.EVENT
+    try:
+        event = json.loads(event_file.read_bytes()) if event_file.is_file() else None
+        run_receipt = json.loads((attempt / 'k-receipt.json').read_bytes()) if (attempt / 'k-receipt.json').is_file() else None
+        doc = node_loss.receipt(attempt, case, event, run_receipt)
+    except Exception as error:   # a receipt that cannot be built is a gap, never a pass
+        return {'verdict': 'UNMEASURED', 'reason': type(error).__name__ + ': ' + str(error)[:200]}
+    return {'verdict': doc['verdict'], 'receipt': str(attempt / node_loss.RECEIPT), 'lines': node_loss.lines(doc)}
+
+
 def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_seconds=30, sleep=None, clock=None):
     """Create the store and controller on the two named nodes, wait for the case to seal, collect, close, and verify
     absence. Retirement always runs. Returns the absence record; raises Absent when anything of this run remains."""
@@ -285,6 +386,7 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
     r.preflight(fit_report)
     r.baseline = tuple(r.pods_on_nodes())
     record = {'case': case['name'], 'runId': r.run_id, 'steps': []}
+    loss = loss_stop = None
     step = lambda name: record['steps'].append(name)
     try:
         step('store namespace')
@@ -308,8 +410,18 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
         r.kube('apply', '-f', '-', data=json.dumps(secret))
         if forward:
             forward.start()
+        if case.get('fromSnapshot'):
+            # The capture from the workstation's private directory into bench-control (snapshot_store.import_); its
+            # age against the premade partition and clinical windows is refused here, before the controller starts.
+            step('snapshot import')
+            record['snapshotAge'] = snapshot_age(case, r.m)
+            r.campaign('snapshot-import', '--context', context, env=store_env)
         step('apply controller')
         r.campaign('apply', '--context', context, '--create-bucket', env=store_env)
+        if case.get('nodeLoss'):
+            import threading
+            loss_stop = threading.Event()
+            loss = node_loss_actor(case, r, store_env, out, loss_stop)
         step('wait for seal')
         deadline = r.clock() + r.m['caseDeadlineSeconds'] + 900
         status = None
@@ -323,12 +435,19 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
         collected = json.loads(r.campaign('collect', '--out', str(Path(out)/'collected'), env=store_env) or '{}')
         (Path(out)/'collect-report.json').write_text(json.dumps(collected, indent=1) + '\n')
         record['collectKept'] = collected.get('kept', [])
+        if case.get('restoreOnly'):
+            # Before the close deletes them: the capture to restoreOnly.keepDirectory on the workstation, nowhere else.
+            step('snapshot export')
+            record['snapshotExport'] = json.loads(r.campaign('snapshot-export', '--context', context, env=store_env) or '{}')
         step('close')
         census = json.loads(r.campaign('close', '--context', context, env=store_env) or '{}')
         record['census'] = census
         if census and not census.get('empty', False):
             record['censusRemaining'] = census.get('billable')
     finally:
+        if loss is not None:
+            loss_stop.set()
+            loss.join(timeout=30)
         if forward:
             forward.stop()
         step('retire')
@@ -345,8 +464,18 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
             r.sleep(PV_POLL_SECONDS)
             left = r.absence()
         left += ['census:' + k for k in record.get('censusRemaining', {})]
+        record['keptSnapshots'] = r.kept_snapshots()
         record['absence'] = {'remaining': left, 'verified': not left}
         (Path(out)/'absence.json').write_text(json.dumps(record, indent=1) + '\n')
+    if case.get('restoreOnly'):
+        import restore_only
+        record['restoreQualification'] = restore_only.summarize(Path(out)/'collected'/case['caseName']/'attempt-1',
+                                                                case['pins']['builder']['receipt'])
+    else:
+        record['c5'] = verdict(case, out)
+    if case.get('nodeLoss'):
+        record['c5NodeLoss'] = node_loss_verdict(case, out)
+    (Path(out)/'absence.json').write_text(json.dumps(record, indent=1) + '\n')
     if left:
         raise Absent('NOT_ABSENT:' + ','.join(left))
     return record

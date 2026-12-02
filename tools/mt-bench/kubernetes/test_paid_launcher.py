@@ -31,6 +31,11 @@ ATTEMPT1_ADMISSION = {
 NEEDS = [Path(json.loads(A2.read_text())['base']), Path(json.loads(A2.read_text())['pins']['builder']['receipt'])]
 
 
+def labelled(case):
+    """The labels build.sh sets on a controller image built for CASE's pins."""
+    return lambda reference: {paid_launcher.PIN_LABELS[part]: case['pins'][part]['commit'] for part in ('core', 'deploy')}
+
+
 def launcher(*args):
     done = subprocess.run([PY, '-B', str(HERE / 'paid_launcher.py'), *map(str, args)], capture_output=True, text=True, timeout=300)
     return done.returncode, done.stdout, done.stderr
@@ -51,7 +56,8 @@ class PaidLauncher(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = Path(tempfile.mkdtemp())
         cls.lane = cls.tmp / 'lane'
-        cls.dry = launcher('dry', A2, cls.lane, '--controller-image', CTRL4)
+        # In process: the stand-in controller CTRL4 is not on this machine, so its labels are answered by a stub.
+        cls.dry = 0, json.dumps(paid_launcher.dry(A2, cls.lane, CTRL4, labels=labelled(case_file.load(A2)))), ''
 
     @classmethod
     def tearDownClass(cls):
@@ -105,7 +111,8 @@ class PaidLauncher(unittest.TestCase):
 
     def test_mismatched_controller_digest_is_refused(self):
         code, _, err = launcher('dry', A2, self.fresh('l-ctrl-bad'), '--controller-image', 'sha256:' + '0' * 64)
-        self.assertEqual(code, 0, err)   # no digest in the case: whatever is supplied is the controller
+        # No digest in the case: whatever is supplied is the controller, and its labels are read from it (absent here).
+        self.assertEqual((code, err.strip()), (2, 'CONTROLLER_PINS_MISMATCH:core'))
         # The same case with a controller already named, and a different one supplied.
         pinned = json.loads(A2.read_text())
         pinned['pins']['controllerImage'] = paid_launcher.controller_reference(CTRL4)
@@ -125,6 +132,18 @@ class PaidLauncher(unittest.TestCase):
             paid_launcher.check_case(self.lane / 'render', manifest, adm)
         with self.assertRaisesRegex(paid_launcher.Refused, 'CONTROLLER_IMAGE_REFERENCE'):
             paid_launcher.controller_reference('sha256:abc')
+
+    def test_a_controller_built_for_other_pins_is_refused(self):
+        # The dry run refuses what would fail on the fleet (execution log, "Ruling, fixture identity is the data spec",
+        # item 4: the controller is selected by its commits).
+        case = paid_launcher.load_case(A2, CTRL4)
+        paid_launcher.check_controller_pins(case, labelled(case))
+        for part in ('core', 'deploy'):
+            other = dict(labelled(case)(None), **{paid_launcher.PIN_LABELS[part]: '0' * 40})
+            with self.subTest(part=part), self.assertRaisesRegex(paid_launcher.Refused, 'CONTROLLER_PINS_MISMATCH:' + part):
+                paid_launcher.check_controller_pins(case, lambda ref: other)
+        with self.assertRaisesRegex(paid_launcher.Refused, 'CONTROLLER_PINS_MISMATCH:core'):
+            paid_launcher.check_controller_pins(case, lambda ref: {})   # an image without the labels
 
     def test_missing_case_and_missing_controller_are_refused(self):
         code, _, err = launcher('dry', self.fresh('nope.json'), self.fresh('l-missing'), '--controller-image', CTRL4)

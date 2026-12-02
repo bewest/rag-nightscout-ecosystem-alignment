@@ -136,7 +136,7 @@ class ApiReplicas(unittest.TestCase):
             for name,spec in cfg['services'].items():
                 if name.startswith(('evaluator','realtime')):spec['restart']='unless-stopped'
             cfg['services']['socket-edge']={'command':static_topology.EDGE_COMMAND,'restart':'unless-stopped','environment':{
-                'NS_REALTIME_STATIC_COUNT':'2','NS_REALTIME_STATIC_ROUTE_MAP':json.dumps({'version':1,'rule':'sha256-modulo-v1',
+                'NS_REALTIME_STATIC_COUNT':'2','NS_REALTIME_STATIC_ROUTE_MAP':json.dumps({'version':1,'rule':'sha256-range-v1',
                     'count':2,'upstreams':['http://realtime:1339/','http://realtime-2:1339/']})}}
             actual=static_topology.verify_config(selected,cfg)
             self.assertEqual(sum(row['role']=='api' for row in actual.values()),count)

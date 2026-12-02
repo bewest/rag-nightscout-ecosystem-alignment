@@ -127,6 +127,57 @@ class Binding(unittest.TestCase):
         self.assertEqual((line['verdict'], line['candidates']['cpuThrottling']['ratio']), ('OBSERVED', 0.0))
         self.assertEqual(self.line(0.2, cluster={**CLUSTER, 'throttledShare': {}, 'cpuCores': {}})['verdict'], 'UNMEASURED')
 
+    def test_node_cpu_against_allotted_cores_flags_a_placement_limitation_as_a_signal_not_a_failure(self):
+        busy = {**CLUSTER, 'nodeCpu': {'used': 8.03, 'allocatable': 16.0}}
+        # kubelet allocatable alone (16 cores): 0.50, not flagged; the 9-core cpuset pin: 0.89, flagged and named first.
+        self.assertFalse(self.line(0.79, cluster=busy)['placementLimitation'])
+        pinned = k_signals.binding_resource(k_signals.slice_rows(Fake(0.79), WINDOW), k_signals.activity(self.path, WINDOW), busy, 9)
+        self.assertEqual((pinned['verdict'], pinned['firstBinding'], pinned['bound'], pinned['placementLimitation']),
+                         ('OBSERVED', 'nodeCpu', False, True))
+        self.assertIn('placement limitation', pinned['line'])
+        # without the node series the same case still names the event loop and carries no flag
+        calm = self.line(0.79)
+        self.assertEqual((calm['firstBinding'], calm['placementLimitation']), ('elu:evaluator', False))
+        self.assertEqual(self.line(0.2, cluster={**CLUSTER, 'nodeCpu': {'used': None, 'allocatable': None}})['candidates']['nodeCpu']['ratio'], None)
+
+    def test_host_memory_min_available_and_max_major_fault_rate_flag_a_placement_limitation_not_a_failure(self):
+        import host_memory
+        statements(self.path)
+        f = Path(self.tmp.name) / 'host-memory.log'
+        total = 64144 * 1024
+        # one sample before the window anchors the rate; ample memory, ~5 faults/s: observed, not flagged
+        f.write_text(''.join('%d %d %d %d\n' % (t, 42240 * 1024, total, 1000 + 5 * (t - 900)) for t in range(900, 1700, 100)))
+        calm = k_signals.host_memory(f, WINDOW)
+        self.assertEqual((calm['verdict'], calm['placementLimitation'], calm['majorFaultsPerSecMax']), ('OBSERVED', False, 5.0))
+        # K5 rerun shape: 2.3 GB available and ~6,600 major faults/s
+        f.write_text(''.join('%d %d %d %d\n' % (t, (2300 if t >= 1200 else 42240) * 1024, total, 1000 + 6600 * max(0, t - 1200)) for t in range(900, 1700, 100)))
+        tight = k_signals.host_memory(f, WINDOW)
+        self.assertEqual((tight['availableMinMiB'], tight['majorFaultsPerSecMax'], tight['placementLimitation']), (2300, 6600.0, True))
+        line = k_signals.binding_resource(k_signals.slice_rows(Fake(0.2), WINDOW), k_signals.activity(self.path, WINDOW), CLUSTER, None, tight)
+        self.assertEqual((line['verdict'], line['placementLimitation'], line['candidates']['hostMemory']['ratio']), ('OBSERVED', True, None))
+        self.assertIn('host memory low', line['line'])
+        self.assertFalse(line['bound'])
+        # no sampler file or no sample in the window: reported UNMEASURED on the candidate, the line stays OBSERVED
+        gone = k_signals.host_memory(Path(self.tmp.name) / 'absent.log', WINDOW)
+        self.assertEqual(gone['verdict'], 'UNMEASURED')
+        quiet = k_signals.binding_resource(k_signals.slice_rows(Fake(0.2), WINDOW), k_signals.activity(self.path, WINDOW), CLUSTER, None, gone)
+        self.assertEqual((quiet['verdict'], quiet['placementLimitation']), ('OBSERVED', False))
+        self.assertTrue(quiet['candidates']['hostMemory']['measure'].startswith('UNMEASURED'))
+        # the sampler writes the line the reader parses
+        meminfo, vmstat = Path(self.tmp.name) / 'meminfo', Path(self.tmp.name) / 'vmstat'
+        meminfo.write_text('MemTotal:       65683456 kB\nMemAvailable:   43253760 kB\n')
+        vmstat.write_text('pgfault 5\npgmajfault 77\n')
+        self.assertEqual(host_memory.sample(meminfo, vmstat, clock=lambda: 1234.5), '1234 43253760 65683456 77')
+
+    def test_node_cores_reads_a_recorded_cpuset(self):
+        import k_receipt
+        f = Path(self.tmp.name) / 'cpuset.txt'
+        f.write_text('kind node cpuset=0-8\n')
+        self.assertEqual(k_receipt.node_cores(f), 9)
+        f.write_text('cpuset=0-3,8,10-11')
+        self.assertEqual(k_receipt.node_cores(f), 7)
+        self.assertIsNone(k_receipt.node_cores(Path(self.tmp.name) / 'absent'))
+
     def test_activity_ignores_samples_outside_the_window(self):
         statements(self.path)
         self.assertEqual(k_signals.activity(self.path, {'start': 5000, 'end': 6000})['verdict'], 'UNMEASURED')

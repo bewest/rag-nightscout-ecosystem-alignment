@@ -90,7 +90,7 @@ class ProbeLatency(unittest.TestCase):
             with TemporaryDirectory() as tmp:
                 d = Path(tmp)
                 write(d, [(A, 1, 1000, 1020), (B, 2, 2000, 2010)], [(A, 1, 1500), (B, 2, 2600), (A, None, 200000), (B, None, 200000)])
-                (d / 'viewer-owners.json').write_text(json.dumps({'rule': 'sha256-modulo-v1', 'members': 2,
+                (d / 'viewer-owners.json').write_text(json.dumps({'rule': 'sha256-range-v1', 'members': 2,
                                                                   'byTenant': {A: 0, B: owner_of_b}}))
                 return probe_latency.score(tmp)
         two = run(1)

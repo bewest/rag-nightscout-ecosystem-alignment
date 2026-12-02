@@ -9,6 +9,8 @@
   campaign.py census CAMPAIGN [--context C] [--doctl-cluster N] every billable thing the campaign created; exit 1 if any
   campaign.py rescore DIR                                       capacity_results.rescore over every collected packet
   campaign.py catalog-import DIGEST [--catalog F] [--context C] put one workstation fixture record into bench-control
+  campaign.py snapshot-export MANIFEST [--context C]            restore qualification: its capture -> restoreOnly.keepDirectory
+  campaign.py snapshot-import MANIFEST [--context C]            a run from a snapshot: fromSnapshot.directory -> bench-control
   campaign.py image REF                                         the manifest's image block, from docker image inspect
 
 The store's credentials and endpoint come from the environment (evidence_store.py). Nothing here pushes images or calls
@@ -566,6 +568,18 @@ class SyntheticRunner:
         return {'state': 'failed', 'reason': 'load-pod-' + str(phase), 'retry': bool(o.get('retryOnFailure'))}
 
 
+def restore_only_outcome(directory, returncode):
+    """A restore qualification has no experiment result: it is OBSERVED when the restore reached LOADED and the capture
+    was published, failed otherwise. Its figures are signals (restore-only.json); the snapshot is its product."""
+    runtime = directory / 'runtime'
+    restored = json.loads((runtime / 'restore-only.json').read_bytes()) if (runtime / 'restore-only.json').is_file() else {}
+    captured = (runtime / 'fixture-capture.json').is_file() and (runtime / 'snapshot-published.json').is_file()
+    if returncode == 0 and restored.get('status') == 'LOADED' and captured:
+        return {'state': 'scored', 'verdict': 'OBSERVED', 'exitCode': 0, 'reason': 'restore qualified, snapshot captured'}
+    failure = json.loads((runtime / 'first-failure.json').read_bytes()) if (runtime / 'first-failure.json').is_file() else {}
+    return {'state': 'failed', 'exitCode': returncode, 'reason': failure.get('code') or 'restore qualification incomplete'}
+
+
 class StandardRunner:
     """The existing path: standard_case (keyed fixture reuse or a fresh case), then `experiment.py launch`, inside the
     controller Pod. Template, deploy and core checkouts are baked into the controller image at the workstation paths
@@ -662,7 +676,22 @@ class StandardRunner:
                 path.write_bytes(jdump(point))
                 options['next_points'].append(path)
         fixture = self.s.get('fixture')
-        if fixture:
+        snapshot = {key: self.s[key] for key in ('restoreOnly', 'fromSnapshot') if self.s.get(key)}
+        if self.s.get('fromSnapshot'):
+            # The capture the workstation imported for this campaign (snapshot_store.import_), synced to a private
+            # directory outside the case's evidence; refused outside the premade partition window before anything is made.
+            import fixture_copy
+            import snapshot_store
+            spec = self.s['fromSnapshot']
+            source = snapshot_store.sync(self.call, spec['fixtureId'], Path('/work/snapshots') if os.environ.get('KUBERNETES_SERVICE_HOST')
+                                         else directory.parent / (rid + '.snapshots'))
+            snapshot_store.require_inside(snapshot_store.age(fixture_copy.read_manifest(source), spec,
+                                                             max(0, int(deadline - time.time())), int(time.time() * 1000)))
+            chosen = dict(fixture_copy.selection('restore', source), postgresSize='%dGi' % self.s['freshCopy']['postgresGiB'])
+            prepared = standard_case.prepare(Path(self.s['template']), Path(self.s['binding']), profile, directory,
+                                             fixture=chosen, fresh_copy=self.s.get('freshCopy'), snapshot=snapshot,
+                                             stage_bounds=self.s.get('stageBounds'), **options)
+        elif fixture:
             import fixture_catalog
             catalog = fixture_catalog.Catalog(sync_catalog(self.call, self.workdir_catalog(directory)))
             prepared = standard_case.keyed('reuse', Path(self.s['template']), Path(self.s['binding']), profile, directory,
@@ -672,7 +701,8 @@ class StandardRunner:
                                            postgres_size=fixture.get('postgresSize'), launch=self.refuse_seed, **options)
         else:
             prepared = standard_case.prepare(Path(self.s['template']), Path(self.s['binding']), profile, directory,
-                                             fresh_copy=self.s.get('freshCopy'), stage_bounds=self.s.get('stageBounds'), **options)
+                                             fresh_copy=self.s.get('freshCopy'), stage_bounds=self.s.get('stageBounds'),
+                                             snapshot=snapshot or None, **options)
         (inputs / 'preparation.json').write_bytes(jdump(prepared))
         if o.get('prepareOnly') or self.s.get('prepareOnly'):
             return {'state': 'scored', 'verdict': 'PREPARED', 'reason': 'prepare-only'}
@@ -681,6 +711,8 @@ class StandardRunner:
         remaining = deadline - time.time()
         need(remaining > 0, 'CASE_DEADLINE')
         q = self.launch_observed(directory, remaining)
+        if self.s.get('restoreOnly'):
+            return restore_only_outcome(directory, q.returncode)
         result = directory / ('result.json' if next_profiles else 'runtime/packet/experiment/result.json')
         if result.is_file():
             receipt = json.loads(result.read_bytes())
@@ -901,8 +933,15 @@ def census(m, store, call, doctl=None, doctl_cluster=None):
         contents = kjson(call, ['get', 'volumesnapshotcontents'])['items']
     except subprocess.CalledProcessError:
         contents = []   # no snapshot CRD (kind without the snapshotter): nothing to bill
-    retained = [x for x in contents if (x['metadata'].get('labels') or {}).get(FIXTURE_LABEL)]
-    rows['volumeSnapshotContents'] = sorted(x['metadata']['name'] for x in runs(contents) if x not in retained)
+    # Kept on purpose: exactly the named captures (the restore qualification's own, or the snapshot this campaign runs
+    # from, snapshot_store.expected_ids); with neither, any registered catalog fixture as before. A content of this
+    # campaign under any other fixture label is billable, not hidden.
+    import snapshot_store
+    named = snapshot_store.expected_ids(m.get('standard') or {})
+    fixture_of = lambda x: (x['metadata'].get('labels') or {}).get(FIXTURE_LABEL)
+    retained = [x for x in contents if fixture_of(x) in named] if named else [x for x in contents if fixture_of(x)]
+    ours = runs(contents) + [x for x in contents if (fixture_of(x) or '').startswith(c + '-')]
+    rows['volumeSnapshotContents'] = sorted({x['metadata']['name'] for x in ours if x not in retained})
     owned = []
     if kjson(call, ['get', 'namespace', CONTROL_NS, '--ignore-not-found=true']):
         for kind in ('jobs', 'pods', 'configmaps', 'secrets', 'serviceaccounts', 'roles', 'rolebindings'):
@@ -978,6 +1017,8 @@ def main(argv=None):
     a = s.add_parser('image', help='the manifest block for one local image (docker image inspect on the workstation)')
     a.add_argument('reference')
     a = s.add_parser('catalog-import'); a.add_argument('digest'); a.add_argument('--catalog', type=Path); a.add_argument('--context')
+    for name in ('snapshot-export', 'snapshot-import'):
+        a = s.add_parser(name); a.add_argument('manifest', type=Path); a.add_argument('--context')
     a = p.parse_args(argv)
     if a.action == 'rescore':
         return rescore(a.directory)
@@ -988,6 +1029,16 @@ def main(argv=None):
     if a.action == 'catalog-import':
         return catalog_import(a.digest, a.catalog, kubectl_caller(a.context))
     m = validate(json.loads(a.manifest.read_bytes()))
+    if a.action in ('snapshot-export', 'snapshot-import'):
+        import snapshot_store
+        s_ = m['standard']
+        if a.action == 'snapshot-export':
+            need(s_.get('restoreOnly'), 'SNAPSHOT_EXPORT_NEEDS_RESTORE_ONLY')
+            return snapshot_store.export(kubectl_caller(a.context), m['campaign'] + '-' + m['cases'][0]['name'] + '-a1',
+                                         s_['restoreOnly']['keepDirectory'])
+        need(s_.get('fromSnapshot'), 'SNAPSHOT_IMPORT_NEEDS_FROM_SNAPSHOT')
+        return snapshot_store.import_(kubectl_caller(a.context), s_['fromSnapshot']['fixtureId'],
+                                      s_['fromSnapshot']['directory'], m['campaign'])
     if a.action == 'render':
         return render(m)
     if a.action == 'preflight':

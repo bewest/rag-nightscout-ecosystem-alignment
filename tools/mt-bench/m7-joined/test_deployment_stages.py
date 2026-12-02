@@ -102,7 +102,8 @@ class PlatformStartupSelection(unittest.TestCase):
         selected=adapter.deployment_plan(config,True,platform_verification=True)
         self.assertEqual([row for row in selected if row[0]!='platform-verify'],old)
         names=[row[0] for row in selected]
-        self.assertLess(names.index('commission'),names.index('platform-verify'))
+        self.assertNotIn('commission',names)
+        self.assertLess(names.index('provision'),names.index('platform-verify'))
         self.assertLess(names.index('platform-verify'),names.index('apis'))
         self.assertLess(names.index('apis'),names.index('prime'))
         self.assertLess(names.index('prime'),names.index('remaining-roles'))
@@ -116,7 +117,7 @@ class PlatformStartupSelection(unittest.TestCase):
         self.assertNotIn('--wait', argv['vault-start'])
         self.assertNotIn('vault', argv['infrastructure'])
         self.assertEqual(list(argv), ['vault-start','infrastructure','bootstrap','admin-feed','platform-verify',
-                                     'serving','provision','commission','prime','publish-primer'])
+                                     'serving','provision','prime','publish-primer'])
         self.assertEqual(set(argv['serving'][argv['serving'].index('--wait-timeout')+2:]),
                          {'api','realtime','evaluator','tenant-admin','ui','nginx'})
 

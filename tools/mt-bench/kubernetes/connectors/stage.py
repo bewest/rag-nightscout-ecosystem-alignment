@@ -22,6 +22,7 @@ only the upstream and scorer, never the entry Secret or Job.
 """
 import json
 from pathlib import Path
+import re
 import subprocess
 import time
 
@@ -153,9 +154,11 @@ def enter_in_reader(kubectl, pod, rows, c, directory, cutoff, now=None, run=subp
     return path
 
 
-def start(call, c, tenants, out, now=None, placement=None):
+def start(call, c, tenants, out, now=None, placement=None, read_sql=None, cohort_sites=None):
+    """`cohort_sites` ({name: {secret, historyStartMs}}, cohort_move.upstream_sites): migrating sites the upstream also serves,
+    each behind a Service of its own name."""
     try:
-        return _start(call, c, tenants, out, now, placement)
+        return _start(call, c, tenants, out, now, placement, read_sql, cohort_sites)
     except Exception as error:
         failure_evidence(call, out, error)
         raise
@@ -176,7 +179,7 @@ def place_with(placement, objects):
     return shared
 
 
-def _start(call, c, tenants, out, now=None, placement=None):
+def _start(call, c, tenants, out, now=None, placement=None, read_sql=None, cohort_sites=None):
     entered_in_reader = bool(c['connectors'].get('planFile'))
     if entered_in_reader:
         p = json.loads(Path(c['connectors']['planFile']).read_text())
@@ -184,10 +187,14 @@ def _start(call, c, tenants, out, now=None, placement=None):
         if 'previousEntryMs' in c['connectors']:
             # The preceding point commissioned these actors in the same restored namespace.
             ready(call, connectors.UPSTREAM)
-            return _record(call, c, p, out, None)
+            return _record(call, c, p, out, None, read_sql)
     else:
         p = plan(c, tenants, now)
     labels = {'nightscout.org/run-id': c['runId']}
+    cohort_sites = dict(cohort_sites or {})
+    if cohort_sites:
+        connectors.need(not set(cohort_sites) & set(p['secrets']['ns-upstream-sites']), 'COHORT_SITE_TAKEN')
+        p = dict(p, secrets=dict(p['secrets'], **{'ns-upstream-sites': {**p['secrets']['ns-upstream-sites'], **cohort_sites}}))
     for name in SECRETS:
         if entered_in_reader and name == 'ns-connector-entry':
             continue
@@ -195,12 +202,13 @@ def _start(call, c, tenants, out, now=None, placement=None):
         call(['create', 'secret', 'generic', name, '--from-file=' + key + '=/dev/stdin', '-o', 'name'],
              data=json.dumps(p['secrets'][name]).encode(), read=False)
         call(['label', 'secret', name, 'nightscout.org/run-id=' + c['runId']], read=False)
-    objects = connectors.manifests(c['namespace'], c['connectors']['image'], p['historyStartMs'], labels, connectors.timing_of(c))
+    objects = connectors.manifests(c['namespace'], c['connectors']['image'], p['historyStartMs'], labels, connectors.timing_of(c),
+                                   cohort_sites=sorted(cohort_sites))
     place_with(placement, objects)
     call(['apply', '-f', '-', '-o', 'name'], data=json.dumps({'apiVersion': 'v1', 'kind': 'List', 'items': objects}).encode(), read=False)
     ready(call, connectors.UPSTREAM)
     if entered_in_reader:
-        return _record(call, c, p, out, None)
+        return _record(call, c, p, out, None, read_sql)
     node = claim_node(call)
     if node:
         # A suspended, never-started Job admits a scheduling change: pin it beside the claim's holder.
@@ -210,7 +218,7 @@ def _start(call, c, tenants, out, now=None, placement=None):
     until(call, ['get', 'job', 'connector-entry', '-o', 'jsonpath={.status.succeeded}:{.status.failed}'],
           lambda t: t.startswith('1:'), 600, 'K8S_CONNECTOR_ENTRY_FAILED', failed=lambda t: t.endswith(':1'),
           timeout_code='K8S_CONNECTOR_ENTRY_TIMEOUT')
-    return _record(call, c, p, out, node)
+    return _record(call, c, p, out, node, read_sql)
 
 
 def scorer_generation(call):
@@ -245,7 +253,7 @@ def upstream_counters(call, out, clock=time.time):
     return row
 
 
-def _record(call, c, p, out, node):
+def _record(call, c, p, out, node, read_sql=None):
     # Scored from here: the upstream serves and the scorer is ready.
     ready(call, 'connector-score')
     upstream_counters(call, out)
@@ -255,12 +263,41 @@ def _record(call, c, p, out, node):
               'share': c['connectors']['share'], 'historyStartMs': p['historyStartMs'],
               'enteredAt': entered, 'scoreFromMs': window_start, 'scorerGeneration': scorer_generation(call),
               'scriptsSha256': connectors.scripts_digest()}
+    # Each follower tenant's newest existing record at load start. A failed read is retained, never a stop: the scorer then
+    # expects the full history and says so.
+    floors = {}
+    if read_sql is None:
+        record['floors'] = {'verdict': 'UNMEASURED', 'reason': 'no SQL reader'}
+    else:
+        try:
+            floors = measure_floors(read_sql, p['tenants'])
+            record['floors'] = {'verdict': 'OBSERVED', 'tenants': len(floors), 'withoutRecord': len(p['tenants']) - len(floors)}
+        except Exception as error:
+            record['floors'] = {'verdict': 'UNMEASURED', 'reason': type(error).__name__}
     (out / 'connectors.json').write_text(json.dumps(record, indent=2) + '\n')
     private = {'historyStartMs': p['historyStartMs'], 'timing': connectors.timing_of(c),
-               'tenants': [{'site': r['site'], 'enteredAt': entered} for r in p['tenants']]}
+               'tenants': [{'site': r['site'], 'enteredAt': entered, **({'floorMs': floors[r['id']]} if r['id'] in floors else {})} for r in p['tenants']]}
     path = out / 'connector-score-input.private.json'
     path.write_text(json.dumps(private) + '\n'); path.chmod(0o600)
     return record
+
+
+def floor_sql(ids):
+    """The newest entries record time per tenant that no connector wrote (synthetic upstream records excluded), read-only.
+    A follower resumes after it (nightscout-connect sinceFor), so the scorer expects upstream records above it only."""
+    connectors.need(ids and all(re.fullmatch('[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}', i) for i in ids), 'CONNECTOR_FLOOR_TENANT_ID')
+    return ("SELECT tenant_id::text, max((doc->>'date')::bigint) FROM nsdemo_entries.entries WHERE tenant_id = ANY('{" + ','.join(ids) + "}'::uuid[]) "
+            "AND coalesce(doc->>'device','') NOT IN ('synthetic-upstream','synthetic-loop') GROUP BY 1;")
+
+
+def measure_floors(read_sql, tenants):
+    """{tenant id: newest existing record ms} for the tenants that hold one. read_sql(query) -> psql -qAt -F tab output."""
+    floors = {}
+    for line in read_sql(floor_sql([r['id'] for r in tenants])).splitlines():
+        tenant, _, value = line.partition('\t')
+        if value.strip().isdigit():
+            floors[tenant] = int(value)
+    return floors
 
 
 def sweep_rows(sweeps):
@@ -285,6 +322,14 @@ def collect(call, c, out, until=None, miss_after_seconds=360):
         log = out / 'connector-poll.private.jsonl'
         log.write_bytes(raw); log.chmod(0o600)
         until = until or int(time.time() * 1000)
+        # The close read (score.cjs final): one non-sliding read per tenant and kind, after the run and before teardown. Its
+        # output returns on stdout (an exec is not in the deployment log), so it is appended to the log the scorer reads.
+        try:
+            closing = call(['exec', 'deployment/connector-score', '--', 'node', '/opt/connectors/score.cjs', 'final'], read=False, timeout=300)
+            log.write_bytes(raw + (b'\n' if raw and not raw.endswith(b'\n') else b'') + closing)
+            final_read = {'verdict': 'OBSERVED', 'bytes': len(closing)}
+        except Exception as error:
+            final_read = {'verdict': 'UNMEASURED', 'reason': type(error).__name__}
         lines = raw.splitlines()
         header = json.loads(lines[0]) if lines and lines[0].startswith(b'{"t":"start"') else {}
         sweeps = [json.loads(line) for line in lines if line.startswith(b'{"t":"sweep"')]
@@ -300,7 +345,7 @@ def collect(call, c, out, until=None, miss_after_seconds=360):
                                 capture_output=True, text=True, timeout=120)
         score = json.loads(result.stdout)
         score['observation'] = {'scorerGeneration': record['scorerGeneration'], 'initialMarker': True,
-                                'completeSweeps': len(complete), 'lastSweepAt': complete[-1]['at'], 'logBytes': len(raw),
+                                'completeSweeps': len(complete), 'lastSweepAt': complete[-1]['at'], 'logBytes': len(raw), 'finalRead': final_read,
                                 'sweepRows': sweep_rows(complete)}
     except Exception as error:  # retained, never a pass
         score = {'verdict': 'UNMEASURED', 'code': 'K8S_CONNECTOR_SCORE_UNAVAILABLE', 'errorType': type(error).__name__}

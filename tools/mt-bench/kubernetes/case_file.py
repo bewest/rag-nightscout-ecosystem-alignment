@@ -1,7 +1,7 @@
 """One case file holds every input of a native rehearsal or paid point; the campaign manifest is derived from it.
 
-A case file (JSON, version 1) names the pins (core, deploy, harness, fixture builder, controller and application
-images), the storage layout, tenant count, slice counts, the evaluator settings source and the target. Nothing of
+A case file (JSON, version 1) names the pins (core and deploy by commit, harness, fixture builder, controller and
+application images), the storage layout, tenant count, slice counts, the evaluator settings source and the target. Nothing of
 these is edited in source: `build_manifest` applies the case file to a base campaign manifest (the template, evidence
 store, controller resources, workload and resource model come from it) and returns the campaign manifest that
 campaign.py renders. `rehearse.py` renders and fits it.
@@ -30,6 +30,11 @@ import stage_bounds
 import tenant_sets
 import rolling_restart
 TARGETS = ('paid', 'prepaid', 'kind')
+# Core and deploy are pinned by commit only. Their checkout is derived from the commit: a detached worktree made once per
+# commit and never moved, so no case names a shared, mutable worktree. The render reads it, and controller-image/build.sh
+# places the same commit at the same path inside the controller image (the controller re-renders from it).
+WORKSPACE = Path('/mnt/data/nightscout-workspace')
+PIN_REPOSITORIES = {'core': 'cgm-remote-monitor', 'deploy': 'nightscout-deploy'}
 LAYOUTS = ('document', 'lean')
 SHA = re.compile(r'[0-9a-f]{40}')
 DIGEST = re.compile(r'sha256:[0-9a-f]{64}')
@@ -39,7 +44,25 @@ POOL_LABEL = 'doks.digitalocean.com/node-pool'
 TOP = {'version', 'name', 'campaign', 'caseName', 'base', 'pins', 'storageLayout', 'tenants', 'slices', 'apiReplicas',
        'pools', 'postgresSizing', 'resources', 'controllerResources', 'postgresSettings', 'evaluator', 'workload', 'population', 'freshCopy', 'store', 'target', 'launch', 'notes', 'storageKeysNamespace',
        'runProfile', 'sets', 'k3', 'stageBounds', 'catalogue', 'rollingRestart', 'points', 'evaluatorTenantsPerSlice'}
+TOP |= {'encoder'}         # the catalogue encoder's VERSION (core lib/storage/catalogue-encoder.js) the fixture is keyed by
 TOP |= {'capacityModel'}   # R5-CM: {scenario, overlays}, the pre-registered capacity prediction (a signal, never a gate)
+TOP |= {'cohortMove'}      # cohort_move.py: a migrating cohort loading history inside the window (C5(4); M1 (a), M2)
+TOP |= {'catchupAlarms'}   # catchup_alarms.py: time-driven alarms for a share of tenants, gated in the catch-up (C5(1))
+TOP |= {'nodeLoss'}        # node_loss.py: the standalone node-loss run (C5(4)(3), C5(6)); off unless present
+# nodeLoss.snapshot names the capacity run's PostgreSQL VolumeSnapshot the run restores from (C5(5)). It is a placeholder
+# until the snapshot claim path (lane R6-RESTONLY) merges: null is accepted here and the paid launch refuses it.
+NODE_LOSS_CASE_FIELDS = {'snapshot'}
+# The restore qualification and the runs it materializes (C5(4)(1)-(3), C5(5); lane R6-RESTONLY, snapshot_store.py):
+#   restoreOnly   the PostgreSQL node and one small app node; stores, provision, private admin and the primer, then the
+#                 fresh COPY restore with disk sampling, size at LOADED, CHECKPOINT and the fixture_copy four-claim capture.
+#                 {snapshotClass, keepDirectory}: the Secrets and the snapshot manifest go to keepDirectory/<run id> on the
+#                 workstation only (snapshot_store.export).
+#   fromSnapshot  the four claims are cloned from that capture instead of running the restore Job. {fixtureId, directory}:
+#                 the capture's run id and the workstation directory that holds it (snapshot_store.import_).
+TOP |= {'restoreOnly', 'fromSnapshot'}
+RESTORE_ONLY_FIELDS = {'snapshotClass', 'keepDirectory'}
+FROM_SNAPSHOT_FIELDS = {'fixtureId', 'directory'}
+FIXTURE_ID = re.compile(r'[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?')
 # Evaluator K is 1-32 (C5(6)). A case either authors slices.evaluator or gives evaluatorTenantsPerSlice and leaves K to the
 # deploy binding (deploy e7582ab: K = ceil(tenantCount / target), refused above 32); the harness derives the same K.
 MAX_EVALUATOR_K = 32
@@ -77,6 +100,12 @@ def _evaluator_env():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def pin_checkout(part, commit):
+    """The derived checkout of a core or deploy commit: <workspace>/worktrees/pins/<repository>/<commit40>."""
+    need(part in PIN_REPOSITORIES and SHA.fullmatch(str(commit)), 'CASE_PIN_' + str(part).upper())
+    return WORKSPACE / 'worktrees' / 'pins' / PIN_REPOSITORIES[part] / commit
 
 
 def read(path):
@@ -119,7 +148,8 @@ def validate(case):
     pins = case['pins']
     need({'core', 'deploy', 'harness', 'builder', 'appImage', 'postgresImage', 'controllerImage'} <= set(pins), 'CASE_PINS')
     for part in ('core', 'deploy'):
-        need(SHA.fullmatch(pins[part].get('commit', '')) and Path(pins[part].get('checkout', '')).is_absolute(), 'CASE_PIN_' + part.upper())
+        need(isinstance(pins[part], dict) and 'checkout' not in pins[part], 'CASE_PIN_CHECKOUT_IS_DERIVED:' + part)
+        need(set(pins[part]) == {'commit'} and SHA.fullmatch(str(pins[part]['commit'])), 'CASE_PIN_' + part.upper())
     need(SHA.fullmatch(pins['harness']), 'CASE_PIN_HARNESS')
     for part in ('appImage', 'postgresImage'):
         need(re.search('@' + DIGEST.pattern + '$', pins[part].get('reference', '')) and DIGEST.fullmatch(pins[part].get('imageId', '')),
@@ -181,10 +211,60 @@ def validate(case):
         spec = case['capacityModel']
         need(isinstance(spec, dict) and set(spec) <= {'scenario', 'overlays'} and isinstance(spec.get('scenario'), str)
              and isinstance(spec.get('overlays', []), list) and all(isinstance(o, str) for o in spec.get('overlays', [])), 'CASE_CAPACITY_MODEL')
+    # Earlier points copy the final profile; the cohort and the alarm subset belong to one point, so neither combines with points.
+    need(not ('points' in case and ('cohortMove' in case or 'catchupAlarms' in case)), 'CASE_COHORT_OR_ALARMS_WITH_POINTS')
+    if 'nodeLoss' in case:
+        import node_loss
+        spec = case['nodeLoss']
+        need(isinstance(spec, dict) and (spec.get('snapshot') is None or (isinstance(spec['snapshot'], str) and re.fullmatch(r'[a-z0-9]([-a-z0-9.]{0,251}[a-z0-9])?', spec['snapshot']))),
+             'CASE_NODE_LOSS_SNAPSHOT')
+        try:
+            node_loss.validate({k: v for k, v in spec.items() if k not in NODE_LOSS_CASE_FIELDS},
+                               case.get('workload', {}).get('loadSeconds'))
+        except ValueError:
+            need(False, 'CASE_NODE_LOSS')
+        # Droplet loss only on the run's own paid pools; a shared cluster loses only the run's own pods.
+        need((spec['mode'] == 'droplet') == (case['target']['kind'] == 'paid'), 'CASE_NODE_LOSS_MODE_FOR_TARGET')
+        # A run of its own (C5(4)(3)): no rolling restart, cohort or earlier points beside it.
+        need(not any(field in case for field in ('rollingRestart', 'cohortMove', 'points')), 'CASE_NODE_LOSS_RUNS_ALONE')
+        # The snapshot it restores from is the case's fromSnapshot capture, named once in both places.
+        need(spec.get('snapshot') is None or (case.get('fromSnapshot') or {}).get('fixtureId') == spec['snapshot'],
+             'CASE_NODE_LOSS_SNAPSHOT_IS_FROM_SNAPSHOT')
+    if 'restoreOnly' in case:
+        spec = case['restoreOnly']
+        need(isinstance(spec, dict) and set(spec) == RESTORE_ONLY_FIELDS and NAME.fullmatch(str(spec['snapshotClass']))
+             and isinstance(spec['keepDirectory'], str) and Path(spec['keepDirectory']).is_absolute(), 'CASE_RESTORE_ONLY')
+        # The restore qualification has no load: nothing that needs serving roles or a window runs beside it.
+        need(not any(field in case for field in ('rollingRestart', 'cohortMove', 'points', 'nodeLoss', 'fromSnapshot')),
+             'CASE_RESTORE_ONLY_RUNS_ALONE')
+        need('freshCopy' in case and case['caseName'] == 'ladder', 'CASE_RESTORE_ONLY_NEEDS_A_FRESH_COPY')
+    if 'fromSnapshot' in case:
+        spec = case['fromSnapshot']
+        need(isinstance(spec, dict) and set(spec) == FROM_SNAPSHOT_FIELDS and FIXTURE_ID.fullmatch(str(spec['fixtureId']))
+             and isinstance(spec['directory'], str) and Path(spec['directory']).is_absolute(), 'CASE_FROM_SNAPSHOT')
+        # The fresh COPY options stay: the claim size (postgresGiB, at least the snapshot's), the fixture image the
+        # snapshot was restored from, and the catch-up the restore leaves pending.
+        need('freshCopy' in case, 'CASE_FROM_SNAPSHOT_NEEDS_THE_FRESH_COPY_OPTIONS')
+    if 'cohortMove' in case:
+        import cohort_move
+        try:
+            cohort_move.validate(case['cohortMove'], case.get('workload', {}).get('loadSeconds'))
+        except ValueError as error:
+            need(False, 'CASE_COHORT_MOVE:' + str(error))
+        # The cohort's sites are the synthetic upstream's (connectors/stage.py), which runs with the follower set.
+        need(k_case(case) and case['sets'].get('follower'), 'CASE_COHORT_MOVE_NEEDS_THE_FOLLOWER_UPSTREAM')
+    if 'catchupAlarms' in case:
+        import catchup_alarms
+        try:
+            catchup_alarms.validate(case['catchupAlarms'])
+        except ValueError as error:
+            need(False, 'CASE_CATCHUP_ALARMS:' + str(error))
+        # The clock starts at the fresh-copy restore's pending mark.
+        need('freshCopy' in case, 'CASE_CATCHUP_ALARMS_NEED_A_FRESH_COPY')
     if k_case(case):
         validate_k(case)
     else:
-        need('k3' not in case and 'catalogue' not in case, 'CASE_K_FIELD_WITHOUT_SETS')
+        need('k3' not in case and 'catalogue' not in case and 'encoder' not in case, 'CASE_K_FIELD_WITHOUT_SETS')
     return case
 
 
@@ -206,6 +286,9 @@ def validate_k(case):
     catalogue = case.get('catalogue')
     need(isinstance(catalogue, dict) and catalogue and all(isinstance(k, str) and re.fullmatch('[0-9a-f]{64}', str(v))
          for k, v in catalogue.items()), 'CASE_CATALOGUE')
+    # A lean fixture is written by the core's catalogue encoder; the case names the encoder version it was frozen with.
+    if case.get('storageLayout') == 'lean' or 'encoder' in case:
+        need(re.fullmatch('[0-9a-f]{16}', str(case.get('encoder'))), 'CASE_ENCODER')
 
 
 def load(path):
@@ -242,7 +325,7 @@ def tenants_per_slice(case):
 
 def build_manifest(case, *, check_git=True):
     """The campaign manifest for a case file. Pure apart from reading the base manifest, the builder receipt and,
-    with check_git, `git merge-base --is-ancestor` of the builder's harness against the pinned harness."""
+    with check_git, `git rev-parse HEAD` of the derived core and deploy checkouts."""
     import fresh_copy
     validate(case)
     m = copy.deepcopy(read(case['base']))
@@ -257,8 +340,9 @@ def build_manifest(case, *, check_git=True):
     s['namespacePrefix'] = 'ns-synth-'
     m['pullSecret'] = 'registry-' + m['campaign']
     # Pins.
-    s['core'] = pins['core']['checkout']
-    s['binding'] = pins['deploy']['checkout']
+    checkout = {part: pin_checkout(part, pins[part]['commit']) for part in PIN_REPOSITORIES}
+    s['core'] = str(checkout['core'])
+    s['binding'] = str(checkout['deploy'])
     s['images'] = {'app': {'core': pins['core']['commit'], 'deploy': pins['deploy']['commit'], **pins['appImage']},
                    'postgres': dict(pins['postgresImage'])}
     profile = s['profile']
@@ -294,12 +378,22 @@ def build_manifest(case, *, check_git=True):
         viewers = workload_profile.stock_viewers(profile['workload'], profile['population']['ordinaryRosterTenants'])
         need(case.get('workload', {}).get('logicalPollingClients', viewers) == viewers, 'CASE_K_VIEWERS_FOLLOW_THE_SERVED_SET:%d' % viewers)
         profile['workload']['logicalPollingClients'] = viewers
+    for field in ('cohortMove', 'catchupAlarms'):
+        if field in case:
+            profile['workload'][field] = copy.deepcopy(case[field])
     run_profile = case.get('runProfile', 'service-envelope')
     need(run_profile in RUN_PROFILES, 'CASE_RUN_PROFILE')
     profile['workload']['runProfile'] = run_profile
     if run_profile == 'storage-latency':
         profile['workload']['logicalPollingClients'] = 0
         profile['workload'].pop('viewerSetup', None)
+    if 'restoreOnly' in case:
+        s['restoreOnly'] = dict(case['restoreOnly'], campaign=case['campaign'])
+    if 'fromSnapshot' in case:
+        import snapshot_store
+        s['fromSnapshot'] = dict(case['fromSnapshot'], **snapshot_store.premade_window(checkout['core'], check_git))
+    if 'nodeLoss' in case:
+        profile['workload']['nodeLoss'] = {k: v for k, v in case['nodeLoss'].items() if k not in NODE_LOSS_CASE_FIELDS}
     if 'rollingRestart' in case:
         # The measured window is the case's loadSeconds; the load runs on for the restart segment (plan section 9).
         need(type(profile['workload'].get('loadSeconds')) is int, 'CASE_ROLLING_RESTART_LOAD_SECONDS')
@@ -364,8 +458,10 @@ def build_manifest(case, *, check_git=True):
         binding['postgresSettings'] = dict(case['postgresSettings'])
     # Fixture image (pins.builder.receipt) and its restore.
     builder = read(pins['builder']['receipt'])
-    source = builder['source']
-    need(all(source[k] == pins[k]['commit'] for k in ('core', 'deploy')), 'CASE_BUILDER_SOURCE_PINS')
+    # The fixture is keyed by what it depends on, not by the commits it was built at (brittle-check-removal: run identity
+    # is the image digest plus the run configuration): the catalogue ledgers and the encoder (K case, below), the
+    # generator spec and the layout. The restore refuses the same mismatches again (restore.cjs ENCODER_VERSION,
+    # FIXTURE_FILES_CATALOGUE, FIXTURE_FILES_SPEC).
     layout = builder.get('storageLayout', 'document')
     need(layout == case['storageLayout'], 'CASE_STORAGE_LAYOUT_BUILDER:' + layout)
     # A fixture image (fixture-files) is built for one roster size; its restore refuses any other.
@@ -379,13 +475,16 @@ def build_manifest(case, *, check_git=True):
         # (a) the fixture's catalogue ledgers are the ones the case was frozen with (the freeze notice's digests); the
         # restore itself refuses a database whose ledgers differ (restore.cjs FIXTURE_FILES_CATALOGUE).
         need(builder.get('catalogue') == case['catalogue'], 'CASE_CATALOGUE_MISMATCH')
+        need(builder.get('encoder') == case.get('encoder'), 'CASE_ENCODER_MISMATCH')
     if check_git:
-        subprocess.run(['git', '-C', str(HERE), 'merge-base', '--is-ancestor', source['harness'], pins['harness']], check=True)
-        # A pinned checkout is a local path (the render reads it and the controller image carries it at the same path):
-        # it must exist and stand at its commit, or the case is refused before anything is rendered.
-        for part in ('core', 'deploy'):
-            head = subprocess.run(['git', '-C', pins[part]['checkout'], 'rev-parse', 'HEAD'], capture_output=True, text=True)
-            need(head.returncode == 0 and head.stdout.strip() == pins[part]['commit'], 'CASE_PIN_CHECKOUT_' + part.upper())
+        # The derived checkout (the render reads it and the controller image carries it at the same path) must exist and
+        # stand at its commit, or the case is refused before anything is rendered. The builder's harness commit is not
+        # compared with pins.harness: the fixture is keyed by what it depends on (above), not by build commits.
+        for part, path in checkout.items():
+            head = subprocess.run(['git', '-C', str(path), 'rev-parse', 'HEAD'], capture_output=True, text=True)
+            need(head.returncode == 0 and head.stdout.strip() == pins[part]['commit'],
+                 'CASE_PIN_CHECKOUT_%s: %s is not a checkout at %s; make it once with: git -C <%s clone> worktree add '
+                 '--detach %s %s' % (part.upper(), path, pins[part]['commit'], PIN_REPOSITORIES[part], path, pins[part]['commit']))
     s['freshCopy'] = options = fresh_options(case, builder, s.get('freshCopy'))
     # Store.
     if 'store' in case:

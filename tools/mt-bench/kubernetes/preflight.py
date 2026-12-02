@@ -219,7 +219,9 @@ def case(directory, *, port_range=None, window_seconds=None, require_private=Fal
     until = stamp(run['deadlines']['workUntil'])
     at = until - env['workDeadlineSeconds']
     fixture = control.get('fixture') or {}
-    restored = fixture.get('mode') == 'restore'
+    # A run from the restore qualification's capture keeps the fresh COPY grant; its window is the snapshot's age against
+    # the restore anchor (snapshot_store.age, fresh_copy.loaded), not a catalog fixture's eligibility.
+    restored = fixture.get('mode') == 'restore' and 'fromSnapshot' not in control
     recorded = sum(profile['phases']['workSeconds'] for profile in profiles)
     allowance = env['workDeadlineSeconds'] - recorded
     plan = budget.grant(profiles, allowance, at=at, window_seconds=window_seconds,

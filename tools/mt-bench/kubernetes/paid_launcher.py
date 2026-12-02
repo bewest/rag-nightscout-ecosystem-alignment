@@ -6,8 +6,9 @@ that file and its render; nothing is read from an earlier attempt.
       render the case into LANE/render, write LANE/admission.json and LANE/case.json, copy the launcher scripts
       (paid-launcher/) into LANE. Offline; creates only files under LANE.
   paid_launcher.py dry CASE LANE [--controller-image ...] [--admission FILE]
-      prepare, then run every offline admission check the live run makes first. FILE, if given, is checked
-      against the case instead of the derived admission (a prior attempt's admission is refused).
+      prepare, then run every offline admission check the live run makes first, and compare the local controller image's
+      core and deploy labels with the case's commits. FILE, if given, is checked against the
+      case instead of the derived admission (a prior attempt's admission is refused).
   paid_launcher.py launch CASE LANE --proof P --cutoff ISO [--controller-image ...]
       prepare, then exec LANE/run.py. Calls the provider and creates cluster objects: the live phase only.
 
@@ -18,6 +19,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
@@ -59,6 +61,25 @@ def load_case(path, controller=None):
     return dict(case, pins=dict(case['pins'], controllerImage=pinned or given))
 
 
+# The labels controller-image/build.sh sets from --core and --deploy (the application images' pair).
+PIN_LABELS = {'core': 'org.opencontainers.image.revision', 'deploy': 'org.nightscout.deploy.revision'}
+
+
+def image_labels(reference):
+    """The local controller image's labels (docker image inspect: no container, no pull), or {} when it is not here."""
+    done = subprocess.run(['docker', 'image', 'inspect', '--format', '{{json .Config.Labels}}', reference],
+                          capture_output=True, text=True, timeout=60)
+    return (json.loads(done.stdout) or {}) if done.returncode == 0 else {}
+
+
+def check_controller_pins(case, labels=image_labels):
+    """The controller is selected by its commits: its labels must name the case's core and deploy commits. An image built
+    for other commits (or before the labels) passes every other offline check and fails on the fleet."""
+    found = labels(case['pins']['controllerImage'])
+    for part, label in PIN_LABELS.items():
+        refuse(found.get(label) == case['pins'][part]['commit'], 'CONTROLLER_PINS_MISMATCH:' + part)
+
+
 def admission(case, manifest, harness=HERE):
     """The launcher's admission, derived from the case file and its rendered manifest."""
     launch, campaign = case['launch'], case['campaign']
@@ -75,7 +96,7 @@ def admission(case, manifest, harness=HERE):
             'appHourlyUsd': launch['appHourlyUsd'], 'pgHourlyUsd': launch['pgHourlyUsd'],
             'appCount': launch['appCount'], 'pgCount': launch['pgCount'],
             'appShape': launch['appShape'], 'pgShape': launch['pgShape'], 'port': launch['port'],
-            'controllerImage': manifest['controllerImage'],
+            'controllerImage': manifest['controllerImage'], 'nodeLoss': case.get('nodeLoss'),
             'pins': {'core': case['pins']['core']['commit'], 'deploy': case['pins']['deploy']['commit']},
             'harness': str(harness)}
 
@@ -120,14 +141,18 @@ def prepare(case_path, lane, controller=None):
     return case, manifest, adm
 
 
-def dry(case_path, lane, controller=None, admission_file=None):
+def dry(case_path, lane, controller=None, admission_file=None, labels=image_labels):
     case, manifest, adm = prepare(case_path, lane, controller)
     if admission_file:
         check_admission(json.loads(Path(admission_file).read_bytes()), case, manifest)
     check_admission(json.loads((Path(lane) / 'admission.json').read_bytes()), case, manifest)
     check_case(Path(lane) / 'render', manifest, adm)
-    return {'verdict': 'ACCEPT', 'campaign': adm['campaign'], 'controllerImage': adm['controllerImage'],
-            'pools': [adm['appPool'], adm['pgPool']], 'caseDeadlineSeconds': manifest['caseDeadlineSeconds']}
+    check_controller_pins(case, labels)
+    result = {'verdict': 'ACCEPT', 'campaign': adm['campaign'], 'controllerImage': adm['controllerImage'],
+              'pools': [adm['appPool'], adm['pgPool']], 'caseDeadlineSeconds': manifest['caseDeadlineSeconds']}
+    if adm.get('nodeLoss') and not adm['nodeLoss'].get('snapshot'):
+        result['launchRefusedUntil'] = 'NODE_LOSS_SNAPSHOT_UNSET: nodeLoss.snapshot names the capacity run snapshot'
+    return result
 
 
 def main(argv=None):
@@ -151,9 +176,12 @@ def main(argv=None):
         elif args.action == 'dry':
             print(json.dumps(dry(args.case, args.lane, args.controller_image, args.admission)))
         else:
+            loss = load_case(args.case, args.controller_image).get('nodeLoss')
+            refuse(not loss or loss.get('snapshot'), 'NODE_LOSS_SNAPSHOT_UNSET')
             _, _, adm = prepare(args.case, args.lane, args.controller_image)
             lane = Path(args.lane)
             check_case(lane / 'render', json.loads((lane / 'render/campaign.json').read_bytes()), adm)
+            check_controller_pins(json.loads((lane / 'case.json').read_bytes()))
             os.execv(sys.executable, [sys.executable, '-B', str(lane / 'run.py'), '--output', str(lane / 'render'),
                                       '--proof', args.proof, '--cutoff', args.cutoff])
     except (Refused, case_file.CaseError) as error:

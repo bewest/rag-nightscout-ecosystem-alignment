@@ -99,16 +99,16 @@ class FitCountsEveryDeployment(unittest.TestCase):
         render(self.out, placement={'affinity': affinity, 'nodeSelector': {}})
         c = case(self.tmp.name, kind='prepaid')
         rows = {r[0]: r for r in prepaid.planned(self.out, c)}
-        self.assertEqual(set(rows), {'vcpool', 'campaign-b1', 's3', 'nightscout-upstream', 'connector-score'})
+        self.assertEqual(set(rows), {'vcpool', 'campaign-b1', 's3', 'nightscout-upstream', 'connector-score', 'fresh-copy(bulk-fixture)'})
         self.assertEqual(rows['nightscout-upstream'][1:], (20, 64 * 2**20, {'small-1'}))
         self.assertEqual(rows['connector-score'][1:], (20, 64 * 2**20, {'small-1'}))
         nodes = {'items': [node('big-1', '4', 8), node('small-1', '2', 2)]}
         reads = {('get', 'nodes'): nodes, ('get', 'pods', '-A'): {'items': [pod('other', 'small-1', '0', '700Mi')]}}
         report = rehearse.fit(c, self.out, lambda *a: reads[a])
         self.assertEqual(report['verdict'], 'REPORTED')
-        self.assertEqual(report['requested']['pods'], 5)
-        self.assertEqual(report['requested']['memoryBytes'], (128 + 512 + 512 + 64 + 64) * 2**20)
-        self.assertEqual(report['notCounted']['finishedJobs'], ['fresh-copy(bulk-fixture)'])
+        self.assertEqual(report['requested']['pods'], 6)
+        self.assertEqual(report['requested']['memoryBytes'], (128 + 512 + 512 + 64 + 64 + 256) * 2**20)
+        self.assertEqual(report['notCounted']['finishedJobs'], [])
 
     def test_jobs_that_finish_before_the_load_are_not_counted(self):
         render(self.out, connectors=False)
@@ -118,8 +118,24 @@ class FitCountsEveryDeployment(unittest.TestCase):
         (run/'primer.json').write_text(json.dumps({'items': [job('primer'), job('connector-entry')]}))
         (run/'foundation.json').write_text(json.dumps({'items': [job('k6')]}))
         c = case(self.tmp.name, kind='prepaid')
-        self.assertEqual(sorted(r[0] for r in prepaid.planned(self.out, c)), ['campaign-b1', 'k6', 's3', 'vcpool'])
-        self.assertEqual(prepaid.finished_jobs(self.out, c), ['primer', 'connector-entry', 'fresh-copy(bulk-fixture)'])
+        self.assertEqual(sorted(r[0] for r in prepaid.planned(self.out, c)), ['campaign-b1', 'fresh-copy(bulk-fixture)', 'k6', 's3', 'vcpool'])
+        self.assertEqual(prepaid.finished_jobs(self.out, c), ['primer', 'connector-entry'])
+
+    def test_the_fresh_copy_restore_is_counted_on_the_postgres_node(self):
+        """R6-SHAKEOUT attempt 1: the restore runs while the serving roles hold their requests; pinned to PostgreSQL's
+        node, it found 537m free for an 800m request and stayed Pending. The fit counts it there and reports each
+        node's pinned requests against its free capacity."""
+        render(self.out, connectors=False)
+        c = case(self.tmp.name, kind='prepaid')
+        rows = {r[0]: r for r in prepaid.planned(self.out, c)}
+        postgres_node = c['target']['nodes'][c['target']['placement']['postgres']]
+        self.assertEqual(rows['fresh-copy(bulk-fixture)'][1:], (100, 256 * 2**20, {postgres_node}))
+        nodes = {'items': [node('big-1', '4', 8), node('small-1', '2', 2)]}
+        reads = {('get', 'nodes'): nodes, ('get', 'pods', '-A'): {'items': []}}
+        report = rehearse.fit(c, self.out, lambda *a: reads[a])
+        pinned = report['pinnedByNode'][postgres_node]
+        self.assertGreaterEqual(pinned['millicpus'], 100)
+        self.assertEqual(pinned['leftAfterPinned']['millicpus'], pinned['free']['millicpus'] - pinned['millicpus'])
 
     def test_a_run_without_connector_tenants_adds_no_actor(self):
         render(self.out, connectors=False)
@@ -293,10 +309,28 @@ class Run(unittest.TestCase):
         def leaving(argv, data=None, env=None):
             out = original(argv, data, env)
             if fake.calls[-1].startswith('delete namespace b1-store'):
-                fake.pods.append('ns-synth-x/left-behind')
+                fake.pods.append('ns-synth-b1-ladder-a1/left-behind')
             return out
-        with self.assertRaisesRegex(prepaid.Absent, 'pod/ns-synth-x/left-behind'):
+        with self.assertRaisesRegex(prepaid.Absent, 'pod/ns-synth-b1-ladder-a1/left-behind'):
             prepaid.run(self.case, self.out, 'ctx', leaving, self.fit, store_env=self.env, sleep=lambda s: None)
+
+    def test_another_owners_pod_on_the_nodes_is_not_ours_and_does_not_cut_the_volume_re_read(self):
+        """R6-SHAKEOUT attempt 5: a DaemonSet Pod in `default` recreated on a named node mid-run was reported as left
+        behind, and, not being a volume, ended the re-read of a volume DigitalOcean was still releasing."""
+        fake = Fake()
+        original, reads = fake.__call__, []
+        def churn(argv, data=None, env=None):
+            out = original(argv, data, env)
+            if fake.calls[-1].startswith('delete namespace b1-store'):
+                fake.pods.append('default/hashicorp-consul-new')
+            if fake.calls[-1].startswith('get pv'):
+                reads.append(1)
+                if len(reads) <= 3:
+                    return json.dumps({'items': [{'metadata': {'name': 'pvc-1'}, 'spec': {'claimRef': {'namespace': 'b1-store'}}}]})
+            return out
+        record = prepaid.run(self.case, self.out, 'ctx', churn, self.fit, store_env=self.env, sleep=lambda s: None)
+        self.assertTrue(record['absence']['verified'])
+        self.assertEqual(len(reads), 4)
 
     def test_refuses_a_dirty_start_and_provider_pools(self):
         with self.assertRaisesRegex(prepaid.Absent, 'NOT_EMPTY_AT_START'):
@@ -412,6 +446,23 @@ class Diff(unittest.TestCase):
             (b/'x.json').write_text(json.dumps({'startsAt': 2, 'image': 'x@2', 'p': str(b)}))
             self.assertEqual(rehearse.diff(a, b, True), {'onlyA': [], 'onlyB': [], 'differ': [{'file': 'x.json', 'paths': ['/image']}]})
             self.assertEqual(rehearse.diff(a, b, True, [('x@1', 'x@2')])['differ'], [])
+
+
+class Verdict(unittest.TestCase):
+    """prepaid.verdict: the C5(1) verdict of the collected attempt, after retirement; a gap is UNMEASURED."""
+    def test_nothing_collected_or_a_receipt_that_cannot_be_built_is_unmeasured(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(prepaid.verdict({'caseName': 'ladder'}, tmp)['verdict'], 'UNMEASURED')
+            attempt = Path(tmp) / 'collected/ladder/attempt-1'
+            attempt.mkdir(parents=True)
+            (attempt / 'SEAL.json').write_text('{}')
+            def broken(attempt, case):
+                raise ValueError('SEAL_MISMATCH:x')
+            self.assertEqual(prepaid.verdict({'caseName': 'ladder'}, tmp, collect=broken),
+                             {'verdict': 'UNMEASURED', 'reason': 'ValueError: SEAL_MISMATCH:x'})
+            receipt = {'verdict': 'PASS', 'case': 'c', 'points': []}
+            got = prepaid.verdict({'caseName': 'ladder'}, tmp, collect=lambda a, c: receipt)
+            self.assertEqual((got['verdict'], got['lines']), ('PASS', ['C5(1) verdict PASS (c)']))
 
 
 if __name__ == '__main__':

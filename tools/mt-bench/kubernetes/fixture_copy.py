@@ -99,12 +99,6 @@ def slices_record(inventory):
     return record
 
 
-def same_fixture_data(source, target):
-    """Only the application image and its migration tree may change on a forward restore."""
-    return {k: v for k, v in source.items() if k not in ('image', 'schema')} == {
-        k: v for k, v in target.items() if k not in ('image', 'schema')}
-
-
 def can_migrate_forward(repository, source, target):
     if not all(isinstance(commit, str) and re.fullmatch(r'[0-9a-f]{40}', commit) for commit in (source, target)):
         return False
@@ -177,7 +171,7 @@ def check_restore(manifest, tenants, postgres_image, slices=1, input_transport='
     if forward:
         need(input_transport == 'writer-driven' and manifest.get('coreCommit') == forward.get('sourceCore', forward['seededFrom'])
              and manifest.get('bootstrapSeedCore', forward['seededFrom']) == forward['seededFrom']
-             and manifest.get('key') == forward['sourceKey'] and same_fixture_data(forward['sourceKey'], key),
+             and manifest.get('key') == forward['sourceKey'] == key,
              'FORWARD_SOURCE_CHANGED')
     else:
         need(key is None or manifest.get('key') == key, 'KEY_CHANGED')
@@ -228,14 +222,31 @@ def render(jsonnet, library, namespace, run_id, chosen, tenants=None, postgres_i
     else:
         manifest = read_manifest(chosen['directory'])
         check_restore(manifest, tenants, postgres_image, slices, input_transport, chosen.get('key'), chosen.get('forward'))
+        sizes = claim_sizes(manifest['sizes'], chosen.get('postgresSize'))
         if 'captureAs' in chosen:
             check_history_source(chosen, chosen['captureAs']['key']['history'], manifest)
         items = _jsonnet(jsonnet, library,
             'std.flattenArrays(std.objectValues(f.imported(%s,%s,%s,%s,%s,%s))) + '
             'std.objectValues(f.claims(%s,"VolumeSnapshot",%s,%s,%s,%s,%s))' % (
             a(namespace), a(manifest['driver']), a(manifest['snapshotClass']), a(manifest['handles']), a(SNAPSHOTS),
-            a(labels), a(namespace), a(SNAPSHOTS), a(CLAIMS), a(manifest['sizes']), a(manifest['storageClass']), a(labels)))
+            a(labels), a(namespace), a(SNAPSHOTS), a(CLAIMS), a(sizes), a(manifest['storageClass']), a(labels)))
     return {'apiVersion': 'v1', 'kind': 'List', 'items': items}
+
+
+def gibibytes(quantity):
+    """A claim or restoreSize quantity in GiB, rounded up ('90Gi', '1Ti', '96636764160')."""
+    units = {'Ki': 2**10, 'Mi': 2**20, 'Gi': 2**30, 'Ti': 2**40, 'K': 10**3, 'M': 10**6, 'G': 10**9, 'T': 10**12}
+    match = re.fullmatch(r'(\d+)(Ki|Mi|Gi|Ti|K|M|G|T)?', str(quantity))
+    need(match is not None, 'QUANTITY')
+    return -(-int(match[1]) * units.get(match[2], 1) // 2**30)
+
+
+def claim_sizes(sizes, postgres_size=None):
+    """The restore claims: the snapshot's sizes, with PostgreSQL's raised to `postgres_size` (the case's postgresGiB,
+    from the measured restore peak) when that is larger. A claim from a snapshot is never smaller than the snapshot."""
+    if postgres_size is None:
+        return dict(sizes)
+    return dict(sizes, postgres='%dGi' % max(gibibytes(sizes['postgres']), gibibytes(postgres_size)))
 
 
 def snapshot_objects(jsonnet, library, namespace, run_id, chosen):

@@ -39,7 +39,7 @@ class Receipt(unittest.TestCase):
         self.assertEqual(point['assessors'], k_receipt.UNMEASURED)
         self.assertEqual({k: v['verdict'] for k, v in point['signals'].items()},
                          {**{name: 'UNMEASURED' for name in k_receipt.SIGNALS}, 'window': 'UNMEASURED',
-                          'importThroughput': 'NO-INSTRUMENT'})
+                          'importThroughput': 'NOT_SELECTED', 'catchupAlarms': 'NOT_SELECTED'})
         self.assertEqual(self.seen, [])
 
     def evidence(self, packet):
@@ -153,7 +153,7 @@ class Signals(unittest.TestCase):
         self.point(self.runtime / 'packet/load')
         (s,) = self.signals()
         self.assertEqual({k: v['verdict'] for k, v in s.items() if k not in ('pointId', 'window')},
-                         {**{name: 'OBSERVED' for name in k_receipt.SIGNALS}, 'importThroughput': 'NO-INSTRUMENT',
+                         {**{name: 'OBSERVED' for name in k_receipt.SIGNALS}, 'importThroughput': 'NOT_SELECTED', 'catchupAlarms': 'NOT_SELECTED',
                           # round 5: producers this fixture does not hold stay UNMEASURED
                           **{name: 'UNMEASURED' for name in ('isolation', 'restartSegment', 'realtimeCpuPerRead', 'socketEditDelete', 'workloadClasses')},
                           # lane HS: the fake Prometheus answers no role series, there is no probe ledger, and pages by tag are never measured
@@ -199,6 +199,113 @@ class Signals(unittest.TestCase):
         self.assertEqual((last['window']['end'], last['window']['seconds']), (2600.0, 600.0))
         self.assertEqual(first['roleUsage']['samples'], 2)
         self.assertEqual(last['wal']['verdict'], 'UNMEASURED', 'one LSN sample before the cut: no difference')
+
+
+class SelectedActors(unittest.TestCase):
+    """A case that selects the cohort and the alarm subset reads their records; absent records are UNMEASURED."""
+    def test_selected_signals(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            load = Path(tmp)
+            sel = frozenset({'cohortMove', 'catchupAlarms'})
+            absent = k_receipt.selected_signals(load, sel, None)
+            self.assertEqual({k: v['verdict'] for k, v in absent.items()}, {'importThroughput': 'UNMEASURED', 'catchupAlarms': 'UNMEASURED'})
+            put(load / 'catchup-alarms.json', {'verdict': 'PASS', 'tenants': 3})
+            put(load / 'cohort-move.json', {'verdict': 'OBSERVED', 'result': {'version': 1, 'enrollAttempts': 1, 'startedAtMs': 1,
+                'loadStartedAtMs': 2, 'loadEndedAtMs': 3002, 'load': {'ok': True}, 'tenants': [{'tenant': 'a', 'loadOk': True, 'loadAt': 3002, 'rows': {'entries': 5}}]}})
+            present = k_receipt.selected_signals(load, sel, {'start': 0, 'end': 10})
+            self.assertEqual(present['catchupAlarms']['verdict'], 'PASS')
+            self.assertEqual(present['importThroughput']['verdict'], 'OBSERVED')
+            self.assertEqual(present['importThroughput']['tenants'][0]['loadSeconds'], 3.0)
+            self.assertEqual({k: v['verdict'] for k, v in k_receipt.selected_signals(load, frozenset(), None).items()},
+                             {'importThroughput': 'NOT_SELECTED', 'catchupAlarms': 'NOT_SELECTED'})
+
+
+class RunVerdict(unittest.TestCase):
+    """k_receipt.c5 / collected: the C5(1) gate lines of a collected run from the offline sources (offline-v1)."""
+    DRAIN_END = 1796171260632   # 2026-12-02T00:27:40.632Z
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.attempt = Path(self.tmp.name) / 'attempt-1'
+        self.files = self.attempt / 'files'
+        self.load = self.files / 'runtime/packet/load'
+        stage = lambda n, ms: {'verdict': 'OBSERVED', 'window': {'n': n, 'maxMs': ms, 'unmatched': 0, 'censored': 0},
+                               'segment': {'n': n, 'maxMs': ms, 'unmatched': 0, 'censored': 0}}
+        self.signal = {'stageSplit': {'stages': {'acceptedToEvaluatorOutput': stage(75, 1879),
+                                                 'acceptedToDeliveredFrame': stage(949, 81388)}},
+                       'catchupAlarms': {'verdict': 'PASS', 'tenants': 20, 'handedOff': 20, 'late': 0, 'missing': 0},
+                       'isolation': {'verdict': 'OBSERVED', 'accessVerdict': 'PASS', 'crossTenantChecks': 2, 'unmeasuredCases': 0}}
+        # The in-run outcome gate under offline-v1: no output, frame or access events.
+        put(self.load / 'outcome-gate.json', {'verdict': 'UNMEASURED', 'components': {
+            'storedWrites': {'verdict': 'PASS', 'accepted': 3086, 'stored': 3086, 'notStored': 0, 'codes': []},
+            'clinical': {'verdict': 'UNMEASURED', 'codes': ['CLINICAL_TIMING_UNMEASURED']},
+            'isolation': {'verdict': 'UNMEASURED', 'codes': ['ISOLATION_UNWITNESSED']},
+            'datastore': {'verdict': 'PASS', 'codes': []}}})
+        put(self.load / 'result.json', {'verdict': 'OBSERVED',
+            'writeOutcomes': {'verdict': 'PASS', 'failures': [], 'unknowns': [], 'documentCounts': {'durable': {'COVERED': 3145}},
+                              'ordinaryRequests': {'reported': {'uncertain': 0}}},
+            'probeDelivered': {'verdict': 'PASS', 'counts': {'DELIVERED': 320}, 'maxMs': 66315}})
+        put(self.load / 'drain.json', {'startedAtMs': self.DRAIN_END - 150000, 'endAtMs': self.DRAIN_END})
+        self.evaluator_log()
+
+    def evaluator_log(self, *lines):
+        logs = self.files / 'observer/podlogs'
+        put(logs / 'followers.json', [{'container': 'evaluator', 'file': 'evaluator-0.evaluator.log', 'truncatedAtCap': False}])
+        (logs / 'evaluator-0.evaluator.log').write_text('2026-12-01T23:52:00.158858673Z Internal listener\n' + ''.join(l + '\n' for l in lines))
+
+    def gates(self):
+        result = k_receipt.c5(self.files, self.load, self.signal, {})
+        return result['verdict'], {name: gate['verdict'] for name, gate in result['gates'].items()}
+
+    def test_offline_sources_measure_what_the_in_run_gate_left_unmeasured(self):
+        self.assertEqual(self.gates(), ('PASS', {name: 'PASS' for name in k_receipt.GATES}))
+
+    def test_a_missing_source_stays_unmeasured(self):
+        del self.signal['stageSplit']
+        (self.load / 'drain.json').unlink()
+        self.signal['isolation'] = k_receipt.unmeasured('no packet/access.json')
+        verdict, gates = self.gates()
+        self.assertEqual((verdict, gates['clinicalDeadline'], gates['isolation'], gates['failedCompletions']),
+                         ('UNMEASURED', 'UNMEASURED', 'UNMEASURED', 'UNMEASURED'))
+
+    def test_a_late_output_or_a_ledger_finding_fails_its_own_gate(self):
+        self.signal['stageSplit']['stages']['acceptedToEvaluatorOutput']['segment']['maxMs'] = 120000
+        doc = json.loads((self.load / 'result.json').read_text())
+        doc['writeOutcomes'].update(verdict='FAIL', failures=['acknowledged-document-absent'])
+        put(self.load / 'result.json', doc)
+        verdict, gates = self.gates()
+        self.assertEqual((verdict, gates['acceptedStored'], gates['clinicalDeadline'], gates['clinicalOutputScope']),
+                         ('FAIL', 'FAIL', 'FAIL', 'PASS'))
+
+    def test_an_untyped_failed_completion_before_the_drain_end_fails_and_one_at_teardown_does_not(self):
+        self.evaluator_log('2026-12-02T00:28:59.802890489Z evaluator tenant t entered failure: code=OTHER class=Error attempt=1 retry_ms=1119')
+        self.assertEqual(self.gates()[1]['failedCompletions'], 'PASS')
+        self.evaluator_log('2026-12-02T00:20:59.802890489Z evaluator tenant t entered failure: code=OTHER class=Error attempt=1 retry_ms=1119')
+        self.assertEqual(self.gates()[1]['failedCompletions'], 'FAIL')
+        self.evaluator_log('2026-12-02T00:20:59.807068401Z evaluator tenant t entered failure: code=EVALUATOR_ACTIVITY_RETRY attempt=1 retry_ms=1161')
+        self.assertEqual(self.gates()[1]['failedCompletions'], 'UNMEASURED')
+
+    def test_collected_reports_a_failed_scheduled_job_as_a_signal_and_checks_the_seal(self):
+        put(self.load / 'after.json', {'scheduledJobs': {'seal-1-x': {'job': 'devicestatus-seal-1', 'workload': 'CronJob/devicestatus-seal',
+                                                                       'uid': 'u1', 'phase': 'Failed'}}})
+        exits = self.files / 'observer/exits'
+        put(exits / 'exits.json', [{'podUid': 'u1', 'logFile': 'seal.final.log', 'terminated': {'exitCode': 1, 'reason': 'Error'}}])
+        (exits / 'seal.final.log').write_text('2026-12-02T00:17:02.925991485Z Device-status sealing failed 42501\n')
+        listed = [p for p in self.files.rglob('*') if p.is_file()]
+        put(self.attempt / 'SEAL.json', {'status': 'scored', 'files': {
+            str(p.relative_to(self.files)): {'bytes': p.stat().st_size, 'sha256': k_receipt.sha256(p)} for p in listed}})
+        receipt = k_receipt.collected(self.attempt, {'name': 'c'}, local=k_receipt.no_prometheus)
+        (point,) = receipt['points']
+        self.assertEqual(point['scheduledJobs']['failed'], [{'job': 'devicestatus-seal-1', 'workload': 'CronJob/devicestatus-seal',
+                         'exitCode': 1, 'reason': 'Error', 'finishedAt': None, 'logTail': 'Device-status sealing failed 42501'}])
+        self.assertNotIn('scheduledJob', point['c5']['gates'])
+        self.assertTrue((self.attempt / 'k-receipt.json').is_file())
+        self.assertIn('  signal scheduledJob FAILED devicestatus-seal-1 exit 1 Error: Device-status sealing failed 42501',
+                      k_receipt.lines(receipt))
+        (self.load / 'drain.json').write_text('{}')
+        with self.assertRaisesRegex(ValueError, 'SEAL_MISMATCH'):
+            k_receipt.collected(self.attempt, {'name': 'c'}, local=k_receipt.no_prometheus)
 
 
 if __name__ == '__main__':

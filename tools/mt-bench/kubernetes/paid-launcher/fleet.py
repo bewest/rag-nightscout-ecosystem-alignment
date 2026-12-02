@@ -215,6 +215,29 @@ def nodes():
     print('Ready run-owned nodes', sum(n['ready'] for n in result.values()), '/', sum(count for _, count in SHAPES.values()))
 
 
+NODE_LOSS = 'node-loss-droplets.json'
+
+
+def delete_droplet(node_name):
+    """The node-loss run's one provider action (node_loss.Actor, droplet mode): delete the droplet behind one of the run's
+    own app-pool nodes. The id comes from worker-ids.json (each row checked against our pool receipt by nodes()); the
+    provider's droplet must carry the node's name. The intent is recorded before the request, so teardown and the absence
+    check know the droplet even if the run stops here. No cordon, drain, pod or Node delete."""
+    row = read('worker-ids.json').get(node_name)
+    if not row or row['pool'] != C['appPool']:
+        raise ValueError('NODE_LOSS_NOT_AN_APP_NODE: ' + node_name)
+    droplet, = json.loads(cmd(DO + ['compute', 'droplet', 'get', str(row['dropletId']), '-o', 'json']))
+    if droplet['id'] != row['dropletId'] or droplet['name'] != node_name:
+        raise ValueError('NODE_LOSS_DROPLET_OWNERSHIP: ' + node_name)
+    record = read(NODE_LOSS) if (D / NODE_LOSS).exists() else {'deleted': []}
+    record['deleted'].append({'node': node_name, 'dropletId': row['dropletId'], 'tags': droplet.get('tags') or [],
+                              'requestedUtc': stamp()})
+    save(NODE_LOSS, record)
+    cmd(DO + ['compute', 'droplet', 'delete', str(row['dropletId']), '--force'], timeout=120)
+    return {'dropletId': row['dropletId'], 'node': node_name, 'provider': 'doctl compute droplet delete --force',
+            'tags': droplet.get('tags') or []}
+
+
 def teardown():
     if not (D / 'armed.json').exists():
         return

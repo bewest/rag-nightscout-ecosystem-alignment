@@ -21,13 +21,18 @@ test('503 STORAGE_TIMEOUT (typed, uncommitted) is refused', () => {
   assert.deepEqual(r, { status: 503, category: 'http_typed_refused', writeOutcome: 'refused' });
 });
 
+test('503 STORAGE_BUSY (typed, pool checkout timeout, nothing written) is refused', () => {
+  const r = classifyHttp(post(503, '{"error":"STORAGE_BUSY"}'), [200], true);
+  assert.deepEqual(r, { status: 503, category: 'http_typed_refused', writeOutcome: 'refused' });
+});
+
 test('503 STORAGE_COMMIT_UNKNOWN stays uncertain', () => {
   const r = classifyHttp(post(503, '{"error":"STORAGE_COMMIT_UNKNOWN"}'), [200], true);
   assert.deepEqual(r, { status: 503, category: 'http_unexpected', writeOutcome: 'uncertain' });
 });
 
 test('other 5xx, untyped 503, unreadable bodies, timeouts and transport failures stay uncertain', () => {
-  for (const response of [post(503, '{"error":"STORAGE_BUSY"}'), post(503, '{"error":"STORAGE_UNAVAILABLE"}'), post(503, ''),
+  for (const response of [post(503, '{"error":"STORAGE_UNAVAILABLE"}'), post(503, ''),
     post(503, 'not json'), post(503, null), post(502, '{"error":"STORAGE_TIMEOUT"}'), post(504, ''),
     post(0, null, { error_code: 1050 }), post(0, null, { error_code: 1000 })])
     assert.equal(classifyHttp(response, [200], true).writeOutcome, 'uncertain', JSON.stringify(response));

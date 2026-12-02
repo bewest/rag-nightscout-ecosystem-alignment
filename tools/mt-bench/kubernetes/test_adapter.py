@@ -455,6 +455,41 @@ class Adapter(unittest.TestCase):
             with self.assertRaisesRegex(k.Refused,'ACCEPTED_WRITE_UNMEASURED'):criterion()
             k.write(out/'probe-accounting.json',ledger);criterion()
 
+    def test_readback_resolves_uncertain_writes(self):
+        """An uncertain write the readback resolves (PRESENT or ABSENT) is measured; an unresolved one, or a missing
+        acknowledged write, is not. Synthetic identities only."""
+        with tempfile.TemporaryDirectory() as name:
+            root=Path(name);out=root/'load';out.mkdir();(out/'runid').write_text('synthetic-probe')
+            tenants=root/'tenants.json';k.write(tenants,[{'id':A,'host':'a.example.test','token':'synthetic-a'},{'id':B,'host':'b.example.test','token':'synthetic-b'}])
+            c={**self.c,'tenants':2,'tenantsFile':str(tenants)}
+            def metrics(accepted,uncertain):
+                return {'metrics':{'writes_ok':{'count':accepted},**{'writes_ok{kind:'+kind+'}':{'count':int(kind=='entries')*accepted} for kind in ('entries','devicestatus','treatments')},'writes_uncertain':{'count':uncertain}}}
+            k.write(out/'probe-accounting.json',{'version':2,'kind':'m7-discovery-probe-accounting','runId':'synthetic-probe','roster':[A,B],'admissionsClosed':True,'attempts':2,'byTenant':{t:{'attempts':1,'accepted':1,'uncertain':0,'refused':0,'pending':0} for t in (A,B)}})
+            k.write(out/'fanout.json',{'probeWrites':{'byTenant':{A:1,B:1}}})
+            def ledger(*rows):
+                (out/'write-outcomes.jsonl').write_text(''.join(json.dumps([A,'entries',i,'',o,st,None,'DELIVERED',[],[]])+'\n' for i,(o,st) in enumerate(rows)))
+            # two accepted, one uncertain write (documents counted in stored-row units)
+            k.write(out/'k6-summary.json',{'metrics':{**metrics(2,1)['metrics'],'writes_uncertain_documents':{'count':1},'writes_ok_documents':{'count':2},
+                **{'writes_ok_documents{kind:'+kind+'}':{'count':int(kind=='entries')*2} for kind in ('entries','devicestatus','treatments')}}})
+            values={A:{'entries':2,'probe':1},B:{'probe':1}}
+            run=lambda v=None:execute.accepted_writes(out,c,v or values)
+            with self.assertRaisesRegex(k.Refused,'WORKLOAD_WRITE_UNCERTAIN'):run()      # no ledger: still unmeasured
+            ledger(('accepted','PRESENT'),('accepted','PRESENT'),('uncertain','ABSENT'))
+            self.assertEqual(run()['verdict'],'GREEN')                                    # resolved absent
+            ledger(('accepted','PRESENT'),('accepted','PRESENT'),('uncertain','UNMEASURED'))
+            with self.assertRaisesRegex(k.Refused,'WORKLOAD_WRITE_UNCERTAIN'):run()      # readback could not resolve it
+            ledger(('accepted','PRESENT'),('accepted','ABSENT'),('uncertain','ABSENT'))
+            with self.assertRaisesRegex(k.Refused,'WORKLOAD_WRITE_UNCERTAIN'):run()      # RED: an accepted write is missing
+            with self.assertRaisesRegex(RuntimeError,'M7_DISCOVERY_WRONG_DATA'):run({A:{'entries':1,'probe':1},B:{'probe':1}})
+            ledger(('accepted','PRESENT'),('accepted','PRESENT'),('uncertain','PRESENT'))
+            self.assertEqual(run({A:{'entries':3,'probe':1},B:{'probe':1}})['verdict'],'GREEN')  # resolved present
+            with self.assertRaisesRegex(k.Refused,'WORKLOAD_WRITE_UNCERTAIN'):run()     # stored 2, ledger says 3
+            # an uncertain probe write resolved by the readback
+            ledger(('accepted','PRESENT'),('accepted','PRESENT'),('uncertain','ABSENT'))
+            (out/'write-outcomes.jsonl').write_text((out/'write-outcomes.jsonl').read_text()+json.dumps([A,'probe',1,'','uncertain','PRESENT',None,'DELIVERED',[],[]])+'\n')
+            led=k.document(out/'probe-accounting.json');led['byTenant'][A].update(uncertain=1,attempts=2);led['attempts']=3;k.write(out/'probe-accounting.json',led);
+            self.assertEqual(run({A:{'entries':2,'probe':2},B:{'probe':1}})['verdict'],'GREEN')
+
     def test_subset_storage_in_stage_and_retained_report(self):
         with tempfile.TemporaryDirectory() as name:
             root = Path(name)

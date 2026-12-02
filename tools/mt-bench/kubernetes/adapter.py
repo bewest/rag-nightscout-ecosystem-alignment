@@ -53,7 +53,9 @@ PLURALS = {'StatefulSet': ('apps/v1', 'statefulsets'), 'Deployment': ('apps/v1',
            'RoleBinding': ('rbac.authorization.k8s.io/v1', 'rolebindings'),
            'ResourceQuota': ('v1', 'resourcequotas'), 'LimitRange': ('v1', 'limitranges'),
            # Deploy 6af2c0a60: the api Deployment's PodDisruptionBudget, owned and cleaned like the rest.
-           'PodDisruptionBudget': ('policy/v1', 'poddisruptionbudgets')}
+           'PodDisruptionBudget': ('policy/v1', 'poddisruptionbudgets'),
+           # Deploy round 6: the hourly device-status seal (core C1(3)); its Jobs are admitted by scheduled_job().
+           'CronJob': ('batch/v1', 'cronjobs')}
 
 
 class Refused(RuntimeError):
@@ -404,18 +406,23 @@ def owned(c, obj):
     need(m.get('labels', {}).get(c['ownerLabel']) == c['runId'], 'PEER_RESOURCE_REFUSED')
 
 
-# Lab actors: run-labelled Deployments the harness itself creates at load, admitted by label and by
-# controller name (as native_join admits the k6 Job). Today only the vcpool connector lab
-# (connectors/stage.py): the synthetic upstream and the scorer. Any other unrendered controller is refused.
+# Lab actors: run-labelled controllers the harness itself creates, admitted by label and by controller name (as
+# native_join admits the k6 Job): the vcpool connector lab (connectors/stage.py: the synthetic upstream and the scorer),
+# the cohort move Job and the alarm-subset Job, each only when its case selected it. Any other unrendered controller is refused.
 LAB_ACTOR_LABEL = 'nightscout.org/lab-actor'
-LAB_ACTORS = {'vcpool-connector': {'Deployment/nightscout-upstream', 'Deployment/connector-score'}}
+LAB_ACTORS = {'vcpool-connector': {'Deployment/nightscout-upstream', 'Deployment/connector-score'},
+              # cohort_move.py: the migrating cohort's operator Job; catchup_alarms.py: the alarm subset's operator Job.
+              'cohort-move': {'Job/cohort-move'}, 'catchup-alarms': {'Job/catchup-alarms'}}
+# The workload field a lab actor class needs (any other class: none beyond its own check below).
+LAB_ACTOR_FIELDS = {'cohort-move': 'cohortMove', 'catchup-alarms': 'catchupAlarms'}
 
 
 def lab_actor(c, client, ref, cleanup=False):
     """The lab actor class of an unrendered controller, or a refusal (POD_CONTROLLER)."""
     name = ref['kind'] + '/' + ref['name']
     kinds = [actor for actor, names in LAB_ACTORS.items() if name in names]
-    need(len(kinds) == 1 and (kinds[0] != 'vcpool-connector' or c.get('connectors')), 'POD_CONTROLLER')
+    need(len(kinds) == 1 and (kinds[0] != 'vcpool-connector' or c.get('connectors'))
+         and (kinds[0] not in LAB_ACTOR_FIELDS or (c.get('workload') or {}).get(LAB_ACTOR_FIELDS[kinds[0]])), 'POD_CONTROLLER')
     actual = client.get(ref['kind'], ref['name'], cleanup)
     owned(c, actual)
     need(actual['metadata']['uid'] == ref['uid'] and actual['metadata'].get('labels', {}).get(LAB_ACTOR_LABEL) == kinds[0], 'POD_CONTROLLER')
@@ -426,6 +433,24 @@ def controller(obj):
     refs = [r for r in obj['metadata'].get('ownerReferences', []) if r.get('controller') is True]
     need(len(refs) == 1, 'POD_CONTROLLER')
     return refs[0]
+
+
+def scheduled_job(c, client, ref, objects, cleanup=False):
+    """The rendered CronJob that owns the Job REF names, or None. A CronJob's Jobs are created by Kubernetes on its
+    schedule, so they are never in the render; their pods are recorded apart from the role census."""
+    if ref['kind'] != 'Job':
+        return None
+    job = client.get('Job', ref['name'], cleanup)
+    # The CronJob controller copies only jobTemplate.metadata onto its Jobs, and the deploy's seal CronJob sets none,
+    # so the Job carries no run label; it is bound by namespace and by its owner reference's uid to the rendered CronJob.
+    need(job['metadata'].get('namespace') == c['namespace'] and job['metadata']['uid'] == ref['uid'], 'POD_CONTROLLER')
+    parent = [r for r in job['metadata'].get('ownerReferences', []) if r.get('controller') is True]
+    if len(parent) != 1 or parent[0]['kind'] != 'CronJob':
+        return None
+    name = 'CronJob/' + parent[0]['name']
+    row = objects.get(name)
+    need(row is not None and row['uid'] == parent[0]['uid'], 'POD_CONTROLLER')
+    return name, job
 
 
 SETUP_JOBS = {'Job/primer', 'Job/provision'}
@@ -547,6 +572,13 @@ def observe(c, by_key, client, baseline=None, *, cleanup=False, restarted_role=N
             ref = controller(rs)
         name = ref['kind'] + '/' + ref['name']
         parent = result['objects'].get(name)
+        scheduled = scheduled_job(c, client, ref, result['objects'], cleanup) if parent is None and name not in by_key else None
+        if scheduled is not None:
+            cron, job = scheduled
+            result.setdefault('scheduledJobs', {})[pod['metadata']['name']] = {**meta(pod), 'workload': cron,
+                'job': ref['name'], 'jobUid': job['metadata']['uid'], 'nodeName': pod['spec'].get('nodeName'),
+                'phase': pod.get('status', {}).get('phase')}
+            continue
         if parent is None and name not in by_key:
             actor, owner = lab_actor(c, client, ref, cleanup)
             result.setdefault('labActors', {})[pod['metadata']['name']] = {**meta(pod), 'class': actor, 'workload': name,

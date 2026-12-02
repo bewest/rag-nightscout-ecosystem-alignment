@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "name": "r6-restore-qual-200-prepaid",
+  "notes": "Prepaid restore qualification on the 200 fixture (lane R6-RESTONLY): the first run of the restore-only path, the disk sampler, the size-at-LOADED read and the four-claim capture before any spend (C5(4) 'Before any spend'). Same pins, placement and catch-up alarms as r6-shakeout-200-prepaid.json; no serving roles, no load. Whether the prepaid cluster can create CSI snapshots (VolumeSnapshotClass do-block-storage) is not yet measured: this run measures it. Its capture (r6rq200-ladder-a1) materializes r6-fromsnap-200-prepaid.json. FILL: pins.harness and pins.controllerImage (controller layered with restore_only.py). Retire the capture afterwards: fixture_copy.py delete /mnt/data/nightscout-workspace/artifacts/r6-snapshots/r6rq200-ladder-a1 do-sfo2-do-helloworld, then remove that directory.",
+  "campaign": "r6rq200",
+  "caseName": "ladder",
+  "base": "/mnt/data/nightscout-workspace/worktrees/alignment/fix-harness-20261201/tools/mt-bench/kubernetes/rehearsal-cases/r6-shakeout-200-base/campaign.json",
+  "pins": {
+    "core": {
+      "commit": "f1bd79fea8c2ecbe8a4a1552148810e0f199f0eb"
+    },
+    "deploy": {
+      "commit": "c021212cebf029c524a16c5985324e1111ec766e"
+    },
+    "harness": "ad3fae2de44b8d4987691cae71912fa40e878757",
+    "builder": {
+      "receipt": "/mnt/data/nightscout-workspace/artifacts/r6-paid-fixture-20261201/out/fixture200.r2.receipt.json"
+    },
+    "appImage": {
+      "reference": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:754d6e0d0ad668c453565861a86805d6a327170f699f6405f8f19dc5fdad0a73",
+      "imageId": "sha256:a5a3f0131570ae69f2995a2c89b5b7868dddde439dcd9e13e0b79d647db10c04"
+    },
+    "postgresImage": {
+      "reference": "registry.digitalocean.com/staget1pal0/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15",
+      "imageId": "sha256:21e7e1665c3dd2fdd80ebd9ce6d36fb160d6a4129683b315b6492a71d87bfda7"
+    },
+    "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:81af19cd7fd1e5b30fa7d9f83417ed5207a98e17d7ad2b9b6cb80312002ef88c"
+  },
+  "storageLayout": "lean",
+  "tenants": 200,
+  "slices": {
+    "evaluator": 1,
+    "realtime": 2
+  },
+  "apiReplicas": 2,
+  "pools": {
+    "api": 8
+  },
+  "resources": {
+    "api": {
+      "requests": {
+        "cpu": "100m",
+        "memory": "256Mi"
+      }
+    },
+    "evaluator": {
+      "requests": {
+        "cpu": "300m",
+        "memory": "768Mi"
+      }
+    },
+    "realtime": {
+      "requests": {
+        "cpu": "100m",
+        "memory": "256Mi"
+      }
+    },
+    "k6": {
+      "requests": {
+        "cpu": "100m",
+        "memory": "256Mi"
+      }
+    },
+    "postgres": {
+      "requests": {
+        "cpu": "1000m",
+        "memory": "1Gi"
+      }
+    }
+  },
+  "controllerResources": {
+    "requests": {
+      "cpu": "500m",
+      "memory": "1Gi"
+    },
+    "limits": {
+      "cpu": "2000m",
+      "memory": "3Gi"
+    }
+  },
+  "evaluator": {
+    "roleEnv": "campaign-defaults"
+  },
+  "freshCopy": {
+    "streams": 2,
+    "loadSeconds": 900,
+    "millicpu": 400,
+    "memoryMiB": 512,
+    "postgresGiB": 10,
+    "storageClass": "do-block-storage"
+  },
+  "target": {
+    "kind": "prepaid",
+    "nodes": {
+      "big": "bigger-tenant-runners-3jmrn8",
+      "small": "additional-apps-3jmx4l"
+    },
+    "placement": {
+      "controller": "big",
+      "store": "small",
+      "postgres": "big",
+      "loadJob": "small"
+    },
+    "storeNamespace": "r6rq200-store",
+    "pullSecretSource": {
+      "namespace": "default",
+      "name": "registry-staget1pal0"
+    }
+  },
+  "store": {
+    "capacityGiB": 32
+  },
+  "workload": {
+    "loadSeconds": 600,
+    "clientMix": "client-mix-v1"
+  },
+  "storageKeysNamespace": "nsdemo_storagekeys",
+  "runProfile": "service-envelope",
+  "sets": {
+    "served": [
+      [
+        0,
+        180
+      ]
+    ],
+    "follower": [
+      [
+        180,
+        200
+      ]
+    ]
+  },
+  "k3": {
+    "count": 20,
+    "cadenceSeconds": 300
+  },
+  "stageBounds": {
+    "restore": 900,
+    "catchup": 1200,
+    "commissioning": 600,
+    "viewer-priming": 600
+  },
+  "catchupAlarms": {
+    "share": 0.1,
+    "warnMins": 5
+  },
+  "catalogue": {
+    "profile": "f79112f5a97ca631acd59072ab40f38a5847fb53b37e6d6e85b51b2b4426f37b",
+    "entries": "5b109accc86e492536267a16d177800a1bb2cd8ed262f262351d33a5ab246919",
+    "devicestatus": "a2280ebf3a48b750026f47bd6b9dfe09560fa396efafbaa84acd437720fd5883",
+    "treatments": "7e0398a0b7cff03a19a444845c9d1b117b0b821b5d21214f839e4a102d95f7d8",
+    "clock": "864f4f76871a8808b2ae09e22468ad571c466251d6853c9d0e044a5b5192eb9c",
+    "control": "22614234027fee7a1c2dad1e102a3d9717dd0c856197190e1c4f23c7cfd7c4a9",
+    "eval_checkpoint": "2a4f645157c8edaec59c7e1da13c6b1f277832010de6f346564a7d487e44a294",
+    "storageKeys": "e284d4db4bc0d541094056d0aeebe35efb39438eda7909ad164c2235ac3ee488"
+  },
+  "encoder": "1ed526e625532b93",
+  "restoreOnly": {
+    "snapshotClass": "do-block-storage",
+    "keepDirectory": "/mnt/data/nightscout-workspace/artifacts/r6-snapshots"
+  }
+}

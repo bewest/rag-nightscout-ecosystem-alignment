@@ -129,8 +129,8 @@ def refusals_from_load(load, local=None):
 
 
 def slice_of(tenant, slices):
-    """The evaluator slice that owns TENANT: core lib/pool-membership/slice.js sha256-modulo-v1."""
-    return int.from_bytes(hashlib.sha256(tenant.encode()).digest()[:8], 'big') % slices if slices and slices > 1 else 0
+    """The evaluator slice that owns TENANT: core lib/pool-membership/slice.js sha256-range-v1: floor(p*K/2^64), p the first 8 bytes of sha256(tenant), big-endian."""
+    return (int.from_bytes(hashlib.sha256(tenant.encode()).digest()[:8], 'big') * slices) >> 64 if slices and slices > 1 else 0
 
 
 def _quantile(buckets, q, bounds):

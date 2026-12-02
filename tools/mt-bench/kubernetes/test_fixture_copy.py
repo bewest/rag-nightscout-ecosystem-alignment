@@ -116,6 +116,17 @@ class FixtureCopy(unittest.TestCase):
         self.assertTrue(all(fc.FIXTURE_LABEL in c[0][-1] for c in cluster.calls if c[0][0] == 'patch'))
         self.assertEqual(summary['tenants'], 8)
 
+    def test_the_seal_secrets_are_fixture_secrets_so_a_new_fixture_captures_them(self):
+        for name in ('ns-credentials-seal', 'ns-config-seal', 'ns-config-api'):
+            self.assertTrue(fc.fixture_secret(name), name)
+        self.assertFalse(fc.fixture_secret('ns-pull-secret'))
+
+    def test_lifecycle_seeds_the_seal_secrets_after_the_seed_and_before_the_stores(self):
+        text = (Path(__file__).parent/'lifecycle.py').read_text()
+        seed = text.index("secret_script,'seed',ns"); seal = text.index("secret_script,'seal-seed',ns"); stores = text.index("install('stores')", seal)
+        self.assertLess(text.index('fixture_copy.import_secrets'), seal)
+        self.assertLess(seed, seal); self.assertLess(seal, stores)
+
     def test_seed_records_data_checksums_and_captures_without_the_record(self):
         # Decision fixture-data-checksums: the manifest carries SHOW data_checksums when it could be read.
         _, chosen, summary = self.seeded()
@@ -247,46 +258,20 @@ class KeyedFixture(unittest.TestCase):
                              storage_class='do-block-storage', snapshot_class='do-block-storage',
                              launch=launch or self.launch, app_image='x', core=self.root, **options)
 
-    def test_restore_forward_uses_ancestor_and_preserves_fixture_identity(self):
-        def git(*args):
-            return subprocess.check_output(['git', '-C', str(self.root), *args], text=True).strip()
-        git('init', '-q')
-        def commit(message):
-            git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit',
-                '--allow-empty', '-qm', message)
-            return git('rev-parse', 'HEAD')
-        original = commit('original')
-        self.source = commit('seed')
-        target = commit('candidate')
+    def test_another_application_image_is_a_miss_and_builds_its_own_fixture(self):
+        # Execution log, "Ruling, fixture identity is the data spec" (2026-12-02), item 3: until the existing-deployment
+        # bootstrap converges, the key carries the application image and no reuse crosses images. The retired forward
+        # restore across images (a later core restoring an ancestor's fixture) is deleted with this test's predecessor.
         self.run_keyed('build', 'seed')
         saved = self.key
-        self.key = {**saved, 'schema': 'migrations-tree:' + 'd'*40, 'image': 'sha256:' + 'e'*64}
-        with mock.patch.object(self.sc, 'resolve_image', return_value={'core': target}):
-            self.run_keyed('reuse', 'forward')
-        chosen = self.prepared[-1][1]
-        self.assertEqual((chosen['mode'], chosen['lookup'], len(self.launched)), ('restore', 'forward', 1))
-        self.assertEqual(chosen['forward'], {'sourceKey': saved, 'seededFrom': self.source, 'target': target})
-        manifest = fc.read_manifest(chosen['directory'])
-        fc.check_restore(manifest, 8, PG, key=self.key, forward=chosen['forward'])
-        for field, value in [('history', {'mode': 'other'}), ('seed', 'other'), ('postgresImage', 'other'),
-                             ('transport', 'pgstream'), ('tenants', 10)]:
-            with self.subTest(field=field), self.assertRaisesRegex(fc.Refused, 'FORWARD_SOURCE_CHANGED'):
-                fc.check_restore(manifest, 8, PG, key={**self.key, field: value}, forward=chosen['forward'])
-        self.assertFalse(fc.can_migrate_forward(self.root, target, self.source))
-        self.assertFalse(fc.can_migrate_forward(self.root, '', target))
-        manifest_path = Path(chosen['directory'])/fc.MANIFEST
-        with mock.patch.object(self.sc, 'resolve_image', return_value={'core': target}):
-            manifest_path.write_text(json.dumps(dict(manifest, bootstrapSeedCore=original)))
-            result = self.run_keyed('build', 'validated-chain')
-            self.assertEqual(result['forward'], {'sourceKey': saved, 'seededFrom': original, 'sourceCore': self.source, 'target': target})
-            manifest_path.write_text(json.dumps(dict(manifest, bootstrapSeedCore=target)))
-            with self.assertRaisesRegex(RuntimeError, 'FIXTURE_FORWARD_ANCESTRY'):
-                self.run_keyed('build', 'wrong-origin')
-        manifest_path.write_text(json.dumps(manifest))
-        with mock.patch.object(self.sc, 'resolve_image', return_value={'core': '1'*40}):
-            self.run_keyed('reuse', 'unrelated')
-        self.assertEqual(self.prepared[-2][1]['mode'], 'seed')
-        self.assertEqual(len(self.launched), 2)
+        self.key = {**saved, 'image': 'sha256:' + 'e'*64}
+        self.run_keyed('reuse', 'later-image')
+        (seed_case, seed), (_, restore) = self.prepared[-2:]
+        self.assertEqual((seed_case, seed['mode'], restore['lookup'], len(self.launched)), ('later-image-seed', 'seed', 'miss', 2))
+        self.assertNotIn('forward', restore)
+        self.key = saved
+        self.run_keyed('reuse', 'same-image')
+        self.assertEqual((self.prepared[-1][1]['lookup'], len(self.launched)), ('hit', 2))
 
     def test_previously_migrated_child_checks_original_seed_and_immediate_source(self):
         original, immediate, target = '1'*40, '2'*40, '3'*40
@@ -299,7 +284,7 @@ class KeyedFixture(unittest.TestCase):
         (runtime/'fixture-capture.json').write_text(json.dumps({'fixtureId': RID}))
         receipt = runtime/'fixture-forward.json'
         receipt.write_text(json.dumps(previous))
-        target_key = dict(self.key, image='sha256:'+'9'*64)
+        target_key = self.key
         for source in [manifest, dict(manifest, bootstrapSeedCore=original)]:
             origin = fc.bootstrap_origin(source, record)
             forward = fc.forward_selection(source, origin, target)

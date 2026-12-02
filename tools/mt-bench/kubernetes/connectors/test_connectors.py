@@ -202,6 +202,46 @@ class Stage(unittest.TestCase):
         self.assertFalse(any('tok1' in ' '.join(a[0]) for a in calls))
 
 
+class Floors(unittest.TestCase):
+    def test_stage_writes_each_followers_newest_existing_record_as_floorMs(self):
+        import tempfile
+        import stage
+        def call(argv, data=None, read=True, timeout=None):
+            if argv[:3] == ['get', 'pods', '-l']:
+                return b'score-pod:0'
+            if argv[:2] == ['get', 'deployment']:
+                return b'1'
+            if argv[:2] == ['get', 'job']:
+                return b'1:'
+            return b'{"items": []}' if argv[:2] == ['get', 'pods'] else b''
+        rows = [{'id': r['id'], 'host': r['host'], 'token': r['dataToken']} for r in roster(20)]
+        c = {'runId': 'r1', 'namespace': 'ns', 'connectors': {'share': 0.25, 'ordinaryRosterTenants': 15, 'image': 'localhost:14100/app@sha256:' + '0' * 64}}
+        queries = []
+        followers = [r['id'] for r in rows[15:]]
+        def read_sql(query):
+            queries.append(query)
+            return ''.join('%s\t%d\n' % (t, 1795450000000 + i) for i, t in enumerate(followers[:4]))   # the fifth holds no record
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            record = stage.start(call, c, rows, out, now=1795463000, read_sql=read_sql)
+            private = json.loads((out / 'connector-score-input.private.json').read_text())
+        self.assertEqual([t.get('floorMs') for t in private['tenants']], [1795450000000 + i for i in range(4)] + [None])
+        self.assertEqual((record['floors']['verdict'], record['floors']['tenants'], record['floors']['withoutRecord']), ('OBSERVED', 4, 1))
+        self.assertIn('SELECT tenant_id::text, max(', queries[0])   # read-only, synthetic upstream records excluded
+        self.assertIn("NOT IN ('synthetic-upstream','synthetic-loop')", queries[0])
+        # red: without a reader, or when the read fails, no floor is written and the record says so
+        with tempfile.TemporaryDirectory() as d:
+            record = stage.start(call, c, rows, Path(d), now=1795463000)
+            self.assertEqual(record['floors']['verdict'], 'UNMEASURED')
+            self.assertTrue(all('floorMs' not in t for t in json.loads((Path(d) / 'connector-score-input.private.json').read_text())['tenants']))
+        def broken(query):
+            raise RuntimeError('psql')
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(stage.start(call, c, rows, Path(d), now=1795463000, read_sql=broken)['floors'], {'verdict': 'UNMEASURED', 'reason': 'RuntimeError'})
+        with self.assertRaisesRegex(Exception, 'CONNECTOR_FLOOR_TENANT_ID'):
+            stage.floor_sql(["x'; DROP TABLE t;--"])
+
+
 class FailureEvidence(unittest.TestCase):
     """A connector stage failure keeps the entry Job, its Pods and logs and the namespace events before cleanup."""
     c = {'runId': 'r1', 'namespace': 'lanev-vcpool', 'connectors': {'share': 0.25, 'ordinaryRosterTenants': 15,

@@ -5,17 +5,21 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-from test_adapter import fixture, iso, A, B
+from test_adapter import fixture, iso, A
 from test_progress_capture import Clock, R, S
 import kube_adapter as k
 import execute
 import fixture as reader
 import fixture_copy
 import producer_startup
+
+# At K=2 under sha256-range-v1 the tenant A is ordinal 1's and Z is ordinal 0's (both in the vectors file).
+Z = 'ffffffff-ffff-4fff-bfff-ffffffffffff'
 
 
 def sliced(count):
@@ -118,31 +122,12 @@ class Census(unittest.TestCase):
         self.assertEqual(producer_startup.replica_identity([two, one], 2), (one, two))
 
 
-# Core lib/pool-membership/slice.js bucket(id, K) for K = 1..8, computed with core 6da24edbb7.
-CORE_BUCKETS = {
-    '11111111-1111-4111-8111-111111111111': [0, 0, 1, 0, 0, 4, 0, 4],
-    '22222222-2222-4222-8222-222222222222': [0, 1, 0, 3, 2, 3, 0, 3],
-    '33333333-3333-4333-8333-333333333333': [0, 1, 1, 3, 1, 1, 3, 7],
-    '44444444-4444-4444-8444-444444444444': [0, 0, 0, 0, 4, 0, 3, 4],
-    '55555555-5555-4555-8555-555555555555': [0, 1, 0, 1, 2, 3, 1, 5],
-    '66666666-6666-4666-8666-666666666666': [0, 1, 0, 1, 3, 3, 5, 5],
-    '0f0e0d0c-0b0a-4908-8706-050403020100': [0, 0, 1, 0, 1, 4, 6, 4],
-    'ffffffff-ffff-4fff-bfff-ffffffffffff': [0, 0, 1, 0, 0, 4, 5, 0],
-}
-
-# The same ids at K = 9, 16, 20, 32, computed with core 458539d99; core holds the same table
-# (tests/tenant-slice-ownership.test.js VECTORS), so a change of rule on either side is red.
+# Core lib/pool-membership/slice.js (rule sha256-range-v1) at 951c4b1ca, run by node over a git archive; K = 1..32,
+# and the range endpoints lo(i) = ceil(i*2^64/K) with the prefixes either side of them. Core holds its own table
+# (tests/tenant-slice-ownership.test.js), so a change of rule on either side is red.
+VECTORS = json.loads((Path(__file__).parent / 'slice-vectors-sha256-range-v1.json').read_text())
+CORE_BUCKETS = VECTORS['buckets']
 LARGE_KS = (9, 16, 20, 32)
-CORE_BUCKETS_LARGE = {
-    '11111111-1111-4111-8111-111111111111': [1, 4, 0, 20],
-    '22222222-2222-4222-8222-222222222222': [6, 11, 7, 11],
-    '33333333-3333-4333-8333-333333333333': [7, 15, 11, 15],
-    '44444444-4444-4444-8444-444444444444': [6, 4, 4, 4],
-    '55555555-5555-4555-8555-555555555555': [3, 5, 17, 21],
-    '66666666-6666-4666-8666-666666666666': [0, 5, 13, 5],
-    '0f0e0d0c-0b0a-4908-8706-050403020100': [4, 4, 16, 4],
-    'ffffffff-ffff-4fff-bfff-ffffffffffff': [4, 0, 0, 0],
-}
 
 
 def static_page(ordinal, count, runtime, selected, completed=1):
@@ -152,7 +137,7 @@ def static_page(ordinal, count, runtime, selected, completed=1):
                                                'failedCompletions': 0, 'lastCompletedAgeMs': 1},
              'jobs': dict.fromkeys(k.evaluator_progress.JOB_FLAGS, False), 'dueAt': None, 'dueReason': None}
             for tenant in selected]
-    configured = {'ordinal': ordinal, 'mode': 'static', 'count': count, 'rule': 'sha256-modulo-v1', 'leaseMs': None}
+    configured = {'ordinal': ordinal, 'mode': 'static', 'count': count, 'rule': 'sha256-range-v1', 'leaseMs': None}
     return {'selected': list(selected), 'selfOrdinal': ordinal, 'selfMode': 'static', 'selfCount': count,
             'view': {'kind': 'evaluator', 'runtimeId': runtime, 'configured': configured, 'observed': None,
                      'gate': {'eligible': True, 'reason': None, 'members': count}, 'tenants': rows}}
@@ -176,20 +161,48 @@ def slice_pod(count, runtimes, targets, completed=lambda: 1):
 
 
 class SliceRule(unittest.TestCase):
-    def test_bucket_matches_core(self):
-        for tenant, expected in CORE_BUCKETS.items():
-            self.assertEqual([k.evaluator_progress.bucket(tenant, n) for n in range(1, 9)], expected, tenant)
-
-    def test_every_harness_copy_of_the_rule_matches_core_at_9_16_20_32(self):
+    def rules(self):
         import coverage_verdict
         import plannable
-        rules = {'evaluator_progress.bucket': k.evaluator_progress.bucket, 'plannable.bucket': plannable.bucket,
-                 'coverage_verdict.slice_of': coverage_verdict.slice_of}
-        for name, rule in rules.items():
-            for tenant, expected in CORE_BUCKETS_LARGE.items():
-                self.assertEqual([rule(tenant, n) for n in LARGE_KS], expected, name + ' ' + tenant)
+        return {'evaluator_progress.bucket': k.evaluator_progress.bucket, 'plannable.bucket': plannable.bucket,
+                'coverage_verdict.slice_of': coverage_verdict.slice_of}
+
+    def test_bucket_matches_core(self):
+        for tenant, expected in CORE_BUCKETS.items():
+            self.assertEqual([k.evaluator_progress.bucket(tenant, n) for n in range(1, 33)], expected, tenant)
+
+    def test_every_harness_copy_of_the_rule_matches_core_at_k_1_to_32(self):
+        for name, rule in self.rules().items():
             for tenant, expected in CORE_BUCKETS.items():
-                self.assertEqual([rule(tenant, n) for n in range(1, 9)], expected, name + ' ' + tenant)
+                self.assertEqual([rule(tenant, n) for n in range(1, 33)], expected, name + ' ' + tenant)
+
+    def test_every_harness_copy_puts_the_range_endpoints_where_core_does(self):
+        # The tenant id is hashed, so the prefix is placed by standing in for sha256: the copy sees exactly the
+        # prefix core was asked about (lo(i)-1 belongs to ordinal i-1, lo(i) to ordinal i; no prefix can be negative).
+        import hashlib
+        real = hashlib.sha256
+        class Fixed:
+            def __init__(self, prefix): self.prefix = prefix
+            def digest(self): return self.prefix.to_bytes(8, 'big') + bytes(24)
+        tenant = '11111111-1111-4111-8111-111111111111'
+        checked = 0
+        for name, rule in self.rules().items():
+            module = {'evaluator_progress.bucket': k.evaluator_progress, 'plannable.bucket': sys.modules['plannable'],
+                      'coverage_verdict.slice_of': sys.modules['coverage_verdict']}[name]
+            for count, ordinal, lo, below, at in VECTORS['edges']['rows']:
+                for prefix, expected in ((int(lo) - 1, below), (int(lo), at)):
+                    with patch.object(module.hashlib, 'sha256', lambda *_a, prefix=prefix: Fixed(prefix)):
+                        self.assertEqual(rule(tenant, count), expected, (name, count, ordinal, prefix))
+                    checked += 1
+            top = int(VECTORS['top']['maxPrefix'])
+            for count, expected in VECTORS['top']['ordinalAtMax']:
+                with patch.object(module.hashlib, 'sha256', lambda *_a: Fixed(top)):
+                    self.assertEqual(rule(tenant, count), expected, (name, count, 'max'))
+            for count, expected in VECTORS['top']['ordinalAtZero']:
+                with patch.object(module.hashlib, 'sha256', lambda *_a: Fixed(0)):
+                    self.assertEqual(rule(tenant, count), expected, (name, count, 'zero'))
+        self.assertEqual(checked, 3 * 2 * len(VECTORS['edges']['rows']))
+        self.assertIs(hashlib.sha256, real)
 
     def test_partition_covers_each_id_once_at_9_16_20_32(self):
         ids = ['%08x-0000-4000-8000-%012x' % (i * 2654435761 % 2**32, i) for i in range(4000)]
@@ -232,7 +245,7 @@ class Progress(unittest.TestCase):
         self.baseline = k.observe(self.c, self.objects, self.client)
         self.targets = []; self.done = [0]
         self.client.call = Mock(side_effect=slice_pod(2, (R, S), self.targets, lambda: self.done[0]))
-        self.roster = [{'id': t, 'token': 'synthetic', 'host': 'synthetic.test'} for t in (A, B)]
+        self.roster = [{'id': t, 'token': 'synthetic', 'host': 'synthetic.test'} for t in (Z, A)]
 
     def read(self, name):
         with patch.object(k.time, 'time', self.clock.time), patch.object(k, 'active_baseline', return_value=self.baseline), \
@@ -245,8 +258,8 @@ class Progress(unittest.TestCase):
         self.assertIsNotNone(value, (self.out/'progress-before-failure.json').read_text() if (self.out/'progress-before-failure.json').exists() else '')
         self.assertEqual(sorted(self.targets), ['evaluator-0', 'evaluator-1'])
         self.assertEqual({s: v['ordinal'] for s, v in value['instances'].items()}, {'evaluator': 0, 'evaluator-2': 1})
-        self.assertEqual({t: v['service'] for t, v in value['owners'].items()}, {A: 'evaluator', B: 'evaluator-2'})
-        self.assertEqual(value['slices'], {'rule': 'sha256-modulo-v1', 'count': 2})
+        self.assertEqual({t: v['service'] for t, v in value['owners'].items()}, {Z: 'evaluator', A: 'evaluator-2'})
+        self.assertEqual(value['slices'], {'rule': 'sha256-range-v1', 'count': 2})
         first = k.document(self.out/'progress-before-response.json')
         second = k.document(self.out/'progress-before-evaluator-2-response.json')
         self.assertEqual((first['podUid'], second['podUid']), ('uid-evaluator-0', 'uid-evaluator-1'))
@@ -256,14 +269,14 @@ class Progress(unittest.TestCase):
         for name in ('progress-before', 'progress-midpoint', 'progress-after'):
             self.assertIsNotNone(self.read(name), name)
             self.done[0] += 1
-        result = execute.assess_progress(self.out, self.c, [A, B])
+        result = execute.assess_progress(self.out, self.c, [Z, A])
         self.assertEqual((result['verdict'], result['tenants'], result['completedWorkDelta']), ('PASS', 2, 4))
         # A round whose shares overlap or miss an id is a coverage failure, not a pass.
         rounds = [k.document(self.out/(n+'.json')) for n in ('progress-before', 'progress-midpoint', 'progress-after')]
         broken = copy.deepcopy(rounds)
-        broken[2]['allRows']['evaluator'][B] = broken[2]['allRows']['evaluator-2'].pop(B)
+        broken[2]['allRows']['evaluator'][A] = broken[2]['allRows']['evaluator-2'].pop(A)
         with self.assertRaisesRegex(k.evaluator_progress.Refused, 'COVERAGE'):
-            k.evaluator_progress.assess(broken, [A, B], 'load', demand_driven=True)
+            k.evaluator_progress.assess(broken, [Z, A], 'load', demand_driven=True)
 
 
 class Bound(unittest.TestCase):
