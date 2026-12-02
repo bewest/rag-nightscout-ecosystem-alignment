@@ -84,6 +84,24 @@ for label, scope, kinds in [
     refs = cmd(K + scope + ['get', kinds, '-l', label, '-o', 'name']).strip().splitlines()
     if refs:
         remaining.setdefault('objects', []).extend(refs)
+# The candidate's capture (snapshot_store.py) is kept on purpose: exactly the contents labelled with the named fixture
+# ids (this run's own restore-only capture, or the snapshot it ran from) and their provider snapshots. A content labelled
+# with any other fixture id of this campaign is a leftover; nothing else is exempt.
+case = json.loads((D / 'case.json').read_text()) if (D / 'case.json').is_file() else {}   # paid_launcher.prepare writes it
+named = ([RUN + '-ladder-a1'] if case.get('restoreOnly') else []) + \
+        ([case['fromSnapshot']['fixtureId']] if case.get('fromSnapshot') else [])
+labelled = json.loads(cmd(K + ['get', 'volumesnapshotcontents', '-l', 'nightscout.org/fixture', '-o', 'json']) or '{"items":[]}')['items']
+fixture_of = lambda x: x['metadata']['labels']['nightscout.org/fixture']
+kept_contents = [x for x in labelled if fixture_of(x) in named]
+stray = [x for x in labelled if fixture_of(x).startswith(RUN + '-') and fixture_of(x) not in named]
+if stray:
+    remaining.setdefault('objects', []).extend('volumesnapshotcontent/' + x['metadata']['name'] for x in stray)
+kept_handles = {str((x.get('status') or {}).get('snapshotHandle') or x['spec']['source'].get('snapshotHandle')) for x in kept_contents}
+kept = {'fixtureIds': named, 'volumeSnapshotContents': sorted(x['metadata']['name'] for x in kept_contents),
+        'deletionPolicies': sorted({x['spec']['deletionPolicy'] for x in kept_contents}),
+        'providerSnapshots': sorted(snapshot_ids & kept_handles), 'reason': 'candidate materialization, kept until the candidate retires (C5(5))'}
+if case.get('restoreOnly') and not (len(kept_contents) == 4 and kept['deletionPolicies'] == ['Retain']):
+    kept['problem'] = 'the restore qualification did not leave four Retain contents'
 end = now()
 # Pool creation can start after the guard is armed; charging all four from arming bounds the run conservatively.
 seconds = (end - datetime.fromisoformat(plan['utc'])).total_seconds()
@@ -99,7 +117,7 @@ save('provider-close.json', {'utc': stamp(), 'empty': empty, 'remaining': remain
     'storageCustody': 'observed' if storage_measured else 'missing' if storage_started else 'before-provisioning',
     'poolObservations': pool_observations, 'attemptedPools': sorted(attempted),
     'costUpperEstimateUsd': round(total, 4), 'nodeLossDroplets': sorted(lost_droplets),
-    'nodeLossReplacementUsd': replacement_usd, 'includesStorageReserveUsd': plan['storageReserveUsd'],
+    'nodeLossReplacementUsd': replacement_usd, 'keptSnapshots': kept, 'includesStorageReserveUsd': plan['storageReserveUsd'],
     'forecastBasis': 'Full requested fleet billed from arming to this absence check, plus storage reserve.', 'invoiceSeen': False})
 print('Verified absence:', empty, 'cost upper estimate USD:', round(total, 4))
 if empty:

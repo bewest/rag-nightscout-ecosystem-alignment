@@ -119,3 +119,36 @@ def run(execute, options, profile, inventory, roster, source, completion, contex
                            '--load-only', '--cpu', '%dm' % options['millicpu'],
                            '--memory', '%dMi' % options['memoryMiB']], grant(options)['seconds'])
     return json.loads(output.read_bytes())
+
+
+# Core's evaluator bookkeeping identity (lib/server/serve/deployment-settings.js IDENTITY.evaluatorConsumer): the restore
+# marks every tenant pending for "<consumer>-completed". A restore-only run has no evaluator Pod to sample it from
+# (fixture.completion execs into evaluator and realtime), so it is read from the pinned core checkout instead.
+SETTINGS = 'lib/server/serve/deployment-settings.js'
+CONSUMER = re.compile(r"evaluatorConsumer: '(evaluator-[A-Za-z0-9_-]{1,100})'")
+
+
+def evaluator_consumer(core):
+    path = Path(core) / SETTINGS
+    found = CONSUMER.findall(path.read_text()) if path.is_file() else []
+    if len(found) != 1:
+        raise ValueError('K8S_FRESH_COPY_CONSUMER_SOURCE')
+    return found[0] + '-completed'
+
+
+def from_snapshot(receipt, uids, source, evaluator_start_ms, snapshot):
+    """The restore receipt of the snapshot's restore qualification, as the receipt of a run cloned from it.
+
+    The data, image, streams and fixture are the qualification's; the namespace, the PostgreSQL Pod and the source are
+    this run's (core and deploy must be the qualification's: the snapshot materializes one candidate). The catch-up starts
+    when this run's evaluators start (they start unprimed; the pending marks are the qualification's), so pendingAtMs is
+    that start and the qualification's mark is kept as snapshot.restorePendingAtMs (C5(1): max(due, catch-up start))."""
+    if not (receipt.get('status') == 'LOADED' and all(receipt['source'].get(key) == source[key] for key in ('core', 'deploy'))):
+        raise ValueError('K8S_FROM_SNAPSHOT_CANDIDATE_CHANGED')
+    if not (type(evaluator_start_ms) is int and evaluator_start_ms >= receipt['pendingAtMs']):
+        raise ValueError('K8S_FROM_SNAPSHOT_EVALUATOR_START')
+    adapted = dict(receipt, source=dict(source), namespaceUid=uids[0], postgresPodUid=uids[1], pendingAtMs=evaluator_start_ms)
+    adapted['snapshot'] = dict(snapshot, restorePendingAtMs=receipt['pendingAtMs'], restoreSource=receipt['source'],
+                               restoreNamespaceUid=receipt['namespaceUid'], catchupStartMs=evaluator_start_ms,
+                               catchupStartBasis='latest evaluator container start of this run')
+    return adapted

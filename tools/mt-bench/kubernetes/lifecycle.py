@@ -278,6 +278,8 @@ def execpod(pod,container,args,seconds=None):
     return result
 pre=read(d/'preflight.json');assert pre['commissioning']=='PREFLIGHT_ONLY'
 reuse=cfg.get('fixture')
+# Restore qualification (case restoreOnly) and runs from its capture (case fromSnapshot): snapshot_store.py.
+restore_only=cfg.get('restoreOnly'); from_snapshot=cfg.get('fromSnapshot')
 scheduler = cfg.get('schedulerPlacement', False)
 assert get('namespace',ns,False) is None
 trust=objects('cluster-trust')[0]; tn=trust['metadata']['name']
@@ -370,10 +372,21 @@ try:
         bootstrap = k(['logs', 'job/provision', '-n', ns, '-c', 'bootstrap'], private=True)
         put('fixture-forward.json', fixture_copy.migration_receipt(bootstrap, reuse['forward']))
     workload_ready('stores')
+    if from_snapshot:
+        # C5(6): a volume created from a snapshot is read once before load (cold blocks on first read); the evaluators
+        # start after it, so their catch-up starts on a warm volume. The time is reported (volume-warm.json), never gated.
+        step('warm volume');owned()
+        import volume_warm
+        postgres, = [pod for pod in pods('nightscout.org/run-id='+rid)
+                     if any(c['name']=='postgres' for c in pod['spec']['containers'])]
+        put('volume-warm.json', volume_warm.warm(lambda args, seconds: execpod(postgres,'postgres',args,seconds),
+                                                 max(60, int(work-time.time())-600)))
     install('private-admin')
-    install('serving')
+    if not restore_only:
+        install('serving')
     workload_ready('private-admin')
-    workload_ready('serving')
+    if not restore_only:
+        workload_ready('serving')
     install('primer')
     # A seed that writes populated history reads the roster too (attach --seed-history).
     capture = fixture_copy.capture_target(reuse)
@@ -419,6 +432,28 @@ try:
              'alignmentCommit':cfg['alignmentCommit'], **provenance, **({'key':capture['key']} if 'key' in capture else {}),
              **fixture_copy.slices_record(read(d/'inventory.json'))},work))
         step('fixture captured')
+        raise SystemExit(0)
+    if restore_only:
+        # C5(4)(1): the restore on the PostgreSQL node, then CHECKPOINT (restore_only.py), quiesce and the four-claim
+        # capture (Retain contents labelled with this run id), published to bench-control for the workstation's export.
+        step('restore qualification');owned()
+        command([sys.executable,'-B',str(Path(__file__).with_name('restore_only.py')),str(Path(sys.argv[1]).resolve())],
+                timeout=max(1,int(work-time.time())-3),private=True)
+        qualified=read(live/'restore-only.json')
+        step('stop writers');owned()
+        fixture_copy.quiesce(k,ns,rid,work)
+        step('capture snapshot');owned()
+        provenance={'tenants':e['tenantCount'],'appImage':e['images']['app'],'postgresImage':e['images']['postgres'],
+                    'coreCommit':cfg['candidate']['coreCommit'],'deployCommit':cfg['candidate']['deployCommit'],
+                    'alignmentCommit':cfg['alignmentCommit'],'history':intent['profile']['history'],
+                    'dataChecksums':qualified['receipt'].get('dataChecksums'),'restore':qualified['receipt'],
+                    'catchupAlarms':qualified.get('catchupAlarms'),
+                    **fixture_copy.slices_record(read(d/'inventory.json'))}
+        put('fixture-capture.json',fixture_copy.capture(k,ns,rid,restore_only,read(d/'stages/fixture-snapshots.json'),provenance,work))
+        step('publish snapshot');owned()
+        import snapshot_store
+        put('snapshot-published.json',snapshot_store.publish(k,rid,restore_only['campaign'],restore_only['directory']))
+        step('snapshot captured')
         raise SystemExit(0)
     if cfg.get('loadPoints'):
         for point in cfg['loadPoints']:

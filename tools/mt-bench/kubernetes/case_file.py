@@ -47,6 +47,17 @@ TOP |= {'nodeLoss'}        # node_loss.py: the standalone node-loss run (C5(4)(3
 # nodeLoss.snapshot names the capacity run's PostgreSQL VolumeSnapshot the run restores from (C5(5)). It is a placeholder
 # until the snapshot claim path (lane R6-RESTONLY) merges: null is accepted here and the paid launch refuses it.
 NODE_LOSS_CASE_FIELDS = {'snapshot'}
+# The restore qualification and the runs it materializes (C5(4)(1)-(3), C5(5); lane R6-RESTONLY, snapshot_store.py):
+#   restoreOnly   the PostgreSQL node and one small app node; stores, provision, private admin and the primer, then the
+#                 fresh COPY restore with disk sampling, size at LOADED, CHECKPOINT and the fixture_copy four-claim capture.
+#                 {snapshotClass, keepDirectory}: the Secrets and the snapshot manifest go to keepDirectory/<run id> on the
+#                 workstation only (snapshot_store.export).
+#   fromSnapshot  the four claims are cloned from that capture instead of running the restore Job. {fixtureId, directory}:
+#                 the capture's run id and the workstation directory that holds it (snapshot_store.import_).
+TOP |= {'restoreOnly', 'fromSnapshot'}
+RESTORE_ONLY_FIELDS = {'snapshotClass', 'keepDirectory'}
+FROM_SNAPSHOT_FIELDS = {'fixtureId', 'directory'}
+FIXTURE_ID = re.compile(r'[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?')
 # Evaluator K is 1-32 (C5(6)). A case either authors slices.evaluator or gives evaluatorTenantsPerSlice and leaves K to the
 # deploy binding (deploy e7582ab: K = ceil(tenantCount / target), refused above 32); the harness derives the same K.
 MAX_EVALUATOR_K = 32
@@ -204,6 +215,24 @@ def validate(case):
         need((spec['mode'] == 'droplet') == (case['target']['kind'] == 'paid'), 'CASE_NODE_LOSS_MODE_FOR_TARGET')
         # A run of its own (C5(4)(3)): no rolling restart, cohort or earlier points beside it.
         need(not any(field in case for field in ('rollingRestart', 'cohortMove', 'points')), 'CASE_NODE_LOSS_RUNS_ALONE')
+        # The snapshot it restores from is the case's fromSnapshot capture, named once in both places.
+        need(spec.get('snapshot') is None or (case.get('fromSnapshot') or {}).get('fixtureId') == spec['snapshot'],
+             'CASE_NODE_LOSS_SNAPSHOT_IS_FROM_SNAPSHOT')
+    if 'restoreOnly' in case:
+        spec = case['restoreOnly']
+        need(isinstance(spec, dict) and set(spec) == RESTORE_ONLY_FIELDS and NAME.fullmatch(str(spec['snapshotClass']))
+             and isinstance(spec['keepDirectory'], str) and Path(spec['keepDirectory']).is_absolute(), 'CASE_RESTORE_ONLY')
+        # The restore qualification has no load: nothing that needs serving roles or a window runs beside it.
+        need(not any(field in case for field in ('rollingRestart', 'cohortMove', 'points', 'nodeLoss', 'fromSnapshot')),
+             'CASE_RESTORE_ONLY_RUNS_ALONE')
+        need('freshCopy' in case and case['caseName'] == 'ladder', 'CASE_RESTORE_ONLY_NEEDS_A_FRESH_COPY')
+    if 'fromSnapshot' in case:
+        spec = case['fromSnapshot']
+        need(isinstance(spec, dict) and set(spec) == FROM_SNAPSHOT_FIELDS and FIXTURE_ID.fullmatch(str(spec['fixtureId']))
+             and isinstance(spec['directory'], str) and Path(spec['directory']).is_absolute(), 'CASE_FROM_SNAPSHOT')
+        # The fresh COPY options stay: the claim size (postgresGiB, at least the snapshot's), the fixture image the
+        # snapshot was restored from, and the catch-up the restore leaves pending.
+        need('freshCopy' in case, 'CASE_FROM_SNAPSHOT_NEEDS_THE_FRESH_COPY_OPTIONS')
     if 'cohortMove' in case:
         import cohort_move
         try:
@@ -345,6 +374,11 @@ def build_manifest(case, *, check_git=True):
     if run_profile == 'storage-latency':
         profile['workload']['logicalPollingClients'] = 0
         profile['workload'].pop('viewerSetup', None)
+    if 'restoreOnly' in case:
+        s['restoreOnly'] = dict(case['restoreOnly'], campaign=case['campaign'])
+    if 'fromSnapshot' in case:
+        import snapshot_store
+        s['fromSnapshot'] = dict(case['fromSnapshot'], **snapshot_store.premade_window(pins['core']['checkout'], check_git))
     if 'nodeLoss' in case:
         profile['workload']['nodeLoss'] = {k: v for k, v in case['nodeLoss'].items() if k not in NODE_LOSS_CASE_FIELDS}
     if 'rollingRestart' in case:
