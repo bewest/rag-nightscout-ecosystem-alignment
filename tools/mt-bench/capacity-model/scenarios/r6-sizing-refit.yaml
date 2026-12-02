@@ -27,6 +27,6 @@ sweep:
   - {name: C5(3) 3k on 8358, solve: c5-3, set: {topology.appNode: g-8vcpu-32gb-x8358}}
   - {name: C5(3) 1k on 8168, solve: c5-3, set: {topology.tenants: 1000, topology.activeTenants: 1000, mix.families.follower.tenants: 100, topology.pgNode: g-4vcpu-16gb}}
   - {name: C5(3) 1k on 8358, solve: c5-3, set: {topology.tenants: 1000, topology.activeTenants: 1000, mix.families.follower.tenants: 100, topology.pgNode: g-4vcpu-16gb, topology.appNode: g-8vcpu-32gb-x8358}}
-  # the tier defaults, checked as a whole (8168, slowest class): 3k at K 6 / 3, 1k at K 2 / 1 (deploy KSIZE-STEADY)
+  # the tier defaults, checked as a whole (8168, slowest class): 3k at K 6 / 3, 1k at K 2 / 2 (deploy KSIZE-STEADY, two-slice floor KFLOOR-1K)
   - {name: tier 3k K 6/3 on 8168, solve: predict, set: {topology.kEvaluator: 6, topology.kRealtime: 3, topology.minAppNodes: 3}}
-  - {name: tier 1k K 2/1 on 8168, solve: predict, set: {topology.tenants: 1000, topology.activeTenants: 1000, mix.families.follower.tenants: 100, topology.pgNode: g-4vcpu-16gb, topology.kEvaluator: 2, topology.kRealtime: 1}}
+  - {name: tier 1k K 2/2 on 8168, solve: predict, set: {topology.tenants: 1000, topology.activeTenants: 1000, mix.families.follower.tenants: 100, topology.pgNode: g-4vcpu-16gb, topology.kEvaluator: 2, topology.kRealtime: 2}}

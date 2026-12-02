@@ -299,8 +299,9 @@ What the refit changes:
   - evaluator: a fluid model of first-touch residency rebuilds (0.108 s each on 8168) arriving over one 5-minute
     interval beside live work, fitted to the re-joined 84.9 s maximum. Steep near its knee; read it as a bound.
 - **`c5-3` question**: C5(3) as amended. Planned per slice = 0.8 × the density meeting T1 p95 ≤ 2 s at planned peak;
-  K = ceil(active ÷ planned); the predicted recovery at that K is reported beside it. `k-for-n` keeps the model's own
-  ELU-headroom form and can differ by one (3k on 8358: evaluator 3 there, 4 here).
+  K = ceil(active ÷ planned), at least 2 per slice role (C5(3), ruling `d8f296a7a4`); the predicted recovery at that K
+  is reported beside it. `k-for-n` keeps the model's own ELU-headroom form (same floor) and can differ by one (3k on
+  8358: evaluator 3 there, 4 here).
 - `sizing.kMax` sets the K ceilings `k-for-n` searches (32 by default and in the overlay, as C5(6) and the deploy).
 
 C5(3) densities (tenants per slice, every tenant active, planned peak 1.5 assumed) and the predicted planned-restart
@@ -310,10 +311,11 @@ recovery at the resulting K (T4 signal, soft target 300 s; mean slice / largest 
 |---|---|---|---|---|---|---|---|
 | evaluator | 8168 | 743 | 594 | 2 | 6 | 26 / 27 s | 26 / 27 s |
 | evaluator | 8358 | 1,217 | 974 | 2 | 4 | 24 / 24 s | 27 / 28 s |
-| realtime | 8168 | 1,691 | 1,353 | 1 | 3 | 260 / 260 s | 260 / 279 s |
-| realtime | 8358 | 2,399 | 1,919 | 1 | 2 | 180 / 180 s | 260 / 273 s |
+| realtime | 8168 | 1,691 | 1,353 | 2 | 3 | 140 / 151 s | 260 / 279 s |
+| realtime | 8358 | 2,399 | 1,919 | 2 | 2 | 100 / 108 s | 260 / 273 s |
 
-The deploy tiers carry the 8168 figures (1k 2 / 1, 3k 6 / 3; lane KSIZE-STEADY). Under the earlier recovery-bound rule
+The deploy tiers carry the 8168 figures (1k 2 / 2, 3k 6 / 3; lanes KSIZE-STEADY and KFLOOR-1K). T1 alone gives
+realtime 1 at 1k; the two-slice floor (C5(3), ruling `d8f296a7a4`) makes it 2. Under the earlier recovery-bound rule
 (planned restart inside 120 s) realtime was 3 at 1k and 9 at 3k on 8168. Realtime densities of 1,000 per slice are
 about twice launch 2b's measured slice (≈500 primed, ≈390 watched): the T1 frame figure there is an extrapolation of
 the fitted per-tenant cost, not a measurement.

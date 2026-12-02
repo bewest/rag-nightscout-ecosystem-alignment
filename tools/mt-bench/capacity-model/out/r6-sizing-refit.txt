@@ -83,39 +83,39 @@
     recovery (T4 signal) evaluator mean slice 750 -> 32 s, largest 821 -> 35 s; soft target 300 s [measured doks-g-8168]
   binding: first evaluator.T1p95@nominal (1.37 of limit); fits=False
   cost: 2 x g-8vcpu-32gb-x8168 + g-8vcpu-32gb = $1.125/h, $821/month, $0.274 per tenant-month
-== 1k on 8168 (g- pool default)  N=1000 active=1000 K_eval=2 K_rt=1 api=2 app=g-8vcpu-32gb-x8168 pg=g-4vcpu-16gb mix=k4-looping-v2+edits overlays=round5-freeze,ev,n1-debounce,gf,do-checkpoint30,r6-launch2b
+== 1k on 8168 (g- pool default)  N=1000 active=1000 K_eval=2 K_rt=2 api=2 app=g-8vcpu-32gb-x8168 pg=g-4vcpu-16gb mix=k4-looping-v2+edits overlays=round5-freeze,ev,n1-debounce,gf,do-checkpoint30,r6-launch2b
   [nominal x1.00] writes 9.7/s reads 21.4/s auth 58.1/s cycles 13.4/s (time 4.5) rtReads 7.9/s watched 810 sockets 2341
     api      0.220 cores/pod ELU 0.18 mem 396 MiB/pod | T2 GET p95 0.04 s POST 0.08 s
     evaluator 0.591 cores/pod ELU 0.40 (writes 0.27) mem 3.30 GiB/pod res/slice 520 | T1 output p95 0.97 s
-    realtime 0.710 cores/pod ELU 0.50 mem 5.08 GiB/pod watched/slice 842 | T1 frame p95 0.36 s
-    postgres 9867 pages/s 1913 calls/s 0.95 cores (rho 0.24 of 4 vCPU) WAL 9.9 GB/day (9.9 MB/active tenant-day) conns 74/400
+    realtime 0.415 cores/pod ELU 0.29 mem 2.74 GiB/pod watched/slice 421 | T1 frame p95 0.30 s
+    postgres 9867 pages/s 1913 calls/s 0.95 cores (rho 0.24 of 4 vCPU) WAL 9.9 GB/day (9.9 MB/active tenant-day) conns 82/400
     T3 p95: edit_delete 0.13 s
   [peak x1.50] writes 14.5/s reads 32.1/s auth 73.6/s cycles 17.9/s (time 4.5) rtReads 11.8/s watched 810 sockets 2341
     api      0.268 cores/pod ELU 0.22 mem 396 MiB/pod | T2 GET p95 0.04 s POST 0.09 s
     evaluator 0.760 cores/pod ELU 0.51 (writes 0.39) mem 3.30 GiB/pod res/slice 520 | T1 output p95 1.28 s
-    realtime 0.870 cores/pod ELU 0.61 mem 5.08 GiB/pod watched/slice 842 | T1 frame p95 0.42 s
-    postgres 13194 pages/s 2563 calls/s 1.27 cores (rho 0.32 of 4 vCPU) WAL 14.1 GB/day (14.1 MB/active tenant-day) conns 74/400
+    realtime 0.495 cores/pod ELU 0.35 mem 2.74 GiB/pod watched/slice 421 | T1 frame p95 0.31 s
+    postgres 13194 pages/s 2563 calls/s 1.27 cores (rho 0.32 of 4 vCPU) WAL 14.1 GB/day (14.1 MB/active tenant-day) conns 82/400
     T3 p95: edit_delete 0.13 s
-    recovery (T4 signal) realtime  mean slice 1000 -> 260 s, largest 1000 -> 260 s; soft target 300 s [measured doks-g-8168]
+    recovery (T4 signal) realtime  mean slice 500 -> 140 s, largest 547 -> 151 s; soft target 300 s [measured doks-g-8168]
     recovery (T4 signal) evaluator mean slice 500 -> 26 s, largest 547 -> 27 s; soft target 300 s [measured doks-g-8168]
   binding: first evaluator.T1p95@nominal (0.97 of limit); fits=True
   cost: 2 x g-8vcpu-32gb-x8168 + g-4vcpu-16gb = $0.938/h, $684/month, $0.684 per tenant-month
-== 1k on 8358  N=1000 active=1000 K_eval=1 K_rt=1 api=2 app=g-8vcpu-32gb-x8358 pg=g-4vcpu-16gb mix=k4-looping-v2+edits overlays=round5-freeze,ev,n1-debounce,gf,do-checkpoint30,r6-launch2b
+== 1k on 8358  N=1000 active=1000 K_eval=2 K_rt=2 api=2 app=g-8vcpu-32gb-x8358 pg=g-4vcpu-16gb mix=k4-looping-v2+edits overlays=round5-freeze,ev,n1-debounce,gf,do-checkpoint30,r6-launch2b
   [nominal x1.00] writes 9.7/s reads 21.4/s auth 58.1/s cycles 13.4/s (time 4.5) rtReads 7.9/s watched 810 sockets 2341
     api      0.162 cores/pod ELU 0.14 mem 396 MiB/pod | T2 GET p95 0.03 s POST 0.06 s
-    evaluator 0.809 cores/pod ELU 0.55 (writes 0.36) mem 5.21 GiB/pod res/slice 1040 | T1 output p95 0.96 s
-    realtime 0.522 cores/pod ELU 0.37 mem 5.08 GiB/pod watched/slice 842 | T1 frame p95 0.27 s
-    postgres 9792 pages/s 1892 calls/s 0.94 cores (rho 0.23 of 4 vCPU) WAL 9.9 GB/day (9.9 MB/active tenant-day) conns 58/400
+    evaluator 0.435 cores/pod ELU 0.29 (writes 0.20) mem 3.30 GiB/pod res/slice 520 | T1 output p95 0.58 s
+    realtime 0.306 cores/pod ELU 0.22 mem 2.74 GiB/pod watched/slice 421 | T1 frame p95 0.25 s
+    postgres 9867 pages/s 1913 calls/s 0.95 cores (rho 0.24 of 4 vCPU) WAL 9.9 GB/day (9.9 MB/active tenant-day) conns 82/400
     T3 p95: edit_delete 0.10 s
   [peak x1.50] writes 14.5/s reads 32.1/s auth 73.6/s cycles 17.9/s (time 4.5) rtReads 11.8/s watched 810 sockets 2341
     api      0.197 cores/pod ELU 0.16 mem 396 MiB/pod | T2 GET p95 0.03 s POST 0.06 s
-    evaluator 1.059 cores/pod ELU 0.72 (writes 0.54) mem 5.21 GiB/pod res/slice 1040 | T1 output p95 1.49 s
-    realtime 0.640 cores/pod ELU 0.45 mem 5.08 GiB/pod watched/slice 842 | T1 frame p95 0.29 s
-    postgres 13120 pages/s 2542 calls/s 1.26 cores (rho 0.31 of 4 vCPU) WAL 14.1 GB/day (14.1 MB/active tenant-day) conns 58/400
+    evaluator 0.560 cores/pod ELU 0.38 (writes 0.28) mem 3.30 GiB/pod res/slice 520 | T1 output p95 0.70 s
+    realtime 0.364 cores/pod ELU 0.26 mem 2.74 GiB/pod watched/slice 421 | T1 frame p95 0.26 s
+    postgres 13194 pages/s 2563 calls/s 1.27 cores (rho 0.32 of 4 vCPU) WAL 14.1 GB/day (14.1 MB/active tenant-day) conns 82/400
     T3 p95: edit_delete 0.10 s
-    recovery (T4 signal) realtime  mean slice 1000 -> 180 s, largest 1000 -> 180 s; soft target 300 s [measured doks-g-8358]
-    recovery (T4 signal) evaluator mean slice 1000 -> 31 s, largest 1000 -> 31 s; soft target 300 s [kind basis x 1.17]
-  binding: first evaluator.T1p95@nominal (0.96 of limit); fits=True
+    recovery (T4 signal) realtime  mean slice 500 -> 100 s, largest 547 -> 108 s; soft target 300 s [measured doks-g-8358]
+    recovery (T4 signal) evaluator mean slice 500 -> 24 s, largest 547 -> 24 s; soft target 300 s [kind basis x 1.17]
+  binding: first evaluator.T1p95@nominal (0.58 of limit); fits=True
   cost: 2 x g-8vcpu-32gb-x8358 + g-4vcpu-16gb = $0.938/h, $684/month, $0.684 per tenant-month
 == C5(3) 3k on 8168  N=3000 active=3000 K_eval=3 K_rt=6 api=2 app=g-8vcpu-32gb-x8168 pg=g-8vcpu-32gb mix=k4-looping-v2+edits overlays=round5-freeze,ev,n1-debounce,gf,do-checkpoint30,r6-launch2b
   [nominal x1.00] writes 29.1/s reads 64.2/s auth 174.2/s cycles 40.2/s (time 13.4) rtReads 23.6/s watched 2430 sockets 7023
@@ -170,7 +170,7 @@
     recovery (T4 signal) evaluator mean slice 333 -> 23 s, largest 378 -> 24 s; soft target 300 s [measured doks-g-8168]
   binding: first evaluator.T1p95@nominal (0.77 of limit); fits=True
   cost: 2 x g-8vcpu-32gb-x8168 + g-4vcpu-16gb = $0.938/h, $684/month, $0.684 per tenant-month
-  c53: {"evaluator": {"densityT1Peak": 743.1363028756123, "planned": 594.5090423004898, "boundBy": "T1 at peak", "k": 2, "recoverSMean": 25.860723904032845, "recoverSLargest": 26.762228979303316, "softTargetS": 300}, "realtime": {"densityT1Peak": 1690.7069634921645, "planned": 1352.5655707937317, "boundBy": "T1 at peak", "k": 1, "recoverSMean": 260.0, "recoverSLargest": 260.0, "softTargetS": 300}}
+  c53: {"evaluator": {"densityT1Peak": 743.1363028756123, "planned": 594.5090423004898, "boundBy": "T1 at peak", "k": 2, "recoverSMean": 25.860723904032845, "recoverSLargest": 26.762228979303316, "softTargetS": 300}, "realtime": {"densityT1Peak": 1690.7069634921645, "planned": 1352.5655707937317, "boundBy": "T1 at peak", "k": 2, "recoverSMean": 140.0, "recoverSLargest": 151.38419957660616, "softTargetS": 300}}
 == C5(3) 1k on 8358  N=1000 active=1000 K_eval=3 K_rt=6 api=2 app=g-8vcpu-32gb-x8358 pg=g-4vcpu-16gb mix=k4-looping-v2+edits overlays=round5-freeze,ev,n1-debounce,gf,do-checkpoint30,r6-launch2b
   [nominal x1.00] writes 9.7/s reads 21.4/s auth 58.1/s cycles 13.4/s (time 4.5) rtReads 7.9/s watched 810 sockets 2341
     api      0.162 cores/pod ELU 0.14 mem 396 MiB/pod | T2 GET p95 0.03 s POST 0.06 s
@@ -188,7 +188,7 @@
     recovery (T4 signal) evaluator mean slice 333 -> 22 s, largest 378 -> 23 s; soft target 300 s [kind basis x 1.17]
   binding: first evaluator.T1p95@nominal (0.48 of limit); fits=True
   cost: 2 x g-8vcpu-32gb-x8358 + g-4vcpu-16gb = $0.938/h, $684/month, $0.684 per tenant-month
-  c53: {"evaluator": {"densityT1Peak": 1217.2676042721432, "planned": 973.8140834177146, "boundBy": "T1 at peak", "k": 2, "recoverSMean": 23.703121647138634, "recoverSLargest": 24.189534686517497, "softTargetS": 300}, "realtime": {"densityT1Peak": 2398.591514142233, "planned": 1918.8732113137864, "boundBy": "T1 at peak", "k": 1, "recoverSMean": 180.0, "recoverSLargest": 180.0, "softTargetS": 300}}
+  c53: {"evaluator": {"densityT1Peak": 1217.2676042721432, "planned": 973.8140834177146, "boundBy": "T1 at peak", "k": 2, "recoverSMean": 23.703121647138634, "recoverSLargest": 24.189534686517497, "softTargetS": 300}, "realtime": {"densityT1Peak": 2398.591514142233, "planned": 1918.8732113137864, "boundBy": "T1 at peak", "k": 2, "recoverSMean": 100.0, "recoverSLargest": 107.58946638440412, "softTargetS": 300}}
 == tier 3k K 6/3 on 8168  N=3000 active=3000 K_eval=6 K_rt=3 api=2 app=g-8vcpu-32gb-x8168 pg=g-8vcpu-32gb mix=k4-looping-v2+edits overlays=round5-freeze,ev,n1-debounce,gf,do-checkpoint30,r6-launch2b
   [nominal x1.00] writes 29.1/s reads 64.2/s auth 174.2/s cycles 40.2/s (time 13.4) rtReads 23.6/s watched 2430 sockets 7023
     api      0.494 cores/pod ELU 0.41 mem 541 MiB/pod | T2 GET p95 0.05 s POST 0.11 s
@@ -206,20 +206,20 @@
     recovery (T4 signal) evaluator mean slice 500 -> 26 s, largest 561 -> 27 s; soft target 300 s [measured doks-g-8168]
   binding: first evaluator.T1p95@nominal (0.97 of limit); fits=True
   cost: 3 x g-8vcpu-32gb-x8168 + g-8vcpu-32gb = $1.500/h, $1095/month, $0.365 per tenant-month
-== tier 1k K 2/1 on 8168  N=1000 active=1000 K_eval=2 K_rt=1 api=2 app=g-8vcpu-32gb-x8168 pg=g-4vcpu-16gb mix=k4-looping-v2+edits overlays=round5-freeze,ev,n1-debounce,gf,do-checkpoint30,r6-launch2b
+== tier 1k K 2/2 on 8168  N=1000 active=1000 K_eval=2 K_rt=2 api=2 app=g-8vcpu-32gb-x8168 pg=g-4vcpu-16gb mix=k4-looping-v2+edits overlays=round5-freeze,ev,n1-debounce,gf,do-checkpoint30,r6-launch2b
   [nominal x1.00] writes 9.7/s reads 21.4/s auth 58.1/s cycles 13.4/s (time 4.5) rtReads 7.9/s watched 810 sockets 2341
     api      0.220 cores/pod ELU 0.18 mem 396 MiB/pod | T2 GET p95 0.04 s POST 0.08 s
     evaluator 0.591 cores/pod ELU 0.40 (writes 0.27) mem 3.30 GiB/pod res/slice 520 | T1 output p95 0.97 s
-    realtime 0.710 cores/pod ELU 0.50 mem 5.08 GiB/pod watched/slice 842 | T1 frame p95 0.36 s
-    postgres 9867 pages/s 1913 calls/s 0.95 cores (rho 0.24 of 4 vCPU) WAL 9.9 GB/day (9.9 MB/active tenant-day) conns 74/400
+    realtime 0.415 cores/pod ELU 0.29 mem 2.74 GiB/pod watched/slice 421 | T1 frame p95 0.30 s
+    postgres 9867 pages/s 1913 calls/s 0.95 cores (rho 0.24 of 4 vCPU) WAL 9.9 GB/day (9.9 MB/active tenant-day) conns 82/400
     T3 p95: edit_delete 0.13 s
   [peak x1.50] writes 14.5/s reads 32.1/s auth 73.6/s cycles 17.9/s (time 4.5) rtReads 11.8/s watched 810 sockets 2341
     api      0.268 cores/pod ELU 0.22 mem 396 MiB/pod | T2 GET p95 0.04 s POST 0.09 s
     evaluator 0.760 cores/pod ELU 0.51 (writes 0.39) mem 3.30 GiB/pod res/slice 520 | T1 output p95 1.28 s
-    realtime 0.870 cores/pod ELU 0.61 mem 5.08 GiB/pod watched/slice 842 | T1 frame p95 0.42 s
-    postgres 13194 pages/s 2563 calls/s 1.27 cores (rho 0.32 of 4 vCPU) WAL 14.1 GB/day (14.1 MB/active tenant-day) conns 74/400
+    realtime 0.495 cores/pod ELU 0.35 mem 2.74 GiB/pod watched/slice 421 | T1 frame p95 0.31 s
+    postgres 13194 pages/s 2563 calls/s 1.27 cores (rho 0.32 of 4 vCPU) WAL 14.1 GB/day (14.1 MB/active tenant-day) conns 82/400
     T3 p95: edit_delete 0.13 s
-    recovery (T4 signal) realtime  mean slice 1000 -> 260 s, largest 1000 -> 260 s; soft target 300 s [measured doks-g-8168]
+    recovery (T4 signal) realtime  mean slice 500 -> 140 s, largest 547 -> 151 s; soft target 300 s [measured doks-g-8168]
     recovery (T4 signal) evaluator mean slice 500 -> 26 s, largest 547 -> 27 s; soft target 300 s [measured doks-g-8168]
   binding: first evaluator.T1p95@nominal (0.97 of limit); fits=True
   cost: 2 x g-8vcpu-32gb-x8168 + g-4vcpu-16gb = $0.938/h, $684/month, $0.684 per tenant-month
