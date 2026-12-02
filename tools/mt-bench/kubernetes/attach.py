@@ -47,7 +47,7 @@ def execute(label,args,deadline=1800):
             result=subprocess.run([str(x) for x in args],stdout=f,stderr=subprocess.STDOUT,timeout=remaining)
         except subprocess.TimeoutExpired:
             # A diagnostic stop, not a verdict: report where the stage was and keep the namespace for diagnosis.
-            stage_bounds.stop_if_bound(stage,stop,remaining,runtime,began,path.read_text(errors='replace')[-300:],str(path))
+            stage_bounds.stop_if_bound(stage,stop,remaining,runtime,began,path.read_text(errors='replace')[-300:],str(path),kubectl=kub)
             raise
     if result.returncode:
         if label == 'load' and point and phase_actors.scored_failure(packet):

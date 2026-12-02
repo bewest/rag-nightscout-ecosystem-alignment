@@ -120,12 +120,61 @@ def cleanup_unless_held(directory, cleanup):
 
 # The three call sites (attach.py, lifecycle.py, execute.py) are scripts; their bound logic lives here so it is tested.
 
-def stop_if_bound(stage, stop, remaining, directory, began, progress, receipt, clock=time.monotonic):
-    """After a command timed out: when the timeout was this stage's own bound (not the work deadline), record the stop and
-    raise StageStop; otherwise return and let the caller re-raise the timeout."""
+def stop_if_bound(stage, stop, remaining, directory, began, progress, receipt, clock=time.monotonic, kubectl=None):
+    """After a command timed out: when the timeout was this stage's own bound (not the work deadline), record the stop
+    (and, given `kubectl`, the namespace's waiting Pods, `pending_pods`) and raise StageStop; otherwise return and let the
+    caller re-raise the timeout."""
     if stage is not None and stop is not None and remaining == stop:
         write_stop(directory, stage, stop, clock() - began, progress, receipt)
+        if kubectl:
+            pending_pods(kubectl, directory)
         raise StageStop(stage, stop)
+
+
+PENDING_FILE = 'stage-stop-pods.json'
+
+
+def pending_pods(kubectl, directory, run=subprocess.run):
+    """Why the stage's work did not run: every Pod of the namespace not Running or Succeeded, with its owner, conditions
+    (an unschedulable Pod's `PodScheduled` False carries the scheduler's reason, e.g. `Insufficient cpu`), container
+    waiting states and the events naming it. `kubectl` is the namespaced kubectl argv. A failed read is recorded, never
+    raised: the stop stays the stop."""
+    document = {'version': 1, 'pods': [], 'errors': []}
+
+    def get(*args):
+        try:
+            result = run([str(x) for x in (*kubectl, 'get', *args, '-o', 'json')], capture_output=True, timeout=20)
+            if result.returncode:
+                document['errors'].append({'get': args[0], 'exit': result.returncode})
+                return []
+            return json.loads(result.stdout).get('items') or []
+        except (subprocess.SubprocessError, OSError, ValueError) as error:
+            document['errors'].append({'get': args[0], 'error': type(error).__name__})
+            return []
+    events = {}
+    for event in get('events'):
+        involved = event.get('involvedObject') or {}
+        if involved.get('kind') == 'Pod':
+            events.setdefault(involved.get('name'), []).append(
+                {k: event.get(k) for k in ('type', 'reason', 'message', 'count', 'lastTimestamp')})
+    for pod in get('pods'):
+        status = pod.get('status') or {}
+        if status.get('phase') in ('Running', 'Succeeded'):
+            continue
+        meta = pod.get('metadata') or {}
+        document['pods'].append({
+            'name': meta.get('name'), 'phase': status.get('phase'),
+            'owner': [[o.get('kind'), o.get('name')] for o in meta.get('ownerReferences') or []],
+            'nodeSelector': (pod.get('spec') or {}).get('nodeSelector'),
+            'conditions': [{k: c.get(k) for k in ('type', 'status', 'reason', 'message')} for c in status.get('conditions') or []],
+            'waiting': [{'container': c.get('name'), **((c.get('state') or {}).get('waiting') or {})}
+                        for c in status.get('initContainerStatuses', []) + status.get('containerStatuses', [])
+                        if (c.get('state') or {}).get('waiting')],
+            'events': events.get(meta.get('name'), [])})
+    path = Path(directory) / PENDING_FILE
+    path.write_text(json.dumps(document, indent=2) + '\n')
+    path.chmod(0o600)
+    return document
 
 
 def wait_commissioning(wait_job, declared, default_seconds, directory, clock=time.monotonic):

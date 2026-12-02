@@ -136,5 +136,43 @@ class StorageStageList(unittest.TestCase):
                          ['catchup', 'connection-setup', 'viewer-priming', 'window', 'drain'])
 
 
+class PendingPods(unittest.TestCase):
+    PODS = {'items': [
+        {'metadata': {'name': 'bulk-fixture-x', 'ownerReferences': [{'kind': 'Job', 'name': 'bulk-fixture'}]},
+         'spec': {'nodeSelector': {'kubernetes.io/hostname': 'big'}},
+         'status': {'phase': 'Pending', 'conditions': [{'type': 'PodScheduled', 'status': 'False', 'reason': 'Unschedulable',
+                                                        'message': '0/2 nodes are available: 1 Insufficient cpu.'}]}},
+        {'metadata': {'name': 'api-0'}, 'status': {'phase': 'Running'}}]}
+    EVENTS = {'items': [{'involvedObject': {'kind': 'Pod', 'name': 'bulk-fixture-x'}, 'type': 'Warning',
+                         'reason': 'FailedScheduling', 'message': '0/2 nodes are available: 1 Insufficient cpu.', 'count': 31}]}
+
+    def setUp(self):
+        self.calls = []
+
+    def fake(self, argv, **kw):
+        import subprocess
+        self.calls.append(argv)
+        body = self.PODS if 'pods' in argv else self.EVENTS
+        return subprocess.CompletedProcess(argv, 0, json.dumps(body).encode(), b'')
+
+    def test_a_bound_stop_records_the_waiting_pods_with_their_scheduler_reason(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            doc = sb.pending_pods(['kubectl', '-n', 'ns'], tmp, run=self.fake)
+            (pod,) = doc['pods']
+            self.assertEqual((pod['name'], pod['owner'], pod['conditions'][0]['message'], pod['events'][0]['reason']),
+                             ('bulk-fixture-x', [['Job', 'bulk-fixture']], '0/2 nodes are available: 1 Insufficient cpu.', 'FailedScheduling'))
+            self.assertEqual(json.loads((Path(tmp) / sb.PENDING_FILE).read_bytes()), doc)
+
+    def test_a_failed_read_is_recorded_and_the_stop_still_raises(self):
+        def broken(argv, **kw):
+            import subprocess
+            raise subprocess.TimeoutExpired(argv, 20)
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(len(sb.pending_pods(['kubectl'], tmp, run=broken)['errors']), 2)
+            with self.assertRaises(sb.StageStop):
+                sb.stop_if_bound('restore', 797, 797, tmp, 0, 'tail', 'log', clock=lambda: 5, kubectl=['/bin/false'])
+            self.assertTrue((Path(tmp) / sb.PENDING_FILE).is_file())
+
+
 if __name__ == '__main__':
     unittest.main()
