@@ -99,7 +99,7 @@ def validate(w, need, tenants=None):
     need(isinstance(w, dict) and set(w) <= {'loadSeconds', 'offeredRps', 'workloadMix',
          'workloadScale', 'logicalPollingClients', 'viewerSetup', 'probeEveryMs', 'probeTenants', 'httpFollowerEveryMs', 'hotFactor', 'pointId', 'setupSeconds', 'runProfile',
          'driverPlan', 'driverShards', 'driverHeadroom', 'jwtSetupConcurrency', 'probeLedger','evaluatorProgressBudget','drainObservation','latencyObservation','driverShape','catchupGate','rollingRestart','editDeletePercent','clientMix',
-         'cohortMove','catchupAlarms'}, 'WORKLOAD_FIELDS')
+         'cohortMove','catchupAlarms','nodeLoss'}, 'WORKLOAD_FIELDS')
     need('editDeletePercent' not in w or (type(w['editDeletePercent']) in (int, float) and 0 <= w['editDeletePercent'] <= 10), 'WORKLOAD_EDIT_DELETE_PERCENT')
     if 'clientMix' in w:
         # Client mix (workloads/client_mix.py): extra client classes riding on the looping-v2 scenarios; config only.
@@ -166,6 +166,13 @@ def validate(w, need, tenants=None):
         except ValueError:
             need(False, 'WORKLOAD_ROLLING_RESTART')
         need(w['rollingRestart'].get('windowSeconds', 0) + w['rollingRestart']['segmentSeconds'] == w['loadSeconds'], 'WORKLOAD_ROLLING_RESTART_WINDOW')
+    if 'nodeLoss' in w:
+        import node_loss
+        try:
+            node_loss.validate(w['nodeLoss'], w.get('loadSeconds'))
+        except ValueError:
+            need(False, 'WORKLOAD_NODE_LOSS')
+        need('rollingRestart' not in w, 'WORKLOAD_NODE_LOSS_WITH_RESTART')
     if 'cohortMove' in w:
         # A migrating cohort loading history inside the window (cohort_move.py, C5(4)).
         import cohort_move

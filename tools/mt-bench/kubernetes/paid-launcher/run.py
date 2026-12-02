@@ -267,6 +267,11 @@ def run(out, proof, cutoff):
     hourly = C['appCount']*rates[C['appPool']] + C['pgCount']*rates[C['pgPool']]
     forecast_seconds = 1200 + deadline + 1800
     estimate = forecast_seconds * hourly / 3600 + 1.50
+    if C.get('nodeLoss'):
+        # The node-loss run reads its database from the capacity run's snapshot (C5(5)); without one it does not launch.
+        assert C['nodeLoss'].get('snapshot'), 'NODE_LOSS_SNAPSHOT_UNSET'
+        # Worst case: the pool replaces the lost droplet and the replacement bills one more full app-node hour.
+        estimate += rates[C['appPool']]
     assert estimate <= C['ceilingUsd']
     cutoff = datetime.fromisoformat(cutoff)
     assert fleet.now() + timedelta(seconds=forecast_seconds+PICKUP_SECONDS) < cutoff
@@ -330,10 +335,45 @@ def run(out, proof, cutoff):
                 wait_until(check_absence,max(1,left),'PROVIDER_CLEANUP_NOT_VERIFIED_BY_CUTOFF')
 
 
+def node_loss_actor(stop):
+    """The standalone node-loss run's workstation side (node_loss.Actor, droplet mode): waits for the controller's armed
+    marker in the evidence store, deletes one app node's droplet through the provider (fleet.delete_droplet), and records
+    the timeline in node-loss-event.json. A replacement droplet is recorded by fleet.nodes (worker-ids.json) for custody."""
+    import threading
+    import node_loss
+    spec = {k: v for k, v in C['nodeLoss'].items() if k != 'snapshot'}
+    store = evidence_store()
+    key = node_loss.marker_key(RUN, C['caseName'])
+
+    def marker():
+        try:
+            return json.loads(store.get(key))
+        except Exception:
+            return None
+    last = [0.0]
+
+    def record_nodes():
+        if time.monotonic() - last[0] >= 30:
+            last[0] = time.monotonic()
+            with (D/'node-loss-nodes.log').open('a') as log:
+                print(fleet.stamp(), fleet.cmd([sys.executable, '-B', str(D/'fleet.py'), 'nodes'], timeout=60).strip(), file=log)
+    eligible = {name for name, row in fleet.read('worker-ids.json').items() if row['pool'] == C['appPool']}
+    actor = node_loss.Actor(spec, kube=lambda argv: fleet.cmd(K + argv, timeout=60), marker=marker,
+                            save=lambda doc: fleet.save(node_loss.EVENT, doc), namespace=close_resources.NS,
+                            store_namespace=C['storeNamespace'], eligible=eligible, delete_droplet=fleet.delete_droplet,
+                            record_nodes=record_nodes, stop=stop)
+    thread = threading.Thread(target=actor.run, daemon=True)
+    thread.start()
+    return thread
+
+
 def collect(manifest, tunnel):
     with (D/'observer-process.log').open('ab') as log:
         monitor = subprocess.Popen(PY+[D/'observe-case.py'], stdout=log, stderr=subprocess.STDOUT)
     launch = PY+[D/'launch_case.py']
+    import threading
+    loss_stop = threading.Event()
+    loss = node_loss_actor(loss_stop) if C.get('nodeLoss') else None
     try:
         stop = datetime.fromisoformat(fleet.read('armed.json')['retireAt'])
         while fleet.now() < stop - timedelta(seconds=PICKUP_SECONDS):
@@ -366,6 +406,9 @@ def collect(manifest, tunnel):
         return report['collected'][C['caseName']]
     finally:
         (D/'observation-ended').touch()
+        loss_stop.set()
+        if loss is not None:
+            loss.join(timeout=30)
         monitor.terminate()
         monitor.wait(timeout=15)
 
@@ -379,7 +422,16 @@ def score(out):
     (D/'scores').mkdir(exist_ok=True)
     (D/'scores'/'c5-verdict.txt').write_text('\n'.join(k_receipt.lines(receipt)) + '\n')
     print('\n'.join(k_receipt.lines(receipt)))
-    return 0 if receipt['verdict'] == 'PASS' and receipt['seal']['status'] == 'scored' else 1
+    ok = receipt['verdict'] == 'PASS' and receipt['seal']['status'] == 'scored'
+    if C.get('nodeLoss'):
+        # The node-loss verdict, scored on its own over the lost slices' tenants (node_loss.receipt), after the run's.
+        import node_loss
+        event = json.loads((D/node_loss.EVENT).read_text()) if (D/node_loss.EVENT).is_file() else None
+        doc = node_loss.receipt(pickup, json.loads((D/'case.json').read_text()), event, receipt)
+        (D/'scores'/'c5-nodeloss-verdict.txt').write_text('\n'.join(node_loss.lines(doc)) + '\n')
+        print('\n'.join(node_loss.lines(doc)))
+        ok = ok and doc['verdict'] == 'PASS'
+    return 0 if ok else 1
 
 
 def main(argv=None):

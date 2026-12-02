@@ -776,6 +776,7 @@ def execute(d, c, objects, client, load=False, recovery=False):
     cancel = threading.Event()
     midpoint_failure = []
     restarter = None
+    loss_thread = None
     cohort_actor = None
     wal = statements = None
     def capture_midpoint():
@@ -849,6 +850,17 @@ def execute(d, c, objects, client, load=False, recovery=False):
                     k.write(d / 'restart.json', {'role': 'rolling-restart', 'status': 'OBSERVED', 'before': initial, 'after': after,
                                                  'startedAt': time.time(), 'endedAt': time.time(), 'persistentRecovery': 'NOT_EXERCISED'})
                 restarter = rolling_restart.start(settings['rollingRestart'], client, out, cancel, settle)
+            if settings.get('nodeLoss'):
+                # The standalone node-loss run (node_loss.py): arm at eventAtSeconds, follow the pods; the workstation acts.
+                import node_loss
+                def loss_settle():
+                    initial = k.document(d / 'observation.initial.json')
+                    after = k.observe(c, objects, client, initial, measure_actors=c.get('nativeLoad') is not None)
+                    k.write(d / 'restart.json', {'role': 'node-loss', 'status': 'OBSERVED', 'before': initial, 'after': after,
+                                                 'startedAt': time.time(), 'endedAt': time.time(), 'persistentRecovery': 'NOT_EXERCISED'})
+                loss_cancel = threading.Event()
+                loss_thread = node_loss.start(settings['nodeLoss'], client, out, loss_cancel, begin=load_process_started,
+                                              settle=loss_settle)
             if 'driverPlan' in settings:
                 if c.get('nativeLoad') is not None:
                     import native_join
@@ -882,6 +894,10 @@ def execute(d, c, objects, client, load=False, recovery=False):
                 k.write(out/'probe-exit.json', {'verdict':'UNMEASURED', 'code':'K8S_PROBE_DRAIN_DEADLINE',
                                                 'returncode':process.returncode})
             reported = probe_drain(out / 'probe.json')
+            if loss_thread is not None:
+                # The load has ended: stop following pods and write the final record before the evidence closes.
+                loss_cancel.set()
+                loss_thread.join(timeout=30)
             if restarter is not None:
                 restarter.join(timeout=60)
                 try:
@@ -965,6 +981,8 @@ def execute(d, c, objects, client, load=False, recovery=False):
         raise
     finally:
         cancel.set()
+        if loss_thread is not None:
+            loss_cancel.set()
         stop_process(process)
         finish_backlog_sampler(out, backlog)
         if wal is not None:

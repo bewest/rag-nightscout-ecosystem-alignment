@@ -55,11 +55,15 @@ for name in SHAPES:
             pending_creates.append(name)
     except (KeyError, ValueError) as error:
         pool_issues[name] = str(error)
+# The node-loss run deleted a droplet (fleet.delete_droplet) and the pool may have replaced it: the deleted id stays in
+# custody until the provider no longer lists it, and replacements are in worker-ids.json (fleet.nodes during the run).
+node_loss = read('node-loss-droplets.json') if (D / 'node-loss-droplets.json').exists() else {'deleted': []}
+lost_droplets = {row['dropletId'] for row in node_loss['deleted']}
 remaining = {
     'pools': sorted(pool_observations),
     'poolIssues': pool_issues,
     'pendingPoolCreates': sorted(pending_creates),
-    'droplets': sorted({n['dropletId'] for n in known_nodes.values()} & live_droplets
+    'droplets': sorted(({n['dropletId'] for n in known_nodes.values()} | lost_droplets) & live_droplets
                        | {v['id'] for v in cloud_droplets if C['ownerLabel'] in v.get('tags', ())}),
     'volumes': sorted(held_volumes),
     'snapshots': sorted(snapshot_ids.intersection(str(v['handle']) for v in storage['children'].values() if v.get('handle'))),
@@ -85,13 +89,17 @@ end = now()
 seconds = (end - datetime.fromisoformat(plan['utc'])).total_seconds()
 rate = sum(opening['rates'][name] * SHAPES[name][1] for name in attempted)
 total = rate * seconds / 3600 + plan['storageReserveUsd']
+# Worst case for each lost droplet: the pool's replacement billed one more full app-node hour.
+replacement_usd = len(lost_droplets) * opening['rates'][C['appPool']]
+total += replacement_usd
 empty = not any(remaining.values())
 save('provider-close.json', {'utc': stamp(), 'empty': empty, 'remaining': remaining,
     'ownedPools': len(owned), 'ownedVolumes': len(storage['volumes']),
     'ownedSnapshots': len(storage['children']), 'elapsedSeconds': seconds,
     'storageCustody': 'observed' if storage_measured else 'missing' if storage_started else 'before-provisioning',
     'poolObservations': pool_observations, 'attemptedPools': sorted(attempted),
-    'costUpperEstimateUsd': round(total, 4), 'includesStorageReserveUsd': plan['storageReserveUsd'],
+    'costUpperEstimateUsd': round(total, 4), 'nodeLossDroplets': sorted(lost_droplets),
+    'nodeLossReplacementUsd': replacement_usd, 'includesStorageReserveUsd': plan['storageReserveUsd'],
     'forecastBasis': 'Full requested fleet billed from arming to this absence check, plus storage reserve.', 'invoiceSeen': False})
 print('Verified absence:', empty, 'cost upper estimate USD:', round(total, 4))
 if empty:

@@ -43,6 +43,10 @@ TOP |= {'encoder'}         # the catalogue encoder's VERSION (core lib/storage/c
 TOP |= {'capacityModel'}   # R5-CM: {scenario, overlays}, the pre-registered capacity prediction (a signal, never a gate)
 TOP |= {'cohortMove'}      # cohort_move.py: a migrating cohort loading history inside the window (C5(4); M1 (a), M2)
 TOP |= {'catchupAlarms'}   # catchup_alarms.py: time-driven alarms for a share of tenants, gated in the catch-up (C5(1))
+TOP |= {'nodeLoss'}        # node_loss.py: the standalone node-loss run (C5(4)(3), C5(6)); off unless present
+# nodeLoss.snapshot names the capacity run's PostgreSQL VolumeSnapshot the run restores from (C5(5)). It is a placeholder
+# until the snapshot claim path (lane R6-RESTONLY) merges: null is accepted here and the paid launch refuses it.
+NODE_LOSS_CASE_FIELDS = {'snapshot'}
 # Evaluator K is 1-32 (C5(6)). A case either authors slices.evaluator or gives evaluatorTenantsPerSlice and leaves K to the
 # deploy binding (deploy e7582ab: K = ceil(tenantCount / target), refused above 32); the harness derives the same K.
 MAX_EVALUATOR_K = 32
@@ -186,6 +190,20 @@ def validate(case):
              and isinstance(spec.get('overlays', []), list) and all(isinstance(o, str) for o in spec.get('overlays', [])), 'CASE_CAPACITY_MODEL')
     # Earlier points copy the final profile; the cohort and the alarm subset belong to one point, so neither combines with points.
     need(not ('points' in case and ('cohortMove' in case or 'catchupAlarms' in case)), 'CASE_COHORT_OR_ALARMS_WITH_POINTS')
+    if 'nodeLoss' in case:
+        import node_loss
+        spec = case['nodeLoss']
+        need(isinstance(spec, dict) and (spec.get('snapshot') is None or (isinstance(spec['snapshot'], str) and re.fullmatch(r'[a-z0-9]([-a-z0-9.]{0,251}[a-z0-9])?', spec['snapshot']))),
+             'CASE_NODE_LOSS_SNAPSHOT')
+        try:
+            node_loss.validate({k: v for k, v in spec.items() if k not in NODE_LOSS_CASE_FIELDS},
+                               case.get('workload', {}).get('loadSeconds'))
+        except ValueError:
+            need(False, 'CASE_NODE_LOSS')
+        # Droplet loss only on the run's own paid pools; a shared cluster loses only the run's own pods.
+        need((spec['mode'] == 'droplet') == (case['target']['kind'] == 'paid'), 'CASE_NODE_LOSS_MODE_FOR_TARGET')
+        # A run of its own (C5(4)(3)): no rolling restart, cohort or earlier points beside it.
+        need(not any(field in case for field in ('rollingRestart', 'cohortMove', 'points')), 'CASE_NODE_LOSS_RUNS_ALONE')
     if 'cohortMove' in case:
         import cohort_move
         try:
@@ -327,6 +345,8 @@ def build_manifest(case, *, check_git=True):
     if run_profile == 'storage-latency':
         profile['workload']['logicalPollingClients'] = 0
         profile['workload'].pop('viewerSetup', None)
+    if 'nodeLoss' in case:
+        profile['workload']['nodeLoss'] = {k: v for k, v in case['nodeLoss'].items() if k not in NODE_LOSS_CASE_FIELDS}
     if 'rollingRestart' in case:
         # The measured window is the case's loadSeconds; the load runs on for the restart segment (plan section 9).
         need(type(profile['workload'].get('loadSeconds')) is int, 'CASE_ROLLING_RESTART_LOAD_SECONDS')

@@ -75,7 +75,7 @@ def admission(case, manifest, harness=HERE):
             'appHourlyUsd': launch['appHourlyUsd'], 'pgHourlyUsd': launch['pgHourlyUsd'],
             'appCount': launch['appCount'], 'pgCount': launch['pgCount'],
             'appShape': launch['appShape'], 'pgShape': launch['pgShape'], 'port': launch['port'],
-            'controllerImage': manifest['controllerImage'],
+            'controllerImage': manifest['controllerImage'], 'nodeLoss': case.get('nodeLoss'),
             'pins': {'core': case['pins']['core']['commit'], 'deploy': case['pins']['deploy']['commit']},
             'harness': str(harness)}
 
@@ -126,8 +126,11 @@ def dry(case_path, lane, controller=None, admission_file=None):
         check_admission(json.loads(Path(admission_file).read_bytes()), case, manifest)
     check_admission(json.loads((Path(lane) / 'admission.json').read_bytes()), case, manifest)
     check_case(Path(lane) / 'render', manifest, adm)
-    return {'verdict': 'ACCEPT', 'campaign': adm['campaign'], 'controllerImage': adm['controllerImage'],
-            'pools': [adm['appPool'], adm['pgPool']], 'caseDeadlineSeconds': manifest['caseDeadlineSeconds']}
+    result = {'verdict': 'ACCEPT', 'campaign': adm['campaign'], 'controllerImage': adm['controllerImage'],
+              'pools': [adm['appPool'], adm['pgPool']], 'caseDeadlineSeconds': manifest['caseDeadlineSeconds']}
+    if adm.get('nodeLoss') and not adm['nodeLoss'].get('snapshot'):
+        result['launchRefusedUntil'] = 'NODE_LOSS_SNAPSHOT_UNSET: nodeLoss.snapshot names the capacity run snapshot'
+    return result
 
 
 def main(argv=None):
@@ -151,6 +154,8 @@ def main(argv=None):
         elif args.action == 'dry':
             print(json.dumps(dry(args.case, args.lane, args.controller_image, args.admission)))
         else:
+            loss = load_case(args.case, args.controller_image).get('nodeLoss')
+            refuse(not loss or loss.get('snapshot'), 'NODE_LOSS_SNAPSHOT_UNSET')
             _, _, adm = prepare(args.case, args.lane, args.controller_image)
             lane = Path(args.lane)
             check_case(lane / 'render', json.loads((lane / 'render/campaign.json').read_bytes()), adm)

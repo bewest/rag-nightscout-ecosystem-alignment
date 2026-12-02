@@ -309,6 +309,47 @@ def verdict(case, out, collect=None):
     return {'verdict': receipt['verdict'], 'receipt': str(attempt / 'k-receipt.json'), 'lines': k_receipt.lines(receipt)}
 
 
+def node_loss_actor(case, r, store_env, out, stop, store=None):
+    """The node-loss run's pods mode on the shared cluster (node_loss.Actor): on the controller's armed marker, delete only
+    this run's serving-role pods on one of the case's named nodes (normal delete), and record node-loss-event.json."""
+    import threading
+    import node_loss
+    if store is None:
+        from evidence_store import Store
+        store = Store(store_env['NS_EVIDENCE_ENDPOINT'], store_env['NS_EVIDENCE_BUCKET'], store_env['NS_EVIDENCE_ACCESS_KEY'],
+                      store_env['NS_EVIDENCE_SECRET_KEY'], timeout=10)
+    key = node_loss.marker_key(case['campaign'], case['caseName'])
+
+    def marker():
+        try:
+            return json.loads(store.get(key))
+        except Exception:
+            return None
+
+    def save(doc):
+        (Path(out) / node_loss.EVENT).write_text(json.dumps(doc, indent=1) + '\n')
+    actor = node_loss.Actor({k: v for k, v in case['nodeLoss'].items() if k != 'snapshot'},
+                            kube=lambda argv: r.kube(*argv), marker=marker, save=save, namespace='ns-synth-' + r.run_id,
+                            store_namespace=r.store_ns, eligible=set(case['target']['nodes'].values()), stop=stop)
+    thread = threading.Thread(target=actor.run, daemon=True)
+    thread.start()
+    return thread
+
+
+def node_loss_verdict(case, out):
+    """The node-loss receipt (node_loss.receipt) over the collected attempt and the run's own k-receipt.json."""
+    import node_loss
+    attempt = Path(out) / 'collected' / case['caseName'] / 'attempt-1'
+    event_file = Path(out) / node_loss.EVENT
+    try:
+        event = json.loads(event_file.read_bytes()) if event_file.is_file() else None
+        run_receipt = json.loads((attempt / 'k-receipt.json').read_bytes()) if (attempt / 'k-receipt.json').is_file() else None
+        doc = node_loss.receipt(attempt, case, event, run_receipt)
+    except Exception as error:   # a receipt that cannot be built is a gap, never a pass
+        return {'verdict': 'UNMEASURED', 'reason': type(error).__name__ + ': ' + str(error)[:200]}
+    return {'verdict': doc['verdict'], 'receipt': str(attempt / node_loss.RECEIPT), 'lines': node_loss.lines(doc)}
+
+
 def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_seconds=30, sleep=None, clock=None):
     """Create the store and controller on the two named nodes, wait for the case to seal, collect, close, and verify
     absence. Retirement always runs. Returns the absence record; raises Absent when anything of this run remains."""
@@ -316,6 +357,7 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
     r.preflight(fit_report)
     r.baseline = tuple(r.pods_on_nodes())
     record = {'case': case['name'], 'runId': r.run_id, 'steps': []}
+    loss = loss_stop = None
     step = lambda name: record['steps'].append(name)
     try:
         step('store namespace')
@@ -341,6 +383,10 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
             forward.start()
         step('apply controller')
         r.campaign('apply', '--context', context, '--create-bucket', env=store_env)
+        if case.get('nodeLoss'):
+            import threading
+            loss_stop = threading.Event()
+            loss = node_loss_actor(case, r, store_env, out, loss_stop)
         step('wait for seal')
         deadline = r.clock() + r.m['caseDeadlineSeconds'] + 900
         status = None
@@ -360,6 +406,9 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
         if census and not census.get('empty', False):
             record['censusRemaining'] = census.get('billable')
     finally:
+        if loss is not None:
+            loss_stop.set()
+            loss.join(timeout=30)
         if forward:
             forward.stop()
         step('retire')
@@ -379,6 +428,8 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
         record['absence'] = {'remaining': left, 'verified': not left}
         (Path(out)/'absence.json').write_text(json.dumps(record, indent=1) + '\n')
     record['c5'] = verdict(case, out)
+    if case.get('nodeLoss'):
+        record['c5NodeLoss'] = node_loss_verdict(case, out)
     (Path(out)/'absence.json').write_text(json.dumps(record, indent=1) + '\n')
     if left:
         raise Absent('NOT_ABSENT:' + ','.join(left))
