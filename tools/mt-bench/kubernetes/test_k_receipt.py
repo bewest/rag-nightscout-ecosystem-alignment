@@ -261,6 +261,15 @@ class RunVerdict(unittest.TestCase):
     def test_offline_sources_measure_what_the_in_run_gate_left_unmeasured(self):
         self.assertEqual(self.gates(), ('PASS', {name: 'PASS' for name in k_receipt.GATES}))
 
+    def test_output_scope_counts_only_writes_that_owe_an_output(self):
+        doc = json.loads((self.load / 'result.json').read_text())
+        doc['writeOutcomes']['documentCounts'] = {'durable': {'COVERED': 3135, 'UNMEASURED': 10}}
+        put(self.load / 'result.json', doc)
+        self.assertEqual(self.gates()[1]['clinicalOutputScope'], 'PASS')   # refused writes that stored nothing owe none
+        doc['writeOutcomes'].update(verdict='UNMEASURED', unknowns=['durable-coverage-unmeasured'])
+        put(self.load / 'result.json', doc)
+        self.assertEqual(self.gates()[1]['clinicalOutputScope'], 'UNMEASURED')   # an accepted write left UNMEASURED still is
+
     def test_a_missing_source_stays_unmeasured(self):
         del self.signal['stageSplit']
         (self.load / 'drain.json').unlink()

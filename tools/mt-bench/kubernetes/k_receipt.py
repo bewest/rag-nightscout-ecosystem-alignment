@@ -683,7 +683,10 @@ def c5(case_dir, load, signal, case):
     durable = ((outcomes or {}).get('documentCounts') or {}).get('durable') or {}
     breaches = component('isolation').get('codes') or []
     foreign = durable.get('FOREIGN_OUTPUT', 0) or 'FOREIGN_OUTPUT' in breaches or 'FOREIGN_FRAME' in breaches
-    covered = bool(durable) and set(durable) == {'COVERED'}
+    # write_outcomes marks a write that stored nothing and was never acknowledged (a refused 503) UNMEASURED and raises
+    # durable-coverage-unmeasured only for a write that owes an output; count only those.
+    owing_unmeasured = 'durable-coverage-unmeasured' in set((outcomes or {}).get('unknowns') or ())
+    covered = bool(durable) and 'COVERED' in durable and set(durable) <= {'COVERED', 'UNMEASURED'} and not owing_unmeasured
     output_scope = {'verdict': 'FAIL' if foreign or scope['verdict'] == 'FAIL' else 'PASS' if covered else 'UNMEASURED',
                     'source': 'end-of-drain readback (write_outcomes): output of the input tenant, current generation and phase, '
                               'state and output checks (COVERED)', 'durable': durable}
