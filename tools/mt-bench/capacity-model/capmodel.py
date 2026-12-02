@@ -320,14 +320,14 @@ def evaluator_restart_wait(n, u, r, gap, touch):
 
 
 def recovery(cfg, res):
-    """C5(3): planned tenants per slice is 0.8 x the largest density that recovers from a planned restart inside the
-    deadline. The ratio is max(mean slice / (0.8 x that density), largest slice / that density); <= 1 fits."""
+    """Predicted recovery from a planned restart per slice (mean slice and largest at mean + z sd): a T4 signal reported
+    against the soft target recovery.softTargetS (5 min), never a sizing term or a gate (C5(2), C5(3) as amended
+    2026-12-02)."""
     R = cfg.get('recovery')
     if not R:
         return {}
     t = cfg['topology']
-    deadline = num(cfg['sizing']['clinicalDeadlineS'])
-    margin = num(R.get('plannedShare'), 0.8)
+    soft = num(R.get('softTargetS'), 300)
     z = num(R.get('largestSliceZ'), 3.0)
     plat = node(cfg, t['appNode'])['platform']
     fa = cpu_factor(cfg, t['appNode'])
@@ -339,10 +339,8 @@ def recovery(cfg, res):
         big = largest_slice(mean, k, z)
         c, src = per_platform(rr['primeMainThreadSPerTenant'], plat, fa)
         s0 = num(rr['startS'])
-        nstar = (deadline - s0) / c
         out['realtime'] = {'tenantsPerSliceMean': mean, 'tenantsPerSliceLargest': big, 'primeSPerTenant': c, 'source': src,
-                           'recoverSMean': s0 + c * mean, 'recoverSLargest': s0 + c * big, 'densityAtDeadline': nstar,
-                           'plannedDensity': margin * nstar, 'ratio': max(mean / (margin * nstar), big / nstar)}
+                           'recoverSMean': s0 + c * mean, 'recoverSLargest': s0 + c * big, 'softTargetS': soft}
     er = R.get('evaluator')
     if er:
         k = t['kEvaluator']
@@ -356,13 +354,8 @@ def recovery(cfg, res):
         per = (u - base_u) / (mean * num(cfg['drivers']['shardImbalance']))
         def wait(n):
             return evaluator_restart_wait(n, base_u + per * n, r, gap, touch)
-        lo, hi = 1.0, 100000.0
-        for _ in range(60):
-            mid = (lo + hi) / 2
-            lo, hi = (mid, hi) if wait(mid) <= deadline else (lo, mid)
         out['evaluator'] = {'tenantsPerSliceMean': mean, 'tenantsPerSliceLargest': big, 'rebuildSPerTenant': r, 'source': src,
-                            'recoverSMean': wait(mean), 'recoverSLargest': wait(big), 'densityAtDeadline': lo,
-                            'plannedDensity': margin * lo, 'ratio': max(mean / (margin * lo), big / lo)}
+                            'recoverSMean': wait(mean), 'recoverSLargest': wait(big), 'softTargetS': soft}
     return out
 
 
@@ -425,8 +418,7 @@ def binding(cfg, out):
         'postgres.cpu@peak': p['resources']['postgres']['cores'] / (pg_vcpu * h),
         'postgres.connections': p['resources']['postgres']['connections'] / p['resources']['postgres']['maxConnections'],
     }
-    for role, v in out.get('recovery', {}).items():
-        r[role + '.recovery'] = v['ratio']
+    # recovery from a planned restart or K change is a T4 signal, not a ratio (C5(3) as amended 2026-12-02)
     first = max(r, key=lambda k: r[k])
     return {'ratios': r, 'first': first, 'firstRatio': r[first], 'fits': all(v <= 1 for v in r.values())}
 
@@ -522,9 +514,9 @@ def density(cfg, role='evaluator'):
 
 
 def c53_density(cfg):
-    """C5(3) as worded: planned tenants per slice = 0.8 x the largest density that meets T1 at planned peak (p95 <= 2 s,
-    both T1 stages) and recovers from a planned restart inside the deadline; K = ceil(active / planned). Densities are
-    per mean slice (imbalance 1); the recovery term carries its own largest-slice check."""
+    """C5(3) as amended 2026-12-02: planned tenants per slice = 0.8 x the largest density that meets T1 at planned peak
+    (p95 <= 2 s, both T1 stages); K = ceil(active / planned). Densities are per mean slice (imbalance 1). Recovery from
+    a planned restart at that K is reported (recoverS*, against the soft target), never a bound."""
     t0 = cfg['topology']
     N = t0.get('activeTenants', num(t0.get('activeShare'), 1.0) * t0['tenants'])
     share = num(cfg.get('recovery', {}).get('plannedShare'), 0.8)
@@ -547,10 +539,14 @@ def c53_density(cfg):
             return lo
         d_t1 = largest(lambda per: at(per)['binding']['ratios'][t1] <= 1)
         o = at(d_t1)
-        d_rec = o['recovery'].get(role, {}).get('densityAtDeadline', INF)
-        planned = share * min(d_t1, d_rec)
-        out[role] = {'densityT1Peak': d_t1, 'densityRecovery': d_rec, 'planned': planned,
-                     'boundBy': 'T1 at peak' if d_t1 <= d_rec else 'recovery', 'k': int(math.ceil(N / planned - 1e-9))}
+        planned = share * d_t1
+        k = int(math.ceil(N / planned - 1e-9))
+        c = copy.deepcopy(cfg)
+        c['topology'][key] = k
+        rec = evaluate(c)['recovery'].get(role, {})
+        out[role] = {'densityT1Peak': d_t1, 'planned': planned, 'boundBy': 'T1 at peak', 'k': k,
+                     'recoverSMean': rec.get('recoverSMean'), 'recoverSLargest': rec.get('recoverSLargest'),
+                     'softTargetS': num(cfg.get('recovery', {}).get('softTargetS'), 300)}
     return out
 
 
@@ -603,10 +599,9 @@ def summary(cfg, o, title=''):
         if l['T3']:
             L.append('    T3 p95: ' + ', '.join('%s %s s' % (k, fmt(v)) for k, v in l['T3'].items()))
     for role, v in o.get('recovery', {}).items():
-        L.append('    recovery %-9s mean slice %.0f -> %s s, largest %.0f -> %s s; density at %ss %.0f, planned (x%s) %.0f [%s]' % (
+        L.append('    recovery (T4 signal) %-9s mean slice %.0f -> %s s, largest %.0f -> %s s; soft target %s s [%s]' % (
             role, v['tenantsPerSliceMean'], fmt(v['recoverSMean'], 0), v['tenantsPerSliceLargest'], fmt(v['recoverSLargest'], 0),
-            fmt(num(cfg['sizing']['clinicalDeadlineS']), 0), v['densityAtDeadline'], fmt(num(cfg['recovery'].get('plannedShare'), 0.8)),
-            v['plannedDensity'], v['source']))
+            fmt(v['softTargetS'], 0), v['source']))
     b = o['binding']
     L.append('  binding: first %s (%.2f of limit); fits=%s' % (b['first'], b['firstRatio'], b['fits']))
     L.append('  cost: %d x %s + %s = $%.3f/h, $%.0f/month, $%.3f per tenant-month%s' % (

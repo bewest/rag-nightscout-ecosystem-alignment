@@ -287,8 +287,9 @@ class RecordedBackTest(unittest.TestCase):
 
 
 class LaunchTwoBRefit(unittest.TestCase):
-    """REGROUP-E: the launch-2b overlay reproduces the run's 8168 slices and the C5(3) solver applies the recovery term."""
-    def test_back_fit_and_recovery_bound_sizing(self):
+    """REGROUP-E: the launch-2b overlay reproduces the run's 8168 slices; C5(3) as amended 2026-12-02 sizes K by T1 at
+    planned peak only and reports planned-restart recovery as a T4 signal (KSIZE-STEADY)."""
+    def test_back_fit_and_steady_sizing(self):
         cfg = capmodel.load_scenario(CM / 'scenarios/r6-sizing-refit.yaml')
         cfg['topology'].update(activeTenants=2990)
         cfg['mix']['peakFactor'] = {'value': 1.0}
@@ -299,8 +300,11 @@ class LaunchTwoBRefit(unittest.TestCase):
         self.assertAlmostEqual(o['recovery']['realtime']['recoverSMean'], 20 + 2990 / 6 * 0.24, places=6)
         cfg = capmodel.load_scenario(CM / 'scenarios/r6-sizing-refit.yaml')
         got = capmodel.c53_density(cfg)
-        self.assertEqual(got['realtime']['boundBy'], 'recovery')
-        self.assertEqual(got['realtime']['k'], 9)
+        self.assertEqual((got['realtime']['boundBy'], got['realtime']['k'], got['evaluator']['k']), ('T1 at peak', 3, 6))
+        self.assertAlmostEqual(got['realtime']['recoverSMean'], 20 + 3000 / 3 * 0.24, places=6)   # reported, not a bound
+        c, o, notes = capmodel.k_for_n(cfg)
+        self.assertNotIn('realtime.recovery', o['binding']['ratios'])
+        self.assertEqual((c['topology']['kEvaluator'], c['topology']['kRealtime']), (6, 3))
         self.assertEqual(capmodel.evaluator_restart_wait(100, 0.5, 0.1, 20, 300), 20 + 100 * 20 / 300 * 0.1 / 0.5)
 
 

@@ -1,9 +1,10 @@
 # Sizing refit after round-6 paid launch 2b (lane REGROUP-E, 2026-12-02). READ-DERIVED; a proposal, never a gate.
 # Same inputs as the launch's pre-registered case (scenarios/r6-paid-3k.yaml on the harness line) plus the r6-launch2b
-# overlay: per-CPU-model factors, the realtime cost correction, the evaluator latency dispersion and the C5(3) recovery
-# terms. k-for-n picks the smallest evaluator K, realtime K and api replicas whose every ratio is <= 1, now including
-# '<role>.recovery' (0.8 x the density that recovers from a planned restart inside 120 s). Every tenant active (capacity
-# is measured on active tenants, execution log 2026-11-29); followers 10 %; planned peak 1.5 (assumed).
+# overlay: per-CPU-model factors, the realtime cost correction, the evaluator latency dispersion and the planned-restart
+# recovery terms. k-for-n picks the smallest evaluator K, realtime K and api replicas whose every ratio is <= 1. Recovery
+# from a planned restart is reported per slice against the soft 5-minute target and never sizes K (C5(3) as amended
+# 2026-12-02, alignment 82ea55e93f; lane KSIZE-STEADY). Every tenant active (capacity is measured on active tenants,
+# execution log 2026-11-29); followers 10 %; planned peak 1.5 (assumed).
 include: [inputs/cost-table.yaml, inputs/fitted-k4r2.json, inputs/overlays/round5-freeze.yaml, inputs/overlays/ev.yaml,
           inputs/overlays/n1-debounce.yaml, inputs/overlays/gf.yaml, inputs/overlays/do-checkpoint30.yaml,
           inputs/mixes/k4-looping-v2.yaml, inputs/mixes/k5-delta-additions.yaml, inputs/nodes-do.yaml,
@@ -21,11 +22,11 @@ sweep:
   - {name: 3k on 8168 with realtime K held at the deploy cap 8, solve: predict, set: {topology.kEvaluator: 4, topology.kRealtime: 8}}
   - {name: 1k on 8168 (g- pool default), set: {topology.tenants: 1000, topology.activeTenants: 1000, mix.families.follower.tenants: 100, topology.pgNode: g-4vcpu-16gb}}
   - {name: 1k on 8358, set: {topology.tenants: 1000, topology.activeTenants: 1000, mix.families.follower.tenants: 100, topology.pgNode: g-4vcpu-16gb, topology.appNode: g-8vcpu-32gb-x8358}}
-  # C5(3) as worded (0.8 x the density meeting T1 p95 <= 2 s at peak and recovering inside 120 s), per role:
+  # C5(3) as amended (0.8 x the density meeting T1 p95 <= 2 s at peak; recovery reported), per role:
   - {name: C5(3) 3k on 8168, solve: c5-3, set: {}}
   - {name: C5(3) 3k on 8358, solve: c5-3, set: {topology.appNode: g-8vcpu-32gb-x8358}}
   - {name: C5(3) 1k on 8168, solve: c5-3, set: {topology.tenants: 1000, topology.activeTenants: 1000, mix.families.follower.tenants: 100, topology.pgNode: g-4vcpu-16gb}}
   - {name: C5(3) 1k on 8358, solve: c5-3, set: {topology.tenants: 1000, topology.activeTenants: 1000, mix.families.follower.tenants: 100, topology.pgNode: g-4vcpu-16gb, topology.appNode: g-8vcpu-32gb-x8358}}
-  # the proposed defaults, checked as a whole (8168, slowest class): 3k at K 6 / 9, 1k at K 2 / 3
-  - {name: proposed 3k K 6/9 on 8168, solve: predict, set: {topology.kEvaluator: 6, topology.kRealtime: 9, topology.minAppNodes: 3}}
-  - {name: proposed 1k K 2/3 on 8168, solve: predict, set: {topology.tenants: 1000, topology.activeTenants: 1000, mix.families.follower.tenants: 100, topology.pgNode: g-4vcpu-16gb, topology.kEvaluator: 2, topology.kRealtime: 3}}
+  # the tier defaults, checked as a whole (8168, slowest class): 3k at K 6 / 3, 1k at K 2 / 1 (deploy KSIZE-STEADY)
+  - {name: tier 3k K 6/3 on 8168, solve: predict, set: {topology.kEvaluator: 6, topology.kRealtime: 3, topology.minAppNodes: 3}}
+  - {name: tier 1k K 2/1 on 8168, solve: predict, set: {topology.tenants: 1000, topology.activeTenants: 1000, mix.families.follower.tenants: 100, topology.pgNode: g-4vcpu-16gb, topology.kEvaluator: 2, topology.kRealtime: 1}}
