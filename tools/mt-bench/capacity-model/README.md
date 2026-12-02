@@ -23,6 +23,7 @@ output, read-only.
 | `fit.py`, `backtest.py` | Refit coefficients from a `drivers.json`; leave-one-point-out back-test (`out/backtest-k4.txt` is the K4 reference). |
 | `mixmap.py` | WM's `client-mix-v1.json` through the key map, with its sourced/assumed labels. |
 | `prediction.py` | The case field `capacityModel: {scenario, overlays}`: `predict` at render (`capacity-prediction.json`), `score` in the K receipt. A convergence signal (C7(6)), never a gate. |
+| `storage.py`, `inputs/storage.yaml` | Storage projection: bytes at rest by tenants × months × migrated history, validation against measured restores, the proposed volume rule (section 5; `out/storage-projection-table.md`). |
 | `observations/` | The K4 `drivers.json`. Raw run output stays outside Git. |
 
 Tests: `tools/mt-bench/kubernetes/test_capacity_model.py`.
@@ -206,6 +207,43 @@ The load is the run's own (no peak factor). Source: `scenarios/k5-predictions.ya
   the prediction error per role as a convergence signal (C7(6)). It is never a gate.
 
 A Sonnet follow-up can implement this as specified.
+
+## 5. Storage projection (2026-12-02; signals, not gates)
+
+`python3 storage.py` (add `--json`, `--tenants`, `--months`, `--paid-loaded BYTES`). Inputs and their labels are in
+`inputs/storage.yaml`; the worked table is `out/storage-projection-table.md`. Brief: local
+`BRIEF-STORAGE-PROJECTION-20261202.md`; contracts C5(2), C5(6), C1(3), C3.
+
+**Terms per tenant** (round-6 fixture mix: 20 % CGM-only, Loop / Trio / AAPS in equal thirds, assumed):
+- growth 263.8 kB per tenant-day with a 10 % dead-space allowance (240 kB without): entries 103.5 kB (288 rows × 359 B,
+  index share 35 %), treatments 80.4 kB (182 rows × 441 B, index share 37 %), sealed device status 55.9 kB;
+- hot device-status rows 2.7 MB per tenant (4 days mean) to 3.4 MB (5 days max), constant in time;
+- 7 kB per tenant fixed (profile, labels, checkpoint); 8 empty partitions × 40,960 B.
+
+Per-row bytes are refitted on R6-PGSIZE's relation allocation at LOADED (measured). Day counts per kind come from the
+fixture generator (read-derived). Hot days, dead space and the migrated-history density are read-derived; the deep
+shape (30–50 % of sites at 3–6 years) is the maintainer's planning input.
+
+**Validation (miss = predicted / measured − 1; reported, not gated):**
+- v0 (lean-freeze rows, R6-SEALCMP Loop-shaped and kind-scaled) against the K5 rerun and R6-PGSIZE: total +5 %;
+  entries +7 %, treatments +25 %, sealed +13 %, hot −22 %. Refit to R6-PGSIZE.
+- Refit against the K5 rerun: −1 % (same fixture shape: a repeat, not an independent test).
+- L-DEEP (Loop-shaped lab generator): refit +40 % (entries +62 %, treatments +23 %, sealed −9 %). The round-6 fixture
+  writes fatter entries rows (heap 234 against 109 B per row) and more treatments per day; cause not measured. The
+  projection therefore sits above a Loop-only population.
+- Cross-check: lane S measured 0.260 MB per tenant-day on round 3; the model gives 0.240 (0.264 with dead space).
+- R6-PGSIZE's 366.5 KB per tenant-day (15.49 GB over 42,270 tenant-days) is not a growth rate: 4.1 GB of it is hot rows,
+  mostly the 2,890 two-day tenants' whole history. The receipt gives 42,280 tenant-days (100 × 365 + 2,890 × 2); the difference is 0.02 %.
+- Pending: the paid run's restore stage (size at LOADED). Slot in with `--paid-loaded`.
+
+**WAL on disk.** The 3k tier renders `max_wal_size` 8GB, `min_wal_size` 1GB, `checkpoint_timeout` 30min, the default
+`wal_level` replica, and no `archive_mode`, `wal_keep_size` or replication slot. Kept WAL is therefore bounded by about
+`max_wal_size` (a soft limit), measured at 8.24 GB at R6-PGSIZE's restore peak. At steady 3k load, 10.1 MB per active
+tenant-day is about 0.63 GB per 30-minute checkpoint, so `pg_wal` stays near `min_wal_size` (read-derived). Generated WAL
+sizes backups and replicas, not the volume. An archive or a slot added later would make retention unbounded on failure.
+
+**Proposed rule:** V = roundup to 10 GiB of max(P12 + 1.5 × WAL peak, (P0 + 1.5 × WAL peak) / 0.70), with a growth
+alert at 70 % of V. The fixture tool's temp and staging peak is not part of it.
 
 ## Limitations
 
