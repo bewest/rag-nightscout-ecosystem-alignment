@@ -262,9 +262,11 @@ class Runner:
         pv = json.loads(self.kube('get', 'pv', '-o', 'json') or '{"items":[]}')['items']
         names = {self.store_ns, 'ns-synth-' + self.run_id}
         left += ['pv/' + p['metadata']['name'] for p in pv if (p['spec'].get('claimRef') or {}).get('namespace') in names]
-        # Only this run's namespaces: other owners' Pods on a shared node come and go (R6-SHAKEOUT attempt 5: a
-        # DaemonSet Pod in `default` recreated mid-run was reported as ours and cut the volume re-read short).
-        left += ['pod/' + p for p in self.pods_on_nodes() if p not in self.baseline and p.split('/', 1)[0] in names]
+        # On a shared prepaid cluster only this run's namespaces count: other owners' Pods on the named nodes come and
+        # go (R6-SHAKEOUT attempt 5: a DaemonSet Pod in `default` recreated mid-run was reported as ours and cut the
+        # volume re-read short). A kind cluster is the lane's own, so any new Pod there still counts.
+        shared = self.case['target']['kind'] == 'prepaid'
+        left += ['pod/' + p for p in self.pods_on_nodes() if p not in self.baseline and (not shared or p.split('/', 1)[0] in names)]
         # The campaign's control objects: a refused close leaves them (kind rehearsal, 2026-11-26).
         label = 'nightscout.org/campaign=' + self.case['campaign']
         for kinds, scope in ((CONTROL_KINDS, ('-n', 'bench-control')), (CLUSTER_KINDS, ())):
