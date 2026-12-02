@@ -291,6 +291,20 @@ class Runner:
             raise Absent('PREPAID_CREATES_NO_PROVIDER_POOLS')
 
 
+def verdict(case, out, collect=None):
+    """The run's C5(1) verdict (k_receipt.collected) over the collected attempt, after retirement: it reads only the
+    collected evidence. A run with nothing collected, or a receipt that cannot be built, is UNMEASURED."""
+    import k_receipt
+    attempt = Path(out) / 'collected' / case['caseName'] / 'attempt-1'
+    if not (attempt / 'SEAL.json').is_file():
+        return {'verdict': 'UNMEASURED', 'reason': 'no collected attempt'}
+    try:
+        receipt = (collect or k_receipt.collected)(attempt, case)
+    except Exception as error:   # a receipt that cannot be built is a gap, never a pass
+        return {'verdict': 'UNMEASURED', 'reason': type(error).__name__ + ': ' + str(error)[:200]}
+    return {'verdict': receipt['verdict'], 'receipt': str(attempt / 'k-receipt.json'), 'lines': k_receipt.lines(receipt)}
+
+
 def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_seconds=30, sleep=None, clock=None):
     """Create the store and controller on the two named nodes, wait for the case to seal, collect, close, and verify
     absence. Retirement always runs. Returns the absence record; raises Absent when anything of this run remains."""
@@ -360,6 +374,8 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
         left += ['census:' + k for k in record.get('censusRemaining', {})]
         record['absence'] = {'remaining': left, 'verified': not left}
         (Path(out)/'absence.json').write_text(json.dumps(record, indent=1) + '\n')
+    record['c5'] = verdict(case, out)
+    (Path(out)/'absence.json').write_text(json.dumps(record, indent=1) + '\n')
     if left:
         raise Absent('NOT_ABSENT:' + ','.join(left))
     return record

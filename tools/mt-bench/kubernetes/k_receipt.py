@@ -3,7 +3,8 @@
 It binds what ran (identity, the fixture and catalogue it restored, the tenant sets) to the condition transitions the
 run recorded and the verdicts of the existing assessors. It reads retained evidence files only and invents nothing: a
 field whose source file is absent is `UNMEASURED`, and a signal with no producer wired here is `NO-INSTRUMENT`; neither
-is green. It is a receipt, not a gate: the three decided gates stay with the assessors.
+is green. `build` is a receipt, not a gate. `collected` (end of file) is the one place a paid or prepaid run's C5(1)
+verdict is computed: the gate lines over a collected attempt, beside the same signals.
 
   runtime/                     the case directory's runtime folder
     fresh-copy-receipt.json      restored (LOADED receipt of fixture-files/restore.cjs, via run.py)
@@ -51,6 +52,7 @@ when a restart segment ran, so the restart is not in the steady figures.
                    the sample size n beside each, in the 0.5/1/2/5/15/30 s bands; the black-box check beside the m3 figure
 """
 import hashlib
+import re
 import json
 from pathlib import Path
 
@@ -517,3 +519,244 @@ def build(case, runtime, roster, *, evidence_id, judge, heads=None, local=None):
         'points': points,
         **({'capacityModel': guarded(capacity_score, case, runtime, local)} if case.get('capacityModel') else {}),
     }
+
+
+# ---------------------------------------------------------------- the C5(1) verdict of a collected run (lane R6-VERDICT)
+#
+# The one place a paid or prepaid run's C5(1) verdict is computed: over the collected attempt (SEAL.json + files/) on the
+# workstation, after collection (paid-launcher/run.py score, prepaid.run). With latencyObservation offline-v1 the in-run
+# outcome gate has no output, frame or access events (witnessSql off), so its clinical and isolation components read
+# UNMEASURED; the gates below read the offline sources that measured them. A gate whose source is absent stays UNMEASURED
+# (C5(1)); signals beside them decide nothing.
+
+GATES = ('acceptedStored', 'clinicalDeadline', 'clinicalOutputScope', 'isolation', 'datastore', 'failedCompletions')
+RANK = {'PASS': 0, 'NOT_SELECTED': 0, 'UNMEASURED': 1, 'FAIL': 2}
+# write_outcomes.py findings that belong to the clinical paths; every other finding is storage-side.
+LEDGER_CLINICAL = frozenset({'missing', 'expected-viewer-delivery-missing', 'durable-coverage-unmeasured',
+                             'viewer-observation-censored', 'viewer-binding-or-frame-ledger-missing'})
+LEDGER_SCOPE = frozenset({'foreign_output'})
+FAILURE_LINE = re.compile(r'^(\S+) evaluator tenant \S+ entered failure: code=([A-Z0-9_]+)')
+
+
+def worst(*verdicts):
+    verdicts = [v if v in RANK else 'UNMEASURED' for v in verdicts] or ['UNMEASURED']
+    top = max(verdicts, key=RANK.get)
+    return 'PASS' if top == 'NOT_SELECTED' else top
+
+
+def ledger(outcomes):
+    """write_outcomes.score (result.json writeOutcomes) split into its storage, clinical-path and scope findings."""
+    if not isinstance(outcomes, dict):
+        return {'verdict': 'UNMEASURED', 'reason': 'no writeOutcomes'}, unmeasured('no writeOutcomes'), unmeasured('no writeOutcomes')
+    verdict = outcomes.get('verdict', 'UNMEASURED')
+    failures, unknowns = set(outcomes.get('failures') or ()), set(outcomes.get('unknowns') or ())
+
+    def part(names):
+        bad, gaps = sorted(failures & names), sorted(unknowns & names)
+        if verdict == 'PASS':
+            return {'verdict': 'PASS'}
+        if not failures and not unknowns:   # a refusal with no classified finding: the ledger's own verdict
+            return {'verdict': verdict if verdict in RANK else 'UNMEASURED', 'code': outcomes.get('code')}
+        return {'verdict': 'FAIL' if bad else 'UNMEASURED' if gaps else 'PASS', 'failures': bad, 'unknowns': gaps}
+    storage = part((failures | unknowns) - LEDGER_CLINICAL - LEDGER_SCOPE)
+    return storage, part(LEDGER_CLINICAL), part(LEDGER_SCOPE)
+
+
+def stage_gate(stage):
+    """One stage_split stage against the 120 s deadline, steady window and restart segment together."""
+    stage = stage or {}
+    if stage.get('verdict') != 'OBSERVED':
+        return unmeasured(stage.get('reason') or 'stage not observed')
+    parts = {name: stage[name] for name in ('window', 'segment') if stage.get(name)}
+    if not parts or not sum(p['n'] for p in parts.values()):
+        return unmeasured('no traced input')
+    late = any(p['maxMs'] is not None and p['maxMs'] >= k_instr.DEADLINE_MS for p in parts.values())
+    gaps = sum(p['unmatched'] + p['censored'] for p in parts.values())
+    return {'verdict': 'FAIL' if late else 'UNMEASURED' if gaps else 'PASS',
+            **{name: {k: p[k] for k in ('n', 'maxMs', 'unmatched', 'censored')} for name, p in parts.items()}}
+
+
+def failed_completions(case_dir, load):
+    """The evaluator scheduler's failed-cycle line (core lib/pgstream/activity-scheduler.js: one `entered failure: code=`
+    line per failing episode) in the followed evaluator logs, from the evaluator's start to the end of the drain. An
+    untyped code (OTHER) fails; typed codes are UNMEASURED until a hard/soft table is decided."""
+    followers = read_list(Path(case_dir) / 'observer/podlogs/followers.json')
+    logs = [f for f in followers if f.get('container') == 'evaluator']
+    if not logs:
+        return unmeasured('no followed evaluator log (the case sets no roleEnv)')
+    if any(f.get('truncatedAtCap') for f in logs):
+        return unmeasured('an evaluator log was truncated at its cap')
+    end = (read(Path(load) / 'drain.json') or {}).get('endAtMs')
+    if not isinstance(end, (int, float)):
+        return unmeasured('no drain end')
+    from datetime import datetime
+    codes, after = {}, 0
+    for f in logs:
+        path = Path(case_dir) / 'observer/podlogs' / f['file']
+        if not path.is_file():
+            return unmeasured('evaluator log %s absent' % f['file'])
+        for line in path.read_text(errors='replace').splitlines():
+            match = FAILURE_LINE.match(line)
+            if not match:
+                continue
+            at = datetime.fromisoformat(match.group(1)[:26].rstrip('Z') + '+00:00').timestamp() * 1000
+            if at > end:
+                after += 1
+                continue
+            codes[match.group(2)] = codes.get(match.group(2), 0) + 1
+    verdict = 'FAIL' if 'OTHER' in codes else 'UNMEASURED' if codes else 'PASS'
+    return {'verdict': verdict, 'source': 'evaluator scheduler failed-cycle log lines, evaluator start to drain end',
+            'byCode': codes, 'afterDrainEnd': after, 'logs': len(logs),
+            **({'reason': 'typed failure codes; no hard/soft table is decided'} if verdict == 'UNMEASURED' else {})}
+
+
+def read_list(path):
+    try:
+        value = json.loads(Path(path).read_bytes())
+        return value if isinstance(value, list) else []
+    except (OSError, ValueError):
+        return []
+
+
+def scheduled_jobs(case_dir, load):
+    """Signal: scheduled Jobs (CronJob runs) the census saw fail (after.json scheduledJobs), each with its exit and the
+    last line of its log (observer/exits). Not a gate (C5(1))."""
+    after = read(Path(load) / 'after.json')
+    if after is None or not isinstance(after.get('scheduledJobs'), dict):
+        return unmeasured('no after.json scheduledJobs')
+    exits = {row.get('podUid'): row for row in read_list(Path(case_dir) / 'observer/exits/exits.json')}
+    failed = []
+    for pod in after['scheduledJobs'].values():
+        if pod.get('phase') != 'Failed':
+            continue
+        row = exits.get(pod.get('uid')) or {}
+        terminated = row.get('terminated') or {}
+        tail = None
+        log = Path(case_dir) / 'observer/exits' / row['logFile'] if row.get('logFile') else None
+        if log and log.is_file():
+            lines = [l.split(' ', 1)[-1] for l in log.read_text(errors='replace').splitlines() if l.strip()]
+            tail = lines[-1][:200] if lines else None
+        failed.append({'job': pod.get('job'), 'workload': pod.get('workload'), 'exitCode': terminated.get('exitCode'),
+                       'reason': terminated.get('reason'), 'finishedAt': terminated.get('finishedAt'), 'logTail': tail})
+    return {'verdict': 'OBSERVED', 'pods': len(after['scheduledJobs']), 'failed': failed}
+
+
+def c5(case_dir, load, signal, case):
+    """The C5(1) gate lines of one load point."""
+    load = Path(load)
+    result = read(load / 'result.json') or {}
+    components = (read(load / 'outcome-gate.json') or {}).get('components') or {}
+    component = lambda name: components.get(name) or unmeasured('no outcome-gate.json ' + name)
+    outcomes = result.get('writeOutcomes')
+    storage, clinical, scope = ledger(outcomes)
+
+    stored = component('storedWrites')
+    reported = {name: ((outcomes or {}).get(name) or {}).get('reported', {}).get('uncertain')
+                for name in ('ordinaryRequests', 'ordinaryDocuments', 'probeRequests')}
+    accepted = {'verdict': worst(stored['verdict'], storage['verdict']),
+                'sources': {'outcomeGate.storedWrites': {k: stored.get(k) for k in ('verdict', 'accepted', 'stored', 'notStored', 'codes')},
+                            'writeOutcomes': storage},
+                'uncertainReported': reported}
+
+    split = (signal.get('stageSplit') or {}).get('stages') or {}
+    probe = result.get('probeDelivered') or unmeasured('no probeDelivered in result.json')
+    paths = {'evaluatorOutput': stage_gate(split.get('acceptedToEvaluatorOutput')),
+             'deliveredFrame': stage_gate(split.get('acceptedToDeliveredFrame')),
+             'probeDelivered': {'verdict': probe.get('verdict', 'UNMEASURED'), 'counts': probe.get('counts'), 'maxMs': probe.get('maxMs'),
+                                'httpMaxMs': ((probe.get('transports') or {}).get('http') or {}).get('maxMs')},
+             'catchupAlarms': {k: v for k, v in (signal.get('catchupAlarms') or unmeasured('no catchupAlarms')).items()
+                               if k in ('verdict', 'reason', 'tenants', 'handedOff', 'late', 'missing', 'latenessMs')},
+             'outputAtDrain': clinical}
+    deadline = {'verdict': worst(*(p.get('verdict') for p in paths.values())), 'deadlineMs': k_instr.DEADLINE_MS, 'paths': paths}
+
+    durable = ((outcomes or {}).get('documentCounts') or {}).get('durable') or {}
+    breaches = component('isolation').get('codes') or []
+    foreign = durable.get('FOREIGN_OUTPUT', 0) or 'FOREIGN_OUTPUT' in breaches or 'FOREIGN_FRAME' in breaches
+    covered = bool(durable) and set(durable) == {'COVERED'}
+    output_scope = {'verdict': 'FAIL' if foreign or scope['verdict'] == 'FAIL' else 'PASS' if covered else 'UNMEASURED',
+                    'source': 'end-of-drain readback (write_outcomes): output of the input tenant, current generation and phase, '
+                              'state and output checks (COVERED)', 'durable': durable}
+
+    access = signal.get('isolation') or unmeasured('no isolation signal')
+    gate_isolation = component('isolation')
+    isolation = {'verdict': 'FAIL' if gate_isolation.get('verdict') == 'FAIL' or access.get('accessVerdict') == 'FAIL' else
+                 'PASS' if access.get('accessVerdict') == 'PASS' and (access.get('crossTenantChecks') or 0) > 0
+                 and not access.get('unmeasuredCases') else 'UNMEASURED',
+                 'access': {k: access.get(k) for k in ('verdict', 'reason', 'accessVerdict', 'crossTenantChecks', 'unmeasuredCases')},
+                 'outcomeGate': {k: gate_isolation.get(k) for k in ('verdict', 'codes')}}
+
+    datastore = component('datastore')
+    gates = {'acceptedStored': accepted, 'clinicalDeadline': deadline, 'clinicalOutputScope': output_scope,
+             'isolation': isolation, 'datastore': {k: datastore.get(k) for k in ('verdict', 'codes', 'observations', 'reason')},
+             'failedCompletions': failed_completions(case_dir, load)}
+    return {'verdict': worst(*(gates[name]['verdict'] for name in GATES)), 'gates': gates}
+
+
+def verify_seal(attempt):
+    seal = json.loads((Path(attempt) / 'SEAL.json').read_bytes())
+    root = (Path(attempt) / 'files').resolve()
+    for relative, record in seal['files'].items():
+        path = (root / relative).resolve()
+        if not path.is_relative_to(root) or not path.is_file() or path.stat().st_size != record['bytes'] or sha256(path) != record['sha256']:
+            raise ValueError('SEAL_MISMATCH:' + relative)
+    return {'status': seal.get('status'), 'files': len(seal['files']), 'sealSha256': sha256(Path(attempt) / 'SEAL.json')}
+
+
+def collected(attempt, case, local=None, out=None):
+    """The run receipt of one collected attempt (<collected>/<case>/attempt-<n>: SEAL.json + files/), written to OUT
+    (default <attempt>/k-receipt.json, beside the seal and outside what it lists): the signals of every load point, the failed scheduled Jobs and the C5(1)
+    gate lines, whose worst is the run's verdict."""
+    attempt = Path(attempt)
+    seal = verify_seal(attempt)
+    files = attempt / 'files'
+    runtime = files / 'runtime'
+    points = []
+    for (point, load), signal in zip(load_dirs(runtime), signals(runtime, local, case=case)):
+        signal = {k: v for k, v in signal.items() if k != 'pointId'}
+        points.append({'pointId': point, 'c5': c5(files, load, signal, case),
+                       'scheduledJobs': scheduled_jobs(files, load), 'signals': signal})
+    receipt = {'version': 1, 'kind': 'k-run-receipt', 'case': case.get('name'), 'seal': seal,
+               'harnessCheckout': harness_checkout(),
+               'verdict': worst(*(p['c5']['verdict'] for p in points)), 'points': points}
+    Path(out or attempt / 'k-receipt.json').write_text(json.dumps(receipt, indent=1, default=str) + '\n')
+    return receipt
+
+
+def lines(receipt):
+    """The verdict as text: one line per C5(1) gate and one per failed scheduled Job (signal)."""
+    out = ['C5(1) verdict %s (%s)' % (receipt['verdict'], receipt.get('case'))]
+    for point in receipt['points']:
+        for name in GATES:
+            gate = point['c5']['gates'][name]
+            extra = gate.get('reason') or ''
+            if name == 'clinicalDeadline':
+                extra = ', '.join('%s %s' % (k, v.get('verdict')) for k, v in gate['paths'].items())
+            out.append('  gate %-20s %-10s %s' % (name, gate['verdict'], extra))
+        jobs = point['scheduledJobs']
+        for job in jobs.get('failed') or ():
+            out.append('  signal scheduledJob FAILED %s exit %s %s: %s' % (job['job'], job['exitCode'], job['reason'], job['logTail']))
+        if jobs.get('verdict') != 'OBSERVED':
+            out.append('  signal scheduledJobs UNMEASURED %s' % jobs.get('reason'))
+    return out
+
+
+def no_prometheus(archive):
+    raise OSError('LOCAL_PROMETHEUS_DISABLED')
+
+
+def main(argv=None):
+    import argparse
+    parser = argparse.ArgumentParser(description='C5(1) verdict of a collected attempt; writes <attempt>/k-receipt.json')
+    parser.add_argument('case', type=Path)
+    parser.add_argument('attempt', type=Path)
+    parser.add_argument('--out', type=Path, help='where to write the receipt (default <attempt>/k-receipt.json)')
+    parser.add_argument('--no-prometheus', action='store_true', help='leave the snapshot-backed signals UNMEASURED (no container)')
+    args = parser.parse_args(argv)
+    receipt = collected(args.attempt, case_file.load(args.case), local=no_prometheus if args.no_prometheus else None,
+                        out=args.out)
+    print('\n'.join(lines(receipt)))
+    return {'PASS': 0, 'FAIL': 1}.get(receipt['verdict'], 3)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

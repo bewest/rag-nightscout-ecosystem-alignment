@@ -17,8 +17,6 @@ import launch_case
 from fleet import C, D, K, RUN
 
 PY = [sys.executable, '-B']
-A = D.parent
-TERRA = A / '10k-readiness-20261125/offline-controls'   # score-case.py only
 from case_checks import check_timers
 import close_resources
 import paid_launcher
@@ -373,25 +371,15 @@ def collect(manifest, tunnel):
 
 
 def score(out):
+    """The run's C5(1) verdict (k_receipt.collected): the collected attempt's seal checked, then the gate lines from the
+    offline sources, written to the pickup as k-receipt.json and to scores/c5-verdict.txt. Exit 0 only on PASS."""
+    import k_receipt
     pickup = D/'collected'/C['caseName']/'attempt-1'
-    seal = fleet.read(str(pickup.relative_to(D)/'SEAL.json'))
-    assert seal['status'] == 'scored' and seal['files']['runtime/fresh-copy-receipt.json']
-    samples = [json.loads(line) for line in (D/'clock-samples.jsonl').read_text().splitlines()]
-    clock = max(sample['worstPairBoundMs'] for sample in samples)
-    do('score.log', PY+[TERRA/'score-case.py','--manifest',out/'campaign.json','--case',C['caseName'],
-                        '--pickup',pickup,'--out',D/'scores','--clock-bound-ms',str(clock)], 1200)
-    result=fleet.read('scores/summary.json')
-    sockets=fleet.read('scores/steady-all-sockets.json')
-    # C5(1): HTTP status and storage refusals are signals, reported beside the gates; a missing one is UNMEASURED.
-    refusals = result.get('storageRefusals') or {}
-    fleet.save('scores/reported-signals.json', {
-        'httpVerdict': result.get('httpVerdict', 'UNMEASURED'),
-        'storageRefusals': refusals if refusals.get('verdict') == 'OBSERVED' else {**refusals, 'verdict': 'UNMEASURED'}})
-    assert result['m1']['verdict'] == 'PASS'
-    assert result['m1']['accepted'] == result['m1']['stored'] and not result['m1']['uncertain']
-    assert sockets['pairLatencyMs']['max'] + clock <= 120000
-    assert all(domain['within120000Ms'] == domain['matched'] and not domain['censored'] and not domain['unmatched']
-               for domain in result['allViewerDomains'].values())
+    receipt = k_receipt.collected(pickup, json.loads((D/'case.json').read_text()))
+    (D/'scores').mkdir(exist_ok=True)
+    (D/'scores'/'c5-verdict.txt').write_text('\n'.join(k_receipt.lines(receipt)) + '\n')
+    print('\n'.join(k_receipt.lines(receipt)))
+    return 0 if receipt['verdict'] == 'PASS' and receipt['seal']['status'] == 'scored' else 1
 
 
 def main(argv=None):
@@ -406,13 +394,14 @@ def main(argv=None):
     if args.rescue:
         rescue()
     elif args.score:
-        score(args.output)
+        return score(args.output)
     else:
         if not args.proof or not args.cutoff:
             parser.error('Live runs require --proof and --cutoff')
         outcome = run(args.output, args.proof, args.cutoff)
         print(json.dumps({'nativeOutcome': outcome, 'providerRetired': True}))
-        return 0 if outcome == 'scored' else 1
+        # The verdict is computed after the provider is retired: it reads only the collected evidence.
+        return score(args.output) if outcome == 'scored' else 1
 
 
 if __name__ == '__main__':

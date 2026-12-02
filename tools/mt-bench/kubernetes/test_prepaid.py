@@ -430,5 +430,22 @@ class Diff(unittest.TestCase):
             self.assertEqual(rehearse.diff(a, b, True, [('x@1', 'x@2')])['differ'], [])
 
 
+class Verdict(unittest.TestCase):
+    """prepaid.verdict: the C5(1) verdict of the collected attempt, after retirement; a gap is UNMEASURED."""
+    def test_nothing_collected_or_a_receipt_that_cannot_be_built_is_unmeasured(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(prepaid.verdict({'caseName': 'ladder'}, tmp)['verdict'], 'UNMEASURED')
+            attempt = Path(tmp) / 'collected/ladder/attempt-1'
+            attempt.mkdir(parents=True)
+            (attempt / 'SEAL.json').write_text('{}')
+            def broken(attempt, case):
+                raise ValueError('SEAL_MISMATCH:x')
+            self.assertEqual(prepaid.verdict({'caseName': 'ladder'}, tmp, collect=broken),
+                             {'verdict': 'UNMEASURED', 'reason': 'ValueError: SEAL_MISMATCH:x'})
+            receipt = {'verdict': 'PASS', 'case': 'c', 'points': []}
+            got = prepaid.verdict({'caseName': 'ladder'}, tmp, collect=lambda a, c: receipt)
+            self.assertEqual((got['verdict'], got['lines']), ('PASS', ['C5(1) verdict PASS (c)']))
+
+
 if __name__ == '__main__':
     unittest.main()
