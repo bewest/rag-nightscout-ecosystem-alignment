@@ -482,7 +482,7 @@ def k_for_n(cfg, kmax=None):
     c = copy.deepcopy(cfg)
     km = cfg.get('sizing', {}).get('kMax', {})
     lim = {'evaluator': ('kEvaluator', kmax or int(num(km.get('evaluator'), 32))),
-           'realtime': ('kRealtime', int(num(km.get('realtime'), 8))), 'api': ('apiReplicas', 64)}
+           'realtime': ('kRealtime', int(num(km.get('realtime'), 32))), 'api': ('apiReplicas', 64)}
     notes = {}
     for role, (key, top) in lim.items():
         lo = 2 if role == 'api' else 1
