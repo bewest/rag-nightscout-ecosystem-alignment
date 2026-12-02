@@ -4,33 +4,33 @@
   "notes": "Round-6 paid 3k readiness case (lane R6-PAID-CASE, 2026-12-01; replaces 3k-paid-round5.json, execution log 'Ruling, the paid 3k run targets round 6'). WORKLOAD (C5(4)): 2,690 served (looping-v2, client-mix-v1) + 300 followers polling through the connector pool (10 %, C5(5), k3 cadence 300 s) + a 10-tenant import set (the fixture's empty tail); unprimed catch-up = the fresh restore makes every tenant due with no resident evaluator state, measured by the base's catchupGate (deadline 1200 s, warm-up scored apart, sampled through load and drain); 600 s steady window, then one rolling restart of api, evaluator, connector and realtime (400 s each, realtime last so its six one-at-a-time slices can run into the drain). COHORT LOADING HISTORY (cohortMove, lane R6-PAID-COHORT2; ruled 2026-12-01, M1 option (a) and M2): 10 new cohort tenants with harness-generated synthetic roots, 30 history days each from the synthetic upstream, enrolled and loaded through the image's move.js by an operator Job 180 s into the window; the loader is admin's child writing as the migration login (deploy load-as-migration.js); k_receipt importThroughput reports per-tenant load seconds, rows per domain, cohort wall time and served frame p95 inside vs outside the load. The fixture's 10-tenant import tail stays idle. CATCH-UP ALARMS (catchupAlarms, C5(1) gate ruled 2026-12-01): every 10th seeded tenant (about 10 %) gets timeago alerts through admin before the restore; handoff (tenant_notification_requests.accepted_at) within 120 s of max(due, catch-up start), missing at drain end fails. TOPOLOGY: evaluator K 3, realtime K 6 (execution log 2026-12-01), api 2, PostgreSQL tier 3k (deploy claude/r6-paid-pgtier-20261201), wal_level left to the PostgreSQL default replica (no postgresSettings; the round-5 case's minimal is dropped). NODES: 3 x g-8vcpu-32gb app + 1 x g-8vcpu-32gb PostgreSQL alone (taint). Fit (read-derived allocatable ~7.76 cores / ~25.3 GiB per node, ~0.72 cores / 0.84 GiB taken by platform pods): app requests 15.36 cores / 43.2 GiB with every Job counted at once = 73 % CPU / 59 % memory of 3 nodes (2 nodes: 14.1 free cores, does not fit); PostgreSQL 4.02 cores / 8.0 GiB of one node. PREDICTION (capacity model scenarios/r6-paid-3k.yaml, read-derived, DOKS platform factor 1.5 assumed; nominal / planned peak 1.5): api 0.47 / 0.60 cores per pod, 540 MiB; evaluator 1.04 / 1.35 cores per pod, ELU 0.70 / 0.91, 5.2 GiB, T1 output p95 1.13 / 2.04 s; realtime 0.26 / 0.31 cores per pod, 2.0 GiB at 420 watched, frame p95 0.23 / 0.24 s; PostgreSQL 2.59 / 3.49 cores, 29.4k / 39.4k pages/s, WAL 9.8 / 13.9 MB per active tenant-day, 130 connections. Measured references: K5 rerun PostgreSQL 1.63 cores, 36.2k pages/s, 10.1 MB WAL per active tenant-day (wal_level minimal there); L-RTK6 realtime 0.18-0.23 cores per slice at 500 watched; K5 realtime memory was about 3.8x the model (unexplained). PROVISIONAL PINS, change one line each when -d0 names the paid head: pins.core.commit (and checkout if the worktree changes), pins.deploy.commit and checkout (integration head with the 3k tier merged), pins.appImage, pins.controllerImage (round-5 K5 stand-ins here), pins.builder.receipt (the round-6 fixture receipt), and catalogue or encoder if the round-6 fixture receipt differs (catalogue computed offline from core 00a8e41c4 + deploy ef6359a; encoder 1ed526e625532b93 = core lib/storage/catalogue-encoder.js VERSION at 7b3a134f0). The fixture is keyed by catalogue, encoder, generator spec and layout, not by the commits it was built at (brittle-check-removal). ceilingUsd 10 is each launch's share of the $20 approval (two launches, one fresh materialization each; stop and report at $15 overall).",
   "campaign": "r6p3k",
   "caseName": "ladder",
-  "base": "/mnt/data/nightscout-workspace/worktrees/alignment/fix-harness-20261201/tools/mt-bench/kubernetes/rehearsal-cases/round5-3k-base/campaign.json",
+  "base": "/mnt/data/nightscout-workspace/worktrees/alignment/r6-confirm-20261202/tools/mt-bench/kubernetes/rehearsal-cases/round5-3k-base/campaign.json",
   "pins": {
     "core": {
-      "commit": "f1bd79fea8c2ecbe8a4a1552148810e0f199f0eb"
+      "commit": "366fc1b832b220b81aba9be2be0a24a205fe6053"
     },
     "deploy": {
-      "commit": "c021212cebf029c524a16c5985324e1111ec766e"
+      "commit": "bc728f0150b88e45eb643516cc95a2dc6e61faa5"
     },
-    "harness": "ad3fae2de44b8d4987691cae71912fa40e878757",
+    "harness": "76583151574b335c64b9d56c140c1fd48ac84e4b",
     "builder": {
-      "receipt": "/mnt/data/nightscout-workspace/artifacts/r6-paid-fixture-20261201/out/fixture3k.r2.receipt.json"
+      "receipt": "/mnt/data/nightscout-workspace/artifacts/r6-confirm-20261202/fixture3k.r4.receipt.json"
     },
     "appImage": {
-      "reference": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:754d6e0d0ad668c453565861a86805d6a327170f699f6405f8f19dc5fdad0a73",
-      "imageId": "sha256:a5a3f0131570ae69f2995a2c89b5b7868dddde439dcd9e13e0b79d647db10c04"
+      "reference": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:60798e78687fb068025c81b5afb76ebb303dce69b33f01f2b21a7c6a96ce1790",
+      "imageId": "sha256:123f400f9b87b4060c8bf2a82d3e29ecaa7d73cb7ff808bef8465172c727965c"
     },
     "postgresImage": {
       "reference": "registry.digitalocean.com/staget1pal0/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15",
       "imageId": "sha256:21e7e1665c3dd2fdd80ebd9ce6d36fb160d6a4129683b315b6492a71d87bfda7"
     },
-    "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:81af19cd7fd1e5b30fa7d9f83417ed5207a98e17d7ad2b9b6cb80312002ef88c"
+    "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:eac6daa1391f7b7174d84918127cb8fae5306993c019620f635e55c7b80f4281"
   },
   "storageLayout": "lean",
   "tenants": 3000,
   "slices": {
-    "evaluator": 3,
-    "realtime": 6
+    "evaluator": 6,
+    "realtime": 9
   },
   "apiReplicas": 2,
   "pools": {
@@ -45,7 +45,7 @@
     "loadSeconds": 4800,
     "millicpu": 1600,
     "memoryMiB": 768,
-    "postgresGiB": 90,
+    "postgresGiB": 160,
     "storageClass": "do-block-storage"
   },
   "target": {
