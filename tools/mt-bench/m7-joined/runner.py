@@ -278,7 +278,8 @@ def fixture_key(config, seed):
     _, argv = validate_config(config)
     parsed = a.parser().parse_args(['prepare', '--directory', '/tmp/m7-runner-validation', *argv])
     return fixture_catalog.key(
-        tenants=parsed.tenants, image=parsed.image_id or parsed.image, postgres_image=parsed.postgres_image,
+        tenants=parsed.tenants, encoder=fixture_catalog.encoder_version(parsed.image_id or parsed.image),
+        postgres_image=parsed.postgres_image,
         schema=fixture_catalog.schema(parsed.core_repo, parsed.core_commit),
         transport=getattr(parsed, 'input_transport', None) or 'pgstream', seed=seed, history=config.get('history'),
         evaluator_slices=parsed.static_workers or 1)

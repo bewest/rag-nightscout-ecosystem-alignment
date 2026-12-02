@@ -15,7 +15,7 @@ import looping_history as L
 import populated_history as h
 
 DAY = 86_400_000
-BASE_KEY = dict(tenants=10, image='sha256:'+'a'*64, postgres_image='sha256:'+'b'*64,
+BASE_KEY = dict(tenants=10, encoder=None, postgres_image='sha256:'+'b'*64,
                 schema='migrations-tree:'+'c'*40, transport='writer-driven')
 
 

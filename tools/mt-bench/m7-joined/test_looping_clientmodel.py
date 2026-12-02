@@ -27,7 +27,7 @@ import workload
 ANCHOR = 1_763_683_200_000
 SPEC1 = L.default_spec(ANCHOR)
 SPEC2 = V.default_spec(ANCHOR)
-BASE_KEY = dict(tenants=10, image='sha256:' + 'a' * 64, postgres_image='sha256:' + 'b' * 64,
+BASE_KEY = dict(tenants=10, encoder=None, postgres_image='sha256:' + 'b' * 64,
                 schema='migrations-tree:' + 'c' * 40, transport='writer-driven')
 
 # Evaluate a k6 script in node; record each POST compactly (route, token, body bytes, documents,

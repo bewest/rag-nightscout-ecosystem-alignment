@@ -1,7 +1,7 @@
 """One case file holds every input of a native rehearsal or paid point; the campaign manifest is derived from it.
 
-A case file (JSON, version 1) names the pins (core, deploy, harness, fixture builder, controller and application
-images), the storage layout, tenant count, slice counts, the evaluator settings source and the target. Nothing of
+A case file (JSON, version 1) names the pins (core and deploy by commit, harness, fixture builder, controller and
+application images), the storage layout, tenant count, slice counts, the evaluator settings source and the target. Nothing of
 these is edited in source: `build_manifest` applies the case file to a base campaign manifest (the template, evidence
 store, controller resources, workload and resource model come from it) and returns the campaign manifest that
 campaign.py renders. `rehearse.py` renders and fits it.
@@ -30,6 +30,11 @@ import stage_bounds
 import tenant_sets
 import rolling_restart
 TARGETS = ('paid', 'prepaid', 'kind')
+# Core and deploy are pinned by commit only. Their checkout is derived from the commit: a detached worktree made once per
+# commit and never moved, so no case names a shared, mutable worktree. The render reads it, and controller-image/build.sh
+# places the same commit at the same path inside the controller image (the controller re-renders from it).
+WORKSPACE = Path('/mnt/data/nightscout-workspace')
+PIN_REPOSITORIES = {'core': 'cgm-remote-monitor', 'deploy': 'nightscout-deploy'}
 LAYOUTS = ('document', 'lean')
 SHA = re.compile(r'[0-9a-f]{40}')
 DIGEST = re.compile(r'sha256:[0-9a-f]{64}')
@@ -97,6 +102,12 @@ def _evaluator_env():
     return module
 
 
+def pin_checkout(part, commit):
+    """The derived checkout of a core or deploy commit: <workspace>/worktrees/pins/<repository>/<commit40>."""
+    need(part in PIN_REPOSITORIES and SHA.fullmatch(str(commit)), 'CASE_PIN_' + str(part).upper())
+    return WORKSPACE / 'worktrees' / 'pins' / PIN_REPOSITORIES[part] / commit
+
+
 def read(path):
     return json.loads(Path(path).read_bytes())
 
@@ -137,7 +148,8 @@ def validate(case):
     pins = case['pins']
     need({'core', 'deploy', 'harness', 'builder', 'appImage', 'postgresImage', 'controllerImage'} <= set(pins), 'CASE_PINS')
     for part in ('core', 'deploy'):
-        need(SHA.fullmatch(pins[part].get('commit', '')) and Path(pins[part].get('checkout', '')).is_absolute(), 'CASE_PIN_' + part.upper())
+        need(isinstance(pins[part], dict) and 'checkout' not in pins[part], 'CASE_PIN_CHECKOUT_IS_DERIVED:' + part)
+        need(set(pins[part]) == {'commit'} and SHA.fullmatch(str(pins[part]['commit'])), 'CASE_PIN_' + part.upper())
     need(SHA.fullmatch(pins['harness']), 'CASE_PIN_HARNESS')
     for part in ('appImage', 'postgresImage'):
         need(re.search('@' + DIGEST.pattern + '$', pins[part].get('reference', '')) and DIGEST.fullmatch(pins[part].get('imageId', '')),
@@ -313,7 +325,7 @@ def tenants_per_slice(case):
 
 def build_manifest(case, *, check_git=True):
     """The campaign manifest for a case file. Pure apart from reading the base manifest, the builder receipt and,
-    with check_git, `git merge-base --is-ancestor` of the builder's harness against the pinned harness."""
+    with check_git, `git rev-parse HEAD` of the derived core and deploy checkouts."""
     import fresh_copy
     validate(case)
     m = copy.deepcopy(read(case['base']))
@@ -328,8 +340,9 @@ def build_manifest(case, *, check_git=True):
     s['namespacePrefix'] = 'ns-synth-'
     m['pullSecret'] = 'registry-' + m['campaign']
     # Pins.
-    s['core'] = pins['core']['checkout']
-    s['binding'] = pins['deploy']['checkout']
+    checkout = {part: pin_checkout(part, pins[part]['commit']) for part in PIN_REPOSITORIES}
+    s['core'] = str(checkout['core'])
+    s['binding'] = str(checkout['deploy'])
     s['images'] = {'app': {'core': pins['core']['commit'], 'deploy': pins['deploy']['commit'], **pins['appImage']},
                    'postgres': dict(pins['postgresImage'])}
     profile = s['profile']
@@ -378,7 +391,7 @@ def build_manifest(case, *, check_git=True):
         s['restoreOnly'] = dict(case['restoreOnly'], campaign=case['campaign'])
     if 'fromSnapshot' in case:
         import snapshot_store
-        s['fromSnapshot'] = dict(case['fromSnapshot'], **snapshot_store.premade_window(pins['core']['checkout'], check_git))
+        s['fromSnapshot'] = dict(case['fromSnapshot'], **snapshot_store.premade_window(checkout['core'], check_git))
     if 'nodeLoss' in case:
         profile['workload']['nodeLoss'] = {k: v for k, v in case['nodeLoss'].items() if k not in NODE_LOSS_CASE_FIELDS}
     if 'rollingRestart' in case:
@@ -445,7 +458,6 @@ def build_manifest(case, *, check_git=True):
         binding['postgresSettings'] = dict(case['postgresSettings'])
     # Fixture image (pins.builder.receipt) and its restore.
     builder = read(pins['builder']['receipt'])
-    source = builder['source']
     # The fixture is keyed by what it depends on, not by the commits it was built at (brittle-check-removal: run identity
     # is the image digest plus the run configuration): the catalogue ledgers and the encoder (K case, below), the
     # generator spec and the layout. The restore refuses the same mismatches again (restore.cjs ENCODER_VERSION,
@@ -465,12 +477,14 @@ def build_manifest(case, *, check_git=True):
         need(builder.get('catalogue') == case['catalogue'], 'CASE_CATALOGUE_MISMATCH')
         need(builder.get('encoder') == case.get('encoder'), 'CASE_ENCODER_MISMATCH')
     if check_git:
-        subprocess.run(['git', '-C', str(HERE), 'merge-base', '--is-ancestor', source['harness'], pins['harness']], check=True)
-        # A pinned checkout is a local path (the render reads it and the controller image carries it at the same path):
-        # it must exist and stand at its commit, or the case is refused before anything is rendered.
-        for part in ('core', 'deploy'):
-            head = subprocess.run(['git', '-C', pins[part]['checkout'], 'rev-parse', 'HEAD'], capture_output=True, text=True)
-            need(head.returncode == 0 and head.stdout.strip() == pins[part]['commit'], 'CASE_PIN_CHECKOUT_' + part.upper())
+        # The derived checkout (the render reads it and the controller image carries it at the same path) must exist and
+        # stand at its commit, or the case is refused before anything is rendered. The builder's harness commit is not
+        # compared with pins.harness: the fixture is keyed by what it depends on (above), not by build commits.
+        for part, path in checkout.items():
+            head = subprocess.run(['git', '-C', str(path), 'rev-parse', 'HEAD'], capture_output=True, text=True)
+            need(head.returncode == 0 and head.stdout.strip() == pins[part]['commit'],
+                 'CASE_PIN_CHECKOUT_%s: %s is not a checkout at %s; make it once with: git -C <%s clone> worktree add '
+                 '--detach %s %s' % (part.upper(), path, pins[part]['commit'], PIN_REPOSITORIES[part], path, pins[part]['commit']))
     s['freshCopy'] = options = fresh_options(case, builder, s.get('freshCopy'))
     # Store.
     if 'store' in case:

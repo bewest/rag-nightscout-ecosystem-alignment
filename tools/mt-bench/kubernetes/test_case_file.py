@@ -39,7 +39,7 @@ def case(tmp, kind='paid', layout='document', builder_layout=None, fixture_tenan
         receipt['tenants'] = fixture_tenants
     (tmp/'builder.json').write_text(json.dumps(receipt))
     c = {'version': 1, 'name': 'n', 'campaign': 'b1', 'caseName': 'ladder', 'base': str(tmp/'base.json'),
-         'pins': {'core': {'checkout': '/core', 'commit': SHA('a')}, 'deploy': {'checkout': '/deploy', 'commit': SHA('d')},
+         'pins': {'core': {'commit': SHA('a')}, 'deploy': {'commit': SHA('d')},
                   'harness': SHA('f'), 'builder': {'receipt': str(tmp/'builder.json')},
                   'appImage': {'reference': 'a@' + DIG('1'), 'imageId': DIG('2')},
                   'postgresImage': {'reference': 'p@' + DIG('3'), 'imageId': DIG('4')}, 'controllerImage': 'c@' + DIG('5')},
@@ -95,7 +95,8 @@ class CaseFile(unittest.TestCase):
         m = self.manifest()
         s = m['standard']
         self.assertEqual((m['campaign'], m['controllerImage']), ('b1', 'c@' + DIG('5')))
-        self.assertEqual((s['core'], s['binding']), ('/core', '/deploy'))
+        self.assertEqual((s['core'], s['binding']), (str(case_file.pin_checkout('core', SHA('a'))), str(case_file.pin_checkout('deploy', SHA('d')))))
+        self.assertEqual(s['core'], '/mnt/data/nightscout-workspace/worktrees/pins/cgm-remote-monitor/' + SHA('a'))
         self.assertEqual(s['images']['app']['deploy'], SHA('d'))
         self.assertEqual(s['profile']['population'], {'provisionedTenants': 1000, 'ordinaryRosterTenants': 1000})
         b = s['caseDefaults']['binding']
@@ -155,20 +156,42 @@ class CaseFile(unittest.TestCase):
         with self.assertRaisesRegex(case_file.CaseError, 'CASE_FIXTURE_HISTORY_SPEC'):
             case_file.build_manifest(c, check_git=False)
 
-    def test_a_pinned_checkout_must_stand_at_its_commit(self):
+    def test_a_pinned_checkout_is_derived_from_its_commit_and_must_stand_at_it(self):
+        # Brief HARNESS-PINS item 1: a case names core.commit and deploy.commit only; the checkout is
+        # <workspace>/worktrees/pins/<repository>/<commit40>, a detached worktree made once per commit.
         import subprocess
-        repo = str(case_file.HERE)
-        head = subprocess.run(['git', '-C', repo, 'rev-parse', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
+        tmp = Path(self.tmp.name)
+        git = lambda *a: subprocess.run(['git', '-C', str(tmp/'repo'), *a], capture_output=True, text=True, check=True).stdout.strip()
+        (tmp/'repo').mkdir()
+        git('init', '-q')
+        commits = []
+        for n in (1, 2):
+            git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', str(n))
+            commits.append(git('rev-parse', 'HEAD'))
+        old = case_file.WORKSPACE
+        case_file.WORKSPACE = tmp/'ws'
+        self.addCleanup(setattr, case_file, 'WORKSPACE', old)
+        for part in ('core', 'deploy'):
+            git('worktree', 'add', '-q', '--detach', str(case_file.pin_checkout(part, commits[0])), commits[0])
         c = case(self.tmp.name)
-        receipt = json.loads(Path(self.tmp.name, 'builder.json').read_text())
-        receipt['source'] = {'core': head, 'deploy': head, 'harness': head}
-        Path(self.tmp.name, 'builder.json').write_text(json.dumps(receipt))
-        c['pins'].update(core={'checkout': repo, 'commit': head}, deploy={'checkout': repo, 'commit': head}, harness=head)
-        case_file.build_manifest(c)
+        c['pins'].update(core={'commit': commits[0]}, deploy={'commit': commits[0]})
+        m = case_file.build_manifest(c)
+        self.assertEqual((m['standard']['core'], m['standard']['binding']),
+                         (str(tmp/'ws/worktrees/pins/cgm-remote-monitor'/commits[0]), str(tmp/'ws/worktrees/pins/nightscout-deploy'/commits[0])))
+        # No derived worktree for the commit: refused, naming the one command that makes it.
         missing = copy.deepcopy(c)
-        missing['pins']['deploy']['checkout'] = str(Path(self.tmp.name) / 'removed-worktree')
-        with self.assertRaisesRegex(case_file.CaseError, 'CASE_PIN_CHECKOUT_DEPLOY'):
+        missing['pins']['deploy']['commit'] = commits[1]
+        with self.assertRaisesRegex(case_file.CaseError, 'CASE_PIN_CHECKOUT_DEPLOY: .* worktree add --detach'):
             case_file.build_manifest(missing)
+        # The derived worktree moved to another commit: still refused.
+        subprocess.run(['git', '-C', str(case_file.pin_checkout('core', commits[0])), 'checkout', '-q', '--detach', commits[1]], check=True)
+        with self.assertRaisesRegex(case_file.CaseError, 'CASE_PIN_CHECKOUT_CORE'):
+            case_file.build_manifest(c)
+        # A hand-named checkout path is refused: the path is derived, never authored.
+        named = copy.deepcopy(c)
+        named['pins']['core']['checkout'] = '/elsewhere'
+        with self.assertRaisesRegex(case_file.CaseError, 'CASE_PIN_CHECKOUT_IS_DERIVED:core'):
+            case_file.validate(named)
 
     def test_prepaid_pins_named_nodes_and_creates_no_provider_pool(self):
         m = self.manifest(kind='prepaid')

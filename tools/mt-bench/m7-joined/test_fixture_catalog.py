@@ -10,22 +10,40 @@ from unittest import mock
 
 import fixture_catalog as fc
 
-APP, PG = 'sha256:' + 'a'*64, 'sha256:' + 'b'*64
+ENC, PG = 'a'*16, 'sha256:' + 'b'*64
 SCHEMA = 'migrations-tree:' + 'c'*40
 
 
 def key(**changes):
-    return fc.key(**{'tenants': 8, 'image': APP, 'postgres_image': PG, 'schema': SCHEMA, **changes})
+    return fc.key(**{'tenants': 8, 'encoder': ENC, 'postgres_image': PG, 'schema': SCHEMA, **changes})
 
 
 class Key(unittest.TestCase):
     def test_every_field_changes_the_digest(self):
         base = fc.digest(key())
-        for change in ({'tenants': 9}, {'image': 'sha256:' + 'd'*64}, {'postgres_image': 'sha256:' + 'e'*64},
+        for change in ({'tenants': 9}, {'encoder': 'd'*16}, {'encoder': None}, {'postgres_image': 'sha256:' + 'e'*64},
                        {'schema': 'migrations-tree:' + 'f'*40}, {'transport': 'writer-driven'}, {'seed': 'other'},
                        {'evaluator_slices': 2}, {'history': {'mode': 'synthetic-sgv-6h-v1', 'anchorMs': 1}}):
             self.assertNotEqual(fc.digest(key(**change)), base, change)
         self.assertEqual(fc.digest(key()), base)
+
+    def test_the_application_image_is_not_in_the_key(self):
+        # Brief HARNESS-PINS item 3: a later image with the same migrations tree and encoder restores the same fixture.
+        self.assertNotIn('image', key())
+        with self.assertRaises(TypeError):
+            fc.key(tenants=8, image='sha256:' + 'a'*64, postgres_image=PG, schema=SCHEMA)
+
+    def test_encoder_version_is_read_from_the_image_or_null(self):
+        calls = []
+        def run(argv, **kw):
+            calls.append(argv)
+            return answers.pop(0)
+        answers = ['"0123456789abcdef"', 'null', '"not-a-version"']
+        self.assertEqual(fc.encoder_version('img@sha256:' + 'a'*64, run=run), '0123456789abcdef')
+        self.assertIsNone(fc.encoder_version('img', run=run))
+        with self.assertRaises(fc.Refused):
+            fc.encoder_version('img', run=run)
+        self.assertEqual(calls[0][:8], ['docker', 'run', '--rm', '--network', 'none', '--entrypoint', 'node', 'img@sha256:' + 'a'*64])
 
     def test_the_ordinary_seed_history_is_no_history(self):
         ordinary = {'additionalSeedRows': 0, 'mode': 'existing-provisioner-only', 'retention': 'UNMEASURED'}
@@ -42,7 +60,7 @@ class Key(unittest.TestCase):
         self.assertNotEqual(fc.digest(key(evaluator_slices=2)), fc.digest(key()))
 
     def test_malformed_inputs_refuse(self):
-        for change in ({'tenants': 0}, {'image': 'registry/app:tag'}, {'transport': 'mongo'}, {'seed': '/abs/dir'},
+        for change in ({'tenants': 0}, {'encoder': 'sha256:' + 'a'*64}, {'encoder': 'A'*16}, {'transport': 'mongo'}, {'seed': '/abs/dir'},
                        {'schema': 'abc'}, {'evaluator_slices': 0}):
             with self.assertRaises(fc.Refused):
                 key(**change)

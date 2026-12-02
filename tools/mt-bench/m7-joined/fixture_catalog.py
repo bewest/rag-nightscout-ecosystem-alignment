@@ -6,11 +6,17 @@ is what decides whether a restore can stand in for a fresh seed:
     tenants          provisioned tenant count
     seed             fixture seed name (default "default"); a new name forces an independent copy
     schema           git tree id of the core `migrations/` directory at the image's core commit
-    image            application image id (the config digest, the same on Compose and Kubernetes)
+    encoder          the core catalogue encoder's VERSION in the application image (lib/storage/catalogue-encoder.js),
+                     or null for an image without one: what writes the lean rows of a populated history
     postgresImage    PostgreSQL image id (the data directory format)
     transport        input transport, "pgstream" or "writer-driven" (legacy snapshots: pgstream)
     history          populated-history spec, or null for the ordinary seed
     evaluatorSlices  evaluator K, only for a transport whose restored state depends on K
+
+The application image id is not in the key (brief HARNESS-PINS item 3): the stored state follows from the migrations
+and the encoder, and a restore under a later image is brought forward by the ordinary provision step (`migrate up`,
+deploy bootstrap.js existing-lab branch). An image built from a later core commit with the same migrations tree and
+encoder restores the same fixture.
 
 One local catalog (JSON, outside Git) maps the key's digest to each platform's snapshot identity
 (Compose: the copy directory; Kubernetes: the fixture directory with its retained
@@ -37,6 +43,12 @@ TRANSPORTS = ('pgstream', 'writer-driven')
 # pgstream keeps K in the key because its database carries one subscription per evaluator.
 K_FREE_TRANSPORTS = frozenset({'writer-driven'})
 IMAGE_ID = re.compile(r'sha256:[0-9a-f]{64}')
+ENCODER = re.compile(r'[0-9a-f]{16}')
+# The encoder's VERSION read with the image's own node and modules; null when the image has no encoder (the rule
+# kubernetes/fixture-files/common.cjs applies to a fixture image).
+ENCODER_SCRIPT = ("let v=null;try{v=require('/opt/app/lib/storage/catalogue-encoder').VERSION}catch(e){"
+                  "if(!(e.code==='MODULE_NOT_FOUND'&&/catalogue-encoder/.test(e.message)))throw e}"
+                  "process.stdout.write(JSON.stringify(v))")
 SEED = re.compile(r'[a-z0-9][a-z0-9-]{0,39}')
 
 
@@ -56,10 +68,20 @@ def schema(core_repository, core_commit):
         text=True, timeout=15).strip()
 
 
-def key(*, tenants, image, postgres_image, schema, transport='pgstream', seed='default', history=None,
+def encoder_version(image, run=subprocess.check_output):
+    """The catalogue encoder VERSION inside a local application image (offline, no mounts), or None."""
+    out = run(['docker', 'run', '--rm', '--network', 'none', '--entrypoint', 'node', image, '-e', ENCODER_SCRIPT],
+              text=True, timeout=120)
+    value = json.loads(out)
+    need(value is None or (isinstance(value, str) and ENCODER.fullmatch(value)), 'ENCODER')
+    return value
+
+
+def key(*, tenants, encoder, postgres_image, schema, transport='pgstream', seed='default', history=None,
         evaluator_slices=1):
     need(type(tenants) is int and tenants > 0, 'TENANTS')
-    need(IMAGE_ID.fullmatch(image or '') and IMAGE_ID.fullmatch(postgres_image or ''), 'IMAGE_ID')
+    need(encoder is None or (isinstance(encoder, str) and ENCODER.fullmatch(encoder)), 'ENCODER')
+    need(IMAGE_ID.fullmatch(postgres_image or ''), 'IMAGE_ID')
     need(isinstance(schema, str) and schema.startswith('migrations-tree:'), 'SCHEMA')
     need(transport in TRANSPORTS, 'TRANSPORT')
     need(isinstance(seed, str) and SEED.fullmatch(seed), 'SEED')
@@ -69,7 +91,7 @@ def key(*, tenants, image, postgres_image, schema, transport='pgstream', seed='d
             and not history.get('additionalSeedRows'):
         history = None
     need(history is None or isinstance(history, dict), 'HISTORY')
-    value = {'tenants': tenants, 'seed': seed, 'schema': schema, 'image': image, 'postgresImage': postgres_image,
+    value = {'tenants': tenants, 'seed': seed, 'schema': schema, 'encoder': encoder, 'postgresImage': postgres_image,
              'transport': transport, 'history': history}
     if transport not in K_FREE_TRANSPORTS:
         value['evaluatorSlices'] = evaluator_slices

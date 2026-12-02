@@ -7,11 +7,9 @@
   "base": "/mnt/data/nightscout-workspace/worktrees/alignment/fix-harness-20261201/tools/mt-bench/kubernetes/rehearsal-cases/round5-3k-base/campaign.json",
   "pins": {
     "core": {
-      "checkout": "/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/round6-integration-20261201",
       "commit": "f1bd79fea8c2ecbe8a4a1552148810e0f199f0eb"
     },
     "deploy": {
-      "checkout": "/mnt/data/nightscout-workspace/worktrees/nightscout-deploy/r6pf-deploy-c021212",
       "commit": "c021212cebf029c524a16c5985324e1111ec766e"
     },
     "harness": "ad3fae2de44b8d4987691cae71912fa40e878757",

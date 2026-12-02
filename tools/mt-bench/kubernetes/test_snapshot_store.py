@@ -43,11 +43,12 @@ class CaseFields(unittest.TestCase):
 
     def test_manifest_carries_the_fields(self):
         with tempfile.TemporaryDirectory() as tmp:
-            core = Path(tmp) / 'core' / 'scripts'
+            old, case_file.WORKSPACE = case_file.WORKSPACE, Path(tmp) / 'ws'
+            self.addCleanup(setattr, case_file, 'WORKSPACE', old)
+            c = make_case(tmp)
+            core = case_file.pin_checkout('core', c['pins']['core']['commit']) / 'scripts'
             core.mkdir(parents=True)
             (core / 'seal-devicestatus.js').write_text("'use strict';\n\nconst AHEAD_DAYS = 7;\n")
-            c = make_case(tmp)
-            c['pins']['core']['checkout'] = str(Path(tmp) / 'core')
             m = case_file.build_manifest(dict(c, fromSnapshot={'fixtureId': 'r6rq3k-ladder-a1', 'directory': '/keep'}), check_git=False)
             self.assertEqual(m['standard']['fromSnapshot'], {'fixtureId': 'r6rq3k-ladder-a1', 'directory': '/keep',
                                                              'premadeDays': 7, 'premadeSource': 'scripts/seal-devicestatus.js:3'})

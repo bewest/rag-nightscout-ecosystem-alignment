@@ -230,7 +230,7 @@ class KeyedFixture(unittest.TestCase):
         self.sc, self.root = standard_case, Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root)
         self.catalog = fixture_catalog.Catalog(self.root/'catalog.json')
-        self.key = fixture_catalog.key(tenants=8, image='sha256:' + 'a'*64, postgres_image='sha256:' + 'b'*64,
+        self.key = fixture_catalog.key(tenants=8, encoder=None, postgres_image='sha256:' + 'b'*64,
                                        schema='migrations-tree:' + 'c'*40, transport='writer-driven')
         self.prepared, self.launched = [], []
         def prepare(template, binding, profile, output, *, fixture, **options):
@@ -271,7 +271,7 @@ class KeyedFixture(unittest.TestCase):
         target = commit('candidate')
         self.run_keyed('build', 'seed')
         saved = self.key
-        self.key = {**saved, 'schema': 'migrations-tree:' + 'd'*40, 'image': 'sha256:' + 'e'*64}
+        self.key = {**saved, 'schema': 'migrations-tree:' + 'd'*40}
         with mock.patch.object(self.sc, 'resolve_image', return_value={'core': target}):
             self.run_keyed('reuse', 'forward')
         chosen = self.prepared[-1][1]
@@ -310,7 +310,7 @@ class KeyedFixture(unittest.TestCase):
         (runtime/'fixture-capture.json').write_text(json.dumps({'fixtureId': RID}))
         receipt = runtime/'fixture-forward.json'
         receipt.write_text(json.dumps(previous))
-        target_key = dict(self.key, image='sha256:'+'9'*64)
+        target_key = dict(self.key, schema='migrations-tree:'+'9'*40)
         for source in [manifest, dict(manifest, bootstrapSeedCore=original)]:
             origin = fc.bootstrap_origin(source, record)
             forward = fc.forward_selection(source, origin, target)
