@@ -309,10 +309,28 @@ class Run(unittest.TestCase):
         def leaving(argv, data=None, env=None):
             out = original(argv, data, env)
             if fake.calls[-1].startswith('delete namespace b1-store'):
-                fake.pods.append('ns-synth-x/left-behind')
+                fake.pods.append('ns-synth-b1-ladder-a1/left-behind')
             return out
-        with self.assertRaisesRegex(prepaid.Absent, 'pod/ns-synth-x/left-behind'):
+        with self.assertRaisesRegex(prepaid.Absent, 'pod/ns-synth-b1-ladder-a1/left-behind'):
             prepaid.run(self.case, self.out, 'ctx', leaving, self.fit, store_env=self.env, sleep=lambda s: None)
+
+    def test_another_owners_pod_on_the_nodes_is_not_ours_and_does_not_cut_the_volume_re_read(self):
+        """R6-SHAKEOUT attempt 5: a DaemonSet Pod in `default` recreated on a named node mid-run was reported as left
+        behind, and, not being a volume, ended the re-read of a volume DigitalOcean was still releasing."""
+        fake = Fake()
+        original, reads = fake.__call__, []
+        def churn(argv, data=None, env=None):
+            out = original(argv, data, env)
+            if fake.calls[-1].startswith('delete namespace b1-store'):
+                fake.pods.append('default/hashicorp-consul-new')
+            if fake.calls[-1].startswith('get pv'):
+                reads.append(1)
+                if len(reads) <= 3:
+                    return json.dumps({'items': [{'metadata': {'name': 'pvc-1'}, 'spec': {'claimRef': {'namespace': 'b1-store'}}}]})
+            return out
+        record = prepaid.run(self.case, self.out, 'ctx', churn, self.fit, store_env=self.env, sleep=lambda s: None)
+        self.assertTrue(record['absence']['verified'])
+        self.assertEqual(len(reads), 4)
 
     def test_refuses_a_dirty_start_and_provider_pools(self):
         with self.assertRaisesRegex(prepaid.Absent, 'NOT_EMPTY_AT_START'):
