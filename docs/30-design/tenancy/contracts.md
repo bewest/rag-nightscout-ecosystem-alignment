@@ -407,7 +407,12 @@ restore and node loss leave the capacity run").*
      prediction; convergence signals (C7(6)).
 3. **K sizing.**
    - Planned tenants per slice is 0.8 × the largest measured density that meets T1 at planned peak (p95 ≤ 2 s) for
-     both T1 stages and recovers from a planned restart inside 120 s.
+     both T1 stages. *Amended 2026-12-02 (maintainer):* recovery from a planned restart or a K change no longer sizes
+     K; it is a T4 signal, reported per slice with a soft target of 5 minutes that never fails a run. Service may be
+     briefly unavailable during these rare planned events (clients retry); acknowledged data, one writer per tenant
+     and isolation are never traded for it.
+   - The tier defaults are provisional: they are refitted from the first operator's observed per-slice use, not from a
+     new campaign.
    - Each role's density comes from the capacity model's per-operation costs and the workload mix, refitted from
      every campaign. A join that lowers cost per cycle re-measures it.
    - The level sets provisioning only and never fails a run.
