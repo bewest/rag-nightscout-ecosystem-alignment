@@ -1,0 +1,10 @@
+# Overlay: WAL refit from paid launch 2b (lane WAL-REFIT 2026-12-02; local HANDOFF-WAL-REFIT-20261202.md). PostgreSQL 16.16,
+# wal_level replica, data checksums on, wal_compression lz4, checkpoint_timeout 30 min, DOKS g-8vcpu-32gb. Steady WAL
+# = the mid-cycle floor (rel 1702-2005 s, after evaluator catch-up, no checkpoint start, no cohort) + one complete
+# checkpoint FPI transient (rel 217-641 s) spread over 1,800 s. Reproduce: wal_split.py <launch 2b packet/load>.
+# Replaces do-checkpoint30's read-derived api_write figure; load it after do-checkpoint30.
+meta: {name: r6-paid-wal}
+classes:
+  api_write: {walBytes: 5130, source: 'measured, launch 2b: nsdemo_api statement WAL 100.5 kB/s floor + 69.6 MB FPI transient / 1,800 s = 139.1 kB/s over 27.12 accepted writes/s (FPI bytes are the excess over the floor, read-derived method)', confidence: medium}
+  eval_cycle: {walBytes: 3800, source: 'measured WAL, read-derived driver: nsdemo_evaluator + nsdemo_outbox 152.0 kB/s steady over the model''s 40.05 evaluator cycles/s (cycles are not countable from statements)', confidence: low}
+  base: {walBytes: 1300, source: 'measured, launch 2b: other roles 1.3 kB/s steady', confidence: medium}
