@@ -1,0 +1,104 @@
+# Storage projection inputs (bytes at rest in PostgreSQL over months). Brief: local BRIEF-STORAGE-PROJECTION-20261202.md.
+# Every value carries `label` (measured | read-derived | assumed) and `source`. Nothing here is a gate: C5(2) makes bytes
+# per tenant-day at rest and WAL per tenant-day signals; C5(6) asks the PostgreSQL volume to cover the restore peak.
+# Units: bytes (B), decimal GB = 1e9 B, GiB = 2^30 B. A tenant-day is one tenant's documents for one UTC day.
+storage:
+  # ---------------------------------------------------------------- population (per tenant-day document counts)
+  mix:
+    # Shares of the roster by controller kind. The round-6 3k fixture's mix: 20 % CGM-only, the rest split by hash among
+    # Loop, Trio and AAPS (generator counts at 3,000: 780 / 729 / 791 looping, 29 / 43 / 28 deep). No census exists.
+    shares: {value: {loop: 0.2667, trio: 0.2667, aaps: 0.2667, cgm: 0.20}, label: assumed,
+             source: 'fixture generator synthetic-history-looping-2d-v2, cgmOnlyPercent 20 (receipt out/fixture3k.r2.receipt.json); production census owed (C5 Open: follower census)'}
+    entriesPerDay: {value: {loop: 288, trio: 288, aaps: 288, cgm: 288}, label: read-derived,
+                    source: 'one SGV per 5-minute cycle (m7-joined/looping_history_v2.py, 288 cycles per day)'}
+    devicestatusPerDay: {value: {loop: 389, trio: 576, aaps: 288, cgm: 288}, label: read-derived,
+                         source: 'looping_history_v2.py devicestatus_rows(kind, 288): Loop 1.35/cycle, Trio 2, AAPS 1, CGM-only 1'}
+    treatmentsPerDay: {value: {loop: 233.5, trio: 234, aaps: 214, cgm: 2}, label: read-derived,
+                       source: 'looping_history_v2.py treatments_rows(kind, days)/days (DAY table)'}
+    # Device-status document size per 5-minute cycle (KB), used only to scale sealed and hot bytes between kinds.
+    dsKBPerCycle: {value: {loop: 2.025, trio: 7.4, aaps: 2.8, cgm: 0.1}, label: read-derived,
+                   source: 'looping_history_v2.py docstring: Loop 1.35 x 1.5 KB, Trio 2 x 3.7 KB, AAPS 2.8 KB, CGM-only 0.1 KB'}
+
+  # ---------------------------------------------------------------- bytes per row (refit: round-6 fixture at LOADED)
+  # Source of the refit: R6-PGSIZE relation allocation at LOADED (runs/r6-pgsize-20261202/postgres-allocation.out,
+  # PostgreSQL 16.15, paid settings, n = 1; execution log "Result, R6-PGSIZE restore footprint") divided by the fixture's
+  # rows (receipt documents; sealed days and hot rows from the K5 rerun's relation table, same fixture shape).
+  bytes:
+    entriesPerRow: {value: 359.4, indexShare: 0.349, label: measured,
+                    source: 'R6-PGSIZE entries_rows 4,376,453,120 B (index 1,525,309,440) / 12,176,640 rows (receipt)'}
+    treatmentsPerRow: {value: 441.4, indexShare: 0.372, label: measured,
+                       source: 'R6-PGSIZE treatments_rows 4,138,262,528 B (index 1,538,621,440) / 9,375,285 rows (receipt)'}
+    sealedPerKBCycle: {value: 17036, label: measured,
+                       source: 'R6-PGSIZE devicestatus_days 2,807,906,304 B / 36,200 sealed days (K5 rerun count) = 77,567 B per deep tenant-day; / 4.553 KB per cycle (deep kinds 29 Loop, 43 Trio, 28 AAPS by generator)'}
+    hotPerRow: {value: 1745, label: measured,
+                source: 'R6-PGSIZE devicestatus_rows_20261129..20261202 4,135,116,800 B (data + index + toast) / 2.37M rows (K5 rerun row counts, same fixture)'}
+    perTenantFixed: {value: 7000, label: measured,
+                     source: 'R6-PGSIZE profile 8.93 MB + storage_labels 7.14 MB + tenant_consumer_checkpoint 4.69 MB over 3,000 tenants'}
+    emptyPartition: {value: 40960, label: measured,
+                     source: 'R6-PGSIZE devicestatus_rows_20261203..09 and _default: 40,960 B each (4 indexes + TOAST index, 8 KiB each)'}
+
+  # ---------------------------------------------------------------- earlier per-row figures (v0, before refit)
+  v0:
+    entriesPerRow: {value: 386, label: measured, source: 'lean freeze 22642341a (execution log 2026-11-26, Measured row)'}
+    treatmentsPerRow: {value: 554, label: measured, source: 'lean freeze 22642341a (execution log 2026-11-26, Measured row)'}
+    sealedLoopDay: {value: 38943, label: measured, source: 'R6-SEALCMP, Loop-shaped fixture (execution log "Update, seal kept")'}
+    hotLoopDay: {value: 532200, label: measured, source: 'R6-SEALCMP lz4 rows in daily partitions, indexes included, Loop-shaped (389 rows/day)'}
+
+  # ---------------------------------------------------------------- retention and layout
+  layout:
+    hotDaysMean: {value: 4.0, label: read-derived,
+                  source: 'HOT_MS 72 h (core f1bd79fea lib/storage/devicestatus-sealing.js:23): partitions from date(now-72h) hold rows, 3-4 calendar days (mean 3.5), plus a mean half day until the tenant''s hourly phase seals it (C1(3), hash(tenant) mod 24)'}
+    hotDaysMax: {value: 5.0, label: read-derived, source: 'as hotDaysMean, upper end'}
+    premadePartitions: {value: 8, label: read-derived,
+                        source: 'AHEAD_DAYS 7 (core f1bd79fea scripts/seal-devicestatus.js:38) plus the DEFAULT partition; 7 + 1 measured empty at LOADED'}
+    deadSpaceAllowance: {value: 0.10, label: read-derived,
+                         source: 'no run has measured dead space over months. Basis: entries/treatments are append-mostly (edits/deletes about 1.5 % of writes, R5-X mix); default autovacuum scale factors (not overridden in the 3k tier render) reuse space inside the table; late arrivals rewrite whole sealed days (C1(3)) and leave dead TOAST until vacuum. Applied to growth terms, not to hot rows (an emptied hot day is dropped). Measured by a wave-1 relation-size series or pgstattuple at a capacity run''s drain end.'}
+    daysPerMonth: {value: 30.44, label: read-derived, source: '365.25 / 12'}
+
+  # ---------------------------------------------------------------- migrated history (the deep-history shape)
+  history:
+    # Maintainer planning input 2026-11-27 (capacity question map row 11): 30-50 % of migrated sites carry 3-6 years.
+    shapes:
+      value:
+        none: {share: 0.0, years: 0}
+        low:  {share: 0.30, years: 3}
+        high: {share: 0.50, years: 6}
+      label: read-derived
+      source: 'maintainer planning input 2026-11-27 (question map row 11); migrated days assumed to have the population mix per-day density (an upper bound: older years of real sites are often CGM-only)'
+    arrival: {value: 'all tenants and their history present at month 0', label: assumed,
+              source: 'no cohort rate is ruled; arrival at month 0 is the upper bound for months 1 and 6 and equals any arrival schedule that completes inside 12 months at month 12 (history bytes do not depend on when they land)'}
+
+  # ---------------------------------------------------------------- write-ahead log on disk (3k tier render)
+  wal:
+    maxWalSizeGB: {value: 8.0, label: read-derived,
+                   source: 'deploy c021212 postgres-sizing.json tier 3k max_wal_size 8GB, min_wal_size 1GB, checkpoint_timeout 30min; launch-1 render args carry no wal_level (16 default replica), no archive_mode, no wal_keep_size, no replication slot'}
+    measuredPeakGB: {value: 8.24, label: measured, source: 'R6-PGSIZE pg_wal at the restore peak, capped by max_wal_size'}
+    generatedPerActiveTenantDayMB: {value: 10.1, label: measured, source: 'K5 rerun (execution log "Result, K5 rerun with CPU headroom"); a backup/replica signal, not volume growth'}
+
+  # ---------------------------------------------------------------- volume rule (proposed; for -d0)
+  rule:
+    alertFraction: {value: 0.70, label: assumed, source: 'brief example; proposed alert threshold'}
+    walMargin: {value: 1.5, label: assumed, source: 'same margin the coordinator applies to the restore peak (HANDOFF-R6-PAID: peak x 1.5)'}
+    roundGiB: {value: 10, label: assumed, source: 'freshCopy.postgresGiB rounding (HANDOFF-R6-PAID)'}
+
+  # ---------------------------------------------------------------- validation points
+  validation:
+    lDeep:
+      label: measured
+      source: 'L-DEEP (execution log "Result, L-DEEP ..."; local HANDOFF-R5-LAB-DEEP-20261130.md): 100 tenants, 40 at 2,190 d, 60 at 14 d, Loop-shaped generator'
+      measuredBytes: {total: 9.919e9, entries: 5.65e9, treatments: 1.27e9, sealed: 3.33e9, hot: 0.14e9}
+      # Rows per collection = the lab's size / its bytes per document (entries 222 B, treatments 360 B, sealed 131 B per
+      # status, hot 1.35 KB); read-derived counts, consistent with 288 entries and statuses per day.
+      rows: {entries: 25.45e6, treatments: 3.53e6, sealedDays: 88000, hotRows: 0.104e6}
+    k5r:
+      label: measured
+      source: 'K5 rerun restored 3k database 15,598,763,031 B (local HANDOFF-R5-K5-20261130.md, db-sizes-after-restore.txt)'
+      measuredBytes: {total: 15.599e9, entries: 4.381e9, treatments: 4.145e9, sealed: 2.802e9, hot: 4.134e9}
+    pgsize:
+      label: measured
+      source: 'R6-PGSIZE at LOADED, 15,493,110,807 B (14.43 GiB); the refit source, so it validates v0 only'
+      measuredBytes: {total: 15.493e9, entries: 4.376e9, treatments: 4.138e9, sealed: 2.808e9, hot: 4.135e9}
+    fixture3k:
+      rows: {entries: 12176640, treatments: 9375285, sealedDays: 36200, hotRows: 2.37e6, deepKBPerCycle: 4.553}
+      source: 'receipt out/fixture3k.r2.receipt.json; sealed days and hot rows from the K5 rerun relation table'
+    paidRestore: {label: pending, source: 'the paid capacity run''s restore stage (size at LOADED, relation split); slot in with --paid-loaded BYTES'}
