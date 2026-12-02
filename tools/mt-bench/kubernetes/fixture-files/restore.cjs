@@ -170,13 +170,17 @@ const ESCAPED = { b: '\b', f: '\f', n: '\n', r: '\r', t: '\t', v: '\v' };
 const unescapeText = text => text.includes('\\') ? text.replace(/\\(.)/g, (_, ch) => ESCAPED[ch] ?? ch) : text;
 
 // One staging table's tenant-days before the horizon, in (tenant, day) order, encoded and copied into devicestatus_days.
+// The order comes from a narrow (tenant, day) index scan, not a sort of the whole rows: at 3k those sorts spilled 56.9 GB
+// of temp files (R6-PGSIZE). The heap is close to file order, which is tenant then created_at, so the scan is almost
+// sequential; it is not exact (PostgreSQL 16 fills earlier free space during COPY), so the ORDER BY stays.
 async function encodeStage (stage, days, pg, horizon, tally) {
   const { encode } = c.app('lib/storage/devicestatus-days');
   const source = new Client({ ...pg, port: Number(pg.port), user: 'postgres', application_name: 'nightscout-fixture-restore' });
   const sink = new Client({ ...pg, port: Number(pg.port), user: 'postgres', application_name: 'nightscout-fixture-restore' });
   await source.connect(); await sink.connect();
   try {
-    await source.query("SET work_mem='256MB'");
+    await source.query('CREATE INDEX ON ' + stage + ' (tenant, day)');
+    await source.query('SET enable_sort=off');
     const utf8 = new StringDecoder('utf8');
     let rest = '', group = null;
     const close = push => {
