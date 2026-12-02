@@ -477,7 +477,7 @@ def k_for_n(cfg, kmax=None):
            'realtime': ('kRealtime', int(num(km.get('realtime'), 32))), 'api': ('apiReplicas', 64)}
     notes = {}
     for role, (key, top) in lim.items():
-        lo = 2 if role == 'api' else 1
+        lo = 2                          # C5(3) (ruling d8f296a7a4): at least 2 slices per slice role; api at least 2 replicas
         for k in range(lo, top + 1):
             c['topology'][key] = k
             if fits_role(evaluate(c), role):
