@@ -2,6 +2,7 @@
 import datetime as dt,hashlib,json,os,re,socket,subprocess,sys,time
 from pathlib import Path
 from lifecycle_config import fixture_config
+import kube_retry
 control=fixture_config(Path(sys.argv[1]))
 d=Path(control['caseDirectory'])
 runtime=d/'runtime'
@@ -60,12 +61,12 @@ HISTORY_READ_SECONDS=int(os.environ.get('K8S_HISTORY_READ_SECONDS','900'))
 exp=[sys.executable,'-B',K/'experiment.py'];ad=[sys.executable,'-B',K/'adapter.py']
 obj=read(runtime/'latest-edge.json');edge=obj['name'];edgeuid=obj['uid']
 kub=[cfg['kubectl'],'--context',cfg['context'],'-n',ns]
-def edge_id():return subprocess.check_output(kub+['get','pod',edge,'-o','jsonpath={.metadata.uid}'],timeout=12).decode()
+def edge_id():return kube_retry.check_output(kub+['get','pod',edge,'-o','jsonpath={.metadata.uid}'],timeout=12).decode()
 assert edge_id()==edgeuid
 forward_log=live/'forward.log';packet=live/'packet'; apiport=control.get('edgePort',8080)
 forward=None
 import edge_access
-service=subprocess.check_output(kub+['get','service','edge','-o','jsonpath={.spec.clusterIP} {.spec.ports[0].port}'],timeout=12).decode().split()
+service=kube_retry.check_output(kub+['get','service','edge','-o','jsonpath={.spec.clusterIP} {.spec.ports[0].port}'],timeout=12).decode().split()
 direct=edge_access.base_url(cfg['context'],ns,int(service[1]),service[0])
 try:
     if direct:
@@ -181,7 +182,7 @@ try:
         import fresh_copy
         if read(runtime/'fixture.json')['reuse'] == 'reused':
             raise ValueError('K8S_FRESH_COPY_FIXTURE_SCOPE')
-        native = subprocess.check_output(kub + ['get', 'job', 'k6', '-o', 'json'], timeout=15)
+        native = kube_retry.check_output(kub + ['get', 'job', 'k6', '-o', 'json'], timeout=15)
         job = json.loads(native)
         if (job['metadata']['labels'].get('nightscout.org/run-id') != e['runId']
                 or job['spec'].get('suspend') is not True or job.get('status', {}).get('startTime')):

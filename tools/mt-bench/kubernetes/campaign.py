@@ -40,6 +40,7 @@ import time
 HERE = Path(__file__).resolve().parent
 sys.path.append(str(HERE.parent / 'm7-joined'))
 import case_supervisor
+import kube_retry
 import stage_bounds
 import evidence_store
 import packet_seal
@@ -124,7 +125,7 @@ def kubectl_caller(context=None):
     base = ['kubectl'] + (['--context', context] if context else []) + ['--request-timeout=30s']
 
     def call(argv, data=None, check=True):
-        q = subprocess.run(base + list(argv), input=data if isinstance(data, (bytes, type(None))) else data.encode(),
+        q = kube_retry.run(base + list(argv), input=data if isinstance(data, (bytes, type(None))) else data.encode(),
                            capture_output=True, timeout=180)
         if check and q.returncode:
             raise subprocess.CalledProcessError(q.returncode, argv[:3], q.stdout, q.stderr)

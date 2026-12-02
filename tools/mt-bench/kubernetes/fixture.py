@@ -5,6 +5,8 @@ from pathlib import Path
 import subprocess
 import time
 
+import kube_retry
+
 
 def reader_pod(job, inventory, location, seconds):
     template = job['spec']['template']
@@ -63,7 +65,8 @@ def runner(kubectl, cutoff):
         remaining = cutoff - time.time()
         if remaining <= 0:
             raise RuntimeError('K8S_FIXTURE_DEADLINE')
-        return subprocess.run([*kubectl, *args], check=True, capture_output=True, timeout=min(remaining, 30), **kwargs)
+        return kube_retry.run([*kubectl, *args], check=True, capture_output=True, timeout=min(remaining, 30),
+                              left=lambda: cutoff - time.time(), **kwargs)
     return run
 
 
@@ -175,7 +178,7 @@ def existing(c, inventory, objects, directory, cutoff):
     import kube_adapter as k
     kubectl = [c['kubectl'], '--context', c['context'], '-n', c['namespace']]
     def namespace():
-        raw = subprocess.check_output([*kubectl,'get','namespace',c['namespace'],'-o','json'],timeout=15)
+        raw = kube_retry.check_output([*kubectl,'get','namespace',c['namespace'],'-o','json'],timeout=15)
         ns = json.loads(raw)['metadata']
         k.need(ns.get('labels',{}).get('nightscout.org/run-id') == c['runId'], 'FIXTURE_NAMESPACE_OWNER')
         return ns['uid']

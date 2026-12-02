@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from lifecycle_config import fixture_config, startup_preflight
 import frozen
+import kube_retry
 import producer_startup
 import application_topology
 import candidate
@@ -58,7 +59,8 @@ def command(argv,data=None,timeout=None,private=False,environment=None):
         rem=min(rem,phase_cutoff-time.time())
     assert rem>0,'CUTOFF'
     if timeout is None:timeout=18 if cleaning else waits['commandSeconds']
-    q=subprocess.run([str(x) for x in argv],input=data,capture_output=True,
+    end=time.time()+rem
+    q=kube_retry.run([str(x) for x in argv],input=data,capture_output=True,left=lambda:end-time.time(),
                      timeout=ProgressWindow.read_seconds(min(timeout,rem)),env=environment or env)
     if q.returncode:
         codes=command_codes(q.stderr+q.stdout)

@@ -162,19 +162,16 @@ def pickup_timeout(stop, reserve, limit):
 
 
 def port_forward():
+    """The store tunnel, started once. `collect` calls `.keep()`: a forward that ended (one API-server error ended two
+    paid runs, 2026-12-02) is started again on the same port within 60 s, and the run fails only if it cannot return."""
+    tunnel = rehearse.Forward(K[2], C['storeNamespace'], C['port'], log=D/'forward.log', seconds=60, kubectl=K[0])
     with (D/'forward.log').open('ab') as log:
-        return subprocess.Popen(K[:3] + ['-n',C['storeNamespace'],'port-forward','service/s3',
-                                        f"{C['port']}:8333",'--address=127.0.0.1'], stdout=log, stderr=log)
+        tunnel.process = tunnel.spawn(tunnel.argv, log)
+    return tunnel
 
 
 def stop_tunnel(tunnel):
-    if tunnel.poll() is None:
-        tunnel.terminate()
-        try:
-            tunnel.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            tunnel.kill()
-            tunnel.wait(timeout=5)
+    tunnel.stop()
 
 
 def rescue_before_retire(out, tunnel):
@@ -345,7 +342,7 @@ def collect(manifest, tunnel):
     try:
         stop = datetime.fromisoformat(fleet.read('armed.json')['retireAt'])
         while fleet.now() < stop - timedelta(seconds=PICKUP_SECONDS):
-            assert tunnel.poll() is None
+            tunnel.keep()
             assert monitor.poll() is None, 'WORKSTATION_OBSERVER_EXITED'
             close_resources.observe()
             with (D/'disk-free.jsonl').open('a') as free:

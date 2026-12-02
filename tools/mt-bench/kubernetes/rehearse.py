@@ -168,10 +168,10 @@ class Forward:
     store does, and a connection it cannot forward can end the port-forward (seen on kind, 2026-11-26). A dead
     tunnel is restarted before each campaign.py call."""
 
-    def __init__(self, context, namespace, port, log=None, spawn=None, probe=None, sleep=None, seconds=180):
+    def __init__(self, context, namespace, port, log=None, spawn=None, probe=None, sleep=None, seconds=180, kubectl='kubectl'):
         import subprocess
         import time
-        self.argv = ['kubectl', '--context', context, '-n', namespace, 'port-forward', 'service/s3', '%d:8333' % port,
+        self.argv = [kubectl, '--context', context, '-n', namespace, 'port-forward', 'service/s3', '%d:8333' % port,
                      '--address=127.0.0.1']
         self.port, self.log, self.seconds = port, log, seconds
         self.spawn = spawn or (lambda argv, out: subprocess.Popen(argv, stdout=out, stderr=out))
@@ -197,10 +197,23 @@ class Forward:
 
     start = ensure
 
+    def alive(self):
+        return self.process is not None and self.process.poll() is None
+
+    def keep(self):
+        """Called while the tunnel is in use: a port-forward that ended (`lost connection to pod` after one API-server
+        error) is started again on the same port, for `seconds` at most; fails only if it cannot come back."""
+        if not self.alive():
+            self.ensure()
+
     def stop(self):
         if self.process and self.process.poll() is None:
             self.process.terminate()
-            self.process.wait(timeout=10)
+            try:
+                self.process.wait(timeout=10)
+            except Exception:  # noqa: BLE001 - a process that ignores TERM is killed
+                self.process.kill()
+                self.process.wait(timeout=5)
 
 
 def shell(argv, data=None, env=None):
