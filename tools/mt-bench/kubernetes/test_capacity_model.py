@@ -286,5 +286,23 @@ class RecordedBackTest(unittest.TestCase):
             self.assertNotEqual(run_backtest(Path(tmp) / 'bad.json', Path(tmp) / 'b.json'), EXPECTED)
 
 
+class LaunchTwoBRefit(unittest.TestCase):
+    """REGROUP-E: the launch-2b overlay reproduces the run's 8168 slices and the C5(3) solver applies the recovery term."""
+    def test_back_fit_and_recovery_bound_sizing(self):
+        cfg = capmodel.load_scenario(CM / 'scenarios/r6-sizing-refit.yaml')
+        cfg['topology'].update(activeTenants=2990)
+        cfg['mix']['peakFactor'] = {'value': 1.0}
+        o = capmodel.evaluate(cfg)
+        n = o['nominal']['resources']
+        self.assertAlmostEqual(n['evaluator']['coresPerPod'] / 1.04, 1.02, delta=0.1)   # measured 1.003-1.037 per 8168 slice
+        self.assertAlmostEqual(n['realtime']['coresPerPod'] / 1.04, 0.39, delta=0.04)   # measured 0.377-0.403
+        self.assertAlmostEqual(o['recovery']['realtime']['recoverSMean'], 20 + 2990 / 6 * 0.24, places=6)
+        cfg = capmodel.load_scenario(CM / 'scenarios/r6-sizing-refit.yaml')
+        got = capmodel.c53_density(cfg)
+        self.assertEqual(got['realtime']['boundBy'], 'recovery')
+        self.assertEqual(got['realtime']['k'], 9)
+        self.assertEqual(capmodel.evaluator_restart_wait(100, 0.5, 0.1, 20, 300), 20 + 100 * 20 / 300 * 0.1 / 0.5)
+
+
 if __name__ == '__main__':
     unittest.main()

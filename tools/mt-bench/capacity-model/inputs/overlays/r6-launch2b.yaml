@@ -1,0 +1,52 @@
+# Overlay: refit from round-6 paid launch 2b (harness e900c51c35, core 0aac025d4, deploy 8c751c8; 2,690 served + 300
+# followers, evaluator K 3, realtime K 6, 3 x g-8vcpu-32gb app + 1 x g-8vcpu-32gb PostgreSQL). Sources: the run's
+# k-receipt signals.sliceRows (steady window 588 s, per-slice ELU and process CPU, measured) and R6-RECOVERY-DIAG
+# (priming rates and the evaluator restart wait, reproduced from the run's TSDB and logs). Fits here are read-derived
+# from those measured figures. The app pool mixed two CPU models: one Xeon Platinum 8358 node (evaluator-0, realtime-0
+# and -4) and two 8168 nodes (the other slices); PostgreSQL ran on an 8168 node.
+meta: {name: r6-launch2b}
+
+platform:
+  cpuFactor:
+    doks-g-8168: {value: 1.59, source: 'fitted, launch 2b: evaluator-1/-2 measured 1.037/1.003 cores against the kind-basis cost at their measured 12.9/12.7 cycles/s (1.61, 1.57); PostgreSQL 2.71 cores median against 1.72 kind-basis (1.57)', confidence: medium}
+    doks-g-8358: {value: 1.17, source: 'fitted, launch 2b: evaluator-0 0.761 cores at 13.0 cycles/s (1.17); realtime per-slice ratio 8168/8358 1.35, evaluator 1.36', confidence: medium}
+    doks-g: {value: 1.59, source: 'a DOKS g- pool is not held to one CPU model (launch 2b drew 8358 and 8168 in one pool); size for the slower, 8168', confidence: medium}
+
+roles:
+  realtime:
+    cpuScale: {value: 1.52, source: 'fitted, launch 2b: realtime measured / predicted per slice is 1.52-1.53 on both CPU models after their CPU factor (8168: 0.377-0.403 cores at 366-403 watched; 8358: 0.292-0.293 at 375-414); the per-socket and per-read split is still unidentified', confidence: medium}
+    cpuPerElu: {value: 1.42, source: 'measured, launch 2b: realtime cores / ELU per slice 1.40-1.44 (model had 1.18)', confidence: medium}
+    memory: {perWatchedMiB: 5.7, memSource: 'measured, launch 2b: realtime working set 15,684 MiB median over 6 pods (2,614 MiB per pod) at 391 watched per slice on average, base 400 MiB kept (model had 4.0)', confidence: medium}
+
+latency:
+  evaluator:
+    priority: {cs2: 4.2, cs2Source: 'fitted, launch 2b: three slices, stage p95 0.84 s at ELU 0.51 (8358), 2.00 and 1.61 s at ELU 0.70 and 0.69 (8168), s95 0.25 s and mean 85 ms kept; cs2 2.0 under-predicted them 1.3-1.7x', confidence: low}
+
+nodes:
+  types:
+    g-8vcpu-32gb-x8168: {vcpu: 8, memGiB: 32, usdPerHour: 0.375, platform: doks-g-8168, source: 'g-8vcpu-32gb landing on a Xeon 8168 host (launch 2b observer/nodes.json)'}
+    g-8vcpu-32gb-x8358: {vcpu: 8, memGiB: 32, usdPerHour: 0.375, platform: doks-g-8358, source: 'g-8vcpu-32gb landing on a Xeon 8358 host (launch 2b); whether a pool can be held to it is unchecked'}
+
+sizing:
+  kMax:
+    evaluator: {value: 32, source: 'C5(6) slices 1-32; deploy schema 1-32'}
+    realtime: {value: 32, source: 'C5(6) slices 1-32; NOTE the deploy binding still refuses realtime K above 8 (components.libsonnet:45, inputs.schema.json)'}
+
+recovery:
+  plannedShare: {value: 0.8, source: 'C5(3): planned tenants per slice is 0.8 x the largest density that recovers from a planned restart inside 120 s'}
+  largestSliceZ: {value: 3.0, source: 'assumed: hash ownership gives Binomial(N, 1/K) per slice; the largest slice is checked at mean + 3 sd (launch 2b realtime max/mean 1.036 at K 6)', confidence: medium}
+  realtime:
+    startS: {value: 20, source: 'reproduced, R6-RECOVERY-DIAG Miss 2: SIGTERM to first priming read (stop, schedule, start), fits all six slices', confidence: medium}
+    primeMainThreadSPerTenant:
+      kindBasis: 0.151
+      byPlatform:
+        doks-g-8168: {value: 0.24, source: 'reproduced, R6-RECOVERY-DIAG Miss 2: 4.0-4.4 full reads/s at ELU 0.90-1.00 on realtime-1/-2/-3/-5, about 1,300 rows per read', confidence: medium}
+        doks-g-8358: {value: 0.16, source: 'reproduced, R6-RECOVERY-DIAG Miss 2: 5.6-6.8 full reads/s on realtime-0/-4', confidence: medium}
+      source: 'priming loads current frames for the slice''s active tenants before /healthz/ready; the pod takes no sockets meanwhile (C5(6)), so the rate is not loaded by live frames. kindBasis = 0.24 / 1.59.'
+  evaluator:
+    gapS: {value: 20, source: 'assumed equal to realtime startS (pod down while writes are accepted)', confidence: low}
+    firstTouchS: {value: 300, source: 'assumed: every active tenant is touched by an upload or a time-only cycle within one 5-minute CGM interval', confidence: low}
+    rebuildMainThreadSPerTenant:
+      kindBasis: 0.068
+      byPlatform:
+        doks-g-8168: {value: 0.108, source: 'fitted to the re-joined restart-segment maximum 84.9 s at 1,010 tenants per slice and ELU 0.70 (R6-RECOVERY-DIAG Miss 1); check: 8358 slice predicted 31 s against 22 s measured', confidence: low}
