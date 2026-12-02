@@ -192,7 +192,7 @@ def validate(case):
                                   for x in pts), 'CASE_POINTS_SERVE_A_PREFIX_OF_THE_SERVED_SET')
     if 'rollingRestart' in case:
         try:
-            rolling_restart.validate(case['rollingRestart'])
+            rolling_restart.validate(case['rollingRestart'], restart_slices(case))
         except ValueError:
             need(False, 'CASE_ROLLING_RESTART')
         need(case.get('runProfile', 'service-envelope') == 'service-envelope', 'CASE_ROLLING_RESTART_NEEDS_VIEWERS')
@@ -284,6 +284,17 @@ def _rename(value, old, new):
     return value
 
 
+def restart_slices(case):
+    """{role: K} for a rolling restart's per-slice allowance; a case that sets sliceSeconds authors the K it sizes for."""
+    by_slice = (case.get('rollingRestart') or {}).get('sliceSeconds')
+    if not by_slice:
+        return None
+    need(isinstance(case.get('slices'), dict) and all(type(case['slices'].get(r)) is int for r in by_slice if r != 'evaluator')
+         and ('evaluator' not in by_slice or 'evaluatorTenantsPerSlice' in case or type(case['slices'].get('evaluator')) is int),
+         'CASE_ROLLING_RESTART_SLICES')
+    return {role: evaluator_k(case) if role == 'evaluator' else case['slices'][role] for role in by_slice}
+
+
 def evaluator_k(case):
     """Evaluator slices: authored, or derived from evaluatorTenantsPerSlice as the deploy binding derives it."""
     target = case.get('evaluatorTenantsPerSlice')
@@ -364,6 +375,8 @@ def build_manifest(case, *, check_git=True):
         # The measured window is the case's loadSeconds; the load runs on for the restart segment (plan section 9).
         need(type(profile['workload'].get('loadSeconds')) is int, 'CASE_ROLLING_RESTART_LOAD_SECONDS')
         spec = dict(case['rollingRestart'], windowSeconds=profile['workload']['loadSeconds'])
+        if 'sliceSeconds' in spec:
+            spec['roleSeconds'] = rolling_restart.allowances(spec, restart_slices(case))
         profile['workload']['rollingRestart'] = spec
         profile['workload']['loadSeconds'] += spec['segmentSeconds']
     # The restart segment lengthens the measured point's load, so it lengthens the controller's window by the same amount.

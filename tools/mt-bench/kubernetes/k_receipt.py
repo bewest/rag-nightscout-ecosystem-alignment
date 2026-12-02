@@ -394,7 +394,7 @@ def point_signals(case_dir, load, local, tags=None, selected=frozenset()):
             'evaluatorP95': k_instr.evaluator_p95(split),
             'isolation': k_instr.isolation(load),
             'restartSegment': k_instr.restart_segment(load),
-            'realtimeCpuPerRead': guarded(k_instr.realtime_cpu_per_read, load, window, local),
+            'realtimeCpuPerRead': guarded(k_instr.realtime_cpu_per_read, load, window, local, case_dir),
             'socketEditDelete': k_instr.socket_edit_delete(load, window),
             'sliceRows': rows, 'bindingResource': binding, 'pagesByTag': k_signals.pages_by_tag(),
             'probeLatency': guarded(probe_summary, load, tags),

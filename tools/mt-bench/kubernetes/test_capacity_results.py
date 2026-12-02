@@ -25,7 +25,10 @@ class CapacityPublication(unittest.TestCase):
         pins = {'instrument': 'test'}
         (self.load / 'runid').write_text(self.run)
         write(self.load / 'before.json', {'runId': 'test', 'namespace': {'uid': 'ns'}, 'pins': pins,
-                                         'pods': {'e': {'workload': 'StatefulSet/evaluator'}}})
+                                         # Deploy A1 names the set per K; slices are counted by the evaluator container.
+                                         'pods': {'evaluator-k2-0': {'workload': 'StatefulSet/evaluator-k2', 'containers': {'evaluator': {}}},
+                                                  'evaluator-k2-1': {'workload': 'StatefulSet/evaluator-k2', 'containers': {'evaluator': {}}},
+                                                  'realtime-k1-0': {'workload': 'StatefulSet/realtime-k1', 'containers': {'realtime': {}}}}})
         write(self.load / 'native-load.json', {
             'kind': 'm7-kubernetes-k6-job-v1', 'podUid': self.pod, 'artifactSource': {'podUid': self.pod},
             'runId': self.run, 'fixtureRunId': 'test', 'namespaceUid': 'ns', 'pins': pins})
@@ -50,6 +53,7 @@ class CapacityPublication(unittest.TestCase):
     def test_roundtrip_after_source_removal_and_corruption_control(self):
         publication = results.publish(self.load, self.root)
         self.assertEqual(publication['status'], 'complete')
+        self.assertEqual(results.read(self.root / 'observer' / 'publication.json')['evaluatorSlices'], 2)
         self.assertEqual(results.publish(self.load, self.root), publication)
         shutil.rmtree(self.load.parent)
         report = results.rescore(self.root)

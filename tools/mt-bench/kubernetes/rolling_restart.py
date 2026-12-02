@@ -6,8 +6,12 @@ Recorded per role: the workload and its update strategy, pod restarts, OOM kills
 each replaced pod took from SIGTERM to gone (observed at the polling interval), and when the rollout settled. Reconnects are
 the client-observed disconnects the probe counted (`probe.json` window), joined by `finish`.
 
-Case file: `rollingRestart: {segmentSeconds, roles, perRoleSeconds}`; case_file adds segmentSeconds to the load and hands the
-measured window to this module as `windowSeconds`.
+Case file: `rollingRestart: {segmentSeconds, roles, perRoleSeconds[, sliceSeconds]}`; case_file adds segmentSeconds to the load
+and hands the measured window to this module as `windowSeconds`. A sliced set rolls one Pod at a time and each waits for its
+predecessor's readiness (realtime: priming), so its time grows with K: `sliceSeconds: {realtime: s, evaluator: s}` is the
+measured time per slice, and case_file records `roleSeconds` = max(perRoleSeconds, K x sliceSeconds) for those roles
+(perRoleSeconds for the rest). The segment must hold every role's allowance, or the restart runs into the drain. The
+allowance is the time a role is given to settle, not a gate (T4).
 """
 import datetime as dt
 import json
@@ -21,13 +25,40 @@ LABEL = 'app.kubernetes.io/component'
 POLL_SECONDS = 1.0
 
 
-def validate(spec):
+SLICED = ('realtime', 'evaluator')
+
+
+def positive(value):
+    return type(value) is int and value > 0
+
+
+def allowances(spec, slices):
+    """{role: seconds}: max(perRoleSeconds, K x sliceSeconds[role]) for a role with a per-slice time, else perRoleSeconds."""
+    per, by_slice = spec['perRoleSeconds'], spec.get('sliceSeconds') or {}
+    return {role: max(per, slices[role] * by_slice[role]) if role in by_slice else per for role in spec['roles']}
+
+
+def validate(spec, slices=None):
+    """SLICES ({role: K}) is needed only to check a spec that carries sliceSeconds but no roleSeconds yet."""
     base = {'segmentSeconds', 'roles', 'perRoleSeconds'}
-    if not (isinstance(spec, dict) and set(spec) in (base, base | {'windowSeconds'})
-            and all(type(spec[k]) is int and spec[k] > 0 for k in ('segmentSeconds', 'perRoleSeconds') + (('windowSeconds',) if 'windowSeconds' in spec else ()))
+    if not (isinstance(spec, dict) and base <= set(spec) <= base | {'windowSeconds', 'sliceSeconds', 'roleSeconds'}
+            and all(positive(spec[k]) for k in ('segmentSeconds', 'perRoleSeconds') + (('windowSeconds',) if 'windowSeconds' in spec else ()))
             and isinstance(spec['roles'], list) and spec['roles'] and len(set(spec['roles'])) == len(spec['roles'])
-            and set(spec['roles']) <= set(ROLES)
-            and spec['segmentSeconds'] >= spec['perRoleSeconds'] * len(spec['roles'])):
+            and set(spec['roles']) <= set(ROLES)):
+        raise ValueError('K8S_ROLLING_RESTART')
+    by_slice = spec.get('sliceSeconds')
+    if by_slice is not None and not (isinstance(by_slice, dict) and by_slice and set(by_slice) <= set(SLICED) & set(spec['roles'])
+                                     and all(positive(v) for v in by_slice.values())):
+        raise ValueError('K8S_ROLLING_RESTART')
+    seconds = spec.get('roleSeconds')
+    if seconds is not None:
+        if not (isinstance(seconds, dict) and set(seconds) == set(spec['roles']) and all(positive(v) for v in seconds.values())):
+            raise ValueError('K8S_ROLLING_RESTART')
+    elif by_slice is not None and slices is not None:
+        seconds = allowances(spec, slices)
+    else:
+        seconds = {role: spec['perRoleSeconds'] for role in spec['roles']}
+    if spec['segmentSeconds'] < sum(seconds.values()):
         raise ValueError('K8S_ROLLING_RESTART')
     return spec
 
@@ -114,7 +145,9 @@ def run(spec, call, get, out, *, clock=time.time, sleep=time.sleep, cancel=None,
     """Wait out the measured window, then restart each role in turn. Writes <out>/rolling-restart.json."""
     cancel = cancel or threading.Event()
     begin = clock() if begin is None else begin
-    doc = {'version': 1, 'windowSeconds': spec['windowSeconds'], 'segmentSeconds': spec['segmentSeconds'], 'roles': []}
+    seconds = {role: (spec.get('roleSeconds') or {}).get(role, spec['perRoleSeconds']) for role in spec['roles']}
+    doc = {'version': 1, 'windowSeconds': spec['windowSeconds'], 'segmentSeconds': spec['segmentSeconds'], 'roleSeconds': seconds,
+           'roles': []}
     path = Path(out) / 'rolling-restart.json'
 
     def save():
@@ -132,7 +165,7 @@ def run(spec, call, get, out, *, clock=time.time, sleep=time.sleep, cancel=None,
             doc['status'] = 'CANCELLED'
             return save()
         try:
-            doc['roles'].append(restart_role(role, call, get, clock=clock, sleep=sleep, seconds=spec['perRoleSeconds']))
+            doc['roles'].append(restart_role(role, call, get, clock=clock, sleep=sleep, seconds=seconds[role]))
         except Exception as error:   # a role that cannot be restarted is a recorded gap, never a pass
             doc['roles'].append({'role': role, 'status': 'UNMEASURED', 'code': type(error).__name__})
         save()

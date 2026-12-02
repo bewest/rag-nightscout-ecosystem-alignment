@@ -190,6 +190,51 @@ class CaseField(unittest.TestCase):
             self.build(rollingRestart={'segmentSeconds': 300, 'roles': ['api'], 'perRoleSeconds': 75}, runProfile='storage-latency')
 
 
+class SliceAllowance(unittest.TestCase):
+    """A sliced set rolls one Pod at a time: its allowance is K x the measured per-slice time (harness-setnames)."""
+    SPEC = {'segmentSeconds': 2040, 'roles': ['api', 'evaluator', 'connector', 'realtime'], 'perRoleSeconds': 400,
+            'sliceSeconds': {'evaluator': 40, 'realtime': 270}}
+
+    def test_k_times_the_slice_time_with_the_per_role_floor(self):
+        self.assertEqual(rr.allowances(self.SPEC, {'evaluator': 6, 'realtime': 3}),
+                         {'api': 400, 'evaluator': 400, 'connector': 400, 'realtime': 810})
+
+    def test_the_segment_must_hold_every_allowance(self):
+        rr.validate(self.SPEC, {'evaluator': 6, 'realtime': 3})
+        with self.assertRaisesRegex(ValueError, 'K8S_ROLLING_RESTART'):
+            rr.validate(dict(self.SPEC, segmentSeconds=2000), {'evaluator': 6, 'realtime': 3})
+        with self.assertRaisesRegex(ValueError, 'K8S_ROLLING_RESTART'):
+            rr.validate(dict(self.SPEC, sliceSeconds={'api': 10}))
+        with self.assertRaisesRegex(ValueError, 'K8S_ROLLING_RESTART'):
+            rr.validate(dict(self.SPEC, roleSeconds={'api': 400}))
+
+    def test_each_role_is_given_its_own_allowance(self):
+        seen = []
+        original = rr.restart_role
+        rr.restart_role = lambda role, call, get, **kw: seen.append((role, kw['seconds'])) or {'role': role, 'status': 'SETTLED'}
+        try:
+            spec = dict(self.SPEC, windowSeconds=1, roleSeconds=rr.allowances(self.SPEC, {'evaluator': 6, 'realtime': 3}))
+            with tempfile.TemporaryDirectory() as tmp:
+                c = Cluster()
+                rr.run(spec, c.call, c.get, tmp, clock=c.clock, sleep=c.sleep)
+                doc = json.loads((Path(tmp) / 'rolling-restart.json').read_bytes())
+        finally:
+            rr.restart_role = original
+        self.assertEqual(seen, [('api', 400), ('evaluator', 400), ('connector', 400), ('realtime', 810)])
+        self.assertEqual(doc['roleSeconds']['realtime'], 810)
+
+    def test_the_case_records_the_allowance_from_its_authored_k(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            c = kc.k_case(tmp)
+            c['workload'] = dict(c['workload'], loadSeconds=600)
+            c['slices'] = {'evaluator': 6, 'realtime': 3}
+            c.pop('evaluatorTenantsPerSlice', None)
+            c['rollingRestart'] = dict(self.SPEC)
+            w = case_file.build_manifest(c, check_git=False)['standard']['profile']['workload']
+        self.assertEqual(w['rollingRestart']['roleSeconds'], {'api': 400, 'evaluator': 400, 'connector': 400, 'realtime': 810})
+        self.assertEqual(w['loadSeconds'], 600 + 2040)
+
+
 if __name__ == '__main__':
     unittest.main()
 

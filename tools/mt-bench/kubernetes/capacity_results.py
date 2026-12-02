@@ -58,7 +58,10 @@ def publish_observer(load, root):
     if (before['namespace']['uid'], before['pins'], before['runId']) != (
             native['namespaceUid'], native['pins'], native['fixtureRunId']):
         raise ValueError('native writer and load identities differ')
-    slices = sum(p['workload'] == 'StatefulSet/evaluator' for p in before['pods'].values())
+    # Evaluator slices = Pods of the StatefulSet that runs the evaluator container (deploy A1 names the set
+    # evaluator-k<K>; before.json records each Pod's workload and containers, not its labels).
+    slices = sum(p['workload'].startswith('StatefulSet/') and 'evaluator' in (p.get('containers') or {})
+                 for p in before['pods'].values())
     manifest = {'kind': 'capacity-observations-v1', 'runId': run, 'podUid': pod,
                 'namespaceUid': native['namespaceUid'], 'pins': native['pins'],
                 'evaluatorSlices': slices or None, 'files': {}, 'missing': [],
