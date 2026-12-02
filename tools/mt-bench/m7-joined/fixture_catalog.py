@@ -1,16 +1,12 @@
 """Synthetic fixtures found by key (decision one-call-usable-provisioning).
 
 A fixture is the cold copy of a seeded installation (PostgreSQL, Vault and primer state). Its key
-is what decides whether a restore can stand in for a fresh seed:
+is what the stored data is (execution log, "Ruling, fixture identity is the data spec; the product decides
+compatibility", 2026-12-02), never which software wrote it:
 
     tenants          provisioned tenant count
     seed             fixture seed name (default "default"); a new name forces an independent copy
-    schema           git tree id of the core `migrations/` directory at the image's core commit
-    image            application image id (the config digest, the same on Compose and Kubernetes). Interim: no reuse
-                     crosses images until the existing-deployment bootstrap converges (execution log, "Ruling, fixture
-                     identity is the data spec", 2026-12-02, item 3); `schema` is redundant with it and kept so keys stay
-                     equal to the ones the pre-HARNESS-PINS harness branches write to the same catalog
-    postgresImage    PostgreSQL image id (the data directory format)
+    postgresMajor    PostgreSQL major version (the data directory format)
     transport        input transport, "pgstream" or "writer-driven" (legacy snapshots: pgstream)
     history          populated-history spec, or null for the ordinary seed
     evaluatorSlices  evaluator K, only for a transport whose restored state depends on K
@@ -19,6 +15,11 @@ One local catalog (JSON, outside Git) maps the key's digest to each platform's s
 (Compose: the copy directory; Kubernetes: the fixture directory with its retained
 VolumeSnapshotContents and provider handles), the build time and a status. Harnesses look the key
 up: a hit restores, a miss builds then registers. `python3 fixture_catalog.py list` shows it.
+
+Whether a hit can serve a given application image is decided by trying it: the restore runs the ordinary start
+(`migrate up` against the database's own applied-migrations record, then the converged bootstrap) and readiness
+decides. A refusal by `migrate up` is recorded with `refuse` against that image; the lookup does not offer the entry to
+that image again and the next build replaces it. Nothing predicts the outcome.
 """
 import contextlib
 import fcntl
@@ -27,7 +28,6 @@ import json
 import os
 from pathlib import Path
 import re
-import subprocess
 import sys
 import time
 
@@ -40,6 +40,7 @@ TRANSPORTS = ('pgstream', 'writer-driven')
 # pgstream keeps K in the key because its database carries one subscription per evaluator.
 K_FREE_TRANSPORTS = frozenset({'writer-driven'})
 IMAGE_ID = re.compile(r'sha256:[0-9a-f]{64}')
+PG_MAJOR = re.compile(r'PG_MAJOR=([0-9]{1,2})')
 SEED = re.compile(r'[a-z0-9][a-z0-9-]{0,39}')
 
 
@@ -52,18 +53,18 @@ def need(ok, code):
         raise Refused('FIXTURE_KEY_' + code)
 
 
-def schema(core_repository, core_commit):
-    """The migration catalogue identity: one git tree id covers every catalogue file and checksum."""
-    return 'migrations-tree:' + subprocess.check_output(
-        ['git', '-C', str(core_repository), 'rev-parse', '--verify', core_commit + '^{commit}:migrations'],
-        text=True, timeout=15).strip()
+def postgres_major(environment):
+    """The PostgreSQL major version an image declares (`PG_MAJOR` in its `Config.Env`, set by the official images)."""
+    for line in environment or ():
+        found = PG_MAJOR.fullmatch(line)
+        if found:
+            return int(found.group(1))
+    raise Refused('FIXTURE_KEY_POSTGRES_MAJOR')
 
 
-def key(*, tenants, image, postgres_image, schema, transport='pgstream', seed='default', history=None,
-        evaluator_slices=1):
+def key(*, tenants, postgres_major, transport='pgstream', seed='default', history=None, evaluator_slices=1):
     need(type(tenants) is int and tenants > 0, 'TENANTS')
-    need(IMAGE_ID.fullmatch(image or '') and IMAGE_ID.fullmatch(postgres_image or ''), 'IMAGE_ID')
-    need(isinstance(schema, str) and schema.startswith('migrations-tree:'), 'SCHEMA')
+    need(type(postgres_major) is int and postgres_major > 0, 'POSTGRES_MAJOR')
     need(transport in TRANSPORTS, 'TRANSPORT')
     need(isinstance(seed, str) and SEED.fullmatch(seed), 'SEED')
     need(type(evaluator_slices) is int and evaluator_slices >= 1, 'EVALUATOR_SLICES')
@@ -72,8 +73,7 @@ def key(*, tenants, image, postgres_image, schema, transport='pgstream', seed='d
             and not history.get('additionalSeedRows'):
         history = None
     need(history is None or isinstance(history, dict), 'HISTORY')
-    value = {'tenants': tenants, 'seed': seed, 'schema': schema, 'image': image, 'postgresImage': postgres_image,
-             'transport': transport, 'history': history}
+    value = {'tenants': tenants, 'seed': seed, 'postgresMajor': postgres_major, 'transport': transport, 'history': history}
     if transport not in K_FREE_TRANSPORTS:
         value['evaluatorSlices'] = evaluator_slices
     return value
@@ -116,31 +116,43 @@ class Catalog:
         with self._locked() as data:
             return data['entries']
 
-    def lookup(self, value, platform):
-        """The ready record for this key on this platform, or None (a miss)."""
+    def lookup(self, value, platform, image=None):
+        """The ready record for this key on this platform, or None (a miss). An entry that `migrate up` refused for
+        `image` is a miss for that image."""
         need(platform in PLATFORMS, 'PLATFORM')
         with self._locked() as data:
             record = data['entries'].get(digest(value), {}).get('platforms', {}).get(platform)
-        if record and record.get('status') == 'ready' and Path(record['directory']).is_dir():
+        if record and record.get('status') == 'ready' and Path(record['directory']).is_dir() \
+                and image not in record.get('refusedBy', {}):
             return {**record, 'digest': digest(value)}
         return None
 
-    def reserve(self, value, platform):
-        """Record a build in progress and return its new fixture directory (not yet created)."""
+    def refuse(self, value, platform, image, code):
+        """The ordinary start of this fixture refused `image` (a `migrate up` refusal): stop offering it to that image."""
+        need(platform in PLATFORMS and IMAGE_ID.fullmatch(image or ''), 'REFUSE')
+        with self._locked() as data:
+            record = data['entries'][digest(value)]['platforms'][platform]
+            record.setdefault('refusedBy', {})[image] = str(code)[:80]
+            return {**record, 'digest': digest(value)}
+
+    def reserve(self, value, platform, image=None):
+        """Record a build in progress and return its new fixture directory (not yet created). A ready entry that
+        refused `image` is replaced; its directory stays recorded as `replaces` for the caller to remove."""
         need(platform in PLATFORMS, 'PLATFORM')
         name = digest(value)
         with self._locked() as data:
             entry = data['entries'].setdefault(name, {'key': value, 'platforms': {}})
             need(entry['key'] == value, 'DIGEST_COLLISION')
             current = entry['platforms'].get(platform, {})
-            need(current.get('status') != 'ready' or not Path(current['directory']).is_dir(), 'ALREADY_BUILT')
+            replaces = current['directory'] if image in current.get('refusedBy', {}) and current.get('status') == 'ready' else None
+            need(current.get('status') != 'ready' or not Path(current['directory']).is_dir() or replaces, 'ALREADY_BUILT')
             need(current.get('status') != 'building' or not _alive(current.get('pid', 0)), 'BUILD_IN_PROGRESS')
             parent = self.path.parent/platform
             parent.mkdir(mode=0o700, exist_ok=True)
             directory = parent/(name + '-' + time.strftime('%Y%m%dT%H%M%SZ', time.gmtime()) + '-' + os.urandom(3).hex())
             need(not directory.exists(), 'DIRECTORY_EXISTS')
             entry['platforms'][platform] = {'status': 'building', 'directory': str(directory), 'pid': os.getpid(),
-                                            'startedAt': time.time()}
+                                            'startedAt': time.time(), **({'replaces': replaces} if replaces else {})}
         return directory
 
     def _finish(self, value, platform, **fields):

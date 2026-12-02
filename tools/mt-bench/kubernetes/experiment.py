@@ -395,7 +395,7 @@ def main():
                           help='run another profile on the same commissioned database before cleanup; '
                                'each profile must declare a distinct workload.pointId')
     standard.add_argument('--fixture', choices=('reuse', 'build'),
-                          help='find the CSI snapshot fixture by key (tenants, seed name, schema, images, transport, '
+                          help='find the CSI snapshot fixture by key (tenants, seed name, PostgreSQL major version, transport, '
                                'history, evaluator K): reuse restores it into this case, building and registering it '
                                'first on a miss (live seed case OUTPUT-seed, no traffic); build only builds and '
                                'registers it (live, case OUTPUT) for later runs')

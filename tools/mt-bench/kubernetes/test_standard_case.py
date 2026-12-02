@@ -50,7 +50,7 @@ class CandidateParameters(unittest.TestCase):
         spec = {'Id': 'sha256:' + '2'*64, 'Config': {'Labels': {'org.opencontainers.image.revision': 'a'*40,
                                                                'org.nightscout.deploy.revision': 'b'*40}}}
         value = standard_case.resolve_image(digest, lambda ref: spec)
-        self.assertEqual(value, {'reference': digest, 'imageId': 'sha256:'+'2'*64, 'core': 'a'*40, 'deploy': 'b'*40})
+        self.assertEqual(value, {'reference': digest, 'imageId': 'sha256:'+'2'*64, 'env': [], 'core': 'a'*40, 'deploy': 'b'*40})
         with self.assertRaisesRegex(k.Refused, 'STANDARD_IMAGE_DIGEST_REQUIRED'):
             standard_case.resolve_image('registry.test/app:latest', lambda ref: spec)
 

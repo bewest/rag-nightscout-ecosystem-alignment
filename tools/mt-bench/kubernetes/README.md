@@ -982,8 +982,7 @@ case's grant adds the template's platform allowance. Set `phases.viewerPrimeMeas
 The refusals are `K8S_GRANT_AFTER_FIXTURE_ELIGIBILITY` (a restored fixture leaves its clinical window before
 the grant ends), `K8S_GRANT_EXCEEDS_CONTROLLER_WINDOW` (`caseDeadlineSeconds`), `K8S_JWT_SETUP_WINDOW_TOO_SHORT`
 (an authored `setupSeconds` below the need), `K8S_VIEWER_SOURCE_PORTS` (sockets from one source to one edge
-address above 60% of `controllerPortRange`), `K8S_FORWARD_MIGRATION_BUDGET_UNDECLARED` (a forward restore
-without binding `migration.largestRelationBytes`), `K8S_EVIDENCE_STORE_TOO_SMALL` (`store.capacityBytes`
+address above 60% of `controllerPortRange`), `K8S_EVIDENCE_STORE_TOO_SMALL` (`store.capacityBytes`
 below the trace and log bounds plus preallocation) and the workstation checks (`TMPDIR` at most 60 characters,
 free space). `campaign.py apply` runs the same preflight first. A plan sets the catch-up deadline
 (`workload.catchupGate.deadlineSeconds`, default 3600) to what it is prepared to wait: the grant carries
@@ -1079,8 +1078,7 @@ serving-role isolation; evaluator catch-up is the campaign's own gate.
 
 To reuse a fixture across fresh standard namespaces, add `--fixture reuse` to `experiment.py
 standard`. The harness computes the fixture key (`m7-joined/fixture_catalog.py`: tenant count,
-`--fixture-seed NAME`, the core migrations tree at the image's core commit, the application and
-PostgreSQL image ids, the input transport, the populated-history spec and, for a K-bound
+`--fixture-seed NAME`, the PostgreSQL major version, the input transport, the populated-history spec and, for a K-bound
 transport, evaluator K) and looks it up in the local catalog (`$NS_FIXTURE_CATALOG`, default
 `/mnt/data/nightscout-workspace/artifacts/fixtures/catalog.json`, outside Git). On a hit the case
 restores that fixture: the controller creates the seed's Secrets, binds the retained handles in the
@@ -1090,11 +1088,11 @@ and primes on four labelled claims (`--storage-class`, `--snapshot-class`), stop
 snapshots the claims through CSI, sets their contents to Retain under the `nightscout.org/fixture`
 label, writes the handles, the original Secrets and the key to a private catalog directory, and
 registers it, then prepares the restore. `--fixture build` can build the seed ahead of time.
-A writer-driven case prefers an exact key. It can also reuse a seed from an ancestor core commit
-with the same tenant count, seed, history specification, transport and PostgreSQL image. A
-forward restore runs the provision Job's ordinary migrations and records the bootstrap result
-in `fixture-forward.json` before starting serving roles. Writer-driven fixtures can be used at
-different evaluator replica counts. Cleanup deletes the namespace and the run's
+The key holds no image: a restore under a later image runs the provision Job's ordinary start (`migrate up`
+against the database's applied-migrations record, then the converged bootstrap) and readiness decides. An entry
+the start refused is recorded against that image with `fixture_catalog.Catalog.refuse` (by whoever saw the provision Job refuse it; nothing on Kubernetes calls it yet) and is a miss for it; the
+next build replaces it (the old directory stays in the record as `replaces`; end its snapshots with
+`fixture_copy.py delete`). Writer-driven fixtures can be used at different evaluator replica counts. Cleanup deletes the namespace and the run's
 labelled contents; `fixture_copy.py delete DIR CONTEXT` ends the fixture (the CSI driver deletes
 the provider snapshots) and retires its catalog entry. `python3 m7-joined/fixture_catalog.py list`
 shows the catalog. Snapshots and restored volumes are billed storage.

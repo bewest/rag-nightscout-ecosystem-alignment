@@ -11,8 +11,7 @@ allowance) and reports, per case: the derived work grant against the controller'
 eligibility, the JWT setup window, the viewer sockets per source address against the port range, the evidence
 store's volume against the trace and log bounds, and the workstation's TMPDIR and disk. `case` replays the same
 refusals against a prepared case directory (or the files of a collected attempt), using the deadlines that case
-was actually given, and adds what only a render knows: a forward schema migration without a declared budget,
-which images do not come from the campaign's private registry, and whether the grant outside the points holds
+was actually given, and adds what only a render knows: which images do not come from the campaign's private registry, and whether the grant outside the points holds
 the case's own seed (its writes and its verification, from the planned document count: budget.seed). `prepull` renders a DaemonSet that pulls
 every image onto the campaign's node pools before the paid window opens. `mirror` lists each image pulled from
 outside the private registry with its private target and the `crane copy` command (printed, never run).
@@ -38,7 +37,6 @@ GIB = 1024**3
 # The transient SeaweedFS store preallocated two seven-volume collections: a 20 GiB claim had 4.50 GiB free
 # before any evidence was written (paid ladder 2026-11-24). `store.preallocationBytes` replaces it.
 STORE_PREALLOCATION_BYTES = 16 * GIB
-MIGRATION_BUDGET_ENV = 'NS_MIGRATION_INDEX_BUILD_TIMEOUT_MS'   # deploy nightscout.libsonnet, from migration.largestRelationBytes
 
 
 def stamp(value):
@@ -191,22 +189,6 @@ def rendered_images(case):
     return sorted(found)
 
 
-def migration_budget(case):
-    """The bootstrap container's declared migration budget in the rendered provision Job, or None."""
-    stage = Path(case, 'stages/provision.json')
-    if not stage.is_file():
-        return None
-    for item in document(stage)['items']:
-        spec = item.get('spec', {}).get('template', {}).get('spec', {})
-        for container in spec.get('initContainers', []) + spec.get('containers', []):
-            if container['name'] != 'bootstrap':
-                continue
-            for env in container.get('env', []):
-                if env['name'] == MIGRATION_BUDGET_ENV:
-                    return int(env['value'])
-    return None
-
-
 def case(directory, *, port_range=None, window_seconds=None, require_private=False, seed_census_before_load=None):
     """Replay the render-time refusals against a prepared or collected case, at the deadlines it was given."""
     d = Path(directory)
@@ -267,12 +249,6 @@ def case(directory, *, port_range=None, window_seconds=None, require_private=Fal
     report['viewerPorts'] = ports = budget.ports(sockets, 1, 1, port_range)
     if 'refusal' in ports:
         report['refusals'].append(ports['refusal'])
-    if fixture.get('forward'):
-        declared = migration_budget(d)
-        report['forwardMigration'] = {'seededFrom': fixture['forward'].get('seededFrom'), 'target': fixture['forward'].get('target'),
-                                      'declaredBudgetMs': declared}
-        if declared is None:
-            report['refusals'].append({'code': 'K8S_FORWARD_MIGRATION_BUDGET_UNDECLARED'})
     private = registry(control['candidate']['app'])
     images = rendered_images(d)
     report['images'] = {'privateRegistry': private, 'references': images,

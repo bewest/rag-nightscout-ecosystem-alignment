@@ -1310,6 +1310,9 @@ def platform_failure_observation(d):
     return {'status': 'UNMEASURED', 'reason': 'DIAGNOSTIC_READ_FAILED'}
 
 
+MIGRATE_REFUSALS=re.compile('MIG_UNKNOWN|MIG_DRIFT|MIG_HISTORY')
+
+
 @contextlib.contextmanager
 def deployment_stage(d, stages, name):
     """Persist entry before effects; preserve the first failure through cleanup."""
@@ -1330,6 +1333,13 @@ def deployment_stage(d, stages, name):
             "code":code if re.fullmatch(r"M7_[A-Z0-9_]+",code) else "M7_DEPLOYMENT_STAGE_FAILED",
             "failureType":type(error).__name__,
             "returncode":getattr(error,"returncode",None)})
+        if name == 'bootstrap':
+            # A `migrate up` refusal of the restored database's applied-migrations record: keep the product's own
+            # code (a fixed whitelist, nothing else from the log) so the runner can mark the fixture refused.
+            try:
+                found=MIGRATE_REFUSALS.search(compose(d,'logs','--no-color','--no-log-prefix','--tail','200','bootstrap',timeout=20))
+                if found:row['migrateRefusal']=found.group(0)
+            except Exception:pass
         if name == 'platform-verify':
             row['verificationDiagnostic'] = platform_failure_observation(d)
         try:

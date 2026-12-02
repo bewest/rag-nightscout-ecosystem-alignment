@@ -37,26 +37,21 @@ def resolve_image(reference, inspect=None):
     inspect = inspect or (lambda ref: json.loads(subprocess.check_output(['docker', 'image', 'inspect', ref], timeout=30))[0])
     spec = inspect(reference)
     labels = (spec.get('Config') or {}).get('Labels') or {}
-    return {'reference': reference, 'imageId': spec['Id'],
+    return {'reference': reference, 'imageId': spec['Id'], 'env': (spec.get('Config') or {}).get('Env') or [],
             'core': labels.get('org.opencontainers.image.revision'), 'deploy': labels.get('org.nightscout.deploy.revision')}
 
 
-def fixture_key(template_case, profile_path, *, app_image, postgres_image=None, core=None, binding_extra=None,
-                seed='default', inspect=None):
-    """The fixture key of the case `prepare` would materialize from the same inputs."""
+def fixture_key(template_case, profile_path, *, postgres_image=None, binding_extra=None, seed='default', inspect=None):
+    """The fixture key of the case `prepare` would materialize from the same inputs: what the data is."""
     import fixture_catalog
     template_case = template_case.resolve()
     profile = k.document(profile_path)
-    control = k.document(template_case/'lifecycle-input.json')
     inputs = k.document(template_case/'binding-inputs.json')
     if binding_extra:
         inputs.update(k.document(Path(binding_extra)))
-    app = resolve_image(app_image, inspect)
     postgres = resolve_image(postgres_image or inputs['images']['postgres'], inspect)
-    k.need(app['core'], 'FIXTURE_IMAGE_CORE_REVISION_REQUIRED')
     return fixture_catalog.key(
-        tenants=profile['population']['provisionedTenants'], image=app['imageId'], postgres_image=postgres['imageId'],
-        schema=fixture_catalog.schema((core or Path(control['coreRepository'])).resolve(), app['core']),
+        tenants=profile['population']['provisionedTenants'], postgres_major=fixture_catalog.postgres_major(postgres['env']),
         transport=inputs.get('inputTransport', 'pgstream'), seed=seed, history=profile.get('history'),
         evaluator_slices=inputs.get('slices', {}).get('evaluator', 1))
 
@@ -73,7 +68,7 @@ def connector_group(profile):
     return group
 
 
-def continuation_capture(catalog, child, target_core):
+def continuation_capture(catalog, child):
     """Restore the recorded parent read-only, then write a separately keyed capture from its cloned claims."""
     import fixture_catalog
     import history_continuation
@@ -91,13 +86,8 @@ def continuation_capture(catalog, child, target_core):
            and entry['key'] == parent_key, 'CONTINUATION_PARENT_MISMATCH')
     chosen = fixture_copy.selection('restore', record['directory'])
     child = dict(child, snapshotNames={part: 'child-' + name for part, name in fixture_copy.SNAPSHOTS.items()})
-    origin = fixture_copy.bootstrap_origin(manifest, record)
-    if origin is not None and origin != target_core:
-        child['bootstrapSeedCore'] = origin
     chosen.update(key=parent_key, digest=parent_digest, captureAs=child,
                   parentSnapshotHandles=record['identity']['providerSnapshots'])
-    if parent_key != entry['key']:
-        chosen['forward'] = fixture_copy.forward_selection(manifest, origin, target_core)
     fixture_copy.check_history_source(chosen, spec, manifest)
     return chosen
 
@@ -154,23 +144,23 @@ def keyed(action, template_case, binding, profile_path, output, *, seed='default
     output = output.resolve()
     catalog = catalog or fixture_catalog.Catalog()
     key = fixture_key(template_case, profile_path, seed=seed, **{name: options.get(name) for name in
-                      ('app_image', 'postgres_image', 'core', 'binding_extra', 'inspect')})
+                      ('postgres_image', 'binding_extra', 'inspect')})
+    image = resolve_image(options['app_image'], options.get('inspect'))['imageId']
     following = options.get('next_points') or []
     if following:
         k.need(action == 'reuse', 'WORKLOAD_POINTS_REQUIRE_TRAFFIC_CASE')
         point_profiles(k.document(profile_path), following)
-    hit = catalog.lookup(key, 'kubernetes')
-    # No reuse crosses images (execution log, "Ruling, fixture identity is the data spec", 2026-12-02, item 3): the key
-    # carries the application image, so a lookup either hits this image's fixture or builds one.
+    # The key is what the data is (execution log, "Ruling, fixture identity is the data spec", 2026-12-02); a copy
+    # this image's ordinary start refused (`catalog.refuse`) is a miss for it.
+    hit = catalog.lookup(key, 'kubernetes', image)
     lookup = 'hit' if hit else 'miss'
     if not hit:
         seed_case = output if action == 'build' else output.with_name(output.name + '-seed')
-        directory = catalog.reserve(key, 'kubernetes')
+        directory = catalog.reserve(key, 'kubernetes', image)
         try:
             chosen = dict(fixture_copy.selection('seed', directory, storage_class, snapshot_class, postgres_size), key=key)
             if (key.get('history') or {}).get('continuation'):
-                image = resolve_image(options['app_image'], options.get('inspect'))
-                chosen = continuation_capture(catalog, chosen, image['core'])
+                chosen = continuation_capture(catalog, chosen)
             # A seed has no load stage; the writer volume is reserved for the traffic case.
             seed_options = {key: value for key, value in options.items() if key not in ('writer_publication', 'next_points', 'window_seconds')}
             prepare(template_case, binding, profile_path, seed_case, fixture=chosen, **seed_options)
@@ -357,12 +347,6 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
     if binding_extra:
         # Extra binding inputs (e.g. roleEnv on a binding that supports it), merged last.
         binding_inputs.update(k.document(Path(binding_extra)))
-    if fixture and fixture.get('forward'):
-        # A forward restore runs the candidate's schema migrations at provision. Their statement budget is derived
-        # by the binding from the declared size of the largest relation; without it the bootstrap default applies
-        # (a 13 GB relation needed 59.6 s against 10 s, paid ladder 2026-11-24).
-        k.need(type((binding_inputs.get('migration') or {}).get('largestRelationBytes')) is int,
-               'FORWARD_MIGRATION_BUDGET_UNDECLARED', 'UNMEASURED')
     # The native load Job is appended after the deployment render. Apply the same
     # named requests and explicit limits as the binding uses for its containers.
     for name, field in (('k6', 'resources'), ('artifact-exporter', 'exporterResources'), ('wait-for-jobs', 'waiterResources')):
@@ -410,13 +394,6 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
     if fixture:
         if 'key' in fixture:
             key = fixture['key']
-            if fixture.get('forward'):
-                forward = fixture['forward']
-                immediate = forward.get('sourceCore', forward['seededFrom'])
-                k.need(forward['target'] == app['core'] and
-                       fixture_copy.can_migrate_forward(core, immediate, app['core']) and
-                       ('sourceCore' not in forward or fixture_copy.can_migrate_forward(core, forward['seededFrom'], immediate)),
-                       'FIXTURE_FORWARD_ANCESTRY')
             k.need(key['tenants'] == tenants and key['transport'] == transport and
                    key.get('evaluatorSlices', 1) == (fixture_copy.evaluator_slices(inventory) if 'evaluatorSlices' in key else 1),
                    'FIXTURE_KEY_CASE_MISMATCH')
