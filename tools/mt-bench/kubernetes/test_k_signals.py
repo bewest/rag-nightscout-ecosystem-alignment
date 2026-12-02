@@ -92,6 +92,20 @@ class Bands(unittest.TestCase):
         self.assertEqual(self.split(None)['byTag']['verdict'], 'UNMEASURED')
 
 
+class SteadyWal(unittest.TestCase):
+    def test_the_cohort_span_is_left_out_and_full_page_images_are_shown_beside_the_pieces(self):
+        import wal_lsn
+        with tempfile.TemporaryDirectory() as tmp:
+            lsn, stm = Path(tmp) / 'wal.jsonl', Path(tmp) / 'statements.jsonl'
+            # 100 B/s outside the cohort span (40-60 s), 1,000 B/s inside it
+            lsn.write_text(''.join(json.dumps({'at': t, 'lsn': '0/%X' % (100 * t + (900 * (min(t, 60) - 40) if t > 40 else 0))}) + '\n'
+                                   for t in range(0, 101, 10)))
+            stm.write_text(''.join(json.dumps({'at': t, 'rows': [{'walFpi': 5 if t < 70 else 25}]}) + '\n' for t in range(0, 101, 10)))
+            out = wal_lsn.steady(lsn, 0, 100, [(40, 60)], stm)
+        self.assertEqual((out['verdict'], out['bytesPerSecond'], [p['fullPageImages'] for p in out['pieces']]), ('OBSERVED', 100.0, [0, 20]))
+        self.assertEqual(out['seconds'], 80.0)
+
+
 class Rows(unittest.TestCase):
     def test_per_slice_rows_carry_k_served_watched_rate_elu_cpu_and_stage_p95_with_n(self):
         rows = k_signals.slice_rows(Fake(), WINDOW, {'byTenant': {DEEP: 0, SHALLOW: 0}})

@@ -24,7 +24,9 @@ when a restart segment ran, so the restart is not in the steady figures.
   blockReads       <load>/metrics-tsdb.tar via metrics-snapshot.json (labMetrics; postgres_exporter pg_stat_database):
                    increase of blks_read and blks_hit per database over the window
   connections      the same snapshot: pg_stat_database_numbackends per database, max and mean over the window
-  wal              <load>/wal-lsn.jsonl (wal_lsn.py): an LSN difference, pg_current_wal_lsn() read by the controller
+  wal              <load>/wal-lsn.jsonl (wal_lsn.py): `steady` is the same difference with the cohort load's span left out and
+                   the full-page-image counts shown beside it (statements.jsonl); the whole-window figure includes both.
+                   An LSN difference, pg_current_wal_lsn() read by the controller
                    every 10 s; the exporter has no pg_stat_wal
   connectorPolls   <load>/upstream-counters.jsonl (connectors/stage.py): the synthetic upstream's request counter read
                    when scoring starts and at collection; requests to the source, not a per-connector poll count
@@ -172,6 +174,13 @@ def steady_window(load):
     if isinstance(cut, (int, float)) and start < cut < end:
         end, basis = cut, 'controller load window, cut at the rolling restart'
     return {'basis': basis, 'start': start, 'end': end, 'seconds': round(end - start, 3)}
+
+
+def cohort_span(load):
+    """[(start, end)] epoch seconds of the cohort load (cohort-move.json), to leave out of a steady WAL figure."""
+    result = (read(load / 'cohort-move.json') or {}).get('result') or {}
+    lo, hi = result.get('startedAtMs'), result.get('loadEndedAtMs')
+    return [(lo / 1000, hi / 1000)] if isinstance(lo, (int, float)) and isinstance(hi, (int, float)) and hi > lo else []
 
 
 def role_usage(samples, window):
@@ -373,7 +382,9 @@ def point_signals(case_dir, load, local, tags=None, selected=frozenset()):
                                              (read(load / 'before.json') or {}).get('namespace', {}).get('name'), window, local)
                           or role_usage(Path(case_dir) / 'observer' / 'samples.jsonl', window)),
             'blockReads': blocks, 'connections': connections,
-            'wal': wal_lsn.over(load / wal_lsn.FILE, window['start'], window['end']),
+            'wal': dict(wal_lsn.over(load / wal_lsn.FILE, window['start'], window['end']),
+                        steady=wal_lsn.steady(load / wal_lsn.FILE, window['start'], window['end'], cohort_span(load),
+                                              load / 'statements.jsonl')),
             'connectorPolls': connector_polls(load / 'upstream-counters.jsonl'),
             'followerLag': follower_lag(load / 'connector-score.json'),
             **selected_signals(load, selected, window),
