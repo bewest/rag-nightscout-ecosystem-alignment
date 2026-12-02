@@ -228,11 +228,107 @@ except RuntimeError as e:
 print(json.dumps(out))
 '''
         got = json.loads(in_lane(self.lane, code).stdout)
-        self.assertEqual(got['reconnected_after_three_failures'], [1, 30])
+        self.assertEqual(got['reconnected_after_three_failures'], [1, 70])   # back-off 10, 20, 40
         self.assertEqual(got['step_asked_again'], ['done', 2])
         self.assertEqual(got['real_failure'], 'real failure')
         self.assertEqual(got['deadline'][0], 'STORE_FORWARD_NOT_READY')
         self.assertGreaterEqual(got['deadline'][1], 60)
+
+    # Rescue opens its own bounded forward and never holds up retirement; resume re-attaches idempotently; timers persist.
+    def test_rescue_uses_a_fresh_forward_and_records_lost_evidence_when_the_copy_fails(self):
+        code = '''
+import run
+from datetime import datetime, timedelta, timezone
+t0 = datetime(2026, 12, 2, tzinfo=timezone.utc)
+saved, events = {}, []
+run.fleet.now = lambda: t0
+run.fleet.stamp = lambda: 'T'
+run.fleet.read = lambda name: {'retireAt': (t0 + timedelta(minutes=30)).isoformat()}
+run.fleet.save = lambda name, value: saved.__setitem__(name, value)
+class T:
+    def __init__(self, name): self.name = name
+    def stop(self): events.append('stop ' + self.name)
+    def keep(self): events.append('keep ' + self.name)
+run.port_forward = lambda: T('fresh')
+out = {}
+launcher = T('launcher')
+run.do = lambda *a, **k: events.append('copy')
+run.rescue_before_retire('o', launcher)
+out['ok'] = [events[:], sorted(saved)]
+events.clear(); saved.clear()
+def failing(*a, **k): raise TimeoutError('slow')
+run.do = failing
+run.rescue_before_retire('o', launcher)          # does not raise: retirement goes on
+out['lost'] = [events[:], sorted(saved)]
+print(json.dumps(out))
+'''
+        got = json.loads(in_lane(self.lane, code).stdout)
+        self.assertEqual(got['ok'][0], ['stop launcher', 'keep fresh', 'copy', 'stop fresh'])
+        self.assertEqual(got['ok'][1], ['evidence-rescue.json'])
+        self.assertEqual(got['lost'][0], ['stop launcher', 'keep fresh', 'stop fresh'])
+        self.assertEqual(got['lost'][1], ['emergency-pickup-error.json', 'evidence-lost.json'])
+
+    def test_resume_refuses_an_unapplied_run_and_otherwise_attends_without_applying_and_concludes(self):
+        code = '''
+import run
+from pathlib import Path
+out = {}
+run.preflight = lambda o: {'caseDeadlineSeconds': 100}
+run.port_in_use = lambda: False
+calls = []
+run.attend = lambda o, m, d, apply: calls.append(('attend', apply)) or 'scored'
+run.conclude = lambda c: calls.append(('conclude', c.isoformat()))
+run.fleet.read = lambda name: {'cutoffUtc': '2026-12-02T20:00:00+00:00'}
+D = run.D
+for name in ('armed.json', 'apply.log', 'observation-ended'):
+    (D / name).unlink(missing_ok=True)
+try:
+    run.resume(Path('r'))
+    out['unapplied'] = 'no error'
+except AssertionError as e:
+    out['unapplied'] = str(e)
+(D / 'armed.json').write_text('{}'); (D / 'apply.log').write_text(''); (D / 'observation-ended').write_text('')
+out['result'] = run.resume(Path('r'))
+out['calls'] = calls
+out['marker_removed'] = not (D / 'observation-ended').exists()
+run.port_in_use = lambda: True
+try:
+    run.resume(Path('r'))
+    out['busy'] = 'no error'
+except AssertionError as e:
+    out['busy'] = str(e)
+print(json.dumps(out))
+'''
+        lane = self.fresh('l-resume')
+        shutil.copytree(self.lane, lane, ignore=shutil.ignore_patterns('render'))
+        got = json.loads(in_lane(lane, code).stdout)
+        self.assertEqual(got['unapplied'], 'RESUME_RUN_NOT_APPLIED')
+        self.assertEqual(got['result'], 'scored')
+        self.assertEqual(got['calls'], [['attend', False], ['conclude', '2026-12-02T20:00:00+00:00']])
+        self.assertTrue(got['marker_removed'])
+        self.assertEqual(got['busy'], 'RESUME_PORT_IN_USE_STOP_THE_OLD_FORWARD')
+
+    def test_retire_and_hard_stop_timers_are_persistent(self):
+        code = '''
+import fleet
+from datetime import datetime, timedelta, timezone
+t0 = datetime(2026, 12, 2, tzinfo=timezone.utc)
+argvs = []
+fleet.baseline = lambda: None
+fleet.now = lambda: t0
+fleet.read = lambda name: {'rates': {n: 0.1 for n in fleet.SHAPES}}
+fleet.save = lambda name, value: None
+fleet.cmd = lambda argv, timeout=90: argvs.append(argv) or ''
+fleet.active_timer = lambda suffix: True
+fleet.arm((t0 + timedelta(hours=3)).isoformat())
+print(json.dumps([a for a in argvs if a[0] == 'systemd-run']))
+'''
+        lane = self.fresh('l-timers')
+        shutil.copytree(self.lane, lane, ignore=shutil.ignore_patterns('render'))
+        rows = json.loads(in_lane(lane, code).stdout.strip().splitlines()[-1])
+        self.assertEqual(len(rows), 2)
+        for row in rows:
+            self.assertIn('--timer-property=Persistent=true', row)
 
     # Retirement timers: the arithmetic attempt 1 used (offline-controls/red-green.log) and the arming.
     def test_timers_active_with_room_pass_and_each_defect_is_refused(self):

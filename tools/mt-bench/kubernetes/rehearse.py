@@ -5,6 +5,7 @@
   rehearse.py diff A_DIR B_DIR                           which rendered files differ (ignoring nothing)
   rehearse.py fit CASE.json OUT --live CONTEXT          requests summed against allocatable, with the stated headroom (a report)
   rehearse.py run CASE.json OUT --context C              prepaid or kind: store, controller, collection, retirement and absence
+  rehearse.py resume CASE.json OUT --context C           re-attach to a run whose runner was killed (same OUT; idempotent)
 
 `render` and `fit` without --live create nothing and call nothing. `fit --live` only reads (`kubectl get nodes`,
 `get pods -A`). `run` creates Kubernetes objects and exists for the live phase.
@@ -206,6 +207,21 @@ class Forward:
         if not self.alive():
             self.ensure()
 
+    def hold(self, give_up, clock=None, sleep=None):
+        """`ensure` repeated with back-off (10, 20, 40, 60 s) until the tunnel answers or `give_up` (a clock reading,
+        the run's own deadline) passes: a forward outage of minutes costs attempts, not the run. The evidence stays in the
+        in-cluster store meanwhile."""
+        import time
+        clock, sleep, pause = clock or time.monotonic, sleep or self.sleep, 10
+        while True:
+            try:
+                return self.ensure()
+            except RuntimeError as error:
+                if str(error) != 'STORE_FORWARD_NOT_READY' or clock() >= give_up:
+                    raise
+                sleep(pause)
+                pause = min(60, pause * 2)
+
     def stop(self):
         if self.process and self.process.poll() is None:
             self.process.terminate()
@@ -226,7 +242,7 @@ def shell(argv, data=None, env=None):
     return done.stdout
 
 
-def run_prepaid(case, out, context, port=None):
+def run_prepaid(case, out, context, port=None, resume=False):
     """Live: the prepaid target (the store and controller on the two named nodes) or a kind target (a local kind
     context, no request fit). Always retires what it created."""
     import prepaid
@@ -239,32 +255,47 @@ def run_prepaid(case, out, context, port=None):
     if kind == 'kind':
         need(context.startswith('kind-') and {'storeNamespace', 'pullSecretSource'} <= set(case['target']), 'RUN_KIND_TARGET')
         report = {'verdict': 'NOT-APPLICABLE', 'target': 'kind', 'context': context}
+    elif resume:
+        report = {'verdict': 'RESUME'}
     else:
         report = fit(case, out, kube_reader(context))
-    env = {'NS_EVIDENCE_ENDPOINT': 'http://127.0.0.1:%d' % port, 'NS_EVIDENCE_BUCKET': case['campaign'],
-           'NS_EVIDENCE_ACCESS_KEY': secrets.token_hex(15), 'NS_EVIDENCE_SECRET_KEY': secrets.token_hex(32),
-           'NS_EVIDENCE_REGION': 'us-east-1', 'NS_EVIDENCE_ADDRESSING': 'path'}
+    keys = Path(out)/'store-env.private.json'   # the run's throwaway synthetic store keys; resume reads the same ones
+    if resume:
+        env = json.loads(keys.read_text())
+    else:
+        env = {'NS_EVIDENCE_ENDPOINT': 'http://127.0.0.1:%d' % port, 'NS_EVIDENCE_BUCKET': case['campaign'],
+               'NS_EVIDENCE_ACCESS_KEY': secrets.token_hex(15), 'NS_EVIDENCE_SECRET_KEY': secrets.token_hex(32),
+               'NS_EVIDENCE_REGION': 'us-east-1', 'NS_EVIDENCE_ADDRESSING': 'path'}
+        Path(out).mkdir(parents=True, exist_ok=True)
+        keys.write_text(json.dumps(env))
+        keys.chmod(0o600)
     forward = Forward(context, case['target']['storeNamespace'], port, log=Path(out)/'forward.log')
+    import time
+    try:   # the run's own deadline, from the rendered manifest prepaid.run reads (an unrendered OUT: six hours)
+        window = json.loads((Path(out)/'campaign.json').read_bytes())['caseDeadlineSeconds'] + 900
+    except (OSError, ValueError, KeyError):
+        window = 6 * 3600
+    give_up = time.monotonic() + window
+    sh = through_forward(shell, forward, give_up=give_up)
+    return prepaid.run(case, out, context, sh, report, store_env=env, forward=forward, resume=resume)
 
-    sh = through_forward(shell, forward)
-    return prepaid.run(case, out, context, sh, report, store_env=env, forward=forward)
 
-
-def through_forward(run, forward, tries=3):
+def through_forward(run, forward, tries=3, give_up=None):
     """`run(argv, data, env)` for the workstation's campaign.py calls with the store tunnel kept up: the tunnel is
     restored before each call, and a status, collect or close call that fails while the tunnel is down is asked again
     (a killed port-forward mid-call). `apply` creates objects and is never repeated."""
     def sh(argv, data=None, env=None):
         call = 'campaign.py' in ' '.join(map(str, argv[:3]))
+        restore = (lambda: forward.hold(give_up)) if give_up is not None else forward.ensure
         if call and forward.process is not None:
-            forward.ensure()
+            restore()
         for attempt in range(tries):
             try:
                 return run(argv, data, env)
             except RuntimeError:
                 if not call or forward.process is None or forward.alive() or attempt == tries - 1 or str(argv[3]) == 'apply':
                     raise
-                forward.ensure()
+                restore()
     return sh
 
 
@@ -321,6 +352,9 @@ def main(argv=None):
     a = s.add_parser('fit'); a.add_argument('case', type=Path); a.add_argument('out', type=Path); a.add_argument('--live', metavar='CONTEXT', required=True, help='read-only: get nodes, get pods -A')
     a = s.add_parser('run'); a.add_argument('case', type=Path); a.add_argument('out', type=Path); a.add_argument('--context', required=True)
     a.add_argument('--store-port', type=int, default=STORE_PORT, help='local port of the evidence-store port-forward (default %(default)s); one per concurrent lane')
+    a = s.add_parser('resume', help='re-attach to a run whose runner was killed: same store keys, forward reopened, collect and retire')
+    a.add_argument('case', type=Path); a.add_argument('out', type=Path); a.add_argument('--context', required=True)
+    a.add_argument('--store-port', type=int, default=STORE_PORT)
     a = s.add_parser('diff'); a.add_argument('a', type=Path); a.add_argument('b', type=Path); a.add_argument('--normalize', action='store_true')
     a.add_argument('--rename', metavar='OLD=NEW', help='B names NEW where A names OLD (campaign id, controller digest)', action='append', default=[])
     args = p.parse_args(argv)
@@ -330,6 +364,10 @@ def main(argv=None):
         return 0
     if args.action == 'run':
         record = run_prepaid(case_file.load(args.case), args.out, args.context, port=args.store_port)
+        print(json.dumps(record, indent=1))
+        return 0 if (record.get('finalStatus') or {}).get('state') == 'scored' else 1
+    if args.action == 'resume':
+        record = run_prepaid(case_file.load(args.case), args.out, args.context, port=args.store_port, resume=True)
         print(json.dumps(record, indent=1))
         return 0 if (record.get('finalStatus') or {}).get('state') == 'scored' else 1
     if args.action == 'fit':

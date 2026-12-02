@@ -9,6 +9,9 @@ that file and its render; nothing is read from an earlier attempt.
       prepare, then run every offline admission check the live run makes first, and compare the local controller image's
       core and deploy labels with the case's commits. FILE, if given, is checked against the
       case instead of the derived admission (a prior attempt's admission is refused).
+  paid_launcher.py resume LANE
+      re-attach to an armed, applied run after a launcher kill or a workstation reboot: reopen the store forward and
+      continue collecting from where it stopped. Idempotent; it creates no pool and applies nothing again.
   paid_launcher.py launch CASE LANE --cutoff ISO [--controller-image ...]
       prepare, then exec LANE/run.py. Calls the provider and creates cluster objects: the live phase only.
 
@@ -168,9 +171,16 @@ def main(argv=None):
             p.add_argument('--admission')
         if name == 'launch':
             p.add_argument('--cutoff', required=True)
+    sub.add_parser('resume').add_argument('lane')
     args = parser.parse_args(argv)
     try:
-        if args.action == 'prepare':
+        if args.action == 'resume':
+            # An armed, applied run whose launcher was killed or whose workstation rebooted: the lane is already prepared,
+            # so nothing is rendered again; run.py reopens the store forward and continues collecting (idempotent).
+            lane = Path(args.lane)
+            refuse((lane / 'armed.json').is_file() and (lane / 'apply.log').is_file(), 'RESUME_RUN_NOT_APPLIED')
+            os.execv(sys.executable, [sys.executable, '-B', str(lane / 'run.py'), '--output', str(lane / 'render'), '--resume'])
+        elif args.action == 'prepare':
             prepare(args.case, args.lane, args.controller_image)
             print(json.dumps({'lane': args.lane}))
         elif args.action == 'dry':

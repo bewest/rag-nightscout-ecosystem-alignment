@@ -136,7 +136,7 @@ def arm(cutoff):
     for suffix, when, action in [('retire', retire, 'teardown'), ('hardstop', backup, 'retire-pools')]:
         unit = UNIT + '-' + suffix
         cmd(['systemd-run', '--user', '--unit=' + unit, '--on-calendar=' + when.strftime('%Y-%m-%d %H:%M:%S UTC'),
-             '--timer-property=AccuracySec=1s', '/usr/bin/python3', '-B', str(Path(__file__).resolve()), action])
+             '--timer-property=AccuracySec=1s', '--timer-property=Persistent=true', '/usr/bin/python3', '-B', str(Path(__file__).resolve()), action])
         assert active_timer(suffix)
     save('armed.json', {'utc': opening.isoformat(), 'retireAt': retire.isoformat(),
                         'backupAt': backup.isoformat(), 'absenceBy': hard.isoformat(),

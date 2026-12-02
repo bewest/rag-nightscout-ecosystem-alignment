@@ -163,7 +163,7 @@ class StorePort(unittest.TestCase):
     def test_run_takes_the_store_port_and_defaults_to_18426(self):
         from unittest.mock import patch
         seen = []
-        with patch.object(prepaid, 'run', side_effect=lambda case, out, ctx, sh, report, store_env, forward:
+        with patch.object(prepaid, 'run', side_effect=lambda case, out, ctx, sh, report, store_env, forward, resume=False:
                           seen.append((store_env['NS_EVIDENCE_ENDPOINT'], forward.argv[-2:])) or {'finalStatus': {'state': 'scored'}}), \
                 patch.object(case_file, 'load', side_effect=lambda path: self.case):
             with tempfile.TemporaryDirectory() as tmp:
@@ -248,6 +248,22 @@ class Run(unittest.TestCase):
         self.assertTrue(deletes[0].split()[2].startswith('ns-synth-b1-ladder-a1') and deletes[1].split()[2] == 'b1-store')
         self.assertTrue((self.out/'absence.json').is_file())
         self.assertEqual(prepaid.json.loads(self.out.joinpath('campaign.json').read_text())['nodePools'], [])
+
+    def test_resume_creates_and_applies_nothing_and_still_collects_and_retires(self):
+        first = Fake(fail_on='create-bucket')
+        with self.assertRaisesRegex(RuntimeError, 'boom'):
+            self.go(first)           # the runner "dies" after state is written; the namespace is then present again
+        self.assertTrue((self.out/'resume-state.json').is_file())
+        run_id = 'ns-synth-b1-ladder-a1'
+        fake = Fake(present={run_id})
+        record = prepaid.run(self.case, self.out, 'ctx', fake, {}, store_env=self.env, sleep=lambda s: None, resume=True)
+        self.assertEqual(record['steps'], ['wait for seal', 'collect', 'close', 'retire'])
+        self.assertFalse([c for c in fake.calls if c.startswith(('create namespace', 'apply'))])
+        self.assertTrue(record['absence']['verified'])
+
+    def test_resume_refuses_a_run_that_never_started(self):
+        with self.assertRaisesRegex(prepaid.Absent, 'RESUME_RUN_NOT_STARTED'):
+            prepaid.run(self.case, self.out, 'ctx', Fake(), {}, store_env=self.env, sleep=lambda s: None, resume=True)
 
     def test_retirement_runs_when_a_stage_fails(self):
         fake = Fake(fail_on='create-bucket')

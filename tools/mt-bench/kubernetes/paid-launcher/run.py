@@ -179,13 +179,15 @@ def keep_tunnel(tunnel, give_up, sleep=time.sleep, now=None):
     A dropped tunnel is never a reason to retire the pools (maintainer ruling 4435af51e8): the run ends on completion,
     on its deadline or on an explicit stop."""
     now = now or fleet.now
+    pause = 10
     while True:
         try:
             return tunnel.keep()
         except RuntimeError as error:
             if str(error) != 'STORE_FORWARD_NOT_READY' or now() >= give_up:
                 raise
-            sleep(10)
+            sleep(pause)
+            pause = min(60, pause * 2)   # back-off 10, 20, 40, 60 s: an outage of minutes costs a few attempts
 
 
 def through_tunnel(tunnel, give_up, step, sleep=time.sleep, now=None):
@@ -203,25 +205,25 @@ def through_tunnel(tunnel, give_up, step, sleep=time.sleep, now=None):
 
 
 def rescue_before_retire(out, tunnel):
+    """Copy the evidence still in the in-cluster store before the pools retire. It opens its own fresh forward (the
+    launcher's is stopped first), bounded by RESCUE_SECONDS and the retire time. If the copy does not finish, the pools
+    retire anyway (spend wins) and `evidence-lost.json` records that the store's evidence was not copied."""
     stop = datetime.fromisoformat(fleet.read('armed.json')['retireAt'])
-    retry = None
+    fresh = None
     try:
-        pickup_timeout(stop, 10, RESCUE_SECONDS)
-        if not port_ready():
-            stop_tunnel(tunnel)
-            retry = port_forward()
-            retry_ready = time.monotonic() + pickup_timeout(stop, 10, 8)
-            while time.monotonic() < retry_ready and not port_ready():
-                time.sleep(1)
-        if not port_ready():
-            raise RuntimeError('EVIDENCE_STORE_FORWARD_UNAVAILABLE')
-        do('emergency-pickup.log', PY+[D/'run.py','--output',out,'--rescue'],
-           pickup_timeout(stop, 10, RESCUE_SECONDS))
+        window = pickup_timeout(stop, 10, RESCUE_SECONDS)
+        stop_tunnel(tunnel)
+        fresh = port_forward()
+        keep_tunnel(fresh, fleet.now() + timedelta(seconds=min(30, max(1, window // 4))))
+        do('emergency-pickup.log', PY+[D/'run.py','--output',out,'--rescue'], pickup_timeout(stop, 10, RESCUE_SECONDS))
+        fleet.save('evidence-rescue.json', {'utc':fleet.stamp(), 'result':'copied'})
     except Exception as error:
         fleet.save('emergency-pickup-error.json', {'utc':fleet.stamp(),'errorType':type(error).__name__})
+        fleet.save('evidence-lost.json', {'utc':fleet.stamp(), 'reason':type(error).__name__,
+                                          'note':'the in-cluster store was not copied before retirement; pools retired anyway'})
     finally:
-        if retry is not None:
-            stop_tunnel(retry)
+        if fresh is not None:
+            stop_tunnel(fresh)
 
 
 def retry_visible_pools(report, cutoff):
@@ -289,43 +291,70 @@ def run(out, cutoff):
         close_resources.observe()
         do('live-fit.log', PY+[D/'fit.py', out, '--live'], 90)
         do('dry-run.log', K+['apply','--dry-run=server','-f',out/'controller-render.json'], 60)
-        tunnel = port_forward()
-        try:
-            keep_tunnel(tunnel, datetime.fromisoformat(fleet.read('armed.json')['retireAt']))
-            check_timers(fleet.active_timer, fleet.read('armed.json'), fleet.now(), deadline+PICKUP_SECONDS-300)
-            do('apply.log', PY+[D/'launch_case.py', 'apply', manifest], 120)
-            return collect(manifest, tunnel)
-        except (Exception, KeyboardInterrupt):
-            rescue_before_retire(out, tunnel)
-            raise
-        finally:
-            stop_tunnel(tunnel)
+        return attend(out, manifest, deadline, apply=True)
     finally:
-        (D/'observation-ended').touch()
-        if (D/'armed.json').exists():
-            try:
-                fleet.teardown()
-            finally:
-                next_retry = 0
-                def check_absence():
-                    nonlocal next_retry
-                    seconds = int((cutoff - fleet.now()).total_seconds())
-                    if seconds < 1:
-                        return False
-                    with (D/'provider-close.log').open('ab') as log:
-                        try:
-                            result=subprocess.run(PY+[D/'verify-close.py'],stdout=log,stderr=subprocess.STDOUT,
-                                                  timeout=min(150, seconds))
-                        except subprocess.TimeoutExpired:
-                            return False
-                    if result.returncode == 0:
-                        return True
-                    if time.monotonic() >= next_retry and (D/'provider-close.json').is_file():
-                        retry_visible_pools(fleet.read('provider-close.json'), cutoff)
-                        next_retry = time.monotonic() + 60
+        conclude(cutoff)
+
+
+def conclude(cutoff):
+    """Retirement: the timers' work done now, then the provider's absence verified by the cutoff."""
+    (D/'observation-ended').touch()
+    if (D/'armed.json').exists():
+        try:
+            fleet.teardown()
+        finally:
+            next_retry = 0
+            def check_absence():
+                nonlocal next_retry
+                seconds = int((cutoff - fleet.now()).total_seconds())
+                if seconds < 1:
                     return False
-                left=(cutoff-fleet.now()).total_seconds()
-                wait_until(check_absence,max(1,left),'PROVIDER_CLEANUP_NOT_VERIFIED_BY_CUTOFF')
+                with (D/'provider-close.log').open('ab') as log:
+                    try:
+                        result=subprocess.run(PY+[D/'verify-close.py'],stdout=log,stderr=subprocess.STDOUT,
+                                              timeout=min(150, seconds))
+                    except subprocess.TimeoutExpired:
+                        return False
+                if result.returncode == 0:
+                    return True
+                if time.monotonic() >= next_retry and (D/'provider-close.json').is_file():
+                    retry_visible_pools(fleet.read('provider-close.json'), cutoff)
+                    next_retry = time.monotonic() + 60
+                return False
+            left=(cutoff-fleet.now()).total_seconds()
+            wait_until(check_absence,max(1,left),'PROVIDER_CLEANUP_NOT_VERIFIED_BY_CUTOFF')
+
+
+def attend(out, manifest, deadline, apply):
+    """The run proper: the store tunnel, the controller's apply (not on resume), then collection. A failure copies what
+    the store holds before the pools retire; a dropped tunnel is reconnected, never a reason to retire."""
+    tunnel = port_forward()
+    try:
+        keep_tunnel(tunnel, datetime.fromisoformat(fleet.read('armed.json')['retireAt']))
+        check_timers(fleet.active_timer, fleet.read('armed.json'), fleet.now(), deadline+PICKUP_SECONDS-300)
+        if apply:
+            do('apply.log', PY+[D/'launch_case.py', 'apply', manifest], 120)
+        return collect(manifest, tunnel)
+    except (Exception, KeyboardInterrupt):
+        rescue_before_retire(out, tunnel)
+        raise
+    finally:
+        stop_tunnel(tunnel)
+
+
+def resume(out, cutoff=None):
+    """Re-attach to an armed run after the launcher was killed or the workstation rebooted: reopen the store forward and
+    continue collecting from where it stopped. Idempotent: it never creates pools or applies the controller again, and
+    refuses a run that was never applied (its timers retire the pools). The cutoff is the original run's."""
+    m = preflight(out)
+    assert (D/'armed.json').exists() and (D/'apply.log').exists(), 'RESUME_RUN_NOT_APPLIED'
+    assert not port_in_use(), 'RESUME_PORT_IN_USE_STOP_THE_OLD_FORWARD'
+    cutoff = datetime.fromisoformat(cutoff or fleet.read('live-forecast.json')['cutoffUtc'])
+    (D/'observation-ended').unlink(missing_ok=True)
+    try:
+        return attend(out, out/'campaign.json', m['caseDeadlineSeconds'], apply=False)
+    finally:
+        conclude(cutoff)
 
 
 def node_loss_actor(stop):
@@ -435,15 +464,16 @@ def main(argv=None):
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--score', action='store_true')
     mode.add_argument('--rescue', action='store_true', help=argparse.SUPPRESS)
+    mode.add_argument('--resume', action='store_true', help='re-attach to an armed, applied run after a kill or reboot (idempotent)')
     args = parser.parse_args(argv)
     if args.rescue:
         rescue()
     elif args.score:
         return score(args.output)
     else:
-        if not args.cutoff:
+        if not args.cutoff and not args.resume:
             parser.error('Live runs require --cutoff')
-        outcome = run(args.output, args.cutoff)
+        outcome = resume(args.output, args.cutoff) if args.resume else run(args.output, args.cutoff)
         print(json.dumps({'nativeOutcome': outcome, 'providerRetired': True}))
         # The verdict is computed after the provider is retired: it reads only the collected evidence.
         return score(args.output) if outcome == 'scored' else 1

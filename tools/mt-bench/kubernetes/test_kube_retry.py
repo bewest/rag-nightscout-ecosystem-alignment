@@ -184,5 +184,28 @@ class Inject(unittest.TestCase):
         self.assertEqual(kube_retry.run(KUBE + ['get', 'pods'], runner=fake, capture_output=True).stdout, b'real')
 
 
+class Hold(unittest.TestCase):
+    def test_a_multi_minute_forward_outage_is_ridden_out_with_backoff_until_the_deadline(self):
+        clock, pauses = [0], []
+
+        def sleep(s):
+            pauses.append(s)
+            clock[0] += s
+        fails = [5]
+
+        def probe():
+            fails[0] -= 1
+            return fails[0] < 0
+        f = rehearse.Forward('ctx', 'ns', 1, spawn=lambda argv, out: Tunnel.Proc(True), probe=probe, sleep=lambda s: None, seconds=2)
+        f.hold(10**6, clock=lambda: clock[0], sleep=sleep)
+        self.assertEqual(pauses, [10, 20, 40, 60, 60])      # five failed ensures, then it answers
+        fails[0] = 10**9
+        clock[0], pauses[:] = 0, []
+        with self.assertRaisesRegex(RuntimeError, 'STORE_FORWARD_NOT_READY'):
+            f.hold(300, clock=lambda: clock[0], sleep=sleep)
+        self.assertEqual(pauses[:5], [10, 20, 40, 60, 60])
+        self.assertGreaterEqual(clock[0], 300)
+
+
 if __name__ == '__main__':
     unittest.main()
