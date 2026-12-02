@@ -413,8 +413,9 @@ restore and node loss leave the capacity run").*
      and isolation are never traded for it.
    - The tier defaults are provisional: they are refitted from the first operator's observed per-slice use, not from a
      new campaign.
-   - *Amended 2026-12-02 (maintainer):* each slice role (evaluator, realtime) runs at least 2 slices, so a rolling
-     update or the loss of one pod affects part of the tenants, never all of them at once.
+   - *Amended 2026-12-02 (maintainer):* each slice role (evaluator, realtime) runs at least 2 slices in the tier
+     defaults and operator deployments, so a rolling update or the loss of one pod affects part of the tenants, never all
+     of them at once. Labs may run K 1; the binding does not refuse it.
    - Each role's density comes from the capacity model's per-operation costs and the workload mix, refitted from
      every campaign. A join that lowers cost per cycle re-measures it.
    - The level sets provisioning only and never fails a run.
