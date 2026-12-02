@@ -30,10 +30,11 @@ nodes:
 sizing:
   kMax:
     evaluator: {value: 32, source: 'C5(6) slices 1-32; deploy schema 1-32'}
-    realtime: {value: 32, source: 'C5(6) slices 1-32; NOTE the deploy binding still refuses realtime K above 8 (components.libsonnet:45, inputs.schema.json)'}
+    realtime: {value: 32, source: 'C5(6) slices 1-32; deploy binding ceiling 32 since OPS-KSIZE (deploy 283d13c)'}
 
 recovery:
-  plannedShare: {value: 0.8, source: 'C5(3): planned tenants per slice is 0.8 x the largest density that recovers from a planned restart inside 120 s'}
+  plannedShare: {value: 0.8, source: 'C5(3): planned tenants per slice is 0.8 x the largest density that meets T1 at planned peak'}
+  softTargetS: {value: 300, source: 'C5(3) as amended 2026-12-02 (alignment 82ea55e93f): planned-restart and K-change recovery is a T4 signal with a soft 5-minute target; it never sizes K or fails a run'}
   largestSliceZ: {value: 3.0, source: 'assumed: hash ownership gives Binomial(N, 1/K) per slice; the largest slice is checked at mean + 3 sd (launch 2b realtime max/mean 1.036 at K 6)', confidence: medium}
   realtime:
     startS: {value: 20, source: 'reproduced, R6-RECOVERY-DIAG Miss 2: SIGTERM to first priming read (stop, schedule, start), fits all six slices', confidence: medium}
