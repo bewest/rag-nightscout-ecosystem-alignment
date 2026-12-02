@@ -198,7 +198,8 @@ def resources(cfg, d):
     api_pod = api_cores / A
     re_ = R['evaluator']
     full_ms = C.get('eval_full_read', {}).get('cpuMs', {}).get('evaluator', 0)
-    ev_pod = (num(re_['baseCpuCoresPerProcess']) + (d['evalCycles'] * num(re_['cpuMsPerCycle']) + d['evalFullReads'] * full_ms) / 1000 / K * imb) * fa
+    # cpuScale: a per-role correction fitted from a paid campaign where the cost table under- or over-states a role
+    ev_pod = (num(re_['baseCpuCoresPerProcess']) + (d['evalCycles'] * num(re_['cpuMsPerCycle']) + d['evalFullReads'] * full_ms) / 1000 / K * imb) * fa * num(re_.get('cpuScale'), 1.0)
     res_slice = d['residents'] / K * imb
     rr = R['realtime']
     rt_full_ms = C.get('rt_full_read', {}).get('cpuMs', {}).get('realtime', 0)
@@ -206,7 +207,7 @@ def resources(cfg, d):
                   + d['sockets'] * num(rr.get('cpuUsPerSocketPerS'), 0.0) / 1000
                   + d['rtChecks'] * num(rr['cpuMsPerCheck']) + d['rechecks'] * num(rr['cpuMsPerRecheck'])
                   + d['rtFullReads'] * rt_full_ms)
-    rt_pod = (num(rr['baseCpuCoresPerProcess']) + rt_work_ms / 1000 / Krt * imb) * fa
+    rt_pod = (num(rr['baseCpuCoresPerProcess']) + rt_work_ms / 1000 / Krt * imb) * fa * num(rr.get('cpuScale'), 1.0)
     watched_slice = d['watched'] / Krt * imb
     sockets_slice = d['sockets'] / Krt * imb
     mem = {
@@ -270,7 +271,7 @@ def latency(cfg, d, res):
         ev95 = s + 3 * wq
         ev_mean = smean + wq
     lr = L['realtime']
-    s_read = num(cfg['roles']['realtime']['cpuMsPerRead']) / 1000 * fa
+    s_read = num(cfg['roles']['realtime']['cpuMsPerRead']) / 1000 * fa * num(cfg['roles']['realtime'].get('cpuScale'), 1.0)
     q95 = mm1_p95(s_read, rt['elu'])
     stage = num(lr['flushS']) + num(lr['debounceS']) * d['burstShare'] + q95 + num(lr.get('deliveryS'), 0.0)
     frame95 = stage + (ev_mean if lr['hintSource'] == 'evaluator' else 0.0)
@@ -288,6 +289,81 @@ def latency(cfg, d, res):
     return {'T1': {'evaluatorP95S': ev95, 'evaluatorMeanS': ev_mean, 'frameP95S': frame95, 'realtimeQueueP95S': q95},
             'T2': {'apiGetP95S': get95, 'apiPostP95S': post95, 'pgWaitPerStatementMs': w * 1000},
             'T3': t3}
+
+
+# ---------------------------------------------------------------- recovery from a planned restart (C5(3))
+def largest_slice(mean, k, z):
+    """Expected largest slice under hash ownership: mean + z sd of Binomial(N, 1/K)."""
+    return mean + z * math.sqrt(mean * (1 - 1 / k)) if k > 1 else mean
+
+
+def per_platform(entry, platform, fa):
+    """A measured per-CPU-class value when the node's platform has one, else the kind basis x the CPU factor."""
+    by = entry.get('byPlatform', {})
+    if platform in by:
+        return num(by[platform]), 'measured ' + platform
+    return num(entry['kindBasis']) * fa, 'kind basis x %.2f' % fa
+
+
+def evaluator_restart_wait(n, u, r, gap, touch):
+    """Fluid model of one evaluator slice after its restart: every owned tenant pays a residency rebuild of r main-thread
+    seconds at its first cycle; first cycles arrive spread over `touch` s; the thread has 1 - u free beside live work.
+    Writes accepted during the `gap` (pod down) queue first. Returns the worst write wait in seconds."""
+    x = 1 - u
+    if x <= 0:
+        return INF
+    q0 = n * gap / touch * r
+    lam = n * r / touch
+    if lam > x:
+        return (q0 + (lam - x) * (touch - gap)) / x
+    return gap + q0 / x
+
+
+def recovery(cfg, res):
+    """C5(3): planned tenants per slice is 0.8 x the largest density that recovers from a planned restart inside the
+    deadline. The ratio is max(mean slice / (0.8 x that density), largest slice / that density); <= 1 fits."""
+    R = cfg.get('recovery')
+    if not R:
+        return {}
+    t = cfg['topology']
+    deadline = num(cfg['sizing']['clinicalDeadlineS'])
+    margin = num(R.get('plannedShare'), 0.8)
+    z = num(R.get('largestSliceZ'), 3.0)
+    plat = node(cfg, t['appNode'])['platform']
+    fa = cpu_factor(cfg, t['appNode'])
+    out = {}
+    rr = R.get('realtime')
+    if rr:
+        k = t['kRealtime']
+        mean = res['active'] / k
+        big = largest_slice(mean, k, z)
+        c, src = per_platform(rr['primeMainThreadSPerTenant'], plat, fa)
+        s0 = num(rr['startS'])
+        nstar = (deadline - s0) / c
+        out['realtime'] = {'tenantsPerSliceMean': mean, 'tenantsPerSliceLargest': big, 'primeSPerTenant': c, 'source': src,
+                           'recoverSMean': s0 + c * mean, 'recoverSLargest': s0 + c * big, 'densityAtDeadline': nstar,
+                           'plannedDensity': margin * nstar, 'ratio': max(mean / (margin * nstar), big / nstar)}
+    er = R.get('evaluator')
+    if er:
+        k = t['kEvaluator']
+        ev = res['evaluator']
+        mean = res['active'] / k
+        big = largest_slice(mean, k, z)
+        r, src = per_platform(er['rebuildMainThreadSPerTenant'], plat, fa)
+        gap, touch = num(er['gapS']), num(er['firstTouchS'])
+        base_u = num(cfg['roles']['evaluator']['baseCpuCoresPerProcess']) * fa / num(cfg['roles']['evaluator']['cpuPerElu'])
+        u = ev['elu']                       # nominal load at the restart (a planned restart is scheduled; see README)
+        per = (u - base_u) / (mean * num(cfg['drivers']['shardImbalance']))
+        def wait(n):
+            return evaluator_restart_wait(n, base_u + per * n, r, gap, touch)
+        lo, hi = 1.0, 100000.0
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if wait(mid) <= deadline else (lo, mid)
+        out['evaluator'] = {'tenantsPerSliceMean': mean, 'tenantsPerSliceLargest': big, 'rebuildSPerTenant': r, 'source': src,
+                            'recoverSMean': wait(mean), 'recoverSLargest': wait(big), 'densityAtDeadline': lo,
+                            'plannedDensity': margin * lo, 'ratio': max(mean / (margin * lo), big / lo)}
+    return out
 
 
 # ---------------------------------------------------------------- evaluation, binding, cost
@@ -321,6 +397,8 @@ def evaluate(cfg, measured_drivers=None):
             res['realtime']['demandElu'] = demand_u
             res['realtime']['elu'] = demand_u      # latency sees the demand: the queue grows
         out[which] = {'drivers': d, 'resources': res, 'latency': latency(cfg, d, res)}
+    n = out['nominal']
+    out['recovery'] = recovery(cfg, dict(n['resources'], active=n['drivers']['active']))
     out['binding'] = binding(cfg, out)
     out['cost'] = cost(cfg, out)
     return out
@@ -347,6 +425,8 @@ def binding(cfg, out):
         'postgres.cpu@peak': p['resources']['postgres']['cores'] / (pg_vcpu * h),
         'postgres.connections': p['resources']['postgres']['connections'] / p['resources']['postgres']['maxConnections'],
     }
+    for role, v in out.get('recovery', {}).items():
+        r[role + '.recovery'] = v['ratio']
     first = max(r, key=lambda k: r[k])
     return {'ratios': r, 'first': first, 'firstRatio': r[first], 'fits': all(v <= 1 for v in r.values())}
 
@@ -400,7 +480,9 @@ def fits_role(o, role):
 def k_for_n(cfg, kmax=None):
     """Smallest evaluator K, realtime K and api replicas that keep every ratio of that role <= 1."""
     c = copy.deepcopy(cfg)
-    lim = {'evaluator': ('kEvaluator', kmax or 32), 'realtime': ('kRealtime', 8), 'api': ('apiReplicas', 64)}
+    km = cfg.get('sizing', {}).get('kMax', {})
+    lim = {'evaluator': ('kEvaluator', kmax or int(num(km.get('evaluator'), 32))),
+           'realtime': ('kRealtime', int(num(km.get('realtime'), 8))), 'api': ('apiReplicas', 64)}
     notes = {}
     for role, (key, top) in lim.items():
         lo = 2 if role == 'api' else 1
@@ -437,6 +519,39 @@ def density(cfg, role='evaluator'):
     c['topology'][key] = N / lo
     o = evaluate(c)
     return {'role': role, 'kMin': best, 'maxTenantsPerSlice': lo, 'bindingAtMax': max((k for k in o['binding']['ratios'] if k.startswith(role)), key=lambda k: o['binding']['ratios'][k])}
+
+
+def c53_density(cfg):
+    """C5(3) as worded: planned tenants per slice = 0.8 x the largest density that meets T1 at planned peak (p95 <= 2 s,
+    both T1 stages) and recovers from a planned restart inside the deadline; K = ceil(active / planned). Densities are
+    per mean slice (imbalance 1); the recovery term carries its own largest-slice check."""
+    t0 = cfg['topology']
+    N = t0.get('activeTenants', num(t0.get('activeShare'), 1.0) * t0['tenants'])
+    share = num(cfg.get('recovery', {}).get('plannedShare'), 0.8)
+    crit = {'evaluator': ('kEvaluator', 'evaluator.T1p95@peak'), 'realtime': ('kRealtime', 'realtime.frameP95@peak')}
+    out = {}
+    for role, (key, t1) in crit.items():
+        def at(per):
+            c = copy.deepcopy(cfg)
+            c['drivers']['shardImbalance'] = {'value': 1.0}
+            c['topology'][key] = N / per
+            return evaluate(c)
+        def largest(ok):
+            top = 4.0 * N                   # fractional K below 1 is allowed in the arithmetic, not as an answer
+            if ok(top):
+                return top
+            lo, hi = 1.0, top
+            for _ in range(40):
+                mid = (lo + hi) / 2
+                lo, hi = (mid, hi) if ok(mid) else (lo, mid)
+            return lo
+        d_t1 = largest(lambda per: at(per)['binding']['ratios'][t1] <= 1)
+        o = at(d_t1)
+        d_rec = o['recovery'].get(role, {}).get('densityAtDeadline', INF)
+        planned = share * min(d_t1, d_rec)
+        out[role] = {'densityT1Peak': d_t1, 'densityRecovery': d_rec, 'planned': planned,
+                     'boundBy': 'T1 at peak' if d_t1 <= d_rec else 'recovery', 'k': int(math.ceil(N / planned - 1e-9))}
+    return out
 
 
 def db_bind(cfg, nmax=50000, step=500):
@@ -487,6 +602,11 @@ def summary(cfg, o, title=''):
             pg['pagesPerS'], pg['callsPerS'], pg['cores'], pg['rho'], pg['vcpu'], pg['walGBPerDay'], pg['walMBPerActiveTenantDay'], pg['connections'], pg['maxConnections']))
         if l['T3']:
             L.append('    T3 p95: ' + ', '.join('%s %s s' % (k, fmt(v)) for k, v in l['T3'].items()))
+    for role, v in o.get('recovery', {}).items():
+        L.append('    recovery %-9s mean slice %.0f -> %s s, largest %.0f -> %s s; density at %ss %.0f, planned (x%s) %.0f [%s]' % (
+            role, v['tenantsPerSliceMean'], fmt(v['recoverSMean'], 0), v['tenantsPerSliceLargest'], fmt(v['recoverSLargest'], 0),
+            fmt(num(cfg['sizing']['clinicalDeadlineS']), 0), v['densityAtDeadline'], fmt(num(cfg['recovery'].get('plannedShare'), 0.8)),
+            v['plannedDensity'], v['source']))
     b = o['binding']
     L.append('  binding: first %s (%.2f of limit); fits=%s' % (b['first'], b['firstRatio'], b['fits']))
     L.append('  cost: %d x %s + %s = $%.3f/h, $%.0f/month, $%.3f per tenant-month%s' % (
@@ -521,6 +641,8 @@ def run(path, sets=(), as_json=False, overlays=()):
             o = evaluate(c)
         if kind == 'density':
             rec['density'] = {r: density(c, r) for r in q.get('roles', ['evaluator', 'realtime'])}
+        if kind == 'c5-3':
+            rec['c53'] = c53_density(c)
         if kind == 'db-bind':
             rec['dbBind'] = db_bind(c, q.get('nmax', 50000), q.get('step', 500))
         rec['summary'] = summary(c, o, pt['name'])
@@ -529,7 +651,7 @@ def run(path, sets=(), as_json=False, overlays=()):
         results.append(rec)
         if not as_json:
             print(rec['summary'])
-            for k in ('notes', 'density', 'dbBind'):
+            for k in ('notes', 'density', 'dbBind', 'c53'):
                 if rec.get(k):
                     print('  %s: %s' % (k, json.dumps(rec[k], default=str)))
     return results

@@ -207,6 +207,45 @@ The load is the run's own (no peak factor). Source: `scenarios/k5-predictions.ya
 
 A Sonnet follow-up can implement this as specified.
 
+## 5. Refit from round-6 paid launch 2b, and C5(3) recovery sizing (2026-12-02)
+
+Inputs: `inputs/overlays/r6-launch2b.yaml` (each row names its source), scenario `scenarios/r6-sizing-refit.yaml`, output
+`out/r6-sizing-refit.txt`. The run's per-slice figures are measured (k-receipt `sliceRows`, R6-RECOVERY-DIAG); the
+factors below are read-derived fits to them. Nothing here is a gate.
+
+What the refit changes:
+- **CPU factor by CPU model**, not by provider: Xeon 8168 1.59, Xeon 8358 1.17 (kind core = 1). The assumed DOKS g-
+  factor 1.5 was close to 8168. A g- pool is not held to one CPU model, so `doks-g` takes the slower 8168 value.
+  PostgreSQL (on an 8168 node) fits the same factor: 2.71 cores measured, 2.74 predicted.
+- **Realtime cost**: ×1.52 on both CPU models (`roles.realtime.cpuScale`), cores per ELU 1.42, memory 5.7 MiB per
+  watched tenant. The per-read and per-socket split is still not identified.
+- **Evaluator latency**: dispersion `cs2` 2.0 → 4.2 fits the three slices' stage p95 (0.84 s at ELU 0.51; 2.00 and 1.61 s
+  at ELU 0.70).
+- **Recovery from a planned restart** (`recovery`, `capmodel.recovery()`, ratio `<role>.recovery`):
+  - realtime: last current frame ≈ 20 s + active tenants per slice × priming main-thread time (0.24 s on 8168, 0.16 s
+    on 8358). The slice takes no sockets while priming (C5(6)), so live load does not slow it.
+  - evaluator: a fluid model of first-touch residency rebuilds (0.108 s each on 8168) arriving over one 5-minute
+    interval beside live work, fitted to the re-joined 84.9 s maximum. Steep near its knee; read it as a bound.
+  - The ratio is max(mean slice ÷ (0.8 × density at 120 s), largest slice at mean + 3 sd ÷ density at 120 s).
+- **`c5-3` question**: C5(3) as worded. Planned per slice = 0.8 × min(density meeting T1 p95 ≤ 2 s at planned peak,
+  density recovering inside 120 s); K = ceil(active ÷ planned). `k-for-n` keeps the model's own ELU-headroom form and
+  can differ by one (3k on 8358: 3 there, 4 here).
+- `sizing.kMax` sets the K ceilings `k-for-n` searches (realtime 8 by default, as the deploy binding; the overlay sets
+  32, as C5(6)).
+
+C5(3) densities (tenants per slice, every tenant active, planned peak 1.5 assumed):
+
+| role | CPU model | T1 at peak | recovers in 120 s | planned (0.8 × min) | bound by | K at 1k | K at 3k |
+|---|---|---|---|---|---|---|---|
+| evaluator | 8168 | 743 | 1,014 | 594 | T1 at peak | 2 | 6 |
+| evaluator | 8358 | 1,217 | 1,399 | 974 | T1 at peak | 2 | 4 |
+| realtime | 8168 | 1,691 | 417 | 333 | recovery | 3 | 9 |
+| realtime | 8358 | 2,399 | 625 | 500 | recovery | 2 | 6 |
+
+Launch 2b ran K 3 / 6 at 2,990 active. Back-fit at that topology on 8168: evaluator 1.10 cores and ELU 0.74 per pod with
+imbalance (measured 1.00–1.04, 0.69–0.70), realtime 0.41 (measured 0.38–0.40), PostgreSQL 2.74 cores (2.71), realtime
+recovery 140 s for the mean slice (measured last late frame about 125–132 s on slice 3).
+
 ## Limitations
 
 - **Every round-5 figure is read-derived.** Each overlay row names its lane lab.
