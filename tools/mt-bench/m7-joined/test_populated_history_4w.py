@@ -135,7 +135,7 @@ class FourWeeks(unittest.TestCase):
 
     def test_own_fixture_key_and_validation(self):
         h.validate(self.spec)
-        base = dict(tenants=1000, encoder=None, postgres_image='sha256:'+'b'*64,
+        base = dict(tenants=1000, image='sha256:'+'a'*64, postgres_image='sha256:'+'b'*64,
                     schema='migrations-tree:'+'c'*40, transport='writer-driven')
         k6h = fixture_catalog.digest(fixture_catalog.key(**base, history={'mode': h.MODE, 'anchorUnixMs': self.anchor}))
         k4w = fixture_catalog.digest(fixture_catalog.key(**base, history=self.spec))

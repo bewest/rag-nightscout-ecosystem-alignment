@@ -42,9 +42,8 @@ def resolve_image(reference, inspect=None):
 
 
 def fixture_key(template_case, profile_path, *, app_image, postgres_image=None, core=None, binding_extra=None,
-                seed='default', inspect=None, image_inputs=None):
-    """The fixture key of the case `prepare` would materialize from the same inputs. `image_inputs` answers the application
-    image's key fields, encoder and grants (default: read from the local image, fixture_catalog.image_inputs)."""
+                seed='default', inspect=None):
+    """The fixture key of the case `prepare` would materialize from the same inputs."""
     import fixture_catalog
     template_case = template_case.resolve()
     profile = k.document(profile_path)
@@ -56,8 +55,7 @@ def fixture_key(template_case, profile_path, *, app_image, postgres_image=None, 
     postgres = resolve_image(postgres_image or inputs['images']['postgres'], inspect)
     k.need(app['core'], 'FIXTURE_IMAGE_CORE_REVISION_REQUIRED')
     return fixture_catalog.key(
-        tenants=profile['population']['provisionedTenants'], **(image_inputs or fixture_catalog.image_inputs)(app_image),
-        postgres_image=postgres['imageId'],
+        tenants=profile['population']['provisionedTenants'], image=app['imageId'], postgres_image=postgres['imageId'],
         schema=fixture_catalog.schema((core or Path(control['coreRepository'])).resolve(), app['core']),
         transport=inputs.get('inputTransport', 'pgstream'), seed=seed, history=profile.get('history'),
         evaluator_slices=inputs.get('slices', {}).get('evaluator', 1))
@@ -90,7 +88,7 @@ def continuation_capture(catalog, child, target_core):
     parent_key = dict(child_key, history=history_continuation.parent_spec(spec))
     k.need(manifest.get('key') == entry['key'] and manifest['fixtureId'] == record['identity']['fixtureId']
            and manifest['handles'] == record['identity'].get('providerSnapshots')
-           and fixture_copy.same_fixture_data(entry['key'], parent_key), 'CONTINUATION_PARENT_MISMATCH')
+           and entry['key'] == parent_key, 'CONTINUATION_PARENT_MISMATCH')
     chosen = fixture_copy.selection('restore', record['directory'])
     child = dict(child, snapshotNames={part: 'child-' + name for part, name in fixture_copy.SNAPSHOTS.items()})
     origin = fixture_copy.bootstrap_origin(manifest, record)
@@ -148,7 +146,7 @@ def prepare_points(case, profiles, instance):
 
 
 def keyed(action, template_case, binding, profile_path, output, *, seed='default', catalog=None,
-          storage_class=None, snapshot_class=None, postgres_size=None, launch=None, image_inputs=None, **options):
+          storage_class=None, snapshot_class=None, postgres_size=None, launch=None, **options):
     """Find the fixture by key. `reuse` restores it into the case at OUTPUT, building and registering
     it first on a miss (the seed case is OUTPUT-seed); `build` only builds and registers (case OUTPUT)."""
     import fixture_catalog
@@ -156,38 +154,15 @@ def keyed(action, template_case, binding, profile_path, output, *, seed='default
     output = output.resolve()
     catalog = catalog or fixture_catalog.Catalog()
     key = fixture_key(template_case, profile_path, seed=seed, **{name: options.get(name) for name in
-                      ('app_image', 'postgres_image', 'core', 'binding_extra', 'inspect')}, image_inputs=image_inputs)
+                      ('app_image', 'postgres_image', 'core', 'binding_extra', 'inspect')})
     following = options.get('next_points') or []
     if following:
         k.need(action == 'reuse', 'WORKLOAD_POINTS_REQUIRE_TRAFFIC_CASE')
         point_profiles(k.document(profile_path), following)
     hit = catalog.lookup(key, 'kubernetes')
+    # No reuse crosses images (execution log, "Ruling, fixture identity is the data spec", 2026-12-02, item 3): the key
+    # carries the application image, so a lookup either hits this image's fixture or builds one.
     lookup = 'hit' if hit else 'miss'
-    forward = None
-    if not hit and key['transport'] == 'writer-driven':
-        # Look at the seed manifest only when a ready record matches all workload and database inputs.
-        candidates = []
-        for entry in catalog.entries().values():
-            record = entry['platforms'].get('kubernetes', {})
-            if record.get('status') == 'ready' and fixture_copy.same_fixture_data(entry['key'], key):
-                candidates.append((record['builtAt'], entry['key']))
-        if candidates:
-            repository = options.get('core') or Path(k.document(template_case/'lifecycle-input.json')['coreRepository'])
-            target = resolve_image(options['app_image'], options.get('inspect'))['core']
-            for _, source_key in sorted(candidates, key=lambda item: item[0], reverse=True):
-                record = catalog.lookup(source_key, 'kubernetes')
-                if not record:
-                    continue
-                manifest = fixture_copy.read_manifest(record['directory'])
-                k.need(manifest.get('key') == source_key and manifest['fixtureId'] == record['identity']['fixtureId'],
-                       'FIXTURE_CATALOG_MANIFEST_MISMATCH')
-                if fixture_copy.can_migrate_forward(repository, manifest.get('coreCommit'), target):
-                    hit, lookup = record, 'forward'
-                    origin = fixture_copy.bootstrap_origin(manifest, record)
-                    k.need(origin == manifest['coreCommit'] or
-                           fixture_copy.can_migrate_forward(repository, origin, manifest['coreCommit']), 'FIXTURE_FORWARD_ANCESTRY')
-                    forward = fixture_copy.forward_selection(manifest, origin, target)
-                    break
     if not hit:
         seed_case = output if action == 'build' else output.with_name(output.name + '-seed')
         directory = catalog.reserve(key, 'kubernetes')
@@ -208,12 +183,10 @@ def keyed(action, template_case, binding, profile_path, output, *, seed='default
             'fixtureId': manifest['fixtureId'], 'volumeSnapshotContents': manifest['seedContents'],
             'providerSnapshots': manifest['handles'], 'seedCase': str(seed_case)})
     if action == 'build':
-        return {'fixture': lookup, 'digest': hit['digest'], 'directory': hit['directory'], 'status': hit['status'],
-                **({'forward': forward} if forward else {})}
+        return {'fixture': lookup, 'digest': hit['digest'], 'directory': hit['directory'], 'status': hit['status']}
     chosen = fixture_copy.selection('restore', hit['directory'])
     return prepare(template_case, binding, profile_path, output,
-                   fixture={**chosen, 'key': key, 'digest': hit['digest'], 'lookup': lookup,
-                            **({'forward': forward} if forward else {})}, **options)
+                   fixture={**chosen, 'key': key, 'digest': hit['digest'], 'lookup': lookup}, **options)
 
 
 def _launch(bound):

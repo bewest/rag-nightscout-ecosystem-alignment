@@ -115,29 +115,23 @@ def verify_writer_targets(services, instances, count):
 
 
 def writer_seed(directory, config, instances):
-    """Read the final bootstrap marker and role-private credential files by name only."""
+    """Read the final bootstrap marker; check each role mounts only its own read-only state directory."""
     state = (Path(directory)/'state').resolve()
     complete = json.loads((state/'bootstrap/complete.json').read_bytes())
     require(complete.get('inputTransport') == stream_topology.WRITER, 'M7_FIXTURE_INPUT_TRANSPORT_CHANGED')
     require(not (state/'credentials/postgres/pgstream').exists() and not (state/'pgstream/pgstream.yaml').exists(),
             'M7_WRITER_UNEXPECTED_STREAM_SEED')
-    # Read the role names exported by the exact overlaid binding. It writes one
-    # file per connection, with the legacy evaluator recovery connection omitted.
-    import subprocess
-    render = Path(directory)/'core/deploy/multitenant/render.js'
-    code = 'console.log(JSON.stringify(require(process.argv[1]).connections))'
-    connections = json.loads(subprocess.check_output(['node','-e',code,render],timeout=10))
-    verified = {}
-    roles = {name: row['role'] for name, row in instances.items()}
-    for name,role in {**roles, 'tenant-admin':'tenant-admin', 'admin':'admin'}.items():
+    # Which credential files a role directory holds is the binding's declaration and its own test (deploy
+    # tests/render.test.js "mounts only the declared database credentials and tokens for each role"); that no login
+    # exceeds its grants is the C6(3) privilege test with break-it controls (deploy seal.integration.test.js "privilege
+    # test is red when a serving login, the migration login or a seal login gains more"). The harness does not restate
+    # the file list (execution log, "Ruling, fixture identity is the data spec", 2026-12-02, item 5).
+    names = [*instances, 'tenant-admin', 'admin']
+    for name in names:
         mounts = [v for v in config['services'][name]['volumes'] if v.get('target') == '/run/ns-config']
         require(len(mounts) == 1 and mounts[0].get('read_only') is True and mounts[0].get('type') == 'bind'
                 and Path(mounts[0]['source']).resolve() == state/name, 'M7_STATIC_CONFIG_MOUNT')
-        expected = {key.lower() for key in connections[role] if key != 'NS_STREAM_RECOVERY_PG'}
-        files = {p.name for p in (state/name).glob('ns_*') if p.is_file() and p.stat().st_size}
-        require(files == expected, 'M7_WRITER_ROLE_CREDENTIALS')
-        verified[name] = sorted(files)
-    return {'inputTransport':stream_topology.WRITER, 'roleCredentialFiles':verified}
+    return {'inputTransport': stream_topology.WRITER, 'roleConfigMounts': sorted(names)}
 
 
 def service(role, ordinal):

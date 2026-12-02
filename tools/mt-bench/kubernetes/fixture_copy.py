@@ -99,13 +99,6 @@ def slices_record(inventory):
     return record
 
 
-def same_fixture_data(source, target):
-    """Only the migration tree and the encoder (a function of that tree) may change on a forward restore; `migrate up`
-    brings the data forward. The grants digest may not (fixture_catalog.GRANT_SOURCES: a restore does not re-apply them)."""
-    return {k: v for k, v in source.items() if k not in ('schema', 'encoder')} == {
-        k: v for k, v in target.items() if k not in ('schema', 'encoder')}
-
-
 def can_migrate_forward(repository, source, target):
     if not all(isinstance(commit, str) and re.fullmatch(r'[0-9a-f]{40}', commit) for commit in (source, target)):
         return False
@@ -178,7 +171,7 @@ def check_restore(manifest, tenants, postgres_image, slices=1, input_transport='
     if forward:
         need(input_transport == 'writer-driven' and manifest.get('coreCommit') == forward.get('sourceCore', forward['seededFrom'])
              and manifest.get('bootstrapSeedCore', forward['seededFrom']) == forward['seededFrom']
-             and manifest.get('key') == forward['sourceKey'] and same_fixture_data(forward['sourceKey'], key),
+             and manifest.get('key') == forward['sourceKey'] == key,
              'FORWARD_SOURCE_CHANGED')
     else:
         need(key is None or manifest.get('key') == key, 'KEY_CHANGED')

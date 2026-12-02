@@ -621,14 +621,6 @@ class StandardRunner:
                     'org.opencontainers.image.revision': image.get('core'), 'org.nightscout.deploy.revision': image.get('deploy')}}}
         raise Refused('CAMPAIGN_IMAGE_NOT_IN_MANIFEST')
 
-    def image_inputs(self, reference):
-        """The application image's fixture-key fields (fixture_catalog.image_inputs), answered from the manifest like inspect."""
-        for image in self.s['images'].values():
-            if image['reference'] == reference:
-                need('encoder' in image and 'grants' in image, 'CAMPAIGN_IMAGE_INPUTS_NOT_IN_MANIFEST')
-                return {'encoder': image['encoder'], 'grants': image['grants']}
-        raise Refused('CAMPAIGN_IMAGE_NOT_IN_MANIFEST')
-
     def launch_observed(self, directory, remaining, popen=subprocess.Popen):
         """Launch the case and observe it from this Pod: placement, Pod and node usage, requested role logs and
         this Pod's own sockets and memory go to <case>/observer, which is uploaded with the case's evidence.
@@ -706,8 +698,7 @@ class StandardRunner:
                                            catalog=catalog, seed=fixture.get('seed', 'default'),
                                            storage_class=fixture.get('storageClass', 'do-block-storage'),
                                            snapshot_class=fixture.get('snapshotClass', 'do-block-storage'),
-                                           postgres_size=fixture.get('postgresSize'), launch=self.refuse_seed,
-                                           image_inputs=self.image_inputs, **options)
+                                           postgres_size=fixture.get('postgresSize'), launch=self.refuse_seed, **options)
         else:
             prepared = standard_case.prepare(Path(self.s['template']), Path(self.s['binding']), profile, directory,
                                              fresh_copy=self.s.get('freshCopy'), stage_bounds=self.s.get('stageBounds'),

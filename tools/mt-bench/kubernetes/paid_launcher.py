@@ -6,8 +6,8 @@ that file and its render; nothing is read from an earlier attempt.
       render the case into LANE/render, write LANE/admission.json and LANE/case.json, copy the launcher scripts
       (paid-launcher/) into LANE. Offline; creates only files under LANE.
   paid_launcher.py dry CASE LANE [--controller-image ...] [--admission FILE]
-      prepare, then run every offline admission check the live run makes first, and read the core and deploy checkouts
-      baked in the local controller image (they must be at the case's commits). FILE, if given, is checked against the
+      prepare, then run every offline admission check the live run makes first, and compare the local controller image's
+      core and deploy labels with the case's commits. FILE, if given, is checked against the
       case instead of the derived admission (a prior attempt's admission is refused).
   paid_launcher.py launch CASE LANE --proof P --cutoff ISO [--controller-image ...]
       prepare, then exec LANE/run.py. Calls the provider and creates cluster objects: the live phase only.
@@ -61,20 +61,23 @@ def load_case(path, controller=None):
     return dict(case, pins=dict(case['pins'], controllerImage=pinned or given))
 
 
-def baked_commit(reference, checkout):
-    """HEAD of the checkout at CHECKOUT inside the local controller image (no pull, no network), or None."""
-    done = subprocess.run(['docker', 'run', '--rm', '--pull', 'never', '--network', 'none', '--entrypoint', 'git', reference,
-                           '-C', str(checkout), 'rev-parse', 'HEAD'], capture_output=True, text=True, timeout=120)
-    return done.stdout.strip() if done.returncode == 0 else None
+# The labels controller-image/build.sh sets from --core and --deploy (the application images' pair).
+PIN_LABELS = {'core': 'org.opencontainers.image.revision', 'deploy': 'org.nightscout.deploy.revision'}
 
 
-def check_controller_pins(case, baked=baked_commit):
-    """The controller runs the core and deploy checkouts at the paths case_file.pin_checkout derives (build.sh bakes them
-    there). An image without them at the case's commits passes every other offline check and fails on the fleet."""
-    for part in case_file.PIN_REPOSITORIES:
-        commit = case['pins'][part]['commit']
-        refuse(baked(case['pins']['controllerImage'], case_file.pin_checkout(part, commit)) == commit,
-               'CONTROLLER_PINS_MISMATCH:' + part)
+def image_labels(reference):
+    """The local controller image's labels (docker image inspect: no container, no pull), or {} when it is not here."""
+    done = subprocess.run(['docker', 'image', 'inspect', '--format', '{{json .Config.Labels}}', reference],
+                          capture_output=True, text=True, timeout=60)
+    return (json.loads(done.stdout) or {}) if done.returncode == 0 else {}
+
+
+def check_controller_pins(case, labels=image_labels):
+    """The controller is selected by its commits: its labels must name the case's core and deploy commits. An image built
+    for other commits (or before the labels) passes every other offline check and fails on the fleet."""
+    found = labels(case['pins']['controllerImage'])
+    for part, label in PIN_LABELS.items():
+        refuse(found.get(label) == case['pins'][part]['commit'], 'CONTROLLER_PINS_MISMATCH:' + part)
 
 
 def admission(case, manifest, harness=HERE):
@@ -138,13 +141,13 @@ def prepare(case_path, lane, controller=None):
     return case, manifest, adm
 
 
-def dry(case_path, lane, controller=None, admission_file=None, baked=baked_commit):
+def dry(case_path, lane, controller=None, admission_file=None, labels=image_labels):
     case, manifest, adm = prepare(case_path, lane, controller)
     if admission_file:
         check_admission(json.loads(Path(admission_file).read_bytes()), case, manifest)
     check_admission(json.loads((Path(lane) / 'admission.json').read_bytes()), case, manifest)
     check_case(Path(lane) / 'render', manifest, adm)
-    check_controller_pins(case, baked)
+    check_controller_pins(case, labels)
     result = {'verdict': 'ACCEPT', 'campaign': adm['campaign'], 'controllerImage': adm['controllerImage'],
               'pools': [adm['appPool'], adm['pgPool']], 'caseDeadlineSeconds': manifest['caseDeadlineSeconds']}
     if adm.get('nodeLoss') and not adm['nodeLoss'].get('snapshot'):

@@ -78,4 +78,7 @@ PY
 else
   cp "$(command -v kubectl)" "$ctx/kubectl"
 fi
-docker build -q -t "$tag" "$ctx"
+# The core and deploy commits are labels (the application images' pair); paid_launcher selects the controller by them.
+labels=()
+[ -z "$template" ] || labels=(--label "org.opencontainers.image.revision=$core" --label "org.nightscout.deploy.revision=$deploy")
+docker build -q "${labels[@]}" -t "$tag" "$ctx"

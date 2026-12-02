@@ -451,7 +451,7 @@ class Catalog(Base):
     def test_a_workstation_fixture_restores_from_bench_control_objects(self):
         import fixture_catalog
         import fixture_copy
-        key = fixture_catalog.key(tenants=1000, encoder=None, postgres_image='sha256:' + 'b' * 64,
+        key = fixture_catalog.key(tenants=1000, image='sha256:' + 'a' * 64, postgres_image='sha256:' + 'b' * 64,
                                   schema='migrations-tree:abc', transport='writer-driven')
         catalog = fixture_catalog.Catalog(self.tmp / 'ws/catalog.json')
         directory = catalog.reserve(key, 'kubernetes')

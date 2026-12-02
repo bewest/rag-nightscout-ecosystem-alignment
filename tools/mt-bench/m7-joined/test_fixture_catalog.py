@@ -10,67 +10,22 @@ from unittest import mock
 
 import fixture_catalog as fc
 
-ENC, PG = 'a'*16, 'sha256:' + 'b'*64
+APP, PG = 'sha256:' + 'a'*64, 'sha256:' + 'b'*64
 SCHEMA = 'migrations-tree:' + 'c'*40
 
 
 def key(**changes):
-    return fc.key(**{'tenants': 8, 'encoder': ENC, 'postgres_image': PG, 'schema': SCHEMA, **changes})
+    return fc.key(**{'tenants': 8, 'image': APP, 'postgres_image': PG, 'schema': SCHEMA, **changes})
 
 
 class Key(unittest.TestCase):
     def test_every_field_changes_the_digest(self):
         base = fc.digest(key())
-        for change in ({'tenants': 9}, {'encoder': 'd'*16}, {'encoder': None}, {'postgres_image': 'sha256:' + 'e'*64},
+        for change in ({'tenants': 9}, {'image': 'sha256:' + 'd'*64}, {'postgres_image': 'sha256:' + 'e'*64},
                        {'schema': 'migrations-tree:' + 'f'*40}, {'transport': 'writer-driven'}, {'seed': 'other'},
                        {'evaluator_slices': 2}, {'history': {'mode': 'synthetic-sgv-6h-v1', 'anchorMs': 1}}):
             self.assertNotEqual(fc.digest(key(**change)), base, change)
         self.assertEqual(fc.digest(key()), base)
-
-    def test_the_application_image_is_not_in_the_key(self):
-        # Brief HARNESS-PINS item 3: a later image with the same migrations tree and encoder restores the same fixture.
-        self.assertNotIn('image', key())
-        with self.assertRaises(TypeError):
-            fc.key(tenants=8, image='sha256:' + 'a'*64, postgres_image=PG, schema=SCHEMA)
-
-    def test_image_inputs_are_read_from_the_image_in_one_run(self):
-        calls = []
-        def run(argv, **kw):
-            calls.append(argv)
-            return answers.pop(0)
-        answers = ['{"encoder":"0123456789abcdef","grants":"fedcba9876543210"}', '{"encoder":null,"grants":"fedcba9876543210"}',
-                   '{"encoder":"not-a-version","grants":"fedcba9876543210"}', '{"encoder":null}']
-        self.assertEqual(fc.image_inputs('img@sha256:' + 'a'*64, run=run), {'encoder': '0123456789abcdef', 'grants': 'fedcba9876543210'})
-        self.assertIsNone(fc.image_inputs('img', run=run)['encoder'])
-        for _ in range(2):
-            with self.assertRaises(fc.Refused):
-                fc.image_inputs('img', run=run)
-        self.assertEqual(calls[0][:8], ['docker', 'run', '--rm', '--network', 'none', '--entrypoint', 'node', 'img@sha256:' + 'a'*64])
-        self.assertEqual(json.loads(calls[0][-1]), list(fc.GRANT_SOURCES))
-
-    def test_grants_digest_is_a_key_field(self):
-        # Ruling 2026-12-02 item 3 (temporary): a different grants/policy digest is a different fixture.
-        self.assertNotEqual(fc.digest(key(grants='1'*16)), fc.digest(key(grants='2'*16)))
-        with self.assertRaises(fc.Refused):
-            key(grants='short')
-
-    @unittest.skipUnless(shutil.which('node'), 'node is not installed')
-    def test_grants_digest_moves_with_a_grant_source_and_not_with_an_unrelated_file(self):
-        # The image's own script, run with this machine's node against a scratch /opt/app stand-in.
-        with tempfile.TemporaryDirectory() as tmp:
-            app = Path(tmp)
-            for name in fc.GRANT_SOURCES + ('lib/server/unrelated.js',):
-                (app/name).parent.mkdir(parents=True, exist_ok=True)
-                (app/name).write_text('// ' + name + '\n')
-            script = fc.IMAGE_SCRIPT.replace("'/opt/app/'", repr(str(app) + '/'))
-
-            def read():
-                return json.loads(subprocess.check_output(['node', '-e', script, json.dumps(fc.GRANT_SOURCES)], text=True))['grants']
-            base = read()
-            (app/'lib/server/unrelated.js').write_text('// changed\n')
-            self.assertEqual(read(), base)                       # an unrelated core change: same key (hit)
-            (app/'deploy/multitenant/registry-bootstrap.js').write_text('// another Vault policy\n')
-            self.assertNotEqual(read(), base)                    # a grant source change: another key (miss)
 
     def test_the_ordinary_seed_history_is_no_history(self):
         ordinary = {'additionalSeedRows': 0, 'mode': 'existing-provisioner-only', 'retention': 'UNMEASURED'}
@@ -87,7 +42,7 @@ class Key(unittest.TestCase):
         self.assertNotEqual(fc.digest(key(evaluator_slices=2)), fc.digest(key()))
 
     def test_malformed_inputs_refuse(self):
-        for change in ({'tenants': 0}, {'encoder': 'sha256:' + 'a'*64}, {'encoder': 'A'*16}, {'transport': 'mongo'}, {'seed': '/abs/dir'},
+        for change in ({'tenants': 0}, {'image': 'registry/app:tag'}, {'transport': 'mongo'}, {'seed': '/abs/dir'},
                        {'schema': 'abc'}, {'evaluator_slices': 0}):
             with self.assertRaises(fc.Refused):
                 key(**change)

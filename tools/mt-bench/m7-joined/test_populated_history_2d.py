@@ -65,7 +65,7 @@ class TwoDays(four_weeks.FourWeeks):
 
     def test_own_fixture_key(self):
         h.validate(self.spec)
-        base = dict(tenants=1000, encoder=None, postgres_image='sha256:'+'b'*64,
+        base = dict(tenants=1000, image='sha256:'+'a'*64, postgres_image='sha256:'+'b'*64,
                     schema='migrations-tree:'+'c'*40, transport='writer-driven')
         keys = {fixture_catalog.digest(fixture_catalog.key(**base, history={'mode': m, 'anchorUnixMs': self.anchor}))
                 for m in (h.MODE, h.MODE_4W, h.MODE_2D)}
