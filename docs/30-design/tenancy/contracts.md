@@ -432,7 +432,11 @@ single-site MongoDB behaviour is unchanged.*
    primary on its own node, grown vertically, with a 1 GiB memory-backed `/dev/shm`. Capacity load starts after
    autovacuum on the large tables and a warm volume, and api connections are not added until read latency is within
    target. `max_connections` comes from the declared connection budget. Evaluator K and realtime K are each 1–32 (realtime raised from 1–8, maintainer 2026-12-01, so the 5k → 10k benchmark can hold the measured 3k density per slice). The api
-   is a `RollingUpdate` Deployment of two or more replicas with a PodDisruptionBudget. *Amended 2026-11-30
+   is a `RollingUpdate` Deployment of two or more replicas with a PodDisruptionBudget. *Amended 2026-12-02
+   (maintainer):* the realtime and evaluator StatefulSets also carry a PodDisruptionBudget (`maxUnavailable: 1`), so a
+   node drain takes their slices down one at a time. They also carry a default topology spread across hostnames
+   (maxSkew 1), so losing one node takes only that node's share of the slices. The spread evens slice counts across
+   nodes; it does not forbid several slices on one node, and density stays C5(3)'s. *Amended 2026-11-30
    (maintainer), the standard Kubernetes shutdown pattern for api:* the app drains on SIGTERM (closes its listener,
    finishes in-flight requests, closes idle keep-alives, exits by its deadline); the manifest carries a `preStop` sleep of
    about 5 s, during which the pod keeps serving while endpoints update, `maxUnavailable: 0`, and
@@ -473,7 +477,9 @@ single-site MongoDB behaviour is unchanged.*
        datastore invalidation closes the tenant's sockets by transport, so the client reconnects and receives a full
        frame, as `STORAGE_CONTINUITY` does. Revocation and tenant removal keep the namespace disconnect, which ends
        the client's reconnect.
-     A Kubernetes node-loss scenario measures them.
+     A Kubernetes node-loss scenario measures them. *(maintainer, 2026-12-02)* The gated scenario loses one app node
+     of three, with the slices spread as in the deployment shape above. C5(1)'s 120 s deadline applies to it. A cold
+     start of the whole system (every slice at once) is a T4 event under C5(2): bounded and reported, not gated.
 7. **The utilization curve** (maintainer, 2026-11-29; local H4/K4 brief): K4 reports p95 against slice utilization,
    for both stages, and the slices needed for the evaluator stage at 1, 2, 5, 15 and 30 s for 3k, from runs already
    planned.
