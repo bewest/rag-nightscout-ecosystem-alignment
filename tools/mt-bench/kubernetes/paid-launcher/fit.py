@@ -46,7 +46,10 @@ def planned(out):
             # A CronJob (the hourly device-status seal, deploy round 6) holds one Job's pod at a time (Forbid).
             spec = item['spec']['jobTemplate']['spec'] if item['kind'] == 'CronJob' else item['spec']
             pod = spec['template']['spec']
-            assert not any(pod.get(key) for key in ('affinity','topologySpreadConstraints','nodeName','hostNetwork'))
+            assert not any(pod.get(key) for key in ('affinity','nodeName','hostNetwork'))
+            # A soft spread (ScheduleAnyway; deploy round 6 spreads realtime and evaluator by hostname, C5(6)) never
+            # makes a pod unschedulable, so the request fit is unchanged; a hard spread is not modelled and is refused.
+            assert all(t.get('whenUnsatisfiable') == 'ScheduleAnyway' for t in pod.get('topologySpreadConstraints', ()))
             pool = pod['nodeSelector'][POOL]
             assert pool in (apps, pg)
             pods[pool].extend([(item['metadata']['name'], budget(pod))]*spec.get('replicas', spec.get('parallelism',1)))
