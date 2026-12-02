@@ -87,7 +87,9 @@ HEADROOM_SHARE = 0.2
 def _case_docs(out, case, m):
     out = Path(out)
     run = out/('%s-%s-a1' % (m['campaign'], case['caseName']))
-    docs = [(False, json.loads(p.read_bytes())) for p in sorted((run/'stages').glob('*.json'))]
+    # A restore qualification (restoreOnly) never installs the serving roles (lifecycle.py).
+    skip = {'serving.json'} if case.get('restoreOnly') else set()
+    docs = [(False, json.loads(p.read_bytes())) for p in sorted((run/'stages').glob('*.json')) if p.name not in skip]
     docs.append((True, json.loads((out/'controller-render.json').read_bytes())))
     docs.append((False, {'items': store_resources(case)}))
     docs.append((False, {'items': connector_actors(run)}))
@@ -276,6 +278,19 @@ class Runner:
 
     baseline = ()
 
+    def kept_snapshots(self):
+        """The capture kept on purpose: exactly the contents labelled with the named fixture ids (snapshot_store)."""
+        import snapshot_store
+        named = snapshot_store.expected_ids(self.m.get('standard') or {})
+        if not named:
+            return None
+        try:
+            items = json.loads(self.kube('get', 'volumesnapshotcontents', '-l', snapshot_store.FIXTURE_LABEL, '-o', 'json') or '{"items":[]}')['items']
+        except Exception as error:  # noqa: BLE001 - a listing, reported
+            return {'fixtureIds': named, 'status': 'UNMEASURED', 'reason': type(error).__name__}
+        return {'fixtureIds': named, 'volumeSnapshotContents': snapshot_store.kept(items, named),
+                'reason': 'candidate materialization, kept until the candidate retires (C5(5))'}
+
     def pods_on_nodes(self):
         t = self.case['target']
         names = {t['nodes'][k] for k in ('big', 'small')} if t['kind'] == 'prepaid' else None
@@ -293,6 +308,20 @@ class Runner:
             raise Absent('NOT_EMPTY_AT_START:' + ','.join(left))
         if self.m['nodePools']:
             raise Absent('PREPAID_CREATES_NO_PROVIDER_POOLS')
+
+
+def snapshot_age(case, m, clock=None):
+    """A run from a snapshot: its age and windows (snapshot_store.age) over the case deadline; refused outside either."""
+    import time
+    import fixture_copy
+    import snapshot_store
+    spec = m['standard']['fromSnapshot']
+    record = snapshot_store.age(fixture_copy.read_manifest(Path(spec['directory']) / spec['fixtureId']), spec,
+                                m['caseDeadlineSeconds'] + 900, int((clock or time.time)() * 1000))
+    snapshot_store.require_inside(record)
+    if not record['insideClinicalWindow']:
+        raise Absent('SNAPSHOT_OUTSIDE_CLINICAL_WINDOW')
+    return record
 
 
 def verdict(case, out, collect=None):
@@ -381,6 +410,12 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
         r.kube('apply', '-f', '-', data=json.dumps(secret))
         if forward:
             forward.start()
+        if case.get('fromSnapshot'):
+            # The capture from the workstation's private directory into bench-control (snapshot_store.import_); its
+            # age against the premade partition and clinical windows is refused here, before the controller starts.
+            step('snapshot import')
+            record['snapshotAge'] = snapshot_age(case, r.m)
+            r.campaign('snapshot-import', '--context', context, env=store_env)
         step('apply controller')
         r.campaign('apply', '--context', context, '--create-bucket', env=store_env)
         if case.get('nodeLoss'):
@@ -400,6 +435,10 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
         collected = json.loads(r.campaign('collect', '--out', str(Path(out)/'collected'), env=store_env) or '{}')
         (Path(out)/'collect-report.json').write_text(json.dumps(collected, indent=1) + '\n')
         record['collectKept'] = collected.get('kept', [])
+        if case.get('restoreOnly'):
+            # Before the close deletes them: the capture to restoreOnly.keepDirectory on the workstation, nowhere else.
+            step('snapshot export')
+            record['snapshotExport'] = json.loads(r.campaign('snapshot-export', '--context', context, env=store_env) or '{}')
         step('close')
         census = json.loads(r.campaign('close', '--context', context, env=store_env) or '{}')
         record['census'] = census
@@ -425,9 +464,15 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
             r.sleep(PV_POLL_SECONDS)
             left = r.absence()
         left += ['census:' + k for k in record.get('censusRemaining', {})]
+        record['keptSnapshots'] = r.kept_snapshots()
         record['absence'] = {'remaining': left, 'verified': not left}
         (Path(out)/'absence.json').write_text(json.dumps(record, indent=1) + '\n')
-    record['c5'] = verdict(case, out)
+    if case.get('restoreOnly'):
+        import restore_only
+        record['restoreQualification'] = restore_only.summarize(Path(out)/'collected'/case['caseName']/'attempt-1',
+                                                                case['pins']['builder']['receipt'])
+    else:
+        record['c5'] = verdict(case, out)
     if case.get('nodeLoss'):
         record['c5NodeLoss'] = node_loss_verdict(case, out)
     (Path(out)/'absence.json').write_text(json.dumps(record, indent=1) + '\n')

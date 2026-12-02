@@ -273,6 +273,7 @@ def run(out, proof, cutoff):
         # Worst case: the pool replaces the lost droplet and the replacement bills one more full app-node hour.
         estimate += rates[C['appPool']]
     assert estimate <= C['ceilingUsd']
+    snapshot_age(m, forecast_seconds)
     cutoff = datetime.fromisoformat(cutoff)
     assert fleet.now() + timedelta(seconds=forecast_seconds+PICKUP_SECONDS) < cutoff
     fleet.save('live-forecast.json', {'utc':fleet.stamp(), 'hourlyUsd':hourly, 'estimateUsd':estimate,
@@ -300,6 +301,10 @@ def run(out, proof, cutoff):
         try:
             wait_until(port_ready, 60, 'STORE_FORWARD_NOT_READY')
             check_timers(fleet.active_timer, fleet.read('armed.json'), fleet.now(), deadline+PICKUP_SECONDS-300)
+            if m['standard'].get('fromSnapshot'):
+                # The capture's Secrets and manifest, from the workstation's private directory into bench-control under
+                # this campaign's label (deleted by its close); never the evidence store.
+                do('snapshot-import.log', PY+[D/'launch_case.py', 'snapshot-import', manifest], 60)
             do('apply.log', PY+[D/'launch_case.py', 'apply', manifest], 120)
             return collect(manifest, tunnel)
         except (Exception, KeyboardInterrupt):
@@ -333,6 +338,33 @@ def run(out, proof, cutoff):
                     return False
                 left=(cutoff-fleet.now()).total_seconds()
                 wait_until(check_absence,max(1,left),'PROVIDER_CLEANUP_NOT_VERIFIED_BY_CUTOFF')
+
+
+def snapshot_age(m, run_seconds):
+    """A run from a snapshot: its age at launch, refused before any spend when the run would end outside the premade
+    partition window (C1(3), C5(5)) or the fixture's clinical window (fresh_copy.loaded refuses that in the controller)."""
+    spec = m['standard'].get('fromSnapshot')
+    if not spec:
+        return None
+    import fixture_copy
+    import snapshot_store
+    record = snapshot_store.age(fixture_copy.read_manifest(Path(spec['directory']) / spec['fixtureId']), spec, run_seconds,
+                                int(time.time() * 1000))
+    fleet.save('snapshot-age.json', record)
+    snapshot_store.require_inside(record)
+    assert record['insideClinicalWindow'], 'SNAPSHOT_OUTSIDE_CLINICAL_WINDOW'
+    return record
+
+
+def score_restore_only(pickup):
+    """The restore qualification's report (restore_only.summarize). Exit 0 when the snapshot was captured."""
+    import restore_only
+    case = json.loads((D/'case.json').read_text())
+    report = restore_only.summarize(pickup, case['pins']['builder']['receipt'])
+    (D/'scores').mkdir(exist_ok=True)
+    (D/'scores'/'restore-qualification.json').write_text(json.dumps(report, indent=1) + '\n')
+    print(json.dumps(report, indent=1))
+    return 0 if report['captured'] else 1
 
 
 def node_loss_actor(stop):
@@ -402,6 +434,9 @@ def collect(manifest, tunnel):
             do('collect-final.log', launch+['collect', manifest], pickup_timeout(stop, RESCUE_SECONDS, PICKUP_SECONDS))
             report = fleet.read('collect-final.log')
         assert not report['failures'] and not report['kept'] and not report['pending']
+        if json.loads(manifest.read_bytes())['standard'].get('restoreOnly'):
+            # Before the close deletes them: the capture's manifest and Secrets to restoreOnly.keepDirectory, only there.
+            do('snapshot-export.log', PY+[D/'launch_case.py', 'snapshot-export', manifest], pickup_timeout(stop, RESCUE_SECONDS, 120))
         do('native-close.log', launch+['close', manifest], pickup_timeout(stop, RESCUE_SECONDS, 120))
         return report['collected'][C['caseName']]
     finally:
@@ -418,6 +453,8 @@ def score(out):
     offline sources, written to the pickup as k-receipt.json and to scores/c5-verdict.txt. Exit 0 only on PASS."""
     import k_receipt
     pickup = D/'collected'/C['caseName']/'attempt-1'
+    if json.loads((D/'case.json').read_text()).get('restoreOnly'):
+        return score_restore_only(pickup)
     receipt = k_receipt.collected(pickup, json.loads((D/'case.json').read_text()))
     (D/'scores').mkdir(exist_ok=True)
     (D/'scores'/'c5-verdict.txt').write_text('\n'.join(k_receipt.lines(receipt)) + '\n')
