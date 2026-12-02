@@ -416,14 +416,15 @@ restore and node loss leave the capacity run").*
    - **Before any spend:** one prepaid full-stack shake-out of 200–500 tenants on a fixture without the deep slice
      (depth is not its question). Every new harness path runs there once, where the prepaid cluster can express it.
    - **The paid sequence for a candidate, each run scored on its own:**
-     1. *Restore qualification.* One fresh restore on the PostgreSQL node alone, under the paid settings. It reports
-        restore time, peak disk by component (WAL, base, temp) and size at LOADED; these are T4 and volume signals.
-        At LOADED it checkpoints and takes a volume snapshot, which is the candidate's materialization (C5(5)).
-     2. *Capacity run.* PostgreSQL's volume is created from that snapshot. The workload is nominal load, a migrating
-        cohort loading history, the follower pool polling, an unprimed catch-up and a rolling restart. Starting from
-        the snapshot is a restore from backup of the snapshot's age, and the age is reported. A miss is fixed and
-        re-run from the same snapshot.
-     3. *Node loss.* A short run from the same snapshot, gated as C5(6) states. The Kubernetes node-removal timeline
+     1. *Restore qualification.* One fresh restore on the PostgreSQL node and one small app node (the primer needs
+        admin, Vault and provision), under the paid settings. It reports restore time, peak disk by component (WAL,
+        base, temp) and size at LOADED; these are T4 and volume signals. At LOADED it checkpoints and snapshots the
+        fixture's four claims, which are the candidate's materialization (C5(5)).
+     2. *Capacity run.* The fixture's four claims are created from their snapshots. The workload is nominal load, a
+        migrating cohort loading history, the follower pool polling, an unprimed catch-up and a rolling restart.
+        Starting from the snapshots is a restore from backup of the snapshots' age, and the age is reported; the
+        catch-up clock starts at the run's own evaluator start. A miss is fixed and re-run from the same snapshots.
+     3. *Node loss.* A short run from the same snapshots, gated as C5(6) states. The Kubernetes node-removal timeline
         is measured first, outside spend.
    - **Sizing inputs, not separate qualification:** the round-5 labs (L-DEEP, L-COH, L-RTPROF, L-RTK6, L-EVD) and
      the K5 rerun.
@@ -439,10 +440,12 @@ restore and node loss leave the capacity run").*
    - The restore seals with the product's own `encode()` from the fixture files (the restore shifts history onto the
      current grid, so sealed bytes cannot be built ahead). Equivalence with the product sealer is checked once per
      sealer identity (sealer code, catalogue, encoder, Node version, restore script).
-   - The restore qualification's volume snapshot (C5(4)) materializes every capacity and node-loss run of the
-     candidate:
-     - it is kept by name until the candidate retires, and teardown keeps it;
-     - its age stays inside the premade partition window (C1(3)).
+   - The restore qualification's snapshots of the fixture's four claims (C5(4)) materialize every capacity and
+     node-loss run of the candidate:
+     - they are kept by name, labelled with the fixture id, until the candidate retires, and teardown keeps them;
+     - the database is bound to the synthetic Secrets it was seeded with, so those Secrets are kept privately on the
+       workstation with the snapshots, never in Git or the evidence store;
+     - their age stays inside the premade partition window (C1(3)).
    - The device-status seal stays: plain rows in daily lz4 partitions take 13.7× the bytes per tenant-day, indexes
      included.
 6. **Deployment shape.**
