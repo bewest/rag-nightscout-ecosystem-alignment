@@ -316,13 +316,51 @@ class RunVerdict(unittest.TestCase):
         sig['realtimeCpuPerRead']['priming']['byPod']['b']['verdict'] = 'UNMEASURED'
         self.assertIsNone(k_receipt.recovered_ms(sig))
 
-    def test_an_untyped_failed_completion_before_the_drain_end_fails_and_one_at_teardown_does_not(self):
-        self.evaluator_log('2026-12-02T00:28:59.802890489Z evaluator tenant t entered failure: code=OTHER class=Error attempt=1 retry_ms=1119')
-        self.assertEqual(self.gates()[1]['failedCompletions'], 'PASS')
-        self.evaluator_log('2026-12-02T00:20:59.802890489Z evaluator tenant t entered failure: code=OTHER class=Error attempt=1 retry_ms=1119')
+    def failure(self, code, at):
+        return '%s evaluator tenant t entered failure: code=%s attempt=1 retry_ms=1' % (at, code)
+
+    # The restart cut is 2026-12-02T00:10:00Z; the load window brackets it.
+    CUT = 1796170200
+
+    def with_restart(self):
+        put(self.load / 'window.json', {'loadStartedAt': self.CUT - 600, 'loadEndedAt': self.CUT + 600})
+        put(self.load / 'rolling-restart.json', {'restartStartedAt': self.CUT})
+
+    def failed(self, *lines):
+        self.with_restart()
+        self.evaluator_log(*lines)
+        return self.gates()[1]['failedCompletions'], k_receipt.c5(self.files, self.load, self.signal, {})['gates']['failedCompletions']
+
+    STEADY, SEGMENT, TEARDOWN = '2026-12-02T00:05:00.1Z', '2026-12-02T00:12:00.1Z', '2026-12-02T00:28:59.8Z'
+
+    def test_a_typed_code_in_the_steady_window_fails(self):
+        # the red check: the same code in the segment is reported (next test)
+        verdict, gate = self.failed(self.failure('EVALUATOR_WINDOW_REFUSED', self.STEADY))
+        self.assertEqual((verdict, gate['failing']), ('FAIL', {'EVALUATOR_WINDOW_REFUSED': 1}))
+
+    def test_a_declared_transient_in_the_steady_window_is_reported(self):
+        verdict, gate = self.failed(*(self.failure(c, self.STEADY) for c in k_receipt.STEADY_TRANSIENT))
+        self.assertEqual((verdict, gate['failing']), ('PASS', {}))
+        self.assertEqual(sum(gate['byWindow']['steady'].values()), 4)
+
+    def test_a_typed_code_in_a_restart_segment_is_reported(self):
+        verdict, gate = self.failed(self.failure('EVALUATOR_WINDOW_REFUSED', self.SEGMENT),
+                                    self.failure('EVALUATOR_ACTIVITY_RETRY', self.SEGMENT))
+        self.assertEqual((verdict, gate['byWindow']['t4']), ('PASS', {'EVALUATOR_WINDOW_REFUSED': 1, 'EVALUATOR_ACTIVITY_RETRY': 1}))
+
+    def test_an_authority_or_scope_code_in_a_segment_fails(self):
+        verdict, gate = self.failed(self.failure('LIFECYCLE_WINDOW_SCOPE_INVALID', self.SEGMENT))
+        self.assertEqual((verdict, gate['failing']), ('FAIL', {'LIFECYCLE_WINDOW_SCOPE_INVALID': 1}))
+
+    def test_an_untyped_code_fails_in_either_window_and_one_after_the_drain_end_does_not(self):
+        self.assertEqual(self.failed(self.failure('OTHER', self.STEADY))[0], 'FAIL')
+        self.assertEqual(self.failed(self.failure('OTHER', self.SEGMENT))[0], 'FAIL')
+        verdict, gate = self.failed(self.failure('OTHER', self.TEARDOWN))
+        self.assertEqual((verdict, gate['afterDrainEnd']), ('PASS', 1))
+
+    def test_without_a_restart_every_line_is_steady(self):
+        self.evaluator_log(self.failure('EVALUATOR_ACTIVITY_RETRY', self.SEGMENT))
         self.assertEqual(self.gates()[1]['failedCompletions'], 'FAIL')
-        self.evaluator_log('2026-12-02T00:20:59.807068401Z evaluator tenant t entered failure: code=EVALUATOR_ACTIVITY_RETRY attempt=1 retry_ms=1161')
-        self.assertEqual(self.gates()[1]['failedCompletions'], 'UNMEASURED')
 
     def test_collected_reports_a_failed_scheduled_job_as_a_signal_and_checks_the_seal(self):
         put(self.load / 'after.json', {'scheduledJobs': {'seal-1-x': {'job': 'devicestatus-seal-1', 'workload': 'CronJob/devicestatus-seal',
