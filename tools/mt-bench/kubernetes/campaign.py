@@ -434,6 +434,9 @@ class Controller:
             if sibling.is_dir():
                 shutil.copytree(sibling, directory / 'campaign-siblings' / sibling.name, dirs_exist_ok=True)
         (directory / 'campaign-cleanup.json').write_bytes(jdump(cleanup))
+        injected = Path(kube_retry.inject_path() + '.log')   # the survival shim's use log, when a survival run wrote one
+        if injected.is_file():
+            shutil.copyfile(injected, directory / 'inject-transport-error.log')
         (directory / 'campaign-outcome.json').write_bytes(jdump(outcome))
         if cleanup.get('verdict') != 'CLEANED':
             outcome = dict(outcome, state='UNMEASURED' if outcome['state'] == 'scored' else outcome['state'],

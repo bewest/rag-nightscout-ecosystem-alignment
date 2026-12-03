@@ -274,7 +274,7 @@ import run
 from pathlib import Path
 out = {}
 run.preflight = lambda o: {'caseDeadlineSeconds': 100}
-run.port_in_use = lambda: False
+run.rehearse.reclaim = lambda *a, **k: 'free'
 calls = []
 run.attend = lambda o, m, d, apply: calls.append(('attend', apply)) or 'scored'
 run.conclude = lambda c: calls.append(('conclude', c.isoformat()))
@@ -291,7 +291,8 @@ except AssertionError as e:
 out['result'] = run.resume(Path('r'))
 out['calls'] = calls
 out['marker_removed'] = not (D / 'observation-ended').exists()
-run.port_in_use = lambda: True
+def refuse(*a, **k): raise RuntimeError('STORE_PORT_HELD_BY_OTHER: no recorded forward')
+run.rehearse.reclaim = refuse
 try:
     run.resume(Path('r'))
     out['busy'] = 'no error'
@@ -306,7 +307,7 @@ print(json.dumps(out))
         self.assertEqual(got['result'], 'scored')
         self.assertEqual(got['calls'], [['attend', False], ['conclude', '2026-12-02T20:00:00+00:00']])
         self.assertTrue(got['marker_removed'])
-        self.assertEqual(got['busy'], 'RESUME_PORT_IN_USE_STOP_THE_OLD_FORWARD')
+        self.assertEqual(got['busy'], 'RESUME_PORT_HELD_BY_OTHER: STORE_PORT_HELD_BY_OTHER: no recorded forward')
 
     def test_retire_and_hard_stop_timers_are_persistent(self):
         code = '''

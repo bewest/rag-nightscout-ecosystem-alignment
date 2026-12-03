@@ -40,11 +40,15 @@ def transient(stderr):
     return bool(TRANSIENT.search(stderr or b''))
 
 
+def inject_path(environ=None):
+    return (environ or os.environ).get('NS_KUBE_RETRY_INJECT', '/work/inject-transport-error')
+
+
 def injected(argv, environ=None):
     """Survival-case shim: while the file named by NS_KUBE_RETRY_INJECT (default /work/inject-transport-error, the
     controller's scratch volume) holds a positive count, a retryable call is answered with kubectl's EOF message instead
     of being run, and the count falls by one; each use is appended to `<file>.log`. Absent file: no effect."""
-    path = (environ or os.environ).get('NS_KUBE_RETRY_INJECT', '/work/inject-transport-error')
+    path = inject_path(environ)
     try:
         with open(path) as f:
             left = int(f.read().strip() or 0)

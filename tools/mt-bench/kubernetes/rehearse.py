@@ -162,6 +162,70 @@ def store_answers(port, urlopen=None):
         return False
 
 
+def die_with_parent():
+    """`preexec_fn` for a child that must not outlive the runner: the kernel sends it SIGTERM when its parent thread
+    exits, including after `kill -9` of the runner (Linux; elsewhere no effect, and `reclaim` is the backstop)."""
+    try:
+        import ctypes
+        import signal
+        ctypes.CDLL('libc.so.6', use_errno=True).prctl(1, signal.SIGTERM)   # PR_SET_PDEATHSIG = 1
+    except (OSError, AttributeError):
+        pass
+
+
+def proc_cmdline(pid):
+    """argv of process PID from /proc, or None when it does not exist."""
+    try:
+        return Path('/proc/%d/cmdline' % pid).read_bytes().decode(errors='replace').rstrip('\0').split('\0')
+    except OSError:
+        return None
+
+
+def port_held(port):
+    import socket
+    try:
+        with socket.create_connection(('127.0.0.1', port), timeout=1):
+            return True
+    except OSError:
+        return False
+
+
+def reclaim(pidfile, port, held=None, cmdline=None, kill=None, sleep=None):
+    """Free the store port for a resume. Free: nothing to do. Held by the `kubectl port-forward` this lane recorded in
+    `pidfile` (the runner was killed and its child lived on): that process is stopped and the port must then be free.
+    Held by anything else (no record, a different process, a recorded one that is gone): refused,
+    STORE_PORT_HELD_BY_OTHER. Returns 'free' or 'stopped-recorded-forward'."""
+    import os
+    import signal
+    import time
+    held, cmdline, sleep = held or port_held, cmdline or proc_cmdline, sleep or time.sleep
+    kill = kill or os.kill
+    if not held(port):
+        return 'free'
+    try:
+        record = json.loads(Path(pidfile).read_text())
+        pid, argv = int(record['pid']), list(record['argv'])
+    except (OSError, ValueError, KeyError, TypeError):
+        raise RuntimeError('STORE_PORT_HELD_BY_OTHER: no recorded forward')
+    if cmdline(pid) != argv or 'port-forward' not in argv:
+        raise RuntimeError('STORE_PORT_HELD_BY_OTHER: pid %d is not the recorded forward' % pid)
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        try:
+            kill(pid, sig)
+        except ProcessLookupError:
+            pass
+        for _ in range(10):
+            if cmdline(pid) != argv and not held(port):
+                return 'stopped-recorded-forward'
+            sleep(0.5)
+    raise RuntimeError('STORE_PORT_HELD_BY_OTHER: recorded forward pid %d did not stop' % pid)
+
+
+def utc():
+    import time
+    return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+
+
 class Forward:
     """kubectl port-forward to the evidence store, for the workstation's apply, status, collect and close.
 
@@ -169,13 +233,15 @@ class Forward:
     store does, and a connection it cannot forward can end the port-forward (seen on kind, 2026-11-26). A dead
     tunnel is restarted before each campaign.py call."""
 
-    def __init__(self, context, namespace, port, log=None, spawn=None, probe=None, sleep=None, seconds=180, kubectl='kubectl'):
+    def __init__(self, context, namespace, port, log=None, spawn=None, probe=None, sleep=None, seconds=180, kubectl='kubectl',
+                 pidfile=None, resume=False):
         import subprocess
         import time
         self.argv = [kubectl, '--context', context, '-n', namespace, 'port-forward', 'service/s3', '%d:8333' % port,
                      '--address=127.0.0.1']
         self.port, self.log, self.seconds = port, log, seconds
-        self.spawn = spawn or (lambda argv, out: subprocess.Popen(argv, stdout=out, stderr=out))
+        self.spawn = spawn or (lambda argv, out: subprocess.Popen(argv, stdout=out, stderr=out, preexec_fn=die_with_parent))
+        self.pidfile, self.resume = pidfile, resume
         self.probe = probe or self.answers
         self.sleep = sleep or time.sleep
         self.process = None
@@ -184,13 +250,31 @@ class Forward:
     def answers(self):
         return store_answers(self.port)
 
-    def ensure(self):
+    def launch(self):
+        """Start the port-forward. forward.log gets one line first, `<UTC> forward start: <reason>` (initial, resume, or
+        restart after exit <code>), so restarts are counted by reason; the new process's pid and argv are recorded in
+        `pidfile` for a resume to find after a kill -9 of the runner."""
         import subprocess
+        if self.process is None:
+            reason = 'resume' if self.resume and self.starts == 0 else 'initial'
+        else:
+            reason = 'restart after exit %s' % self.process.poll()
+        out = open(self.log, 'ab') if self.log else subprocess.DEVNULL
+        if self.log:
+            out.write(('%s forward start: %s\n' % (utc(), reason)).encode())
+            out.flush()
+        self.process = self.spawn(self.argv, out)
+        self.starts += 1
+        if self.log:
+            out.close()   # the child holds its own descriptor
+        if self.pidfile:
+            Path(self.pidfile).write_text(json.dumps({'pid': getattr(self.process, 'pid', None), 'argv': self.argv,
+                                                      'startedUtc': utc(), 'reason': reason}))
+
+    def ensure(self):
         for _ in range(self.seconds // 2):
             if self.process is None or self.process.poll() is not None:
-                out = open(self.log, 'ab') if self.log else subprocess.DEVNULL
-                self.process = self.spawn(self.argv, out)
-                self.starts += 1
+                self.launch()
             if self.probe():
                 return
             self.sleep(2)
@@ -269,7 +353,10 @@ def run_prepaid(case, out, context, port=None, resume=False):
         Path(out).mkdir(parents=True, exist_ok=True)
         keys.write_text(json.dumps(env))
         keys.chmod(0o600)
-    forward = Forward(context, case['target']['storeNamespace'], port, log=Path(out)/'forward.log')
+    forward = Forward(context, case['target']['storeNamespace'], port, log=Path(out)/'forward.log',
+                      pidfile=Path(out)/'forward.pid.json', resume=resume)
+    if resume:   # the killed runner's port-forward child may still hold the port: stop the recorded one, refuse any other holder
+        reclaim(Path(out)/'forward.pid.json', port)
     import time
     try:   # the run's own deadline, from the rendered manifest prepaid.run reads (an unrendered OUT: six hours)
         window = json.loads((Path(out)/'campaign.json').read_bytes())['caseDeadlineSeconds'] + 900
