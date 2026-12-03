@@ -504,7 +504,10 @@ def prepaid_placement(case):
             'maxSkew': 1, 'minDomains': 2, 'topologyKey': HOST_LABEL, 'whenUnsatisfiable': 'DoNotSchedule',
             'nodeAffinityPolicy': 'Honor',
             'labelSelector': {'matchLabels': {'app.kubernetes.io/component': 'evaluator',
-                                              'nightscout.org/run-id': '%s-%s-a1' % (case['campaign'], case['caseName'])}}}]
+                                              'nightscout.org/run-id': '%s-%s-a1' % (case['campaign'], case['caseName']),
+                                              # Its own set only (deploy k-change-sets invariant, A1-FIXES): a spread that
+                                              # counted the old set put both new Pods on one node (K-CHANGE-A1-DRILL).
+                                              'nightscout.org/slices': str(evaluator_k(case))}}}]
         by_workload['evaluator'] = spread
     return shared, by_workload
 
