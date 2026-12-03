@@ -176,6 +176,30 @@ def retire(k, directory, digest, until, control_ns='bench-control'):
     return dict(result, catalogObjectsDeleted='fixture-' + digest)
 
 
+def prespend(m, get_json, now_s, run_seconds, control_ns='bench-control'):
+    """Before a paid launcher spends: a campaign that names a snapshot (`from`) finds it in the in-cluster catalogue,
+    for this candidate and fixture image, inside the window over the run it is about to buy (the controller asks the same
+    again at its start). Reads the catalogue ConfigMaps only, never the Secrets. None when the campaign names no snapshot."""
+    s = m['standard']
+    spec = s.get('rerunSnapshot') or {}
+    if 'from' not in spec:
+        return None
+    validate(spec)
+    images = s['images']
+    candidate = {'appImageId': images['app']['imageId'], 'postgresImageId': images['postgres']['imageId'],
+                 'coreCommit': images['app'].get('core'), 'deployCommit': images['app'].get('deploy')}
+    found = [cm for cm in get_json(['-n', control_ns, 'get', 'configmap', '-l', 'app.kubernetes.io/name=fixture-catalog'])['items']
+             if json.loads(cm['data'][fixture_copy.MANIFEST]).get('fixtureId') == spec['from']]
+    need(len(found) == 1, 'MISSING')
+    manifest = json.loads(found[0]['data'][fixture_copy.MANIFEST])
+    rerun = manifest.get('rerun') or {}
+    need(rerun.get('candidate') == candidate_of(candidate), 'CANDIDATE')
+    restore = rerun.get('restore') or {}
+    need(restore.get('status') == 'LOADED' and restore.get('image') == s['freshCopy']['image'], 'FIXTURE_IMAGE')
+    return {'fixtureId': spec['from'], 'catalogObject': found[0]['metadata']['name'],
+            'providerSnapshots': manifest['handles'], 'window': window(restore['history'], now_s * 1000, run_seconds)}
+
+
 def main(argv):
     """retire DIGEST CONTEXT: sync the in-cluster catalogue to a private scratch directory and retire one entry."""
     import subprocess

@@ -68,6 +68,14 @@ remaining = {
     'volumes': sorted(held_volumes),
     'snapshots': sorted(snapshot_ids.intersection(str(v['handle']) for v in storage['children'].values() if v.get('handle'))),
 }
+# A first run's capture (rerun_snapshot.py) is kept on purpose past pool retirement for a same-day rerun: reported with
+# its provider snapshots, never counted as remaining. It ends with `rerun_snapshot.py retire`.
+published = D / 'collected/ladder/attempt-1/files/runtime/rerun-snapshot-published.json'
+retained = json.loads(published.read_bytes()) if published.is_file() else {}
+retained_for_rerun = ({'fixtureId': retained['fixtureId'], 'catalogDigest': retained['catalogDigest'],
+                       'providerSnapshots': retained['providerSnapshots'],
+                       'listedByProvider': sorted(snapshot_ids.intersection(map(str, retained['providerSnapshots'].values())))}
+                      if retained.get('status') == 'PUBLISHED' else None)
 if storage_started and not storage_measured:
     remaining['storageCustody'] = 'Storage provisioning was attempted and custody is missing'
 for ns in (C['storeNamespace'], C['namespacePrefix'] + RUN + '-ladder-a1'):
@@ -95,7 +103,7 @@ total += replacement_usd
 empty = not any(remaining.values())
 save('provider-close.json', {'utc': stamp(), 'empty': empty, 'remaining': remaining,
     'ownedPools': len(owned), 'ownedVolumes': len(storage['volumes']),
-    'ownedSnapshots': len(storage['children']), 'elapsedSeconds': seconds,
+    'ownedSnapshots': len(storage['children']), 'retainedForRerun': retained_for_rerun, 'elapsedSeconds': seconds,
     'storageCustody': 'observed' if storage_measured else 'missing' if storage_started else 'before-provisioning',
     'poolObservations': pool_observations, 'attemptedPools': sorted(attempted),
     'costUpperEstimateUsd': round(total, 4), 'nodeLossDroplets': sorted(lost_droplets),

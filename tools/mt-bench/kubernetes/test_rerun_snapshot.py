@@ -255,6 +255,31 @@ class RerunSnapshotTests(unittest.TestCase):
         self.assertEqual(seen['fresh_copy'], self.fresh)
         self.assertNotIn('rerun_capture', seen)
 
+    def test_prespend_finds_the_named_snapshot_from_the_catalogue_configmaps(self):
+        key, target, _, _ = self.capture()
+        cm, secret = campaign.catalog_objects(fixture_catalog.digest(key), {'key': key},
+                                              rerun_snapshot.catalog_record(target['directory'], 'r6snap-ladder-a1'))
+        asked = []
+
+        def get_json(argv):
+            asked.append(argv)
+            return {'items': [cm]}
+        app = {'imageId': self.candidate['appImageId'], 'core': self.candidate['coreCommit'], 'deploy': self.candidate['deployCommit']}
+        m = {'standard': {'images': {'app': app, 'postgres': {'imageId': self.candidate['postgresImageId']}}, 'freshCopy': self.fresh,
+                          'rerunSnapshot': {'snapshotClass': 'do-block-storage', 'from': 'r6snap-ladder-a1'}}}
+        record = rerun_snapshot.prespend(m, get_json, self.now_ms / 1000, 3600)
+        self.assertEqual((record['fixtureId'], record['catalogObject']), ('r6snap-ladder-a1', cm['metadata']['name']))
+        self.assertTrue(all('secret' not in argv for argv in asked))   # the Secrets are never read before spend
+        with self.assertRaisesRegex(rerun_snapshot.Refused, 'OUTSIDE_WINDOW'):
+            rerun_snapshot.prespend(m, get_json, self.now_ms / 1000, 22 * 3600 + 1)
+        with self.assertRaisesRegex(rerun_snapshot.Refused, 'CANDIDATE'):
+            rerun_snapshot.prespend(dict(m, standard=dict(m['standard'], images={**m['standard']['images'], 'app': dict(app, core='0' * 40)})),
+                                    get_json, self.now_ms / 1000, 3600)
+        with self.assertRaisesRegex(rerun_snapshot.Refused, 'MISSING'):
+            rerun_snapshot.prespend(m, lambda argv: {'items': []}, self.now_ms / 1000, 3600)
+        first = dict(m, standard=dict(m['standard'], rerunSnapshot={'snapshotClass': 'do-block-storage'}))
+        self.assertIsNone(rerun_snapshot.prespend(first, get_json, self.now_ms / 1000, 3600))
+
     def test_stage_seconds(self):
         stages = [{'stage': 'fixture claims', 'monoMs': 1000.0}, {'stage': 'private-admin', 'monoMs': 71000.0}]
         self.assertEqual(rerun_snapshot.stage_seconds(stages, 'fixture claims', 'private-admin'), 70.0)
