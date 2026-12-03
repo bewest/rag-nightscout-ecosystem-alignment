@@ -246,6 +246,7 @@ class Runner:
         self.run_id = '%s-%s-a1' % (case['campaign'], case['caseName'])
         self.store_ns = case['target'].get('storeNamespace')   # None: evidence goes to an external bucket
         self.external = evidence_bucket.of_case(case) is not None
+        self.store_env = None   # set by run/stop: the workstation's store environment (external bucket: its admin key)
 
     def kube(self, *args, data=None):
         return self.sh(['kubectl', '--context', self.context, '--request-timeout=60s', *args], data=data)
@@ -386,7 +387,18 @@ def retire(r, record, out):
     finally:
         if r.store_ns:
             r.kube('delete', 'namespace', r.store_ns, '--ignore-not-found', '--wait=true', '--timeout=170s')
+        if r.external and r.store_env:
+            # The campaign's own bucket and key (ruling 2026-12-04): close removed both after a verified collect; on any
+            # other path the key is revoked here and an empty bucket deleted. A bucket still holding uncollected
+            # evidence is kept (`campaign.py collect` with the workstation's key can still fetch it) and stays in
+            # `remaining`, so absence is not verified until it is collected and removed.
+            try:
+                record['evidenceBucket'] = evidence_bucket.remove(r.m['store'], r.store_env)
+            except evidence_bucket.Refused as error:
+                record['evidenceBucket'] = {'kept': str(error)}
     left = r.absence()
+    if r.external and r.store_env:
+        left += evidence_bucket.remaining(r.m['store'], r.store_env)
     # DigitalOcean deletes a released claim's volume after the namespace is gone; the PV can outlive the delete by
     # about a minute (KP prepaid runs, 2026-11-29). Only volumes get a bounded re-read; anything else fails now.
     for _ in range(PV_RELEASE_SECONDS // PV_POLL_SECONDS):
@@ -413,6 +425,7 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
     import time
     wall = wall or time.time
     r = Runner(case, out, context, sh, sleep=sleep, clock=clock)
+    r.store_env = store_env
     state = Path(out)/'resume-state.json'
     if resume:
         # Re-attach after a killed or rebooted workstation process: the run's namespaces exist, nothing is created again.
@@ -521,10 +534,11 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
     return record
 
 
-def stop(case, out, context, sh, *, sleep=None, clock=None):
+def stop(case, out, context, sh, *, sleep=None, clock=None, store_env=None):
     """Explicit stop of a run left for resume (or whose runner was killed): retire its namespaces and verify absence,
     with the baseline recorded at its start. Collects nothing; `resume` is the way to finish a run with its evidence."""
     r = Runner(case, out, context, sh, sleep=sleep, clock=clock)
+    r.store_env = store_env
     r.baseline = tuple(json.loads((Path(out)/'resume-state.json').read_text())['baseline'])
     record = {'case': case['name'], 'runId': r.run_id, 'steps': [], 'stopped': True}
     left = retire(r, record, out)

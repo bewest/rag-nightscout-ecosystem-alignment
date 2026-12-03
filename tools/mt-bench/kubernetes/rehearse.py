@@ -352,8 +352,9 @@ def shell(argv, data=None, env=None):
 def run_prepaid(case, out, context, port=None, resume=False):
     """Live: the prepaid target (the store and controller on the two named nodes) or a kind target (a local kind
     context, no request fit). Always retires what it created. A case whose evidence goes to an external bucket
-    (evidence_bucket.py) creates no store and opens no port-forward: the workstation reads the bucket directly with the
-    key in its own environment, and a resume reads it from there again (nothing is written to OUT)."""
+    (evidence_bucket.py) creates no store and opens no port-forward: `campaign.py apply` creates the campaign's bucket
+    and its key (into the controller's Secret only), the workstation reads the bucket with its own account-level key
+    from its environment, and close (or retirement) revokes the key and deletes the bucket. Nothing is written to OUT."""
     import evidence_bucket
     import prepaid
     import secrets
@@ -373,7 +374,7 @@ def run_prepaid(case, out, context, port=None, resume=False):
         report = fit(case, out, kube_reader(context))
     if external is not None:
         try:
-            env = evidence_bucket.workstation_env(evidence_bucket.manifest_store(external))
+            env = evidence_bucket.workstation_env(evidence_bucket.manifest_store(external, case['campaign']))
         except evidence_bucket.Refused as error:
             raise case_file.CaseError('RUN_' + str(error)) from None
         Path(out).mkdir(parents=True, exist_ok=True)
@@ -496,8 +497,12 @@ def main(argv=None):
         print(json.dumps(record, indent=1))
         return 0 if (record.get('finalStatus') or {}).get('state') == 'scored' else 1
     if args.action == 'stop':
+        import evidence_bucket
         import prepaid
-        print(json.dumps(prepaid.stop(case_file.load(args.case), args.out, args.context, shell), indent=1))
+        case = case_file.load(args.case)
+        external = evidence_bucket.of_case(case)
+        env = evidence_bucket.workstation_env(evidence_bucket.manifest_store(external, case['campaign'])) if external else None
+        print(json.dumps(prepaid.stop(case, args.out, args.context, shell, store_env=env), indent=1))
         return 0
     if args.action == 'fit':
         report = fit(case_file.load(args.case), args.out, kube_reader(args.live))

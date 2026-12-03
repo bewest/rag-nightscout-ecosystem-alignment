@@ -288,7 +288,7 @@ run.preflight = lambda o: {'caseDeadlineSeconds': 100}
 run.rehearse.reclaim = lambda *a, **k: 'free'
 calls = []
 run.attend = lambda o, m, d, apply: calls.append(('attend', apply)) or 'scored'
-run.conclude = lambda c: calls.append(('conclude', c.isoformat()))
+run.conclude = lambda c, manifest=None: calls.append(('conclude', c.isoformat()))
 run.fleet.read = lambda name: {'cutoffUtc': '2026-12-02T20:00:00+00:00'}
 D = run.D
 for name in ('armed.json', 'apply.log', 'observation-ended'):

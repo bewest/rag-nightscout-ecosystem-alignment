@@ -116,7 +116,8 @@ def store_external(manifest):
     """The admission's external-bucket block (evidence_bucket.py): signing region and addressing; None for the
     in-cluster store (whose admission is unchanged)."""
     store = manifest['store']
-    return {'region': store['region'], 'addressing': store['addressing']} if evidence_bucket.is_external(manifest) else None
+    return ({'region': store['region'], 'addressing': store['addressing'], 'provider': store['provider']}
+            if evidence_bucket.is_external(manifest) else None)
 
 
 def check_admission(given, case, manifest, harness=HERE):

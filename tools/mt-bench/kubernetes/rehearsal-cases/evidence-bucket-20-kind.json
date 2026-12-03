@@ -1,7 +1,7 @@
 {
  "version": 1,
  "name": "evidence-bucket-20-kind",
- "notes": "Lane EVIDENCE-BUCKET (2026-12-03): the opt-in external-bucket mode (evidence_bucket.py) on kind. The PREPAID-STORE-RETRY 20-tenant shape (18 served, 2 followers, fixture20) on a kind target, campaign evb; no rolling restart, no cohort move. Evidence goes to a MinIO container outside the kind cluster (stand-in for a managed bucket) with a key limited to one bucket by a MinIO policy; no store namespace, no store pod, no port-forward. Images are side-loaded into the kind nodes (no registry credentials). The C5(1) verdict of a 20-tenant run is not a capacity figure.",
+ "notes": "Lane EVIDENCE-BUCKET (2026-12-03): the opt-in external-bucket mode (evidence_bucket.py) on kind. The PREPAID-STORE-RETRY 20-tenant shape (18 served, 2 followers, fixture20) on a kind target, campaign evb; no rolling restart, no cohort move. Evidence goes to a MinIO container outside the kind cluster (stand-in for a managed bucket) in the campaign's own bucket (evb-<campaign>), created with a key limited to it (a MinIO user and one-bucket policy) by `campaign.py apply` and removed by `close` (ruling 2026-12-04); no store namespace, no store pod, no port-forward. Images are side-loaded into the kind nodes (no registry credentials). The C5(1) verdict of a 20-tenant run is not a capacity figure.",
  "campaign": "evb",
  "caseName": "ladder",
  "base": "/home/bewest/src/rag-nightscout-ecosystem-alignment/tools/mt-bench/kubernetes/rehearsal-cases/r6-shakeout-200-base/campaign.json",
@@ -98,10 +98,11 @@
  },
  "store": {
   "external": {
+   "provider": "minio",
    "endpoint": "http://172.25.0.1:19000",
-   "bucket": "evb-evidence",
    "region": "us-east-1",
-   "addressing": "path"
+   "addressing": "path",
+   "bucketPrefix": "evb"
   }
  },
  "workload": {

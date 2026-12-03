@@ -88,6 +88,18 @@ if retained_for_rerun:
         retained_for_rerun['retireTimer'] = {'status': 'FAILED', 'code': str(error)[:200]}
 if storage_started and not storage_measured:
     remaining['storageCustody'] = 'Storage provisioning was attempted and custody is missing'
+if C.get('storeExternal') is not None:
+    # The run's own evidence bucket and its key (ruling 2026-12-04) are run resources: present = not empty. Checking
+    # the bucket needs the workstation's account-level key; without it (a timer's environment) the check is UNMEASURED,
+    # which is never empty.
+    import evidence_bucket
+    import launch_case
+    try:
+        left = evidence_bucket.remaining(launch_case.bucket_store(), launch_case.store_env())
+    except Exception as error:
+        left = ['UNMEASURED: ' + str(error)[:120]]
+    if left:
+        remaining['evidence'] = left
 for ns in filter(None, (C['storeNamespace'], C['namespacePrefix'] + RUN + '-ladder-a1')):
     if cmd(K + ['get', 'ns', ns, '--ignore-not-found=true', '-o', 'name']).strip():
         remaining.setdefault('namespaces', []).append(ns)

@@ -339,7 +339,7 @@ def run(out, cutoff):
         do('dry-run.log', K+['apply','--dry-run=server','-f',out/'controller-render.json'], 60)
         return attend(out, manifest, deadline, apply=True)
     finally:
-        conclude(cutoff)
+        conclude(cutoff, out/'campaign.json')
 
 
 def smoke(out, cutoff):
@@ -377,16 +377,67 @@ def smoke(out, cutoff):
         close_resources.observe()
         return attend(out, out/'campaign.json', m['caseDeadlineSeconds'], apply=True)
     finally:
-        conclude(cutoff)
+        conclude(cutoff, out/'campaign.json')
 
 
-def conclude(cutoff):
-    """Retirement: the timers' work done now, then the provider's absence verified by the cutoff."""
+EVIDENCE_RETRY_SECONDS = 60
+
+
+def evidence_after_pools(manifest, now=None, sleep=time.sleep, run=None):
+    """External bucket only (ruling 2026-12-04): the run's own bucket outlives the pools until its evidence is collected.
+    Normally `collect` then `close` in attend already revoked the key and deleted the bucket, and this returns at once.
+    Otherwise collect and close are asked again every minute until the hard stop (armed.json backupAt); at the hard stop
+    the bounded emergency copy (`rescue`: status, seal and receipts first, at most 512 MiB per object and 3 GiB in all,
+    custody in emergency-pickup/custody.jsonl) is taken, then the key is revoked and the bucket emptied and deleted.
+    Evidence not in that copy is lost; evidence-retired.json records the counts and evidence-lost.json the fact."""
+    if not launch_case.external():
+        return None
+    import evidence_bucket
+    now = now or fleet.now
+    run = run or (lambda action, timeout: do('after-pools-%s.log' % action, PY+[D/'launch_case.py', action, manifest], timeout))
+    store, env = launch_case.bucket_store(), launch_case.store_env()
+    hard = datetime.fromisoformat(fleet.read('armed.json')['backupAt'])
+    record = {'utc': fleet.stamp(), 'attempts': 0}
+    while evidence_bucket.remaining(store, env):
+        if now() >= hard:
+            try:
+                rescue()
+                record['rescue'] = 'copied'
+            except Exception as error:   # the hard stop wins: the bucket and key go regardless
+                record['rescue'] = type(error).__name__
+            record.update(evidence_bucket.remove(store, env, force=True), result='removed-at-hard-stop')
+            fleet.save('evidence-lost.json', {'utc': fleet.stamp(), 'reason': 'HARD_STOP_BEFORE_COLLECTION',
+                                              'note': 'uncollected evidence beyond the emergency copy was deleted with the bucket'})
+            break
+        record['attempts'] += 1
+        for action in ('collect', 'close'):
+            try:
+                run(action, max(1, min(300, int((hard - now()).total_seconds()))))
+            except Exception:   # noqa: BLE001 - asked again until the hard stop
+                break
+        else:
+            record['result'] = 'collected-and-removed'
+            continue
+        sleep(EVIDENCE_RETRY_SECONDS)
+    else:
+        record.setdefault('result', 'already-removed')
+    fleet.save('evidence-retired.json', record)
+    return record
+
+
+def conclude(cutoff, manifest=None):
+    """Retirement: the timers' work done now, then the provider's absence verified by the cutoff. The run's own external
+    bucket outlives the pools until collection or the hard stop (evidence_after_pools)."""
     (D/'observation-ended').touch()
     if (D/'armed.json').exists():
         try:
             fleet.teardown()
         finally:
+            if manifest is not None:
+                try:
+                    evidence_after_pools(manifest)
+                except Exception as error:   # absence below reports the bucket or key that remains
+                    fleet.save('evidence-retired-error.json', {'utc': fleet.stamp(), 'error': str(error)[:300]})
             next_retry = 0
             def check_absence():
                 nonlocal next_retry
@@ -452,7 +503,7 @@ def resume(out, cutoff=None):
     try:
         return attend(out, out/'campaign.json', m['caseDeadlineSeconds'], apply=False)
     finally:
-        conclude(cutoff)
+        conclude(cutoff, out/'campaign.json')
 
 
 def node_loss_actor(stop):

@@ -158,6 +158,7 @@ def validate(case):
         need('capacityGiB' not in store, 'CASE_EXTERNAL_STORE_HAS_NO_CAPACITY')
         try:
             evidence_bucket.validate(external, target['kind'])
+            evidence_bucket.bucket_name(external, case['campaign'])
         except evidence_bucket.Refused as error:
             raise CaseError('CASE_' + str(error)) from None
         need(not {'storeNamespace', 'storeStorageClass'} & set(target), 'CASE_EXTERNAL_STORE_HAS_NO_STORE_NAMESPACE')
@@ -500,7 +501,7 @@ def build_manifest(case, *, check_git=True):
         s['rerunSnapshot'] = dict(case['rerunSnapshot'])
     # Store.
     if evidence_bucket.of_case(case) is not None:
-        m['store'] = evidence_bucket.manifest_store(evidence_bucket.of_case(case))
+        m['store'] = evidence_bucket.manifest_store(evidence_bucket.of_case(case), case['campaign'])
     elif 'capacityGiB' in case.get('store', {}):
         m['store'].update(capacityBytes=case['store']['capacityGiB'] * 1024**3)
     # The case window: base window plus the fresh COPY grant (the base manifest has not had it added).

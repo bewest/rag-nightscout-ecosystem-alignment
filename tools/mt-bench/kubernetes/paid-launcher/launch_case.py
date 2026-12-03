@@ -57,12 +57,18 @@ def external():
     return C.get('storeExternal') is not None
 
 
+def bucket_store():
+    """The manifest's store block of the run's own external bucket (evidence_bucket.manifest_store)."""
+    return {'endpoint': C['storeEndpoint'], 'bucket': C['storeBucket'], **C['storeExternal'], 'external': True}
+
+
 def store_env():
     """NS_EVIDENCE_* for the workstation's calls: the in-cluster store through the local tunnel with the run's minted key,
-    or the external bucket directly with the bucket-scoped key from the launcher's environment."""
+    or the run's own external bucket directly with the workstation's account-level key from the launcher's environment
+    (`campaign.py apply` creates the bucket and its controller key, `close` revokes the key and deletes the bucket)."""
     if external():
         import evidence_bucket
-        return evidence_bucket.workstation_env({'endpoint': C['storeEndpoint'], 'bucket': C['storeBucket'], **C['storeExternal']})
+        return evidence_bucket.workstation_env(bucket_store())
     key = read('store.private.json')['identities'][0]['credentials'][0]
     return {'NS_EVIDENCE_ENDPOINT': f"http://127.0.0.1:{C['port']}", 'NS_EVIDENCE_BUCKET': C['storeBucket'],
             'NS_EVIDENCE_ACCESS_KEY': key['accessKey'], 'NS_EVIDENCE_SECRET_KEY': key['secretKey'],
