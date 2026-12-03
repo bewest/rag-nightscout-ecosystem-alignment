@@ -67,22 +67,6 @@ def seed(candidate):
     return SEED_PREFIX + digest[:16]
 
 
-def data_key(template_case, profile_path, binding_extra=None):
-    """What the data is, as standard_case.fixture_key reads it from the same inputs, without the PostgreSQL major: the
-    controller has no image Env to read it from (its inspect answers from the manifest), and the candidate's seed name
-    pins the PostgreSQL image by id anyway (phase-2 finding, FIXTURE_KEY_POSTGRES_MAJOR in the controller)."""
-    import fixture_catalog
-    profile = json.loads(Path(profile_path).read_bytes())
-    inputs = json.loads((Path(template_case) / 'binding-inputs.json').read_bytes())
-    if binding_extra:
-        inputs.update(json.loads(Path(binding_extra).read_bytes()))
-    transport = inputs.get('inputTransport', 'pgstream')
-    value = {'tenants': profile['population']['provisionedTenants'], 'transport': transport, 'history': profile.get('history')}
-    if transport not in fixture_catalog.K_FREE_TRANSPORTS:
-        value['evaluatorSlices'] = inputs.get('slices', {}).get('evaluator', 1)
-    return value
-
-
 def key(data_key, candidate):
     """The catalogue key: the data spec (anchor left out: the restore shifts history onto the current grid; no PostgreSQL
     major: the seed names the PostgreSQL image by id) under this candidate's seed name."""

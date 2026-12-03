@@ -42,19 +42,31 @@ def resolve_image(reference, inspect=None):
             'core': labels.get('org.opencontainers.image.revision'), 'deploy': labels.get('org.nightscout.deploy.revision')}
 
 
-def fixture_key(template_case, profile_path, *, postgres_image=None, binding_extra=None, seed='default', inspect=None):
-    """The fixture key of the case `prepare` would materialize from the same inputs: what the data is."""
-    import fixture_catalog
-    template_case = template_case.resolve()
+def _key_inputs(template_case, profile_path, binding_extra):
     profile = k.document(profile_path)
-    inputs = k.document(template_case/'binding-inputs.json')
+    inputs = k.document(Path(template_case).resolve()/'binding-inputs.json')
     if binding_extra:
         inputs.update(k.document(Path(binding_extra)))
+    return profile, inputs
+
+
+def data_spec(template_case, profile_path, binding_extra=None, seed='default'):
+    """What the data of the case `prepare` would materialize is (fixture_catalog.data_spec), without the PostgreSQL
+    major. It reads no image, so it also runs in the controller, whose inspect answers from the manifest (no Env)."""
+    import fixture_catalog
+    profile, inputs = _key_inputs(template_case, profile_path, binding_extra)
+    return fixture_catalog.data_spec(
+        tenants=profile['population']['provisionedTenants'], transport=inputs.get('inputTransport', 'pgstream'), seed=seed,
+        history=profile.get('history'), evaluator_slices=inputs.get('slices', {}).get('evaluator', 1))
+
+
+def fixture_key(template_case, profile_path, *, postgres_image=None, binding_extra=None, seed='default', inspect=None):
+    """The fixture key of the case `prepare` would materialize from the same inputs: data_spec plus the PostgreSQL major."""
+    import fixture_catalog
+    _, inputs = _key_inputs(template_case, profile_path, binding_extra)
     postgres = resolve_image(postgres_image or inputs['images']['postgres'], inspect)
-    return fixture_catalog.key(
-        tenants=profile['population']['provisionedTenants'], postgres_major=fixture_catalog.postgres_major(postgres['env']),
-        transport=inputs.get('inputTransport', 'pgstream'), seed=seed, history=profile.get('history'),
-        evaluator_slices=inputs.get('slices', {}).get('evaluator', 1))
+    return dict(data_spec(template_case, profile_path, binding_extra, seed),
+                postgresMajor=fixture_catalog.postgres_major(postgres['env']))
 
 
 def connector_group(profile):

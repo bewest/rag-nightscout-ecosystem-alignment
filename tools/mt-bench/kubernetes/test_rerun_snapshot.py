@@ -324,6 +324,19 @@ class RerunSnapshotTests(unittest.TestCase):
                                             '/u/bin/kubectl', lambda argv, timeout=90: (_ for _ in ()).throw(RuntimeError('x'))
                                             if argv[0] == 'systemctl' else '', self.now_ms / 1000)
 
+    def test_fixture_key_is_data_spec_plus_postgres_major(self):
+        import standard_case
+        (self.root / 'binding-inputs.json').write_text(json.dumps({'inputTransport': 'writer-driven',
+                                                                   'images': {'postgres': environment_pg()}}))
+        profile = self.root / 'p.json'
+        profile.write_text(json.dumps({'population': {'provisionedTenants': 200}, 'history': self.receipt['history']}))
+        inspect = lambda ref: {'Id': self.candidate['postgresImageId'], 'Config': {'Env': ['PG_MAJOR=16'], 'Labels': {}}}
+        spec = standard_case.data_spec(self.root, profile)
+        self.assertEqual(standard_case.fixture_key(self.root, profile, inspect=inspect), dict(spec, postgresMajor=16))
+        self.assertEqual(standard_case.fixture_key(self.root, profile, inspect=inspect),
+                         fixture_catalog.key(tenants=200, postgres_major=16, transport='writer-driven', history=self.receipt['history']))
+        self.assertNotIn('postgresMajor', spec)
+
     def test_stage_seconds(self):
         stages = [{'stage': 'fixture claims', 'monoMs': 1000.0}, {'stage': 'private-admin', 'monoMs': 71000.0}]
         self.assertEqual(rerun_snapshot.stage_seconds(stages, 'fixture claims', 'private-admin'), 70.0)
