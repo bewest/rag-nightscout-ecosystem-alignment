@@ -425,7 +425,9 @@ restore and node loss leave the capacity run").*
      campaign qualifies the end state, including the performance and data-volume closure (`perf-volume-closure`).
    - **Before any spend:** one prepaid full-stack shake-out of 200–500 tenants on a fixture without the deep slice
      (depth is not its question). Every new harness path runs there once, where the prepaid cluster can express it.
-   - **The paid run for a candidate:** one capacity run that restores its own fixture fresh.
+   - **The paid run for a candidate:** one capacity run that restores its own fixture fresh. *Amended 2026-12-02
+     (maintainer):* once LOADED it captures its PostgreSQL volume; a rerun of the same candidate within the fixture's 24 h
+     window may restore from that capture, and its restore stage is reported as from-snapshot (T4).
      - *Restore stage, scored on its own.* A fresh restore under the paid settings, on a PostgreSQL volume sized from
        the restore's measured peak disk use with margin. It reports restore time, peak disk by component (WAL, base,
        temp) and size at LOADED; these are T4 and volume signals.
@@ -450,7 +452,8 @@ restore and node loss leave the capacity run").*
    - The restore seals with the product's own `encode()` from the fixture files (the restore shifts history onto the
      current grid, so sealed bytes cannot be built ahead). Equivalence with the product sealer is checked once per
      sealer identity (sealer code, catalogue, encoder, Node version, restore script).
-   - Each paid run materializes its database by its own fresh restore (C5(4)); readiness uses no clone or snapshot.
+   - The first paid run of a candidate materializes its database by its own fresh restore (C5(4)); only a rerun of
+     that candidate within 24 h may restore from the first run's capture (amended 2026-12-02).
    - The device-status seal stays: plain rows in daily lz4 partitions take 13.7× the bytes per tenant-day, indexes
      included.
 6. **Deployment shape.**
