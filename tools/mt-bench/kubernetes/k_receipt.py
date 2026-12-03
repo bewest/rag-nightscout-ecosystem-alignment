@@ -121,9 +121,18 @@ def transitions(restore, packet):
             value = value.get(key) if isinstance(value, dict) else None
         return value if value is not None else None
 
+    restore = {'status': at(restored, 'status'), 'pendingAtMs': at(restored, 'pendingAtMs'),
+               'loadSeconds': at(restored, 'loadSeconds')} if restored else UNMEASURED
+    if restored and at(restored, 'restoreMode') == 'from-snapshot':
+        # A same-day rerun (rerun_snapshot.py): its restore stage is the clone of the first run's snapshot (T4), timed
+        # here; the COPY time it did not run is the first run's, shown beside it, never as this run's.
+        restore = dict(restore, mode='from-snapshot', loadSeconds=None,
+                       restoreSeconds=at(restored, 'snapshot', 'claimsToLoadedSeconds'),
+                       claimsToStoresReadySeconds=at(restored, 'snapshot', 'claimsToStoresReadySeconds'),
+                       sourceLoadSeconds=at(restored, 'snapshot', 'sourceLoadSeconds'),
+                       fixtureId=at(restored, 'snapshot', 'fixtureId'))
     return {
-        'restored': {'status': at(restored, 'status'), 'pendingAtMs': at(restored, 'pendingAtMs'),
-                     'loadSeconds': at(restored, 'loadSeconds')} if restored else UNMEASURED,
+        'restored': restore,
         'caughtUp': {'verdict': gate['verdict'], 'caughtUpAtMs': gate.get('caughtUpAtMs')} if gate and 'verdict' in gate else UNMEASURED,
         'ready': {'setupUntilUnixMs': at(setup, 'setupUntilUnixMs'),
                   'viewerPrimeSha256': sha256(prime) if prime.is_file() else None} if setup else UNMEASURED,

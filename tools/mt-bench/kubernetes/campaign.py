@@ -591,6 +591,10 @@ class StandardRunner:
             need('fixture' not in s and m['maxAttempts'] == 1, 'STANDARD_FRESH_COPY_SCOPE')
             need(not any(row.get('options') for row in m['cases']), 'STANDARD_FRESH_COPY_OVERRIDES')
             fresh_copy.validate(s['freshCopy'], s['profile'], s.get('namespacePrefix', 'ns-synth-'))
+        if 'rerunSnapshot' in s:
+            import rerun_snapshot
+            need('freshCopy' in s, 'STANDARD_RERUN_SNAPSHOT_NEEDS_FRESH_COPY')
+            rerun_snapshot.validate(s['rerunSnapshot'])
 
     def __init__(self, m, call):
         self.m, self.call, self.s = m, call, m['standard']
@@ -667,7 +671,10 @@ class StandardRunner:
                 path.write_bytes(jdump(point))
                 options['next_points'].append(path)
         fixture = self.s.get('fixture')
-        if fixture:
+        capture = None
+        if self.s.get('rerunSnapshot'):
+            prepared, capture = self.prepare_rerun(standard_case, rid, directory, profile, extra, deadline, options)
+        elif fixture:
             import fixture_catalog
             catalog = fixture_catalog.Catalog(sync_catalog(self.call, self.workdir_catalog(directory)))
             prepared = standard_case.keyed('reuse', Path(self.s['template']), Path(self.s['binding']), profile, directory,
@@ -686,6 +693,8 @@ class StandardRunner:
         remaining = deadline - time.time()
         need(remaining > 0, 'CASE_DEADLINE')
         q = self.launch_observed(directory, remaining)
+        if capture:
+            self.publish_capture(rid, directory, capture)
         result = directory / ('result.json' if next_profiles else 'runtime/packet/experiment/result.json')
         if result.is_file():
             receipt = json.loads(result.read_bytes())
@@ -706,6 +715,61 @@ class StandardRunner:
 
     def workdir_catalog(self, directory):
         return directory.parent / 'catalog'
+
+    def prepare_rerun(self, standard_case, rid, directory, profile, extra, deadline, options):
+        """rerun_snapshot.py: a first run (no `from`) restores fresh and captures at LOADED; a rerun restores the named
+        snapshot of the same candidate inside its window. Returns (preparation, capture target or None)."""
+        import fixture_catalog
+        import fixture_copy
+        import rerun_snapshot
+        spec, fresh = self.s['rerunSnapshot'], self.s['freshCopy']
+        app = standard_case.resolve_image(options['app_image'], self.inspect)
+        postgres = standard_case.resolve_image(options['postgres_image'], self.inspect)
+        candidate = {'appImageId': app['imageId'], 'postgresImageId': postgres['imageId'],
+                     'coreCommit': app['core'], 'deployCommit': app['deploy']}
+        key = rerun_snapshot.key(standard_case.fixture_key(Path(self.s['template']), profile, postgres_image=options['postgres_image'],
+                                                           binding_extra=extra, inspect=self.inspect), candidate)
+        catalog = fixture_catalog.Catalog(sync_catalog(self.call, self.workdir_catalog(directory)))
+        record = catalog.lookup(key, 'kubernetes')
+        mode, found = rerun_snapshot.choose(spec, record, candidate, fresh['image'], time.time() * 1000, int(deadline - time.time()))
+        common = dict(fresh_copy=fresh, stage_bounds=self.s.get('stageBounds'), **options)
+        inputs = directory.parent / (rid + '.inputs')
+        if mode == 'capture':
+            # Outside the case directory and its <rid>.* siblings: the capture holds the run's Secrets (synthetic).
+            captures = directory.parent / 'captures'
+            captures.mkdir(mode=0o700, exist_ok=True)
+            target = dict(rerun_snapshot.capture_target(captures / rid, fresh, spec['snapshotClass']), key=key)
+            (inputs / 'rerun-snapshot.json').write_bytes(jdump({'mode': 'capture', 'catalogDigest': fixture_catalog.digest(key)}))
+            return standard_case.prepare(Path(self.s['template']), Path(self.s['binding']), profile, directory,
+                                         rerun_capture=target, **common), target
+        manifest = found['manifest']
+        chosen = dict(fixture_copy.selection('restore', record['directory']), key=key, digest=record['digest'], lookup='hit',
+                      rerun={'fixtureId': manifest['fixtureId'], 'history': manifest['rerun']['restore']['history'],
+                             'window': found['window']})
+        (inputs / 'rerun-snapshot.json').write_bytes(jdump({'mode': 'restore', 'catalogDigest': record['digest'],
+                                                            'fixtureId': manifest['fixtureId'], 'window': found['window']}))
+        return standard_case.prepare(Path(self.s['template']), Path(self.s['binding']), profile, directory,
+                                     fixture=chosen, **common), None
+
+    def publish_capture(self, rid, directory, target):
+        """Register a finished capture in the in-cluster catalogue (bench-control, no campaign label: it outlives the
+        campaign and ends with `rerun_snapshot.py retire`). The record in the evidence names no Secret."""
+        import fixture_catalog
+        import fixture_copy
+        import rerun_snapshot
+        out = directory / 'runtime' / rerun_snapshot.PUBLISHED
+        out.parent.mkdir(mode=0o700, exist_ok=True)
+        if not (Path(target['directory']) / fixture_copy.MANIFEST).is_file():
+            out.write_bytes(jdump({'status': 'NOT_CAPTURED'}))
+            return
+        try:
+            digest = fixture_catalog.digest(target['key'])
+            record = rerun_snapshot.catalog_record(target['directory'], rid)
+            for obj in catalog_objects(digest, {'key': target['key']}, record):
+                self.call(['apply', '-f', '-'], json.dumps(obj))
+            out.write_bytes(jdump({'status': 'PUBLISHED', 'catalogDigest': digest, **record['identity']}))
+        except Exception as error:   # an aid to a rerun, never the run's verdict
+            out.write_bytes(jdump({'status': 'FAILED', 'code': type(error).__name__}))
 
     @staticmethod
     def refuse_seed(*args):

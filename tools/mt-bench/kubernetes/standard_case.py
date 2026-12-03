@@ -189,7 +189,7 @@ def _launch(bound):
 def prepare(template_case, binding, profile_path, output, *, app_image, postgres_image=None,
             namespace_prefix=NAMESPACE_PREFIX, core=None, taint=None, inspect=None, fixture=None, node_name=None, resources_file=None, binding_extra=None,
             node_pool=None, writer_publication=None, next_points=(), controller_job=None, window_seconds=None,
-            fresh_copy=None, stage_bounds=None):
+            fresh_copy=None, stage_bounds=None, rerun_capture=None):
     output = output.resolve()
     inputs = (template_case, binding)
     k.need(all(not output.is_relative_to(path.resolve()) for path in inputs),
@@ -201,7 +201,8 @@ def prepare(template_case, binding, profile_path, output, *, app_image, postgres
     try:
         return _materialize(template_case,binding,profile_path,output,core,taint,
                             app_image,postgres_image,namespace_prefix,inspect,fixture,node_name,resources_file,binding_extra,
-                            node_pool,writer_publication,next_points,controller_job,window_seconds,fresh_copy,stage_bounds)
+                            node_pool,writer_publication,next_points,controller_job,window_seconds,fresh_copy,stage_bounds,
+                            rerun_capture)
     except Exception as error:
         failed = output.with_name(output.name+'.failed-'+str(time.time_ns()))
         output.rename(failed)
@@ -233,7 +234,12 @@ def finish_control(output, selected_control, fresh_copy, stage_bounds):
 def _materialize(template_case, binding, profile_path, output, core, taint,
                  app_image, postgres_image, namespace_prefix, inspect, fixture=None, node_name=None, resources_file=None, binding_extra=None,
                  node_pool=None, writer_publication=None, next_points=(), controller_job=None, window_seconds=None,
-                 fresh_copy=None, stage_bounds=None):
+                 fresh_copy=None, stage_bounds=None, rerun_capture=None):
+    """`rerun_capture` (rerun_snapshot.py): a first run's capture target; `fixture` with `rerun` set: a rerun restoring
+    the first run's snapshot in place of the fresh COPY Job, whose options it keeps."""
+    rerun = (fixture or {}).get('rerun')
+    k.need(not (rerun and rerun_capture) and (not (rerun or rerun_capture) or fresh_copy is not None)
+           and (not rerun or fixture['mode'] == 'restore'), 'STANDARD_RERUN_SNAPSHOT_SCOPE')
     template_case = template_case.resolve()
     binding = binding.resolve()
     output = output.resolve()
@@ -313,15 +319,17 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
     # The work grant is the sum of what the plan asks for (budget.py). It is refused here, offline, when it ends
     # after the restored fixture stops being eligible or does not fit the controller's window.
     restored = fixture is not None and fixture['mode'] == 'restore'
+    # A rerun is refused here when it would end after the first run's restored history leaves its clinical window.
+    restored_history = rerun['history'] if rerun else profile.get('history')
     # A case that seeds its own history before load is granted the seed's writes and verification as well.
     if fresh_copy is not None:
-        k.need(fixture is None, 'FRESH_COPY_SCOPE')
+        k.need(fixture is None or rerun, 'FRESH_COPY_SCOPE')
         copy_fixture.validate(fresh_copy, profile, namespace_prefix)
         seeded = copy_fixture.grant(fresh_copy)
     else:
         seeded = budget.seed(profile) if fixture is None else None
     plan = budget.grant(profiles, setup_allowance, at=time.time(), window_seconds=window_seconds,
-                        history=profile.get('history') if restored else {}, seed=seeded)
+                        history=restored_history if restored else {}, seed=seeded)
     k.write(output/'budget.json', plan)
     for refusal in plan['refusals']:
         raise k.Refused(refusal['code'], 'UNMEASURED')
@@ -417,6 +425,9 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
         if capture:
             k.write(output/'stages/fixture-snapshots.json',
                     fixture_copy.snapshot_objects(jsonnet,library,namespace,run_id,capture))
+    if rerun_capture:
+        k.write(output/'stages/fixture-snapshots.json',
+                fixture_copy.snapshot_objects(jsonnet, binding/'bindings/kubernetes/lib', namespace, run_id, rerun_capture))
     if fresh_copy is not None:
         k.write(output/'stages/fresh-copy-claims.json',
                 fixture_copy.render(jsonnet, binding/'bindings/kubernetes/lib', namespace, run_id,
@@ -438,6 +449,10 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
     k.write(output/'native-run-template.json', run)
     fixture_identity = {'mode':'fresh'} if fixture is None else {'mode':fixture['mode'], 'directory':str(fixture['directory'])}
     fixture_identity['history'] = profile['history']
+    if rerun:
+        fixture_identity['rerunSnapshot'] = rerun['fixtureId']
+    if rerun_capture:
+        fixture_identity['rerunCapture'] = True
     k.write(output/'preflight.json',{'offline':'PASS','commissioning':'PREFLIGHT_ONLY',
         'trialEnvelope':{'placementMode':'scheduler','resourceAccounting':'requests-v1'},'experiment':{'runId':run_id,
         'namespace':namespace,'renderSha256':k.digest(output/'render.json'),'experimentSha256':k.digest(output/'intent.json')},
@@ -454,6 +469,8 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
         selected_control['loadPoints'] = [point['workload']['pointId'] for point in profiles]
     if fixture:
         selected_control['fixture'] = fixture
+    if rerun_capture:
+        selected_control['rerunCapture'] = rerun_capture
     finish_control(output, selected_control, fresh_copy, stage_bounds)
     native_join.prepare_case(output,selection)
     instance = {'config':str(output/'native-run-template.json'),'render':str(output/'render.json'),

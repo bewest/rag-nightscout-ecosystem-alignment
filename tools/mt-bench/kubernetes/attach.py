@@ -150,7 +150,8 @@ try:
         write(live/'populated-history.json', prepare_history(m['profile']['history'], tenants, cfg['baseUrl'],
                                                             sql, until, 0))
         raise SystemExit(0)
-    if control.get('fixture', {}).get('mode') == 'restore' and m['profile']['history'] != BASELINE:
+    rerun = control.get('fixture', {}).get('rerun')
+    if control.get('fixture', {}).get('mode') == 'restore' and m['profile']['history'] != BASELINE and not rerun:
         cfg['restoredHistory'] = True
         # Reuse runs no history census: the fixture record's import-time readback digest stands for it.
         record = read(Path(control['fixture']['directory'])/'fixture.json')
@@ -178,6 +179,51 @@ try:
         if first['rosterSha256'] != sha(roster) or list(fresh_copy.identity(kub, e['runId'])) != first['identity']:
             raise ValueError('K8S_FRESH_COPY_DATABASE_OR_ROSTER_CHANGED')
         cfg['freshCopy'] = first
+    elif rerun:
+        # rerun_snapshot.py: the four claims are clones of the first run's snapshot; no COPY Job runs. Its LOADED receipt
+        # stands for this run's (this run's namespace, PostgreSQL Pod and harness; the catch-up from this run's evaluator
+        # start), and fresh_copy.loaded applies the clinical window live, as for a fresh restore.
+        import fresh_copy, fixture_copy, rerun_snapshot
+        native = json.loads(kube_retry.check_output(kub + ['get', 'job', 'k6', '-o', 'json'], timeout=15))
+        if (native['metadata']['labels'].get('nightscout.org/run-id') != e['runId']
+                or native['spec'].get('suspend') is not True or native.get('status', {}).get('startTime')):
+            raise ValueError('K8S_FRESH_COPY_DRIVER_EARLY')
+        uids = fresh_copy.identity(kub, e['runId'])
+        if uids[0] != uid:
+            raise ValueError('K8S_FRESH_COPY_NAMESPACE_CHANGED')
+        manifest = fixture_copy.read_manifest(control['fixture']['directory'])
+        k.need(manifest['fixtureId'] == rerun['fixtureId'], 'RERUN_SNAPSHOT_REFERENCE')
+        evaluators = json.loads(kube_retry.check_output(kub + ['get', 'pods', '-l', rerun_snapshot.EVALUATOR + ',nightscout.org/run-id='
+                                                               + e['runId'], '-o', 'json'], timeout=15))['items']
+        starts = []
+        for pod in evaluators:
+            states = [c.get('state', {}).get('running', {}).get('startedAt') for c in pod.get('status', {}).get('containerStatuses', [])]
+            k.need(states and all(states), 'RERUN_SNAPSHOT_EVALUATOR_START')
+            starts.extend(dt.datetime.fromisoformat(t.replace('Z', '+00:00')).timestamp() for t in states)
+        k.need(starts, 'RERUN_SNAPSHOT_EVALUATOR_START')
+        stages = read(runtime/'stages.json')
+        claims = next(row['monoMs'] for row in stages if row['stage'] == 'fixture claims')
+        timings = {'claimsToStoresReadySeconds': rerun_snapshot.stage_seconds(stages, 'fixture claims', 'private-admin'),
+                   'claimsToLoadedSeconds': round((time.monotonic_ns() / 1e6 - claims) / 1000, 1),
+                   'timingBasis': 'lifecycle step "fixture claims" to stores Ready (step "private-admin") and to this receipt'}
+        pins = dict(pair, harness=k.instrument()['commit'])
+        options = control['freshCopy']
+        result = rerun_snapshot.receipt(manifest, uids, pins, int(max(starts) * 1000), timings)
+        fresh_copy.loaded(result, options, m['profile'], pins, uids, until)
+        write(live/'fresh-copy-receipt.json', result)
+        alarms = m['profile']['workload'].get('catchupAlarms')
+        if alarms is not None:
+            import catchup_alarms
+            enabled = manifest['rerun'].get('catchupAlarms')
+            k.need(enabled and enabled.get('spec') == catchup_alarms.validate(alarms), 'RERUN_SNAPSHOT_CATCHUP_ALARMS_CHANGED')
+            cfg['catchupAlarms'] = enabled
+            write(live/'catchup-alarms-enable.json', enabled)
+        cfg['freshCopy'] = {'options': options, 'source': pins, 'rosterSha256': sha(roster),
+                            'receipt': result, 'identity': list(uids)}
+        if inside is not None:
+            fixture.read_roster(kub, primer, inventory, runtime/'connector-reader', cfg['tenants'], until, location, None, inside)
+            k.need(plan_file.is_file(), 'CONNECTOR_PLAN_MISSING')
+            cfg['connectors']['planFile'] = str(plan_file)
     elif 'freshCopy' in control:
         import fresh_copy
         if read(runtime/'fixture.json')['reuse'] == 'reused':
@@ -215,6 +261,18 @@ try:
         fresh_copy.loaded(result, options, m['profile'], pins, uids, until)
         cfg['freshCopy'] = {'options': options, 'source': pins, 'rosterSha256': roster_sha,
                             'receipt': result, 'identity': list(uids)}
+        if 'rerunCapture' in control:
+            # rerun_snapshot.py: cut the four claims at LOADED, before the connectors are entered (a rerun enters its own).
+            # The capture is an aid to a rerun: a failed cut is recorded and the run goes on.
+            import rerun_snapshot
+            def kcall(args, body=None):
+                return subprocess.run(kub + list(args), input=json.dumps(body).encode() if body else None, check=True,
+                                      capture_output=True, timeout=60).stdout
+            try:
+                cut = rerun_snapshot.cut(kcall, ns, read(d/'stages/fixture-snapshots.json'), time.time)
+            except Exception as error:
+                cut = {'status': 'FAILED', 'code': type(error).__name__}
+            write(runtime/rerun_snapshot.CUT, dict(cut, receipt=result, catchupAlarms=cfg.get('catchupAlarms')))
         if inside is not None:
             # After the restore (first point only): a new reader pod holds the roster while the connectors are entered (the first reader is gone).
             fixture.read_roster(kub, primer, inventory, runtime/'connector-reader', cfg['tenants'], until, location, None, inside)

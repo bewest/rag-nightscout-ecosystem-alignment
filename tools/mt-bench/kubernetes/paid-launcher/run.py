@@ -20,6 +20,7 @@ from case_checks import check_timers
 import close_resources
 import paid_launcher
 import rehearse
+import rerun_snapshot
 
 # The controller image inside prepull-template.json, replaced by this case's controller.
 PREPULL_TEMPLATE_CONTROLLER = 'registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:74f297291dd67a08370d239da5d8a9246cc809a6db857d6754fad22429958cb1'
@@ -54,6 +55,18 @@ def preflight(out):
     if mount not in (workspace, workspace.parent) or shutil.disk_usage(D).free <= host['storeNeededBytes']:
         raise ValueError('WORKSPACE_MOUNT_OR_EVIDENCE_SPACE')
     return m
+
+
+def rerun_reference(m):
+    """A rerun names the first run's retained snapshot (case rerunSnapshot.from, rerun_snapshot.py): found in the
+    in-cluster catalogue for this candidate and inside its 24 h window over the run about to be bought, before any spend.
+    Not asked again on resume (the controller asked it at its start). fleet.cmd has no transport retry (kube_retry):
+    acceptable here, since a lost read fails this check before any spend and the launch is simply asked again."""
+    record = rerun_snapshot.prespend(m, lambda argv: json.loads(fleet.cmd(K + argv + ['-o', 'json'])), time.time(),
+                                     PICKUP_SECONDS + m['caseDeadlineSeconds'])
+    if record:
+        fleet.save('rerun-snapshot.json', dict(record, utc=fleet.stamp()))
+    return record
 
 
 def wait_until(check, seconds, message):
@@ -271,6 +284,7 @@ def run(out, cutoff):
     m = preflight(out)
     manifest = out/'campaign.json'
     assert not port_in_use() and not (D/'armed.json').exists(), 'CAMPAIGN_ALREADY_STARTED'
+    rerun_reference(m)
     deadline = m['caseDeadlineSeconds']
     do('projected-fit.log', PY+[D/'fit.py', out], 90)
     do('preallocation-dry-run.log', K+['apply','--dry-run=server','-f',out/'controller-render.json'], 60)
@@ -328,6 +342,7 @@ def smoke(out, cutoff):
     s = C['smoke']
     m = preflight(out)
     assert not port_in_use() and not (D/'armed.json').exists(), 'CAMPAIGN_ALREADY_STARTED'
+    rerun_reference(m)
     cutoff = datetime.fromisoformat(cutoff)
     fleet.save('live-forecast.json', {'utc':fleet.stamp(), 'hourlyUsd':0, 'estimateUsd':0, 'seconds':0,
                                      'cutoffUtc':cutoff.isoformat(), 'smoke':True})
