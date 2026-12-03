@@ -148,6 +148,11 @@ single-site MongoDB behaviour is unchanged.*
 9. **Restore:** a change of restore generation empties the realtime cell and forces a full window re-read (current
    code kept, read-derived: `lib/server/realtime/runtime.js:248-252` on core `38be3da67e`).
 10. **Clinical deadline:** an accepted input has durable evaluator output within 120 s of acceptance (C5(1)).
+11. **Credential expiry:** realtime sends no frame on a credential past its `exp`. At the next recheck sweep it closes
+    the socket's transport (cause `REALTIME_CREDENTIAL_EXPIRED`), not the namespace, so the stock client reconnects and
+    authorizes with the token it renewed; revocation and a lost read still end the client. Single site checks the
+    credential only at `authorize` and keeps sending past `exp`; multitenant keeps the expiry check and relies on the
+    reconnect, a gap of at most one sweep plus the client's reconnect back-off, after which the full frame is sent.
 
 - **Motivation:**
   - The display and AID-controller feedback; AAPS v4 follows controller progress over the websocket and v3.
@@ -158,6 +163,10 @@ single-site MongoDB behaviour is unchanged.*
     core `38be3da67e` `lib/pgstream/typed-checkpoint.js:71-118`).
   - Single-site ordering (read-derived, `lib/server/bootevent.js:397-405`).
   - Stage latency at 8 tenants: evaluator about 70 ms, realtime about 118 ms (measured).
+  - Credential expiry (11): with 120 s tokens and the stock client (n = 1 per arm), namespace disconnect framed 23 of
+    65 writes and never reconnected; closing the transport framed 65 of 65, each of three closes reconnected in
+    0.6–1.5 s, and no frame was sent more than 1 s past `exp` (measured, local `HANDOFF-REALTIME-EXPIRY-20261204.md`);
+    single-site behaviour read-derived (`lib/server/websocket.js:207-255`). Core `c2a2e0dbc`, merged at `b192e8152`.
 - **Consolidates:** `realtime-window-read-ordered`, `no-realtime-fast-path`, `d23`, `writer-driven-transport-direction`,
   `realtime-connection-driven`, `realtime-move-alarm-parity`, `realtime-no-socket-cap`, `readiness-serve-then-warm`,
   `alarm-output-idempotent-by-content`, `alarm-repeat-clock`, `tenant-wide-alarm-suppression`,
