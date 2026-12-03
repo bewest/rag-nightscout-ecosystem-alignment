@@ -586,7 +586,7 @@ class ForwardReadiness(unittest.TestCase):
             self.assertIsNotNone(spawned[0].poll())   # the frozen one is gone (TERM waits while stopped; KILL ends it)
             self.assertIsNone(spawned[1].poll())
             lines = log.read_text().splitlines()
-            self.assertIn('forward stop: no answer for 20 s, pid %d' % spawned[0].pid, lines[1])
+            self.assertIn('forward stop: no answer in 10 probes (20 s window), pid %d' % spawned[0].pid, lines[1])
             self.assertTrue(lines[2].endswith('forward start: restart after no answer (pid %d stopped)' % spawned[0].pid))
             self.assertLess(now[0], 3600)
 

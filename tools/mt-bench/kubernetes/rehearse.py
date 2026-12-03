@@ -292,7 +292,10 @@ class Forward:
             pid = getattr(self.process, 'pid', None)
             if self.log:
                 with open(self.log, 'ab') as out:
-                    out.write(('%s forward stop: no answer for %d s, pid %s\n' % (utc(), self.seconds, pid)).encode())
+                    # `seconds` sets the probe count (one per 2 s pause); a probe that times out (3 s) makes the window
+                    # longer than `seconds` (kind, 2026-12-03: a SIGSTOPped forward was stopped after about 8 min).
+                    out.write(('%s forward stop: no answer in %d probes (%d s window), pid %s\n' % (
+                        utc(), self.seconds // 2, self.seconds, pid)).encode())
             self.stop()
             self.unanswering = pid
         raise RuntimeError('STORE_FORWARD_NOT_READY')
