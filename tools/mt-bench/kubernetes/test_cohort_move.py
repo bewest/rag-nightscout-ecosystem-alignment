@@ -20,6 +20,24 @@ class Validate(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'START_OUTSIDE_THE_LOAD'):
             cm.validate(SPEC, load_seconds=120)
 
+    def test_deep_and_per_site_depths(self):
+        # BRIEF-DEEP-COHORT: 3-6-year sites, one depth per site, L-COH's source shape.
+        deep = dict(SPEC, tenants=2, historyDays=[1095, 2190], sourceShape='lcoh-v1', deadlineSeconds=14400)
+        self.assertEqual(cm.validate(deep)['historyDays'], [1095, 2190])
+        self.assertEqual(cm.validate(dict(SPEC, historyDays=2190))['historyDays'], 2190)
+        for bad in (dict(deep, historyDays=[1095]), dict(deep, historyDays=[1095, 0]), dict(deep, historyDays=[1095, 2201]),
+                    dict(deep, historyDays=[1095, '2190']), dict(deep, sourceShape='other'), dict(SPEC, historyDays=2201)):
+            with self.assertRaises(ValueError):
+                cm.validate(bad)
+        p = cm.plan('run-1', deep, 1_800_000_000_000, token=lambda: 'synthetic-root')
+        starts = [r['historyStartMs'] for r in cm.public(p)['tenants']]
+        self.assertEqual(starts, [1_800_000_000_000 - 1095 * 86400000, 1_800_000_000_000 - 2190 * 86400000])
+        self.assertEqual(p['historyStartMs'], min(starts))
+        sites = cm.upstream_sites(p)
+        self.assertEqual(sites['cohort-1'], {'secret': 'synthetic-root', 'historyStartMs': starts[1], 'shape': 'lcoh-v1'})
+        env = {e['name']: e['value'] for e in cm.manifests(p, 'ns-synth-x', 'img', LABELS)[1]['spec']['template']['spec']['containers'][0]['env']}
+        self.assertEqual(env['COHORT_LOAD_TIMEOUT_MS'], str(14400 * 1000))
+
 
 class Plan(unittest.TestCase):
     def setUp(self):

@@ -329,3 +329,29 @@ test('a migrating site answers at the root path of its own origin (Host: <site>[
     assert.equal((await get('cohort-0:' + port, '/api/v2/authorization/roles')).status, 401);
   } finally { await up.close(); }
 });
+
+test('a migrating site of shape lcoh-v1 serves L-COH\'s Loop-shaped legacy records at any depth', async () => {
+  const crypto = require('node:crypto'), http = require('node:http');
+  const DAY = 24 * HOUR, now = Date.now(), historyStartMs = now - 2190 * DAY, secret = 'synthetic-root-secret-lcoh';
+  const per = kind => upstream.lcohRecords('d', kind, { historyStartMs: now - 10 * DAY, untilMs: now }).length / 10;
+  assert.ok(Math.abs(per('entries') - 288) <= 0.2 && Math.abs(per('devicestatus') - 375.65) <= 0.2 && Math.abs(per('treatments') - 148.97) <= 0.2);
+  const ds = upstream.lcohRecord('d', 'devicestatus', 7);
+  assert.equal(ds.loop.predicted.values.length, 72);
+  assert.throws(() => upstream.createServer({ sites: { x: { secret, historyStartMs, shape: 'nope' } }, historyStartMs }), /UPSTREAM_SHAPE_UNKNOWN/);
+  const up = await serve({ sites: { 'cohort-1': { secret, historyStartMs, shape: 'lcoh-v1' } }, historyStartMs: now - HOUR });
+  const port = up.server.address().port;
+  const get = route => new Promise((resolve, reject) => {
+    http.get({ host: '127.0.0.1', port, path: route, headers: { host: 'cohort-1:' + port, 'api-secret': crypto.createHash('sha1').update(secret).digest('hex') } }, res => {
+      let body = ''; res.on('data', chunk => { body += chunk; }); res.on('end', () => resolve(JSON.parse(body)));
+    }).on('error', reject);
+  });
+  try {
+    // The loader's oldest-record probe: nothing before the history start, one record just after it.
+    assert.deepEqual(await get('/api/v1/entries.json?find[date][$lt]=' + historyStartMs + '&count=1'), []);
+    const oldest = await get('/api/v1/entries.json?find[date][$lt]=' + (historyStartMs + HOUR) + '&count=1');
+    assert.ok(oldest.length === 1 && oldest[0].date >= historyStartMs);
+    const from = new Date(historyStartMs + DAY).toISOString(), to = new Date(historyStartMs + 2 * DAY).toISOString();
+    const day = await get('/api/v1/devicestatus.json?find[created_at][$gte]=' + from + '&find[created_at][$lt]=' + to + '&count=10000');
+    assert.ok(day.length >= 375 && day.length <= 376 && day.every(r => r.created_at >= from && r.created_at < to));
+  } finally { await up.close(); }
+});
