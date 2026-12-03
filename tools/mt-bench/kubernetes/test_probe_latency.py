@@ -49,6 +49,24 @@ class ProbeLatency(unittest.TestCase):
             r = probe_latency.score(tmp, tags={A: 'deep', B: 'shallow'})
         self.assertEqual(r['transports']['sockets']['byTag']['deep']['verdict'], 'UNMEASURED')
 
+    def test_late_mark_in_the_restart_segment_is_t4_and_one_in_the_steady_window_fails(self):
+        # Segment [100 s, 1000 s); window.json times are seconds. C5(2): T4 never fails; a miss outside the segment does.
+        def run(accepted_ms, recovered=None):
+            with TemporaryDirectory() as tmp:
+                d = Path(tmp)
+                write(d, [(A, 1, accepted_ms, accepted_ms + 20)], [(A, 1, accepted_ms + 130000), (A, None, 2_000_000)])
+                (d / 'rolling-restart.json').write_text(json.dumps({'restartStartedAt': 100, 'segmentSeconds': 900}))
+                (d / 'window.json').write_text(json.dumps({'loadEndedAt': 1000}))
+                return probe_latency.score(d, recovered_ms=recovered)
+        inside = run(300_000, recovered=200_000)
+        self.assertEqual((inside['verdict'], inside['counts']['T4_LATE'], inside['counts']['LATE']), ('PASS', 1, 0))
+        self.assertEqual((inside['t4']['late'], inside['t4']['afterRecovery']['late'], inside['t4']['duringRecovery']['late']), (1, 1, 0))
+        self.assertEqual(run(150_000, recovered=200_000)['t4']['duringRecovery']['late'], 1)
+        self.assertEqual(run(300_000)['t4']['recovery'], 'UNMEASURED')
+        # red check: before the segment and after it the same lateness fails
+        for at in (50_000, 1_000_000):
+            self.assertEqual((run(at)['verdict'], run(at)['counts']['LATE']), ('FAIL', 1))
+
     def test_red_control_a_mark_never_written_is_never_green(self):
         # The probe recorded an acceptance for a mark no follower ever receives (never written).
         missing = self.score([(A, 1, 1000, 1020), (A, 99, 1000, 1020)], [(A, 1, 1500), (A, None, 200000)])

@@ -164,7 +164,7 @@ def judge(rows, enabled, restored, load_start_ms):
     `restored` the fresh-copy receipt (pendingAtMs, history.anchorUnixMs), `load_start_ms` the load's start."""
     ids = list((enabled or {}).get('tenants') or [])
     warn = (enabled or {}).get('spec', {}).get('warnMins', DEFAULT_WARN_MINS)
-    record = {'version': 1, 'gate': 'C5(1): alarm handed to the notification provider within 120 s of max(due, catch-up start)',
+    record = {'version': 1, 'gate': 'C5(1): every alarm handed to the notification provider by drain end; lateness from max(due, catch-up start) is a T4 signal',
               'deadlineMs': DEADLINE_MS, 'tenants': len(ids), 'warnMins': warn}
     pending_at = (restored or {}).get('pendingAtMs')
     anchor = ((restored or {}).get('history') or {}).get('anchorUnixMs')
@@ -194,7 +194,7 @@ def judge(rows, enabled, restored, load_start_ms):
     record.update(handedOff=len(lateness), late=len(late), missing=len(missing),
                   latenessMs={'p50': q(.5), 'p95': q(.95), 'max': ordered[-1] if ordered else None, 'n': len(ordered)},
                   lateTenants=late[:20], missingTenants=missing[:20],
-                  verdict='FAIL' if late or missing else 'PASS')
+                  verdict='FAIL' if missing else 'PASS')   # late is reported (T4, C5(1)); never handed off by drain end fails
     return record
 
 

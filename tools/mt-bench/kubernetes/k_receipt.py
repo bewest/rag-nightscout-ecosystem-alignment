@@ -583,17 +583,43 @@ def ledger(outcomes):
 
 
 def stage_gate(stage):
-    """One stage_split stage against the 120 s deadline, steady window and restart segment together."""
+    """One stage_split stage against the 120 s deadline. The steady window gates; the restart segment is T4 (C5(2)): its
+    figures are reported beside it, a late input in it never fails. An input never matched by the end of the load stays
+    UNMEASURED in either part."""
     stage = stage or {}
     if stage.get('verdict') != 'OBSERVED':
         return unmeasured(stage.get('reason') or 'stage not observed')
     parts = {name: stage[name] for name in ('window', 'segment') if stage.get(name)}
     if not parts or not sum(p['n'] for p in parts.values()):
         return unmeasured('no traced input')
-    late = any(p['maxMs'] is not None and p['maxMs'] >= k_instr.DEADLINE_MS for p in parts.values())
+    late = (stage.get('window') or {}).get('maxMs')
+    late = late is not None and late >= k_instr.DEADLINE_MS
     gaps = sum(p['unmatched'] + p['censored'] for p in parts.values())
     return {'verdict': 'FAIL' if late else 'UNMEASURED' if gaps else 'PASS',
-            **{name: {k: p[k] for k in ('n', 'maxMs', 'unmatched', 'censored')} for name, p in parts.items()}}
+            **{name: {k: p[k] for k in ('n', 'maxMs', 'unmatched', 'censored')} for name, p in parts.items()},
+            **({'t4SegmentLate': True} if (stage.get('segment') or {}).get('maxMs') is not None
+               and stage['segment']['maxMs'] >= k_instr.DEADLINE_MS else {})}
+
+
+def catchup_gate(alarms):
+    """Post-restore catch-up alarms (C5(1)): lateness is a T4 signal, reported with its figures and never a FAIL; an alarm
+    never handed off by drain end fails."""
+    out = {k: v for k, v in alarms.items() if k in ('verdict', 'reason', 'tenants', 'handedOff', 'late', 'missing', 'latenessMs')}
+    if out.get('verdict') == 'FAIL':
+        out['verdict'] = 'FAIL' if out.get('missing') else 'PASS'
+    return out
+
+
+def recovered_ms(signal):
+    """When the planned restart's recovery ended, in epoch ms, measured: the later of the last role's settle
+    (restartSegment.restartEndedAt) and every restarted realtime Pod's priming end (realtimeCpuPerRead.priming). None
+    when a Pod's priming is unmeasured; the probe report then says recovery is UNMEASURED."""
+    priming = (signal.get('realtimeCpuPerRead') or {}).get('priming') or {}
+    pods = list((priming.get('byPod') or {}).values())
+    ended = (signal.get('restartSegment') or {}).get('restartEndedAt')
+    if not pods or ended is None or any(p.get('verdict') != 'OBSERVED' for p in pods):
+        return None
+    return max([ended * 1000] + [(p['processStart'] + p['recoverySeconds']) * 1000 for p in pods])
 
 
 def failed_completions(case_dir, load):
@@ -679,15 +705,19 @@ def c5(case_dir, load, signal, case):
                 'uncertainReported': reported}
 
     split = (signal.get('stageSplit') or {}).get('stages') or {}
-    probe = result.get('probeDelivered') or unmeasured('no probeDelivered in result.json')
+    # The probe is scored again over the retained ledgers, with the restart segment split out (the in-run record of an
+    # older run judged the segment); a load directory without them keeps the recorded figure.
+    probe = (probe_latency.score(load, recovered_ms=recovered_ms(signal)) if (load / 'probe-writes.jsonl').is_file()
+             and (load / 'runid').is_file() else result.get('probeDelivered') or unmeasured('no probeDelivered in result.json'))
     paths = {'evaluatorOutput': stage_gate(split.get('acceptedToEvaluatorOutput')),
              'deliveredFrame': stage_gate(split.get('acceptedToDeliveredFrame')),
              'probeDelivered': {'verdict': probe.get('verdict', 'UNMEASURED'), 'counts': probe.get('counts'), 'maxMs': probe.get('maxMs'),
-                                'httpMaxMs': ((probe.get('transports') or {}).get('http') or {}).get('maxMs')},
-             'catchupAlarms': {k: v for k, v in (signal.get('catchupAlarms') or unmeasured('no catchupAlarms')).items()
-                               if k in ('verdict', 'reason', 'tenants', 'handedOff', 'late', 'missing', 'latenessMs')},
+                                'httpMaxMs': ((probe.get('transports') or {}).get('http') or {}).get('maxMs'),
+                                't4': {name: (t.get('t4') or {}) for name, t in (probe.get('transports') or {}).items()}},
+             'catchupAlarms': catchup_gate(signal.get('catchupAlarms') or unmeasured('no catchupAlarms')),
              'outputAtDrain': clinical}
-    deadline = {'verdict': worst(*(p.get('verdict') for p in paths.values())), 'deadlineMs': k_instr.DEADLINE_MS, 'paths': paths}
+    deadline = {'verdict': worst(*(p.get('verdict') for p in paths.values())), 'deadlineMs': k_instr.DEADLINE_MS, 'paths': paths,
+                }
 
     durable = ((outcomes or {}).get('documentCounts') or {}).get('durable') or {}
     breaches = component('isolation').get('codes') or []

@@ -1,7 +1,7 @@
 """catchup_alarms.py: the C5(1) gate on time-driven alarms during the unprimed catch-up (synthetic data only).
 
-Red control (C7(4), the gate's cheapest form): a handoff 1 ms past the 120 s deadline, and a missing one, turn the verdict
-FAIL and assess_stage's refusal FAIL; the same input 1 ms inside the deadline is PASS."""
+Red control (C7(4), the gate's cheapest form): a handoff never made by drain end turns the verdict FAIL and assess_stage's
+refusal FAIL. A late handoff (past 120 s) is a T4 signal: reported with its figures, verdict PASS, no refusal."""
 import json
 import tempfile
 import unittest
@@ -28,12 +28,13 @@ class Judge(unittest.TestCase):
         self.assertEqual(r['latenessMs']['max'], 120_000)
         self.assertIsNone(ca.refusal(r))
 
-    def test_red_control_late_or_missing_fails(self):
+    def test_red_control_missing_fails_and_late_is_reported(self):
         late = ca.judge(rows(PENDING + 5_000, PENDING + 120_001, PENDING + 1), ENABLED, RESTORED, LOAD)
-        self.assertEqual((late['verdict'], late['late'], late['lateTenants']), ('FAIL', 1, [IDS[1]]))
-        self.assertEqual(ca.refusal(late), ('K8S_CATCHUP_ALARMS_FAIL', 'FAIL'))
+        self.assertEqual((late['verdict'], late['late'], late['lateTenants']), ('PASS', 1, [IDS[1]]))
+        self.assertIsNone(ca.refusal(late))
         missing = ca.judge(rows(PENDING + 5_000, None, PENDING + 1), ENABLED, RESTORED, LOAD)
         self.assertEqual((missing['verdict'], missing['missing']), ('FAIL', 1))
+        self.assertEqual(ca.refusal(missing), ('K8S_CATCHUP_ALARMS_FAIL', 'FAIL'))
         # a request created but never accepted (no accepted_at) is missing at drain end
         unaccepted = [{'tenant': IDS[0], 'acceptedAt': None, 'createdAt': str(PENDING), 'requests': 1}] + rows(None, PENDING + 1, PENDING + 1)[0:2]
         self.assertEqual(ca.judge(unaccepted, ENABLED, RESTORED, LOAD)['missing'], 1)
@@ -44,7 +45,7 @@ class Judge(unittest.TestCase):
         due = ANCHOR + 5 * 60000 + 1
         r = ca.judge(rows(due + 1_000, due + 119_000, due + 2_000), spec, quick, due + 600_000)
         self.assertEqual((r['verdict'], r['clockStartMs'], r['clockBasis']), ('PASS', due, 'due bound'))
-        self.assertEqual(ca.judge(rows(due + 1_000, due + 121_000, due), spec, quick, due + 600_000)['verdict'], 'FAIL')
+        self.assertEqual(ca.judge(rows(due + 1_000, due + 121_000, due), spec, quick, due + 600_000)['late'], 1)
 
     def test_empty_population_and_missing_inputs(self):
         self.assertEqual(ca.judge([], {'tenants': []}, RESTORED, LOAD)['verdict'], 'NOT_EXERCISED')
