@@ -391,4 +391,131 @@ class NativeFiles(unittest.TestCase):
                 kube.close()
 
 
+class Acked(Exception):
+    """The scripted cluster stops the capture at the ack: every file was read by then."""
+
+
+class Clock:
+    def __init__(self): self.now, self.sleeps = 0.0, []
+    def monotonic(self): return self.now
+    def sleep(self, seconds): self.sleeps.append(seconds); self.now += seconds
+
+
+class AwayCluster:
+    """The load pod on a node that goes away (DEEP-COHORT attempt 2): `gone_after` pod reads, then no pod; exec reads
+    that fail `read_failures` times (the kubelet cannot be reached); the node Ready, NotReady or deleted."""
+    def __init__(self, c, wanted, receipt, *, k6='terminated', gone_after=None, read_failures=0, node='Ready'):
+        self.c, self.receipt, self.k6, self.gone_after = c, receipt, k6, gone_after
+        self.read_failures, self.node, self.pod_reads, self.reads = read_failures, node, 0, []
+        self.job = copy.deepcopy(wanted); self.job['metadata']['uid'] = 'owned-job'
+        limit = receipt['fileLimitBytes']
+        self.files = {name: b'x' * 64 for name in receipt['files']}
+        self.files['file-limits.txt'] = ('Max file size             %d              %d              bytes\n'
+                                         % (limit, limit)).encode()
+    def pod(self):
+        statuses = [{'name': 'k6', 'restartCount': 0, 'containerID': 'containerd://k6', 'imageID': 'sha256:' + '9' * 64,
+                     'state': {'terminated': {'exitCode': 0}} if self.k6 == 'terminated' else {'running': {}}},
+                    {'name': 'artifact-exporter', 'restartCount': 0, 'containerID': 'containerd://exporter',
+                     'imageID': 'sha256:' + '9' * 64, 'state': {'running': {}}}]
+        return {'kind': 'Pod', 'metadata': {'name': 'k6-owned', 'namespace': self.c['namespace'], 'uid': 'owned-pod',
+                'labels': copy.deepcopy(self.job['spec']['template']['metadata']['labels']),
+                'ownerReferences': [{'kind': 'Job', 'name': 'k6', 'uid': 'owned-job', 'controller': True}]},
+                'spec': dict(copy.deepcopy(self.job['spec']['template']['spec']), nodeName='node-b'),
+                'status': {'phase': 'Running', 'containerStatuses': statuses}}
+    def json(self, args, **kw):
+        if args[:2] == ['get', 'namespace']:
+            return {'metadata': {'name': self.c['namespace'], 'uid': 'owned-ns',
+                                 'labels': {self.c['ownerLabel']: self.c['runId']}}}
+        if args[:2] == ['get', 'job']:
+            return copy.deepcopy(self.job)
+        if args[:2] == ['get', 'pods']:
+            self.pod_reads += 1
+            gone = self.gone_after is not None and self.pod_reads > self.gone_after
+            return {'items': [] if gone else [self.pod()]}
+        raise AssertionError(args)
+    def call(self, args, **kw):
+        if args[:2] == ['get', 'node']:
+            if self.node is None:
+                return ''
+            return json.dumps({'status': {'conditions': [{'type': 'Ready', 'status':
+                                                           'True' if self.node == 'Ready' else 'Unknown'}]}})
+        mode = args[args.index('--') + 3:]
+        if mode[0] == 'manifest':
+            return json.dumps({'kind': 'm7-native-artifacts-v1', 'runId': self.receipt['runId'], 'exitCode': 0,
+                               'files': {name: {'bytes': len(data)} for name, data in self.files.items()}}).encode()
+        if mode[0] in ('read', 'read-range'):
+            self.reads.append(mode[1])
+            if self.read_failures:
+                self.read_failures -= 1
+                raise k.Refused('K8S_OBSERVATION_LOST', 'UNMEASURED')
+            return self.files[mode[1]]
+        if mode[0] == 'ack':
+            raise Acked()
+        raise AssertionError(args)
+
+
+class NodeAway(unittest.TestCase):
+    """LOAD-EXPORT-NODE-LOSS: a node blip costs time, not the load driver's files; a lost node is NODE_LOST."""
+    def setUp(self):
+        self.c, base, options = configured()
+        base['spec']['template']['spec']['tolerations'] = [
+            {'key': 'nightscout.org/paid-run', 'operator': 'Equal', 'value': 'x', 'effect': 'NoSchedule'}]
+        self.wanted, _, self.receipt = n.package(self.c, base, b'// synthetic driver\n', TENANTS, **options)
+        self.receipt.update(namespaceUid='owned-ns', jobUid='owned-job', activeDeadlineSeconds=600)
+        scratch = tempfile.TemporaryDirectory(); self.addCleanup(scratch.cleanup)
+        self.out = Path(scratch.name) / 'load'; self.out.mkdir()
+
+    def capture(self, cluster, clock):
+        return f.capture(cluster, self.c, self.wanted, self.out, self.receipt, clock=clock)
+
+    def test_the_pod_tolerates_its_node_away_until_the_job_deadline(self):
+        tolerations = self.wanted['spec']['template']['spec']['tolerations']
+        self.assertEqual(tolerations[0]['effect'], 'NoSchedule')
+        self.assertEqual({(t['key'], t['effect'], t['operator'], t['tolerationSeconds']) for t in tolerations[1:]},
+                         {(key, 'NoExecute', 'Exists', self.wanted['spec']['activeDeadlineSeconds'])
+                          for key in ('node.kubernetes.io/not-ready', 'node.kubernetes.io/unreachable')})
+
+    def test_exec_reads_are_asked_again_while_the_node_is_away(self):
+        cluster, clock = AwayCluster(self.c, self.wanted, self.receipt, read_failures=3, node='NotReady'), Clock()
+        with self.assertRaises(Acked):   # every file read, then the ack
+            self.capture(cluster, clock)
+        self.assertEqual(clock.sleeps[-3:], [10, 20, 40])
+        self.assertEqual(sorted(set(cluster.reads)), sorted(self.receipt['files']))
+        for name, data in cluster.files.items():
+            self.assertEqual((self.out / name).read_bytes(), data)
+
+    def test_a_pod_gone_during_the_load_ends_at_once_as_node_lost(self):
+        cluster = AwayCluster(self.c, self.wanted, self.receipt, k6='running', gone_after=3, node='NotReady')
+        clock = Clock()
+        with self.assertRaisesRegex(k.Refused, '^K8S_NATIVE_LOAD_NODE_LOST$') as raised:
+            self.capture(cluster, clock)
+        self.assertEqual(raised.exception.verdict, 'UNMEASURED')
+        self.assertLess(clock.now, 5)
+        self.assertEqual(k.document(self.out / 'native-load.json')['nodeLost'],
+                         {'node': 'node-b', 'end': 'K8S_NATIVE_LOAD_EXPORT_LIFETIME_UNMEASURED'})
+
+    def test_a_deleted_node_is_node_lost(self):
+        cluster = AwayCluster(self.c, self.wanted, self.receipt, k6='running', gone_after=2, node=None)
+        with self.assertRaisesRegex(k.Refused, '^K8S_NATIVE_LOAD_NODE_LOST$'):
+            self.capture(cluster, Clock())
+
+    def test_a_pod_gone_from_a_ready_node_keeps_its_lifetime_reason(self):
+        cluster, clock = AwayCluster(self.c, self.wanted, self.receipt, k6='running', gone_after=2), Clock()
+        with self.assertRaisesRegex(k.Refused, '^K8S_NATIVE_LOAD_EXPORT_LIFETIME_UNMEASURED$'):
+            self.capture(cluster, clock)
+        self.assertLess(clock.now, 5)
+
+    def test_a_node_still_away_at_the_deadline_is_node_lost(self):
+        cluster, clock = AwayCluster(self.c, self.wanted, self.receipt, k6='running', node='NotReady'), Clock()
+        with self.assertRaisesRegex(k.Refused, '^K8S_NATIVE_LOAD_NODE_LOST$'):
+            self.capture(cluster, clock)
+        self.assertGreaterEqual(clock.now, 600)
+        self.assertEqual(k.document(self.out / 'native-load.json')['nodeLost']['end'], 'K8S_NATIVE_LOAD_EXPORT_DEADLINE')
+
+    def test_a_ready_node_at_the_deadline_keeps_the_deadline_reason(self):
+        cluster = AwayCluster(self.c, self.wanted, self.receipt, k6='running')
+        with self.assertRaisesRegex(k.Refused, '^K8S_NATIVE_LOAD_EXPORT_DEADLINE$'):
+            self.capture(cluster, Clock())
+
+
 if __name__ == '__main__': unittest.main()
