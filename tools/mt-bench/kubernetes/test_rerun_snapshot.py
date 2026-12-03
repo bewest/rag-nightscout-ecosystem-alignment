@@ -124,8 +124,7 @@ class RerunSnapshotTests(unittest.TestCase):
         key = rerun_snapshot.key(self.data_key, self.candidate)
         self.assertNotIn('anchorUnixMs', key['history'])
         self.assertRegex(key['seed'], fixture_catalog.SEED)
-        self.assertEqual(fixture_catalog.key(**{'tenants': 200, 'postgres_major': 16, 'transport': 'writer-driven',
-                                                'seed': key['seed'], 'history': key['history']}), key)
+        self.assertEqual(set(key), {'tenants', 'seed', 'transport', 'history'})   # no postgresMajor: the seed pins the image
         other = rerun_snapshot.key(self.data_key, dict(self.candidate, appImageId='sha256:' + '9' * 64))
         self.assertNotEqual(fixture_catalog.digest(key), fixture_catalog.digest(other))
         self.assertNotEqual(fixture_catalog.digest(key), fixture_catalog.digest(self.data_key))
@@ -221,7 +220,12 @@ class RerunSnapshotTests(unittest.TestCase):
             return {'prepared': True}
         rid = 'r6snap-ladder-a1'
         (work / (rid + '.inputs')).mkdir(parents=True)
-        with patch.object(standard_case, 'fixture_key', return_value=self.data_key), patch.object(standard_case, 'prepare', prepare), \
+        # The real data key from the template's binding inputs and the profile; the controller's inspect has no image Env
+        # (FIXTURE_KEY_POSTGRES_MAJOR in phase 2 when the key went through standard_case.fixture_key).
+        (self.root / 'binding-inputs.json').write_text(json.dumps({'inputTransport': 'writer-driven', 'images': {'postgres': pg['reference']}}))
+        (work / 'p.json').write_text(json.dumps({'population': {'provisionedTenants': 200}, 'history': self.receipt['history']}))
+        self.assertNotIn('Env', runner.inspect(pg['reference'])['Config'])
+        with patch.object(standard_case, 'prepare', prepare), \
                 patch.object(campaign.time, 'time', return_value=self.now_ms / 1000):
             _, target = runner.prepare_rerun(standard_case, rid, work / rid, work / 'p.json', None, 10**10, options)
             self.assertEqual(Path(target['directory']).parent, work / 'captures')   # outside <rid>.* evidence siblings
@@ -319,6 +323,19 @@ class RerunSnapshotTests(unittest.TestCase):
             rerun_snapshot.arm_retire_timer(dict(published, catalogDigest='aaaaaaaaaaaaaaaa'), 'do-sfo2-x', '/h/kubernetes',
                                             '/u/bin/kubectl', lambda argv, timeout=90: (_ for _ in ()).throw(RuntimeError('x'))
                                             if argv[0] == 'systemctl' else '', self.now_ms / 1000)
+
+    def test_fixture_key_is_data_spec_plus_postgres_major(self):
+        import standard_case
+        (self.root / 'binding-inputs.json').write_text(json.dumps({'inputTransport': 'writer-driven',
+                                                                   'images': {'postgres': environment_pg()}}))
+        profile = self.root / 'p.json'
+        profile.write_text(json.dumps({'population': {'provisionedTenants': 200}, 'history': self.receipt['history']}))
+        inspect = lambda ref: {'Id': self.candidate['postgresImageId'], 'Config': {'Env': ['PG_MAJOR=16'], 'Labels': {}}}
+        spec = standard_case.data_spec(self.root, profile)
+        self.assertEqual(standard_case.fixture_key(self.root, profile, inspect=inspect), dict(spec, postgresMajor=16))
+        self.assertEqual(standard_case.fixture_key(self.root, profile, inspect=inspect),
+                         fixture_catalog.key(tenants=200, postgres_major=16, transport='writer-driven', history=self.receipt['history']))
+        self.assertNotIn('postgresMajor', spec)
 
     def test_stage_seconds(self):
         stages = [{'stage': 'fixture claims', 'monoMs': 1000.0}, {'stage': 'private-admin', 'monoMs': 71000.0}]

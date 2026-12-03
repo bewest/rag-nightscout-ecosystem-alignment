@@ -62,9 +62,10 @@ def postgres_major(environment):
     raise Refused('FIXTURE_KEY_POSTGRES_MAJOR')
 
 
-def key(*, tenants, postgres_major, transport='pgstream', seed='default', history=None, evaluator_slices=1):
+def data_spec(*, tenants, transport='pgstream', seed='default', history=None, evaluator_slices=1):
+    """The key without the PostgreSQL major (`key` adds it): what the stored data is, for callers that pin the
+    PostgreSQL image another way (kubernetes/rerun_snapshot.py names it by image id)."""
     need(type(tenants) is int and tenants > 0, 'TENANTS')
-    need(type(postgres_major) is int and postgres_major > 0, 'POSTGRES_MAJOR')
     need(transport in TRANSPORTS, 'TRANSPORT')
     need(isinstance(seed, str) and SEED.fullmatch(seed), 'SEED')
     need(type(evaluator_slices) is int and evaluator_slices >= 1, 'EVALUATOR_SLICES')
@@ -73,10 +74,16 @@ def key(*, tenants, postgres_major, transport='pgstream', seed='default', histor
             and not history.get('additionalSeedRows'):
         history = None
     need(history is None or isinstance(history, dict), 'HISTORY')
-    value = {'tenants': tenants, 'seed': seed, 'postgresMajor': postgres_major, 'transport': transport, 'history': history}
+    value = {'tenants': tenants, 'seed': seed, 'transport': transport, 'history': history}
     if transport not in K_FREE_TRANSPORTS:
         value['evaluatorSlices'] = evaluator_slices
     return value
+
+
+def key(*, tenants, postgres_major, transport='pgstream', seed='default', history=None, evaluator_slices=1):
+    need(type(postgres_major) is int and postgres_major > 0, 'POSTGRES_MAJOR')
+    return dict(data_spec(tenants=tenants, transport=transport, seed=seed, history=history,
+                          evaluator_slices=evaluator_slices), postgresMajor=postgres_major)
 
 
 def digest(value):

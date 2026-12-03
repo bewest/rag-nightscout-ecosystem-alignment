@@ -68,12 +68,13 @@ def seed(candidate):
 
 
 def key(data_key, candidate):
-    """The catalogue key: the data spec (anchor left out: the restore shifts history onto the current grid) under
-    this candidate's seed name."""
+    """The catalogue key: the data spec (anchor left out: the restore shifts history onto the current grid; no PostgreSQL
+    major: the seed names the PostgreSQL image by id) under this candidate's seed name."""
     history = data_key.get('history')
     if isinstance(history, dict):
         history = {k: v for k, v in history.items() if k != 'anchorUnixMs'}
-    return dict(data_key, history=history, seed=seed(candidate))
+    value = {k: v for k, v in data_key.items() if k != 'postgresMajor'}
+    return dict(value, history=history, seed=seed(candidate))
 
 
 def window(history, now_ms, run_seconds):
