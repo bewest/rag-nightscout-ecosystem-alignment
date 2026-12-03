@@ -322,6 +322,35 @@ print(json.dumps(out))
 
     # PAID-PATH-SMOKE review: a resume joins a case already running. The before-apply window check (the whole case must
     # fit before retirement) refused any resume later than the arming margin, and the refusal ran rescue and retirement.
+    def test_before_apply_the_store_wait_is_bounded_and_a_resume_rides_to_retirement(self):
+        code = '''
+import run
+from datetime import datetime, timedelta, timezone
+t0 = datetime(2026, 12, 3, tzinfo=timezone.utc)
+armed = {'retireAt': (t0 + timedelta(hours=5)).isoformat()}
+run.fleet.now = lambda: t0
+run.fleet.read = lambda name: armed
+run.fleet.active_timer = lambda suffix: True
+class T:
+    def stop(self): pass
+run.port_forward = lambda: T()
+seen = []
+def keep(tunnel, give_up, *a, **k):
+    seen.append((give_up - t0).total_seconds())
+    raise RuntimeError('STORE_FORWARD_NOT_READY')
+run.keep_tunnel = keep
+run.rescue_before_retire = lambda out, tunnel: None
+for apply in (True, False):
+    try:
+        run.attend('o', 'm', 100, apply=apply)
+    except RuntimeError:
+        pass
+print(json.dumps(seen))
+'''
+        lane = self.fresh('l-first-answer')
+        shutil.copytree(self.lane, lane, ignore=shutil.ignore_patterns('render'))
+        self.assertEqual(json.loads(in_lane(lane, code).stdout), [600.0, 5 * 3600.0])
+
     def test_a_resume_mid_run_attends_while_the_timers_are_armed_and_apply_still_needs_the_whole_window(self):
         code = '''
 import run

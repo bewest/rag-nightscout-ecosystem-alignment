@@ -385,12 +385,18 @@ def conclude(cutoff):
             wait_until(check_absence,max(1,left),'PROVIDER_CLEANUP_NOT_VERIFIED_BY_CUTOFF')
 
 
+STORE_FIRST_ANSWER_SECONDS = 600   # the store's first answer before apply; it took seconds in every run so far
+
+
 def attend(out, manifest, deadline, apply):
     """The run proper: the store tunnel, the controller's apply (not on resume), then collection. A failure copies what
     the store holds before the pools retire; a dropped tunnel is reconnected, never a reason to retire."""
     tunnel = port_forward()
     try:
-        keep_tunnel(tunnel, datetime.fromisoformat(fleet.read('armed.json')['retireAt']))
+        # Before apply nothing runs yet: a store that never answers is a failed start, not an outage to ride through, so the
+        # first wait is bounded (spend wins); once the case is applied, a dropped tunnel is reconnected until retirement.
+        retire_at = datetime.fromisoformat(fleet.read('armed.json')['retireAt'])
+        keep_tunnel(tunnel, min(retire_at, fleet.now() + timedelta(seconds=STORE_FIRST_ANSWER_SECONDS)) if apply else retire_at)
         # Before apply the whole case must fit before retirement. A resume joins a case already running, whose own deadline
         # governs: the timers must be armed and retirement not yet due (the full-window check retired a resumed run).
         check_timers(fleet.active_timer, fleet.read('armed.json'), fleet.now(), deadline+PICKUP_SECONDS-300 if apply else -300)
