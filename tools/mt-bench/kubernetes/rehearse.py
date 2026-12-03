@@ -233,7 +233,8 @@ class Forward:
 
     Ready means an HTTP answer from the store through the tunnel, not a local TCP accept: kubectl listens before the
     store does, and a connection it cannot forward can end the port-forward (seen on kind, 2026-11-26). A dead
-    tunnel is restarted before each campaign.py call."""
+    tunnel is restarted before each campaign.py call; a live one that has not answered for `seconds` is stopped and
+    started again."""
 
     def __init__(self, context, namespace, port, log=None, spawn=None, probe=None, sleep=None, seconds=180, kubectl='kubectl',
                  pidfile=None, resume=False):
@@ -248,6 +249,7 @@ class Forward:
         self.sleep = sleep or time.sleep
         self.process = None
         self.starts = 0
+        self.unanswering = None   # pid of a live forward stopped because it never answered (ensure)
 
     def answers(self):
         return store_answers(self.port)
@@ -259,8 +261,11 @@ class Forward:
         import subprocess
         if self.process is None:
             reason = 'resume' if self.resume and self.starts == 0 else 'initial'
+        elif self.unanswering:
+            reason = 'restart after no answer (pid %s stopped)' % self.unanswering
         else:
             reason = 'restart after exit %s' % self.process.poll()
+        self.unanswering = None
         out = open(self.log, 'ab') if self.log else subprocess.DEVNULL
         if self.log:
             out.write(('%s forward start: %s\n' % (utc(), reason)).encode())
@@ -280,6 +285,19 @@ class Forward:
             if self.probe():
                 return
             self.sleep(2)
+        if self.alive():
+            # Alive but no answer for the whole window: a port-forward that can open no stream does not exit (DEEP-COHORT
+            # attempt 2: 1,561 stream errors over 2.5 h from one live process). Stop it by its own pid, so the next
+            # ensure (hold's or keep_tunnel's back-off) starts a fresh one.
+            pid = getattr(self.process, 'pid', None)
+            if self.log:
+                with open(self.log, 'ab') as out:
+                    # `seconds` sets the probe count (one per 2 s pause); a probe that times out (3 s) makes the window
+                    # longer than `seconds` (kind, 2026-12-03: a SIGSTOPped forward was stopped after about 8 min).
+                    out.write(('%s forward stop: no answer in %d probes (%d s window), pid %s\n' % (
+                        utc(), self.seconds // 2, self.seconds, pid)).encode())
+            self.stop()
+            self.unanswering = pid
         raise RuntimeError('STORE_FORWARD_NOT_READY')
 
     start = ensure

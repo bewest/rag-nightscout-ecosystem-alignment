@@ -220,6 +220,24 @@ class SelectedActors(unittest.TestCase):
                              {'importThroughput': 'NOT_SELECTED', 'catchupAlarms': 'NOT_SELECTED'})
 
 
+class StoreOutageSignal(unittest.TestCase):
+    """The controller's store outage (campaign.py) in the run receipt: a reported signal, read from the collected status
+    row (whole) or else the packet file (up to the seal); never a gate."""
+
+    def test_status_row_first_then_packet_then_nothing(self):
+        with tempfile.TemporaryDirectory() as t:
+            attempt = Path(t) / 'ladder' / 'attempt-1'
+            self.assertIsNone(k_receipt.store_outage(attempt))
+            window = {'startedAt': 10.0, 'endedAt': 250.0, 'operationsRetried': 7, 'operations': {'sync': 4, 'put': 3}}
+            put(attempt / 'files' / 'campaign-store-outage.json', {'use': 'signal', 'windows': [dict(window, operationsRetried=4)]})
+            self.assertEqual(k_receipt.store_outage(attempt)['source'], 'packet')
+            put(attempt.parent / 'status.json', {'attempts': [{'attempt': 1, 'storeOutage': {'use': 'signal', 'windows': [window]}}]})
+            got = k_receipt.store_outage(attempt)
+            self.assertEqual((got['source'], got['windows'][0]['operationsRetried']), ('status.json', 7))
+            text = k_receipt.lines({'verdict': 'PASS', 'case': 'c', 'points': [], 'storeOutage': got})
+            self.assertEqual(text[1], "  signal storeOutage 10.0 -> 250.0, 7 operations retried {'sync': 4, 'put': 3}")
+
+
 class RunVerdict(unittest.TestCase):
     """k_receipt.c5 / collected: the C5(1) gate lines of a collected run from the offline sources (offline-v1)."""
     DRAIN_END = 1796171260632   # 2026-12-02T00:27:40.632Z

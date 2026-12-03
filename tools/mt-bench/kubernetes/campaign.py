@@ -54,6 +54,7 @@ CAMPAIGN_LABEL = 'nightscout.org/campaign'
 FIXTURE_LABEL = 'nightscout.org/fixture'
 SUPERVISOR_LABEL = 'nightscout.org/case-supervisor'
 FINAL = ('scored', 'failed', 'UNMEASURED')
+STORE_OUTAGE = 'campaign-store-outage.json'   # evidence_store.Outage report of an attempt, when the store failed in it
 NAME = re.compile(r'[a-z0-9]([a-z0-9-]*[a-z0-9])?')
 STORE_ENV = ('NS_EVIDENCE_ENDPOINT', 'NS_EVIDENCE_BUCKET', 'NS_EVIDENCE_ACCESS_KEY', 'NS_EVIDENCE_SECRET_KEY',
              'NS_EVIDENCE_REGION', 'NS_EVIDENCE_ADDRESSING')
@@ -353,8 +354,13 @@ def seal_from_index(store, pfx, extra):
 class Controller:
     def __init__(self, m, store, call, *, workdir=Path('/work'), clock=time.time, sleep=time.sleep, sync_seconds=30,
                  heartbeat_seconds=30, supervisor_wait=900, pod=None):
-        self.m, self.store, self.call = validate(m), store, call
+        self.m, self.call = validate(m), call
         self.workdir, self.clock, self.sleep = Path(workdir), clock, sleep
+        # Every store operation of the controller rides out a store outage until the case deadline (evidence_store.Riding),
+        # except the watch's progressive upload, which must not hold up the heartbeat: it tries once per beat, and what it
+        # could not send stays in the case directory on this Pod's volume until a later beat or the seal sends it.
+        self.plain = store
+        self.store = evidence_store.Riding(store, clock() + m['caseDeadlineSeconds'], clock=clock, sleep=sleep)
         self.sync_seconds, self.heartbeat_seconds, self.supervisor_wait = sync_seconds, heartbeat_seconds, supervisor_wait
         self.pod = pod or os.environ.get('NS_CAMPAIGN_POD', 'local')
         self.runner = RUNNERS[m['runner']](m, call)
@@ -370,6 +376,9 @@ class Controller:
         return done
 
     def case(self, case):
+        # Until an attempt sets its own: reading the status and sealing an interrupted attempt ride out an outage for one
+        # case deadline.
+        self.store.deadline, self.store.outage = self.clock() + self.m['caseDeadlineSeconds'], evidence_store.Outage()
         status = Status(self.store, self.m, case['name'])
         doc = status.read() or {'case': case['name'], 'state': 'queued', 'attempts': []}
         if doc['state'] in FINAL:
@@ -408,11 +417,13 @@ class Controller:
             shutil.rmtree(directory)
         directory.parent.mkdir(parents=True, exist_ok=True)
         deadline = self.clock() + self.m['caseDeadlineSeconds']
+        self.store.deadline, outage = deadline, evidence_store.Outage()
+        self.store.outage = outage
         doc['attempts'].append({'attempt': attempt, 'runId': rid, 'namespace': ns, 'state': 'running',
                                 'controllerPod': self.pod, 'startedAt': self.clock(), 'deadline': deadline})
         doc['state'] = 'running'
         status.write(doc)
-        uploader = Progressive(self.store, attempt_prefix(self.m['campaign'], case['name'], attempt))
+        uploader = Progressive(self.plain, attempt_prefix(self.m['campaign'], case['name'], attempt))
         stop = threading.Event()
         watcher = threading.Thread(target=self.watch, args=(rid, ns, deadline, directory, uploader, stop), daemon=True)
         watcher.start()
@@ -441,9 +452,14 @@ class Controller:
         if cleanup.get('verdict') != 'CLEANED':
             outcome = dict(outcome, state='UNMEASURED' if outcome['state'] == 'scored' else outcome['state'],
                            reason=outcome.get('reason') or 'cleanup unconfirmed')
+        if outage.windows:   # the outage so far travels in the packet; the status row below has it whole (seal included)
+            (directory / STORE_OUTAGE).write_bytes(jdump(outage.report()))
+        uploader.store = self.store   # the seal rides out an outage until the case deadline
         uploader.seal(directory, outcome['state'])
         doc['attempts'][-1].update(state=outcome['state'], verdict=outcome.get('verdict'), reason=outcome.get('reason'),
                                    cleanup=cleanup.get('verdict'), endedAt=self.clock(), sealed=True)
+        if outage.windows:
+            doc['attempts'][-1]['storeOutage'] = outage.report()
         retry = outcome['state'] == 'failed' and outcome.get('retry', False) and attempt < self.m.get('maxAttempts', 2)
         doc['state'] = 'retry' if retry else outcome['state']
         if 'points' in outcome:
@@ -465,7 +481,14 @@ class Controller:
                         self.supervise(rid, ns, deadline)
                         supervised = True
                 if self.clock() - last_sync >= self.sync_seconds:
-                    uploader.sync(directory)
+                    try:
+                        sent = uploader.sync(directory)
+                    except Exception as error:
+                        if evidence_store.transient(error):
+                            self.store.outage.failed('sync', error, self.clock())
+                        raise
+                    if sent:   # the store answered
+                        self.store.outage.answered(self.clock())
                     last_sync = self.clock()
             except Exception as error:   # a missed beat or upload is retried; the supervisor bounds the case
                 print(json.dumps({'watch': type(error).__name__, 'detail': str(error)[:200]}), file=sys.stderr)
