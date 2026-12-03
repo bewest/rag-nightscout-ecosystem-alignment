@@ -82,7 +82,7 @@ kubectl --context $CTX delete ns pgscale --wait=false
 for p in pgs-load pgs-pg; do id=\$(doctl kubernetes cluster node-pool list $CLUSTER --format ID,Name --no-header | awk -v p=\$p '\$2==p{print \$1}'); [ -n "\$id" ] && doctl kubernetes cluster node-pool delete $CLUSTER \$id --force; done
 EOF
 chmod +x $RUN/hardstop.sh
-systemd-run --user --unit=pgscale-hardstop --on-active=5h /bin/sh $RUN/hardstop.sh
+systemd-run --user --unit=pgscale-hardstop --on-active=3h30min /bin/sh $RUN/hardstop.sh
 systemctl --user list-timers pgscale-hardstop.timer --no-pager     # expect one timer, 5 h out
 date -u +%FT%TZ > $RUN/spend-start.txt
 ```
