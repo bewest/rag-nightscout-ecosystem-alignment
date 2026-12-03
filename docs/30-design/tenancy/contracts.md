@@ -412,11 +412,25 @@ restore and node loss leave the capacity run").*
    - WAL per tenant-day; bytes per tenant-day at rest; pages per statement; 5xx; CPU and memory per role against
      prediction; convergence signals (C7(6)).
 3. **K sizing.**
-   - Planned tenants per slice is 0.8 × the largest measured density that meets T1 at planned peak (p95 ≤ 2 s) for
-     both T1 stages. *Amended 2026-12-02 (maintainer):* recovery from a planned restart or a K change no longer sizes
-     K; it is a T4 signal, reported per slice with a soft target of 5 minutes that never fails a run. Service may be
-     briefly unavailable during these rare planned events (clients retry); acknowledged data, one writer per tenant
-     and isolation are never traded for it.
+   - **Tenants per slice**, for the evaluator and realtime alike, is the smallest of three limits, each measured on the
+     slowest planned node class (Xeon 8168 on DigitalOcean, where the CPU cannot be chosen):
+     - **CPU:** 0.8 × the largest measured density that meets T1 at planned peak (p95 ≤ 2 s) for both T1 stages.
+     - **Memory:** live heap after a major GC stays at or below about two thirds of the heap ceiling. Both roles use
+       one rule: request = a fitted intercept + a measured per-tenant figure × the slice's sizing count (evaluator: its
+       resident maximum, sized to the busiest slice, C8(4); realtime: its watched tenants, C5(6)); the heap ceiling is
+       max(V8 default, ceil(1.26 × request)), set as a node flag (`--max-old-space-size`), never by `NODE_OPTIONS`.
+     - **Restart (realtime only):** the busiest slice primes within the priming bound (C5(6)): 20 s + N × c_full ≤
+       90 s, where N is the tenants the busiest slice primes and c_full is the wall time of one full window read at
+       realtime's refresh concurrency on the slowest node class. K moves; the bound does not. Until the watched share at
+       restart is measured, N counts every tenant of the busiest slice. The evaluator's reload after a restart is a T4
+       signal and does not limit K.
+   - K per tier is tenants ÷ that density, rounded up, and checked on the busiest slice by the binding's resident
+     skew rule. Once memory has headroom a slice is a CPU-bound event loop: it scales out by slices, not by
+     role-specific garbage-collector tuning or code rewrites (windows held off-heap and per-tenant read coalescing are
+     not pursued).
+   - Recovery from a planned restart or a K change is otherwise a T4 signal, reported per slice with a soft target of
+     5 minutes that never fails a run. Service may be briefly unavailable during these rare planned events (clients
+     retry); acknowledged data, one writer per tenant and isolation are never traded for it.
    - The tier defaults are provisional: they are refitted from the first operator's observed per-slice use, not from a
      new campaign.
    - *Amended 2026-12-02 (maintainer):* each slice role (evaluator, realtime) runs at least 2 slices in the tier
@@ -489,21 +503,24 @@ restore and node loss leave the capacity run").*
      - The spread evens slice counts across nodes and still lets several slices share a node; density stays C5(3)'s.
    - **Realtime sizing:**
      - Sized by watched tenants (it holds a tenant only while it has sockets, C2(7)), by heap per watched tenant and
-       by CPU per window read and per watched socket, all fitted from campaigns.
+       by CPU per window read and per watched socket, all fitted from campaigns, under C5(3)'s three limits.
      - It scales vertically by its requests, and horizontally by raising realtime K with a planned restart (static
        hash ownership), with no new parameter.
    - **Realtime restart:**
-     - A realtime pod accepts sockets only once `/healthz/ready` holds.
-     - socket-edge routes a tenant to its slice by ordinal. While the owning slice is not ready, it answers 503 with
-       a jittered `Retry-After` (a constant bound).
-     - A restarted slice reports ready only after it has loaded current frames for its slice's active tenants,
-       within a constant bound. It loads them from what it already reads, so a StatefulSet rolling update restarts
-       slices one after another, each once the previous holds current frames.
-     - A primed tenant with no socket is released under C2(7).
+     - socket-edge routes a tenant to its slice by ordinal, to the slice's pod whether or not it is ready (the
+       `realtime-peers` service publishes not-ready addresses).
+     - A serving slice admits every owned tenant's socket, including while it primes; admission still checks
+       ownership and registry membership, and C6 authorization is unchanged. A slice that is not serving answers 503
+       `REALTIME_NOT_READY` with a jittered `Retry-After` (a constant bound).
+     - A restarted slice primes only the tenants whose sockets reconnect to it; a tenant with no socket is not read.
+       It reports ready once a settle window of 10 s (twice the stock client's 5 s reconnect ceiling) has passed since
+       it began listening and every such tenant holds a settled first read (a current frame, or a read that failed),
+       or at the 90 s priming bound, whichever is first. A StatefulSet rolling update therefore restarts slices one
+       after another, each once the previous holds current frames for its viewers.
+     - A tenant whose sockets close is released under C2(7).
      - Realtime's full-read concurrency (`REFRESH_CONCURRENCY`, `lib/server/serve/preview-realtime.js`) is the
        measured value that fits realtime's database pool (`pool-config.js`).
    - **Owed before the first operator tenant** (not blocking the paid readiness sequence):
-     - a priming slice admits sockets for its already-primed tenants;
      - priming without per-tenant api authorization (each socket is still authorized at admission);
      - a typed `REALTIME_NOT_READY`;
      - a restore, generation or datastore invalidation closes the tenant's sockets by transport, so the client
@@ -518,8 +535,9 @@ restore and node loss leave the capacity run").*
    - **Basis (measured, n = 1):**
      - Realtime restart (R6-RTREADY, 3k, K = 6): a rolling restart passes, with the last current frame 63–95 s per
        slice; all six slices at once fail at 204 s.
-     - Realtime heap (L-RTPROF): 1.95 MiB per watched tenant. K5's process memory, about 4 GiB at about 770 watched,
-       is refitted from the paid run.
+     - Realtime heap: 3.1 MiB per watched tenant on the round-6 read path (snapshot, 100 tenants; local
+       `HANDOFF-RT-GC-DENSITY-20261203.md`), against L-RTPROF's 1.95 MiB on an earlier read path. Run d's realtime heap
+       at about 900 watched per slice reached 81–84 % of V8's 4,288 MiB default (read-derived from the run's samples).
 7. **The utilization curve.** Capacity campaigns report p95 against slice utilization for both T1 stages. For 3k they
    also report the evaluator slices needed at levels of 1, 2, 5, 15 and 30 s, from runs already planned.
 8. **Density experiments.** When a point is cheap and repeatable (local or already-paid capacity, a materialization
@@ -540,6 +558,19 @@ restore and node loss leave the capacity run").*
   - A run that must pass every stage at once loses all its measurements to one failure: paid launch 1 stopped on a
     full disk in its restore.
 - **Basis (measured):**
+  - Sizing rule (C5(3), 2026-12-03), all n = 1:
+    - Memory limit: at 900 watched per realtime slice, a heap ceiling of 1.5 × request against V8's default cut
+      main-thread time per read from 158 to 91 ms, event-loop utilization from 0.98 to 0.55 and frame lag p50 from
+      25 s to 273 ms (local `HANDOFF-RT-GC-DENSITY-20261203.md` §7). Evaluator live heap is linear at 3.63 MiB per
+      resident, 0.43 of the ceiling at 900 residents (local `HANDOFF-EV-GC-DENSITY-20261203.md`).
+    - Restart limit: on paid run d, slices of about 1,000 tenants primed every tenant one after another in 220–355 s,
+      past the 90 s bound; every late frame fell in its own slice's priming (R6-CONFIRM-SCORE). c_full is 0.216–0.225 s
+      on the 8168 (read-derived from RT-PRIME-COST, local `HANDOFF-RENDER-FIT-10K-20261203.md`).
+    - Watched-only priming: core `6c4a362fd`, merged to the round-6 integration branch at `4c94e9387`. Workstation
+      shakeout (core `4c94e9387`, deploy `21af1c1`, K 1, 500 tenants, 250 watched; local
+      `HANDOFF-PRIME-WATCHED-SHAKEOUT-20261203.md`): ready 30.5 s after listening with 250 watched tenants primed, no
+      unwatched tenant read, no socket refused by the restarted process, every watched viewer framed (first frame p95
+      31.6 s from the restart); 101 ms CPU per priming read with the reconnect handshakes included.
   - At 1,000 served, p95 was 2.65–2.88 s with 3 slices and 14.35–15.63 s with 2.
   - About 250 per slice gave 5.7 s (Xeon 8168).
   - Restart segments ran 10.1–82.6 s.
@@ -556,6 +587,12 @@ restore and node loss leave the capacity run").*
   `run-profiles-by-question`, `capacity-test-tiers`, `api-rolling-update`, `pg-connection-budget`; and, for their
   p95 gate only (superseded), `round3-evidence-pruned`.
 - **Open:**
+  - The watched share at restart, which sets realtime N in C5(3)'s restart limit. At 10k the restart limit gives
+    realtime K 42 with every tenant counted and 37 at 88 % watched, above the 1–32 slice bound (read-derived); it fits
+    the bound at or below about 77 % watched. 10k carries no realtime tier default until the share is known.
+  - Evaluator density past 1,000 residents per slice: at 900 residents on one workstation core, output p95 was about
+    3.6 s at event-loop utilization 0.46 (stalls up to 2.4 s, cause not profiled; n = 1). 10k's evaluator K comes from
+    the CPU limit on the best paid point (about 1,000 per slice), not from that lab.
   - `k-ladder-before-paid` still places the 3k case on the prepaid pair; C5(4) (`readiness-venue-split`) supersedes it.
   - The follower census, which sets the production mix.
   - Inputs to the volume rule that are not yet measured, each of which can change an operator's volume:
