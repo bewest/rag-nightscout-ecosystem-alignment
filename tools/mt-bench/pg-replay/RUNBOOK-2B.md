@@ -31,7 +31,8 @@ export K="kubectl --context $CTX"
 
 ```bash
 git -C $BR rev-parse HEAD                      # expect the head named in the handoff's 2A section
-test -s $A2/templates.json && python3 -c "import json;t=json.load(open('$A2/templates.json'));print(len(t['kinds']), sorted(t['logins']))"
+sha256sum $A2/templates.json   # expect 20850797c3777d6f4e845e3851da6b1e7df81035669c5217a68aecdb3003f5c9
+python3 -c "import json;t=json.load(open('$A2/templates.json'));print(len(t['kinds']), len(t['labels']))"   # expect: 64 16
 doctl kubernetes cluster node-pool list $CLUSTER --format Name   # expect no pgs-pg and no pgs-load
 $K get ns pgscale 2>&1 | grep -q NotFound && echo ns-absent        # expect ns-absent
 doctl compute volume list --format Name,Size | grep -c pvc- ; doctl compute snapshot list --resource volume --format Name | wc -l
@@ -173,6 +174,23 @@ $K get pv | grep -c pgscale                                                     
 systemctl --user stop pgscale-hardstop.timer; rm -f $RUN/.dockercfg.json
 ```
 A volume left (`pvc-...` that was not in the baseline): `doctl compute volume delete <id> --force`, then list again.
+
+## Calibration (2A, workstation, reproduced, n = 1)
+
+200-tenant r4 fixture (`fixture200`, 160 looping + 40 cgm-only, no deep slice) restored with `restore-local.sh` and run
+d's tool image, converged with `converge-db.cjs`, PostgreSQL 16.16 (run d's image) on cores 6-7 with scaled settings
+(shared_buffers 2GB), driver 2 workers, one point of 840 s (120 s ramp; window 660 s). Units 0 errors.
+
+- Statements: 1,964 calls/s per 1k tenants against run d's 1,906 (ratio 1.03). Every replay class within 0.84-1.14 of
+  run d per 1k (realtime control/lookup 0.84, realtime transaction control 1.14, the rest 0.97-1.08). Of 107 fine
+  classes (role + statement text) above 0.5 calls/s per 1k, 85 are within 15 %, carrying 88 % of run d's calls.
+- ms/call is lower than run d in most classes (exec 71 against 187 ms/s per 1k): a 200-tenant database on a
+  workstation core, sweeps replayed with the capture's tenant list, and rows a commission-local fixture lacks. It is a
+  shape check, not a cost prediction; 2B measures cost on the 10k fixture.
+- Template fit: 98.8 % of run d's calls and 97.4 % of its exec time fall in classes the kinds reproduce; uncovered are
+  sealed device-status day reads, a large device-status read, vcpool and secret-audit writes (fit.json).
+
+Outputs (private): `/mnt/data/nightscout-workspace/artifacts/pg-scale-2a-20261203/calib/{report.txt,report.json,compare.json,out/}`.
 
 ## Cost estimate (read-derived; prices measured by `doctl compute size list` on 2026-12-03)
 
