@@ -71,8 +71,11 @@ def k6_tenants(d, m, deadline=None):
     write(d/"load"/"roster.json", [row["id"] for row in roster])
     cadence = m.get("cadence", {})
     run_seconds = sum(cadence.get(key, 0) for key in ("warmupSeconds", "idleSeconds", "loadSeconds", "drainSeconds"))
+    covers_until = int(time.time()) + run_seconds + JWT_RUN_MARGIN_SECONDS
+    # k6 (capacity/k6/workload.js) renews each JWT before its exp, so the run may outlive the 8 h token.
     rows = jwt_tenants.attach(roster, "http://127.0.0.1:" + str(m["port"]), concurrency, deadline=deadline,
-                              covers_until=int(time.time()) + run_seconds + JWT_RUN_MARGIN_SECONDS)
+                              covers_until=covers_until, renews=True)
+    write(d/"load"/"jwt-lifetime.json", jwt_tenants.lifetime(rows, covers_until, renews=True))
     return jwt_tenants.write(d/"load"/"k6-tenants.private.json", rows)
 
 

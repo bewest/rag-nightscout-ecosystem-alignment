@@ -141,6 +141,8 @@ class Mix(unittest.TestCase):
                 self.skipTest('baseline commit not available')
             old.write_text(shown.stdout)
             before = evaluate(self.rows, env, calls, script=old)
+        # The JWT renewal counters (TOKEN-RENEW) are not part of the mix; the synthetic roster never renews.
+        now['thresholds'] = [t for t in now['thresholds'] if not t.startswith('m7_jwt_renewal')]
         for key in ('scenarios', 'thresholds', 'requests', 'samples'):
             self.assertEqual(now[key], before[key], key)
 

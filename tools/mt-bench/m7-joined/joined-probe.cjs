@@ -6,6 +6,12 @@
 // 1. Exchanges each tenant's data token for a JWT and opens PER stock-browser sockets per tenant
 //    (polling, `authorize` with the JWT, no reconnect after a server-initiated disconnect),
 //    staggered OPEN ms apart; waits for every socket's first frame (prime), then touches --signal.
+//    JWT renewal: realtime stops a socket's frames at its JWT's exp (8 h). The probe renews each
+//    tenant's JWT when it is due by the stock web client's rule (lib/client/index.js refreshAuthIfNeeded: exp - 15 min,
+//    skew-corrected; here min(15 min, lifetime / 4)) and re-sends `authorize` with it on each connected socket of
+//    the tenant (the message lib/client/hashauth.js updateSocketAuth sends; the stock client renews its JWT but sends
+//    no new `authorize` until it reconnects); a reconnect authorizes with the current JWT.
+//    Counted in out.jwtRenewal {renewed, failed, reauthorized}.
 // 2. Window (until <signal dir>/.restart exists): one probe sgv every PROBE ms, round robin over the
 //    tenants (device <runid>-probe, counted by the stored-count oracle). For each probe write:
 //      write->frame: POST sent to a dataUpdate frame carrying that sgv, per socket of the tenant;
@@ -99,6 +105,52 @@ function request (method, t, p, body, timeout = 30000) {
     req.end(data || undefined);
   });
 }
+// JWT renewal (header). heldJwt: tenant index -> { jwt, renewAt, retryAt }.
+const heldJwt = new Map(), jwtRenewal = { renewed: 0, failed: 0, reauthorized: 0 };
+function jwtRenewAt (jwt, receivedAt) {
+  let c = null;
+  try { c = JSON.parse(Buffer.from(String(jwt).split('.')[1], 'base64url').toString('utf8')); } catch { c = null; }
+  if (!c || !Number.isSafeInteger(c.exp)) return Infinity;
+  const life = Number.isSafeInteger(c.iat) ? c.exp - c.iat : 28800;
+  const skew = Number.isSafeInteger(c.iat) ? c.iat * 1000 - receivedAt : 0;
+  return c.exp * 1000 - skew - Math.min(900, life / 4) * 1000;
+}
+async function credential (index) {
+  const jwt = await exchange(tenants[index]);
+  heldJwt.set(index, { jwt, renewAt: jwtRenewAt(jwt, Date.now()), retryAt: 0 });
+  armRenewal();
+  return jwt;
+}
+const jwtOf = (index, fallback) => heldJwt.get(index)?.jwt ?? fallback;
+let jwtRenewing = false;
+async function renewDue () {
+  if (jwtRenewing) return;
+  jwtRenewing = true;
+  try {
+    for (const [index, held] of heldJwt) {
+      const now = Date.now();
+      if (now < held.renewAt || now < held.retryAt) continue;
+      let jwt;
+      try { jwt = await credential(index); jwtRenewal.renewed++; }
+      catch { held.retryAt = Date.now() + 30000; jwtRenewal.failed++; continue; }
+      for (const s of sockets) if (s.index === index && s.connected) {
+        s.socket.emit('authorize', { client: 'web', token: jwt, history: 1, status: true }, () => {});
+        jwtRenewal.reauthorized++;
+      }
+    }
+  } finally { jwtRenewing = false; }
+}
+// One timer, at the earliest due renewal (none while no held token is a JWT), re-armed after each pass.
+let renewTimer = null;
+function armRenewal () {
+  if (renewTimer !== null) return;
+  let due = Infinity;
+  for (const held of heldJwt.values()) due = Math.min(due, Math.max(held.renewAt, held.retryAt));
+  if (!Number.isFinite(due)) return;
+  renewTimer = setTimeout(() => { renewTimer = null; renewDue().catch(() => {}).finally(armRenewal); }, Math.max(1000, due - Date.now()));
+  renewTimer?.unref?.();
+}
+
 async function exchange (t) {
   for (let k = 0; k < 5; k++) {
     const r = await request('GET', t, '/api/v2/authorization/request/' + encodeURIComponent(t.token), null, 60000);
@@ -188,7 +240,7 @@ async function primeViewers(out, selection) {
         check();
         const index = nextTenant++;
         if (viewers[index] === 0) continue;
-        jwts[index] = await exchange(tenants[index]);
+        jwts[index] = await credential(index);
         if (!advanced()) throw Error('M7_VIEWER_SETUP_STALLED');
         progress.exchanged++;
       }
@@ -318,7 +370,7 @@ function open (index, jwt) {
   const socketIndex = sockets.length;
   const s = { index, frames: [], connected: false, connects: 0, serverDisconnects: 0 };
   s.socket = io('http://' + t.host + ':' + base.port, { transports: viewerSetup?.transport === 'websocket-first' ? ['websocket','polling'] : ['polling'], tryAllTransports: true, agent, reconnection: true, reconnectionDelay: 500, reconnectionDelayMax: 5000, timeout: 20000 });
-  s.socket.on('connect', () => { s.connected = true; s.connects++; s.socket.emit('authorize', { client: 'web', token: jwt, history: 1, status: true }, () => {}); });
+  s.socket.on('connect', () => { s.connected = true; s.connects++; s.socket.emit('authorize', { client: 'web', token: jwtOf(index, jwt), history: 1, status: true }, () => {}); });
   s.socket.on('disconnect', reason => {
     s.connected = false; reasons[reason] = (reasons[reason] || 0) + 1;
     if (reason === 'io server disconnect') { s.serverDisconnects++; serverDisconnectAt.push(Date.now()); if (retrying) setTimeout(() => s.socket.connect(), 1000 + Math.random() * 4000); }
@@ -362,6 +414,7 @@ function open (index, jwt) {
 
 (async () => {
   const out = { args: { per: PER, open: OPEN, probeEveryMs: PROBE, witnessSql, tenants: tenants.length, stockMs: STOCK, recoveryMs: RECOVERY, evalTimeoutMs: EVAL_TIMEOUT } };
+  out.jwtRenewal = jwtRenewal;
   retainedOut=out; if(discovery){out.runPurpose='discovery';savePartial();}
   const setupSeconds=Number(args.setupSeconds??300),setupStartedMono=performance.now();
   if(!Number.isSafeInteger(setupSeconds)||!Number.isSafeInteger(setupSeconds*1000)||setupSeconds<=0)throw Error('M7_PHASE_WINDOW_INVALID:setupSeconds');
@@ -370,7 +423,7 @@ function open (index, jwt) {
   else if (viewerSetup) { await primeViewers(out,viewerSetup); } else {
   const jwts = new Array(tenants.length);
   let next = 0; const x0 = Date.now();
-  await Promise.all(Array.from({ length: 16 }, async () => { while (next < tenants.length) { const i = next++; try{jwts[i] = viewers[i]?await exchange(tenants[i]):null;}catch(error){if(!discovery)throw error; (out.exchangeUnavailable||=[]).push({tenantIndex:i,code:'M7_EXCHANGE_UNAVAILABLE'});savePartial();} } }));
+  await Promise.all(Array.from({ length: 16 }, async () => { while (next < tenants.length) { const i = next++; try{jwts[i] = viewers[i]?await credential(i):null;}catch(error){if(!discovery)throw error; (out.exchangeUnavailable||=[]).push({tenantIndex:i,code:'M7_EXCHANGE_UNAVAILABLE'});savePartial();} } }));
   out.exchangeMs = Date.now() - x0;
   t0 = Date.now();
   for (let i = 0; i < tenants.length; i++) for (let k = 0; k < viewers[i]; k++) { if(!discovery||jwts[i])open(i, jwts[i]); if (OPEN) await sleep(OPEN); }

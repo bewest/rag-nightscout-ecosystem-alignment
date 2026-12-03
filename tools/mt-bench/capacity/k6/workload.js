@@ -17,6 +17,11 @@
 // The tenants file carries each tenant's JWT (`jwt`), exchanged once before k6 starts by
 // tools/mt-bench/m7-joined/jwt_tenants.py. k6 loads the file once into a SharedArray and setup()
 // returns nothing, so driver memory does not grow with roster x VUs.
+// JWT renewal: a data JWT lives 8 h. Each VU renews a tenant's JWT before its exp, with the stock web client's rule
+// (lib/client/index.js refreshAuthIfNeeded: exp - 15 min, corrected for clock skew; here min(15 min, lifetime / 4)),
+// and after a Bearer 401 (as AAPS re-authorizes), by the same exchange GET /api/v2/authorization/request/<token>. The
+// 401 request is counted as refused, never retried. A VU keeps only the JWTs it renewed (about 0.5 KB per tenant it
+// renewed), so nothing is held before the first renewal. Counted in m7_jwt_renewal_requests and m7_jwt_renewals (renewed).
 //
 // Environment: BASE_URL, TENANTS_FILE, RUN_ID, RUN_START, DURATION, ACCEL, HOT_FACTOR, SHAPES,
 // OFFERED_RPS (optional total arrival rate), M7_WORKLOAD_MIX=realistic-v1 and M7_WORKLOAD_SCALE
@@ -44,6 +49,7 @@ import http from 'k6/http';
 import exec from 'k6/execution';
 import { Counter } from 'k6/metrics';
 import { SharedArray } from 'k6/data';
+import encoding from 'k6/encoding';
 
 const BASE = __ENV.BASE_URL;
 const RUN_ID = __ENV.RUN_ID;
@@ -57,6 +63,7 @@ const CYCLE = 300 / ACCEL; // seconds per compressed 5-minute cycle
 const START = Number(__ENV.RUN_START);
 
 const writesOk = new Counter('writes_ok');
+const jwtRenewalRequests = new Counter('m7_jwt_renewal_requests'), jwtRenewals = new Counter('m7_jwt_renewals');
 const writesUncertain = new Counter('writes_uncertain');
 const writesRefused = new Counter('writes_refused');
 // Documents, not requests: a looping-v2 v1 treatments POST carries an array (the stored-row oracle counts rows).
@@ -231,6 +238,7 @@ const thresholds = {writes_ok:['count>=0'],writes_uncertain:['count>=0'],writes_
 if (typeof __VU === 'undefined' || __VU === 0) {
   httpAccountingThresholds(thresholds, Object.keys(shapes));
   thresholds.m7_edit_delete_requests = ['count>=0'];
+  thresholds.m7_jwt_renewal_requests = ['count>=0']; thresholds.m7_jwt_renewals = ['count>=0'];
   for (const op of ED_OPS) for (const c of ED_CLASSES) thresholds[`m7_edit_delete{op:${op},status_class:${c}}`] = ['count>=0'];
   if (MIX !== null) {
     thresholds.m7_mix_http_requests = ['count>=0'];
@@ -328,6 +336,51 @@ function write (t, kind, url, body, headers, okStatuses, name, requestShape) {
   return res;
 }
 
+// JWT renewal (header). JWT_HELD: this VU's renewed JWTs by tenant id.
+const JWT_HELD = new Map();
+function jwtClaims (jwt) {
+  try { return JSON.parse(encoding.b64decode(String(jwt).split('.')[1], 'rawurl', 's')); } catch (e) { return null; }
+}
+// When to renew: the web client's rule. A token that is not a JWT (synthetic fixtures) is never renewed.
+function jwtRenewAt (jwt, receivedAt) {
+  const c = jwtClaims(jwt);
+  if (!c || !Number.isSafeInteger(c.exp)) return Infinity;
+  const life = Number.isSafeInteger(c.iat) ? c.exp - c.iat : 28800;
+  const skew = receivedAt !== undefined && Number.isSafeInteger(c.iat) ? c.iat * 1000 - receivedAt : 0;
+  return c.exp * 1000 - skew - Math.min(900, life / 4) * 1000;
+}
+function jwtRenew (t) {
+  const now = Date.now(), held = JWT_HELD.get(t.id);
+  if (held && now < held.retryAt) return held.jwt;
+  jwtRenewalRequests.add(1);
+  const res = http.get(BASE + '/api/v2/authorization/request/' + encodeURIComponent(t.token),
+    { headers: { Host: t.host, Accept: 'application/json' }, tags: { name: 'JWT renew', shape: 'jwt' }, timeout: '30s',
+      responseType: 'text', responseCallback: http.expectedStatuses(200) });
+  let jwt = null;
+  if (res.status === 200) { try { jwt = JSON.parse(res.body).token; } catch (e) { jwt = null; } }
+  if (typeof jwt !== 'string' || !jwt) { // keep what it has; try again in 30 s
+    const kept = held ? held.jwt : t.jwt;
+    JWT_HELD.set(t.id, { jwt: kept, renewAt: 0, receivedAt: held ? held.receivedAt : 0, retryAt: now + 30000 });
+    return kept;
+  }
+  jwtRenewals.add(1);
+  const at = Date.now();
+  JWT_HELD.set(t.id, { jwt, renewAt: jwtRenewAt(jwt, at), receivedAt: at, retryAt: 0 });
+  return jwt;
+}
+function jwtOf (t) {
+  const held = JWT_HELD.get(t.id);
+  return Date.now() < (held ? held.renewAt : jwtRenewAt(t.jwt)) ? (held ? held.jwt : t.jwt) : jwtRenew(t);
+}
+// A Bearer request refused 401: renew before the tenant's next request, at most once a minute per tenant.
+function jwtRefused (t, res) {
+  if (!res || res.status !== 401) return;
+  const held = JWT_HELD.get(t.id);
+  if (held && Date.now() - held.receivedAt < 60000) return;
+  JWT_HELD.set(t.id, { jwt: held ? held.jwt : t.jwt, renewAt: 0, receivedAt: held ? held.receivedAt : 0, retryAt: held ? held.retryAt : 0 });
+}
+const bearer = t => ({ Authorization: 'Bearer ' + jwtOf(t) });
+
 // The JWT exchange happened before k6 started; the markers keep the existing phase boundaries.
 export function setup () {
   const atMs = Date.now();
@@ -351,6 +404,7 @@ function edRequest (t, op, method, url, body, headers) {
     { headers: Object.assign({ Host: t.host, 'Content-Type': 'application/json' }, headers), timeout: '30s',
       tags: { name: 'ED ' + op, shape: 'ed' }, responseCallback: http.expectedStatuses({ min: 200, max: 499 }) });
   const s = res.status, c = s === 0 ? 'transport' : s < 300 ? '2xx' : s < 500 ? '4xx' : '5xx';
+  if (headers.Authorization) jwtRefused(t, res);
   editDeleteRequests.add(1);
   editDelete.add(1, { op, status_class: c });
   return s >= 200 && s < 300;
@@ -366,7 +420,7 @@ function editDeleteEntry (t, ms) {
 function editDeleteTreatment (t, ms) {
   const n = Math.floor(exec.scenario.iterationInTest / ED_EVERY), d = ms + 1;
   const id = ED_MARK + '.' + t.id.slice(0, 8) + '.' + n;
-  const auth = { Authorization: 'Bearer ' + t.jwt };
+  const auth = bearer(t);
   const ok = edRequest(t, 'v3_tx_create', 'POST', BASE + '/api/v3/treatments',
     { identifier: id, id, eventType: 'Note', notes: 'synthetic', date: d, created_at: iso(d), utcOffset: 0, app: 'bench', enteredBy: ED_MARK }, auth);
   if (!ok) return;
@@ -383,7 +437,7 @@ function editDeleteTreatment (t, ms) {
 const mixClass = s => s === 0 ? 'transport' : s < 300 ? '2xx' : s < 500 ? '4xx' : '5xx';
 const mixUrl = (t, path, auth) => BASE + path + (auth === 'v1-token' ? (path.includes('?') ? '&' : '?') + 'token=' + t.token : '');
 const mixParams = (t, op, auth, json) => ({
-  headers: Object.assign({ Host: t.host }, json ? { 'Content-Type': 'application/json' } : {}, auth === 'v3-jwt' ? { Authorization: 'Bearer ' + t.jwt } : {}),
+  headers: Object.assign({ Host: t.host }, json ? { 'Content-Type': 'application/json' } : {}, auth === 'v3-jwt' ? bearer(t) : {}),
   timeout: '60s', tags: { name: 'MIX ' + op, shape: 'mix' }, responseCallback: http.expectedStatuses({ min: 200, max: 499 }) });
 const mixCount = (cls, op, res, documents) => {
   const s = res.status;
@@ -393,7 +447,9 @@ const mixCount = (cls, op, res, documents) => {
 };
 const mixExpand = (path, vars) => path.replace(/\{([A-Za-z]+)\}/g, (_, name) => String(vars[name]));
 function mixGet (t, cls, op, path, auth, vars) {
-  mixCount(cls, op, http.request('GET', mixUrl(t, mixExpand(path, vars), auth), null, mixParams(t, op, auth, false)), 0);
+  const res = http.request('GET', mixUrl(t, mixExpand(path, vars), auth), null, mixParams(t, op, auth, false));
+  if (auth === 'v3-jwt') jwtRefused(t, res);
+  mixCount(cls, op, res, 0);
 }
 // AAPS polling chain; the polling share is a hash of the roster index (deterministic, no per-run state).
 function v3Polls (i) { return ((i * 2654435761) >>> 0) % 1000 < MIX.v3.share * 1000; }
@@ -518,8 +574,9 @@ function loopingTreatment (t, i, round, ms) {
   }
   const doc = make((round + i) % R.aapsSmb[1] < R.aapsSmb[0] ? 'aaps_smb' : 'aaps_temp_basal', 0);
   doc.date = ms; doc.pumpId = ms;
-  return write(t, 'treatments', BASE + '/api/v3/treatments', doc, { Authorization: 'Bearer ' + t.jwt }, [200, 201],
-    'POST v3 treatments', 'tx_aaps_v3');
+  const res = write(t, 'treatments', BASE + '/api/v3/treatments', doc, bearer(t), [200, 201], 'POST v3 treatments', 'tx_aaps_v3');
+  jwtRefused(t, res);
+  return res;
 }
 export function w_treatments_v3 () {
   const { i, t } = pick(); const ms = stamp();
@@ -529,9 +586,9 @@ export function w_treatments_v3 () {
     if (MIX !== null && MIX.backlog) backlogDue();
     return;
   }
-  write(t, 'treatments', BASE + '/api/v3/treatments',
+  jwtRefused(t, write(t, 'treatments', BASE + '/api/v3/treatments',
     { eventType: 'Temp Basal', duration: 30, absolute: 0.8, rate: 0.8, date: ms, created_at: iso(ms), utcOffset: 0, app: 'bench', enteredBy: RUN_ID },
-    { Authorization: 'Bearer ' + t.jwt }, [200, 201], 'POST v3 treatments');
+    bearer(t), [200, 201], 'POST v3 treatments'));
   if (editDeleteDue()) editDeleteTreatment(t, ms);
 }
 export function r_sgv () { const { t } = pick(); get(t, '/api/v1/entries/sgv.json?count=1', 'GET v1 sgv count=1'); }
