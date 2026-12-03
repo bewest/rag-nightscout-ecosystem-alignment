@@ -440,6 +440,16 @@ class ForwardReadiness(unittest.TestCase):
         f.ensure()
         self.assertEqual(f.starts, 2)
 
+    def test_keep_waits_for_an_answer_from_a_live_but_not_yet_listening_forward(self):
+        answers = iter([False, False, True])
+        f = rehearse.Forward('kind-x', 'ns', 1, spawn=lambda argv, out: self.Proc(True), probe=lambda: next(answers),
+                             sleep=lambda s: None)
+        f.launch()
+        f.keep()
+        self.assertEqual(f.starts, 1)
+        with self.assertRaises(StopIteration):
+            next(answers)
+
     def test_red_a_local_accept_without_an_answer_is_not_ready(self):
         import socket
         listener = socket.socket()

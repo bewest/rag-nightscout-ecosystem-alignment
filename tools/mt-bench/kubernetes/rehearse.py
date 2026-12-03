@@ -287,8 +287,10 @@ class Forward:
 
     def keep(self):
         """Called while the tunnel is in use: a port-forward that ended (`lost connection to pod` after one API-server
-        error) is started again on the same port, for `seconds` at most; fails only if it cannot come back."""
-        if not self.alive():
+        error) is started again on the same port, for `seconds` at most; fails only if it cannot come back. A live
+        process is not enough: kubectl runs before it listens, so the store must answer (paid relaunch 2026-12-03 applied
+        in the same second the forward started and was refused)."""
+        if not self.alive() or not self.probe():
             self.ensure()
 
     def hold(self, give_up, clock=None, sleep=None):
