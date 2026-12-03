@@ -27,7 +27,15 @@ PICKUP_SECONDS = 1200
 RESCUE_SECONDS = 120
 
 
-def do(log, argv, timeout=90):
+def do(log, argv, timeout=90, fresh=False):
+    """Run argv with its output in D/log. `fresh`: the log holds this attempt only (an earlier attempt's log is kept as
+    log.N), for the JSON reports read back from it (collect, collect-final), which are asked again after a dropped tunnel
+    or a resume."""
+    if fresh and (D/log).exists():
+        n = 1
+        while (D/(log + '.%d' % n)).exists():
+            n += 1
+        (D/log).rename(D/(log + '.%d' % n))
     with (D/log).open('ab') as stream:
         subprocess.run(argv, stdout=stream, stderr=subprocess.STDOUT, timeout=timeout, check=True)
 
@@ -209,6 +217,14 @@ def through_tunnel(tunnel, give_up, step, sleep=time.sleep, now=None):
             sleep(5)
 
 
+def report(tunnel, until, log, argv, timeout, sleep=time.sleep, now=None, wrap=lambda step: step):
+    """A JSON report step (collect, collect-final) through the tunnel; the report read back is the last attempt's.
+    `timeout` is a number or a callable asked at each attempt (the pickup window shrinks between attempts)."""
+    through_tunnel(tunnel, until, wrap(lambda: do(log, argv, timeout() if callable(timeout) else timeout, fresh=True)),
+                   sleep, now)
+    return fleet.read(log)
+
+
 def rescue_before_retire(out, tunnel):
     """Copy the evidence still in the in-cluster store before the pools retire. It opens its own fresh forward (the
     launcher's is stopped first), bounded by RESCUE_SECONDS and the retire time. If the copy does not finish, the pools
@@ -336,7 +352,9 @@ def attend(out, manifest, deadline, apply):
     tunnel = port_forward()
     try:
         keep_tunnel(tunnel, datetime.fromisoformat(fleet.read('armed.json')['retireAt']))
-        check_timers(fleet.active_timer, fleet.read('armed.json'), fleet.now(), deadline+PICKUP_SECONDS-300)
+        # Before apply the whole case must fit before retirement. A resume joins a case already running, whose own deadline
+        # governs: the timers must be armed and retirement not yet due (the full-window check retired a resumed run).
+        check_timers(fleet.active_timer, fleet.read('armed.json'), fleet.now(), deadline+PICKUP_SECONDS-300 if apply else -300)
         if apply:
             do('apply.log', PY+[D/'launch_case.py', 'apply', manifest], 120)
         return collect(manifest, tunnel)
@@ -399,9 +417,15 @@ def node_loss_actor(stop):
     return thread
 
 
-def collect(manifest, tunnel):
+def start_observer():
+    """The workstation observer; it dies with the launcher (a killed launcher's observer would run beside a resume's)."""
     with (D/'observer-process.log').open('ab') as log:
-        monitor = subprocess.Popen(PY+[D/'observe-case.py'], stdout=log, stderr=subprocess.STDOUT)
+        return subprocess.Popen(PY+[D/'observe-case.py'], stdout=log, stderr=subprocess.STDOUT,
+                                preexec_fn=rehearse.die_with_parent)
+
+
+def collect(manifest, tunnel):
+    monitor = start_observer()
     launch = PY+[D/'launch_case.py']
     import threading
     loss_stop = threading.Event()
@@ -428,15 +452,15 @@ def collect(manifest, tunnel):
         else:
             raise TimeoutError('CASE_NOT_SEALED_IN_PICKUP_WINDOW')
         until = stop - timedelta(seconds=RESCUE_SECONDS)
-        through_tunnel(tunnel, until, lambda: do('collect.log', launch+['collect', manifest], pickup_timeout(stop, RESCUE_SECONDS, PICKUP_SECONDS)))
-        report = fleet.read('collect.log')
-        if report['kept'] and not report['failures']:
-            retain_and_clear_staging(report, stop)
-            through_tunnel(tunnel, until, lambda: do('collect-final.log', launch+['collect', manifest], pickup_timeout(stop, RESCUE_SECONDS, PICKUP_SECONDS)))
-            report = fleet.read('collect-final.log')
-        assert not report['failures'] and not report['kept'] and not report['pending']
+        result = report(tunnel, until, 'collect.log', launch+['collect', manifest],
+                        lambda: pickup_timeout(stop, RESCUE_SECONDS, PICKUP_SECONDS))
+        if result['kept'] and not result['failures']:
+            retain_and_clear_staging(result, stop)
+            result = report(tunnel, until, 'collect-final.log', launch+['collect', manifest],
+                        lambda: pickup_timeout(stop, RESCUE_SECONDS, PICKUP_SECONDS))
+        assert not result['failures'] and not result['kept'] and not result['pending']
         through_tunnel(tunnel, until, lambda: do('native-close.log', launch+['close', manifest], pickup_timeout(stop, RESCUE_SECONDS, 120)))
-        return report['collected'][C['caseName']]
+        return result['collected'][C['caseName']]
     finally:
         (D/'observation-ended').touch()
         loss_stop.set()

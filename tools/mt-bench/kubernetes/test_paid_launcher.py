@@ -31,6 +31,17 @@ ATTEMPT1_ADMISSION = {
 NEEDS = [Path(json.loads(A2.read_text())['base']), Path(json.loads(A2.read_text())['pins']['builder']['receipt'])]
 
 
+# A collect that fails once (a traceback on stderr, exit 1) and then prints its JSON report.
+FLAKY_SCRIPT = """import sys, pathlib
+m = pathlib.Path(sys.argv[1])
+if not m.exists():
+    m.write_text('x')
+    print('Traceback: connection refused', file=sys.stderr)
+    sys.exit(1)
+print('{"collected": 1}')
+"""
+
+
 def labelled(case):
     """The labels build.sh sets on a controller image built for CASE's pins."""
     return lambda reference: {paid_launcher.PIN_LABELS[part]: case['pins'][part]['commit'] for part in ('core', 'deploy')}
@@ -308,6 +319,116 @@ print(json.dumps(out))
         self.assertEqual(got['calls'], [['attend', False], ['conclude', '2026-12-02T20:00:00+00:00']])
         self.assertTrue(got['marker_removed'])
         self.assertEqual(got['busy'], 'RESUME_PORT_HELD_BY_OTHER: STORE_PORT_HELD_BY_OTHER: no recorded forward')
+
+    # PAID-PATH-SMOKE review: a resume joins a case already running. The before-apply window check (the whole case must
+    # fit before retirement) refused any resume later than the arming margin, and the refusal ran rescue and retirement.
+    def test_a_resume_mid_run_attends_while_the_timers_are_armed_and_apply_still_needs_the_whole_window(self):
+        code = '''
+import run
+from datetime import datetime, timedelta, timezone
+t0 = datetime(2026, 12, 3, tzinfo=timezone.utc)
+deadline = 8786
+armed = {'retireAt': (t0 + timedelta(seconds=deadline + run.PICKUP_SECONDS + 600)).isoformat()}
+clock = [t0 + timedelta(minutes=30)]                  # the launcher was killed 30 min into the load
+run.fleet.now = lambda: clock[0]
+run.fleet.read = lambda name: armed
+run.fleet.active_timer = lambda suffix: True
+class T:
+    def keep(self): pass
+    def stop(self): pass
+run.port_forward = lambda: T()
+calls = []
+run.do = lambda log, *a, **k: calls.append(log)
+run.collect = lambda manifest, tunnel: 'scored'
+run.rescue_before_retire = lambda out, tunnel: calls.append('rescue')
+out = {}
+try:
+    out['resume'] = run.attend('o', 'm', deadline, apply=False)
+except ValueError as e:
+    out['resume'] = str(e)
+out['resume_calls'] = calls[:]
+calls.clear()
+try:
+    out['apply'] = run.attend('o', 'm', deadline, apply=True)
+except ValueError as e:
+    out['apply'] = str(e)
+out['apply_calls'] = calls[:]
+calls.clear()
+clock[0] = datetime.fromisoformat(armed['retireAt'])   # retirement time reached: a resume no longer attends
+try:
+    out['late'] = run.attend('o', 'm', deadline, apply=False)
+except ValueError as e:
+    out['late'] = str(e)
+run.fleet.active_timer = lambda suffix: suffix != 'hardstop'
+clock[0] = t0 + timedelta(minutes=30)
+try:
+    out['disarmed'] = run.attend('o', 'm', deadline, apply=False)
+except ValueError as e:
+    out['disarmed'] = str(e)
+print(json.dumps(out))
+'''
+        lane = self.fresh('l-resume-window')
+        shutil.copytree(self.lane, lane, ignore=shutil.ignore_patterns('render'))
+        got = json.loads(in_lane(lane, code).stdout)
+        self.assertEqual((got['resume'], got['resume_calls']), ('scored', []))
+        self.assertEqual((got['apply'], got['apply_calls']), ('RETIREMENT_WINDOW_TOO_SHORT', ['rescue']))
+        self.assertEqual(got['late'], 'RETIREMENT_WINDOW_TOO_SHORT')
+        self.assertEqual(got['disarmed'], 'RETIREMENT_TIMERS_NOT_ACTIVE')
+
+    # PAID-PATH-SMOKE review: collect, collect-final and close are asked again when the tunnel dropped under them, and a
+    # resume asks collect again. Each attempt appended to the same log, so the report read back was not JSON.
+    def test_a_report_asked_twice_reads_the_last_attempt(self):
+        code = '''
+import run, sys
+from datetime import datetime, timedelta, timezone
+t0 = datetime(2026, 12, 3, tzinfo=timezone.utc)
+run.fleet.now = lambda: t0
+state = {'up': True}
+class T:
+    def keep(self): state['up'] = True
+    def alive(self): return state['up']
+run.port_ready = lambda: state['up']
+flaky = run.D / 'flaky.py'
+flaky.write_text(FLAKY)
+marker = run.D / 'flaky.marker'
+marker.unlink(missing_ok=True)
+(run.D / 'collect.log').unlink(missing_ok=True)
+tunnel = T()
+def drop_then(step):
+    def wrapped():
+        try:
+            return step()
+        except Exception:
+            state['up'] = False      # the tunnel was down under the first attempt
+            raise
+    return wrapped
+got = run.report(tunnel, t0 + timedelta(minutes=10), 'collect.log', [sys.executable, str(flaky), str(marker)], 30,
+                 sleep=lambda s: None, wrap=drop_then)
+print(json.dumps({'report': got, 'kept': sorted(p.name for p in run.D.glob('collect.log*'))}))
+'''.replace('FLAKY', repr(FLAKY_SCRIPT))
+        lane = self.fresh('l-report')
+        shutil.copytree(self.lane, lane, ignore=shutil.ignore_patterns('render'))
+        got = json.loads(in_lane(lane, code).stdout)
+        self.assertEqual(got['report'], {'collected': 1})
+        self.assertEqual(got['kept'], ['collect.log', 'collect.log.1'])   # the failed attempt is kept beside it
+
+    # PAID-PATH-SMOKE review: after `kill -9` of the launcher its workstation observer lived on, and `resume` (which removes
+    # observation-ended) started a second one beside it. The observer now dies with the launcher, like the forward.
+    def test_the_workstation_observer_dies_with_the_launcher(self):
+        code = '''
+import run
+seen = {}
+class P:
+    def __init__(self, argv, **kw): seen.update(argv=[str(a) for a in argv], preexec=kw.get('preexec_fn'))
+run.subprocess.Popen = P
+run.start_observer()
+print(json.dumps({'observer': seen['argv'][-1].endswith('observe-case.py'),
+                  'dies_with_parent': seen['preexec'] is run.rehearse.die_with_parent}))
+'''
+        lane = self.fresh('l-observer')
+        shutil.copytree(self.lane, lane, ignore=shutil.ignore_patterns('render'))
+        got = json.loads(in_lane(lane, code).stdout)
+        self.assertEqual(got, {'observer': True, 'dies_with_parent': True})
 
     def test_retire_and_hard_stop_timers_are_persistent(self):
         code = '''
