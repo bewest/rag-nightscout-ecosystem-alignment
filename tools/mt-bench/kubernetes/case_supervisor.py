@@ -23,6 +23,7 @@ import subprocess
 import sys
 import time
 
+import kube_retry
 import run_cleanup
 
 HEARTBEAT = 'nightscout.org/controller-heartbeat'
@@ -46,7 +47,7 @@ def decide(now, deadline, annotations, grace, present=True):
 
 
 def kubectl(argv):
-    return subprocess.run(['kubectl', *argv], capture_output=True, text=True, timeout=170, check=True).stdout
+    return kube_retry.run(['kubectl', *argv], capture_output=True, text=True, timeout=170, check=True).stdout
 
 
 def annotations(namespace, call=kubectl):

@@ -11,7 +11,9 @@ D = Path(__file__).resolve().parent
 C = json.loads((D / 'admission.json').read_text())
 RUN = C['campaign']
 K = ['/home/bewest/.local/bin/kubectl', '--context', C['context'], '--request-timeout=20s']
-DO = ['/snap/bin/doctl']
+# The provider. A smoke admission (paid_launcher.py smoke, no spend) names the doctl stub instead: it lists nothing and
+# refuses every create and delete, so the post-arming path runs against a prepaid target with no provider call.
+DO = C['smoke']['doctl'] if C.get('smoke') else ['/snap/bin/doctl']
 CLUSTER = 'do-helloworld'
 POOL = DO + ['kubernetes', 'cluster', 'node-pool']
 SHAPES = {C['appPool']: (C['appShape'], C['appCount']), C['pgPool']: (C['pgShape'], C['pgCount'])}
@@ -136,7 +138,7 @@ def arm(cutoff):
     for suffix, when, action in [('retire', retire, 'teardown'), ('hardstop', backup, 'retire-pools')]:
         unit = UNIT + '-' + suffix
         cmd(['systemd-run', '--user', '--unit=' + unit, '--on-calendar=' + when.strftime('%Y-%m-%d %H:%M:%S UTC'),
-             '--timer-property=AccuracySec=1s', '/usr/bin/python3', '-B', str(Path(__file__).resolve()), action])
+             '--timer-property=AccuracySec=1s', '--timer-property=Persistent=true', '/usr/bin/python3', '-B', str(Path(__file__).resolve()), action])
         assert active_timer(suffix)
     save('armed.json', {'utc': opening.isoformat(), 'retireAt': retire.isoformat(),
                         'backupAt': backup.isoformat(), 'absenceBy': hard.isoformat(),
@@ -154,6 +156,8 @@ def create(name):
     shape, count = SHAPES[name]
     args = POOL + ['create', CLUSTER, '--name', name, '--size', shape, '--count', str(count),
                    '--tag', C['ownerLabel'], '--label', 'lane=' + C['ownerLabel']]
+    # Both pools carry the paid-run taint (only this run's pods tolerate it); the PostgreSQL pool also its own.
+    args.extend(['--taint', C['paidTaint']])
     if name == C['pgPool']:
         args.extend(['--taint', C['pgTaint']])
     # Record our one bounded request before the provider can accept it.

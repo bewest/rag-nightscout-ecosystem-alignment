@@ -163,7 +163,7 @@ class StorePort(unittest.TestCase):
     def test_run_takes_the_store_port_and_defaults_to_18426(self):
         from unittest.mock import patch
         seen = []
-        with patch.object(prepaid, 'run', side_effect=lambda case, out, ctx, sh, report, store_env, forward:
+        with patch.object(prepaid, 'run', side_effect=lambda case, out, ctx, sh, report, store_env, forward, resume=False:
                           seen.append((store_env['NS_EVIDENCE_ENDPOINT'], forward.argv[-2:])) or {'finalStatus': {'state': 'scored'}}), \
                 patch.object(case_file, 'load', side_effect=lambda path: self.case):
             with tempfile.TemporaryDirectory() as tmp:
@@ -248,6 +248,22 @@ class Run(unittest.TestCase):
         self.assertTrue(deletes[0].split()[2].startswith('ns-synth-b1-ladder-a1') and deletes[1].split()[2] == 'b1-store')
         self.assertTrue((self.out/'absence.json').is_file())
         self.assertEqual(prepaid.json.loads(self.out.joinpath('campaign.json').read_text())['nodePools'], [])
+
+    def test_resume_creates_and_applies_nothing_and_still_collects_and_retires(self):
+        first = Fake(fail_on='create-bucket')
+        with self.assertRaisesRegex(RuntimeError, 'boom'):
+            self.go(first)           # the runner "dies" after state is written; the namespace is then present again
+        self.assertTrue((self.out/'resume-state.json').is_file())
+        run_id = 'ns-synth-b1-ladder-a1'
+        fake = Fake(present={run_id})
+        record = prepaid.run(self.case, self.out, 'ctx', fake, {}, store_env=self.env, sleep=lambda s: None, resume=True)
+        self.assertEqual(record['steps'], ['wait for seal', 'collect', 'close', 'retire'])
+        self.assertFalse([c for c in fake.calls if c.startswith(('create namespace', 'apply'))])
+        self.assertTrue(record['absence']['verified'])
+
+    def test_resume_refuses_a_run_that_never_started(self):
+        with self.assertRaisesRegex(prepaid.Absent, 'RESUME_RUN_NOT_STARTED'):
+            prepaid.run(self.case, self.out, 'ctx', Fake(), {}, store_env=self.env, sleep=lambda s: None, resume=True)
 
     def test_retirement_runs_when_a_stage_fails(self):
         fake = Fake(fail_on='create-bucket')
@@ -424,6 +440,16 @@ class ForwardReadiness(unittest.TestCase):
         f.ensure()
         self.assertEqual(f.starts, 2)
 
+    def test_keep_waits_for_an_answer_from_a_live_but_not_yet_listening_forward(self):
+        answers = iter([False, False, True])
+        f = rehearse.Forward('kind-x', 'ns', 1, spawn=lambda argv, out: self.Proc(True), probe=lambda: next(answers),
+                             sleep=lambda s: None)
+        f.launch()
+        f.keep()
+        self.assertEqual(f.starts, 1)
+        with self.assertRaises(StopIteration):
+            next(answers)
+
     def test_red_a_local_accept_without_an_answer_is_not_ready(self):
         import socket
         listener = socket.socket()
@@ -434,6 +460,113 @@ class ForwardReadiness(unittest.TestCase):
                              sleep=lambda s: None, seconds=4)
         with self.assertRaisesRegex(RuntimeError, 'STORE_FORWARD_NOT_READY'):
             f.ensure()
+
+
+class ForwardReasons(unittest.TestCase):
+    """forward.log gets a reason and a UTC stamp per start; the pid file records the process for a resume."""
+
+    class Proc:
+        pid = 4242
+
+        def __init__(self, code=None):
+            self.code = code
+
+        def poll(self):
+            return self.code
+
+    def test_start_lines_carry_reason_and_stamp_and_the_pid_is_recorded(self):
+        with tempfile.TemporaryDirectory() as t:
+            log, pidfile = Path(t)/'forward.log', Path(t)/'forward.pid.json'
+            procs = iter([self.Proc(3), self.Proc(None), self.Proc(None)])
+            f = rehearse.Forward('c', 'ns', 1, log=log, pidfile=pidfile, spawn=lambda argv, out: next(procs),
+                                 probe=lambda: True, sleep=lambda s: None)
+            f.ensure()
+            f.ensure()   # the first process exited 3
+            r = rehearse.Forward('c', 'ns', 1, log=log, pidfile=pidfile, spawn=lambda argv, out: next(procs),
+                                 probe=lambda: True, sleep=lambda s: None, resume=True)
+            r.ensure()
+            lines = log.read_text().splitlines()
+            self.assertEqual([l.split(' forward start: ')[1] for l in lines], ['initial', 'restart after exit 3', 'resume'])
+            self.assertRegex(lines[0], r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ forward start: ')
+            record = json.loads(pidfile.read_text())
+            self.assertEqual((record['pid'], record['argv'], record['reason']), (4242, r.argv, 'resume'))
+
+    def test_the_default_spawn_makes_the_forward_die_with_its_runner(self):
+        import inspect
+        self.assertIn('preexec_fn=die_with_parent', inspect.getsource(rehearse.Forward.__init__))
+        # the child really receives SIGTERM when the parent is killed
+        import subprocess
+        import sys
+        import time
+        code = ('import subprocess, sys, rehearse\n'
+                'p = subprocess.Popen(["sleep", "60"], preexec_fn=rehearse.die_with_parent)\n'
+                'print(p.pid, flush=True)\nimport time; time.sleep(60)\n')
+        parent = subprocess.Popen([sys.executable, '-B', '-c', code], stdout=subprocess.PIPE, text=True,
+                                  cwd=str(Path(rehearse.__file__).parent))
+        child = int(parent.stdout.readline())
+        parent.kill()
+        parent.wait()
+        state = 'running'
+        for _ in range(50):
+            try:
+                state = Path('/proc/%d/stat' % child).read_text().rsplit(')', 1)[1].split()[0]
+            except OSError:
+                state = 'gone'
+            if state in ('gone', 'Z'):
+                break
+            time.sleep(0.1)
+        self.assertIn(state, ('gone', 'Z'))
+
+
+class Reclaim(unittest.TestCase):
+    """A resume stops the forward its own lane recorded and refuses any other holder of the store port."""
+    ARGV = ['kubectl', '--context', 'c', '-n', 'ns', 'port-forward', 'service/s3', '1:8333', '--address=127.0.0.1']
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.pidfile = Path(tmp.name)/'forward.pid.json'
+        self.alive = {}      # pid -> argv: the fake process table
+        self.held = True
+        self.signals = []
+
+    def record(self, pid=77, argv=None):
+        self.pidfile.write_text(json.dumps({'pid': pid, 'argv': argv or self.ARGV}))
+
+    def kill(self, pid, sig):
+        self.signals.append((pid, sig))
+        if self.alive.pop(pid, None) is not None:
+            self.held = False
+
+    def go(self):
+        return rehearse.reclaim(self.pidfile, 1, held=lambda p: self.held, cmdline=lambda pid: self.alive.get(pid),
+                                kill=self.kill, sleep=lambda s: None)
+
+    def test_a_free_port_needs_nothing(self):
+        self.held = False
+        self.assertEqual(self.go(), 'free')
+        self.assertEqual(self.signals, [])
+
+    def test_the_recorded_orphan_is_stopped(self):
+        self.alive[77] = self.ARGV
+        self.record()
+        self.assertEqual(self.go(), 'stopped-recorded-forward')
+        self.assertEqual([p for p, _ in self.signals], [77])
+        self.assertNotIn(77, self.alive)
+
+    def test_a_foreign_holder_is_refused_and_never_signalled(self):
+        for case in ('no record', 'pid reused by another command', 'recorded process gone'):
+            with self.subTest(case):
+                self.signals.clear()
+                self.alive = {} if case != 'pid reused by another command' else {77: ['python3', 'hold-port.py']}
+                self.held = True
+                if case != 'no record':
+                    self.record()
+                elif self.pidfile.exists():
+                    self.pidfile.unlink()
+                with self.assertRaisesRegex(RuntimeError, 'STORE_PORT_HELD_BY_OTHER'):
+                    self.go()
+                self.assertEqual(self.signals, [])
 
 
 class Diff(unittest.TestCase):

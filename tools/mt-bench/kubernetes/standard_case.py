@@ -23,6 +23,7 @@ import frozen
 import kube_adapter as k
 import lifecycle_config as lc
 import native_join
+import set_names
 import edge_access
 
 
@@ -381,8 +382,15 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
     k.need(transport == 'writer-driven', 'INPUT_TRANSPORT')
     run['roles'].pop('pgstream', None)
     for target in run['roles'].values():
-        name = target['workload'].split('/', 1)[1]
-        target['workload'] = inventory['workloads'][name]['kind'] + '/' + name
+        # The template names each role's component (Deployment/edge, Deployment/evaluator, ...); the workload is the
+        # rendered one carrying that component label, so a sliced set named per K (deploy A1: evaluator-k<K>,
+        # realtime-k<K>) is found by label and its slices label checked against the rendered K, never spelled.
+        component = target['workload'].split('/', 1)[1]
+        try:
+            target['workload'] = set_names.role_workload(rendered, component, inventory['slices'].get(component))
+            k.need(target['workload'] == set_names.inventory_workload(inventory, component), 'ROLE_SET_INVENTORY:' + component)
+        except set_names.Mismatch as error:
+            raise k.Refused('K8S_' + str(error))
     for obj in k.manifests(rendered):
         stage = {'Namespace':'namespace','ClusterRoleBinding':'cluster-trust'}.get(obj['kind'],'foundation')
         if obj['kind'] in k.WORKLOADS:

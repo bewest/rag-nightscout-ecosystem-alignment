@@ -49,6 +49,8 @@ import threading
 import time
 from statistics import median
 
+import set_names
+
 LABEL = 'nightscout.org/run-id'
 HERE = Path(__file__).resolve().parent
 MODEL = re.compile(r'^model name\s*:\s*(.+)$', re.M)
@@ -79,15 +81,13 @@ class Case:
         self.runtime = self.d/'runtime'
         inputs = read(self.d/'binding-inputs.json', {})
         self.log_roles = sorted(inputs.get('roleEnv') or {})
-        workloads = {}
-        for obj in manifests(read(self.d/'render.json', [])):
-            if obj['kind'] in ('Deployment', 'StatefulSet'):
-                spec = obj['spec']
-                workloads[obj['metadata']['name']] = (spec['selector']['matchLabels'],
-                                                      [c['name'] for c in spec['template']['spec']['containers']])
+        rendered = read(self.d/'render.json', [])
         self.followed = {}
         for role in self.log_roles:
-            selector, containers = workloads[role]
+            # roleEnv is keyed by role; the workload is the one labelled with that component (deploy A1 names the
+            # sliced sets evaluator-k<K> / realtime-k<K>, set_names.py), its selector carrying the slices label.
+            spec = set_names.role_object(rendered, role)['spec']
+            selector, containers = spec['selector']['matchLabels'], [c['name'] for c in spec['template']['spec']['containers']]
             self.followed[role] = (selector, [role] if role in containers else containers)
 
 

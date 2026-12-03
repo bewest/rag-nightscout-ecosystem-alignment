@@ -24,9 +24,11 @@ class Fake:
 
     def __init__(self, logs):
         self.logs, self.follows = logs, []
-        self.pods = [pod('evaluator-0', 'node-a', {'app': 'ev'}, ['evaluator']),
-                     pod('evaluator-1', 'node-a', {'app': 'ev'}, ['evaluator']),
-                     pod('api-5d-x', 'node-a', {'app': 'api'}, ['api'])]
+        # Deploy A1 (bc728f0): the evaluator set is named per K and its Pods carry the component and slices labels.
+        ev = {'app': 'ev', 'app.kubernetes.io/component': 'evaluator', 'nightscout.org/slices': '2'}
+        self.pods = [pod('evaluator-k2-0', 'node-a', ev, ['evaluator']),
+                     pod('evaluator-k2-1', 'node-a', ev, ['evaluator']),
+                     pod('api-5d-x', 'node-a', {'app': 'api', 'app.kubernetes.io/component': 'api'}, ['api'])]
 
     def __call__(self, *args, timeout=12):
         if args[:2] == ('get', 'ns'):
@@ -36,7 +38,7 @@ class Fake:
         if args[:2] == ('top', 'node'):
             return 'node-a 2400m 15% 3000Mi 10%\n'
         if args[:2] == ('top', 'pods'):
-            return ('evaluator-0 evaluator 1050m 500Mi\nevaluator-1 evaluator 640m 410Mi\n'
+            return ('evaluator-k2-0 evaluator 1050m 500Mi\nevaluator-k2-1 evaluator 640m 410Mi\n'
                     'api-5d-x api 400m 300Mi\n')
         if args[0] == 'exec' and args[-1] == '/proc/cpuinfo':
             return CPUINFO
@@ -75,10 +77,13 @@ def case(tmp, role_env):
     write('environment.json', {'context': 'ctx', 'namespace': 'k1cc-' + RUN, 'runId': RUN, 'cleanupDeadlineSeconds': 100})
     write('native-run-template.json', {'nativeLoad': {'nodeName': 'node-a'}})
     write('binding-inputs.json', {'slices': {'evaluator': 2}, **({'roleEnv': role_env} if role_env else {})})
-    spec = lambda name, label: {'apiVersion': 'apps/v1', 'kind': 'StatefulSet' if name == 'evaluator' else 'Deployment',
-                                'metadata': {'name': name}, 'spec': {'selector': {'matchLabels': {'app': label}},
-                                'template': {'spec': {'containers': [{'name': name}]}}}}
-    write('render.json', {'apiVersion': 'v1', 'kind': 'List', 'items': [spec('evaluator', 'ev'), spec('api', 'api')]})
+    def spec(role, name, labels):
+        return {'apiVersion': 'apps/v1', 'kind': 'StatefulSet' if role == 'evaluator' else 'Deployment',
+                'metadata': {'name': name, 'labels': labels}, 'spec': {'selector': {'matchLabels': labels},
+                'template': {'metadata': {'labels': labels}, 'spec': {'containers': [{'name': role}]}}}}
+    ev = {'app': 'ev', 'app.kubernetes.io/component': 'evaluator', 'nightscout.org/slices': '2'}
+    write('render.json', {'apiVersion': 'v1', 'kind': 'List', 'items': [
+        spec('evaluator', 'evaluator-k2', ev), spec('api', 'api', {'app': 'api', 'app.kubernetes.io/component': 'api'})]})
     write('runtime/custody.json', {'namespaceUid': 'ns-uid'})
     write('runtime/stages.json', [{'stage': o.TRAFFIC}])
     return o.Case(d)
@@ -118,9 +123,9 @@ class Observer(unittest.TestCase):
         c, out, _ = self.observe(None)
         summary = o.summarize(c, out)
         pods = summary['steadyPodUsage']
-        self.assertEqual(pods['evaluator-0']['evaluator']['cpuMillicores']['median'], 1050)
-        self.assertEqual(pods['evaluator-1']['evaluator']['cpuMillicores']['median'], 640)
-        self.assertEqual(pods['evaluator-1']['node'], 'node-a')
+        self.assertEqual(pods['evaluator-k2-0']['evaluator']['cpuMillicores']['median'], 1050)
+        self.assertEqual(pods['evaluator-k2-1']['evaluator']['cpuMillicores']['median'], 640)
+        self.assertEqual(pods['evaluator-k2-1']['node'], 'node-a')
         role = summary['steadyContainerUsage']['evaluator']
         self.assertEqual((role['pods'], role['cpuMillicores']['median']), (2, 1690))
         self.assertEqual(summary['steadyContainerUsage']['api']['pods'], 1)
@@ -132,18 +137,18 @@ class Observer(unittest.TestCase):
     def test_role_logs_follow_each_pod_dedupe_on_restart_and_stop_at_cap(self):
         first = [b'2026-11-20T01:00:00.1Z a\n', b'2026-11-20T01:00:00.2Z b\n']
         again = [b'2026-11-20T01:00:00.2Z b\n', b'2026-11-20T01:00:00.25Z c\n']
-        logs = {('evaluator-0', 1): first, ('evaluator-0', 2): again, ('evaluator-1', 1): [b'2026-11-20T01:00:01Z x\n']}
+        logs = {('evaluator-k2-0', 1): first, ('evaluator-k2-0', 2): again, ('evaluator-k2-1', 1): [b'2026-11-20T01:00:01Z x\n']}
         c, out, fake = self.observe({'evaluator': [{'name': 'NS_M7_DIAGNOSTICS', 'value': '1'}]}, logs)
-        self.assertEqual((out/'podlogs'/'evaluator-0.evaluator.log').read_bytes(), b''.join(first) + again[1])
-        self.assertEqual((out/'podlogs'/'evaluator-1.evaluator.log').read_bytes(), logs[('evaluator-1', 1)][0])
+        self.assertEqual((out/'podlogs'/'evaluator-k2-0.evaluator.log').read_bytes(), b''.join(first) + again[1])
+        self.assertEqual((out/'podlogs'/'evaluator-k2-1.evaluator.log').read_bytes(), logs[('evaluator-k2-1', 1)][0])
         self.assertNotIn('api-5d-x', {f[0] for f in fake.follows})
-        self.assertEqual(fake.follows[2], ('evaluator-0', 'evaluator', '2026-11-20T01:00:00.200000000Z'))
+        self.assertEqual(fake.follows[2], ('evaluator-k2-0', 'evaluator', '2026-11-20T01:00:00.200000000Z'))
         # Bounded: a follower stops writing at its cap and is not restarted.
-        c, out, fake = self.observe({'evaluator': []}, {('evaluator-0', 1): first * 10}, cap=60)
+        c, out, fake = self.observe({'evaluator': []}, {('evaluator-k2-0', 1): first * 10}, cap=60)
         records = {r['pod']: r for r in json.loads((out/'podlogs'/'followers.json').read_text())}
-        self.assertTrue(records['evaluator-0']['truncatedAtCap'])
-        self.assertLessEqual(records['evaluator-0']['bytes'], 60)
-        self.assertEqual(records['evaluator-0']['starts'], 1)
+        self.assertTrue(records['evaluator-k2-0']['truncatedAtCap'])
+        self.assertLessEqual(records['evaluator-k2-0']['bytes'], 60)
+        self.assertEqual(records['evaluator-k2-0']['starts'], 1)
 
 
 TERMINATED = {'exitCode': 78, 'reason': 'Error', 'signal': None, 'startedAt': '2026-11-26T04:00:00Z',

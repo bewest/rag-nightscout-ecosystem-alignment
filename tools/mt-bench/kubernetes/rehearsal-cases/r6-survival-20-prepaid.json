@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "name": "r6-survival-20-prepaid",
+  "notes": "Transport-survival case (lane HARNESS-API-RETRY, 2026-12-02, maintainer ruling 4435af51e8): the 200-tenant shake-out shape at 20 tenants (18 served, 2 followers) on the 20-tenant fixture, to be run by session -98 on the prepaid cluster at no spend. TWO FAULTS, injected by the runner while the case runs: (1) API-server transport errors in the controller: `kubectl --context <ctx> -n bench-control exec <controller pod> -- sh -c 'echo 3 > /work/inject-transport-error'` during the fresh COPY (restore) stage; kube_retry answers the next three retryable kubectl calls (get, wait, logs, apply) with `Unable to connect to the server: EOF`, logs each use to /work/inject-transport-error.log (the controller copies that log into the attempt's evidence as inject-transport-error.log), and the stage must continue. (2) A killed store port-forward on the workstation: kill the recorded forward once during the load window, by PID, never `pkill -f` (its pattern also matches the invoking shell): `kill $(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))[\"pid\"])' OUT/forward.pid.json)`; the next campaign.py call (status or collect) restores it (rehearse.through_forward; forward.log shows a start line `<UTC> forward start: restart after exit <code>`). PASS = the case reaches `scored`, the injected-error log shows 3 uses, forward.log shows a `restart after exit` line after the kill (count starts by reason, not by number: `initial` and warm-up starts come first), absence is verified after retirement. The C5(1) verdict of a 20-tenant run is not a capacity figure. SECOND AMENDMENT (G1-G4): three more faults, same run. (3) A multi-minute forward outage: stop the store forward and keep it down by occupying its port (for example `python3 -c 'import socket,time; s=socket.socket(); s.bind((\\\"127.0.0.1\\\", <store-port>)); s.listen(); time.sleep(420)'`) for about seven minutes while the case runs; the runner reconnects with back-off (10, 20, 40, 60 s) until the port frees, and the run continues (forward.log shows the later start line). (4) Kill the workstation runner itself (`kill -9` the `rehearse.py run` process, leave the cluster alone; the forward then dies with it (PR_SET_PDEATHSIG), and if it did not, resume stops the forward recorded in OUT/forward.pid.json and refuses any other holder of the port with STORE_PORT_HELD_BY_OTHER) after the load has started, then `rehearse.py resume CASE OUT --context C [--store-port P]` with the same OUT: it reuses the run's store keys (OUT/store-env.private.json) and baseline (OUT/resume-state.json), creates and applies nothing, waits for the seal, collects, closes, retires and verifies absence. PASS adds: the resumed command ends `scored` with absence verified. The paid launcher's own `resume` (paid_launcher.py resume LANE) is covered by unit tests, not by this prepaid run.",
+  "campaign": "r6sv",
+  "caseName": "ladder",
+  "base": "/mnt/data/nightscout-workspace/worktrees/alignment/harness-api-retry-20261202/tools/mt-bench/kubernetes/rehearsal-cases/r6-shakeout-200-base/campaign.json",
+  "pins": {
+    "core": {
+      "commit": "366fc1b832b220b81aba9be2be0a24a205fe6053"
+    },
+    "deploy": {
+      "commit": "e2aa1bc7d4821bbd8e29b8d7853a262a13ad1cb6"
+    },
+    "harness": "95c2b0acf025c44edb27eb6a31973362976558fd",
+    "builder": {
+      "receipt": "/mnt/data/nightscout-workspace/artifacts/harness-api-retry-20261202/fixture20.receipt.json"
+    },
+    "appImage": {
+      "reference": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:60798e78687fb068025c81b5afb76ebb303dce69b33f01f2b21a7c6a96ce1790",
+      "imageId": "sha256:123f400f9b87b4060c8bf2a82d3e29ecaa7d73cb7ff808bef8465172c727965c"
+    },
+    "postgresImage": {
+      "reference": "registry.digitalocean.com/staget1pal0/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15",
+      "imageId": "sha256:21e7e1665c3dd2fdd80ebd9ce6d36fb160d6a4129683b315b6492a71d87bfda7"
+    },
+    "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:d35bd9f0f89bf8bb8d8179f486d718e3e7b61ec6897fbbe6da329b102d8d8c8b"
+  },
+  "storageLayout": "lean",
+  "tenants": 20,
+  "slices": {
+    "evaluator": 1,
+    "realtime": 2
+  },
+  "apiReplicas": 2,
+  "pools": {
+    "api": 8
+  },
+  "resources": {
+    "api": {
+      "requests": {
+        "cpu": "100m",
+        "memory": "256Mi"
+      }
+    },
+    "evaluator": {
+      "requests": {
+        "cpu": "300m",
+        "memory": "768Mi"
+      }
+    },
+    "realtime": {
+      "requests": {
+        "cpu": "100m",
+        "memory": "256Mi"
+      }
+    },
+    "k6": {
+      "requests": {
+        "cpu": "100m",
+        "memory": "256Mi"
+      }
+    },
+    "postgres": {
+      "requests": {
+        "cpu": "1000m",
+        "memory": "1Gi"
+      }
+    }
+  },
+  "controllerResources": {
+    "requests": {
+      "cpu": "500m",
+      "memory": "1Gi"
+    },
+    "limits": {
+      "cpu": "2000m",
+      "memory": "3Gi"
+    }
+  },
+  "evaluator": {
+    "roleEnv": "campaign-defaults"
+  },
+  "freshCopy": {
+    "streams": 1,
+    "loadSeconds": 300,
+    "millicpu": 400,
+    "memoryMiB": 512,
+    "postgresGiB": 5,
+    "storageClass": "do-block-storage"
+  },
+  "target": {
+    "kind": "prepaid",
+    "nodes": {
+      "big": "bigger-tenant-runners-3jmrn8",
+      "small": "additional-apps-3jmx4l"
+    },
+    "placement": {
+      "controller": "big",
+      "store": "small",
+      "postgres": "big",
+      "loadJob": "small"
+    },
+    "storeNamespace": "r6sv-store",
+    "pullSecretSource": {
+      "namespace": "default",
+      "name": "registry-staget1pal0"
+    }
+  },
+  "store": {
+    "capacityGiB": 32
+  },
+  "workload": {
+    "loadSeconds": 600,
+    "clientMix": "client-mix-v1"
+  },
+  "storageKeysNamespace": "nsdemo_storagekeys",
+  "runProfile": "service-envelope",
+  "sets": {
+    "served": [
+      [
+        0,
+        18
+      ]
+    ],
+    "follower": [
+      [
+        18,
+        20
+      ]
+    ]
+  },
+  "k3": {
+    "count": 2,
+    "cadenceSeconds": 300
+  },
+  "stageBounds": {
+    "restore": 900,
+    "catchup": 1200,
+    "commissioning": 600,
+    "viewer-priming": 600
+  },
+  "rollingRestart": {
+    "segmentSeconds": 960,
+    "roles": [
+      "api",
+      "evaluator",
+      "connector",
+      "realtime"
+    ],
+    "perRoleSeconds": 240
+  },
+  "cohortMove": {
+    "tenants": 1,
+    "historyDays": 14,
+    "startAfterSeconds": 120,
+    "deadlineSeconds": 1200
+  },
+  "catchupAlarms": {
+    "share": 0.1,
+    "warnMins": 5
+  },
+  "catalogue": {
+    "profile": "f79112f5a97ca631acd59072ab40f38a5847fb53b37e6d6e85b51b2b4426f37b",
+    "entries": "5b109accc86e492536267a16d177800a1bb2cd8ed262f262351d33a5ab246919",
+    "devicestatus": "a2280ebf3a48b750026f47bd6b9dfe09560fa396efafbaa84acd437720fd5883",
+    "treatments": "7e0398a0b7cff03a19a444845c9d1b117b0b821b5d21214f839e4a102d95f7d8",
+    "clock": "864f4f76871a8808b2ae09e22468ad571c466251d6853c9d0e044a5b5192eb9c",
+    "control": "22614234027fee7a1c2dad1e102a3d9717dd0c856197190e1c4f23c7cfd7c4a9",
+    "eval_checkpoint": "2a4f645157c8edaec59c7e1da13c6b1f277832010de6f346564a7d487e44a294",
+    "storageKeys": "e284d4db4bc0d541094056d0aeebe35efb39438eda7909ad164c2235ac3ee488"
+  },
+  "encoder": "1ed526e625532b93"
+}

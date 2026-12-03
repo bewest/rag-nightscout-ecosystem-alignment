@@ -329,6 +329,18 @@ class ControllerRuns(Base):
         self.assertEqual(self.kube.namespaces, {})
         self.assertEqual(self.kube.jobs, set())   # supervisors retired after their result is read
 
+    def test_the_injected_error_log_is_collected_when_present_and_absent_otherwise(self):
+        path = self.tmp / 'inject-transport-error'
+        with patch.dict(os.environ, {'NS_KUBE_RETRY_INJECT': str(path)}):
+            self.controller(manifest(runner='fake', cases=[{'name': 'one'}])).run()
+            files = campaign.attempt_prefix('c1', 'one', 1) + 'files/'
+            self.assertNotIn(files + 'inject-transport-error.log', self.store.objects)
+            self.store, self.kube = FakeStore(), FakeKube()
+            Runner.calls = []
+            Path(str(path) + '.log').write_text('2026-12-02T00:00:00Z get 2 left\n')
+            self.controller(manifest(runner='fake', cases=[{'name': 'one'}])).run()
+            self.assertEqual(self.store.objects[files + 'inject-transport-error.log'], b'2026-12-02T00:00:00Z get 2 left\n')
+
     def test_a_restarted_controller_skips_finished_cases_and_reruns_the_interrupted_one_fresh(self):
         self.controller(manifest(runner='fake', cases=[{'name': 'one'}])).run()
         # Attempt 1 of case two was running when its controller Pod died: its namespace, its supervisor, one uploaded file.

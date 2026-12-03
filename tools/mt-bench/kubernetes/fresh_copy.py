@@ -10,6 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import kube_retry
 import populated_history
 
 
@@ -48,7 +49,7 @@ def grant(options):
 
 def identity(kubectl, expected_run):
     def get(kind, name):
-        raw = subprocess.check_output([*kubectl, 'get', kind, name, '-o', 'json'], timeout=15)
+        raw = kube_retry.check_output([*kubectl, 'get', kind, name, '-o', 'json'], timeout=15)
         return json.loads(raw)['metadata']
     namespace = get('namespace', kubectl[kubectl.index('-n') + 1])
     postgres = get('pod', 'postgres-0')

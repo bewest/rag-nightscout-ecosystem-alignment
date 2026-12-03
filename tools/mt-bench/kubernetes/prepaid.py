@@ -350,39 +350,49 @@ def node_loss_verdict(case, out):
     return {'verdict': doc['verdict'], 'receipt': str(attempt / node_loss.RECEIPT), 'lines': node_loss.lines(doc)}
 
 
-def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_seconds=30, sleep=None, clock=None):
+def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_seconds=30, sleep=None, clock=None, resume=False):
     """Create the store and controller on the two named nodes, wait for the case to seal, collect, close, and verify
     absence. Retirement always runs. Returns the absence record; raises Absent when anything of this run remains."""
     r = Runner(case, out, context, sh, sleep=sleep, clock=clock)
-    r.preflight(fit_report)
-    r.baseline = tuple(r.pods_on_nodes())
+    state = Path(out)/'resume-state.json'
+    if resume:
+        # Re-attach after a killed or rebooted workstation process: the run's namespaces exist, nothing is created again.
+        if not r.kube('get', 'namespace', 'ns-synth-' + r.run_id, '--ignore-not-found', '-o', 'name').strip():
+            raise Absent('RESUME_RUN_NOT_STARTED')
+        r.baseline = tuple(json.loads(state.read_text())['baseline'])
+    else:
+        r.preflight(fit_report)
+        r.baseline = tuple(r.pods_on_nodes())
+        state.write_text(json.dumps({'baseline': list(r.baseline)}) + '\n')
     record = {'case': case['name'], 'runId': r.run_id, 'steps': []}
     loss = loss_stop = None
     step = lambda name: record['steps'].append(name)
     try:
-        step('store namespace')
-        r.kube('create', 'namespace', r.store_ns)
-        r.kube('label', 'namespace', r.store_ns, 'lane=%s' % case['campaign'], '--overwrite')
-        step('store')
-        conf = {'identities': [{'name': case['campaign'], 'credentials': [{'accessKey': store_env['NS_EVIDENCE_ACCESS_KEY'],
-                'secretKey': store_env['NS_EVIDENCE_SECRET_KEY']}], 'actions': ['Admin', 'Read', 'List', 'Tagging', 'Write']}]}
-        r.kube('apply', '-f', '-', data=json.dumps({'apiVersion': 'v1', 'kind': 'Secret', 'type': 'Opaque',
-               'metadata': {'name': 's3conf', 'namespace': r.store_ns, 'labels': {'nightscout.org/campaign': case['campaign']}},
-               'data': {'s3.json': __import__('base64').b64encode(json.dumps(conf).encode()).decode()}}))
-        for obj in store_resources(case):
-            r.kube('apply', '-f', '-', data=json.dumps(obj))
-        r.kube('-n', r.store_ns, 'rollout', 'status', 'deployment/s3', '--timeout=240s')
-        step('pull secret')
-        source = case['target']['pullSecretSource']
-        if not r.kube('get', 'namespace', 'bench-control', '--ignore-not-found', '-o', 'name').strip():
-            r.kube('create', 'namespace', 'bench-control')
-        secret = json.loads(r.kube('-n', source['namespace'], 'get', 'secret', source['name'], '-o', 'json'))
-        secret['metadata'] = {'name': r.m['pullSecret'], 'namespace': 'bench-control', 'labels': {'nightscout.org/campaign': case['campaign']}}
-        r.kube('apply', '-f', '-', data=json.dumps(secret))
+        if not resume:
+            step('store namespace')
+            r.kube('create', 'namespace', r.store_ns)
+            r.kube('label', 'namespace', r.store_ns, 'lane=%s' % case['campaign'], '--overwrite')
+            step('store')
+            conf = {'identities': [{'name': case['campaign'], 'credentials': [{'accessKey': store_env['NS_EVIDENCE_ACCESS_KEY'],
+                    'secretKey': store_env['NS_EVIDENCE_SECRET_KEY']}], 'actions': ['Admin', 'Read', 'List', 'Tagging', 'Write']}]}
+            r.kube('apply', '-f', '-', data=json.dumps({'apiVersion': 'v1', 'kind': 'Secret', 'type': 'Opaque',
+                   'metadata': {'name': 's3conf', 'namespace': r.store_ns, 'labels': {'nightscout.org/campaign': case['campaign']}},
+                   'data': {'s3.json': __import__('base64').b64encode(json.dumps(conf).encode()).decode()}}))
+            for obj in store_resources(case):
+                r.kube('apply', '-f', '-', data=json.dumps(obj))
+            r.kube('-n', r.store_ns, 'rollout', 'status', 'deployment/s3', '--timeout=240s')
+            step('pull secret')
+            source = case['target']['pullSecretSource']
+            if not r.kube('get', 'namespace', 'bench-control', '--ignore-not-found', '-o', 'name').strip():
+                r.kube('create', 'namespace', 'bench-control')
+            secret = json.loads(r.kube('-n', source['namespace'], 'get', 'secret', source['name'], '-o', 'json'))
+            secret['metadata'] = {'name': r.m['pullSecret'], 'namespace': 'bench-control', 'labels': {'nightscout.org/campaign': case['campaign']}}
+            r.kube('apply', '-f', '-', data=json.dumps(secret))
         if forward:
             forward.start()
-        step('apply controller')
-        r.campaign('apply', '--context', context, '--create-bucket', env=store_env)
+        if not resume:
+            step('apply controller')
+            r.campaign('apply', '--context', context, '--create-bucket', env=store_env)
         if case.get('nodeLoss'):
             import threading
             loss_stop = threading.Event()

@@ -5,6 +5,7 @@
   rehearse.py diff A_DIR B_DIR                           which rendered files differ (ignoring nothing)
   rehearse.py fit CASE.json OUT --live CONTEXT          requests summed against allocatable, with the stated headroom (a report)
   rehearse.py run CASE.json OUT --context C              prepaid or kind: store, controller, collection, retirement and absence
+  rehearse.py resume CASE.json OUT --context C           re-attach to a run whose runner was killed (same OUT; idempotent)
 
 `render` and `fit` without --live create nothing and call nothing. `fit --live` only reads (`kubectl get nodes`,
 `get pods -A`). `run` creates Kubernetes objects and exists for the live phase.
@@ -67,7 +68,7 @@ def render(case, out, controller_image=None):
     standard_case.prepare(Path(s['template']), Path(s['binding']), out/'profile.json', directory,
         core=Path(s['core']), namespace_prefix=s['namespacePrefix'],
         app_image=s['images']['app']['reference'], postgres_image=s['images']['postgres']['reference'],
-        binding_extra=out/'binding.json', inspect=runner.inspect, node_pool=d.get('nodePool'), node_name=d.get('nodeName'),
+        binding_extra=out/'binding.json', inspect=runner.inspect, node_pool=d.get('nodePool'), node_name=d.get('nodeName'), taint=d.get('taint'),
         controller_job=(campaign.CONTROL_NS, campaign.controller_name(m)), window_seconds=window,
         fresh_copy=s['freshCopy'], stage_bounds=s.get('stageBounds'))
     observed = preflight.case(directory, port_range=m['controllerPortRange'], window_seconds=window)
@@ -161,6 +162,70 @@ def store_answers(port, urlopen=None):
         return False
 
 
+def die_with_parent():
+    """`preexec_fn` for a child that must not outlive the runner: the kernel sends it SIGTERM when its parent thread
+    exits, including after `kill -9` of the runner (Linux; elsewhere no effect, and `reclaim` is the backstop)."""
+    try:
+        import ctypes
+        import signal
+        ctypes.CDLL('libc.so.6', use_errno=True).prctl(1, signal.SIGTERM)   # PR_SET_PDEATHSIG = 1
+    except (OSError, AttributeError):
+        pass
+
+
+def proc_cmdline(pid):
+    """argv of process PID from /proc, or None when it does not exist."""
+    try:
+        return Path('/proc/%d/cmdline' % pid).read_bytes().decode(errors='replace').rstrip('\0').split('\0')
+    except OSError:
+        return None
+
+
+def port_held(port):
+    import socket
+    try:
+        with socket.create_connection(('127.0.0.1', port), timeout=1):
+            return True
+    except OSError:
+        return False
+
+
+def reclaim(pidfile, port, held=None, cmdline=None, kill=None, sleep=None):
+    """Free the store port for a resume. Free: nothing to do. Held by the `kubectl port-forward` this lane recorded in
+    `pidfile` (the runner was killed and its child lived on): that process is stopped and the port must then be free.
+    Held by anything else (no record, a different process, a recorded one that is gone): refused,
+    STORE_PORT_HELD_BY_OTHER. Returns 'free' or 'stopped-recorded-forward'."""
+    import os
+    import signal
+    import time
+    held, cmdline, sleep = held or port_held, cmdline or proc_cmdline, sleep or time.sleep
+    kill = kill or os.kill
+    if not held(port):
+        return 'free'
+    try:
+        record = json.loads(Path(pidfile).read_text())
+        pid, argv = int(record['pid']), list(record['argv'])
+    except (OSError, ValueError, KeyError, TypeError):
+        raise RuntimeError('STORE_PORT_HELD_BY_OTHER: no recorded forward')
+    if cmdline(pid) != argv or 'port-forward' not in argv:
+        raise RuntimeError('STORE_PORT_HELD_BY_OTHER: pid %d is not the recorded forward' % pid)
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        try:
+            kill(pid, sig)
+        except ProcessLookupError:
+            pass
+        for _ in range(10):
+            if cmdline(pid) != argv and not held(port):
+                return 'stopped-recorded-forward'
+            sleep(0.5)
+    raise RuntimeError('STORE_PORT_HELD_BY_OTHER: recorded forward pid %d did not stop' % pid)
+
+
+def utc():
+    import time
+    return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+
+
 class Forward:
     """kubectl port-forward to the evidence store, for the workstation's apply, status, collect and close.
 
@@ -168,13 +233,15 @@ class Forward:
     store does, and a connection it cannot forward can end the port-forward (seen on kind, 2026-11-26). A dead
     tunnel is restarted before each campaign.py call."""
 
-    def __init__(self, context, namespace, port, log=None, spawn=None, probe=None, sleep=None, seconds=180):
+    def __init__(self, context, namespace, port, log=None, spawn=None, probe=None, sleep=None, seconds=180, kubectl='kubectl',
+                 pidfile=None, resume=False):
         import subprocess
         import time
-        self.argv = ['kubectl', '--context', context, '-n', namespace, 'port-forward', 'service/s3', '%d:8333' % port,
+        self.argv = [kubectl, '--context', context, '-n', namespace, 'port-forward', 'service/s3', '%d:8333' % port,
                      '--address=127.0.0.1']
         self.port, self.log, self.seconds = port, log, seconds
-        self.spawn = spawn or (lambda argv, out: subprocess.Popen(argv, stdout=out, stderr=out))
+        self.spawn = spawn or (lambda argv, out: subprocess.Popen(argv, stdout=out, stderr=out, preexec_fn=die_with_parent))
+        self.pidfile, self.resume = pidfile, resume
         self.probe = probe or self.answers
         self.sleep = sleep or time.sleep
         self.process = None
@@ -183,13 +250,31 @@ class Forward:
     def answers(self):
         return store_answers(self.port)
 
-    def ensure(self):
+    def launch(self):
+        """Start the port-forward. forward.log gets one line first, `<UTC> forward start: <reason>` (initial, resume, or
+        restart after exit <code>), so restarts are counted by reason; the new process's pid and argv are recorded in
+        `pidfile` for a resume to find after a kill -9 of the runner."""
         import subprocess
+        if self.process is None:
+            reason = 'resume' if self.resume and self.starts == 0 else 'initial'
+        else:
+            reason = 'restart after exit %s' % self.process.poll()
+        out = open(self.log, 'ab') if self.log else subprocess.DEVNULL
+        if self.log:
+            out.write(('%s forward start: %s\n' % (utc(), reason)).encode())
+            out.flush()
+        self.process = self.spawn(self.argv, out)
+        self.starts += 1
+        if self.log:
+            out.close()   # the child holds its own descriptor
+        if self.pidfile:
+            Path(self.pidfile).write_text(json.dumps({'pid': getattr(self.process, 'pid', None), 'argv': self.argv,
+                                                      'startedUtc': utc(), 'reason': reason}))
+
+    def ensure(self):
         for _ in range(self.seconds // 2):
             if self.process is None or self.process.poll() is not None:
-                out = open(self.log, 'ab') if self.log else subprocess.DEVNULL
-                self.process = self.spawn(self.argv, out)
-                self.starts += 1
+                self.launch()
             if self.probe():
                 return
             self.sleep(2)
@@ -197,10 +282,40 @@ class Forward:
 
     start = ensure
 
+    def alive(self):
+        return self.process is not None and self.process.poll() is None
+
+    def keep(self):
+        """Called while the tunnel is in use: a port-forward that ended (`lost connection to pod` after one API-server
+        error) is started again on the same port, for `seconds` at most; fails only if it cannot come back. A live
+        process is not enough: kubectl runs before it listens, so the store must answer (paid relaunch 2026-12-03 applied
+        in the same second the forward started and was refused)."""
+        if not self.alive() or not self.probe():
+            self.ensure()
+
+    def hold(self, give_up, clock=None, sleep=None):
+        """`ensure` repeated with back-off (10, 20, 40, 60 s) until the tunnel answers or `give_up` (a clock reading,
+        the run's own deadline) passes: a forward outage of minutes costs attempts, not the run. The evidence stays in the
+        in-cluster store meanwhile."""
+        import time
+        clock, sleep, pause = clock or time.monotonic, sleep or self.sleep, 10
+        while True:
+            try:
+                return self.ensure()
+            except RuntimeError as error:
+                if str(error) != 'STORE_FORWARD_NOT_READY' or clock() >= give_up:
+                    raise
+                sleep(pause)
+                pause = min(60, pause * 2)
+
     def stop(self):
         if self.process and self.process.poll() is None:
             self.process.terminate()
-            self.process.wait(timeout=10)
+            try:
+                self.process.wait(timeout=10)
+            except Exception:  # noqa: BLE001 - a process that ignores TERM is killed
+                self.process.kill()
+                self.process.wait(timeout=5)
 
 
 def shell(argv, data=None, env=None):
@@ -213,7 +328,7 @@ def shell(argv, data=None, env=None):
     return done.stdout
 
 
-def run_prepaid(case, out, context, port=None):
+def run_prepaid(case, out, context, port=None, resume=False):
     """Live: the prepaid target (the store and controller on the two named nodes) or a kind target (a local kind
     context, no request fit). Always retires what it created."""
     import prepaid
@@ -226,18 +341,51 @@ def run_prepaid(case, out, context, port=None):
     if kind == 'kind':
         need(context.startswith('kind-') and {'storeNamespace', 'pullSecretSource'} <= set(case['target']), 'RUN_KIND_TARGET')
         report = {'verdict': 'NOT-APPLICABLE', 'target': 'kind', 'context': context}
+    elif resume:
+        report = {'verdict': 'RESUME'}
     else:
         report = fit(case, out, kube_reader(context))
-    env = {'NS_EVIDENCE_ENDPOINT': 'http://127.0.0.1:%d' % port, 'NS_EVIDENCE_BUCKET': case['campaign'],
-           'NS_EVIDENCE_ACCESS_KEY': secrets.token_hex(15), 'NS_EVIDENCE_SECRET_KEY': secrets.token_hex(32),
-           'NS_EVIDENCE_REGION': 'us-east-1', 'NS_EVIDENCE_ADDRESSING': 'path'}
-    forward = Forward(context, case['target']['storeNamespace'], port, log=Path(out)/'forward.log')
+    keys = Path(out)/'store-env.private.json'   # the run's throwaway synthetic store keys; resume reads the same ones
+    if resume:
+        env = json.loads(keys.read_text())
+    else:
+        env = {'NS_EVIDENCE_ENDPOINT': 'http://127.0.0.1:%d' % port, 'NS_EVIDENCE_BUCKET': case['campaign'],
+               'NS_EVIDENCE_ACCESS_KEY': secrets.token_hex(15), 'NS_EVIDENCE_SECRET_KEY': secrets.token_hex(32),
+               'NS_EVIDENCE_REGION': 'us-east-1', 'NS_EVIDENCE_ADDRESSING': 'path'}
+        Path(out).mkdir(parents=True, exist_ok=True)
+        keys.write_text(json.dumps(env))
+        keys.chmod(0o600)
+    forward = Forward(context, case['target']['storeNamespace'], port, log=Path(out)/'forward.log',
+                      pidfile=Path(out)/'forward.pid.json', resume=resume)
+    if resume:   # the killed runner's port-forward child may still hold the port: stop the recorded one, refuse any other holder
+        reclaim(Path(out)/'forward.pid.json', port)
+    import time
+    try:   # the run's own deadline, from the rendered manifest prepaid.run reads (an unrendered OUT: six hours)
+        window = json.loads((Path(out)/'campaign.json').read_bytes())['caseDeadlineSeconds'] + 900
+    except (OSError, ValueError, KeyError):
+        window = 6 * 3600
+    give_up = time.monotonic() + window
+    sh = through_forward(shell, forward, give_up=give_up)
+    return prepaid.run(case, out, context, sh, report, store_env=env, forward=forward, resume=resume)
 
+
+def through_forward(run, forward, tries=3, give_up=None):
+    """`run(argv, data, env)` for the workstation's campaign.py calls with the store tunnel kept up: the tunnel is
+    restored before each call, and a status, collect or close call that fails while the tunnel is down is asked again
+    (a killed port-forward mid-call). `apply` creates objects and is never repeated."""
     def sh(argv, data=None, env=None):
-        if 'campaign.py' in ' '.join(map(str, argv[:3])) and forward.process is not None:
-            forward.ensure()
-        return shell(argv, data, env)
-    return prepaid.run(case, out, context, sh, report, store_env=env, forward=forward)
+        call = 'campaign.py' in ' '.join(map(str, argv[:3]))
+        restore = (lambda: forward.hold(give_up)) if give_up is not None else forward.ensure
+        if call and forward.process is not None:
+            restore()
+        for attempt in range(tries):
+            try:
+                return run(argv, data, env)
+            except RuntimeError:
+                if not call or forward.process is None or forward.alive() or attempt == tries - 1 or str(argv[3]) == 'apply':
+                    raise
+                restore()
+    return sh
 
 
 def diff(a, b, normalize=False, rename=None):
@@ -293,6 +441,9 @@ def main(argv=None):
     a = s.add_parser('fit'); a.add_argument('case', type=Path); a.add_argument('out', type=Path); a.add_argument('--live', metavar='CONTEXT', required=True, help='read-only: get nodes, get pods -A')
     a = s.add_parser('run'); a.add_argument('case', type=Path); a.add_argument('out', type=Path); a.add_argument('--context', required=True)
     a.add_argument('--store-port', type=int, default=STORE_PORT, help='local port of the evidence-store port-forward (default %(default)s); one per concurrent lane')
+    a = s.add_parser('resume', help='re-attach to a run whose runner was killed: same store keys, forward reopened, collect and retire')
+    a.add_argument('case', type=Path); a.add_argument('out', type=Path); a.add_argument('--context', required=True)
+    a.add_argument('--store-port', type=int, default=STORE_PORT)
     a = s.add_parser('diff'); a.add_argument('a', type=Path); a.add_argument('b', type=Path); a.add_argument('--normalize', action='store_true')
     a.add_argument('--rename', metavar='OLD=NEW', help='B names NEW where A names OLD (campaign id, controller digest)', action='append', default=[])
     args = p.parse_args(argv)
@@ -302,6 +453,10 @@ def main(argv=None):
         return 0
     if args.action == 'run':
         record = run_prepaid(case_file.load(args.case), args.out, args.context, port=args.store_port)
+        print(json.dumps(record, indent=1))
+        return 0 if (record.get('finalStatus') or {}).get('state') == 'scored' else 1
+    if args.action == 'resume':
+        record = run_prepaid(case_file.load(args.case), args.out, args.context, port=args.store_port, resume=True)
         print(json.dumps(record, indent=1))
         return 0 if (record.get('finalStatus') or {}).get('state') == 'scored' else 1
     if args.action == 'fit':

@@ -63,6 +63,8 @@ def store_resources():
         if obj['kind'] == 'Deployment':
             pod = obj['spec']['template']['spec']
             pod['nodeSelector'] = {POOL_LABEL: C['appPool']}
+            key, _, rest = C['paidTaint'].partition('=')
+            pod['tolerations'] = [{'key': key, 'operator': 'Equal', 'value': rest.rsplit(':', 1)[0], 'effect': 'NoSchedule'}]
     return templates
 
 
@@ -86,7 +88,8 @@ def store():
 
 def operate(action, manifest):
     meta = json.loads(Path(manifest).read_text())
-    assert meta['campaign'] == RUN and meta['nodePools'] == [C['appPool'], C['pgPool']]
+    pools = [] if C.get('smoke') else [C['appPool'], C['pgPool']]   # a smoke runs on prepaid nodes: no provider pools
+    assert meta['campaign'] == RUN and meta['nodePools'] == pools
     assert meta['store']['endpoint'] == C['storeEndpoint'] and meta['store']['bucket'] == C['storeBucket']
     key = read('store.private.json')['identities'][0]['credentials'][0]
     env = dict(os.environ, NS_EVIDENCE_ENDPOINT=f"http://127.0.0.1:{C['port']}", NS_EVIDENCE_BUCKET=C['storeBucket'],

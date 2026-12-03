@@ -81,7 +81,7 @@ def sample(last_clock_sample, ordinal):
             'restarts': sum(c.get('restartCount', 0) for c in status.get('containerStatuses', ()))})
         if status.get('phase') != 'Running':
             continue
-        if name.startswith('evaluator-'):
+        if (meta.get('labels') or {}).get('app.kubernetes.io/component') == 'evaluator':   # set named per K (deploy A1)
             sources.setdefault('evaluator/' + node, (NS, name, ['--', 'node', '-p', 'Date.now()']))
         if name.startswith('k6-'):
             sources['writer'] = (NS, name, ['-c', 'artifact-exporter', '--', 'node', '-p', 'Date.now()'])

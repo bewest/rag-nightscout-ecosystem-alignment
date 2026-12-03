@@ -40,6 +40,7 @@ import sys
 
 sys.path.append(str(Path(__file__).resolve().parents[1] / 'm7-joined'))
 import population_ceiling
+import set_names
 import workload_inputs
 
 # Evaluator K follows deploy evaluator-workers.js MAX_WORKERS (32 since deploy 9160d81); realtime keeps 1..8.
@@ -147,7 +148,11 @@ def known_history(mode):
 def rendered_slices(inventory, role):
     """K and replicas of a sliced role from the render inventory; they must agree."""
     k = inventory['slices'][role]
-    replicas = inventory['workloads'][role]['replicas']
+    try:
+        # The set is named per K since deploy A1 (evaluator-k<K>); found by its component, never spelled.
+        replicas = inventory['workloads'][set_names.inventory_workload(inventory, role).split('/', 1)[1]]['replicas']
+    except set_names.Mismatch as error:
+        need(False, str(error))
     need(type(k) is int and 1 <= k <= K_MAX_BY_ROLE[role], 'K')
     return k, replicas
 
@@ -344,7 +349,8 @@ def main(argv=None):
             roster = json.loads(roster_file.read_text())
             ids = [t if isinstance(t, str) else t.get('tenant') or t.get('id') for t in (roster.get('tenants') if isinstance(roster, dict) else roster)]
             own = ownership(ids, inv)['evaluator']['perOrdinal']
-            owned = {'evaluator-%d' % i: n for i, n in enumerate(own)}
+            workload = set_names.inventory_workload(inv, 'evaluator')
+            owned = {set_names.pod_name(workload, i): n for i, n in enumerate(own)}
         out = case_readback(a.case, owned=owned, first_alarm_ms=a.first_alarm_ms)
     json.dump(out, sys.stdout, indent=2, sort_keys=True)
     sys.stdout.write('\n')

@@ -31,6 +31,17 @@ ATTEMPT1_ADMISSION = {
 NEEDS = [Path(json.loads(A2.read_text())['base']), Path(json.loads(A2.read_text())['pins']['builder']['receipt'])]
 
 
+# A collect that fails once (a traceback on stderr, exit 1) and then prints its JSON report.
+FLAKY_SCRIPT = """import sys, pathlib
+m = pathlib.Path(sys.argv[1])
+if not m.exists():
+    m.write_text('x')
+    print('Traceback: connection refused', file=sys.stderr)
+    sys.exit(1)
+print('{"collected": 1}')
+"""
+
+
 def labelled(case):
     """The labels build.sh sets on a controller image built for CASE's pins."""
     return lambda reference: {paid_launcher.PIN_LABELS[part]: case['pins'][part]['commit'] for part in ('core', 'deploy')}
@@ -178,6 +189,298 @@ class PaidLauncher(unittest.TestCase):
         done = in_lane(lane, 'import run; print(json.dumps([run.port_in_use(), run.port_ready()]))')
         self.assertEqual(json.loads(done.stdout), [True, False])
 
+    # A dropped store tunnel is reconnected and never ends the run (ruling 4435af51e8); only the run's deadline does.
+    def test_a_dropped_tunnel_is_reconnected_and_only_the_deadline_gives_up(self):
+        code = '''
+import run
+from datetime import datetime, timedelta, timezone
+t0 = datetime(2026, 12, 2, tzinfo=timezone.utc)
+clock = [t0]
+def now(): return clock[0]
+def sleep(s): clock[0] += timedelta(seconds=s)
+class Tunnel:
+    def __init__(self, drops): self.drops, self.ups = drops, 0
+    def alive(self): return self.drops == 0
+    def keep(self):
+        if self.drops:
+            self.drops -= 1
+            raise RuntimeError('STORE_FORWARD_NOT_READY')
+        self.ups += 1
+class Never(Tunnel):
+    def keep(self): raise RuntimeError('STORE_FORWARD_NOT_READY')
+    def alive(self): return False
+out = {}
+tunnel = Tunnel(3)
+run.keep_tunnel(tunnel, t0 + timedelta(minutes=30), sleep, now)
+out['reconnected_after_three_failures'] = [tunnel.ups, (now() - t0).seconds]
+tunnel = Tunnel(0); calls = []
+def step():
+    calls.append(1)
+    if len(calls) == 1:
+        tunnel.drops = 1                  # the tunnel dropped under the step
+        raise RuntimeError('step lost')
+    return 'done'
+run.port_ready = lambda: tunnel.drops == 0
+out['step_asked_again'] = [run.through_tunnel(tunnel, t0 + timedelta(minutes=30), step, sleep, now), len(calls)]
+tunnel = Tunnel(0)
+def real():
+    raise RuntimeError('real failure')
+try:
+    run.through_tunnel(tunnel, t0 + timedelta(minutes=30), real, sleep, now)
+    out['real_failure'] = 'swallowed'
+except RuntimeError as e:
+    out['real_failure'] = str(e)
+clock[0] = t0
+try:
+    run.keep_tunnel(Never(0), t0 + timedelta(seconds=60), sleep, now)
+    out['deadline'] = 'no error'
+except RuntimeError as e:
+    out['deadline'] = [str(e), (now() - t0).seconds]
+print(json.dumps(out))
+'''
+        got = json.loads(in_lane(self.lane, code).stdout)
+        self.assertEqual(got['reconnected_after_three_failures'], [1, 70])   # back-off 10, 20, 40
+        self.assertEqual(got['step_asked_again'], ['done', 2])
+        self.assertEqual(got['real_failure'], 'real failure')
+        self.assertEqual(got['deadline'][0], 'STORE_FORWARD_NOT_READY')
+        self.assertGreaterEqual(got['deadline'][1], 60)
+
+    # Rescue opens its own bounded forward and never holds up retirement; resume re-attaches idempotently; timers persist.
+    def test_rescue_uses_a_fresh_forward_and_records_lost_evidence_when_the_copy_fails(self):
+        code = '''
+import run
+from datetime import datetime, timedelta, timezone
+t0 = datetime(2026, 12, 2, tzinfo=timezone.utc)
+saved, events = {}, []
+run.fleet.now = lambda: t0
+run.fleet.stamp = lambda: 'T'
+run.fleet.read = lambda name: {'retireAt': (t0 + timedelta(minutes=30)).isoformat()}
+run.fleet.save = lambda name, value: saved.__setitem__(name, value)
+class T:
+    def __init__(self, name): self.name = name
+    def stop(self): events.append('stop ' + self.name)
+    def keep(self): events.append('keep ' + self.name)
+run.port_forward = lambda: T('fresh')
+out = {}
+launcher = T('launcher')
+run.do = lambda *a, **k: events.append('copy')
+run.rescue_before_retire('o', launcher)
+out['ok'] = [events[:], sorted(saved)]
+events.clear(); saved.clear()
+def failing(*a, **k): raise TimeoutError('slow')
+run.do = failing
+run.rescue_before_retire('o', launcher)          # does not raise: retirement goes on
+out['lost'] = [events[:], sorted(saved)]
+print(json.dumps(out))
+'''
+        got = json.loads(in_lane(self.lane, code).stdout)
+        self.assertEqual(got['ok'][0], ['stop launcher', 'keep fresh', 'copy', 'stop fresh'])
+        self.assertEqual(got['ok'][1], ['evidence-rescue.json'])
+        self.assertEqual(got['lost'][0], ['stop launcher', 'keep fresh', 'stop fresh'])
+        self.assertEqual(got['lost'][1], ['emergency-pickup-error.json', 'evidence-lost.json'])
+
+    def test_resume_refuses_an_unapplied_run_and_otherwise_attends_without_applying_and_concludes(self):
+        code = '''
+import run
+from pathlib import Path
+out = {}
+run.preflight = lambda o: {'caseDeadlineSeconds': 100}
+run.rehearse.reclaim = lambda *a, **k: 'free'
+calls = []
+run.attend = lambda o, m, d, apply: calls.append(('attend', apply)) or 'scored'
+run.conclude = lambda c: calls.append(('conclude', c.isoformat()))
+run.fleet.read = lambda name: {'cutoffUtc': '2026-12-02T20:00:00+00:00'}
+D = run.D
+for name in ('armed.json', 'apply.log', 'observation-ended'):
+    (D / name).unlink(missing_ok=True)
+try:
+    run.resume(Path('r'))
+    out['unapplied'] = 'no error'
+except AssertionError as e:
+    out['unapplied'] = str(e)
+(D / 'armed.json').write_text('{}'); (D / 'apply.log').write_text(''); (D / 'observation-ended').write_text('')
+out['result'] = run.resume(Path('r'))
+out['calls'] = calls
+out['marker_removed'] = not (D / 'observation-ended').exists()
+def refuse(*a, **k): raise RuntimeError('STORE_PORT_HELD_BY_OTHER: no recorded forward')
+run.rehearse.reclaim = refuse
+try:
+    run.resume(Path('r'))
+    out['busy'] = 'no error'
+except AssertionError as e:
+    out['busy'] = str(e)
+print(json.dumps(out))
+'''
+        lane = self.fresh('l-resume')
+        shutil.copytree(self.lane, lane, ignore=shutil.ignore_patterns('render'))
+        got = json.loads(in_lane(lane, code).stdout)
+        self.assertEqual(got['unapplied'], 'RESUME_RUN_NOT_APPLIED')
+        self.assertEqual(got['result'], 'scored')
+        self.assertEqual(got['calls'], [['attend', False], ['conclude', '2026-12-02T20:00:00+00:00']])
+        self.assertTrue(got['marker_removed'])
+        self.assertEqual(got['busy'], 'RESUME_PORT_HELD_BY_OTHER: STORE_PORT_HELD_BY_OTHER: no recorded forward')
+
+    # PAID-PATH-SMOKE review: a resume joins a case already running. The before-apply window check (the whole case must
+    # fit before retirement) refused any resume later than the arming margin, and the refusal ran rescue and retirement.
+    def test_before_apply_the_store_wait_is_bounded_and_a_resume_rides_to_retirement(self):
+        code = '''
+import run
+from datetime import datetime, timedelta, timezone
+t0 = datetime(2026, 12, 3, tzinfo=timezone.utc)
+armed = {'retireAt': (t0 + timedelta(hours=5)).isoformat()}
+run.fleet.now = lambda: t0
+run.fleet.read = lambda name: armed
+run.fleet.active_timer = lambda suffix: True
+class T:
+    def stop(self): pass
+run.port_forward = lambda: T()
+seen = []
+def keep(tunnel, give_up, *a, **k):
+    seen.append((give_up - t0).total_seconds())
+    raise RuntimeError('STORE_FORWARD_NOT_READY')
+run.keep_tunnel = keep
+run.rescue_before_retire = lambda out, tunnel: None
+for apply in (True, False):
+    try:
+        run.attend('o', 'm', 100, apply=apply)
+    except RuntimeError:
+        pass
+print(json.dumps(seen))
+'''
+        lane = self.fresh('l-first-answer')
+        shutil.copytree(self.lane, lane, ignore=shutil.ignore_patterns('render'))
+        self.assertEqual(json.loads(in_lane(lane, code).stdout), [600.0, 5 * 3600.0])
+
+    def test_a_resume_mid_run_attends_while_the_timers_are_armed_and_apply_still_needs_the_whole_window(self):
+        code = '''
+import run
+from datetime import datetime, timedelta, timezone
+t0 = datetime(2026, 12, 3, tzinfo=timezone.utc)
+deadline = 8786
+armed = {'retireAt': (t0 + timedelta(seconds=deadline + run.PICKUP_SECONDS + 600)).isoformat()}
+clock = [t0 + timedelta(minutes=30)]                  # the launcher was killed 30 min into the load
+run.fleet.now = lambda: clock[0]
+run.fleet.read = lambda name: armed
+run.fleet.active_timer = lambda suffix: True
+class T:
+    def keep(self): pass
+    def stop(self): pass
+run.port_forward = lambda: T()
+calls = []
+run.do = lambda log, *a, **k: calls.append(log)
+run.collect = lambda manifest, tunnel: 'scored'
+run.rescue_before_retire = lambda out, tunnel: calls.append('rescue')
+out = {}
+try:
+    out['resume'] = run.attend('o', 'm', deadline, apply=False)
+except ValueError as e:
+    out['resume'] = str(e)
+out['resume_calls'] = calls[:]
+calls.clear()
+try:
+    out['apply'] = run.attend('o', 'm', deadline, apply=True)
+except ValueError as e:
+    out['apply'] = str(e)
+out['apply_calls'] = calls[:]
+calls.clear()
+clock[0] = datetime.fromisoformat(armed['retireAt'])   # retirement time reached: a resume no longer attends
+try:
+    out['late'] = run.attend('o', 'm', deadline, apply=False)
+except ValueError as e:
+    out['late'] = str(e)
+run.fleet.active_timer = lambda suffix: suffix != 'hardstop'
+clock[0] = t0 + timedelta(minutes=30)
+try:
+    out['disarmed'] = run.attend('o', 'm', deadline, apply=False)
+except ValueError as e:
+    out['disarmed'] = str(e)
+print(json.dumps(out))
+'''
+        lane = self.fresh('l-resume-window')
+        shutil.copytree(self.lane, lane, ignore=shutil.ignore_patterns('render'))
+        got = json.loads(in_lane(lane, code).stdout)
+        self.assertEqual((got['resume'], got['resume_calls']), ('scored', []))
+        self.assertEqual((got['apply'], got['apply_calls']), ('RETIREMENT_WINDOW_TOO_SHORT', ['rescue']))
+        self.assertEqual(got['late'], 'RETIREMENT_WINDOW_TOO_SHORT')
+        self.assertEqual(got['disarmed'], 'RETIREMENT_TIMERS_NOT_ACTIVE')
+
+    # PAID-PATH-SMOKE review: collect, collect-final and close are asked again when the tunnel dropped under them, and a
+    # resume asks collect again. Each attempt appended to the same log, so the report read back was not JSON.
+    def test_a_report_asked_twice_reads_the_last_attempt(self):
+        code = '''
+import run, sys
+from datetime import datetime, timedelta, timezone
+t0 = datetime(2026, 12, 3, tzinfo=timezone.utc)
+run.fleet.now = lambda: t0
+state = {'up': True}
+class T:
+    def keep(self): state['up'] = True
+    def alive(self): return state['up']
+run.port_ready = lambda: state['up']
+flaky = run.D / 'flaky.py'
+flaky.write_text(FLAKY)
+marker = run.D / 'flaky.marker'
+marker.unlink(missing_ok=True)
+(run.D / 'collect.log').unlink(missing_ok=True)
+tunnel = T()
+def drop_then(step):
+    def wrapped():
+        try:
+            return step()
+        except Exception:
+            state['up'] = False      # the tunnel was down under the first attempt
+            raise
+    return wrapped
+got = run.report(tunnel, t0 + timedelta(minutes=10), 'collect.log', [sys.executable, str(flaky), str(marker)], 30,
+                 sleep=lambda s: None, wrap=drop_then)
+print(json.dumps({'report': got, 'kept': sorted(p.name for p in run.D.glob('collect.log*'))}))
+'''.replace('FLAKY', repr(FLAKY_SCRIPT))
+        lane = self.fresh('l-report')
+        shutil.copytree(self.lane, lane, ignore=shutil.ignore_patterns('render'))
+        got = json.loads(in_lane(lane, code).stdout)
+        self.assertEqual(got['report'], {'collected': 1})
+        self.assertEqual(got['kept'], ['collect.log', 'collect.log.1'])   # the failed attempt is kept beside it
+
+    # PAID-PATH-SMOKE review: after `kill -9` of the launcher its workstation observer lived on, and `resume` (which removes
+    # observation-ended) started a second one beside it. The observer now dies with the launcher, like the forward.
+    def test_the_workstation_observer_dies_with_the_launcher(self):
+        code = '''
+import run
+seen = {}
+class P:
+    def __init__(self, argv, **kw): seen.update(argv=[str(a) for a in argv], preexec=kw.get('preexec_fn'))
+run.subprocess.Popen = P
+run.start_observer()
+print(json.dumps({'observer': seen['argv'][-1].endswith('observe-case.py'),
+                  'dies_with_parent': seen['preexec'] is run.rehearse.die_with_parent}))
+'''
+        lane = self.fresh('l-observer')
+        shutil.copytree(self.lane, lane, ignore=shutil.ignore_patterns('render'))
+        got = json.loads(in_lane(lane, code).stdout)
+        self.assertEqual(got, {'observer': True, 'dies_with_parent': True})
+
+    def test_retire_and_hard_stop_timers_are_persistent(self):
+        code = '''
+import fleet
+from datetime import datetime, timedelta, timezone
+t0 = datetime(2026, 12, 2, tzinfo=timezone.utc)
+argvs = []
+fleet.baseline = lambda: None
+fleet.now = lambda: t0
+fleet.read = lambda name: {'rates': {n: 0.1 for n in fleet.SHAPES}}
+fleet.save = lambda name, value: None
+fleet.cmd = lambda argv, timeout=90: argvs.append(argv) or ''
+fleet.active_timer = lambda suffix: True
+fleet.arm((t0 + timedelta(hours=3)).isoformat())
+print(json.dumps([a for a in argvs if a[0] == 'systemd-run']))
+'''
+        lane = self.fresh('l-timers')
+        shutil.copytree(self.lane, lane, ignore=shutil.ignore_patterns('render'))
+        rows = json.loads(in_lane(lane, code).stdout.strip().splitlines()[-1])
+        self.assertEqual(len(rows), 2)
+        for row in rows:
+            self.assertIn('--timer-property=Persistent=true', row)
+
     # Retirement timers: the arithmetic attempt 1 used (offline-controls/red-green.log) and the arming.
     def test_timers_active_with_room_pass_and_each_defect_is_refused(self):
         code = '''
@@ -240,6 +543,48 @@ print(json.dumps(out))
                          ('ARMED', 1800, 900, ['teardown', 'retire-pools']))
         self.assertAlmostEqual(got['cost'], 5 * 3.25 + 1.5, places=2)
         self.assertEqual((got['too_long'], got['too_short'], got['over_budget']), ('REFUSED', 'REFUSED', 'REFUSED'))
+
+
+SMOKE = CASES / 'paid-path-smoke-20-prepaid.json'
+
+
+@unittest.skipUnless(SMOKE.is_file() and Path(json.loads(SMOKE.read_text())['base']).is_file(),
+                     'the survival base manifest is not on this machine')
+class SmokeLane(unittest.TestCase):
+    """The no-spend smoke entry (paid_launcher.py smoke): the provider is the doctl stub, and a smoke lane never launches."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp())
+        cls.lane = cls.tmp / 'smoke'
+        cls.adm = paid_launcher.prepare_smoke(SMOKE, cls.lane, 'ctx', 18433)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def test_the_provider_is_the_stub_which_lists_nothing_and_refuses_every_change(self):
+        code = """
+import fleet, subprocess
+out = {'do': fleet.DO[-1].endswith('doctl_stub.py'), 'pools': fleet.pools()}
+for argv in (fleet.POOL + ['create', 'x'], fleet.POOL + ['delete', 'x', 'id', '--force'],
+             fleet.DO + ['compute', 'droplet', 'delete', '1', '--force'], fleet.DO + ['registry', 'docker-config']):
+    out.setdefault('refused', []).append(subprocess.run(argv, capture_output=True).returncode)
+out['retire'] = fleet.retire_pool(fleet.C['appPool']) if (fleet.D / 'armed.json').exists() else None
+print(json.dumps(out))
+"""
+        got = json.loads(in_lane(self.lane, code).stdout)
+        self.assertEqual(got, {'do': True, 'pools': [], 'refused': [3, 3, 3, 3], 'retire': None})
+        self.assertEqual((self.adm['appCount'], self.adm['pgCount'], self.adm['appHourlyUsd'], self.adm['port']), (0, 0, 0.0, 18433))
+
+    def test_a_smoke_lane_never_launches_and_a_paid_case_or_the_paid_port_is_refused(self):
+        done = in_lane(self.lane, "import run\ntry:\n    run.run(None, None)\nexcept AssertionError as e:\n    print(e)")
+        self.assertEqual(done.stdout.strip(), 'SMOKE_LANE_IS_NOT_A_LAUNCH')
+        with self.assertRaises(paid_launcher.Refused):
+            paid_launcher.prepare_smoke(SMOKE, self.tmp / 'paidport', 'ctx', 18426)
+        if A2.is_file():
+            with self.assertRaises(paid_launcher.Refused):
+                paid_launcher.prepare_smoke(A2, self.tmp / 'paidcase', 'ctx', 18433)
 
 
 class StoreAnswers(unittest.TestCase):

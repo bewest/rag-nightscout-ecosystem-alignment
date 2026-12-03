@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "name": "paid-path-smoke-20-prepaid",
+  "notes": "Paid-path smoke (lane PAID-PATH-SMOKE, 2026-12-03): the R6-SURVIVAL 20-tenant case under its own campaign (pps, store namespace pps-store), driven by the paid launcher's post-arming code at no spend: `paid_launcher.py smoke CASE LANE --context C --port P --cutoff ISO`, then `paid_launcher.py resume LANE` after a kill -9 of the launcher. The provider is paid-launcher/doctl_stub.py. Faults: one killed store forward during the load (kill the pid in LANE/forward.pid.json), one kill -9 of the launcher then resume. PASS = scored, collected attempt present, resume works, absence verified.",
+  "campaign": "pps",
+  "caseName": "ladder",
+  "base": "/mnt/data/nightscout-workspace/worktrees/alignment/harness-api-retry-20261202/tools/mt-bench/kubernetes/rehearsal-cases/r6-shakeout-200-base/campaign.json",
+  "pins": {
+    "core": {
+      "commit": "366fc1b832b220b81aba9be2be0a24a205fe6053"
+    },
+    "deploy": {
+      "commit": "e2aa1bc7d4821bbd8e29b8d7853a262a13ad1cb6"
+    },
+    "harness": "95c2b0acf025c44edb27eb6a31973362976558fd",
+    "builder": {
+      "receipt": "/mnt/data/nightscout-workspace/artifacts/harness-api-retry-20261202/fixture20.receipt.json"
+    },
+    "appImage": {
+      "reference": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:60798e78687fb068025c81b5afb76ebb303dce69b33f01f2b21a7c6a96ce1790",
+      "imageId": "sha256:123f400f9b87b4060c8bf2a82d3e29ecaa7d73cb7ff808bef8465172c727965c"
+    },
+    "postgresImage": {
+      "reference": "registry.digitalocean.com/staget1pal0/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15",
+      "imageId": "sha256:21e7e1665c3dd2fdd80ebd9ce6d36fb160d6a4129683b315b6492a71d87bfda7"
+    },
+    "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:d35bd9f0f89bf8bb8d8179f486d718e3e7b61ec6897fbbe6da329b102d8d8c8b"
+  },
+  "storageLayout": "lean",
+  "tenants": 20,
+  "slices": {
+    "evaluator": 1,
+    "realtime": 2
+  },
+  "apiReplicas": 2,
+  "pools": {
+    "api": 8
+  },
+  "resources": {
+    "api": {
+      "requests": {
+        "cpu": "100m",
+        "memory": "256Mi"
+      }
+    },
+    "evaluator": {
+      "requests": {
+        "cpu": "300m",
+        "memory": "768Mi"
+      }
+    },
+    "realtime": {
+      "requests": {
+        "cpu": "100m",
+        "memory": "256Mi"
+      }
+    },
+    "k6": {
+      "requests": {
+        "cpu": "100m",
+        "memory": "256Mi"
+      }
+    },
+    "postgres": {
+      "requests": {
+        "cpu": "1000m",
+        "memory": "1Gi"
+      }
+    }
+  },
+  "controllerResources": {
+    "requests": {
+      "cpu": "500m",
+      "memory": "1Gi"
+    },
+    "limits": {
+      "cpu": "2000m",
+      "memory": "3Gi"
+    }
+  },
+  "evaluator": {
+    "roleEnv": "campaign-defaults"
+  },
+  "freshCopy": {
+    "streams": 1,
+    "loadSeconds": 300,
+    "millicpu": 400,
+    "memoryMiB": 512,
+    "postgresGiB": 5,
+    "storageClass": "do-block-storage"
+  },
+  "target": {
+    "kind": "prepaid",
+    "nodes": {
+      "big": "bigger-tenant-runners-3jmrn8",
+      "small": "additional-apps-3jmx4l"
+    },
+    "placement": {
+      "controller": "big",
+      "store": "small",
+      "postgres": "big",
+      "loadJob": "small"
+    },
+    "storeNamespace": "pps-store",
+    "pullSecretSource": {
+      "namespace": "default",
+      "name": "registry-staget1pal0"
+    }
+  },
+  "store": {
+    "capacityGiB": 32
+  },
+  "workload": {
+    "loadSeconds": 600,
+    "clientMix": "client-mix-v1"
+  },
+  "storageKeysNamespace": "nsdemo_storagekeys",
+  "runProfile": "service-envelope",
+  "sets": {
+    "served": [
+      [
+        0,
+        18
+      ]
+    ],
+    "follower": [
+      [
+        18,
+        20
+      ]
+    ]
+  },
+  "k3": {
+    "count": 2,
+    "cadenceSeconds": 300
+  },
+  "stageBounds": {
+    "restore": 900,
+    "catchup": 1200,
+    "commissioning": 600,
+    "viewer-priming": 600
+  },
+  "rollingRestart": {
+    "segmentSeconds": 960,
+    "roles": [
+      "api",
+      "evaluator",
+      "connector",
+      "realtime"
+    ],
+    "perRoleSeconds": 240
+  },
+  "cohortMove": {
+    "tenants": 1,
+    "historyDays": 14,
+    "startAfterSeconds": 120,
+    "deadlineSeconds": 1200
+  },
+  "catchupAlarms": {
+    "share": 0.1,
+    "warnMins": 5
+  },
+  "catalogue": {
+    "profile": "f79112f5a97ca631acd59072ab40f38a5847fb53b37e6d6e85b51b2b4426f37b",
+    "entries": "5b109accc86e492536267a16d177800a1bb2cd8ed262f262351d33a5ab246919",
+    "devicestatus": "a2280ebf3a48b750026f47bd6b9dfe09560fa396efafbaa84acd437720fd5883",
+    "treatments": "7e0398a0b7cff03a19a444845c9d1b117b0b821b5d21214f839e4a102d95f7d8",
+    "clock": "864f4f76871a8808b2ae09e22468ad571c466251d6853c9d0e044a5b5192eb9c",
+    "control": "22614234027fee7a1c2dad1e102a3d9717dd0c856197190e1c4f23c7cfd7c4a9",
+    "eval_checkpoint": "2a4f645157c8edaec59c7e1da13c6b1f277832010de6f346564a7d487e44a294",
+    "storageKeys": "e284d4db4bc0d541094056d0aeebe35efb39438eda7909ad164c2235ac3ee488"
+  },
+  "encoder": "1ed526e625532b93"
+}

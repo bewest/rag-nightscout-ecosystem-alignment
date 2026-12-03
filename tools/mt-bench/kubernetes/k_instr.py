@@ -12,7 +12,10 @@ Each function reads retained evidence files and returns `{'verdict': 'OBSERVED',
                        ISOLATION_UNWITNESSED on K; this is the existing witness, named rather than duplicated.
   restart_segment      the rolling restart as its own segment: unexpected HTTP, typed refusals and uncertain writes after
                        restartStartedAt, the time the evaluator backlog took to clear, and pages read in the segment.
-  realtime_cpu_per_read  realtime process CPU seconds per realtime-role statement, per realtime slice, over the steady window.
+  realtime_cpu_per_read  realtime process CPU seconds per realtime-role statement, per realtime slice, over the steady window;
+                       and under `priming`, process CPU per priming full read per restarted realtime Pod and per node with the
+                       node's CPU model (process_cpu_seconds_total and nightscout_realtime_window_full_reads_total rates
+                       while the Pod's full reads run after its restart in the rolling-restart segment; RECOVERY-DIAG's method).
   workload_classes     the client mix (workloads/client_mix.py) by class: k6 request, event and document counts and per-second
                        rates over the steady window, upload and edit/delete counts, the socket_edit_delete statements, calls of
                        statements naming devicestatus_days (sealed reads), and the evaluator time-cycle count variance.
@@ -105,6 +108,25 @@ def backlog_clear(path, began, ended):
             'cleared': first_clear is not None, 'resolutionSeconds': 30}
 
 
+SLICED_ROLES = ('realtime', 'evaluator')
+SOFT_RECOVERY_SECONDS = 300   # ruling 82ea55e93f: restart recovery per slice is a T4 signal against a soft 5 minutes
+
+
+def per_slice(record):
+    """A sliced role's one-at-a-time roll: seconds from the role's restart (then from the previous replacement's
+    readiness) to each replacement Pod's readiness, against the soft 5 minutes. A replacement is a Pod uid whose first
+    observed state is not ready. Reported, never gated."""
+    ready = sorted(next((t for t, ok in seq if ok), None) or float('inf')
+                   for seq in (record.get('readinessTransitions') or {}).values() if seq and not seq[0][1])
+    steps, last = [], 0.0
+    for t in ready:
+        steps.append(None if t == float('inf') else round(t - last, 1))
+        last = t if t != float('inf') else last
+    return {'perSliceSeconds': steps, 'softTargetSeconds': SOFT_RECOVERY_SECONDS,
+            'overSoftTarget': sum(1 for x in steps if x is not None and x > SOFT_RECOVERY_SECONDS),
+            'notReadyWithinBound': sum(1 for x in steps if x is None)}
+
+
 def restart_segment(load, statements=None):
     load = Path(load)
     doc = read(load / 'rolling-restart.json')
@@ -137,9 +159,11 @@ def restart_segment(load, statements=None):
         else:
             pages = unmeasured(win.get('code'))
     return {'verdict': 'OBSERVED', 'restartStartedAt': began, 'restartEndedAt': ended,
-            'segmentSeconds': doc.get('segmentSeconds'),
-            'roles': {r['role']: {'status': r.get('status'), 'settledSeconds': r.get('settledSeconds'),
-                                  'replacedPods': r.get('replacedPods'), 'podRestarts': r.get('podRestarts')}
+            'segmentSeconds': doc.get('segmentSeconds'), 'roleSeconds': doc.get('roleSeconds'),
+            'roles': {r['role']: dict({'status': r.get('status'), 'settledSeconds': r.get('settledSeconds'),
+                                       'boundSeconds': r.get('boundSeconds'),
+                                       'replacedPods': r.get('replacedPods'), 'podRestarts': r.get('podRestarts')},
+                                      **per_slice(r) if r.get('role') in SLICED_ROLES else {})
                       for r in doc.get('roles', [])},
             'unexpectedHttp': {'count': segment.get('unexpected'), 'statuses': segment.get('statuses')} if segment else unmeasured('no segmentSignals'),
             'typedRefusals': refused if refused is not None else unmeasured('no write-outcomes.jsonl'),
@@ -147,7 +171,7 @@ def restart_segment(load, statements=None):
             'evaluatorCatchup': backlog_clear(load / 'catchup-backlog.jsonl', began, ended), 'pages': pages}
 
 
-def realtime_cpu_per_read(load, window, local):
+def realtime_cpu_per_read(load, window, local, case_dir=None):
     receipt = read(Path(load) / 'metrics-snapshot.json')
     if not receipt or receipt.get('verdict') != 'OBSERVED' or not (Path(load) / receipt.get('file', 'metrics-tsdb.tar')).is_file():
         return unmeasured('no retained metrics snapshot')
@@ -158,15 +182,97 @@ def realtime_cpu_per_read(load, window, local):
             'sum by (pod)(increase(process_cpu_seconds_total{role="realtime"}[%ds]))' % w, window['end'])}
         reads = {r['labels'].get('pod'): r['value'] for r in server.query(
             'sum by (pod)(increase(nightscout_pg_statements_total{role="realtime"}[%ds]))' % w, window['end'])}
+        try:
+            priming = priming_cpu_per_full_read(load, server, case_dir)
+        except Exception as error:   # the priming figure is a signal; its gap never hides the steady figure
+            priming = unmeasured(type(error).__name__)
     finally:
         server.close()
     if not cpu or not reads:
-        return unmeasured('no realtime process CPU or realtime statement series')
+        return dict(unmeasured('no realtime process CPU or realtime statement series'), priming=priming)
     return {'verdict': 'OBSERVED', 'windowSeconds': w,
             'basis': 'process_cpu_seconds_total increase / nightscout_pg_statements_total increase (role realtime), per pod',
             'bySlice': {pod: {'cpuSeconds': round(cpu[pod], 2), 'reads': round(reads[pod]),
                               'cpuMsPerRead': round(1000 * cpu[pod] / reads[pod], 3) if reads.get(pod) else None}
-                        for pod in sorted(cpu) if pod in reads}}
+                        for pod in sorted(cpu) if pod in reads},
+            'priming': priming}
+
+
+PRIMING_STEP_SECONDS = 5
+PRIMING_TAIL_SECONDS = 600   # after the restart's bound, for slices still rolling (launch 2b: last start +210 s)
+PRIMING_FLAT_SECONDS = 30    # priming has ended when the next 30 s add at most PRIMING_FLAT_READS full reads
+PRIMING_FLAT_READS = 2       # steady full reads (deletes, checks) run at about one per 30 s per slice (launch 2b)
+
+
+def priming_cpu_per_full_read(load, server, case_dir=None):
+    """Process CPU per priming full read of each realtime Pod restarted in the rolling restart, and per node with its CPU
+    model (signal; maintainer -98 2026-12-02: whether the 8168 nodes cost ~3x the workstation per priming read). From the
+    retained snapshot, per Pod, the new process's counters (the old process's series is stale-marked at its deletion):
+    from its first sample to the first sample after which the next 30 s add at most 2 full reads,
+    increase(process_cpu_seconds_total) / increase(nightscout_realtime_window_full_reads_total) (RECOVERY-DIAG's series).
+    Node: load/after.json; CPU model: the case observer's nodes.json."""
+    doc = read(Path(load) / 'rolling-restart.json') or {}
+    began = doc.get('restartStartedAt')
+    realtime = next((r for r in doc.get('roles', []) if r.get('role') == 'realtime'), None)
+    if began is None or realtime is None or realtime.get('status') not in ('SETTLED', 'NOT_SETTLED'):
+        return unmeasured('no realtime restart in rolling-restart.json')
+    until = (doc.get('restartEndedAt') or began) + PRIMING_TAIL_SECONDS
+    starts = {r['labels'].get('pod'): r['value'] for r in server.query(
+        'max by (pod)(max_over_time(process_start_time_seconds{role="realtime"}[%ds]))' % max(1, int(until - began)), until)
+        if r['value'] is not None}
+    restarted = {pod: start for pod, start in starts.items() if start >= began}
+    if not restarted:
+        return unmeasured('no realtime process started inside the restart segment')
+
+    def series(expr):
+        out = {}
+        for row in server.query_range(expr, began, until, PRIMING_STEP_SECONDS):
+            out[row['labels'].get('pod')] = sorted((float(t), float(v)) for t, v in row['values'])
+        return out
+    reads = series('sum by (pod)(nightscout_realtime_window_full_reads_total{role="realtime"})')
+    cpu = series('sum by (pod)(process_cpu_seconds_total{role="realtime"})')
+    if not reads:
+        return unmeasured('no nightscout_realtime_window_full_reads_total series')
+    pods_after = (read(Path(load) / 'after.json') or {}).get('pods') or {}
+    models = read(Path(case_dir) / 'observer' / 'nodes.json') if case_dir else None
+    by_pod = {}
+    for pod, start in sorted(restarted.items()):
+        node = (pods_after.get(pod) or {}).get('nodeName')
+        row = {'node': node, 'cpuModel': ((models or {}).get(node) or {}).get('cpuModel', 'UNMEASURED') if node else 'UNMEASURED',
+               'processStart': start}
+        samples = [(t, v) for t, v in reads.get(pod) or () if t >= start]
+        drop = max((i for i in range(1, len(samples)) if samples[i][1] < samples[i - 1][1]), default=0)
+        samples = samples[drop:]   # a sample still read from the old process's series ends at the reset
+        at = dict(samples)
+        end = next((t for t, v in samples if v > samples[0][1] and t + PRIMING_FLAT_SECONDS <= samples[-1][0]
+                    and max(w for u, w in samples if u <= t + PRIMING_FLAT_SECONDS) - v <= PRIMING_FLAT_READS), None)
+        used = dict(cpu.get(pod) or ())
+        if not samples or end is None or samples[0][0] not in used or end not in used:
+            by_pod[pod] = dict(row, verdict='UNMEASURED', reason='no priming full reads, no end of priming, or no CPU samples')
+            continue
+        first = samples[0][0]
+        n, c = at[end] - at[first], used[end] - used[first]
+        by_pod[pod] = dict(row, verdict='OBSERVED', fromSeconds=round(first - start, 1), primingSeconds=round(end - first, 1),
+                           recoverySeconds=round(end - start, 1),
+                           overSoftTarget=end - start > SOFT_RECOVERY_SECONDS,
+                           fullReads=round(n), cpuSeconds=round(c, 2),
+                           fullReadsPerSecond=round(n / (end - first), 2) if end > first else None,
+                           cpuMsPerFullRead=round(1000 * c / n, 1) if n else None)
+    by_node = {}
+    for pod, row in by_pod.items():
+        if row['verdict'] == 'OBSERVED':
+            cell = by_node.setdefault(row['node'] or 'UNMEASURED', {'cpuModel': row['cpuModel'], 'pods': [], 'fullReads': 0, 'cpuSeconds': 0.0})
+            cell['pods'].append(pod)
+            cell['fullReads'] += row['fullReads']
+            cell['cpuSeconds'] = round(cell['cpuSeconds'] + row['cpuSeconds'], 2)
+    for cell in by_node.values():
+        cell['cpuMsPerFullRead'] = round(1000 * cell['cpuSeconds'] / cell['fullReads'], 1) if cell['fullReads'] else None
+    return {'verdict': 'OBSERVED' if any(r['verdict'] == 'OBSERVED' for r in by_pod.values()) else 'UNMEASURED',
+            'softTargetSeconds': SOFT_RECOVERY_SECONDS,
+            'basis': 'per restarted realtime Pod (new process): increase of process_cpu_seconds_total / increase of '
+                     'nightscout_realtime_window_full_reads_total from its first sample to the end of priming (the next %d s add '
+                     '<= %d full reads); node from after.json, CPU model from observer/nodes.json' % (PRIMING_FLAT_SECONDS, PRIMING_FLAT_READS),
+            'byPod': by_pod, 'byNode': dict(sorted(by_node.items()))}
 
 
 EDIT = re.compile(r'^\s*(UPDATE|DELETE)\b', re.I)

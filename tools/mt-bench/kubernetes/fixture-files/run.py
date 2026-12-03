@@ -15,6 +15,7 @@ import uuid
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import catchup_gate
 import evidence_store
+import kube_retry
 
 NAME = 'bulk-fixture'
 COMPONENT = 'app.kubernetes.io/component'
@@ -94,7 +95,8 @@ def manifests(cfg, image, seconds, cpu, memory, pull_secrets, placement):
 
 
 def invoke(kube, args, value=None, timeout=30):
-    return subprocess.run([*kube, *args], text=True, check=True, timeout=timeout,
+    # A get, wait, logs or apply lost to one transient API-server error is asked again (kube_retry); create and the rest are not.
+    return kube_retry.run([*kube, *args], text=True, check=True, timeout=timeout,
                           input=None if value is None else json.dumps(value), stdout=subprocess.PIPE).stdout
 
 

@@ -40,6 +40,7 @@ import time
 HERE = Path(__file__).resolve().parent
 sys.path.append(str(HERE.parent / 'm7-joined'))
 import case_supervisor
+import kube_retry
 import stage_bounds
 import evidence_store
 import packet_seal
@@ -124,7 +125,7 @@ def kubectl_caller(context=None):
     base = ['kubectl'] + (['--context', context] if context else []) + ['--request-timeout=30s']
 
     def call(argv, data=None, check=True):
-        q = subprocess.run(base + list(argv), input=data if isinstance(data, (bytes, type(None))) else data.encode(),
+        q = kube_retry.run(base + list(argv), input=data if isinstance(data, (bytes, type(None))) else data.encode(),
                            capture_output=True, timeout=180)
         if check and q.returncode:
             raise subprocess.CalledProcessError(q.returncode, argv[:3], q.stdout, q.stderr)
@@ -236,6 +237,7 @@ def render(m):
                         'serviceAccountName': name, 'restartPolicy': 'Never',
                         **({'imagePullSecrets': [{'name': m['pullSecret']}]} if m.get('pullSecret') else {}),
                         **({'nodeSelector': m['controllerNodeSelector']} if m.get('controllerNodeSelector') else {}),
+                        **({'tolerations': m['controllerTolerations']} if m.get('controllerTolerations') else {}),
                         'containers': [{'name': 'controller', 'image': m['controllerImage'], 'imagePullPolicy': 'IfNotPresent',
                                         'command': command,
                                         'env': env + [{'name': 'NS_CAMPAIGN_POD', 'valueFrom': {'fieldRef': {'fieldPath': 'metadata.name'}}}],
@@ -432,6 +434,9 @@ class Controller:
             if sibling.is_dir():
                 shutil.copytree(sibling, directory / 'campaign-siblings' / sibling.name, dirs_exist_ok=True)
         (directory / 'campaign-cleanup.json').write_bytes(jdump(cleanup))
+        injected = Path(kube_retry.inject_path() + '.log')   # the survival shim's use log, when a survival run wrote one
+        if injected.is_file():
+            shutil.copyfile(injected, directory / 'inject-transport-error.log')
         (directory / 'campaign-outcome.json').write_bytes(jdump(outcome))
         if cleanup.get('verdict') != 'CLEANED':
             outcome = dict(outcome, state='UNMEASURED' if outcome['state'] == 'scored' else outcome['state'],

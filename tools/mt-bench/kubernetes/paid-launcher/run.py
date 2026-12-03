@@ -27,7 +27,15 @@ PICKUP_SECONDS = 1200
 RESCUE_SECONDS = 120
 
 
-def do(log, argv, timeout=90):
+def do(log, argv, timeout=90, fresh=False):
+    """Run argv with its output in D/log. `fresh`: the log holds this attempt only (an earlier attempt's log is kept as
+    log.N), for the JSON reports read back from it (collect, collect-final), which are asked again after a dropped tunnel
+    or a resume."""
+    if fresh and (D/log).exists():
+        n = 1
+        while (D/(log + '.%d' % n)).exists():
+            n += 1
+        (D/log).rename(D/(log + '.%d' % n))
     with (D/log).open('ab') as stream:
         subprocess.run(argv, stdout=stream, stderr=subprocess.STDOUT, timeout=timeout, check=True)
 
@@ -37,8 +45,9 @@ def preflight(out):
     <-> manifest, catalogue, encoder, history spec, tenants, layout) was checked when the case rendered
     (case_file.build_manifest); the restore itself refuses the same mismatches again. No local restore is required."""
     m = launch_case.read(out/'campaign.json')
-    paid_launcher.check_admission(C, launch_case.read(D/'case.json'), m, Path(C['harness']))
-    paid_launcher.check_case(out, m, C)
+    if not C.get('smoke'):   # a smoke lane's case is prepaid; paid_launcher.smoke checked it against its render
+        paid_launcher.check_admission(C, launch_case.read(D/'case.json'), m, Path(C['harness']))
+        paid_launcher.check_case(out, m, C)
     host = launch_case.read(out/'campaign-preflight.json')['host']
     mount = Path(fleet.cmd(['findmnt','-T',str(D),'-n','-o','TARGET']).strip()).resolve()
     workspace = D.parents[1]
@@ -161,42 +170,82 @@ def pickup_timeout(stop, reserve, limit):
     return min(available, limit)
 
 
+RESUMING = False   # set by `resume`: the first forward start of the process is logged as `resume`
+
+
 def port_forward():
-    with (D/'forward.log').open('ab') as log:
-        return subprocess.Popen(K[:3] + ['-n',C['storeNamespace'],'port-forward','service/s3',
-                                        f"{C['port']}:8333",'--address=127.0.0.1'], stdout=log, stderr=log)
+    """The store tunnel, started once. `collect` calls `.keep()`: a forward that ended (one API-server error ended two
+    paid runs, 2026-12-02) is started again on the same port within 60 s, and the run fails only if it cannot return."""
+    global RESUMING
+    tunnel = rehearse.Forward(K[2], C['storeNamespace'], C['port'], log=D/'forward.log', seconds=60, kubectl=K[0],
+                              pidfile=D/'forward.pid.json', resume=RESUMING)
+    RESUMING = False
+    tunnel.launch()
+    return tunnel
 
 
 def stop_tunnel(tunnel):
-    if tunnel.poll() is None:
-        tunnel.terminate()
+    tunnel.stop()
+
+
+def keep_tunnel(tunnel, give_up, sleep=time.sleep, now=None):
+    """Bring the store tunnel back if it ended, as often as it takes until `give_up` (the run's own deadline, a datetime).
+    A dropped tunnel is never a reason to retire the pools (maintainer ruling 4435af51e8): the run ends on completion,
+    on its deadline or on an explicit stop."""
+    now = now or fleet.now
+    pause = 10
+    while True:
         try:
-            tunnel.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            tunnel.kill()
-            tunnel.wait(timeout=5)
+            return tunnel.keep()
+        except RuntimeError as error:
+            if str(error) != 'STORE_FORWARD_NOT_READY' or now() >= give_up:
+                raise
+            sleep(pause)
+            pause = min(60, pause * 2)   # back-off 10, 20, 40, 60 s: an outage of minutes costs a few attempts
+
+
+def through_tunnel(tunnel, give_up, step, sleep=time.sleep, now=None):
+    """Run `step` with the tunnel up. A step that fails while the tunnel is down is asked again once it is back; a step
+    that fails with the tunnel up is a real failure and is raised."""
+    now = now or fleet.now
+    while True:
+        keep_tunnel(tunnel, give_up, sleep, now)
+        try:
+            return step()
+        except Exception:
+            if (tunnel.alive() and port_ready()) or now() >= give_up:
+                raise
+            sleep(5)
+
+
+def report(tunnel, until, log, argv, timeout, sleep=time.sleep, now=None, wrap=lambda step: step):
+    """A JSON report step (collect, collect-final) through the tunnel; the report read back is the last attempt's.
+    `timeout` is a number or a callable asked at each attempt (the pickup window shrinks between attempts)."""
+    through_tunnel(tunnel, until, wrap(lambda: do(log, argv, timeout() if callable(timeout) else timeout, fresh=True)),
+                   sleep, now)
+    return fleet.read(log)
 
 
 def rescue_before_retire(out, tunnel):
+    """Copy the evidence still in the in-cluster store before the pools retire. It opens its own fresh forward (the
+    launcher's is stopped first), bounded by RESCUE_SECONDS and the retire time. If the copy does not finish, the pools
+    retire anyway (spend wins) and `evidence-lost.json` records that the store's evidence was not copied."""
     stop = datetime.fromisoformat(fleet.read('armed.json')['retireAt'])
-    retry = None
+    fresh = None
     try:
-        pickup_timeout(stop, 10, RESCUE_SECONDS)
-        if not port_ready():
-            stop_tunnel(tunnel)
-            retry = port_forward()
-            retry_ready = time.monotonic() + pickup_timeout(stop, 10, 8)
-            while time.monotonic() < retry_ready and not port_ready():
-                time.sleep(1)
-        if not port_ready():
-            raise RuntimeError('EVIDENCE_STORE_FORWARD_UNAVAILABLE')
-        do('emergency-pickup.log', PY+[D/'run.py','--output',out,'--rescue'],
-           pickup_timeout(stop, 10, RESCUE_SECONDS))
+        window = pickup_timeout(stop, 10, RESCUE_SECONDS)
+        stop_tunnel(tunnel)
+        fresh = port_forward()
+        keep_tunnel(fresh, fleet.now() + timedelta(seconds=min(30, max(1, window // 4))))
+        do('emergency-pickup.log', PY+[D/'run.py','--output',out,'--rescue'], pickup_timeout(stop, 10, RESCUE_SECONDS))
+        fleet.save('evidence-rescue.json', {'utc':fleet.stamp(), 'result':'copied'})
     except Exception as error:
         fleet.save('emergency-pickup-error.json', {'utc':fleet.stamp(),'errorType':type(error).__name__})
+        fleet.save('evidence-lost.json', {'utc':fleet.stamp(), 'reason':type(error).__name__,
+                                          'note':'the in-cluster store was not copied before retirement; pools retired anyway'})
     finally:
-        if retry is not None:
-            stop_tunnel(retry)
+        if fresh is not None:
+            stop_tunnel(fresh)
 
 
 def retry_visible_pools(report, cutoff):
@@ -218,6 +267,7 @@ def retry_visible_pools(report, cutoff):
 
 
 def run(out, cutoff):
+    assert not C.get('smoke'), 'SMOKE_LANE_IS_NOT_A_LAUNCH'
     m = preflight(out)
     manifest = out/'campaign.json'
     assert not port_in_use() and not (D/'armed.json').exists(), 'CAMPAIGN_ALREADY_STARTED'
@@ -264,43 +314,120 @@ def run(out, cutoff):
         close_resources.observe()
         do('live-fit.log', PY+[D/'fit.py', out, '--live'], 90)
         do('dry-run.log', K+['apply','--dry-run=server','-f',out/'controller-render.json'], 60)
-        tunnel = port_forward()
-        try:
-            wait_until(port_ready, 60, 'STORE_FORWARD_NOT_READY')
-            check_timers(fleet.active_timer, fleet.read('armed.json'), fleet.now(), deadline+PICKUP_SECONDS-300)
-            do('apply.log', PY+[D/'launch_case.py', 'apply', manifest], 120)
-            return collect(manifest, tunnel)
-        except (Exception, KeyboardInterrupt):
-            rescue_before_retire(out, tunnel)
-            raise
-        finally:
-            stop_tunnel(tunnel)
+        return attend(out, manifest, deadline, apply=True)
     finally:
-        (D/'observation-ended').touch()
-        if (D/'armed.json').exists():
-            try:
-                fleet.teardown()
-            finally:
-                next_retry = 0
-                def check_absence():
-                    nonlocal next_retry
-                    seconds = int((cutoff - fleet.now()).total_seconds())
-                    if seconds < 1:
-                        return False
-                    with (D/'provider-close.log').open('ab') as log:
-                        try:
-                            result=subprocess.run(PY+[D/'verify-close.py'],stdout=log,stderr=subprocess.STDOUT,
-                                                  timeout=min(150, seconds))
-                        except subprocess.TimeoutExpired:
-                            return False
-                    if result.returncode == 0:
-                        return True
-                    if time.monotonic() >= next_retry and (D/'provider-close.json').is_file():
-                        retry_visible_pools(fleet.read('provider-close.json'), cutoff)
-                        next_retry = time.monotonic() + 60
+        conclude(cutoff)
+
+
+def smoke(out, cutoff):
+    """Test entry, no spend (paid_launcher.py smoke): `run` without its provider steps, on a prepaid target. Arming, the
+    timers, attend (forward, apply, collect, collect-final, close, rescue on failure), conclude (teardown, absence) and
+    `resume` are the launcher's own. Replaced: the provider is the admission's doctl stub (lists empty, create and delete
+    refused), no pool is created or awaited and nothing is prewarmed, the store Deployment is pinned to the prepaid store
+    node without the paid toleration, and the pull secret is copied from the cluster rather than minted by the provider."""
+    s = C['smoke']
+    m = preflight(out)
+    assert not port_in_use() and not (D/'armed.json').exists(), 'CAMPAIGN_ALREADY_STARTED'
+    cutoff = datetime.fromisoformat(cutoff)
+    fleet.save('live-forecast.json', {'utc':fleet.stamp(), 'hourlyUsd':0, 'estimateUsd':0, 'seconds':0,
+                                     'cutoffUtc':cutoff.isoformat(), 'smoke':True})
+    on_pools = launch_case.store_resources
+    def on_store_node():
+        objects = on_pools()
+        for obj in objects:
+            if obj['kind'] == 'Deployment':
+                pod = obj['spec']['template']['spec']
+                pod['nodeSelector'] = {'kubernetes.io/hostname': s['storeNode']}
+                pod.pop('tolerations', None)
+        return objects
+    def copied_pull_secret(ns):
+        source = json.loads(fleet.cmd(K+['-n', s['pullSecretSource']['namespace'], 'get', 'secret',
+                                          s['pullSecretSource']['name'], '-o', 'json']))
+        launch_case.apply_object({'apiVersion':'v1', 'kind':'Secret', 'type':source['type'], 'data':source['data'],
+                                  'metadata':{'name':C['pullSecret'], 'namespace':ns,
+                                              'labels':{launch_case.CAMPAIGN_LABEL:RUN}}})
+    launch_case.store_resources, launch_case.pull_secret = on_store_node, copied_pull_secret
+    try:
+        fleet.arm(cutoff.isoformat())
+        launch_case.store()
+        close_resources.observe()
+        return attend(out, out/'campaign.json', m['caseDeadlineSeconds'], apply=True)
+    finally:
+        conclude(cutoff)
+
+
+def conclude(cutoff):
+    """Retirement: the timers' work done now, then the provider's absence verified by the cutoff."""
+    (D/'observation-ended').touch()
+    if (D/'armed.json').exists():
+        try:
+            fleet.teardown()
+        finally:
+            next_retry = 0
+            def check_absence():
+                nonlocal next_retry
+                seconds = int((cutoff - fleet.now()).total_seconds())
+                if seconds < 1:
                     return False
-                left=(cutoff-fleet.now()).total_seconds()
-                wait_until(check_absence,max(1,left),'PROVIDER_CLEANUP_NOT_VERIFIED_BY_CUTOFF')
+                with (D/'provider-close.log').open('ab') as log:
+                    try:
+                        result=subprocess.run(PY+[D/'verify-close.py'],stdout=log,stderr=subprocess.STDOUT,
+                                              timeout=min(150, seconds))
+                    except subprocess.TimeoutExpired:
+                        return False
+                if result.returncode == 0:
+                    return True
+                if time.monotonic() >= next_retry and (D/'provider-close.json').is_file():
+                    retry_visible_pools(fleet.read('provider-close.json'), cutoff)
+                    next_retry = time.monotonic() + 60
+                return False
+            left=(cutoff-fleet.now()).total_seconds()
+            wait_until(check_absence,max(1,left),'PROVIDER_CLEANUP_NOT_VERIFIED_BY_CUTOFF')
+
+
+STORE_FIRST_ANSWER_SECONDS = 600   # the store's first answer before apply; it took seconds in every run so far
+
+
+def attend(out, manifest, deadline, apply):
+    """The run proper: the store tunnel, the controller's apply (not on resume), then collection. A failure copies what
+    the store holds before the pools retire; a dropped tunnel is reconnected, never a reason to retire."""
+    tunnel = port_forward()
+    try:
+        # Before apply nothing runs yet: a store that never answers is a failed start, not an outage to ride through, so the
+        # first wait is bounded (spend wins); once the case is applied, a dropped tunnel is reconnected until retirement.
+        retire_at = datetime.fromisoformat(fleet.read('armed.json')['retireAt'])
+        keep_tunnel(tunnel, min(retire_at, fleet.now() + timedelta(seconds=STORE_FIRST_ANSWER_SECONDS)) if apply else retire_at)
+        # Before apply the whole case must fit before retirement. A resume joins a case already running, whose own deadline
+        # governs: the timers must be armed and retirement not yet due (the full-window check retired a resumed run).
+        check_timers(fleet.active_timer, fleet.read('armed.json'), fleet.now(), deadline+PICKUP_SECONDS-300 if apply else -300)
+        if apply:
+            do('apply.log', PY+[D/'launch_case.py', 'apply', manifest], 120)
+        return collect(manifest, tunnel)
+    except (Exception, KeyboardInterrupt):
+        rescue_before_retire(out, tunnel)
+        raise
+    finally:
+        stop_tunnel(tunnel)
+
+
+def resume(out, cutoff=None):
+    """Re-attach to an armed run after the launcher was killed or the workstation rebooted: reopen the store forward and
+    continue collecting from where it stopped. Idempotent: it never creates pools or applies the controller again, and
+    refuses a run that was never applied (its timers retire the pools). The cutoff is the original run's."""
+    m = preflight(out)
+    assert (D/'armed.json').exists() and (D/'apply.log').exists(), 'RESUME_RUN_NOT_APPLIED'
+    global RESUMING
+    try:   # a forward left by the killed launcher is stopped (the one recorded in forward.pid.json); any other holder refuses
+        rehearse.reclaim(D/'forward.pid.json', C['port'])
+    except RuntimeError as error:
+        raise AssertionError('RESUME_PORT_HELD_BY_OTHER: %s' % error)
+    RESUMING = True
+    cutoff = datetime.fromisoformat(cutoff or fleet.read('live-forecast.json')['cutoffUtc'])
+    (D/'observation-ended').unlink(missing_ok=True)
+    try:
+        return attend(out, out/'campaign.json', m['caseDeadlineSeconds'], apply=False)
+    finally:
+        conclude(cutoff)
 
 
 def node_loss_actor(stop):
@@ -335,9 +462,15 @@ def node_loss_actor(stop):
     return thread
 
 
-def collect(manifest, tunnel):
+def start_observer():
+    """The workstation observer; it dies with the launcher (a killed launcher's observer would run beside a resume's)."""
     with (D/'observer-process.log').open('ab') as log:
-        monitor = subprocess.Popen(PY+[D/'observe-case.py'], stdout=log, stderr=subprocess.STDOUT)
+        return subprocess.Popen(PY+[D/'observe-case.py'], stdout=log, stderr=subprocess.STDOUT,
+                                preexec_fn=rehearse.die_with_parent)
+
+
+def collect(manifest, tunnel):
+    monitor = start_observer()
     launch = PY+[D/'launch_case.py']
     import threading
     loss_stop = threading.Event()
@@ -345,7 +478,7 @@ def collect(manifest, tunnel):
     try:
         stop = datetime.fromisoformat(fleet.read('armed.json')['retireAt'])
         while fleet.now() < stop - timedelta(seconds=PICKUP_SECONDS):
-            assert tunnel.poll() is None
+            keep_tunnel(tunnel, stop - timedelta(seconds=PICKUP_SECONDS))
             assert monitor.poll() is None, 'WORKSTATION_OBSERVER_EXITED'
             close_resources.observe()
             with (D/'disk-free.jsonl').open('a') as free:
@@ -363,15 +496,16 @@ def collect(manifest, tunnel):
             time.sleep(25)
         else:
             raise TimeoutError('CASE_NOT_SEALED_IN_PICKUP_WINDOW')
-        do('collect.log', launch+['collect', manifest], pickup_timeout(stop, RESCUE_SECONDS, PICKUP_SECONDS))
-        report = fleet.read('collect.log')
-        if report['kept'] and not report['failures']:
-            retain_and_clear_staging(report, stop)
-            do('collect-final.log', launch+['collect', manifest], pickup_timeout(stop, RESCUE_SECONDS, PICKUP_SECONDS))
-            report = fleet.read('collect-final.log')
-        assert not report['failures'] and not report['kept'] and not report['pending']
-        do('native-close.log', launch+['close', manifest], pickup_timeout(stop, RESCUE_SECONDS, 120))
-        return report['collected'][C['caseName']]
+        until = stop - timedelta(seconds=RESCUE_SECONDS)
+        result = report(tunnel, until, 'collect.log', launch+['collect', manifest],
+                        lambda: pickup_timeout(stop, RESCUE_SECONDS, PICKUP_SECONDS))
+        if result['kept'] and not result['failures']:
+            retain_and_clear_staging(result, stop)
+            result = report(tunnel, until, 'collect-final.log', launch+['collect', manifest],
+                        lambda: pickup_timeout(stop, RESCUE_SECONDS, PICKUP_SECONDS))
+        assert not result['failures'] and not result['kept'] and not result['pending']
+        through_tunnel(tunnel, until, lambda: do('native-close.log', launch+['close', manifest], pickup_timeout(stop, RESCUE_SECONDS, 120)))
+        return result['collected'][C['caseName']]
     finally:
         (D/'observation-ended').touch()
         loss_stop.set()
@@ -409,15 +543,18 @@ def main(argv=None):
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--score', action='store_true')
     mode.add_argument('--rescue', action='store_true', help=argparse.SUPPRESS)
+    mode.add_argument('--resume', action='store_true', help='re-attach to an armed, applied run after a kill or reboot (idempotent)')
+    mode.add_argument('--smoke', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if args.rescue:
         rescue()
     elif args.score:
         return score(args.output)
     else:
-        if not args.cutoff:
+        if not args.cutoff and not args.resume:
             parser.error('Live runs require --cutoff')
-        outcome = run(args.output, args.cutoff)
+        outcome = (resume(args.output, args.cutoff) if args.resume else smoke(args.output, args.cutoff) if args.smoke
+                   else run(args.output, args.cutoff))
         print(json.dumps({'nativeOutcome': outcome, 'providerRetired': True}))
         # The verdict is computed after the provider is retired: it reads only the collected evidence.
         return score(args.output) if outcome == 'scored' else 1
