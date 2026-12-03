@@ -358,6 +358,13 @@ class RunVerdict(unittest.TestCase):
         verdict, gate = self.failed(self.failure('OTHER', self.TEARDOWN))
         self.assertEqual((verdict, gate['afterDrainEnd']), ('PASS', 1))
 
+    def test_a_line_before_load_start_follows_the_t4_rule_and_is_labelled(self):
+        early = '2026-12-01T23:55:00.1Z'
+        verdict, gate = self.failed(self.failure('EVALUATOR_WINDOW_REFUSED', early))
+        self.assertEqual((verdict, gate['byWindow']['beforeLoad']), ('PASS', {'EVALUATOR_WINDOW_REFUSED': 1}))
+        verdict, gate = self.failed(self.failure('LIFECYCLE_WINDOW_ROLE_UNSAFE', early))
+        self.assertEqual((verdict, gate['failing']), ('FAIL', {'LIFECYCLE_WINDOW_ROLE_UNSAFE': 1}))
+
     def test_without_a_restart_every_line_is_steady(self):
         self.evaluator_log(self.failure('EVALUATOR_ACTIVITY_RETRY', self.SEGMENT))
         self.assertEqual(self.gates()[1]['failedCompletions'], 'FAIL')

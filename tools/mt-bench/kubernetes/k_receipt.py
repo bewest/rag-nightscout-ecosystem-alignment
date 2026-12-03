@@ -639,7 +639,7 @@ def failed_completions(case_dir, load):
     """The evaluator scheduler's failed-cycle line (core lib/pgstream/activity-scheduler.js: one `entered failure: code=`
     line per failing episode) in the followed evaluator logs, from the evaluator's start to the end of the drain, each
     line placed by time in the steady window or the T4 segment (the restart cut stage_split.window gives the deadline
-    gate: the segment starts at the rolling restart). The table above says which codes fail in which window."""
+    gate: the segment starts at the rolling restart; a line before load start is startup, T4 under C5(2), `beforeLoad`). The table above says which codes fail in which window."""
     followers = read_list(Path(case_dir) / 'observer/podlogs/followers.json')
     logs = [f for f in followers if f.get('container') == 'evaluator']
     if not logs:
@@ -649,9 +649,10 @@ def failed_completions(case_dir, load):
     end = (read(Path(load) / 'drain.json') or {}).get('endAtMs')
     if not isinstance(end, (int, float)):
         return unmeasured('no drain end')
-    cut = (stage_split.window(load) or {}).get('cutMs')
+    win = stage_split.window(load) or {}
+    cut, begin = win.get('cutMs'), win.get('startMs')
     from datetime import datetime
-    by_window, after = {'steady': {}, 't4': {}}, 0
+    by_window, after = {'steady': {}, 't4': {}, 'beforeLoad': {}}, 0
     for f in logs:
         path = Path(case_dir) / 'observer/podlogs' / f['file']
         if not path.is_file():
@@ -664,13 +665,14 @@ def failed_completions(case_dir, load):
             if at > end:
                 after += 1
                 continue
-            code, segment = match.group(2), cut is not None and at >= cut
-            window = by_window['t4' if segment else 'steady']
+            code = match.group(2)
+            name = 'beforeLoad' if begin is not None and at < begin else 't4' if cut is not None and at >= cut else 'steady'
+            window = by_window[name]
             window[code] = window.get(code, 0) + 1
     failing = {}
     for name, codes in by_window.items():
         for code, count in codes.items():
-            if failed_completion_fails(code, name == 't4'):
+            if failed_completion_fails(code, name != 'steady'):
                 failing[code] = failing.get(code, 0) + count
     return {'verdict': 'FAIL' if failing else 'PASS',
             'source': 'evaluator scheduler failed-cycle log lines, evaluator start to drain end, by window',
