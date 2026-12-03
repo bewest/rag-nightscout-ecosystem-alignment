@@ -1,0 +1,31 @@
+# Replay driver (8 worker processes) and the PostgreSQL sampler on the load node. Both keep their outputs in /out
+# (an emptyDir) and sleep after they finish, so the outputs can be copied before the pod is deleted.
+apiVersion: v1
+kind: Pod
+metadata: {name: driver, namespace: pgscale, labels: {app: driver, lane: pgscale-20261203}}
+spec:
+  restartPolicy: Never
+  nodeSelector: {doks.digitalocean.com/node-pool: pgs-load}
+  tolerations: [{key: pgscale, operator: Equal, value: load, effect: NoSchedule}]
+  imagePullSecrets: [{name: pgscale-pull}]
+  containers:
+  - name: driver
+    image: @TOOLS_IMAGE@
+    command: [sh, -c, '(grep -m1 "model name" /proc/cpuinfo; nproc) > /out/cpu-model.txt; node --max-old-space-size=4096 /opt/pgscale/driver.cjs /run/pgscale/driver-config.json; echo DRIVER_EXIT $?; sleep 86400']
+    resources: {requests: {cpu: "12", memory: 24Gi}}
+    volumeMounts:
+    - {name: out, mountPath: /out}
+    - {name: secret, mountPath: /run/pg, readOnly: true}
+    - {name: scripts, mountPath: /run/pgscale, readOnly: true}
+  - name: sampler
+    image: @TOOLS_IMAGE@
+    command: [sh, -c, 'node /opt/pgscale/sampler.cjs /run/pgscale/driver-config.json; echo SAMPLER_EXIT $?; sleep 86400']
+    resources: {requests: {cpu: 500m, memory: 1Gi}}
+    volumeMounts:
+    - {name: out, mountPath: /out}
+    - {name: secret, mountPath: /run/pg, readOnly: true}
+    - {name: scripts, mountPath: /run/pgscale, readOnly: true}
+  volumes:
+  - {name: out, emptyDir: {}}
+  - {name: secret, secret: {secretName: pgscale-pg, defaultMode: 0444}}
+  - {name: scripts, configMap: {name: pgscale-scripts}}

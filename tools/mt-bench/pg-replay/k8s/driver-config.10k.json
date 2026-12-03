@@ -1,0 +1,17 @@
+{
+ "templates": "/opt/pgscale/templates.json",
+ "manifest": "/opt/pgscale/MANIFEST.json",
+ "pg": {"host": "pg", "port": 5432, "database": "nightscout_compose_test"},
+ "adminPasswordFile": "/run/pg/password",
+ "out": "/out",
+ "workers": 8,
+ "leadSeconds": 30,
+ "gapSeconds": 60,
+ "stopQueued": 50000,
+ "seed": 20261203,
+ "points": [
+  {"name": "p5k", "tenants": 5000, "rateFactor": 1, "seconds": 900, "rampSeconds": 180},
+  {"name": "p10k", "tenants": 10000, "rateFactor": 1, "seconds": 2280, "rampSeconds": 180},
+  {"name": "p10k-x1.5", "tenants": 10000, "rateFactor": 1.5, "seconds": 1080, "rampSeconds": 180}
+ ]
+}

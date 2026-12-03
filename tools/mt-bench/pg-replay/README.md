@@ -1,0 +1,26 @@
+# pg-replay: PostgreSQL alone at 5k and 10k tenants (PG-SCALE lab)
+
+*Contributor-facing. Tooling for lane PG-SCALE step 2 (design note: local handoff `HANDOFF-PG-SCALE-20261203.md`). It
+answers "what database node does 10k need" without running the evaluator, realtime or api: a driver replays the
+statements those roles send, at the measured per-tenant rates, against a restored fixture. Synthetic data only.*
+
+## Method
+
+| part | file | what it does |
+|---|---|---|
+| capture | `capture.cjs`, `capture/` | A Compose lab of the real roles at the core head (run d's app image), every app process preloading `capture.cjs`: each statement node-postgres sends, with its parameters, timing, backend, login and first result row. `capture/apiwork.js` drives every api request shape of looping-v2 and client-mix-v1; `capture/sockets.js` keeps every tenant watched (realtime reads). |
+| templates | `templates.py` | Groups the capture into units (one transaction, or one statement outside a transaction) and kinds (same login, same statement texts). Types each parameter: tenant id, storage key, a cell of an earlier statement's first row in the same unit (the optimistic guards), a time (moved to now), or a sample value (tenant ids replaced, embedded ISO times moved, identifiers in INSERTs made fresh). Fits the kinds' rates by weighted non-negative least squares to run d's per-statement calls/s over its steady pieces, so counts per statement class and transaction shape follow the measured run. Reports coverage (share of run d's calls and exec time the kinds reproduce). |
+| driver | `driver.cjs` | Opens one pool per login (sized from the fitted occupancy, at least the run-d share of 62 backends per 1,000 tenants), pre-warms them, and replays the kinds open loop (Poisson per kind, tenant uniform within the sample's tenant class: deep, looping, cgm-only). Never slows down: a unit that waits for a connection is backlog (start delay). `workers` processes split the tenants. Per 10 s and worker: counts, rows, errors by SQLSTATE, client latency histograms per class, start-delay p95, queue, host CPU. |
+| observer | `sampler.cjs`, `pgcpu.sh` | Sampler (superuser, one connection): database, WAL, checkpointer, `pg_stat_io`, backends by login/state/wait, ungranted locks every 10 s; all of `pg_stat_statements` every 30 s. `pgcpu.sh` beside postgres: the container's cgroup CPU and the node's `/proc/stat` every 5 s. |
+| report | `report.py` | Per point: PostgreSQL cores (mean/p50/p90/max), node busy, WAL and FPI/s, checkpoints timed/requested, block reads/s and ms per read, buffer hit ratio, lock-wait samples, connections, statements per class (calls/s, ms/call, blocks/call, WAL/call) against the reference mix, client p95 per class, start delay, backlog. |
+| venue | `k8s/` | One PostgreSQL StatefulSet alone on its node (do-block-storage volume, as run d), a restore Job (fixture image: `commission-local.cjs` + `restore.cjs`, as `fixture-files/restore-local.sh`), and the driver pod with the sampler on the load node. `render.sh` resolves images and the two PostgreSQL settings sets. |
+
+Limits (read-derived): the replay issues the roles' statements, not their client CPU; a kind's inter-statement gaps
+are its captured medians (capped at 200 ms); per-tenant rows that only the full product provisioning creates
+(settings, activity, authorization, outbox state) are absent from a `commission-local` database, so those lookups miss
+(cost compared in the calibration); global sweeps scale with tenants, not with pod count.
+
+## Runbook for phase 2B
+
+The step-by-step runbook (exact commands, case values, images, cost, teardown and stop rules) is
+[`RUNBOOK-2B.md`](RUNBOOK-2B.md).

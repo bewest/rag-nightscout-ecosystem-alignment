@@ -1,0 +1,29 @@
+# Commission + fixture restore, on the PostgreSQL node (tolerates its taint; the load node is not billed yet). The
+# fixture volume is the StatefulSet's claim, mounted on the same node (ReadWriteOnce is per node).
+apiVersion: batch/v1
+kind: Job
+metadata: {name: restore, namespace: pgscale, labels: {lane: pgscale-20261203}}
+spec:
+  backoffLimit: 0
+  template:
+    metadata: {labels: {app: restore, lane: pgscale-20261203}}
+    spec:
+      restartPolicy: Never
+      nodeSelector: {doks.digitalocean.com/node-pool: pgs-pg}
+      tolerations: [{key: pgscale, operator: Equal, value: pg, effect: NoSchedule}]
+      imagePullSecrets: [{name: pgscale-pull}]
+      securityContext: {runAsUser: 0}
+      containers:
+      - name: restore
+        image: @FIXTURE_IMAGE@
+        command: [sh, /run/pgscale/restore-job.sh]
+        env: [{name: STREAMS, value: "4"}]
+        resources: {requests: {cpu: "1"}}
+        volumeMounts:
+        - {name: data, mountPath: /work}
+        - {name: secret, mountPath: /run/pg, readOnly: true}
+        - {name: scripts, mountPath: /run/pgscale, readOnly: true}
+      volumes:
+      - {name: data, persistentVolumeClaim: {claimName: data-pg-0}}
+      - {name: secret, secret: {secretName: pgscale-pg, defaultMode: 0444}}
+      - {name: scripts, configMap: {name: pgscale-scripts}}

@@ -1,0 +1,59 @@
+# PG-SCALE PostgreSQL: one primary alone on the run's PostgreSQL node, data on a do-block-storage volume (as run d's
+# PostgreSQL PVC). @PHASE@ settings: restore (wal_level minimal, no WAL senders) or run (the 10k tier with
+# shared_buffers 16GB / effective_cache_size 48GB for a 64 GB node, track_io_timing on, pg_stat_statements).
+# pgcpu.sh samples the container's own cgroup CPU and the node's /proc/stat every 5 s to /var/lib/postgresql/pgscale/.
+apiVersion: v1
+kind: Service
+metadata: {name: pg, namespace: pgscale, labels: {lane: pgscale-20261203}}
+spec:
+  clusterIP: None
+  selector: {app: pg}
+  ports: [{port: 5432, targetPort: 5432}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: pg, namespace: pgscale, labels: {lane: pgscale-20261203}}
+spec:
+  serviceName: pg
+  replicas: 1
+  selector: {matchLabels: {app: pg}}
+  template:
+    metadata: {labels: {app: pg, lane: pgscale-20261203}}
+    spec:
+      nodeSelector: {doks.digitalocean.com/node-pool: pgs-pg}
+      tolerations: [{key: pgscale, operator: Equal, value: pg, effect: NoSchedule}]
+      imagePullSecrets: [{name: pgscale-pull}]
+      terminationGracePeriodSeconds: 120
+      containers:
+      - name: postgres
+        image: @PG_IMAGE@
+        env:
+        - {name: POSTGRES_PASSWORD_FILE, value: /run/pg/password}
+        - {name: POSTGRES_DB, value: nightscout_compose_test}
+        - {name: POSTGRES_INITDB_ARGS, value: --data-checksums}
+        - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+        command: [bash, -c]
+        args:
+        - |
+          mkdir -p /var/lib/postgresql/data/pgscale && chown postgres /var/lib/postgresql/data/pgscale
+          (grep -m1 'model name' /proc/cpuinfo; nproc; date -u +%FT%TZ) >> /var/lib/postgresql/data/pgscale/cpu-model.txt
+          su postgres -s /bin/sh -c 'sh /run/pgscale/pgcpu.sh /var/lib/postgresql/data/pgscale/pgcpu.jsonl 5' &
+          exec docker-entrypoint.sh postgres @SETTINGS@
+        ports: [{containerPort: 5432}]
+        resources: {requests: {cpu: "12", memory: 40Gi}}
+        readinessProbe: {exec: {command: [pg_isready, -U, postgres, -h, 127.0.0.1]}, periodSeconds: 5}
+        volumeMounts:
+        - {name: data, mountPath: /var/lib/postgresql/data}
+        - {name: secret, mountPath: /run/pg, readOnly: true}
+        - {name: scripts, mountPath: /run/pgscale, readOnly: true}
+        - {name: shm, mountPath: /dev/shm}
+      volumes:
+      - {name: secret, secret: {secretName: pgscale-pg, defaultMode: 0444}}
+      - {name: scripts, configMap: {name: pgscale-scripts}}
+      - {name: shm, emptyDir: {medium: Memory, sizeLimit: 8Gi}}
+  volumeClaimTemplates:
+  - metadata: {name: data, labels: {lane: pgscale-20261203}}
+    spec:
+      accessModes: [ReadWriteOnce]
+      storageClassName: do-block-storage
+      resources: {requests: {storage: 250Gi}}
