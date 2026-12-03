@@ -375,11 +375,17 @@ restore and node loss leave the capacity run").*
 
 1. **Gates.** Only these fail a run:
    - an accepted write not stored, or uncertain;
-   - a clinical output later than 120 s after acceptance, or missing at the end of drain;
+   - a clinical output later than 120 s after acceptance in the steady window, or missing at the end of drain;
    - wrong, foreign-scope or stale clinical output;
    - cross-tenant access or an authorization breach;
    - an unhealthy datastore;
-   - a failed completion whose reason is untyped, unknown or hard.
+   - a failed completion: in the steady window, any reason except a declared transient one (startup warming,
+     verification pending), which is reported; in a T4 segment (C5(2)), only an untyped reason or one of authority
+     or scope, and the rest are reported.
+
+   Capacity and latency are judged on the nominal (steady) window only; operational events (a planned restart, a K
+   change, a restore and its catch-up) are T4 and reported. The correctness gates (stored writes, output scope,
+   isolation, datastore health, and safety-class failure reasons) apply in every window.
 
    The 120 s deadline applies to each enabled follower path on its own:
    - for a pushed path (a socket frame, or an alarm handed to a notification provider), the clock stops at delivery
