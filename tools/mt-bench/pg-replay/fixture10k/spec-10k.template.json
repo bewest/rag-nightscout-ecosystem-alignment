@@ -1,0 +1,12 @@
+{
+ "mode": "synthetic-history-looping-2d-v2",
+ "seed": 20261121,
+ "cgmOnlyPercent": 20,
+ "cgmOnlyWithoutProfilePercent": 50,
+ "deepHistoryTenants": 100,
+ "deepHistoryDays": 365,
+ "phaseSpreadMs": 299000,
+ "unseededTailTenants": 10,
+ "anchorUnixMs": null,
+ "deepTemplateClone": 1
+}
