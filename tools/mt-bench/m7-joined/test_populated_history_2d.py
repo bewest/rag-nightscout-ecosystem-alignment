@@ -60,8 +60,9 @@ class TwoDays(four_weeks.FourWeeks):
             with self.assertRaisesRegex(ValueError, 'M7_HISTORY_'):
                 self.fixture(verify_only=True)
             self.store = copy.deepcopy(healthy)
+        # maintainer ruling 2026-12-04 (execution log): the 24 h bound is judged at load entry, not at the run's end: refused one second after it, at the load entry this readback precedes.
         with self.assertRaisesRegex(ValueError, 'OUTSIDE_CLINICAL_WINDOW'):
-            self.fixture(now=lambda: (self.anchor + h.MAX_STALE_4W_MS) / 1000, verify_only=True)
+            self.fixture(now=lambda: (self.anchor + h.MAX_STALE_4W_MS) / 1000 + 1, verify_only=True)
 
     def test_own_fixture_key(self):
         h.validate(self.spec)

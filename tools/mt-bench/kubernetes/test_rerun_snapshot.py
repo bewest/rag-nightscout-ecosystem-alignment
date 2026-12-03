@@ -167,10 +167,14 @@ class RerunSnapshotTests(unittest.TestCase):
         self.assertEqual(report['history']['anchorUnixMs'], self.anchor)
         self.assertEqual((receipt['pendingAtMs'], receipt['restoreMode'], receipt['snapshot']['sourceLoadSeconds']),
                          (start, 'from-snapshot', 87.3))
-        # Live window: the same receipt a day after the first restore is refused.
+        # Live window (maintainer ruling 2026-12-04 (execution log): the 24 h bound is judged at load entry, not at the run's end): a rerun that ends after it is admitted; the same receipt loaded a day after the
+        # first restore is refused.
+        through = populated_history.eligible_through_ms(receipt['history']) / 1000
+        fresh_copy.loaded(receipt, self.fresh, profile, source, ('rerun-ns', 'rerun-pg'), through + 86400,
+                          clock=lambda: self.now_ms / 1000)
         with self.assertRaisesRegex(ValueError, 'OUTSIDE_CLINICAL_WINDOW'):
-            fresh_copy.loaded(receipt, self.fresh, profile, source, ('rerun-ns', 'rerun-pg'), self.now_ms / 1000 + 22 * 3600 + 1,
-                              clock=lambda: self.now_ms / 1000)
+            fresh_copy.loaded(receipt, self.fresh, profile, source, ('rerun-ns', 'rerun-pg'), through + 3600,
+                              clock=lambda: through + 1)
         with self.assertRaisesRegex(rerun_snapshot.Refused, 'CANDIDATE'):
             rerun_snapshot.receipt(manifest, ('n', 'p'), dict(source, deploy='0' * 40), start, timings)
         with self.assertRaisesRegex(rerun_snapshot.Refused, 'EVALUATOR_START'):

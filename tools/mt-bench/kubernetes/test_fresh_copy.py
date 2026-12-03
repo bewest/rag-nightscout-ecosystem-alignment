@@ -95,8 +95,12 @@ class FreshCopyTests(unittest.TestCase):
                 self.validate(dict(self.receipt, **{key:value}))
         with self.assertRaisesRegex(ValueError,'FRESH_COPY_RECEIPT'):
             self.validate(self.receipt, ('namespace-uid', 'recreated-postgres'))
+        # maintainer ruling 2026-12-04 (execution log): the 24 h bound is judged at load entry, not at the run's end: a run that ends after the window is admitted; a restore that finishes after it is refused.
+        through = populated_history.eligible_through_ms(self.receipt['history'])/1000
+        self.validate(self.receipt, until=through+86400)
         with self.assertRaisesRegex(ValueError,'OUTSIDE_CLINICAL_WINDOW'):
-            self.validate(self.receipt, until=populated_history.eligible_through_ms(self.receipt['history'])/1000+1)
+            fresh_copy.loaded(self.receipt, self.options, self.profile, self.source, self.uids, through+3600,
+                              clock=lambda: through+1)
 
     def test_native_gate_requires_the_whole_roster(self):
         sample = {'readAtMs': 5000, 'tenants': 10000, 'pending': 0, 'overdue': 0}

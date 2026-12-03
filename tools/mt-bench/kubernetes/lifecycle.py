@@ -301,7 +301,8 @@ def attach(*args):
         point = args[-1] if args else 'load'
         put('controller-attach-' + point + '.json', {'pod': os.environ['NS_CAMPAIGN_POD'], 'allocation': scope})
         controller_attach.run(argv, env, max(1, int(work-time.time())-6),
-                              lambda result: put('controller-exit-' + point + '.json', result))
+                              lambda result: put('controller-exit-' + point + '.json', result),
+                              (live/'points'/args[-1] if args else live)/'phase-failure.json')
         return
     put('native-unit.json', {'unit': native_scope})
     command(['systemd-run','--user','--scope','--quiet','--unit='+native_scope,
