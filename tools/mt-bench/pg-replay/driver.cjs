@@ -50,8 +50,14 @@ function quantile (h, q) {
 // ---- value rehydration and substitution
 const ISO = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})/g;
 const UUIDRE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
-const HEX24 = /\b[0-9a-f]{24}\b/g;
+const HEX24 = /(?<![0-9a-f])[0-9a-f]{24}(?![0-9a-f])/g; // also after a bytea \\x prefix
+// JSON parameters (lean row batches) carry epoch-millisecond times as numbers (date, srv_modified, created_ms): moved
+// with the ISO times, so a replayed row is new rather than an ON CONFLICT no-op on the captured (tenant, date, type).
+const EPOCH_MS_IN_JSON = /([:\[,]\s*)(1\d{12})(?=\s*[,\]}])/g;
 function shiftIso (text, shiftMs, lo, hi) {
+  if (text.length > 1 && (text[0] === '[' || text[0] === '{')) {
+    text = text.replace(EPOCH_MS_IN_JSON, (m, pre, n) => { const t = Number(n); return t >= lo && t <= hi ? pre + String(t + shiftMs) : m; });
+  }
   return text.replace(ISO, m => { const t = Date.parse(m); if (!(t >= lo && t <= hi)) return m;
     const s = new Date(t + shiftMs).toISOString(); return m.endsWith('Z') ? s : s; });
 }
@@ -59,8 +65,18 @@ function makeContext (sample, target, nowMs) {
   // One transaction instance: the source tenant's ids become the target's; times move by now - capture time; fresh
   // identifiers are consistent inside the instance.
   const shiftMs = nowMs - sample.t0Ms;
-  return { sample, target, shiftMs, fresh: new Map(), results: [],
+  return { sample, target, shiftMs, fresh: new Map(), results: [], labels: new Map(),
     lo: T.window.loMs, hi: T.window.hiMs };
+}
+// templates.py marks lean row label ids as "@@label:<n>@@" (T.labels[n] = [kind, value]); unresolved: null (no label).
+const LABEL_MARK = /"@@label:(\d+)@@"/g;
+function relabel (ctx, v) {
+  if (v && typeof v === 'object' && !Buffer.isBuffer(v) && !(v instanceof Date)) {
+    const text = JSON.stringify(v);
+    return text.includes('@@label:') ? JSON.parse(relabel(ctx, text)) : v;
+  }
+  if (typeof v !== 'string' || !v.includes('@@label:')) return v;
+  return v.replace(LABEL_MARK, (m, n) => { const l = T.labels && T.labels[Number(n)]; return (l && (ctx.labels.get(l[0] + '\u0000' + l[1]) || (ctx.target.labels && ctx.target.labels[Number(n)]))) || 'null'; });
 }
 function freshFor (ctx, value) {
   let v = ctx.fresh.get(value);
@@ -125,6 +141,25 @@ async function roster (admin) {
   return tenants;
 }
 
+// Lean rows name labels by per-installation id. The services intern a tenant's labels once and cache the ids, so most
+// captured writes carry ids without interning them in the unit; the replay interns T.labels for every roster tenant
+// at setup (the state a running stack reaches after its first writes) and resolves each marker from that table.
+async function internLabels (admin, tenants) {
+  const labels = T.labels || [];
+  if (!labels.length) return 0;
+  const fn = '"' + (config.storageKeysNamespace || 'nsdemo_storagekeys') + '".intern_storage_label';
+  const kinds = labels.map(l => l[0]); const values = labels.map(l => l[1]);
+  const started = Date.now();
+  for (const t of tenants) {
+    await admin.query('BEGIN');
+    await admin.query("SELECT set_config('app.current_tenant_id', $1, true)", [t.id]);
+    const r = await admin.query('SELECT ' + fn + '(k, v)::text AS id FROM unnest($1::text[], $2::text[]) WITH ORDINALITY AS x(k, v, n) ORDER BY n', [kinds, values]);
+    await admin.query('COMMIT');
+    t.labels = r.rows.map(row => row.id);
+  }
+  return { labels: labels.length, tenants: tenants.length, seconds: (Date.now() - started) / 1000 };
+}
+
 async function setPasswords (admin) {
   const out = {};
   for (const login of Object.keys(T.logins)) {
@@ -154,9 +189,10 @@ async function main () {
   await admin.connect();
   const tenantsAll = await roster(admin);
   const passwords = await setPasswords(admin);
+  const labelled = await internLabels(admin, tenantsAll);
   await admin.end();
   const absent = Object.entries(passwords).filter(([, v]) => v === 'ROLE_ABSENT').map(([k]) => k);
-  write('setup.json', { at: Date.now(), tenants: tenantsAll.length, absentLogins: absent, kinds: T.kinds.length, workers: W });
+  write('setup.json', { at: Date.now(), tenants: tenantsAll.length, absentLogins: absent, kinds: T.kinds.length, workers: W, labelled });
   if (absent.length && !config.allowAbsentLogins) throw new Error('PGREPLAY_LOGIN_ABSENT:' + absent.join(','));
   const maxTenants = Math.max(...config.points.map(p => p.tenants));
   if (tenantsAll.length < maxTenants) throw new Error('PGREPLAY_ROSTER_SHORT:' + tenantsAll.length + '<' + maxTenants);
@@ -251,9 +287,12 @@ function runPoint (point, tenants, kinds, pools, w) {
           const st = k.statements[i];
           if (st.gapUs >= 1000 && i > 0) await new Promise(r => setTimeout(r, Math.min(st.gapUs, 200000) / 1000));
           const values = st.params.map((spec, j) => param(ctx, spec, sample.params[i][j], st));
-          const text = sample.tenant ? st.text.split(sample.tenant.id).join(target.id) : st.text;
-          const r = await client.query({ text, values });
+          // templates.py masks the unit tenant's id in statement text as <uuid> (set_config literals in simple-protocol strings)
+          const text = (sample.tenant ? st.text.split(sample.tenant.id).join(target.id) : st.text).split('<uuid>').join(target.id);
+          const r = await client.query({ text, values: values.map(v => relabel(ctx, v)) });
           ctx.results[i] = r.rows && r.rows[0] ? r.rows[0] : null;
+          // The unit's own label interning (kind, label, id rows): lean row JSON markers resolve to these ids.
+          if (st.text.includes('intern_storage_label') && r.rows) for (const row of r.rows) if (row.kind && row.id) ctx.labels.set(row.kind + '\u0000' + row.label, String(row.id));
           ks.stmts++; ks.rows += r.rowCount || 0;
         }
       } catch (e) {

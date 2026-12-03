@@ -11,7 +11,8 @@ spec:
   containers:
   - name: driver
     image: @TOOLS_IMAGE@
-    command: [sh, -c, '(grep -m1 "model name" /proc/cpuinfo; nproc) > /out/cpu-model.txt; node --max-old-space-size=4096 /opt/pgscale/driver.cjs /run/pgscale/driver-config.json; echo DRIVER_EXIT $?; sleep 86400']
+    # converge-db.cjs first: the deploy bootstrap's database step (grants, role-scoped policies) on the restored fixture.
+    command: [sh, -c, '(grep -m1 "model name" /proc/cpuinfo; nproc) > /out/cpu-model.txt; PGREPLAY_ADMIN_URL="postgres://postgres:$(cat /run/pg/password)@pg:5432/nightscout_compose_test" node /opt/pgscale/converge-db.cjs nsdemo_storagekeys > /out/converge.json 2>&1 || { echo CONVERGE_FAILED; sleep 86400; exit 1; }; node --max-old-space-size=4096 /opt/pgscale/driver.cjs /run/pgscale/driver-config.json; echo DRIVER_EXIT $?; sleep 86400']
     resources: {requests: {cpu: "12", memory: 24Gi}}
     volumeMounts:
     - {name: out, mountPath: /out}

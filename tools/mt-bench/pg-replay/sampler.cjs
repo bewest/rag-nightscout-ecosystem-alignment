@@ -31,7 +31,7 @@ const STATS = `SELECT json_build_object(
 ) AS s`;
 const STATEMENTS = `SELECT r.rolname AS role, s.queryid::text AS queryid, s.toplevel, s.calls, s.total_exec_time AS "execMs", s.rows,
   s.shared_blks_hit AS hit, s.shared_blks_read AS read, s.blk_read_time AS "readMs", s.temp_blks_written AS temp,
-  s.wal_bytes::text AS "walBytes", s.wal_fpi AS "walFpi", left(s.query, 400) AS query
+  s.wal_bytes::text AS "walBytes", s.wal_fpi AS "walFpi", left(regexp_replace(s.query, '(PASSWORD\\s+)''(?:[^'']|'''')*''', '\\1''?''', 'gi'), 400) AS query
   FROM pg_stat_statements s JOIN pg_roles r ON r.oid = s.userid WHERE s.dbid = (SELECT oid FROM pg_database WHERE datname = current_database())`;
 
 async function main () {

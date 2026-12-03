@@ -43,20 +43,61 @@ def norm(text, cut=None):
     t = re.sub(r"'(?:[^']|'')*'", '?', text)
     t = re.sub(r'\$\d+', '?', t)
     t = re.sub(r'\b\d+(?:\.\d+)?\b', '?', t)
+    t = re.sub(r'\b(?:true|false|null)\b', '?', t, flags=re.I)  # pg_stat_statements jumbles these as constants too
     t = re.sub(r'\s+', ' ', t).strip().lower()
     return t[:cut] if cut else t
 
 
-def load_capture(path):
+def load_capture(path, since_ms=0, rename=()):
     rows = []
     for f in sorted(glob.glob(path + '/capture-*.jsonl')):
         with open(f) as stream:
             for line in stream:
                 try:
-                    rows.append(json.loads(line))
+                    r = json.loads(line)
                 except ValueError:
-                    pass  # a line cut by the container stop
+                    continue  # a line cut by the container stop
+                if r['t0'] // 1000 >= since_ms:
+                    for old, new in rename:  # the capture stack's schema names that differ from the target's
+                        if r.get('text') and old in r['text']:
+                            r['text'] = r['text'].replace(old, new)
+                    rows.append(r)
     return rows
+
+
+def parts(text):
+    """The statements of one simple-protocol query string (node-postgres sends 'BEGIN ...;WITH ...;COMMIT' as one query
+    when it has no parameters; pg_stat_statements counts each part). Splits on ';' outside quotes and comments."""
+    out, cur, i, n = [], [], 0, len(text)
+    while i < n:
+        ch = text[i]
+        if ch in "'\"":
+            j = i + 1
+            while j < n:
+                if text[j] == ch:
+                    if j + 1 < n and text[j + 1] == ch:
+                        j += 2
+                        continue
+                    break
+                j += 1
+            cur.append(text[i:j + 1]); i = j + 1; continue
+        if ch == '$':
+            m = re.match(r'\$[A-Za-z_]*\$', text[i:])
+            if m:
+                end = text.find(m.group(0), i + len(m.group(0)))
+                end = n if end < 0 else end + len(m.group(0))
+                cur.append(text[i:end]); i = end; continue
+        if text.startswith('--', i):
+            j = text.find('\n', i); j = n if j < 0 else j
+            cur.append(text[i:j]); i = j; continue
+        if text.startswith('/*', i):
+            j = text.find('*/', i + 2); j = n if j < 0 else j + 2
+            cur.append(text[i:j]); i = j; continue
+        if ch == ';':
+            out.append(''.join(cur)); cur = []; i += 1; continue
+        cur.append(ch); i += 1
+    out.append(''.join(cur))
+    return [x.strip() for x in out if x.strip()]
 
 
 def units(rows):
@@ -70,16 +111,57 @@ def units(rows):
             if r.get('error'):
                 cur = None  # a failed statement ends the unit; the unit is dropped
                 continue
-            if TXN_BEGIN.match(r['text']):
-                cur = [r]
+            ps = parts(r['text']) if r['text'] else ['']
+            if TXN_BEGIN.match(ps[0]):
+                if len(ps) > 1 and TXN_END.match(ps[-1]):
+                    cur = None
+                    yield [r]  # the whole transaction in one query string
+                else:
+                    cur = [r]
                 continue
             if cur is not None:
                 cur.append(r)
-                if TXN_END.match(r['text']):
+                if TXN_END.match(ps[-1]):
                     yield cur
                     cur = None
                 continue
             yield [r]
+
+
+LABEL_COLUMNS = {'device': 'device', 'type': 'type', 'direction': 'direction', 'entered_by': 'enteredBy',
+                 'event_type': 'eventType'}
+
+
+def mark_labels(value, label_of, label_list, label_index):
+    """Lean rows carry per-installation label ids (storage_labels.label_key) in their JSON; the capture database's ids
+    mean nothing in the fixture. Each id becomes the marker "@@label:<n>@@" (n indexes templates.labels, [kind, value]);
+    the driver puts in the id the replayed unit's own intern_storage_label statement returned for that kind and value."""
+    raw = value['json'] if isinstance(value, dict) and 'json' in value else value
+    if not isinstance(raw, str) or '[' not in raw[:2]:
+        return value
+    try:
+        doc = json.loads(raw)
+    except ValueError:
+        return value
+    if not isinstance(doc, list) or not any(isinstance(o, dict) for o in doc):
+        return value
+    changed = False
+    for o in doc:
+        if not isinstance(o, dict):
+            continue
+        for col, kind in LABEL_COLUMNS.items():
+            v = o.get(col)
+            if isinstance(v, int) and v in label_of and label_of[v][0] == kind:
+                key = label_of[v]
+                if key not in label_index:
+                    label_index[key] = len(label_list)
+                    label_list.append(list(key))
+                o[col] = '@@label:%d@@' % label_index[key]
+                changed = True
+    if not changed:
+        return value
+    text = json.dumps(doc, separators=(',', ':'))
+    return {**value, 'json': text} if isinstance(value, dict) else text
 
 
 def flat_strings(value):
@@ -115,6 +197,11 @@ def main():
     ap.add_argument('--exclude-roles', default='postgres', help='logins never replayed (the observer)')
     ap.add_argument('--out', required=True)
     ap.add_argument('--report')
+    ap.add_argument('--since-ms', type=int, default=0, help='capture rows before this epoch ms are ignored (seeding)')
+    ap.add_argument('--labels', help='TSV label_key<TAB>kind<TAB>value of the capture database (storage_labels): lean '
+                    'row label ids in replayed JSON become markers the driver resolves from the unit\'s own interning')
+    ap.add_argument('--rename', default='nsdemo_storage_keys=nsdemo_storagekeys',
+                    help='old=new[,old=new]: schema names of the capture stack renamed to the target layout')
     a = ap.parse_args()
 
     roster = {t['id'].lower(): t for t in json.load(open(a.roster))}
@@ -123,7 +210,14 @@ def main():
         p = line.split()
         if len(p) == 2:
             keys[p[0].lower()] = int(p[1])
-    rows = load_capture(a.capture)
+    label_of = {}
+    if a.labels:
+        for line in open(a.labels):
+            p = line.rstrip('\n').split('\t')
+            if len(p) == 3 and p[0].isdigit():
+                label_of[int(p[0])] = (p[1], p[2])
+    label_list, label_index = [], {}
+    rows = load_capture(a.capture, a.since_ms, [tuple(x.split('=', 1)) for x in a.rename.split(',') if x])
     lo = min(r['t0'] for r in rows) // 1000 - 3 * 86400000 * 400  # history reaches back up to the deep slice's year
     hi = max(r['t0'] for r in rows) // 1000 + 86400000
     cap_lo = min(r['t0'] for r in rows) // 1000
@@ -142,9 +236,9 @@ def main():
                 for s in flat_strings(p):
                     found.update(m.lower() for m in UUID.findall(s))
         tenants = [t for t in found if t in roster]
-        if len(tenants) > 1:
-            continue  # a multi-tenant unit (a sweep naming several tenants) is not replayable per tenant
-        tenant = tenants[0] if tenants else None
+        # A unit naming several tenants (a sweep over a tenant list) is replayed as captured, a global unit; its
+        # tenants are the capture stack's first ordinals, which the fixture shares (same roster seed).
+        tenant = tenants[0] if len(tenants) == 1 else None
         texts = tuple(UUID.sub('<uuid>', r['text']) if tenant and tenant in r['text'].lower() else r['text'] for r in u)
         sig = (login, texts)
         k = kinds.setdefault(sig, {'login': login, 'texts': texts, 'units': [], 'tenants': collections.Counter()})
@@ -206,10 +300,17 @@ def main():
                                'norm': norm(text)})
         samples = []
         for tenant, u in picked:
+            params = [r['params'] for r in u]
+            if label_of:
+                params = [[mark_labels(v, label_of, label_list, label_index) for v in ps] for ps in params]
             samples.append({'tenant': {'id': tenant, 'cls': roster[tenant].get('cls', 'looping')} if tenant else None,
-                            't0Ms': u[0]['t0'] // 1000, 'params': [r['params'] for r in u]})
-        anchor = next((t for t in texts if not re.match(r'^\s*(BEGIN|COMMIT|ROLLBACK|START|END|SET)\b', t, re.I)), texts[0])
-        out_kinds.append({'id': 'k%03d' % n, 'login': login, 'cls': klass(login, anchor), 'units': len(all_units),
+                            't0Ms': u[0]['t0'] // 1000, 'params': params})
+        flat = [x for t in texts for x in (parts(t) or [t])]
+        # the kind's class: its heaviest statement's group (write, then data or window read, then the rest)
+        groups = [klass(login, t) for t in flat]
+        rank = lambda g: 0 if 'write' in g else 1 if ('data read' in g or 'window read' in g) else 2 if 'transaction control' not in g else 3
+        kind_cls = min(groups, key=rank)
+        out_kinds.append({'id': 'k%03d' % n, 'login': login, 'cls': kind_cls, 'units': len(all_units),
                           'sourceTenants': len([t for t in k['tenants'] if t]), 'statements': statements, 'samples': samples,
                           'captureMs': [statistics.median([(u[-1]['t1'] - u[0]['t0']) / 1000 for _, u in picked])]})
 
@@ -254,12 +355,14 @@ def main():
     unmatched_capture = collections.Counter()
     for j, k in enumerate(out_kinds):
         for st in k['statements']:
-            c = class_of(k['login'], st['text'])
-            st['class'] = None if c is None else '%s|%s' % c
-            if c is None:
-                unmatched_capture[(k['login'], st['norm'][:100])] += 1
-            else:
-                A[index[c], j] += 1
+            st['classes'] = []
+            for part in parts(st['text']) or [st['text']]:
+                c = class_of(k['login'], part)
+                st['classes'].append(None if c is None else '%s|%s' % c)
+                if c is None:
+                    unmatched_capture[(k['login'], norm(part)[:100])] += 1
+                else:
+                    A[index[c], j] += 1
     b = np.array([target[c]['calls'] for c in classes])
     w = 1.0 / np.sqrt(b + 1.0)
     rates, _ = nnls(A * w[:, None], b * w, maxiter=50 * A.shape[1])
@@ -271,7 +374,7 @@ def main():
     logins = collections.Counter()
     occupancy = collections.Counter()  # connections busy per 1,000 tenants (rate x captured unit duration)
     for k in kept:
-        logins[k['login']] += k['ratePer3kPerS'] * len(k['statements'])
+        logins[k['login']] += k['ratePer3kPerS'] * sum(len(parts(st['text']) or [1]) for st in k['statements'])
         occupancy[k['login']] += k['ratePerTenantPerS'] * 1000 * k['captureMs'][0] / 1000
     total = sum(logins.values()) or 1.0
 
@@ -294,7 +397,7 @@ def main():
                           'execShare': covered_exec / all_exec if all_exec else None,
                           'targetCallsPerS': all_calls, 'fittedCallsPerS': float(fitted.sum())}
     report['unmatchedCapture'] = [{'login': l, 'text': t, 'n': n} for (l, t), n in unmatched_capture.most_common(40)]
-    templates = {'version': 1, 'window': {'loMs': lo, 'hiMs': hi}, 'targetTenants': a.tenants,
+    templates = {'version': 1, 'labels': label_list, 'window': {'loMs': lo, 'hiMs': hi}, 'targetTenants': a.tenants,
                  'logins': {l: {'share': v / total, 'occupancyPer1k': occupancy[l],
                                  'poolPer1k': max(1.0, CONNECTIONS_PER_1K * v / total, 2 * occupancy[l])} for l, v in logins.items()},
                  'kinds': kept}
