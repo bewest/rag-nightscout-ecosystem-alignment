@@ -297,7 +297,10 @@ class RunVerdict(unittest.TestCase):
         paths = result['gates']['clinicalDeadline']['paths']
         self.assertTrue(paths['deliveredFrame']['t4SegmentLate'])
         self.assertEqual(paths['deliveredFrame']['segment']['maxMs'], 293900)
-        self.assertEqual(result['gates']['clinicalDeadline']['reportedT4']['catchupAlarms']['late'], 3)
+        self.assertEqual(paths['catchupAlarms']['late'], 3)
+        # a catch-up alarm never handed off by drain end fails
+        self.signal['catchupAlarms'] = {'verdict': 'FAIL', 'tenants': 20, 'handedOff': 19, 'late': 0, 'missing': 1}
+        self.assertEqual(self.gates()[1]['clinicalDeadline'], 'FAIL')
 
     def test_an_input_never_matched_in_the_segment_stays_unmeasured(self):
         self.signal['stageSplit']['stages']['acceptedToDeliveredFrame']['segment']['unmatched'] = 1

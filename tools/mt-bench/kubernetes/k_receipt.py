@@ -601,6 +601,15 @@ def stage_gate(stage):
                and stage['segment']['maxMs'] >= k_instr.DEADLINE_MS else {})}
 
 
+def catchup_gate(alarms):
+    """Post-restore catch-up alarms (C5(1)): lateness is a T4 signal, reported with its figures and never a FAIL; an alarm
+    never handed off by drain end fails."""
+    out = {k: v for k, v in alarms.items() if k in ('verdict', 'reason', 'tenants', 'handedOff', 'late', 'missing', 'latenessMs')}
+    if out.get('verdict') == 'FAIL':
+        out['verdict'] = 'FAIL' if out.get('missing') else 'PASS'
+    return out
+
+
 def recovered_ms(signal):
     """When the planned restart's recovery ended, in epoch ms, measured: the later of the last role's settle
     (restartSegment.restartEndedAt) and every restarted realtime Pod's priming end (realtimeCpuPerRead.priming). None
@@ -705,12 +714,10 @@ def c5(case_dir, load, signal, case):
              'probeDelivered': {'verdict': probe.get('verdict', 'UNMEASURED'), 'counts': probe.get('counts'), 'maxMs': probe.get('maxMs'),
                                 'httpMaxMs': ((probe.get('transports') or {}).get('http') or {}).get('maxMs'),
                                 't4': {name: (t.get('t4') or {}) for name, t in (probe.get('transports') or {}).items()}},
+             'catchupAlarms': catchup_gate(signal.get('catchupAlarms') or unmeasured('no catchupAlarms')),
              'outputAtDrain': clinical}
-    # Catch-up alarms after a restore are T4 (C5(1)): reported beside the gate, never part of it.
-    t4_alarms = {k: v for k, v in (signal.get('catchupAlarms') or unmeasured('no catchupAlarms')).items()
-                 if k in ('verdict', 'reason', 'tenants', 'handedOff', 'late', 'missing', 'latenessMs')}
     deadline = {'verdict': worst(*(p.get('verdict') for p in paths.values())), 'deadlineMs': k_instr.DEADLINE_MS, 'paths': paths,
-                'reportedT4': {'catchupAlarms': t4_alarms}}
+                }
 
     durable = ((outcomes or {}).get('documentCounts') or {}).get('durable') or {}
     breaches = component('isolation').get('codes') or []
