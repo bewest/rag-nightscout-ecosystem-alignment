@@ -455,6 +455,22 @@ finally:
     cleaning=True
     rpc=[tool/'kubectl','--context',ctx,'--request-timeout=170s']  # `delete --wait` holds one request
     cleanup_errors=[]
+    if cfg.get('rerunCapture') and (live/'rerun-snapshot-cut.json').is_file() and nsuid:
+        # rerun_snapshot.py: the snapshots cut at LOADED become the retained capture before the namespace goes. A run
+        # stopped after LOADED keeps it too (a rerun is for exactly that). A failure is recorded, never the run's verdict.
+        import re, rerun_snapshot
+        try:
+            cut=read(live/rerun_snapshot.CUT)
+            if cut.get('status')!='CUT':
+                raise RuntimeError('K8S_RERUN_SNAPSHOT_NOT_CUT')
+            owned()
+            fields=rerun_snapshot.provenance(e,cfg,read(d/'inventory.json'),cut['receipt'],cut.get('catchupAlarms'))
+            done=rerun_snapshot.finish(k,ns,rid,cfg['rerunCapture'],fields,min(cleanup-180,time.time()+1200))
+            put(rerun_snapshot.FINISHED,dict(done,status='CAPTURED',cutAtMs=cut['cutAtMs'],finishedAt=timestamp()))
+        except Exception as error:
+            code=str(error)
+            put(rerun_snapshot.FINISHED,{'status':'FAILED','time':timestamp(),
+                'code':code if re.fullmatch(r'K8S_[A-Z0-9_]{1,100}',code) else type(error).__name__})
     try:
         if nsuid and current != 'create-namespace':
             owned()

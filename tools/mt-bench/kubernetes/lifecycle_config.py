@@ -17,7 +17,8 @@ FIELDS = {'version','caseDirectory','instrumentDirectory','alignmentCommit','can
           'toolsDirectory','snapshotDirectory','cacheAbsence','runTemplate','coreRepository',
           'k6','readonlyGuard','observerScript','nativeLimits','primerConcurrency','edgePort','pullSecretCommand','inputs',
           'startupWindowPreflight','primerOptionsPreflight',
-          'populationCeilingPreflight','schedulerPlacement','capturedSourceCommit','fixture','loadPoints','freshCopy','stageBounds'}
+          'populationCeilingPreflight','schedulerPlacement','capturedSourceCommit','fixture','loadPoints','freshCopy','stageBounds',
+          'rerunCapture'}
 STAGES = ('namespace','cluster-trust','foundation','stores','provision','private-admin','primer','serving')
 
 def need(ok, code):
@@ -110,13 +111,21 @@ def fixture_config(path, capture=False):
             need(False, 'STAGE_BOUNDS')
     if 'freshCopy' in c:
         import fresh_copy
-        need(scheduler and 'fixture' not in c, 'FRESH_COPY_SCOPE')
+        # A rerun (rerun_snapshot.py) restores the first run's snapshot in place of the COPY Job and keeps its options.
+        need(scheduler and ('fixture' not in c or (c['fixture'].get('rerun') and c['fixture']['mode'] == 'restore')),
+             'FRESH_COPY_SCOPE')
         fresh_copy.validate(c['freshCopy'], m['profile'], e['namespace'].removesuffix(e['runId']))
         need(pre['identity']['fixture']['mode'] == 'fresh-copy', 'FRESH_COPY_PREFLIGHT')
         claims = d/'stages/fresh-copy-claims.json'
         need(claims.is_file(), 'FRESH_COPY_CLAIMS')
         files.append(claims)
-    if c.get('fixture', {}).get('mode') == 'restore':
+    if 'rerunCapture' in c:
+        target = c['rerunCapture']
+        need('freshCopy' in c and 'fixture' not in c and isinstance(target, dict) and target.get('mode') == 'seed'
+             and target.get('snapshotClass') and Path(target.get('directory', '')).is_absolute()
+             and (d/'stages/fixture-snapshots.json').is_file(), 'RERUN_CAPTURE')
+    if c.get('fixture', {}).get('mode') == 'restore' and not c['fixture'].get('rerun'):
+        # A rerun's identity is its candidate, key and window (rerun_snapshot.choose), checked before the case is made.
         import fixture_copy
         fixture_copy.check_history_source(c['fixture'], m['profile']['history'], fixture_copy.read_manifest(c['fixture']['directory']))
     if 'loadPoints' in c:

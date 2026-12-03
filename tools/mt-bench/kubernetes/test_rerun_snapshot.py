@@ -1,0 +1,282 @@
+"""Same-day snapshot reruns (rerun_snapshot.py): the first run's capture at LOADED, the rerun's lookup and window, and
+the rerun's restore receipt. Offline: kubectl is a fake."""
+import base64
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+import campaign
+import fixture_copy
+import fresh_copy
+import k_receipt
+import populated_history
+import rerun_snapshot
+import fixture_catalog
+
+HOUR_MS = 3_600_000
+
+
+class Kube:
+    """Answers the calls fixture_copy.create/capture and campaign.sync_catalog make."""
+
+    def __init__(self, namespace):
+        self.ns, self.calls, self.objects = namespace, [], {}
+
+    def __call__(self, args, body=None):
+        self.calls.append(list(args))
+        if args[0] == 'create':
+            meta = body['metadata']
+            self.objects[meta['name']] = body
+            return json.dumps({'kind': body['kind'], 'metadata': dict(meta, uid='uid-' + meta['name'])}).encode()
+        if args[:2] == ['get', 'volumesnapshot']:
+            return json.dumps({'status': {'readyToUse': True, 'boundVolumeSnapshotContentName': 'content-' + args[2],
+                                          'restoreSize': '10Gi'}}).encode()
+        if args[0] == 'patch':
+            return b''
+        if args[:2] == ['get', 'volumesnapshotcontent']:
+            return json.dumps({'spec': {'deletionPolicy': 'Retain', 'driver': 'dobs.csi.digitalocean.com'},
+                               'status': {'snapshotHandle': 'handle-' + args[2]}}).encode()
+        if args[:2] == ['get', 'secrets']:
+            return json.dumps({'items': [{'metadata': {'name': 'ns-postgres-password'}, 'type': 'Opaque', 'data': {'p': 'eA=='}},
+                                         {'metadata': {'name': 'unrelated'}, 'type': 'Opaque', 'data': {}}]}).encode()
+        raise AssertionError(args)
+
+
+class RerunSnapshotTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.anchor = 1795638900000   # on the 5-minute grid
+        self.now_ms = self.anchor + 2 * HOUR_MS
+        self.candidate = {'appImageId': 'sha256:' + 'a' * 64, 'postgresImageId': 'sha256:' + 'b' * 64,
+                          'coreCommit': 'c' * 40, 'deployCommit': 'd' * 40, 'app': 'registry.test/app@sha256:' + 'a' * 64}
+        self.image = 'registry.test/builder@sha256:' + '1' * 64
+        self.fresh = dict(image=self.image, imageId='sha256:' + '1' * 64, streams=4, loadSeconds=1440, millicpu=1600,
+                          memoryMiB=768, postgresGiB=10, storageClass='do-block-storage')
+        history = populated_history.default_spec(populated_history.MODE_LOOPING_V2, self.anchor)
+        self.source = {'core': 'c' * 40, 'deploy': 'd' * 40, 'harness': 'e' * 40}
+        self.receipt = dict(version=1, status='LOADED', history=history, source=self.source,
+                            namespaceUid='first-ns', postgresPodUid='first-pg', streams=4, image=self.image,
+                            observedImageId='containerd://sha256:' + '1' * 64, tenants=200, seededTenants=200,
+                            dataChecksums='on', documents=400, catalogue={'entries': 'matched'},
+                            collections={name: {'documents': 100, 'witnesses': 200, 'sha256': '1' * 64,
+                                                'contentSha256': '2' * 64, 'copySeconds': 2, 'indexSeconds': 1,
+                                                'indexes': ['selected']} for name in fresh_copy.COLLECTIONS},
+                            jobSeconds=95.7, loadSeconds=87.3, jobRetired=True, pendingAtMs=self.anchor + 1000,
+                            fixture={'manifestSha256': '3' * 64, 'shiftMs': 600000},
+                            isolation={'populatedControl': True, 'unboundRows': 0, 'foreignRows': 0})
+        self.data_key = fixture_catalog.key(tenants=200, postgres_major=16, transport='writer-driven',
+                                            history=dict(history, anchorUnixMs=self.anchor - 5))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def capture(self, run_id='r6snap-ladder-a1'):
+        """The first run: cut at LOADED, then finish with the unchanged fixture_copy.capture."""
+        key = rerun_snapshot.key(self.data_key, self.candidate)
+        captures = self.root / 'captures'
+        captures.mkdir(exist_ok=True)
+        target = dict(rerun_snapshot.capture_target(captures / run_id, self.fresh, 'do-block-storage'), key=key)
+        kube = Kube('ns-synth-' + run_id)
+        snapshots = {'items': [{'kind': 'VolumeSnapshot', 'metadata': {'name': name, 'namespace': kube.ns}}
+                               for name in fixture_copy.SNAPSHOTS.values()]}
+        cut = rerun_snapshot.cut(kube, kube.ns, snapshots, lambda: self.now_ms / 1000)
+        self.assertEqual((cut['status'], len(cut['objects'])), ('CUT', 4))
+        environment = {'tenantCount': 200, 'images': {'app': self.candidate['app'], 'postgres': 'registry.test/pg@sha256:' + 'b' * 64}}
+        control = {'candidate': self.candidate, 'alignmentCommit': 'f' * 40, 'rerunCapture': target}
+        fields = rerun_snapshot.provenance(environment, control, {'inputTransport': 'writer-driven', 'slices': {'evaluator': 2}},
+                                           self.receipt, {'spec': {'share': 0.1}, 'tenants': ['t1']})
+        done = rerun_snapshot.finish(kube, kube.ns, run_id, target, fields, float('inf'))
+        # finish creates nothing more: the snapshots are the ones cut at LOADED.
+        self.assertEqual(sum(1 for c in kube.calls if c[0] == 'create'), 4)
+        return key, target, done, kube
+
+    def test_capture_round_trip_through_the_catalogue(self):
+        key, target, done, kube = self.capture()
+        manifest = fixture_copy.read_manifest(target['directory'])
+        self.assertEqual(manifest['rerun']['candidate'], rerun_snapshot.candidate_of(self.candidate))
+        self.assertEqual(manifest['rerun']['restore'], self.receipt)
+        self.assertEqual(manifest['key'], key)
+        self.assertEqual(json.loads((Path(target['directory']) / fixture_copy.SECRETS).read_bytes())[0]['name'], 'ns-postgres-password')
+        self.assertEqual(done['sizes']['postgres'], '10Gi')
+        # Published as the two catalogue objects; a later controller syncs and finds it by key.
+        digest = fixture_catalog.digest(key)
+        objects = campaign.catalog_objects(digest, {'key': key}, rerun_snapshot.catalog_record(target['directory'], 'r6snap-ladder-a1'))
+        self.assertNotIn(campaign.CAMPAIGN_LABEL, objects[0]['metadata']['labels'])   # survives the campaign's close
+        cm, secret = objects
+
+        def call(argv, data=None):
+            if argv[-3:] == ['configmap', '-l', 'app.kubernetes.io/name=fixture-catalog'] or 'configmap' in argv:
+                return json.dumps({'items': [cm]})
+            return json.dumps(secret)
+        catalog = fixture_catalog.Catalog(campaign.sync_catalog(call, self.root / 'synced'))
+        record = catalog.lookup(key, 'kubernetes')
+        self.assertEqual(record['identity']['fixtureId'], 'r6snap-ladder-a1')
+        mode, found = rerun_snapshot.choose({'snapshotClass': 'do-block-storage', 'from': 'r6snap-ladder-a1'}, record,
+                                            self.candidate, self.image, self.now_ms, 3600)
+        self.assertEqual(mode, 'restore')
+        self.assertEqual(found['window']['eligibleThroughUnixMs'], self.anchor + populated_history.MAX_STALE_4W_MS)
+        # The restore path's own check accepts the capture as a keyed restore of this case.
+        fixture_copy.check_restore(found['manifest'], 200, environment_pg(), key=key)
+
+    def test_key_is_the_data_spec_under_one_candidate(self):
+        key = rerun_snapshot.key(self.data_key, self.candidate)
+        self.assertNotIn('anchorUnixMs', key['history'])
+        self.assertRegex(key['seed'], fixture_catalog.SEED)
+        self.assertEqual(fixture_catalog.key(**{'tenants': 200, 'postgres_major': 16, 'transport': 'writer-driven',
+                                                'seed': key['seed'], 'history': key['history']}), key)
+        other = rerun_snapshot.key(self.data_key, dict(self.candidate, appImageId='sha256:' + '9' * 64))
+        self.assertNotEqual(fixture_catalog.digest(key), fixture_catalog.digest(other))
+        self.assertNotEqual(fixture_catalog.digest(key), fixture_catalog.digest(self.data_key))
+
+    def test_choose_refusals(self):
+        spec = {'snapshotClass': 'do-block-storage'}
+        self.assertEqual(rerun_snapshot.choose(spec, None, self.candidate, self.image, self.now_ms, 3600), ('capture', None))
+        key, target, _, _ = self.capture()
+        record = {'directory': target['directory']}
+        cases = [
+            (spec, record, self.candidate, self.image, 3600, 'EXISTS'),
+            (dict(spec, **{'from': 'r6snap-ladder-a1'}), None, self.candidate, self.image, 3600, 'MISSING'),
+            (dict(spec, **{'from': 'another-run-a1'}), record, self.candidate, self.image, 3600, 'REFERENCE'),
+            (dict(spec, **{'from': 'r6snap-ladder-a1'}), record, dict(self.candidate, coreCommit='0' * 40), self.image, 3600, 'CANDIDATE'),
+            (dict(spec, **{'from': 'r6snap-ladder-a1'}), record, self.candidate, 'registry.test/builder@sha256:' + '2' * 64, 3600, 'FIXTURE_IMAGE'),
+            # The anchor is 2 h old: a run of 22 h + 1 s ends after the 24 h window.
+            (dict(spec, **{'from': 'r6snap-ladder-a1'}), record, self.candidate, self.image, 22 * 3600 + 1, 'OUTSIDE_WINDOW'),
+        ]
+        for spec_, record_, candidate, image, seconds, code in cases:
+            with self.subTest(code), self.assertRaisesRegex(rerun_snapshot.Refused, 'K8S_RERUN_SNAPSHOT_' + code):
+                rerun_snapshot.choose(spec_, record_, candidate, image, self.now_ms, seconds)
+        mode, found = rerun_snapshot.choose(dict(spec, **{'from': 'r6snap-ladder-a1'}), record, self.candidate, self.image,
+                                            self.now_ms, 22 * 3600)
+        self.assertEqual((mode, found['window']['ageSecondsAtLaunch']), ('restore', 7200.0))
+        for bad in ({}, {'snapshotClass': 'x', 'other': 1}, {'snapshotClass': 'Bad_Class'}, {'snapshotClass': 'x', 'from': ''}):
+            with self.subTest(bad), self.assertRaisesRegex(rerun_snapshot.Refused, 'CONFIGURATION'):
+                rerun_snapshot.validate(bad)
+
+    def test_rerun_receipt_is_admitted_as_a_fresh_copy_receipt(self):
+        _, target, _, _ = self.capture()
+        manifest = fixture_copy.read_manifest(target['directory'])
+        source = dict(self.source, harness='9' * 40)   # a harness fix between the runs is the point of a rerun
+        start = self.now_ms - 60_000
+        timings = {'claimsToStoresReadySeconds': 70.0, 'claimsToLoadedSeconds': 138.5}
+        receipt = rerun_snapshot.receipt(manifest, ('rerun-ns', 'rerun-pg'), source, start, timings)
+        profile = dict(history=dict(self.receipt['history'], anchorUnixMs=self.anchor - 300000),
+                       population={'provisionedTenants': 200}, workload={'loadSeconds': 600, 'catchupGate': True})
+        report = fresh_copy.loaded(receipt, self.fresh, profile, source, ('rerun-ns', 'rerun-pg'), self.now_ms / 1000 + 3600,
+                                   clock=lambda: self.now_ms / 1000)
+        self.assertEqual(report['history']['anchorUnixMs'], self.anchor)
+        self.assertEqual((receipt['pendingAtMs'], receipt['restoreMode'], receipt['snapshot']['sourceLoadSeconds']),
+                         (start, 'from-snapshot', 87.3))
+        # Live window: the same receipt a day after the first restore is refused.
+        with self.assertRaisesRegex(ValueError, 'OUTSIDE_CLINICAL_WINDOW'):
+            fresh_copy.loaded(receipt, self.fresh, profile, source, ('rerun-ns', 'rerun-pg'), self.now_ms / 1000 + 22 * 3600 + 1,
+                              clock=lambda: self.now_ms / 1000)
+        with self.assertRaisesRegex(rerun_snapshot.Refused, 'CANDIDATE'):
+            rerun_snapshot.receipt(manifest, ('n', 'p'), dict(source, deploy='0' * 40), start, timings)
+        with self.assertRaisesRegex(rerun_snapshot.Refused, 'EVALUATOR_START'):
+            rerun_snapshot.receipt(manifest, ('n', 'p'), source, self.receipt['pendingAtMs'] - 1, timings)
+        # The K receipt reports the clone's time as the restore stage, not the first run's COPY.
+        runtime = self.root / 'runtime'
+        (runtime / 'packet').mkdir(parents=True)
+        (runtime / 'fresh-copy-receipt.json').write_text(json.dumps(receipt))
+        restored = k_receipt.transitions(runtime / 'fresh-copy-receipt.json', runtime / 'packet')['restored']
+        self.assertEqual((restored['mode'], restored['loadSeconds'], restored['restoreSeconds'], restored['sourceLoadSeconds']),
+                         ('from-snapshot', None, 138.5, 87.3))
+
+    def test_standard_case_scope(self):
+        import standard_case
+        args = (self.root / 'template', self.root / 'binding', self.root / 'profile.json', self.root / 'out', None, None,
+                'app', None, 'ns-synth-', None)
+        restore = {'mode': 'restore', 'directory': str(self.root), 'rerun': {'fixtureId': 'x', 'history': {}}}
+        for fixture, fresh, capture in ((restore, None, None), (None, None, {'mode': 'seed'}), (restore, self.fresh, {'mode': 'seed'}),
+                                        (dict(restore, mode='seed'), self.fresh, None)):
+            with self.subTest(fixture=fixture, capture=capture), \
+                    self.assertRaisesRegex(Exception, 'STANDARD_RERUN_SNAPSHOT_SCOPE'):
+                standard_case._materialize(*args, fixture=fixture, fresh_copy=fresh, rerun_capture=capture)
+
+    def test_controller_selects_capture_then_restore_and_publishes(self):
+        import standard_case
+        from unittest.mock import patch
+        app = {'reference': self.candidate['app'], 'imageId': self.candidate['appImageId'], 'core': 'c' * 40, 'deploy': 'd' * 40}
+        pg = {'reference': environment_pg(), 'imageId': self.candidate['postgresImageId']}
+        m = {'campaign': 'r6snap', 'standard': {'template': str(self.root), 'binding': str(self.root), 'images': {'app': app, 'postgres': pg},
+                                               'freshCopy': self.fresh, 'rerunSnapshot': {'snapshotClass': 'do-block-storage'}}}
+        published = []
+
+        def call(argv, data=None):
+            if argv[:2] == ['apply', '-f']:
+                published.append(json.loads(data))
+                return ''
+            if 'configmap' in argv:
+                return json.dumps({'items': [o for o in published if o['kind'] == 'ConfigMap']})
+            return json.dumps(next(o for o in published if o['kind'] == 'Secret'))
+        runner = campaign.StandardRunner(m, call)
+        work = self.root / 'work'
+        options = {'app_image': app['reference'], 'postgres_image': pg['reference']}
+        seen = {}
+
+        def prepare(template, binding, profile, directory, **kw):
+            seen.update(kw)
+            return {'prepared': True}
+        rid = 'r6snap-ladder-a1'
+        (work / (rid + '.inputs')).mkdir(parents=True)
+        with patch.object(standard_case, 'fixture_key', return_value=self.data_key), patch.object(standard_case, 'prepare', prepare), \
+                patch.object(campaign.time, 'time', return_value=self.now_ms / 1000):
+            _, target = runner.prepare_rerun(standard_case, rid, work / rid, work / 'p.json', None, 10**10, options)
+            self.assertEqual(Path(target['directory']).parent, work / 'captures')   # outside <rid>.* evidence siblings
+            self.assertIn('rerun_capture', seen)
+            # The run's capture (as lifecycle.py finishes it), then the controller publishes it.
+            self.candidate.update(coreCommit=app['core'], deployCommit=app['deploy'])
+            kube = Kube('ns-synth-' + rid)
+            environment = {'tenantCount': 200, 'images': {'app': app['reference'], 'postgres': pg['reference']}}
+            fields = rerun_snapshot.provenance(environment, {'candidate': self.candidate, 'alignmentCommit': 'f' * 40,
+                                                             'rerunCapture': target}, {'inputTransport': 'writer-driven'},
+                                               self.receipt, None)
+            rerun_snapshot.finish(kube, kube.ns, rid, target, fields, float('inf'))
+            (work / rid / 'runtime').mkdir(parents=True)
+            runner.publish_capture(rid, work / rid, target)
+            record = json.loads((work / rid / 'runtime' / rerun_snapshot.PUBLISHED).read_bytes())
+            self.assertEqual((record['status'], record['fixtureId']), ('PUBLISHED', rid))
+            self.assertFalse({'data', 'secrets'} & set(record))   # the evidence record carries no Secret
+            # A second first run of the same candidate is refused while the snapshot is retained.
+            rid2 = 'r6snap2-ladder-a1'
+            (work / (rid2 + '.inputs')).mkdir()
+            with self.assertRaisesRegex(rerun_snapshot.Refused, 'EXISTS'):
+                runner.prepare_rerun(standard_case, rid2, work / rid2, work / 'p.json', None, 10**10, options)
+            # The rerun names it and restores from it.
+            m['standard']['rerunSnapshot']['from'] = rid
+            seen.clear()
+            with self.assertRaisesRegex(rerun_snapshot.Refused, 'OUTSIDE_WINDOW'):
+                runner.prepare_rerun(standard_case, rid2, work / rid2, work / 'p.json', None, int(self.now_ms / 1000) + 23 * 3600, options)
+            runner.prepare_rerun(standard_case, rid2, work / rid2, work / 'p.json', None, int(self.now_ms / 1000) + 3600, options)
+        chosen = seen['fixture']
+        self.assertEqual((chosen['mode'], chosen['rerun']['fixtureId'], chosen['lookup']), ('restore', rid, 'hit'))
+        self.assertEqual(seen['fresh_copy'], self.fresh)
+        self.assertNotIn('rerun_capture', seen)
+
+    def test_stage_seconds(self):
+        stages = [{'stage': 'fixture claims', 'monoMs': 1000.0}, {'stage': 'private-admin', 'monoMs': 71000.0}]
+        self.assertEqual(rerun_snapshot.stage_seconds(stages, 'fixture claims', 'private-admin'), 70.0)
+        self.assertIsNone(rerun_snapshot.stage_seconds(stages, 'fixture claims', 'serving'))
+
+    def test_retire_deletes_contents_then_catalogue_objects(self):
+        _, target, _, _ = self.capture()
+        calls = []
+
+        def k(args, body=None):
+            calls.append(args)
+            return b''
+        result = rerun_snapshot.retire(k, target['directory'], '0123456789abcdef', float('inf'))
+        self.assertTrue(result['contentsAbsent'])
+        self.assertEqual(calls[-1], ['-n', 'bench-control', 'delete', 'configmap,secret', 'fixture-0123456789abcdef',
+                                     '--ignore-not-found=true'])
+        self.assertEqual(sum(1 for c in calls if c[0] == 'patch'), 4)
+
+
+def environment_pg():
+    return 'registry.test/pg@sha256:' + 'b' * 64
+
+
+if __name__ == '__main__':
+    unittest.main()

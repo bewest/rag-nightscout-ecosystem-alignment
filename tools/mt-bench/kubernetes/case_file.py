@@ -49,6 +49,7 @@ TOP |= {'capacityModel'}   # R5-CM: {scenario, overlays}, the pre-registered cap
 TOP |= {'cohortMove'}      # cohort_move.py: a migrating cohort loading history inside the window (C5(4); M1 (a), M2)
 TOP |= {'catchupAlarms'}   # catchup_alarms.py: time-driven alarms for a share of tenants, gated in the catch-up (C5(1))
 TOP |= {'nodeLoss'}        # node_loss.py: the standalone node-loss run (C5(4)(3), C5(6)); off unless present
+TOP |= {'rerunSnapshot'}   # rerun_snapshot.py: {snapshotClass[, from]}: capture at LOADED, or restore a same-day rerun from it
 # nodeLoss.snapshot names the capacity run's PostgreSQL VolumeSnapshot the run restores from (C5(5)). It is a placeholder
 # until the snapshot claim path (lane R6-RESTONLY) merges: null is accepted here and the paid launch refuses it.
 NODE_LOSS_CASE_FIELDS = {'snapshot'}
@@ -202,6 +203,12 @@ def validate(case):
              and isinstance(spec.get('overlays', []), list) and all(isinstance(o, str) for o in spec.get('overlays', [])), 'CASE_CAPACITY_MODEL')
     # Earlier points copy the final profile; the cohort and the alarm subset belong to one point, so neither combines with points.
     need(not ('points' in case and ('cohortMove' in case or 'catchupAlarms' in case)), 'CASE_COHORT_OR_ALARMS_WITH_POINTS')
+    if 'rerunSnapshot' in case:
+        import rerun_snapshot
+        try:
+            rerun_snapshot.validate(case['rerunSnapshot'])
+        except ValueError:
+            need(False, 'CASE_RERUN_SNAPSHOT')
     if 'nodeLoss' in case:
         import node_loss
         spec = case['nodeLoss']
@@ -465,6 +472,8 @@ def build_manifest(case, *, check_git=True):
                  'CASE_PIN_CHECKOUT_%s: %s is not a checkout at %s; make it once with: git -C <%s clone> worktree add '
                  '--detach %s %s' % (part.upper(), path, pins[part]['commit'], PIN_REPOSITORIES[part], path, pins[part]['commit']))
     s['freshCopy'] = options = fresh_options(case, builder, s.get('freshCopy'))
+    if 'rerunSnapshot' in case:
+        s['rerunSnapshot'] = dict(case['rerunSnapshot'])
     # Store.
     if 'store' in case:
         m['store'].update(capacityBytes=case['store']['capacityGiB'] * 1024**3)

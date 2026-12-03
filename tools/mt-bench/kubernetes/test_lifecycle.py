@@ -51,6 +51,9 @@ class Lifecycle(unittest.TestCase):
                 refusal('STARTUP_PREFLIGHT_CHANGED',lambda:put(path,wrong),lambda:put(path,frozen))
                 stage=case/'stages/stores.json'
                 refusal('STAGE_NAMESPACE',lambda:put(stage,{'items':[dict(kind='ConfigMap',metadata={'namespace':'foreign'})]}),lambda:put(stage,{'items':[]}))
+                # rerun_snapshot.py: a capture target only beside a fresh COPY, with its snapshot objects rendered.
+                target={'mode':'seed','directory':str(p/'captures/x'),'snapshotClass':'do-block-storage'}
+                refusal('RERUN_CAPTURE',lambda:put(path,{**frozen,'rerunCapture':target}),lambda:put(path,frozen))
                 # The round-6 deploy renders the device-status seal as a CronJob: accepted, its pod read under jobTemplate.
                 cron=dict(kind='CronJob',metadata={'name':'devicestatus-seal','namespace':e['namespace']},
                           spec={'schedule':'17 * * * *','jobTemplate':{'spec':{'template':{'spec':{'containers':[]}}}}})

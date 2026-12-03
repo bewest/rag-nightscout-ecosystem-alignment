@@ -1,0 +1,202 @@
+"""Same-day snapshot reruns (execution log, "Ruling, setup cost: same-day snapshot reruns and copy streams", 2026-12-02).
+
+The first run of a candidate restores its fixture fresh (fresh COPY, scored as the restore stage, C5(4)). When the case
+names `rerunSnapshot: {snapshotClass}`, that run also keeps its database: at LOADED, before the connectors are entered,
+`cut` creates one VolumeSnapshot per fixture claim (the four claims of fixture_copy.py; the CSI driver takes each at that
+moment while the roles keep running, a crash-consistent copy, as after a power loss). At the end of the run, before the
+namespace is deleted, lifecycle.py finishes it with the unchanged `fixture_copy.capture` (readyToUse, Retain, the fixture
+label, the original Secrets, the manifest), and the controller registers it in the in-cluster fixture catalogue
+(campaign.py catalog_objects in bench-control; no campaign label, so a campaign's close keeps it).
+
+A rerun of the same candidate names the first run's id, `rerunSnapshot: {snapshotClass, from}`. Its lookup (`choose`) finds
+the catalogue entry, refuses another candidate or another fixture image, and refuses a run that would end after the
+restored history's clinical window (populated_history.eligible_through_ms: 24 h after the first run's restore anchor,
+MAX_STALE_4W_MS). The run then restores the four claims from the snapshot through fixture_copy's ordinary restore path
+instead of the COPY Job, and its restore receipt (`receipt`) is the first run's, bound to this run's namespace, PostgreSQL
+Pod and harness commit, with the catch-up starting when this run's evaluators start and the restore stage reported as
+`from-snapshot` with its own time (T4, C5(2)).
+
+The catalogue entry's key is the data spec (fixture_catalog.key) with a per-candidate seed name (`seed`), so a snapshot
+never serves another candidate and never collides with a seeded fixture. A first run refuses when its candidate already
+has an entry (name it with `from`, or retire it first). `retire` ends one: fixture_copy.delete on its contents (the CSI
+driver deletes the provider snapshots), then the two catalogue objects.
+
+Not here, on purpose (lane D, alignment 3c6f5dc846): no restore-only qualification case, no export or import of the
+capture to the workstation, no premade-partition window (inside the 24 h clinical window for any premadeDays >= 1), no
+volume warm-up, no claim resizing (the capture is of the fresh COPY volume, already sized by postgresGiB).
+"""
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+
+import fixture_copy
+
+FIELDS = {'snapshotClass', 'from'}
+NAME = re.compile(r'[a-z0-9]([a-z0-9.-]{0,61}[a-z0-9])?')
+SEED_PREFIX = 'rerun-'
+CUT, FINISHED, PUBLISHED = 'rerun-snapshot-cut.json', 'rerun-snapshot.json', 'rerun-snapshot-published.json'
+EVALUATOR = 'app.kubernetes.io/component=evaluator'
+
+
+class Refused(ValueError):
+    pass
+
+
+def need(ok, code):
+    if not ok:
+        raise Refused('K8S_RERUN_SNAPSHOT_' + code)
+
+
+def validate(spec):
+    need(isinstance(spec, dict) and set(spec) <= FIELDS and 'snapshotClass' in spec
+         and isinstance(spec['snapshotClass'], str) and NAME.fullmatch(spec['snapshotClass'])
+         and ('from' not in spec or (isinstance(spec['from'], str) and NAME.fullmatch(spec['from']))), 'CONFIGURATION')
+    return spec
+
+
+def candidate_of(candidate):
+    """What one candidate is (standard_case's candidate block): the images by id and the two commits."""
+    return {key: candidate[key] for key in ('appImageId', 'postgresImageId', 'coreCommit', 'deployCommit')}
+
+
+def seed(candidate):
+    """The catalogue seed name for this candidate's snapshot (fixture_catalog.SEED: lower-case, at most 40)."""
+    digest = hashlib.sha256(json.dumps(candidate_of(candidate), sort_keys=True).encode()).hexdigest()
+    return SEED_PREFIX + digest[:16]
+
+
+def key(data_key, candidate):
+    """The catalogue key: the data spec (anchor left out: the restore shifts history onto the current grid) under
+    this candidate's seed name."""
+    history = data_key.get('history')
+    if isinstance(history, dict):
+        history = {k: v for k, v in history.items() if k != 'anchorUnixMs'}
+    return dict(data_key, history=history, seed=seed(candidate))
+
+
+def window(history, now_ms, run_seconds):
+    """The run must end inside the restored history's clinical window (24 h after the first run's restore anchor)."""
+    import populated_history
+    through = populated_history.eligible_through_ms(history)
+    ends = int(now_ms + run_seconds * 1000)
+    record = {'restoreAnchorUnixMs': history['anchorUnixMs'], 'eligibleThroughUnixMs': through, 'runEndsByUnixMs': ends,
+              'ageSecondsAtLaunch': round((now_ms - history['anchorUnixMs']) / 1000, 1)}
+    need(ends <= through, 'OUTSIDE_WINDOW')
+    return record
+
+
+def choose(spec, record, candidate, fixture_image, now_ms, run_seconds):
+    """('capture', None) for a first run, ('restore', {manifest, window}) for a rerun. `record` is the catalogue
+    lookup for `key(...)` (None on a miss)."""
+    validate(spec)
+    if 'from' not in spec:
+        need(record is None, 'EXISTS')
+        return 'capture', None
+    need(record is not None, 'MISSING')
+    manifest = fixture_copy.read_manifest(record['directory'])
+    rerun = manifest.get('rerun') or {}
+    need(manifest['fixtureId'] == spec['from'], 'REFERENCE')
+    need(rerun.get('candidate') == candidate_of(candidate), 'CANDIDATE')
+    restore = rerun.get('restore') or {}
+    need(restore.get('status') == 'LOADED' and restore.get('image') == fixture_image, 'FIXTURE_IMAGE')
+    return 'restore', {'manifest': manifest, 'window': window(restore['history'], now_ms, run_seconds)}
+
+
+def capture_target(directory, fresh_copy, snapshot_class):
+    """The fixture_copy seed selection the first run captures into (a new private directory)."""
+    import fresh_copy as copy_fixture
+    claims = copy_fixture.claims(fresh_copy, fixture_copy.SEED_SIZES)
+    return dict(fixture_copy.selection('seed', directory, claims['storageClass'], snapshot_class), sizes=claims['sizes'])
+
+
+# Live steps. `k(args, body=None)` runs kubectl and returns stdout bytes (fixture_copy's convention).
+
+def cut(k, namespace, snapshots, clock):
+    """At LOADED: create the four VolumeSnapshots. Readiness, Retain and the manifest come at the end (`finish`)."""
+    at = int(clock() * 1000)
+    made = fixture_copy.create(k, namespace, snapshots['items'])
+    return {'status': 'CUT', 'cutAtMs': at, 'objects': made}
+
+
+def provenance(environment, control, inventory, receipt, catchup_alarms):
+    """The manifest fields of a rerun capture: what fixture_copy.check_restore reads, plus the candidate, the first
+    run's LOADED receipt and its catch-up alarm record."""
+    return {'tenants': environment['tenantCount'], 'appImage': environment['images']['app'],
+            'postgresImage': environment['images']['postgres'], 'coreCommit': control['candidate']['coreCommit'],
+            'deployCommit': control['candidate']['deployCommit'], 'alignmentCommit': control['alignmentCommit'],
+            'key': control['rerunCapture']['key'], 'dataChecksums': receipt.get('dataChecksums'),
+            'rerun': {'candidate': candidate_of(control['candidate']), 'restore': receipt, 'catchupAlarms': catchup_alarms},
+            **fixture_copy.slices_record(inventory)}
+
+
+def finish(k, namespace, run_id, target, fields, until):
+    """Before the namespace is deleted: the unchanged fixture_copy capture over the snapshots `cut` created."""
+    return fixture_copy.capture(k, namespace, run_id, target, {'items': []}, fields, until)
+
+
+def catalog_record(directory, run_id):
+    manifest = fixture_copy.read_manifest(directory)
+    return {'status': 'ready', 'directory': str(directory), 'builtAt': manifest['capturedAt'],
+            'identity': {'fixtureId': manifest['fixtureId'], 'volumeSnapshotContents': manifest['seedContents'],
+                         'providerSnapshots': manifest['handles'], 'capturedBy': run_id}}
+
+
+def stage_seconds(stages, first, last):
+    """Seconds between two lifecycle steps (runtime/stages.json), or None when either is absent."""
+    times = {row['stage']: row['monoMs'] for row in stages}
+    if first not in times or last not in times:
+        return None
+    return round((times[last] - times[first]) / 1000, 1)
+
+
+def receipt(manifest, uids, source, evaluator_start_ms, timings):
+    """The first run's LOADED receipt as this run's: this run's namespace, PostgreSQL Pod and source (the same
+    candidate: core and deploy must match), the catch-up from this run's latest evaluator start (the evaluators start on
+    the restored pending marks), and the restore stage marked from-snapshot with this run's own times."""
+    rerun = manifest['rerun']
+    first = rerun['restore']
+    need(all(first['source'].get(part) == source[part] for part in ('core', 'deploy')), 'CANDIDATE')
+    need(type(evaluator_start_ms) is int and evaluator_start_ms >= first['pendingAtMs'], 'EVALUATOR_START')
+    return dict(first, source=dict(source), namespaceUid=uids[0], postgresPodUid=uids[1], pendingAtMs=evaluator_start_ms,
+                restoreMode='from-snapshot',
+                snapshot={'fixtureId': manifest['fixtureId'], 'capturedAt': manifest['capturedAt'],
+                          'sourceLoadSeconds': first['loadSeconds'], 'sourceJobSeconds': first['jobSeconds'],
+                          'sourcePendingAtMs': first['pendingAtMs'], 'sourceNamespaceUid': first['namespaceUid'],
+                          'catchupStartMs': evaluator_start_ms,
+                          'catchupStartBasis': 'latest evaluator container start of this run', **timings})
+
+
+def retire(k, directory, digest, until, control_ns='bench-control'):
+    """End one rerun snapshot: Delete policy on its contents and delete them (fixture_copy.delete), then the catalogue
+    ConfigMap and Secret."""
+    result = fixture_copy.delete(k, directory, until)
+    k(['-n', control_ns, 'delete', 'configmap,secret', 'fixture-' + digest, '--ignore-not-found=true'])
+    return dict(result, catalogObjectsDeleted='fixture-' + digest)
+
+
+def main(argv):
+    """retire DIGEST CONTEXT: sync the in-cluster catalogue to a private scratch directory and retire one entry."""
+    import subprocess
+    import tempfile
+    import time
+    if len(argv) != 3 or argv[0] != 'retire' or not re.fullmatch(r'[0-9a-f]{16}', argv[1]):
+        raise SystemExit('retire CATALOG_DIGEST KUBE_CONTEXT')
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'm7-joined'))
+    import campaign
+
+    def k(args, body=None):
+        return subprocess.run(['kubectl', '--context', argv[2], *args], input=json.dumps(body).encode() if body else None,
+                              check=True, capture_output=True, timeout=180).stdout
+    with tempfile.TemporaryDirectory() as scratch:
+        root = Path(scratch) / 'catalog'
+        campaign.sync_catalog(k, root)
+        directory = root / 'kubernetes' / argv[1]
+        need(directory.is_dir(), 'NOT_IN_CATALOG')
+        need(json.loads((directory / fixture_copy.MANIFEST).read_bytes()).get('rerun'), 'NOT_A_RERUN_SNAPSHOT')
+        print(json.dumps(retire(k, directory, argv[1], time.time() + 300), indent=2))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])
