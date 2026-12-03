@@ -69,13 +69,23 @@ remaining = {
     'snapshots': sorted(snapshot_ids.intersection(str(v['handle']) for v in storage['children'].values() if v.get('handle'))),
 }
 # A first run's capture (rerun_snapshot.py) is kept on purpose past pool retirement for a same-day rerun: reported with
-# its provider snapshots, never counted as remaining. It ends with `rerun_snapshot.py retire`.
+# its provider snapshots and its retire timer, counted as remaining only when that timer could not be armed.
 published = D / 'collected/ladder/attempt-1/files/runtime/rerun-snapshot-published.json'
 retained = json.loads(published.read_bytes()) if published.is_file() else {}
 retained_for_rerun = ({'fixtureId': retained['fixtureId'], 'catalogDigest': retained['catalogDigest'],
                        'providerSnapshots': retained['providerSnapshots'],
                        'listedByProvider': sorted(snapshot_ids.intersection(map(str, retained['providerSnapshots'].values())))}
                       if retained.get('status') == 'PUBLISHED' else None)
+if retained_for_rerun:
+    # It ends on its own at the window's end (rerun_snapshot.arm_retire_timer), not when someone remembers it.
+    import time
+    import launch_case
+    import rerun_snapshot
+    try:
+        retained_for_rerun['retireTimer'] = rerun_snapshot.arm_retire_timer(retained, C['context'], launch_case.HARNESS,
+                                                                            K[0], cmd, time.time())
+    except Exception as error:   # reported, and the close is not empty: a retained snapshot with no timer bills on
+        retained_for_rerun['retireTimer'] = {'status': 'FAILED', 'code': str(error)[:200]}
 if storage_started and not storage_measured:
     remaining['storageCustody'] = 'Storage provisioning was attempted and custody is missing'
 for ns in (C['storeNamespace'], C['namespacePrefix'] + RUN + '-ladder-a1'):
@@ -100,6 +110,8 @@ total = rate * seconds / 3600 + plan['storageReserveUsd']
 # Worst case for each lost droplet: the pool's replacement billed one more full app-node hour.
 replacement_usd = len(lost_droplets) * opening['rates'][C['appPool']]
 total += replacement_usd
+if retained_for_rerun and retained_for_rerun['retireTimer'].get('status') not in ('ARMED', 'ALREADY_ARMED'):
+    remaining['retainedWithoutRetireTimer'] = [retained_for_rerun['fixtureId']]
 empty = not any(remaining.values())
 save('provider-close.json', {'utc': stamp(), 'empty': empty, 'remaining': remaining,
     'ownedPools': len(owned), 'ownedVolumes': len(storage['volumes']),

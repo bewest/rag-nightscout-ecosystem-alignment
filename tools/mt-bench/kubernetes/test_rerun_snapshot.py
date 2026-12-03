@@ -280,6 +280,46 @@ class RerunSnapshotTests(unittest.TestCase):
         first = dict(m, standard=dict(m['standard'], rerunSnapshot={'snapshotClass': 'do-block-storage'}))
         self.assertIsNone(rerun_snapshot.prespend(first, get_json, self.now_ms / 1000, 3600))
 
+    def test_retained_snapshot_arms_a_persistent_retire_timer_at_its_window_end(self):
+        _, target, _, _ = self.capture()
+        identity = rerun_snapshot.catalog_record(target['directory'], 'r6snap-ladder-a1')['identity']
+        self.assertEqual(identity['eligibleThroughUnixMs'], self.anchor + populated_history.MAX_STALE_4W_MS)
+        published = {'status': 'PUBLISHED', 'catalogDigest': '0123456789abcdef', **identity}
+        calls, armed = [], []
+
+        def cmd(argv, timeout=90):   # the systemd stub of test_paid_launcher (fleet.cmd): records argv, answers is-active
+            calls.append(argv)
+            if argv[0] == 'systemd-run':
+                armed.append(argv)
+                return ''
+            if argv[:3] == ['systemctl', '--user', 'is-active']:
+                if armed:
+                    return 'active\n'
+                raise RuntimeError('inactive')
+            raise AssertionError(argv)
+        record = rerun_snapshot.arm_retire_timer(published, 'do-sfo2-x', '/h/kubernetes', '/u/bin/kubectl', cmd, self.now_ms / 1000)
+        run, = armed
+        self.assertEqual(record['status'], 'ARMED')
+        self.assertIn('--timer-property=Persistent=true', run)
+        self.assertIn('--on-calendar=2026-11-26 20:35:00 UTC', run)   # restore anchor 2026-11-25 20:35 UTC + 24 h
+        self.assertEqual(run[-4:], ['/h/kubernetes/rerun_snapshot.py', 'retire', '0123456789abcdef', 'do-sfo2-x'])
+        self.assertIn('--setenv=PATH=/u/bin:/usr/bin:/bin', run)
+        # Asked again (verify-close re-run, or the rerun's close): the active timer is kept, not duplicated.
+        self.assertEqual(rerun_snapshot.arm_retire_timer(published, 'do-sfo2-x', '/h/kubernetes', '/u/bin/kubectl', cmd,
+                                                         self.now_ms / 1000)['status'], 'ALREADY_ARMED')
+        self.assertEqual(len(armed), 1)
+        # A window already past is armed a few minutes ahead (a past calendar time never fires).
+        armed.clear()
+        late = rerun_snapshot.arm_retire_timer(dict(published, catalogDigest='fedcba9876543210'), 'do-sfo2-x', '/h/kubernetes',
+                                               '/u/bin/kubectl', cmd, (self.anchor + 2 * populated_history.MAX_STALE_4W_MS) / 1000)
+        self.assertEqual(late['status'], 'ARMED')
+        self.assertIn('--on-calendar=2026-11-27 20:40:00 UTC', armed[0])
+        # A timer that does not come up is refused (verify-close then reports the close as not empty).
+        with self.assertRaisesRegex(rerun_snapshot.Refused, 'TIMER_NOT_ACTIVE'):
+            rerun_snapshot.arm_retire_timer(dict(published, catalogDigest='aaaaaaaaaaaaaaaa'), 'do-sfo2-x', '/h/kubernetes',
+                                            '/u/bin/kubectl', lambda argv, timeout=90: (_ for _ in ()).throw(RuntimeError('x'))
+                                            if argv[0] == 'systemctl' else '', self.now_ms / 1000)
+
     def test_stage_seconds(self):
         stages = [{'stage': 'fixture claims', 'monoMs': 1000.0}, {'stage': 'private-admin', 'monoMs': 71000.0}]
         self.assertEqual(rerun_snapshot.stage_seconds(stages, 'fixture claims', 'private-admin'), 70.0)

@@ -137,10 +137,12 @@ def finish(k, namespace, run_id, target, fields, until):
 
 
 def catalog_record(directory, run_id):
+    import populated_history
     manifest = fixture_copy.read_manifest(directory)
+    through = populated_history.eligible_through_ms(manifest['rerun']['restore']['history'])
     return {'status': 'ready', 'directory': str(directory), 'builtAt': manifest['capturedAt'],
             'identity': {'fixtureId': manifest['fixtureId'], 'volumeSnapshotContents': manifest['seedContents'],
-                         'providerSnapshots': manifest['handles'], 'capturedBy': run_id}}
+                         'providerSnapshots': manifest['handles'], 'capturedBy': run_id, 'eligibleThroughUnixMs': through}}
 
 
 def stage_seconds(stages, first, last):
@@ -198,6 +200,38 @@ def prespend(m, get_json, now_s, run_seconds, control_ns='bench-control'):
     need(restore.get('status') == 'LOADED' and restore.get('image') == s['freshCopy']['image'], 'FIXTURE_IMAGE')
     return {'fixtureId': spec['from'], 'catalogObject': found[0]['metadata']['name'],
             'providerSnapshots': manifest['handles'], 'window': window(restore['history'], now_s * 1000, run_seconds)}
+
+
+TIMER_PREFIX = 'nightscout-rerun-retire-'
+TIMER_FLOOR_SECONDS = 300
+
+
+def arm_retire_timer(published, context, harness, kubectl, cmd, now_s):
+    """A retained snapshot stops billing without anyone remembering it: a Persistent user timer (the pattern of
+    paid-launcher/fleet.py arm) runs `rerun_snapshot.py retire` when its window ends (24 h after the first run's restore
+    anchor; at least TIMER_FLOOR_SECONDS from now, since a calendar time already past never fires). A rerun that consumes
+    the snapshot leaves it in place. An already active timer for the same catalogue digest is kept (verify-close may run
+    again). `cmd(argv)` returns stdout text; `kubectl` is the absolute path the timer's PATH needs."""
+    import datetime as dt
+    digest = published['catalogDigest']
+    need(re.fullmatch(r'[0-9a-f]{16}', digest) and NAME.fullmatch(context or ''), 'TIMER_INPUT')
+    unit = TIMER_PREFIX + digest
+    at = max(published['eligibleThroughUnixMs'] / 1000, now_s + TIMER_FLOOR_SECONDS)
+    when = dt.datetime.fromtimestamp(at, dt.timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')
+    record = {'unit': unit + '.timer', 'onCalendar': when, 'action': ['retire', digest, context]}
+
+    def active():
+        try:
+            return cmd(['systemctl', '--user', 'is-active', unit + '.timer']).strip() == 'active'
+        except Exception:   # is-active exits non-zero when inactive or unknown
+            return False
+    if active():
+        return dict(record, status='ALREADY_ARMED')
+    cmd(['systemd-run', '--user', '--unit=' + unit, '--on-calendar=' + when, '--timer-property=AccuracySec=1s',
+         '--timer-property=Persistent=true', '--setenv=PATH=' + str(Path(kubectl).parent) + ':/usr/bin:/bin',
+         '/usr/bin/python3', '-B', str(Path(harness) / 'rerun_snapshot.py'), 'retire', digest, context])
+    need(active(), 'TIMER_NOT_ACTIVE')
+    return dict(record, status='ARMED')
 
 
 def main(argv):

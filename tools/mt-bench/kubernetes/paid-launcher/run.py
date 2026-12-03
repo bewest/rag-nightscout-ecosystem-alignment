@@ -60,7 +60,8 @@ def preflight(out):
 def rerun_reference(m):
     """A rerun names the first run's retained snapshot (case rerunSnapshot.from, rerun_snapshot.py): found in the
     in-cluster catalogue for this candidate and inside its 24 h window over the run about to be bought, before any spend.
-    Not asked again on resume (the controller asked it at its start)."""
+    Not asked again on resume (the controller asked it at its start). fleet.cmd has no transport retry (kube_retry):
+    acceptable here, since a lost read fails this check before any spend and the launch is simply asked again."""
     record = rerun_snapshot.prespend(m, lambda argv: json.loads(fleet.cmd(K + argv + ['-o', 'json'])), time.time(),
                                      PICKUP_SECONDS + m['caseDeadlineSeconds'])
     if record:
