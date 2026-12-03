@@ -727,8 +727,7 @@ class StandardRunner:
         postgres = standard_case.resolve_image(options['postgres_image'], self.inspect)
         candidate = {'appImageId': app['imageId'], 'postgresImageId': postgres['imageId'],
                      'coreCommit': app['core'], 'deployCommit': app['deploy']}
-        key = rerun_snapshot.key(standard_case.fixture_key(Path(self.s['template']), profile, postgres_image=options['postgres_image'],
-                                                           binding_extra=extra, inspect=self.inspect), candidate)
+        key = rerun_snapshot.key(rerun_snapshot.data_key(Path(self.s['template']), profile, extra), candidate)
         catalog = fixture_catalog.Catalog(sync_catalog(self.call, self.workdir_catalog(directory)))
         record = catalog.lookup(key, 'kubernetes')
         mode, found = rerun_snapshot.choose(spec, record, candidate, fresh['image'], time.time() * 1000, int(deadline - time.time()))
