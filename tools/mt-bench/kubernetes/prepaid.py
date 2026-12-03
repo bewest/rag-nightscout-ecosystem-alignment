@@ -388,17 +388,18 @@ def retire(r, record, out):
         if r.store_ns:
             r.kube('delete', 'namespace', r.store_ns, '--ignore-not-found', '--wait=true', '--timeout=170s')
         if r.external and r.store_env:
-            # The campaign's own bucket and key (ruling 2026-12-04): close removed both after a verified collect; on any
-            # other path the key is revoked here and an empty bucket deleted. A bucket still holding uncollected
-            # evidence is kept (`campaign.py collect` with the workstation's key can still fetch it) and stays in
-            # `remaining`, so absence is not verified until it is collected and removed.
+            # The campaign's own bucket and key (ruling 2026-12-04): close removed both after a verified collect. On
+            # any other path (deadline, stop, a failed collect) the key is revoked and the bucket kept with all its
+            # evidence (Amendment 2): retainedForCollection, retired later by `campaign.py collect` + `close`.
             try:
-                record['evidenceBucket'] = evidence_bucket.remove(r.m['store'], r.store_env)
-            except evidence_bucket.Refused as error:
-                record['evidenceBucket'] = {'kept': str(error)}
+                record['evidenceBucket'] = evidence_bucket.retain(r.m['store'], r.store_env)
+            except Exception as error:   # absence below reports the key or bucket that remains
+                record['evidenceBucket'] = {'error': str(error)[:300]}
     left = r.absence()
     if r.external and r.store_env:
-        left += evidence_bucket.remaining(r.m['store'], r.store_env)
+        extra, kept = evidence_bucket.accounted(r.m['store'], r.store_env)
+        left += extra
+        record['retainedForCollection'] = kept
     # DigitalOcean deletes a released claim's volume after the namespace is gone; the PV can outlive the delete by
     # about a minute (KP prepaid runs, 2026-11-29). Only volumes get a bounded re-read; anything else fails now.
     for _ in range(PV_RELEASE_SECONDS // PV_POLL_SECONDS):

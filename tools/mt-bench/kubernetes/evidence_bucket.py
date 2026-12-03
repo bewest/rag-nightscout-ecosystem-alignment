@@ -14,6 +14,11 @@ limited to that bucket. The workstation, which keeps the account credentials:
   2. polls and collects with its own account-level S3 key;
   3. at `campaign.py close` (after collection is verified, which close checks as an empty bucket): revokes the key and
      deletes the bucket; census and the runners' absence report a bucket or key that still exists.
+If collection has not finished when the run must end (the paid launcher's hard stop, a prepaid run's deadline or stop;
+maintainer decision 2026-12-04, Amendment 2), `retain` revokes the key and keeps the bucket with all its evidence: no
+evidence is deleted. The bucket is reported as `retainedForCollection` (like a fixture retained for rerun: outside
+`remaining`, listed by the close) and a later `campaign.py collect` + `close` with the workstation's account key
+retires it. No key outlives the run.
 The runner creates no store namespace, no store pod and no port-forward.
 
     "store": {"external": {"provider": "spaces", "endpoint": "https://sfo3.digitaloceanspaces.com",
@@ -208,25 +213,47 @@ def provision(store, environ, keys=None, s3=None):
     return keys.create(store['bucket'])
 
 
-def remove(store, environ, keys=None, s3=None, force=False):
-    """Revoke the key and delete the bucket. The bucket must be empty (collection verified) unless `force` (the paid
-    launcher's hard stop, after its bounded rescue copy). Raises EXTERNAL_BUCKET_NOT_EMPTY after revoking the key when
-    the bucket still holds uncollected evidence: the evidence stays for a later collect, the key does not."""
+def remove(store, environ, keys=None, s3=None):
+    """Revoke the key and delete the bucket, which must be empty (collection verified). Never deletes an object: raises
+    EXTERNAL_BUCKET_NOT_EMPTY, after revoking the key, when the bucket still holds evidence."""
     keys = keys or keys_for(store, environ)
     s3 = s3 or admin_store(store, environ)
-    done = {'keyRevoked': False, 'bucketDeleted': False, 'objectsDeleted': 0}
+    done = {'keyRevoked': False, 'bucketDeleted': False}
     if keys.exists(store['bucket']):
         keys.revoke(store['bucket'])
         done['keyRevoked'] = True
     if s3.bucket_exists():
         left = s3.list('')
-        _need(force or not left, 'EXTERNAL_BUCKET_NOT_EMPTY:%d' % len(left))
-        for obj in left:
-            s3.delete(obj['key'])
-        done['objectsDeleted'] = len(left)
+        _need(not left, 'EXTERNAL_BUCKET_NOT_EMPTY:%d' % len(left))
         s3.delete_bucket()
         done['bucketDeleted'] = True
     return done
+
+
+def retain(store, environ, keys=None, s3=None):
+    """The run ends before its evidence is collected: revoke the key, keep the bucket and every object in it. An empty
+    bucket has nothing to keep and is deleted. Returns what was done and, when a bucket is kept, `retainedForCollection`."""
+    keys = keys or keys_for(store, environ)
+    s3 = s3 or admin_store(store, environ)
+    done = {'keyRevoked': False, 'bucketDeleted': False}
+    if keys.exists(store['bucket']):
+        keys.revoke(store['bucket'])
+        done['keyRevoked'] = True
+    _need(not keys.exists(store['bucket']), 'EXTERNAL_KEY_REVOKE_FAILED')
+    if s3.bucket_exists():
+        left = s3.list('')
+        if left:
+            done['retainedForCollection'] = retained_record(store, left)
+        else:
+            s3.delete_bucket()
+            done['bucketDeleted'] = True
+    return done
+
+
+def retained_record(store, objects):
+    return {'bucket': store['bucket'], 'endpoint': store['endpoint'], 'objects': len(objects),
+            'bytes': sum(o['bytes'] for o in objects),
+            'retire': 'campaign.py collect, then campaign.py close, with the workstation account key'}
 
 
 def remaining(store, environ, keys=None, s3=None):
@@ -235,6 +262,24 @@ def remaining(store, environ, keys=None, s3=None):
     s3 = s3 or admin_store(store, environ)
     return (['bucket/' + store['bucket']] if s3.bucket_exists() else []) + (
         ['key/' + store['bucket']] if keys.exists(store['bucket']) else [])
+
+
+def accounted(store, environ, keys=None, s3=None):
+    """For a close after the run has ended: (remaining, retainedForCollection). A key that still exists, or an empty
+    bucket, is remaining; a bucket that still holds evidence, with its key gone, is retained for collection."""
+    keys = keys or keys_for(store, environ)
+    s3 = s3 or admin_store(store, environ)
+    left, kept = [], None
+    key = keys.exists(store['bucket'])
+    if key:
+        left.append('key/' + store['bucket'])
+    if s3.bucket_exists():
+        objects = s3.list('')
+        if objects and not key:
+            kept = retained_record(store, objects)
+        else:
+            left.insert(0, 'bucket/' + store['bucket'])
+    return left, kept
 
 
 class Direct:

@@ -88,14 +88,17 @@ if retained_for_rerun:
         retained_for_rerun['retireTimer'] = {'status': 'FAILED', 'code': str(error)[:200]}
 if storage_started and not storage_measured:
     remaining['storageCustody'] = 'Storage provisioning was attempted and custody is missing'
+retained_for_collection = None
 if C.get('storeExternal') is not None:
     # The run's own evidence bucket and its key (ruling 2026-12-04) are run resources: present = not empty. Checking
     # the bucket needs the workstation's account-level key; without it (a timer's environment) the check is UNMEASURED,
     # which is never empty.
     import evidence_bucket
     import launch_case
+    # A bucket kept with its evidence after the hard stop, its key gone, is retainedForCollection (Amendment 2): listed
+    # here and outside `remaining`, like a fixture retained for rerun; a key, or an empty bucket, is remaining.
     try:
-        left = evidence_bucket.remaining(launch_case.bucket_store(), launch_case.store_env())
+        left, retained_for_collection = evidence_bucket.accounted(launch_case.bucket_store(), launch_case.store_env())
     except Exception as error:
         left = ['UNMEASURED: ' + str(error)[:120]]
     if left:
@@ -127,7 +130,8 @@ if retained_for_rerun and retained_for_rerun['retireTimer'].get('status') not in
 empty = not any(remaining.values())
 save('provider-close.json', {'utc': stamp(), 'empty': empty, 'remaining': remaining,
     'ownedPools': len(owned), 'ownedVolumes': len(storage['volumes']),
-    'ownedSnapshots': len(storage['children']), 'retainedForRerun': retained_for_rerun, 'elapsedSeconds': seconds,
+    'ownedSnapshots': len(storage['children']), 'retainedForRerun': retained_for_rerun,
+    'retainedForCollection': retained_for_collection, 'elapsedSeconds': seconds,
     'storageCustody': 'observed' if storage_measured else 'missing' if storage_started else 'before-provisioning',
     'poolObservations': pool_observations, 'attemptedPools': sorted(attempted),
     'costUpperEstimateUsd': round(total, 4), 'nodeLossDroplets': sorted(lost_droplets),

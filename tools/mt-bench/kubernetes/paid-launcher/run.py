@@ -384,12 +384,12 @@ EVIDENCE_RETRY_SECONDS = 60
 
 
 def evidence_after_pools(manifest, now=None, sleep=time.sleep, run=None):
-    """External bucket only (ruling 2026-12-04): the run's own bucket outlives the pools until its evidence is collected.
-    Normally `collect` then `close` in attend already revoked the key and deleted the bucket, and this returns at once.
-    Otherwise collect and close are asked again every minute until the hard stop (armed.json backupAt); at the hard stop
-    the bounded emergency copy (`rescue`: status, seal and receipts first, at most 512 MiB per object and 3 GiB in all,
-    custody in emergency-pickup/custody.jsonl) is taken, then the key is revoked and the bucket emptied and deleted.
-    Evidence not in that copy is lost; evidence-retired.json records the counts and evidence-lost.json the fact."""
+    """External bucket only (ruling 2026-12-04, Amendment 2): the run's own bucket outlives the pools until its evidence
+    is collected. Normally `collect` then `close` in attend already revoked the key and deleted the bucket, and this
+    returns at once. Otherwise collect and close are asked again every minute until the hard stop (armed.json backupAt).
+    At the hard stop the key is revoked and the bucket is kept with all its evidence (nothing is deleted):
+    evidence-retired.json records it as retainedForCollection, and a later `launch_case.py collect` + `close` with the
+    workstation's account key retires it. Pools are retired by then regardless (fleet.teardown, the hard-stop timer)."""
     if not launch_case.external():
         return None
     import evidence_bucket
@@ -400,14 +400,7 @@ def evidence_after_pools(manifest, now=None, sleep=time.sleep, run=None):
     record = {'utc': fleet.stamp(), 'attempts': 0}
     while evidence_bucket.remaining(store, env):
         if now() >= hard:
-            try:
-                rescue()
-                record['rescue'] = 'copied'
-            except Exception as error:   # the hard stop wins: the bucket and key go regardless
-                record['rescue'] = type(error).__name__
-            record.update(evidence_bucket.remove(store, env, force=True), result='removed-at-hard-stop')
-            fleet.save('evidence-lost.json', {'utc': fleet.stamp(), 'reason': 'HARD_STOP_BEFORE_COLLECTION',
-                                              'note': 'uncollected evidence beyond the emergency copy was deleted with the bucket'})
+            record.update(evidence_bucket.retain(store, env), result='retained-at-hard-stop')
             break
         record['attempts'] += 1
         for action in ('collect', 'close'):

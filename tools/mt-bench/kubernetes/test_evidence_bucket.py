@@ -144,15 +144,47 @@ class Lifecycle(unittest.TestCase):
             evidence_bucket.provision(self.store, ADMIN, self.keys, self.s3)
         self.assertFalse(self.s3.exists)
 
-    def test_remove_revokes_the_key_and_deletes_only_an_empty_bucket_unless_forced(self):
+    def test_remove_revokes_the_key_and_deletes_only_an_empty_bucket_and_never_an_object(self):
         evidence_bucket.provision(self.store, ADMIN, self.keys, self.s3)
         self.s3.put('c1/cases/x/status.json', b'{}')
         with self.assertRaisesRegex(evidence_bucket.Refused, 'EXTERNAL_BUCKET_NOT_EMPTY:1'):
             evidence_bucket.remove(self.store, ADMIN, self.keys, self.s3)
         self.assertEqual(evidence_bucket.remaining(self.store, ADMIN, self.keys, self.s3), ['bucket/nsev-c1'])   # key gone
-        got = evidence_bucket.remove(self.store, ADMIN, self.keys, self.s3, force=True)
-        self.assertEqual(got, {'keyRevoked': False, 'bucketDeleted': True, 'objectsDeleted': 1})
+        self.assertEqual((self.s3.deleted, list(self.s3.objects)), ([], ['c1/cases/x/status.json']))
+        self.s3.delete('c1/cases/x/status.json')   # collected
+        self.assertEqual(evidence_bucket.remove(self.store, ADMIN, self.keys, self.s3), {'keyRevoked': False, 'bucketDeleted': True})
         self.assertEqual(evidence_bucket.remaining(self.store, ADMIN, self.keys, self.s3), [])
+
+    def test_retain_revokes_the_key_and_keeps_the_bucket_with_every_object(self):
+        evidence_bucket.provision(self.store, ADMIN, self.keys, self.s3)
+        self.s3.put('c1/cases/x/status.json', b'{}')
+        self.s3.put('c1/cases/x/attempt-1/files/a', b'abc')
+        got = evidence_bucket.retain(self.store, ADMIN, self.keys, self.s3)
+        self.assertEqual((got['keyRevoked'], got['bucketDeleted']), (True, False))
+        self.assertEqual({k: got['retainedForCollection'][k] for k in ('bucket', 'objects', 'bytes')},
+                         {'bucket': 'nsev-c1', 'objects': 2, 'bytes': 5})
+        self.assertEqual((self.s3.exists, self.s3.deleted, self.keys.keys), (True, [], {}))
+        left, kept = evidence_bucket.accounted(self.store, ADMIN, self.keys, self.s3)
+        self.assertEqual((left, kept['objects']), ([], 2))   # retained, outside remaining
+        # A later collect + close with the account key retires it.
+        for key in list(self.s3.objects):
+            self.s3.delete(key)
+        evidence_bucket.remove(self.store, ADMIN, self.keys, self.s3)
+        self.assertEqual(evidence_bucket.accounted(self.store, ADMIN, self.keys, self.s3), ([], None))
+
+    def test_red_accounted_a_key_that_remains_is_never_retained(self):
+        evidence_bucket.provision(self.store, ADMIN, self.keys, self.s3)
+        self.s3.put('c1/x', b'1')
+        self.assertEqual(evidence_bucket.accounted(self.store, ADMIN, self.keys, self.s3), (['bucket/nsev-c1', 'key/nsev-c1'], None))
+        self.s3.delete('c1/x')
+        self.keys.revoke('nsev-c1')
+        self.assertEqual(evidence_bucket.accounted(self.store, ADMIN, self.keys, self.s3), (['bucket/nsev-c1'], None))   # empty
+
+    def test_red_retain_fails_when_the_key_survives_revocation(self):
+        evidence_bucket.provision(self.store, ADMIN, self.keys, self.s3)
+        self.keys.revoke = lambda bucket: None
+        with self.assertRaisesRegex(evidence_bucket.Refused, 'EXTERNAL_KEY_REVOKE_FAILED'):
+            evidence_bucket.retain(self.store, ADMIN, self.keys, self.s3)
 
     def test_minio_key_is_one_user_with_a_one_bucket_policy(self):
         calls, state = [], set()
@@ -302,8 +334,10 @@ class PrepaidRunner(unittest.TestCase):
         env = evidence_bucket.workstation_env(m['store'], ADMIN)
         report = {'verdict': 'NOT-APPLICABLE'} if kind == 'kind' else {'verdict': 'REPORTED'}
         removed = []
-        with patch.object(evidence_bucket, 'remove', side_effect=lambda store, e: removed.append(store['bucket']) or {}), \
-                patch.object(evidence_bucket, 'remaining', side_effect=lambda store, e: list(left)):
+        kept = {'bucket': 'nsev-b1', 'objects': 3} if 'retained' in left else None
+        left = [x for x in left if x != 'retained']
+        with patch.object(evidence_bucket, 'retain', side_effect=lambda store, e: removed.append(store['bucket']) or {}), \
+                patch.object(evidence_bucket, 'accounted', side_effect=lambda store, e: (list(left), kept)):
             record = prepaid.run(c, self.out, context, fake, report, store_env=env, sleep=lambda s: None)
         return c, fake, record, removed
 
@@ -321,6 +355,12 @@ class PrepaidRunner(unittest.TestCase):
             self.assertEqual(prepaid.store_resources(c), [])
             shutil.rmtree(self.out)
             self.out.mkdir()
+
+    def test_a_bucket_kept_with_evidence_and_no_key_is_retained_for_collection_not_remaining(self):
+        c, fake, record, removed = self.go('kind', 'kind-evb', ['retained'])
+        self.assertTrue(record['absence']['verified'])
+        self.assertEqual(record['retainedForCollection'], {'bucket': 'nsev-b1', 'objects': 3})
+        self.assertEqual(json.loads((self.out / 'absence.json').read_text())['retainedForCollection']['bucket'], 'nsev-b1')
 
     def test_red_a_bucket_or_key_left_behind_fails_absence(self):
         for left in (['bucket/nsev-b1'], ['key/nsev-b1']):
@@ -426,35 +466,71 @@ from datetime import datetime, timedelta, timezone
 t0 = datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc)
 clock = [t0]
 fleet.save('armed.json', {'backupAt': (t0 + timedelta(minutes=5)).isoformat(), 'retireAt': t0.isoformat()})
-state = {'left': ['bucket/nsev-b10nov26', 'key/nsev-b10nov26'], 'calls': []}
-evidence_bucket.remaining = lambda store, env: list(state['left'])
-def remove(store, env, force=False):
-    state['calls'].append('remove force=%s' % force); state['left'] = []
-    return {'keyRevoked': True, 'bucketDeleted': True, 'objectsDeleted': 3}
-evidence_bucket.remove = remove
+state = {'objects': {'b10nov26/cases/ladder/status.json': 2, 'b10nov26/cases/ladder/attempt-1/INDEX.json': 9},
+         'bucket': True, 'key': True, 'calls': [], 'deleted': []}
+class Keys:
+    def exists(self, b): return state['key']
+    def revoke(self, b): state['calls'].append('revoke'); state['key'] = False
+class S3:
+    def bucket_exists(self): return state['bucket']
+    def list(self, prefix=''): return [{'key': k, 'bytes': v} for k, v in state['objects'].items()]
+    def delete(self, k): state['deleted'].append(k); state['objects'].pop(k)
+    def delete_bucket(self): assert not state['objects']; state['bucket'] = False
+evidence_bucket.keys_for = lambda store, env, run=None: Keys()
+evidence_bucket.admin_store = lambda store, env, opener=None: S3()
 run.rescue = lambda: state['calls'].append('rescue')
 def step(action, timeout):
     state['calls'].append(action)
-    if action == 'collect' and not COLLECTS:
-        raise RuntimeError('case not final')
+    if action == 'collect':
+        if not COLLECTS:
+            raise RuntimeError('case not final')
+        state['objects'].clear()
     if action == 'close':
-        state['left'] = []
+        state['key'] = False; state['bucket'] = False
 def sleep(s): clock[0] += timedelta(seconds=s)
 record = run.evidence_after_pools('m.json', now=lambda: clock[0], sleep=sleep, run=step)
-print(json.dumps({'record': record, 'calls': state['calls'], 'lost': (fleet.D / 'evidence-lost.json').exists()}))
-(fleet.D / 'armed.json').unlink(); (fleet.D / 'evidence-retired.json').unlink(missing_ok=True); (fleet.D / 'evidence-lost.json').unlink(missing_ok=True)
+print(json.dumps({'record': record, 'calls': state['calls'], 'lost': (fleet.D / 'evidence-lost.json').exists(),
+                  'objects': len(state['objects']), 'deleted': state['deleted'], 'bucket': state['bucket'], 'key': state['key']}))
+(fleet.D / 'armed.json').unlink(); (fleet.D / 'evidence-retired.json').unlink(missing_ok=True)
 '''.replace('COLLECTS', repr(collects)))
 
     def test_the_bucket_outlives_the_pools_until_collection_then_close_removes_it(self):
         got = self.lifecycle(True)
         self.assertEqual(got['calls'], ['collect', 'close'])
-        self.assertEqual((got['record']['result'], got['lost']), ('collected-and-removed', False))
+        self.assertEqual((got['record']['result'], got['bucket'], got['key']), ('collected-and-removed', False, False))
 
-    def test_at_the_hard_stop_a_bounded_copy_is_taken_and_the_bucket_and_key_are_removed(self):
+    def test_red_at_the_hard_stop_the_key_is_revoked_and_the_bucket_kept_with_every_object(self):
         got = self.lifecycle(False)
-        self.assertEqual(got['calls'][-2:], ['rescue', 'remove force=True'])
         self.assertEqual(got['calls'].count('collect'), 5)   # asked every minute until the hard stop (5 min)
-        self.assertEqual((got['record']['result'], got['record']['rescue'], got['lost']), ('removed-at-hard-stop', 'copied', True))
+        self.assertEqual(got['calls'][-1], 'revoke')
+        self.assertNotIn('rescue', got['calls'])
+        # Red on a hard stop that deletes evidence or leaves the key.
+        self.assertEqual((got['objects'], got['deleted'], got['bucket'], got['key'], got['lost']), (2, [], True, False, False))
+        self.assertEqual(got['record']['result'], 'retained-at-hard-stop')
+        self.assertEqual({k: got['record']['retainedForCollection'][k] for k in ('bucket', 'objects', 'bytes')},
+                         {'bucket': 'nsev-b10nov26', 'objects': 2, 'bytes': 11})
+
+    def test_the_timers_revoke_the_key_by_name_with_doctl_alone(self):
+        got = self.lane_run('''
+import fleet
+sys.path.insert(0, fleet.C['harness'])
+import evidence_bucket
+seen = {}
+class Keys:
+    def __init__(self): self.key = True
+    def exists(self, b): seen['bucket'] = b; return self.key
+    def revoke(self, b): self.key = False
+keys = Keys()
+def keys_for(store, env, run=None):
+    seen['store'] = store; seen['admin'] = any(k.startswith('NS_EVIDENCE_ADMIN') for k in env)
+    return keys
+evidence_bucket.keys_for = keys_for
+import os
+for k in list(os.environ):
+    if k.startswith('NS_EVIDENCE_ADMIN'): del os.environ[k]
+print(json.dumps({'gone': fleet.revoke_evidence_key(), **seen}))
+''')
+        self.assertEqual(got, {'gone': True, 'bucket': 'nsev-b10nov26', 'store': {'provider': 'spaces'}, 'admin': False})
 
 
 if __name__ == '__main__':
