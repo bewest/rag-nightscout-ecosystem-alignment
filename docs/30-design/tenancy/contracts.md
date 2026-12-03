@@ -566,8 +566,11 @@ restore and node loss leave the capacity run").*
     - Restart limit: on paid run d, slices of about 1,000 tenants primed every tenant one after another in 220–355 s,
       past the 90 s bound; every late frame fell in its own slice's priming (R6-CONFIRM-SCORE). c_full is 0.216–0.225 s
       on the 8168 (read-derived from RT-PRIME-COST, local `HANDOFF-RENDER-FIT-10K-20261203.md`).
-    - Watched-only priming: core `6c4a362fd`, merged to the round-6 integration branch at `4c94e9387`; unit and
-      affected tests only, no running-stack check yet.
+    - Watched-only priming: core `6c4a362fd`, merged to the round-6 integration branch at `4c94e9387`. Workstation
+      shakeout (core `4c94e9387`, deploy `21af1c1`, K 1, 500 tenants, 250 watched; local
+      `HANDOFF-PRIME-WATCHED-SHAKEOUT-20261203.md`): ready 30.5 s after listening with 250 watched tenants primed, no
+      unwatched tenant read, no socket refused by the restarted process, every watched viewer framed (first frame p95
+      31.6 s from the restart); 101 ms CPU per priming read with the reconnect handshakes included.
   - At 1,000 served, p95 was 2.65–2.88 s with 3 slices and 14.35–15.63 s with 2.
   - About 250 per slice gave 5.7 s (Xeon 8168).
   - Restart segments ran 10.1–82.6 s.
