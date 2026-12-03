@@ -206,6 +206,7 @@ class CaseFile(unittest.TestCase):
         self.assertEqual(b['placementByWorkload']['bulk-fixture'], b['placementByWorkload']['postgres'])
         spread = b['placementByWorkload']['evaluator']['topologySpreadConstraints'][0]
         self.assertEqual(spread['labelSelector']['matchLabels']['nightscout.org/run-id'], 'b1-ladder-a1')
+        self.assertEqual(spread['labelSelector']['matchLabels']['nightscout.org/slices'], '3')  # its own set: evaluator K 3
         values = b['placement']['affinity']['nodeAffinity']['requiredDuringSchedulingIgnoredDuringExecution']['nodeSelectorTerms'][0]['matchExpressions'][0]['values']
         self.assertEqual(values, ['big-1', 'small-1'])
         self.assertNotIn(case_file.POOL_LABEL, json.dumps(m['standard']['caseDefaults']))
