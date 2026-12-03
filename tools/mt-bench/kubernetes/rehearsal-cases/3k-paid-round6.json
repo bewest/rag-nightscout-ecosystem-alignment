@@ -12,7 +12,7 @@
     "deploy": {
       "commit": "e2aa1bc7d4821bbd8e29b8d7853a262a13ad1cb6"
     },
-    "harness": "536e3af476d8658a976964aa8e6467de41aa6a39",
+    "harness": "95c2b0acf025c44edb27eb6a31973362976558fd",
     "builder": {
       "receipt": "/mnt/data/nightscout-workspace/artifacts/r6-confirm-20261202/fixture3k.r4.receipt.json"
     },
@@ -24,7 +24,7 @@
       "reference": "registry.digitalocean.com/staget1pal0/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15",
       "imageId": "sha256:21e7e1665c3dd2fdd80ebd9ce6d36fb160d6a4129683b315b6492a71d87bfda7"
     },
-    "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:3ddd86dd229e70452c4485f8453b7046d12d8332c5b277038ff46d348676eae1"
+    "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:d35bd9f0f89bf8bb8d8179f486d718e3e7b61ec6897fbbe6da329b102d8d8c8b"
   },
   "storageLayout": "lean",
   "tenants": 3000,
