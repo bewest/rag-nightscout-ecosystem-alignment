@@ -7,7 +7,8 @@
 //   2. move.js again with the load: enroll repeats as "already enrolled", then ONE cohort load (not retried: the
 //      synthetic source moves with time, and an initial import of a different archive is refused);
 //   3. GET /v1/migration/status?cohort=<label>: each tenant's stored load receipt (completion time, rows per domain).
-// Synthetic data only. Env: NS_MOVE_ADMIN_URL, COHORT_PLAN, COHORT_ENROLL_ATTEMPTS, COHORT_ENROLL_PAUSE_MS.
+// Synthetic data only. Env: NS_MOVE_ADMIN_URL, COHORT_PLAN, COHORT_ENROLL_ATTEMPTS, COHORT_ENROLL_PAUSE_MS, COHORT_LOAD_TIMEOUT_MS
+// (the cohort load request's timeout; move.js's 1 h default when unset).
 const fs = require('node:fs');
 const MOVE = process.env.COHORT_MOVE_MODULE || '/opt/app/deploy/multitenant/move.js';
 
@@ -36,7 +37,7 @@ async function run ({ env = process.env, move = require(MOVE), fetchImpl = globa
   const plan = JSON.parse(fs.readFileSync(env.COHORT_PLAN, 'utf8'));
   const admin = env.NS_MOVE_ADMIN_URL, attempts = Number(env.COHORT_ENROLL_ATTEMPTS || 12), pause = Number(env.COHORT_ENROLL_PAUSE_MS || 30000);
   const out = { version: 1, cohort: plan.cohort, startedAtMs: now(), enrollAttempts: 0 };
-  const base = move.httpPost(admin);
+  const base = env.COHORT_LOAD_TIMEOUT_MS ? move.httpPost(admin, Number(env.COHORT_LOAD_TIMEOUT_MS)) : move.httpPost(admin);
   const post = (path, body) => { if (path === '/v1/migration/cohort/load') out.loadStartedAtMs = now(); return base(path, body); };
   for (;;) {
     out.enrollAttempts += 1;

@@ -36,7 +36,13 @@ ACTOR = 'cohort-move'                  # adapter.py LAB_ACTORS class
 LABEL = 'app.kubernetes.io/component'
 ADMIN = 'http://admin:1342'
 UPSTREAM_PORT = 1337                   # connectors.PORT
-FIELDS = {'tenants', 'historyDays', 'startAfterSeconds', 'deadlineSeconds'}
+FIELDS = {'tenants', 'historyDays', 'startAfterSeconds', 'deadlineSeconds', 'sourceShape'}
+# Deep history (BRIEF-DEEP-COHORT 2026-12-03): migrated sites carry up to 6 years (capacity question map row 11).
+MAX_HISTORY_DAYS = 2200
+# The upstream's record shape for the cohort's sites (connectors/upstream.cjs SHAPES): upstream-v1 is the connector lab's
+# looping generator; lcoh-v1 is L-COH's Loop-shaped legacy source (entries 300 s, devicestatus 230 s with 72 predicted
+# values, treatments 580 s; about 813 records a day).
+SHAPES = ('upstream-v1', 'lcoh-v1')
 DEFAULT_DEADLINE = 1800
 ENROLL_ATTEMPTS, ENROLL_PAUSE_MS = 12, 30000
 RUNNER = 'cohort-runner.cjs'
@@ -48,11 +54,14 @@ def need(ok, code):
 
 
 def validate(spec, load_seconds=None):
-    """The case field `cohortMove`: {tenants 1-50, historyDays 1-400, startAfterSeconds >= 0 inside the load,
-    deadlineSeconds (default 1800)}."""
+    """The case field `cohortMove`: {tenants 1-50, historyDays 1-2200 (one depth for every site, or a list with one depth
+    per site), startAfterSeconds >= 0 inside the load, deadlineSeconds (default 1800), sourceShape (default upstream-v1)}."""
     need(isinstance(spec, dict) and {'tenants', 'historyDays', 'startAfterSeconds'} <= set(spec) <= FIELDS
-         and all(type(v) is int for v in spec.values()), 'FIELDS')
-    need(1 <= spec['tenants'] <= 50 and 1 <= spec['historyDays'] <= 400 and spec['startAfterSeconds'] >= 0, 'RANGE')
+         and all(type(spec[k]) is int for k in spec if k not in ('historyDays', 'sourceShape')), 'FIELDS')
+    depths = spec['historyDays'] if isinstance(spec['historyDays'], list) else [spec['historyDays']]
+    need(all(type(d) is int for d in depths) and spec.get('sourceShape', SHAPES[0]) in SHAPES, 'FIELDS')
+    need(1 <= spec['tenants'] <= 50 and all(1 <= d <= MAX_HISTORY_DAYS for d in depths) and spec['startAfterSeconds'] >= 0, 'RANGE')
+    need(not isinstance(spec['historyDays'], list) or len(depths) == spec['tenants'], 'DEPTHS')
     need(60 <= spec.get('deadlineSeconds', DEFAULT_DEADLINE) <= 14400, 'DEADLINE')
     if load_seconds is not None:
         need(spec['startAfterSeconds'] < load_seconds, 'START_OUTSIDE_THE_LOAD')
@@ -72,17 +81,20 @@ def plan(run_id, spec, now_ms, token=lambda: token_source.token_hex(24)):
         site = 'cohort-%d' % i
         origin = 'http://%s:%d' % (site, UPSTREAM_PORT)
         row = {'tenant': tenant_id(run_id, site), 'site': site, 'hostname': site + '.test', 'legacyUpstream': origin, 'source': origin}
+        depth = spec['historyDays'][i] if isinstance(spec['historyDays'], list) else spec['historyDays']
+        row['historyDays'] = depth
         rows.append(row)
         roots[row['tenant']] = token()
     label = 'cohort-' + re.sub('[^A-Za-z0-9_.-]', '-', run_id)[:40]
-    return {'cohort': label, 'tenants': rows, 'historyStartMs': now_ms - spec['historyDays'] * 86400000, 'spec': spec,
+    starts = {r['tenant']: now_ms - r['historyDays'] * 86400000 for r in rows}
+    return {'cohort': label, 'tenants': rows, 'historyStartMs': min(starts.values()), 'historyStartMsBySite': starts, 'spec': spec,
             'roots': roots}
 
 
 def public(p):
     """What may be written to the load directory: no root secret."""
     return {'version': 1, 'cohort': p['cohort'], 'historyStartMs': p['historyStartMs'], 'spec': p['spec'],
-            'tenants': [dict(r) for r in p['tenants']]}
+            'tenants': [dict(r, historyStartMs=p['historyStartMsBySite'][r['tenant']]) for r in p['tenants']]}
 
 
 def move_plan(p):
@@ -91,8 +103,10 @@ def move_plan(p):
 
 
 def upstream_sites(p):
-    """connectors/stage.py start(cohort_sites=): {site: {secret, historyStartMs}} (object form: a migrating site)."""
-    return {r['site']: {'secret': p['roots'][r['tenant']], 'historyStartMs': p['historyStartMs']} for r in p['tenants']}
+    """connectors/stage.py start(cohort_sites=): {site: {secret, historyStartMs[, shape]}} (object form: a migrating site)."""
+    shape = p['spec'].get('sourceShape', SHAPES[0])
+    return {r['site']: dict({'secret': p['roots'][r['tenant']], 'historyStartMs': p['historyStartMsBySite'][r['tenant']]},
+                            **({'shape': shape} if shape != SHAPES[0] else {})) for r in p['tenants']}
 
 
 def secret_manifest(p, namespace, labels):
@@ -116,6 +130,8 @@ def manifests(p, namespace, image, labels, placement=None):
                             'command': ['node', '/opt/cohort/' + RUNNER],
                             'env': [{'name': 'NS_MOVE_ADMIN_URL', 'value': ADMIN}, {'name': 'COHORT_PLAN', 'value': '/opt/cohort/plan.json'},
                                     {'name': 'COHORT_ENROLL_ATTEMPTS', 'value': str(ENROLL_ATTEMPTS)},
+                                    # The one cohort load request stays open for the whole load (move.js httpPost, 1 h default).
+                                    {'name': 'COHORT_LOAD_TIMEOUT_MS', 'value': str(p['spec']['deadlineSeconds'] * 1000)},
                                     {'name': 'COHORT_ENROLL_PAUSE_MS', 'value': str(ENROLL_PAUSE_MS)}],
                             'securityContext': hardened, 'resources': {'requests': {'cpu': '20m', 'memory': '96Mi'}},
                             'volumeMounts': [{'name': 'cohort', 'mountPath': '/opt/cohort', 'readOnly': True}]}],

@@ -14,8 +14,8 @@
 //   GET /s/<site>/api/v1/entries.json?find[date][$lt]=<ms>&count=1               (the oldest-record probe)
 //   GET /s/<site>/api/v1/entries.json?find[date][$gte]=<ms>&find[date][$lt]=<ms>&count=N   (a window, [from, to))
 //   the same on treatments and devicestatus with find[created_at][...]=<ISO>; food.json and activity.json -> []
-// A site is "<site>": "<token>" (history from UPSTREAM_HISTORY_START_MS) or "<site>": {"secret", "historyStartMs"}
-// (a migrating site with its own history depth). A migrating site also answers at the root path of its own origin
+// A site is "<site>": "<token>" (history from UPSTREAM_HISTORY_START_MS) or "<site>": {"secret", "historyStartMs"[, "shape"]}
+// (a migrating site with its own history depth; shape "lcoh-v1" serves L-COH's Loop-shaped legacy records, see LCOH). A migrating site also answers at the root path of its own origin
 // (Host: <site>[:port]), which is what the legacy move enrolls.
 // Data is synthetic looping data, a pure function of (site, time): a CGM entry and a loop
 // devicestatus every 5 minutes, a correction bolus every 30 minutes, each visible once the clock
@@ -81,6 +81,38 @@ function records (site, kind, { historyStartMs, sinceMs = -Infinity, untilMs, li
   }
   return out;
 }
+// L-COH's synthetic legacy source (local runs/r5-lab-coh-20261130/lab/legacy.js, ported unchanged in shape): records on
+// fixed grids anchored at the epoch (entries 300 s, devicestatus 230 s, treatments 580 s; about 813 records a day), a Loop
+// devicestatus with 72 predicted values, a temp basal or correction bolus by grid index. Ids derive from (site, kind, time).
+// Used only for migrating cohort sites (shape lcoh-v1); the connector lab's sites keep the generator above.
+const LCOH = Object.freeze({ entries: 300000, devicestatus: 230000, treatments: 580000 });
+const md5 = text => crypto.createHash('md5').update(text).digest('hex');
+const lcohId = (site, kind, t) => md5(site + kind[0] + t).slice(0, 24);
+function lcohRecord (site, kind, k) {
+  const t = k * LCOH[kind], iso = new Date(t).toISOString();
+  if (kind === 'entries') {
+    return { _id: lcohId(site, 'e', t), device: 'synthetic-cgm', date: t, dateString: iso, sysTime: iso, utcOffset: 0, type: 'sgv',
+      sgv: 90 + ((k * 7) % 120), direction: 'Flat' };
+  }
+  if (kind === 'treatments') {
+    return k % 3
+      ? { _id: lcohId(site, 't', t), eventType: 'Temp Basal', created_at: iso, utcOffset: 0, enteredBy: 'synthetic', duration: 30, rate: 0.5, absolute: 0.5 }
+      : { _id: lcohId(site, 't', t), eventType: 'Correction Bolus', created_at: iso, utcOffset: 0, enteredBy: 'synthetic', insulin: 0.5 };
+  }
+  const values = [];
+  for (let i = 0; i < 72; i++) values.push(80 + ((i + k) % 60));
+  return { _id: lcohId(site, 'd', t), device: 'loop://synthetic', created_at: iso, utcOffset: 0,
+    loop: { name: 'Loop', version: '3.4', timestamp: iso, iob: { iob: 1.2, timestamp: iso }, cob: { cob: 12, timestamp: iso },
+      predicted: { startDate: iso, values }, enacted: { timestamp: iso, rate: 0.5, duration: 30, received: true } },
+    uploader: { battery: 80 } };
+}
+function lcohRecords (site, kind, { historyStartMs, sinceMs = -Infinity, untilMs, limit = Infinity }) {
+  const P = LCOH[kind], out = [];
+  const lo = Math.ceil(Math.max(historyStartMs, Number.isFinite(sinceMs) ? sinceMs + 1 : -Infinity) / P);
+  for (let k = Math.floor(untilMs / P); k >= lo && out.length < limit; k--) out.push(lcohRecord(site, kind, k));
+  return out;
+}
+
 // The identity a stored copy keeps: the record time in ms (entries `date`, others `created_at`).
 const keyOf = (kind, doc) => kind === 'entries' ? Number(doc.date) : Date.parse(doc.created_at);
 
@@ -115,6 +147,8 @@ const subjects = site => [{ _id: hex('subject:' + site + ':uploader'), name: 'up
 function createServer ({ sites, historyStartMs, now = Date.now, secret = crypto.randomBytes(16), timing = DEFAULT_TIMING }) {
   timingOf(timing);
   const historyOf = site => typeof sites[site] === 'object' ? sites[site].historyStartMs : historyStartMs;
+  const shapeOf = site => (typeof sites[site] === 'object' && sites[site].shape) || 'upstream-v1';
+  for (const site of Object.keys(sites)) if (!['upstream-v1', 'lcoh-v1'].includes(shapeOf(site))) throw new Error('UPSTREAM_SHAPE_UNKNOWN');
   const counters = { requests: 0, refused: 0, served: 0 };
   const server = http.createServer((req, res) => {
     counters.requests += 1;
@@ -146,7 +180,8 @@ function createServer ({ sites, historyStartMs, now = Date.now, secret = crypto.
     const kind = coll[1], window = bounds(kind, url.searchParams);
     const count = Math.min(Number(url.searchParams.get('count') || 10), 10000);
     if (!window || !Number.isSafeInteger(count) || count < 1) { counters.refused += 1; return reply(400, { status: 400 }); }
-    const out = records(site, kind, { historyStartMs: historyOf(site), sinceMs: window[0], untilMs: Math.min(now(), window[1]), limit: count, timing });
+    const read = shapeOf(site) === 'lcoh-v1' ? lcohRecords : records;
+    const out = read(site, kind, { historyStartMs: historyOf(site), sinceMs: window[0], untilMs: Math.min(now(), window[1]), limit: count, timing });
     counters.served += out.length;
     return reply(200, out);
   });
@@ -163,4 +198,4 @@ if (require.main === module && process.argv[2] === 'serve') {
   server.listen(Number(process.env.PORT || 1337), '0.0.0.0', () => console.log(JSON.stringify({ state: 'upstream-listening', sites: Object.keys(sites).length, historyStartMs, timing })));
   process.on('SIGTERM', () => server.close(() => process.exit(0)));
 }
-module.exports = { STEP, KINDS, TIMINGS, DEFAULT_TIMING, phase, offset, at, record, records, keyOf, bounds, subjects, createServer };
+module.exports = { STEP, KINDS, TIMINGS, DEFAULT_TIMING, LCOH, phase, offset, at, record, records, lcohRecord, lcohRecords, keyOf, bounds, subjects, createServer };

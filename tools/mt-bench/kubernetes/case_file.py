@@ -359,7 +359,14 @@ def build_manifest(case, *, check_git=True):
         need('drainSeconds' not in profile['workload'], 'CASE_DRAIN_SECONDS_IN_BASE')
     # Base manifests written before decision drain-ends-on-condition carry the retired fixed window.
     profile['workload'].pop('drainSeconds', None)
+    base_load_seconds = profile['workload'].get('loadSeconds')
     profile['workload'].update(case.get('workload', {}))
+    # A case window longer than its base's lengthens the controller's window by the difference (a shorter one keeps the
+    # base's window, as before).
+    longer_window = (profile['workload']['loadSeconds'] - base_load_seconds
+                     if type(base_load_seconds) is int and type(profile['workload'].get('loadSeconds')) is int else 0)
+    if longer_window > 0:
+        profile['phases']['workSeconds'] += longer_window
     if k_case(case) and case.get('runProfile', 'service-envelope') == 'service-envelope':
         # The measured point's viewer sockets follow its served set, as each earlier point's do (workloads/profile.py
         # stock_viewers); the probe binds that many. A case value that disagrees is refused, not left to the run.
@@ -388,6 +395,7 @@ def build_manifest(case, *, check_git=True):
         profile['workload']['loadSeconds'] += spec['segmentSeconds']
     # The restart segment lengthens the measured point's load, so it lengthens the controller's window by the same amount.
     points_extra = case['rollingRestart']['segmentSeconds'] if 'rollingRestart' in case else 0
+    points_extra += max(0, longer_window)
     if 'points' in case:
         # Segments before the measured one run on the same restore (plan: a 1k served segment, then the window). The case's
         # profile is the last point; each earlier point is the same profile at a smaller served prefix, without the restart.
