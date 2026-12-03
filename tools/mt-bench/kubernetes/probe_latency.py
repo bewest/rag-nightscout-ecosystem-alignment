@@ -13,8 +13,12 @@ if either fails, UNMEASURED if either is unmeasured.
 
 needs no clock offset. Nothing reads the database or a stored frame.
 
-Per accepted mark: DELIVERED (latency known), LATE (first seen after the 120 s clinical deadline), MISSING (never seen
+Per accepted mark: DELIVERED (latency known), LATE (first seen after the 120 s clinical deadline), T4_LATE (the same,
+for a mark accepted inside the planned restart segment: C5(2) T4, reported and never gated), MISSING (never seen
 and the frame ledger ran past the deadline), CENSORED (never seen, ledger ended before the deadline: UNMEASURED).
+The segment runs from rolling-restart.json restartStartedAt to window.json loadEndedAt (a case with no restart has none).
+`t4` reports its late marks with their figures, split at `recovered_ms` (measured recovery of every slice, given by the
+scorer; None is reported as UNMEASURED): a late mark accepted after recovery inside the segment is still reported.
 Verdict: FAIL on any LATE or MISSING; UNMEASURED with no accepted mark, no follower of a written tenant, or any CENSORED;
 else PASS. p50, p95, p99 and the share within 0.5/1/2/5/15/30 s are reported, never gated (C5(1)); `n` is the sample
 size behind every percentile (a probe point holds on the order of 100-200 marks, so its p99 is the maximum or near it).
@@ -56,8 +60,38 @@ def figures(lags):
                       for b in BANDS_MS}}
 
 
-def score(load, run=None, tags=None):
+def segment_span(load):
+    """(start_ms, end_ms) of the planned restart segment, or None: restartStartedAt to the load's end (window.json)."""
+    def read(name):
+        try:
+            return json.loads((Path(load) / name).read_bytes())
+        except (OSError, ValueError):
+            return {}
+    cut = read('rolling-restart.json')
+    began, ended = cut.get('restartStartedAt'), read('window.json').get('loadEndedAt')
+    if not isinstance(began, (int, float)):
+        return None
+    if not isinstance(ended, (int, float)):
+        ended = began + (cut.get('segmentSeconds') or 0)
+    return (began * 1000, ended * 1000) if ended > began else None
+
+
+def t4_report(late, span, recovered_ms):
+    """The late marks accepted inside the restart segment (C5(2) T4): reported, never gated."""
+    def part(rows):
+        return {'late': len(rows), 'maxMs': max((lag for _, lag in rows), default=None)}
+    out = {'segmentMs': list(span) if span else None, **part(late)}
+    if recovered_ms is None:
+        return dict(out, recovery='UNMEASURED')
+    recovered_ms = min(recovered_ms, span[1]) if span else recovered_ms   # never later than the segment
+    return dict(out, recoveredAtMs=recovered_ms, duringRecovery=part([r for r in late if r[0] < recovered_ms]),
+                afterRecovery=part([r for r in late if r[0] >= recovered_ms]))
+
+
+def score(load, run=None, tags=None, recovered_ms=None):
     load = Path(load)
+    span = segment_span(load)
+    in_segment = lambda at: span is not None and span[0] <= at < span[1]
     run = run or (load / 'runid').read_text().strip()
     writes, started, refused = {}, {}, 0
     for rec in lines(load / 'probe-writes.jsonl'):
@@ -110,14 +144,17 @@ def score(load, run=None, tags=None):
     members = owners.get('members') if isinstance(owners.get('byTenant'), dict) else None
     result, rows = {}, {}
     for name, (seen, followed, ledger_end) in transports.items():
-        counts = {'DELIVERED': 0, 'LATE': 0, 'MISSING': 0, 'CENSORED': 0, 'UNFOLLOWED': 0}
-        by_owner = {i: {'DELIVERED': 0, 'LATE': 0, 'MISSING': 0, 'CENSORED': 0, 'UNFOLLOWED': 0} for i in range(members or 0)}
+        counts = {'DELIVERED': 0, 'LATE': 0, 'T4_LATE': 0, 'MISSING': 0, 'CENSORED': 0, 'UNFOLLOWED': 0}
+        by_owner = {i: dict(counts) for i in range(members or 0)}
+        t4 = []   # (accepted, lag) of the late marks inside the restart segment
         for (tenant, key), accepted in sorted(writes.items()):
             if followed is not None and tenant not in followed:
                 state, lag = 'UNFOLLOWED', None
             elif (tenant, key) in seen:
                 lag = seen[(tenant, key)] - accepted
-                state = 'DELIVERED' if lag <= DEADLINE_MS else 'LATE'
+                state = 'DELIVERED' if lag <= DEADLINE_MS else 'T4_LATE' if in_segment(accepted) else 'LATE'
+                if state == 'T4_LATE':
+                    t4.append((accepted, lag))
             else:
                 lag = None
                 state = 'MISSING' if ledger_end is not None and ledger_end - accepted >= DEADLINE_MS else 'CENSORED'
@@ -126,7 +163,7 @@ def score(load, run=None, tags=None):
             if owner in by_owner:
                 by_owner[owner][state] += 1
             rows.setdefault((tenant, key), {'tenant': tenant, 'key': key, 'acceptedAtMs': accepted})[name] = {'state': state, 'latencyMs': lag}
-        lags = [r[name]['latencyMs'] for r in rows.values() if r[name]['state'] in ('DELIVERED', 'LATE')]
+        lags = [r[name]['latencyMs'] for r in rows.values() if r[name]['state'] in ('DELIVERED', 'LATE', 'T4_LATE')]
         if counts['LATE'] or counts['MISSING']:
             verdict = 'FAIL'
         elif not writes or counts['CENSORED'] or counts['UNFOLLOWED'] == len(writes):
@@ -136,11 +173,11 @@ def score(load, run=None, tags=None):
         else:
             verdict = 'PASS'
         result[name] = {'verdict': verdict, 'counts': counts, **({'byRealtimeSlice': by_owner} if members else {}), 'negative': sum(1 for v in lags if v < 0),
-                        **figures(lags)}
+                        **figures(lags), 't4': t4_report(t4, span, recovered_ms)}
         if tags is not None:
             groups = {}
             for r in rows.values():
-                if r[name]['state'] in ('DELIVERED', 'LATE'):
+                if r[name]['state'] in ('DELIVERED', 'LATE', 'T4_LATE'):
                     groups.setdefault(tags.get(r['tenant'], 'untagged'), []).append(r[name]['latencyMs'])
             result[name]['byTag'] = {tag: figures(v) for tag, v in sorted(groups.items())}
             result[name]['byTag'].update({tag: {'verdict': 'UNMEASURED', 'reason': 'no probe mark of a %s tenant delivered' % tag, 'n': 0}

@@ -279,13 +279,39 @@ class RunVerdict(unittest.TestCase):
                          ('UNMEASURED', 'UNMEASURED', 'UNMEASURED', 'UNMEASURED'))
 
     def test_a_late_output_or_a_ledger_finding_fails_its_own_gate(self):
-        self.signal['stageSplit']['stages']['acceptedToEvaluatorOutput']['segment']['maxMs'] = 120000
+        self.signal['stageSplit']['stages']['acceptedToEvaluatorOutput']['window']['maxMs'] = 120000
         doc = json.loads((self.load / 'result.json').read_text())
         doc['writeOutcomes'].update(verdict='FAIL', failures=['acknowledged-document-absent'])
         put(self.load / 'result.json', doc)
         verdict, gates = self.gates()
         self.assertEqual((verdict, gates['acceptedStored'], gates['clinicalDeadline'], gates['clinicalOutputScope']),
                          ('FAIL', 'FAIL', 'FAIL', 'PASS'))
+
+    def test_a_late_input_in_the_restart_segment_is_reported_and_one_in_the_steady_window_fails(self):
+        # C5(2): the planned restart segment is T4. Red check: the same lateness in the steady window FAILs (test above).
+        for stage in ('acceptedToEvaluatorOutput', 'acceptedToDeliveredFrame'):
+            self.signal['stageSplit']['stages'][stage]['segment']['maxMs'] = 293900
+        self.signal['catchupAlarms'] = {'verdict': 'FAIL', 'tenants': 20, 'handedOff': 20, 'late': 3, 'missing': 0}
+        result = k_receipt.c5(self.files, self.load, self.signal, {})
+        self.assertEqual(result['gates']['clinicalDeadline']['verdict'], 'PASS')
+        paths = result['gates']['clinicalDeadline']['paths']
+        self.assertTrue(paths['deliveredFrame']['t4SegmentLate'])
+        self.assertEqual(paths['deliveredFrame']['segment']['maxMs'], 293900)
+        self.assertEqual(result['gates']['clinicalDeadline']['reportedT4']['catchupAlarms']['late'], 3)
+
+    def test_an_input_never_matched_in_the_segment_stays_unmeasured(self):
+        self.signal['stageSplit']['stages']['acceptedToDeliveredFrame']['segment']['unmatched'] = 1
+        self.assertEqual(self.gates()[1]['clinicalDeadline'], 'UNMEASURED')
+
+    def test_recovered_ms_is_the_later_of_the_restart_end_and_every_pod_primed(self):
+        sig = {'realtimeCpuPerRead': {'priming': {'byPod': {'a': {'verdict': 'OBSERVED', 'processStart': 100, 'recoverySeconds': 50},
+                                                              'b': {'verdict': 'OBSERVED', 'processStart': 200, 'recoverySeconds': 30}}}},
+               'restartSegment': {'restartEndedAt': 220}}
+        self.assertEqual(k_receipt.recovered_ms(sig), 230000)
+        sig['restartSegment']['restartEndedAt'] = 300
+        self.assertEqual(k_receipt.recovered_ms(sig), 300000)
+        sig['realtimeCpuPerRead']['priming']['byPod']['b']['verdict'] = 'UNMEASURED'
+        self.assertIsNone(k_receipt.recovered_ms(sig))
 
     def test_an_untyped_failed_completion_before_the_drain_end_fails_and_one_at_teardown_does_not(self):
         self.evaluator_log('2026-12-02T00:28:59.802890489Z evaluator tenant t entered failure: code=OTHER class=Error attempt=1 retry_ms=1119')
