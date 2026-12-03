@@ -80,8 +80,8 @@ def wait_until(check, seconds, message):
 
 def port_ready():
     """The store answers through the tunnel. A TCP accept is not enough: kubectl listens before the store does, and
-    that check failed the kind rehearsal (run 2, 2026-11-26)."""
-    return rehearse.store_answers(C['port'])
+    that check failed the kind rehearsal (run 2, 2026-11-26). An external bucket has no tunnel: always ready."""
+    return launch_case.external() or rehearse.store_answers(C['port'])
 
 
 def port_in_use():
@@ -111,8 +111,9 @@ def prewarm(out, m):
 
 def evidence_store():
     from evidence_store import Store
-    key = fleet.read('store.private.json')['identities'][0]['credentials'][0]
-    return Store(f"http://127.0.0.1:{C['port']}", RUN, key['accessKey'], key['secretKey'], timeout=10)
+    env = launch_case.store_env()
+    return Store(env['NS_EVIDENCE_ENDPOINT'], env['NS_EVIDENCE_BUCKET'] if launch_case.external() else RUN, env['NS_EVIDENCE_ACCESS_KEY'],
+                 env['NS_EVIDENCE_SECRET_KEY'], env['NS_EVIDENCE_REGION'], env['NS_EVIDENCE_ADDRESSING'], timeout=10)
 
 
 def retain_and_clear_staging(report, stop):
@@ -190,6 +191,9 @@ def port_forward():
     """The store tunnel, started once. `collect` calls `.keep()`: a forward that ended (one API-server error ended two
     paid runs, 2026-12-02) is started again on the same port within 60 s, and the run fails only if it cannot return."""
     global RESUMING
+    if launch_case.external():   # evidence in an external bucket: no store, no tunnel (evidence_bucket.Direct)
+        import evidence_bucket
+        return evidence_bucket.Direct()
     tunnel = rehearse.Forward(K[2], C['storeNamespace'], C['port'], log=D/'forward.log', seconds=60, kubectl=K[0],
                               pidfile=D/'forward.pid.json', resume=RESUMING)
     RESUMING = False
@@ -242,7 +246,12 @@ def report(tunnel, until, log, argv, timeout, sleep=time.sleep, now=None, wrap=l
 def rescue_before_retire(out, tunnel):
     """Copy the evidence still in the in-cluster store before the pools retire. It opens its own fresh forward (the
     launcher's is stopped first), bounded by RESCUE_SECONDS and the retire time. If the copy does not finish, the pools
-    retire anyway (spend wins) and `evidence-lost.json` records that the store's evidence was not copied."""
+    retire anyway (spend wins) and `evidence-lost.json` records that the store's evidence was not copied. Evidence in an
+    external bucket outlives the pools: nothing is copied, and `campaign.py collect` reads it after retirement."""
+    if launch_case.external():
+        fleet.save('evidence-rescue.json', {'utc': fleet.stamp(), 'result': 'not-needed',
+                                            'note': 'evidence is in the external bucket, which outlives the pools'})
+        return
     stop = datetime.fromisoformat(fleet.read('armed.json')['retireAt'])
     fresh = None
     try:
@@ -283,7 +292,7 @@ def run(out, cutoff):
     assert not C.get('smoke'), 'SMOKE_LANE_IS_NOT_A_LAUNCH'
     m = preflight(out)
     manifest = out/'campaign.json'
-    assert not port_in_use() and not (D/'armed.json').exists(), 'CAMPAIGN_ALREADY_STARTED'
+    assert not (port_in_use() and not launch_case.external()) and not (D/'armed.json').exists(), 'CAMPAIGN_ALREADY_STARTED'
     rerun_reference(m)
     deadline = m['caseDeadlineSeconds']
     do('projected-fit.log', PY+[D/'fit.py', out], 90)
@@ -433,7 +442,8 @@ def resume(out, cutoff=None):
     assert (D/'armed.json').exists() and (D/'apply.log').exists(), 'RESUME_RUN_NOT_APPLIED'
     global RESUMING
     try:   # a forward left by the killed launcher is stopped (the one recorded in forward.pid.json); any other holder refuses
-        rehearse.reclaim(D/'forward.pid.json', C['port'])
+        if not launch_case.external():
+            rehearse.reclaim(D/'forward.pid.json', C['port'])
     except RuntimeError as error:
         raise AssertionError('RESUME_PORT_HELD_BY_OTHER: %s' % error)
     RESUMING = True

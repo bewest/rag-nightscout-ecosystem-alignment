@@ -100,6 +100,9 @@ def validate(m):
     need(store.get('bucket') and NAME.fullmatch(store['bucket']) and store.get('endpoint'), 'STORE')
     need(not any(k in store for k in ('accessKey', 'secretKey', 'NS_EVIDENCE_ACCESS_KEY', 'NS_EVIDENCE_SECRET_KEY')),
          'STORE_CREDENTIALS_IN_MANIFEST')
+    # An external bucket (evidence_bucket.py) names its signing region and addressing; the in-cluster store defaults them.
+    need(store.get('external') in (None, True) and (not store.get('external') or (
+        store.get('region') and store.get('addressing') in ('path', 'virtual'))), 'STORE_EXTERNAL')
     RUNNERS[m['runner']].validate(m)
     return m
 
@@ -277,6 +280,8 @@ def apply(m, call, env=None, create_bucket=False, store=None):
                                                         NS_EVIDENCE_REGION=m['store'].get('region', 'us-east-1'),
                                                         NS_EVIDENCE_ADDRESSING=m['store'].get('addressing', 'virtual')),
                                                    bucket=m['store']['bucket'])
+    # An external bucket is the operator's and is shared by campaigns: a campaign never creates it.
+    need(not (create_bucket and m['store'].get('external')), 'EXTERNAL_BUCKET_IS_NOT_CREATED')
     if create_bucket and not store.bucket_exists():
         store.create_bucket()
     need(store.bucket_exists(), 'BUCKET_ABSENT')
@@ -940,10 +945,19 @@ def collect(store, campaign, out, case=None):
     return report
 
 
+def owned_objects(m, store):
+    """The store objects a campaign answers for: the whole bucket of the in-cluster store (named after the campaign),
+    only `<campaign>/` of an external bucket (shared by campaigns, the operator's)."""
+    if not store.bucket_exists():
+        return []
+    return store.list(prefix(m['campaign']) if m['store'].get('external') else '')
+
+
 def close(m, store, call):
-    """Remove the campaign's controller objects, then delete the bucket, which must be empty (collect first)."""
+    """Remove the campaign's controller objects, then delete the bucket, which must be empty (collect first). An
+    external bucket is never deleted: its `<campaign>/` prefix must be empty instead."""
     c, name = m['campaign'], controller_name(m)
-    left = store.list('') if store.bucket_exists() else []
+    left = owned_objects(m, store)
     need(not left, 'BUCKET_NOT_EMPTY:%d:%s' % (len(left), ','.join(o['key'] for o in left[:8])))
     for argv in (['-n', CONTROL_NS, 'delete', 'job', '-l', CAMPAIGN_LABEL + '=' + c, '--ignore-not-found=true', '--cascade=foreground', '--wait=true'],
                  ['-n', CONTROL_NS, 'delete', 'configmap,secret,serviceaccount,role,rolebinding', '-l', CAMPAIGN_LABEL + '=' + c, '--ignore-not-found=true'],
@@ -955,9 +969,10 @@ def close(m, store, call):
         call(['-n', CONTROL_NS, 'delete', 'configmap', name_, '--ignore-not-found=true'])
     if store.bucket_exists():
         # Re-checked after the controller is gone: it could have written between the first check and its deletion.
-        left = store.list('')
+        left = owned_objects(m, store)
         need(not left, 'BUCKET_NOT_EMPTY_AFTER_STOP:%d' % len(left))
-        store.delete_bucket()
+        if not m['store'].get('external'):
+            store.delete_bucket()
     return census(m, store, call)
 
 
@@ -974,9 +989,13 @@ def census(m, store, call, doctl=None, doctl_cluster=None):
     purpose and end with `fixture_copy.py delete`."""
     c = m['campaign']
     rows = {}
-    if store.bucket_exists():
-        objects = store.list('')
-        rows['bucket'] = [{'bucket': store.bucket, 'objects': len(objects), 'bytes': sum(o['bytes'] for o in objects)}]
+    external = m['store'].get('external')
+    objects = owned_objects(m, store) if store.bucket_exists() else None
+    # The in-cluster store's bucket is the campaign's own (present = remaining); an external bucket is the operator's
+    # and stays: only objects under this campaign's prefix remain.
+    if objects is not None and (objects or not external):
+        rows['bucket'] = [{'bucket': store.bucket, 'objects': len(objects), 'bytes': sum(o['bytes'] for o in objects),
+                           **({'prefix': prefix(c)} if external else {})}]
     runs = lambda items: [i for i in items if (i['metadata'].get('labels') or {}).get(RUN_LABEL, '').startswith(c + '-')]
     namespaces = runs(kjson(call, ['get', 'namespaces', '-l', RUN_LABEL])['items'])
     names = {n['metadata']['name'] for n in namespaces}

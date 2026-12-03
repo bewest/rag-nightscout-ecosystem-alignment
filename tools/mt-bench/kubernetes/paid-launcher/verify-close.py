@@ -88,7 +88,7 @@ if retained_for_rerun:
         retained_for_rerun['retireTimer'] = {'status': 'FAILED', 'code': str(error)[:200]}
 if storage_started and not storage_measured:
     remaining['storageCustody'] = 'Storage provisioning was attempted and custody is missing'
-for ns in (C['storeNamespace'], C['namespacePrefix'] + RUN + '-ladder-a1'):
+for ns in filter(None, (C['storeNamespace'], C['namespacePrefix'] + RUN + '-ladder-a1')):
     if cmd(K + ['get', 'ns', ns, '--ignore-not-found=true', '-o', 'name']).strip():
         remaining.setdefault('namespaces', []).append(ns)
 for label, scope, kinds in [

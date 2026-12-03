@@ -33,6 +33,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / 'm7-joined'), str(HERE / 'paid-launcher')]
 
 import case_file
+import evidence_bucket
 
 REGISTRY = 'registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@'
 SCRIPTS = ('fleet.py', 'launch_case.py', 'run.py', 'close_resources.py', 'fit.py', 'observe-case.py', 'verify-close.py',
@@ -90,6 +91,7 @@ def check_controller_pins(case, labels=image_labels):
 def admission(case, manifest, harness=HERE):
     """The launcher's admission, derived from the case file and its rendered manifest."""
     launch, campaign = case['launch'], case['campaign']
+    external = evidence_bucket.is_external(manifest)
     pools = manifest['nodePools']
     refuse(pools == [campaign + '-app', campaign + '-pg'], 'ADMISSION_NODE_POOLS')
     refuse(manifest['campaign'] == campaign and manifest['controllerImage'] == case['pins']['controllerImage'],
@@ -98,8 +100,9 @@ def admission(case, manifest, harness=HERE):
             'ownerLabel': launch['ownerLabel'], 'context': launch['context'],
             'appPool': pools[0], 'pgPool': pools[1], 'pgTaint': launch['pgTaint'],
             'paidTaint': case_file.paid_taint(campaign),
-            'storeNamespace': campaign + '-store', 'storeEndpoint': manifest['store']['endpoint'],
-            'storeBucket': manifest['store']['bucket'], 'storeCapacityGiB': launch['storeCapacityGiB'],
+            'storeNamespace': None if external else campaign + '-store', 'storeEndpoint': manifest['store']['endpoint'],
+            'storeBucket': manifest['store']['bucket'], 'storeCapacityGiB': launch.get('storeCapacityGiB'),
+            'storeExternal': store_external(manifest),
             'pullSecret': manifest['pullSecret'], 'ceilingUsd': launch['ceilingUsd'],
             'appHourlyUsd': launch['appHourlyUsd'], 'pgHourlyUsd': launch['pgHourlyUsd'],
             'appCount': launch['appCount'], 'pgCount': launch['pgCount'],
@@ -107,6 +110,13 @@ def admission(case, manifest, harness=HERE):
             'controllerImage': manifest['controllerImage'], 'nodeLoss': case.get('nodeLoss'),
             'pins': {'core': case['pins']['core']['commit'], 'deploy': case['pins']['deploy']['commit']},
             'harness': str(harness)}
+
+
+def store_external(manifest):
+    """The admission's external-bucket block (evidence_bucket.py): signing region and addressing; None for the
+    in-cluster store (whose admission is unchanged)."""
+    store = manifest['store']
+    return {'region': store['region'], 'addressing': store['addressing']} if evidence_bucket.is_external(manifest) else None
 
 
 def check_admission(given, case, manifest, harness=HERE):
@@ -154,13 +164,16 @@ def smoke_admission(case, manifest, context, port, harness=HERE):
     (count 0, rate 0), and `smoke` naming the doctl stub, the store node and the pull-secret source."""
     t, campaign = case['target'], case['campaign']
     refuse(t['kind'] == 'prepaid' and manifest['nodePools'] == [] and manifest['campaign'] == campaign, 'SMOKE_NEEDS_A_PREPAID_CASE')
-    refuse(t['storeNamespace'] == campaign + '-store', 'SMOKE_STORE_NAMESPACE')
+    external = evidence_bucket.is_external(manifest)
+    refuse(external or t['storeNamespace'] == campaign + '-store', 'SMOKE_STORE_NAMESPACE')
     return {'campaign': campaign, 'caseName': case['caseName'], 'namespacePrefix': 'ns-synth-',
             'ownerLabel': campaign + '-smoke', 'context': context,
             'appPool': campaign + '-app', 'pgPool': campaign + '-pg', 'pgTaint': 'none=none:NoSchedule',
             'paidTaint': case_file.paid_taint(campaign),
-            'storeNamespace': t['storeNamespace'], 'storeEndpoint': manifest['store']['endpoint'],
-            'storeBucket': manifest['store']['bucket'], 'storeCapacityGiB': (case.get('store') or {}).get('capacityGiB', 32),
+            'storeNamespace': t.get('storeNamespace'), 'storeEndpoint': manifest['store']['endpoint'],
+            'storeBucket': manifest['store']['bucket'],
+            'storeCapacityGiB': None if external else (case.get('store') or {}).get('capacityGiB', 32),
+            'storeExternal': store_external(manifest),
             'pullSecret': manifest['pullSecret'], 'ceilingUsd': 1.5,
             'appHourlyUsd': 0.0, 'pgHourlyUsd': 0.0, 'appCount': 0, 'pgCount': 0,
             'appShape': 'smoke-none', 'pgShape': 'smoke-none', 'port': port,
@@ -168,7 +181,8 @@ def smoke_admission(case, manifest, context, port, harness=HERE):
             'pins': {'core': case['pins']['core']['commit'], 'deploy': case['pins']['deploy']['commit']},
             'harness': str(harness),
             'smoke': {'doctl': [sys.executable, '-B', str(Path(case['_lane']) / 'doctl_stub.py')],
-                      'storeNode': t['nodes'][t['placement']['store']], 'pullSecretSource': t['pullSecretSource']}}
+                      'storeNode': None if external else t['nodes'][t['placement']['store']],
+                      'pullSecretSource': t['pullSecretSource']}}
 
 
 def prepare_smoke(case_path, lane, context, port):
