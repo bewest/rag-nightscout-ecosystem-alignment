@@ -350,9 +350,62 @@ def node_loss_verdict(case, out):
     return {'verdict': doc['verdict'], 'receipt': str(attempt / node_loss.RECEIPT), 'lines': node_loss.lines(doc)}
 
 
-def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_seconds=30, sleep=None, clock=None, resume=False):
+STATUS_BACKOFF = (10, 60)   # first and longest pause after a failed status read (the store tunnel's back-off, rehearse.Forward.hold)
+
+
+class LeftForResume(Absent):
+    """The run is live and was left in place: a failure after the controller's apply is not a reason to retire it."""
+
+
+def window(m):
+    """The run's own deadline after its apply: the case deadline plus a collection margin."""
+    return m['caseDeadlineSeconds'] + 900
+
+
+def deadline_left(out, m, wall=None):
+    """Seconds left of the run's deadline as recorded at its apply (resume-state.json `deadlineEpoch`); the whole window
+    when nothing is recorded (an OUT written before the deadline was recorded)."""
+    import time
+    try:
+        epoch = json.loads((Path(out)/'resume-state.json').read_text())['deadlineEpoch']
+    except (OSError, ValueError, KeyError):
+        return window(m)
+    return max(0.0, epoch - (wall or time.time)())
+
+
+def retire(r, record, out):
+    """Delete the run and store namespaces and verify absence (absence.json). Returns what remains."""
+    record['steps'].append('retire')
+    try:
+        r.kube('delete', 'namespace', 'ns-synth-' + r.run_id, '--ignore-not-found', '--wait=true', '--timeout=170s')
+    finally:
+        r.kube('delete', 'namespace', r.store_ns, '--ignore-not-found', '--wait=true', '--timeout=170s')
+    left = r.absence()
+    # DigitalOcean deletes a released claim's volume after the namespace is gone; the PV can outlive the delete by
+    # about a minute (KP prepaid runs, 2026-11-29). Only volumes get a bounded re-read; anything else fails now.
+    for _ in range(PV_RELEASE_SECONDS // PV_POLL_SECONDS):
+        if not left or not all(x.startswith('pv/') for x in left):
+            break
+        r.sleep(PV_POLL_SECONDS)
+        left = r.absence()
+    left += ['census:' + k for k in record.get('censusRemaining', {})]
+    record['absence'] = {'remaining': left, 'verified': not left}
+    (Path(out)/'absence.json').write_text(json.dumps(record, indent=1) + '\n')
+    return left
+
+
+def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_seconds=30, sleep=None, clock=None, wall=None,
+        resume=False):
     """Create the store and controller on the two named nodes, wait for the case to seal, collect, close, and verify
-    absence. Retirement always runs. Returns the absence record; raises Absent when anything of this run remains."""
+    absence. Returns the absence record; raises Absent when anything of this run remains.
+
+    Retirement runs on completion, on the run's deadline, on an explicit stop (an interrupt, or `rehearse.py stop`) and on
+    a failed start (before the controller's apply returned). Once the run is live, a failure is never a reason to retire
+    it (DEEP-COHORT 2026-12-03: one timed-out store read retired a live run): a failed status read is asked again with
+    back-off until the deadline, and any other failure leaves the namespaces for `rehearse.py resume` (LeftForResume,
+    left-for-resume.json)."""
+    import time
+    wall = wall or time.time
     r = Runner(case, out, context, sh, sleep=sleep, clock=clock)
     state = Path(out)/'resume-state.json'
     if resume:
@@ -365,8 +418,9 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
         r.baseline = tuple(r.pods_on_nodes())
         state.write_text(json.dumps({'baseline': list(r.baseline)}) + '\n')
     record = {'case': case['name'], 'runId': r.run_id, 'steps': []}
-    loss = loss_stop = None
+    loss = loss_stop = deadline = None
     step = lambda name: record['steps'].append(name)
+    retiring = True
     try:
         if not resume:
             step('store namespace')
@@ -390,22 +444,38 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
             r.kube('apply', '-f', '-', data=json.dumps(secret))
         if forward:
             forward.start()
-        if not resume:
+        if resume:
+            deadline = r.clock() + deadline_left(out, r.m, wall)
+        else:
             step('apply controller')
             r.campaign('apply', '--context', context, '--create-bucket', env=store_env)
+            # The run is live from here; its deadline is recorded so a resume keeps it rather than starting a new one.
+            deadline = r.clock() + window(r.m)
+            state.write_text(json.dumps({'baseline': list(r.baseline), 'deadlineEpoch': wall() + window(r.m)}) + '\n')
         if case.get('nodeLoss'):
             import threading
             loss_stop = threading.Event()
             loss = node_loss_actor(case, r, store_env, out, loss_stop)
         step('wait for seal')
-        deadline = r.clock() + r.m['caseDeadlineSeconds'] + 900
-        status = None
+        status, pause, failed = None, STATUS_BACKOFF[0], 0
         while r.clock() < deadline:
-            status = (json.loads(r.campaign('status', '--context', context, env=store_env) or '{}')).get(case['caseName'])
+            try:
+                status = (json.loads(r.campaign('status', '--context', context, env=store_env) or '{}')).get(case['caseName'])
+            except Exception as error:   # noqa: BLE001 - a store read that fails is asked again until the deadline
+                failed += 1
+                with (Path(out)/'status-poll.log').open('a') as log:
+                    log.write('%s status read failed (%d), next in %d s: %s: %s\n' % (
+                        time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(wall())), failed, pause, type(error).__name__,
+                        str(error)[-300:].replace('\n', ' | ')))
+                r.sleep(max(0, min(pause, deadline - r.clock())))
+                pause = min(STATUS_BACKOFF[1], pause * 2)
+                continue
+            pause = STATUS_BACKOFF[0]
             if status and status.get('state') in ('scored', 'failed', 'UNMEASURED'):
                 break
             r.sleep(poll_seconds)
         record['finalStatus'] = status
+        record['statusReadFailures'] = failed
         step('collect')
         collected = json.loads(r.campaign('collect', '--out', str(Path(out)/'collected'), env=store_env) or '{}')
         (Path(out)/'collect-report.json').write_text(json.dumps(collected, indent=1) + '\n')
@@ -415,32 +485,41 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
         record['census'] = census
         if census and not census.get('empty', False):
             record['censusRemaining'] = census.get('billable')
+    except Exception as error:   # an interrupt (explicit stop) is not caught here and retires
+        if deadline is not None and r.clock() < deadline:
+            retiring = False
+            record['leftForResume'] = {'utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(wall())),
+                                       'step': record['steps'][-1] if record['steps'] else None,
+                                       'error': type(error).__name__ + ': ' + str(error)[-500:],
+                                       'secondsToDeadline': round(deadline - r.clock())}
+            (Path(out)/'left-for-resume.json').write_text(json.dumps(record, indent=1) + '\n')
+            raise LeftForResume('LEFT_FOR_RESUME: the run is live; `rehearse.py resume` continues it, `rehearse.py stop` '
+                                'retires it (%s)' % record['leftForResume']['error'][:200]) from error
+        raise
     finally:
         if loss is not None:
             loss_stop.set()
             loss.join(timeout=30)
         if forward:
             forward.stop()
-        step('retire')
-        try:
-            r.kube('delete', 'namespace', 'ns-synth-' + r.run_id, '--ignore-not-found', '--wait=true', '--timeout=170s')
-        finally:
-            r.kube('delete', 'namespace', r.store_ns, '--ignore-not-found', '--wait=true', '--timeout=170s')
-        left = r.absence()
-        # DigitalOcean deletes a released claim's volume after the namespace is gone; the PV can outlive the delete by
-        # about a minute (KP prepaid runs, 2026-11-29). Only volumes get a bounded re-read; anything else fails now.
-        for _ in range(PV_RELEASE_SECONDS // PV_POLL_SECONDS):
-            if not left or not all(x.startswith('pv/') for x in left):
-                break
-            r.sleep(PV_POLL_SECONDS)
-            left = r.absence()
-        left += ['census:' + k for k in record.get('censusRemaining', {})]
-        record['absence'] = {'remaining': left, 'verified': not left}
-        (Path(out)/'absence.json').write_text(json.dumps(record, indent=1) + '\n')
+        if retiring:
+            left = retire(r, record, out)
     record['c5'] = verdict(case, out)
     if case.get('nodeLoss'):
         record['c5NodeLoss'] = node_loss_verdict(case, out)
     (Path(out)/'absence.json').write_text(json.dumps(record, indent=1) + '\n')
+    if left:
+        raise Absent('NOT_ABSENT:' + ','.join(left))
+    return record
+
+
+def stop(case, out, context, sh, *, sleep=None, clock=None):
+    """Explicit stop of a run left for resume (or whose runner was killed): retire its namespaces and verify absence,
+    with the baseline recorded at its start. Collects nothing; `resume` is the way to finish a run with its evidence."""
+    r = Runner(case, out, context, sh, sleep=sleep, clock=clock)
+    r.baseline = tuple(json.loads((Path(out)/'resume-state.json').read_text())['baseline'])
+    record = {'case': case['name'], 'runId': r.run_id, 'steps': [], 'stopped': True}
+    left = retire(r, record, out)
     if left:
         raise Absent('NOT_ABSENT:' + ','.join(left))
     return record
