@@ -350,7 +350,7 @@ def node_loss_verdict(case, out):
     return {'verdict': doc['verdict'], 'receipt': str(attempt / node_loss.RECEIPT), 'lines': node_loss.lines(doc)}
 
 
-STATUS_BACKOFF = (10, 60)   # first and longest pause after a failed status read (the store tunnel's back-off, rehearse.Forward.hold)
+BACKOFF = (10, 60)   # first and longest pause (doubling) after a failed store read or tunnel attempt: the one back-off, used by status polling here and by rehearse.Forward.hold
 
 
 class LeftForResume(Absent):
@@ -457,7 +457,7 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
             loss_stop = threading.Event()
             loss = node_loss_actor(case, r, store_env, out, loss_stop)
         step('wait for seal')
-        status, pause, failed = None, STATUS_BACKOFF[0], 0
+        status, pause, failed = None, BACKOFF[0], 0
         while r.clock() < deadline:
             try:
                 status = (json.loads(r.campaign('status', '--context', context, env=store_env) or '{}')).get(case['caseName'])
@@ -468,9 +468,9 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
                         time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(wall())), failed, pause, type(error).__name__,
                         str(error)[-300:].replace('\n', ' | ')))
                 r.sleep(max(0, min(pause, deadline - r.clock())))
-                pause = min(STATUS_BACKOFF[1], pause * 2)
+                pause = min(BACKOFF[1], pause * 2)
                 continue
-            pause = STATUS_BACKOFF[0]
+            pause = BACKOFF[0]
             if status and status.get('state') in ('scored', 'failed', 'UNMEASURED'):
                 break
             r.sleep(poll_seconds)

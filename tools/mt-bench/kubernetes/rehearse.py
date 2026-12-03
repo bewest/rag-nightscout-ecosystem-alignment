@@ -300,7 +300,8 @@ class Forward:
         the run's own deadline) passes: a forward outage of minutes costs attempts, not the run. The evidence stays in the
         in-cluster store meanwhile."""
         import time
-        clock, sleep, pause = clock or time.monotonic, sleep or self.sleep, 10
+        import prepaid
+        clock, sleep, pause = clock or time.monotonic, sleep or self.sleep, prepaid.BACKOFF[0]
         while True:
             try:
                 return self.ensure()
@@ -308,7 +309,7 @@ class Forward:
                 if str(error) != 'STORE_FORWARD_NOT_READY' or clock() >= give_up:
                     raise
                 sleep(pause)
-                pause = min(60, pause * 2)
+                pause = min(prepaid.BACKOFF[1], pause * 2)
 
     def stop(self):
         if self.process and self.process.poll() is None:
