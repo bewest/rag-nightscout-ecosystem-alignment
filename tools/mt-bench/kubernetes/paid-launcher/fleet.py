@@ -11,7 +11,9 @@ D = Path(__file__).resolve().parent
 C = json.loads((D / 'admission.json').read_text())
 RUN = C['campaign']
 K = ['/home/bewest/.local/bin/kubectl', '--context', C['context'], '--request-timeout=20s']
-DO = ['/snap/bin/doctl']
+# The provider. A smoke admission (paid_launcher.py smoke, no spend) names the doctl stub instead: it lists nothing and
+# refuses every create and delete, so the post-arming path runs against a prepaid target with no provider call.
+DO = C['smoke']['doctl'] if C.get('smoke') else ['/snap/bin/doctl']
 CLUSTER = 'do-helloworld'
 POOL = DO + ['kubernetes', 'cluster', 'node-pool']
 SHAPES = {C['appPool']: (C['appShape'], C['appCount']), C['pgPool']: (C['pgShape'], C['pgCount'])}

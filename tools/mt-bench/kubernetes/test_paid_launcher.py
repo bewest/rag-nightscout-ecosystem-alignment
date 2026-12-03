@@ -516,6 +516,48 @@ print(json.dumps(out))
         self.assertEqual((got['too_long'], got['too_short'], got['over_budget']), ('REFUSED', 'REFUSED', 'REFUSED'))
 
 
+SMOKE = CASES / 'paid-path-smoke-20-prepaid.json'
+
+
+@unittest.skipUnless(SMOKE.is_file() and Path(json.loads(SMOKE.read_text())['base']).is_file(),
+                     'the survival base manifest is not on this machine')
+class SmokeLane(unittest.TestCase):
+    """The no-spend smoke entry (paid_launcher.py smoke): the provider is the doctl stub, and a smoke lane never launches."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp())
+        cls.lane = cls.tmp / 'smoke'
+        cls.adm = paid_launcher.prepare_smoke(SMOKE, cls.lane, 'ctx', 18433)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def test_the_provider_is_the_stub_which_lists_nothing_and_refuses_every_change(self):
+        code = """
+import fleet, subprocess
+out = {'do': fleet.DO[-1].endswith('doctl_stub.py'), 'pools': fleet.pools()}
+for argv in (fleet.POOL + ['create', 'x'], fleet.POOL + ['delete', 'x', 'id', '--force'],
+             fleet.DO + ['compute', 'droplet', 'delete', '1', '--force'], fleet.DO + ['registry', 'docker-config']):
+    out.setdefault('refused', []).append(subprocess.run(argv, capture_output=True).returncode)
+out['retire'] = fleet.retire_pool(fleet.C['appPool']) if (fleet.D / 'armed.json').exists() else None
+print(json.dumps(out))
+"""
+        got = json.loads(in_lane(self.lane, code).stdout)
+        self.assertEqual(got, {'do': True, 'pools': [], 'refused': [3, 3, 3, 3], 'retire': None})
+        self.assertEqual((self.adm['appCount'], self.adm['pgCount'], self.adm['appHourlyUsd'], self.adm['port']), (0, 0, 0.0, 18433))
+
+    def test_a_smoke_lane_never_launches_and_a_paid_case_or_the_paid_port_is_refused(self):
+        done = in_lane(self.lane, "import run\ntry:\n    run.run(None, None)\nexcept AssertionError as e:\n    print(e)")
+        self.assertEqual(done.stdout.strip(), 'SMOKE_LANE_IS_NOT_A_LAUNCH')
+        with self.assertRaises(paid_launcher.Refused):
+            paid_launcher.prepare_smoke(SMOKE, self.tmp / 'paidport', 'ctx', 18426)
+        if A2.is_file():
+            with self.assertRaises(paid_launcher.Refused):
+                paid_launcher.prepare_smoke(A2, self.tmp / 'paidcase', 'ctx', 18433)
+
+
 class StoreAnswers(unittest.TestCase):
     def test_http_answer_or_refusal_is_ready_and_a_dead_or_silent_port_is_not(self):
         import io

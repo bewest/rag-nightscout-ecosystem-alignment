@@ -45,8 +45,9 @@ def preflight(out):
     <-> manifest, catalogue, encoder, history spec, tenants, layout) was checked when the case rendered
     (case_file.build_manifest); the restore itself refuses the same mismatches again. No local restore is required."""
     m = launch_case.read(out/'campaign.json')
-    paid_launcher.check_admission(C, launch_case.read(D/'case.json'), m, Path(C['harness']))
-    paid_launcher.check_case(out, m, C)
+    if not C.get('smoke'):   # a smoke lane's case is prepaid; paid_launcher.smoke checked it against its render
+        paid_launcher.check_admission(C, launch_case.read(D/'case.json'), m, Path(C['harness']))
+        paid_launcher.check_case(out, m, C)
     host = launch_case.read(out/'campaign-preflight.json')['host']
     mount = Path(fleet.cmd(['findmnt','-T',str(D),'-n','-o','TARGET']).strip()).resolve()
     workspace = D.parents[1]
@@ -266,6 +267,7 @@ def retry_visible_pools(report, cutoff):
 
 
 def run(out, cutoff):
+    assert not C.get('smoke'), 'SMOKE_LANE_IS_NOT_A_LAUNCH'
     m = preflight(out)
     manifest = out/'campaign.json'
     assert not port_in_use() and not (D/'armed.json').exists(), 'CAMPAIGN_ALREADY_STARTED'
@@ -313,6 +315,43 @@ def run(out, cutoff):
         do('live-fit.log', PY+[D/'fit.py', out, '--live'], 90)
         do('dry-run.log', K+['apply','--dry-run=server','-f',out/'controller-render.json'], 60)
         return attend(out, manifest, deadline, apply=True)
+    finally:
+        conclude(cutoff)
+
+
+def smoke(out, cutoff):
+    """Test entry, no spend (paid_launcher.py smoke): `run` without its provider steps, on a prepaid target. Arming, the
+    timers, attend (forward, apply, collect, collect-final, close, rescue on failure), conclude (teardown, absence) and
+    `resume` are the launcher's own. Replaced: the provider is the admission's doctl stub (lists empty, create and delete
+    refused), no pool is created or awaited and nothing is prewarmed, the store Deployment is pinned to the prepaid store
+    node without the paid toleration, and the pull secret is copied from the cluster rather than minted by the provider."""
+    s = C['smoke']
+    m = preflight(out)
+    assert not port_in_use() and not (D/'armed.json').exists(), 'CAMPAIGN_ALREADY_STARTED'
+    cutoff = datetime.fromisoformat(cutoff)
+    fleet.save('live-forecast.json', {'utc':fleet.stamp(), 'hourlyUsd':0, 'estimateUsd':0, 'seconds':0,
+                                     'cutoffUtc':cutoff.isoformat(), 'smoke':True})
+    on_pools = launch_case.store_resources
+    def on_store_node():
+        objects = on_pools()
+        for obj in objects:
+            if obj['kind'] == 'Deployment':
+                pod = obj['spec']['template']['spec']
+                pod['nodeSelector'] = {'kubernetes.io/hostname': s['storeNode']}
+                pod.pop('tolerations', None)
+        return objects
+    def copied_pull_secret(ns):
+        source = json.loads(fleet.cmd(K+['-n', s['pullSecretSource']['namespace'], 'get', 'secret',
+                                          s['pullSecretSource']['name'], '-o', 'json']))
+        launch_case.apply_object({'apiVersion':'v1', 'kind':'Secret', 'type':source['type'], 'data':source['data'],
+                                  'metadata':{'name':C['pullSecret'], 'namespace':ns,
+                                              'labels':{launch_case.CAMPAIGN_LABEL:RUN}}})
+    launch_case.store_resources, launch_case.pull_secret = on_store_node, copied_pull_secret
+    try:
+        fleet.arm(cutoff.isoformat())
+        launch_case.store()
+        close_resources.observe()
+        return attend(out, out/'campaign.json', m['caseDeadlineSeconds'], apply=True)
     finally:
         conclude(cutoff)
 
@@ -499,6 +538,7 @@ def main(argv=None):
     mode.add_argument('--score', action='store_true')
     mode.add_argument('--rescue', action='store_true', help=argparse.SUPPRESS)
     mode.add_argument('--resume', action='store_true', help='re-attach to an armed, applied run after a kill or reboot (idempotent)')
+    mode.add_argument('--smoke', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if args.rescue:
         rescue()
@@ -507,7 +547,8 @@ def main(argv=None):
     else:
         if not args.cutoff and not args.resume:
             parser.error('Live runs require --cutoff')
-        outcome = resume(args.output, args.cutoff) if args.resume else run(args.output, args.cutoff)
+        outcome = (resume(args.output, args.cutoff) if args.resume else smoke(args.output, args.cutoff) if args.smoke
+                   else run(args.output, args.cutoff))
         print(json.dumps({'nativeOutcome': outcome, 'providerRetired': True}))
         # The verdict is computed after the provider is retired: it reads only the collected evidence.
         return score(args.output) if outcome == 'scored' else 1

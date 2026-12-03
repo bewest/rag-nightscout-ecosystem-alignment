@@ -14,6 +14,10 @@ that file and its render; nothing is read from an earlier attempt.
       continue collecting from where it stopped. Idempotent; it creates no pool and applies nothing again.
   paid_launcher.py launch CASE LANE --cutoff ISO [--controller-image ...]
       prepare, then exec LANE/run.py. Calls the provider and creates cluster objects: the live phase only.
+  paid_launcher.py smoke PREPAID_CASE LANE --context C --port P --cutoff ISO
+      test entry, no spend: the launcher's post-arming path (run.py --smoke; then `resume` as above) on a prepaid
+      target, with the provider replaced by doctl_stub.py (lists empty, create and delete refused). Creates cluster
+      objects in the case's own namespaces and two systemd user timers; never a pool, droplet or volume by the provider.
 
 A refusal exits 2 and prints its code on stderr.
 """
@@ -145,6 +149,46 @@ def prepare(case_path, lane, controller=None):
     return case, manifest, adm
 
 
+def smoke_admission(case, manifest, context, port, harness=HERE):
+    """The admission of a smoke lane: the paid admission's keys for a prepaid case, its pools named but never created
+    (count 0, rate 0), and `smoke` naming the doctl stub, the store node and the pull-secret source."""
+    t, campaign = case['target'], case['campaign']
+    refuse(t['kind'] == 'prepaid' and manifest['nodePools'] == [] and manifest['campaign'] == campaign, 'SMOKE_NEEDS_A_PREPAID_CASE')
+    refuse(t['storeNamespace'] == campaign + '-store', 'SMOKE_STORE_NAMESPACE')
+    return {'campaign': campaign, 'caseName': case['caseName'], 'namespacePrefix': 'ns-synth-',
+            'ownerLabel': campaign + '-smoke', 'context': context,
+            'appPool': campaign + '-app', 'pgPool': campaign + '-pg', 'pgTaint': 'none=none:NoSchedule',
+            'paidTaint': case_file.paid_taint(campaign),
+            'storeNamespace': t['storeNamespace'], 'storeEndpoint': manifest['store']['endpoint'],
+            'storeBucket': manifest['store']['bucket'], 'storeCapacityGiB': (case.get('store') or {}).get('capacityGiB', 32),
+            'pullSecret': manifest['pullSecret'], 'ceilingUsd': 1.5,
+            'appHourlyUsd': 0.0, 'pgHourlyUsd': 0.0, 'appCount': 0, 'pgCount': 0,
+            'appShape': 'smoke-none', 'pgShape': 'smoke-none', 'port': port,
+            'controllerImage': manifest['controllerImage'], 'nodeLoss': None,
+            'pins': {'core': case['pins']['core']['commit'], 'deploy': case['pins']['deploy']['commit']},
+            'harness': str(harness),
+            'smoke': {'doctl': [sys.executable, '-B', str(Path(case['_lane']) / 'doctl_stub.py')],
+                      'storeNode': t['nodes'][t['placement']['store']], 'pullSecretSource': t['pullSecretSource']}}
+
+
+def prepare_smoke(case_path, lane, context, port):
+    import rehearse
+    refuse(Path(case_path).is_file(), 'CASE_MISSING')
+    case = case_file.load(case_path)
+    refuse(case['target']['kind'] == 'prepaid', 'SMOKE_NEEDS_A_PREPAID_CASE')
+    refuse(port != 18426, 'SMOKE_PORT_IS_THE_PAID_PORT')
+    lane = Path(lane)
+    lane.mkdir(mode=0o700, parents=True, exist_ok=True)
+    refuse(not (lane / 'armed.json').exists() and not (lane / 'admission.json').exists(), 'LANE_NOT_FRESH')
+    manifest = rehearse.render(case, lane / 'render')
+    adm = smoke_admission(dict(case, _lane=str(lane.resolve())), manifest, context, port)
+    for name in SCRIPTS + ('doctl_stub.py',):
+        shutil.copyfile(HERE / 'paid-launcher' / name, lane / name)
+    (lane / 'admission.json').write_text(json.dumps(adm, indent=2) + '\n')
+    (lane / 'case.json').write_text(json.dumps(case, indent=2) + '\n')
+    return adm
+
+
 def dry(case_path, lane, controller=None, admission_file=None, labels=image_labels):
     case, manifest, adm = prepare(case_path, lane, controller)
     if admission_file:
@@ -172,6 +216,12 @@ def main(argv=None):
         if name == 'launch':
             p.add_argument('--cutoff', required=True)
     sub.add_parser('resume').add_argument('lane')
+    p = sub.add_parser('smoke')
+    p.add_argument('case')
+    p.add_argument('lane')
+    for flag in ('--context', '--cutoff'):
+        p.add_argument(flag, required=True)
+    p.add_argument('--port', type=int, required=True)
     args = parser.parse_args(argv)
     try:
         if args.action == 'resume':
@@ -180,6 +230,11 @@ def main(argv=None):
             lane = Path(args.lane)
             refuse((lane / 'armed.json').is_file() and (lane / 'apply.log').is_file(), 'RESUME_RUN_NOT_APPLIED')
             os.execv(sys.executable, [sys.executable, '-B', str(lane / 'run.py'), '--output', str(lane / 'render'), '--resume'])
+        elif args.action == 'smoke':
+            prepare_smoke(args.case, args.lane, args.context, args.port)
+            lane = Path(args.lane)
+            os.execv(sys.executable, [sys.executable, '-B', str(lane / 'run.py'), '--output', str(lane / 'render'),
+                                      '--cutoff', args.cutoff, '--smoke'])
         elif args.action == 'prepare':
             prepare(args.case, args.lane, args.controller_image)
             print(json.dumps({'lane': args.lane}))
