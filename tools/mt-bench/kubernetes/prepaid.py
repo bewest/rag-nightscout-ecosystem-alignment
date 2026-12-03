@@ -350,7 +350,7 @@ def node_loss_verdict(case, out):
     return {'verdict': doc['verdict'], 'receipt': str(attempt / node_loss.RECEIPT), 'lines': node_loss.lines(doc)}
 
 
-BACKOFF = (10, 60)   # first and longest pause (doubling) after a failed store read or tunnel attempt: the one back-off, used by status polling here and by rehearse.Forward.hold
+from evidence_store import BACKOFF   # the one back-off (evidence_store.py): status polling here, rehearse.Forward.hold, the controller's store
 
 
 class LeftForResume(Absent):

@@ -553,8 +553,42 @@ class ForwardReadiness(unittest.TestCase):
         self.addCleanup(listener.close)
         f = rehearse.Forward('kind-x', 'ns', listener.getsockname()[1], spawn=lambda argv, out: self.Proc(True),
                              sleep=lambda s: None, seconds=4)
+        f.stop = lambda: None   # the fake process has no signals
         with self.assertRaisesRegex(RuntimeError, 'STORE_FORWARD_NOT_READY'):
             f.ensure()
+
+    def test_regression_a_live_forward_that_never_answers_is_stopped_by_pid_and_replaced(self):
+        """DEEP-COHORT attempt 2 (2026-12-03): the forward stayed alive while every stream failed, `hold` spun with the
+        same process to the deadline. Here the first forward is a real process frozen with SIGSTOP (alive, no answer);
+        only a fresh one answers. `hold` must stop it and start another, within the one back-off."""
+        import os
+        import signal
+        import subprocess
+        spawned = []
+
+        def spawn(argv, out):
+            p = subprocess.Popen(['sleep', '600'])
+            self.addCleanup(lambda: p.poll() is None and (p.kill(), p.wait()))
+            spawned.append(p)
+            return p
+        now = [0.0]
+
+        def sleep(seconds):
+            now[0] += seconds
+        with tempfile.TemporaryDirectory() as t:
+            log = Path(t)/'forward.log'
+            f = rehearse.Forward('kind-x', 'ns', 1, log=log, spawn=spawn, probe=lambda: len(spawned) >= 2, sleep=sleep,
+                                 seconds=20)
+            f.launch()
+            os.kill(spawned[0].pid, signal.SIGSTOP)
+            f.hold(give_up=3600, clock=lambda: now[0], sleep=sleep)
+            self.assertEqual(len(spawned), 2)
+            self.assertIsNotNone(spawned[0].poll())   # the frozen one is gone (TERM waits while stopped; KILL ends it)
+            self.assertIsNone(spawned[1].poll())
+            lines = log.read_text().splitlines()
+            self.assertIn('forward stop: no answer for 20 s, pid %d' % spawned[0].pid, lines[1])
+            self.assertTrue(lines[2].endswith('forward start: restart after no answer (pid %d stopped)' % spawned[0].pid))
+            self.assertLess(now[0], 3600)
 
 
 class ForwardReasons(unittest.TestCase):

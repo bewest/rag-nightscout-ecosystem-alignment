@@ -131,6 +131,7 @@ class FakeKube:
 class Runner:
     calls = []
     outcome = {'state': 'scored', 'verdict': 'PASS'}
+    hook = None   # called as the case starts (a store outage, for example)
 
     def __init__(self, m, call):
         self.call = call
@@ -143,6 +144,8 @@ class Runner:
 
     def run(self, case, rid, ns, directory, deadline):
         Runner.calls.append(rid)
+        if Runner.hook:
+            Runner.hook()
         self.call(['apply', '-f', '-'], json.dumps({'kind': 'Namespace', 'metadata': {'name': ns, 'labels': {'nightscout.org/run-id': rid}}}))
         directory.mkdir(parents=True, exist_ok=True)
         (directory / 'k6-summary.json').write_text('{"metrics": {}}')
@@ -164,7 +167,7 @@ class Base(unittest.TestCase):
         self.tmp = Path(tmp.name)
         campaign.RUNNERS['fake'] = Runner
         self.addCleanup(campaign.RUNNERS.pop, 'fake')
-        Runner.calls, Runner.outcome = [], {'state': 'scored', 'verdict': 'PASS'}
+        Runner.calls, Runner.outcome, Runner.hook = [], {'state': 'scored', 'verdict': 'PASS'}, None
         self.store, self.kube = FakeStore(), FakeKube()
 
     def controller(self, m=None):
@@ -411,6 +414,116 @@ class ControllerRuns(Base):
         done = self.controller(manifest(runner='fake', cases=[{'name': 'one'}])).run()
         self.assertEqual(done['one']['state'], 'UNMEASURED')
         self.assertEqual(done['one']['attempts'][0]['cleanup'], 'UNCONFIRMED')
+
+
+class DownStore(FakeStore):
+    """Refuses every operation (connection refused, as a store Pod scaled to 0 or a node that lost the control plane
+    answers) while `down`."""
+
+    def __init__(self):
+        super().__init__()
+        self.down, self.refused = False, 0
+
+    def gate(self):
+        if self.down:
+            self.refused += 1
+            import urllib.error
+            raise urllib.error.URLError(ConnectionRefusedError(111, 'Connection refused'))
+
+    def put(self, key, body, content_type=None):
+        self.gate()
+        super().put(key, body, content_type)
+
+    def get(self, key):
+        self.gate()
+        return super().get(key)
+
+    def delete(self, key):
+        self.gate()
+        super().delete(key)
+
+    def list(self, prefix=''):
+        self.gate()
+        return super().list(prefix)
+
+
+def time_now():
+    import time
+    return time.time()
+
+
+class StoreOutage(Base):
+    """STORE-OUTAGE-RIDE (DEEP-COHORT attempt 2, 2026-12-03): a store outage during and after the load costs time, never
+    the case. Evidence written while the store is down stays in the case directory and is sent once it answers; the
+    outage is a reported signal (start, end, operations retried) in the status row and the packet."""
+
+    def setUp(self):
+        super().setUp()
+        self.store, self.pauses, self.now = DownStore(), [], 1000.0
+
+    def controller(self, m=None, up_after=3, clock=None):
+        def sleep(seconds):
+            self.now += seconds
+            if seconds >= evidence_store.BACKOFF[0]:   # a store back-off pause (await_cleanup polls every 5 s)
+                self.pauses.append(seconds)
+                if up_after is not None and len(self.pauses) >= up_after:
+                    self.store.down = False
+        return campaign.Controller(m or manifest(runner='fake', cases=[{'name': 'one'}]), self.store, self.kube,
+                                   workdir=self.tmp / 'work', sleep=sleep, clock=clock or time_now, heartbeat_seconds=0.05,
+                                   sync_seconds=0, supervisor_wait=5, pod='pod-1')
+
+    def test_regression_an_outage_from_the_load_through_the_seal_is_ridden_out_and_the_case_scores(self):
+        Runner.hook = lambda: setattr(self.store, 'down', True)   # down before the case writes anything
+        done = self.controller().run()
+        self.assertEqual((done['one']['state'], done['one']['verdict']), ('scored', 'PASS'))
+        self.assertEqual(self.pauses[:3], [10, 20, 40])   # the one back-off (evidence_store.BACKOFF), doubling
+        pfx = campaign.attempt_prefix('c1', 'one', 1)
+        seal = json.loads(self.store.objects[pfx + 'SEAL.json'])
+        # written while the store was down, sent once it answered
+        for rel in ('k6-summary.json', 'campaign-outcome.json', campaign.STORE_OUTAGE):
+            self.assertIn(rel, seal['files'])
+            self.assertIn(pfx + 'files/' + rel, self.store.objects)
+        row = done['one']['attempts'][0]['storeOutage']
+        self.assertEqual((row['use'], len(row['windows'])), ('signal', 1))
+        window = row['windows'][0]
+        self.assertIsNotNone(window['endedAt'])
+        self.assertGreaterEqual(window['endedAt'], window['startedAt'])
+        self.assertGreaterEqual(window['operations'].get('put', 0), 3)
+        self.assertEqual(window['operationsRetried'], self.store.refused)
+        report = campaign.collect(self.store, 'c1', self.tmp / 'out')
+        self.assertEqual((report['failures'], report['kept']), ({}, []))   # the sealed packet verifies
+
+    def test_an_outage_that_outlasts_the_case_deadline_ends_the_controller_as_before(self):
+        Runner.hook = lambda: setattr(self.store, 'down', True)
+        import urllib.error
+        with self.assertRaises(urllib.error.URLError):
+            self.controller(up_after=None, clock=lambda: self.now).run()
+        self.assertLessEqual(max(self.pauses), evidence_store.BACKOFF[1])
+        self.assertEqual(sum(self.pauses), 600)   # caseDeadlineSeconds: retried until the deadline, not past it
+
+    def test_an_answer_is_never_retried_and_a_5xx_is(self):
+        pauses = []
+        riding = evidence_store.Riding(FakeStore(), 10**12, sleep=pauses.append)
+        with self.assertRaises(evidence_store.StoreError):
+            riding.get('absent')   # 404: an answer
+        self.assertEqual(pauses, [])
+        flaky, errors = FakeStore(), [evidence_store.StoreError(503, 'SlowDown'), evidence_store.StoreError(500, 'InternalError')]
+        original = flaky.put
+
+        def put(key, body, content_type=None):
+            if errors:
+                raise errors.pop(0)
+            original(key, body, content_type)
+        flaky.put = put
+        riding = evidence_store.Riding(flaky, 10**12, sleep=pauses.append)
+        riding.put('k', b'v')
+        self.assertEqual((pauses, flaky.objects), ([10, 20], {'k': b'v'}))
+        self.assertEqual(riding.outage.report()['operationsRetried'], 2)
+
+    def test_no_outage_writes_no_outage_record(self):
+        done = self.controller().run()
+        self.assertNotIn('storeOutage', done['one']['attempts'][0])
+        self.assertNotIn(campaign.attempt_prefix('c1', 'one', 1) + 'files/' + campaign.STORE_OUTAGE, self.store.objects)
 
 
 class CensusClose(Base):

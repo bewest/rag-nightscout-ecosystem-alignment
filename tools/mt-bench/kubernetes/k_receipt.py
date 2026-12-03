@@ -794,8 +794,26 @@ def collected(attempt, case, local=None, out=None):
     receipt = {'version': 1, 'kind': 'k-run-receipt', 'case': case.get('name'), 'seal': seal,
                'harnessCheckout': harness_checkout(),
                'verdict': worst(*(p['c5']['verdict'] for p in points)), 'points': points}
+    outage = store_outage(attempt)
+    if outage:
+        receipt['storeOutage'] = outage   # a reported signal; it decides nothing
     Path(out or attempt / 'k-receipt.json').write_text(json.dumps(receipt, indent=1, default=str) + '\n')
     return receipt
+
+
+def store_outage(attempt):
+    """The controller's evidence-store outage record of this attempt (campaign.py, evidence_store.Outage), or None: the
+    collected status row has it whole (the seal included), the packet file up to the seal."""
+    attempt = Path(attempt)
+    try:
+        number = int(attempt.name.rsplit('-', 1)[1])
+        for row in json.loads((attempt.parent / 'status.json').read_bytes()).get('attempts', []):
+            if row.get('attempt') == number and row.get('storeOutage'):
+                return dict(row['storeOutage'], source='status.json')
+    except (OSError, ValueError, IndexError, AttributeError):
+        pass
+    packet = read(attempt / 'files' / 'campaign-store-outage.json')
+    return dict(packet, source='packet') if packet else None
 
 
 def lines(receipt):
@@ -813,6 +831,9 @@ def lines(receipt):
             out.append('  signal scheduledJob FAILED %s exit %s %s: %s' % (job['job'], job['exitCode'], job['reason'], job['logTail']))
         if jobs.get('verdict') != 'OBSERVED':
             out.append('  signal scheduledJobs UNMEASURED %s' % jobs.get('reason'))
+    for window in (receipt.get('storeOutage') or {}).get('windows', ()):
+        out.append('  signal storeOutage %s -> %s, %d operations retried %s' % (
+            window.get('startedAt'), window.get('endedAt'), window.get('operationsRetried', 0), window.get('operations')))
     return out
 
 

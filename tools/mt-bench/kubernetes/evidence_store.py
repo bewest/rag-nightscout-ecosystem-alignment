@@ -15,7 +15,10 @@ bucket create/delete/head that `campaign.py` uses for MinIO and for `close`.
 import datetime as dt
 import hashlib
 import hmac
+import http.client
 import os
+import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -23,12 +26,96 @@ import xml.etree.ElementTree as ET
 
 EMPTY = hashlib.sha256(b'').hexdigest()
 NS = '{http://s3.amazonaws.com/doc/2006-03-01/}'
+# First and longest pause (doubling) after a failed store operation or tunnel attempt: the harness's one back-off, used
+# by the in-cluster controller here (Riding), by prepaid status polling and by rehearse.Forward.hold (prepaid.BACKOFF).
+BACKOFF = (10, 60)
 
 
 class StoreError(RuntimeError):
     def __init__(self, status, code, detail=''):
         super().__init__('EVIDENCE_STORE_%s' % (code or status))
         self.status, self.code, self.detail = status, code, detail
+
+
+def transient(error):
+    """A failure the store may answer differently later: no answer (refused, reset, timed out, name not resolved while
+    the Service has no endpoint) or a 5xx/429 answer. A 4xx answer (missing key, refused signature) is an answer."""
+    if isinstance(error, StoreError):
+        return error.status == 429 or (isinstance(error.status, int) and error.status >= 500)
+    return isinstance(error, (urllib.error.URLError, OSError, http.client.HTTPException))
+
+
+class Outage:
+    """A reported signal, never a gate: the windows in which store operations failed transiently, each with its start,
+    its end (the first operation answered after it; null while it lasts) and the operations that failed in it."""
+
+    def __init__(self):
+        self.windows, self.current, self.lock = [], None, threading.Lock()
+
+    def failed(self, op, error, at):
+        with self.lock:
+            if self.current is None:
+                self.current = {'startedAt': at, 'endedAt': None, 'operationsRetried': 0, 'operations': {},
+                                'firstError': (type(error).__name__ + ': ' + str(error))[:200]}
+                self.windows.append(self.current)
+            self.current['operationsRetried'] += 1
+            self.current['operations'][op] = self.current['operations'].get(op, 0) + 1
+            self.current['lastError'] = (type(error).__name__ + ': ' + str(error))[:200]
+
+    def answered(self, at):
+        with self.lock:
+            if self.current is not None:
+                self.current['endedAt'] = at
+                self.current = None
+
+    def report(self):
+        with self.lock:
+            windows = [dict(w, operations=dict(w['operations'])) for w in self.windows]
+        return {'version': 1, 'kind': 'store-outage', 'use': 'signal', 'windows': windows,
+                'operationsRetried': sum(w['operationsRetried'] for w in windows)}
+
+
+class Riding:
+    """The store, with each object operation asked again on a transient failure (BACKOFF, doubling) until `deadline` (a
+    clock reading, the case deadline): a store outage costs time, not the case. At least one try is always made; the
+    last failure is raised once the deadline has passed. Every failure and the first answer after it go to `outage`."""
+
+    def __init__(self, store, deadline, *, clock=time.time, sleep=time.sleep, outage=None):
+        self.store, self.deadline, self.clock, self.sleep = store, deadline, clock, sleep
+        self.outage = outage or Outage()
+
+    def __getattr__(self, name):   # describe, bucket, ... : the plain store's
+        return getattr(self.store, name)
+
+    def ask(self, op, *args):
+        pause = BACKOFF[0]
+        while True:
+            try:
+                value = getattr(self.store, op)(*args)
+            except Exception as error:
+                if not transient(error):
+                    raise
+                self.outage.failed(op, error, self.clock())
+                left = self.deadline - self.clock()
+                if left <= 0:
+                    raise
+                self.sleep(min(pause, left))
+                pause = min(BACKOFF[1], pause * 2)
+                continue
+            self.outage.answered(self.clock())
+            return value
+
+    def put(self, key, body, content_type='application/octet-stream'):
+        return self.ask('put', key, body, content_type)
+
+    def get(self, key):
+        return self.ask('get', key)
+
+    def delete(self, key):
+        return self.ask('delete', key)
+
+    def list(self, prefix=''):
+        return self.ask('list', prefix)
 
 
 def _sign(key, msg):
