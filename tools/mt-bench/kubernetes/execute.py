@@ -825,11 +825,13 @@ def execute(d, c, objects, client, load=False, recovery=False):
                 k.write(out/'setup-window.json', {'configuredSeconds': settings['setupSeconds'],
                         'remainingSecondsAtDriverLaunch': setup, 'setupUntilUnixMs': int(prime_until * 1000)})
             ordinary = ordinary_driver_inputs(c, tenants, out, env)
-            # Each tenant's JWT is exchanged once here, before k6 starts; k6 loads the file once.
+            # Each tenant's JWT is exchanged here, before k6 starts; k6 loads the file once and renews each
+            # JWT before its exp (workload.js jwtOf), so a window past the 8 h token lifetime stays ordinary load.
             import jwt_tenants
+            jwt_covers = int(time.time()) + settings['loadSeconds'] + workload_runtime.drain_bound_seconds() + 600
             ordinary = jwt_tenants.attach(ordinary, c['baseUrl'], settings.get('jwtSetupConcurrency', 1),
-                                         deadline=min(time.time()+setup, work_until),
-                                         covers_until=int(time.time()) + settings['loadSeconds'] + workload_runtime.drain_bound_seconds() + 600)
+                                         deadline=min(time.time()+setup, work_until), covers_until=jwt_covers, renews=True)
+            k.write(out/'jwt-lifetime.json', jwt_tenants.lifetime(ordinary, jwt_covers, renews=True))
             if settings.get('driverShape') in ('looping-v1', 'looping-v2'):
                 # The seed's own roles (looping_history.roles over the provisioned roster in host order; v2 the same).
                 import looping_driver

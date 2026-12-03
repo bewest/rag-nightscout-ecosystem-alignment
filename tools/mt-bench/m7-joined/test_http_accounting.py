@@ -45,7 +45,10 @@ class HttpAccounting(unittest.TestCase):
         observed=self.observe();value=assess(observed['metrics'])
         self.assertEqual(value['sourceReconciliation'],'PASS')
         self.assertEqual(value['scenario'],{'attempts':119,'completed':119})
-        self.assertEqual(observed['wireCalls'],119)
+        # The 401 to the v3 Bearer write renews that tenant's JWT once before its next Bearer request (TOKEN-RENEW);
+        # the renewal is counted apart and subtracted, like the edit/delete share.
+        self.assertEqual(observed['metrics']['m7_jwt_renewal_requests']['count'],1)
+        self.assertEqual(observed['wireCalls'],120)
         for shape,row in value['shapes'].items():
             if shape=='jwt_setup':continue
             self.assertEqual(row['statusCodes'],{'200':1,'201':1,'204':1,'301':1,'400':1,'401':1,'403':1,'404':1,'409':1,'429':1,'500':1,'502':1,'503':1,'504':1,'599':1,'0':2})
@@ -63,7 +66,8 @@ class HttpAccounting(unittest.TestCase):
         ed=metrics['m7_edit_delete_requests']['count']
         self.assertGreater(ed,0)
         self.assertEqual(sum(v['count'] for k,v in metrics.items() if k.startswith('m7_edit_delete{')),ed)
-        self.assertEqual(metrics['http_reqs']['count']-ed,sum(r['completed'] for r in assess(metrics)['shapes'].values()))
+        renew=metrics.get('m7_jwt_renewal_requests',{}).get('count',0)
+        self.assertEqual(metrics['http_reqs']['count']-ed-renew,sum(r['completed'] for r in assess(metrics)['shapes'].values()))
         self.assertEqual(assess(metrics)['sourceReconciliation'],'PASS')
         # Red control: without the subtraction the extra requests would break the reconciliation.
         metrics['m7_edit_delete_requests']['count']=0
@@ -84,6 +88,13 @@ class HttpAccounting(unittest.TestCase):
         self.assertEqual(assess(metrics)['sourceReconciliation'],'PASS')
         # Red control: mix requests that the counter does not account for break the reconciliation.
         metrics['m7_mix_http_requests']['count']=0
+        self.assertEqual(assess(metrics)['sourceReconciliation'],'FAIL')
+
+    def test_jwt_renewal_requests_are_subtracted(self):
+        metrics=self.observe()['metrics']
+        self.assertEqual(assess(metrics)['sourceReconciliation'],'PASS')
+        # Red control: renewal requests the counter does not account for break the reconciliation.
+        metrics['m7_jwt_renewal_requests']['count']=0
         self.assertEqual(assess(metrics)['sourceReconciliation'],'FAIL')
 
     def test_iterations_and_drops_are_figures_without_an_offered_work_verdict(self):
