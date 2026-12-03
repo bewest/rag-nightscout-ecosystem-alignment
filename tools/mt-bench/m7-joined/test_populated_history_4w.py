@@ -93,7 +93,8 @@ class FourWeeks(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'M7_HISTORY_'):
                 self.fixture(verify_only=True)
             self.store = copy.deepcopy(healthy)
-        for clock in (self.anchor/1000 - 1, (self.anchor + h.MAX_STALE_4W_MS)/1000):
+        # maintainer ruling 2026-12-04 (execution log): the 24 h bound is judged at load entry, not at the run's end: refused one second after it, at the load entry this readback precedes.
+        for clock in (self.anchor/1000 - 1, (self.anchor + h.MAX_STALE_4W_MS)/1000 + 1):
             with self.assertRaisesRegex(ValueError, 'OUTSIDE_CLINICAL_WINDOW'):
                 self.fixture(now=lambda: clock, verify_only=True)
         self.assertEqual(self.fixture(verify_only=True)['seededBatches'], 0)

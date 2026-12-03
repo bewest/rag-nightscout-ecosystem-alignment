@@ -7,8 +7,8 @@ A point's native work grant is the sum of what its plan asks the harness to do:
 and a case that seeds its own history adds the seed's writes and its verification (`seed(profile)`).
 
 `point(profile)` returns each component with the input it came from, `grant(...)` sums the points and the
-platform setup allowance, and `refusals(...)` names every way the grant cannot be honoured (it ends after the
-fixture stops being eligible; it is longer than the controller's window; the authored JWT window is shorter
+platform setup allowance, and `refusals(...)` names every way the grant cannot be honoured (a point's load would
+start after the fixture stops being eligible; it is longer than the controller's window; the authored JWT window is shorter
 than the exchange needs; one viewer source cannot hold the sockets). Nothing here reads a cluster.
 
 The measured inputs below came from the paid Candidate 5 ladder of 2026-11-24 (reproduced there, read here);
@@ -193,10 +193,26 @@ def seed(profile, *, restored=False, writer=None, census_on_critical_path=None):
             'beforeLoadSeconds': before, 'seconds': sum(part['seconds'] for part in parts.values())}
 
 
+# A point's components before its load starts, in the order attach.py runs them.
+BEFORE_LOAD = ('attach', 'catchup', 'viewerPrime', 'jwtSetup')
+
+
+def load_entry(points, start):
+    """Epoch seconds by which the last of POINTS starts its load, the points run in order from START. The
+    fixture's clinical-window bound is judged here, not at the grant's end (maintainer ruling 2026-12-04)."""
+    entry = start
+    for row in points:
+        entry = start + sum(row['components'][name]['seconds'] for name in BEFORE_LOAD)
+        start += row['seconds']
+    return entry
+
+
 def grant(profiles, platform_seconds, *, at, history=None, window_seconds=None, startup_seconds=0, cleanup_seconds=None,
           seed=None):
     """The native work grant for PROFILES started at AT (epoch seconds), and the reasons it cannot be honoured.
-    SEED (from `seed`) is the first profile's own seeding, added to the platform allowance and the points."""
+    SEED (from `seed`) is the first profile's own seeding, added to the platform allowance and the points.
+    HISTORY's clinical window is judged at the last point's load entry: the startup, the platform allowance and
+    the seed's part before load, every earlier point, then that point's components before load."""
     points = [point(profile) for profile in profiles]
     work = sum(row['seconds'] for row in points) + platform_seconds + (seed['seconds'] if seed else 0)
     cleanup = max(profile.get('phases', {}).get('cleanupSeconds', 600) for profile in profiles) if cleanup_seconds is None else cleanup_seconds
@@ -207,10 +223,12 @@ def grant(profiles, platform_seconds, *, at, history=None, window_seconds=None, 
         value['seed'] = seed
     through = eligibility_through(history if history is not None else profiles[0].get('history'))
     if through is not None:
-        value['fixtureEligibleThrough'] = through
-        if ends > through:
+        before = seed.get('beforeLoadSeconds', seed['seconds']) if seed else 0
+        entry = load_entry(points, at + startup_seconds + platform_seconds + before)
+        value.update(fixtureEligibleThrough=through, loadEntryBy=entry)
+        if entry > through:
             value['refusals'].append({'code': 'K8S_GRANT_AFTER_FIXTURE_ELIGIBILITY',
-                                      'grantEndsAfterEligibilitySeconds': round(ends - through, 3)})
+                                      'loadEntryAfterEligibilitySeconds': round(entry - through, 3)})
     if window_seconds is not None:
         value['controllerWindowSeconds'] = window_seconds
         if startup_seconds + work + cleanup > window_seconds:

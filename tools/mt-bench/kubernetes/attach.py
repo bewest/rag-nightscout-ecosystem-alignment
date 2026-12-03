@@ -340,11 +340,11 @@ try:
             'inputSecretUid':record['inputSecretUid'], 'rosterSha256':sha(roster),
             'verdict':read(packet/'experiment/result.json')['verdict']})
 except Exception as error:
-    if point:
-        # Subprocess errors can include private command arguments. Retain only the refusal code.
-        code = str(error)
-        write(live/'phase-failure.json', {'pointId': point, 'code': code if re.fullmatch(
-            r'(?:K8S_|M7_|ATTACH_)[A-Za-z0-9_:-]+', code) else type(error).__name__})
+    # For a point and for the load run alike (controller_attach.run reads it into K8S_CONTROLLER_ATTACH_FAILED).
+    # Subprocess errors can include private command arguments. Retain only the refusal code.
+    code = str(error)
+    write(live/'phase-failure.json', {'pointId': point, 'code': code if re.fullmatch(
+        r'(?:K8S_|M7_|ATTACH_)[A-Za-z0-9_:-]+', code) else type(error).__name__})
     raise
 finally:
     if forward and forward.poll() is None:

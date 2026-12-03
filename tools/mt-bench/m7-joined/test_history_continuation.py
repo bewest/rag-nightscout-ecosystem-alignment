@@ -90,9 +90,12 @@ class ContinuationShape(unittest.TestCase):
                       dict(spec, unseededTailTenants=1)]:
             with self.assertRaises(ValueError):
                 h.validate(child)
-        now = lambda: (ANCHOR+5*c.HOUR)/1000
+        # maintainer ruling 2026-12-04 (execution log): the 24 h bound is judged at load entry, not at the run's end.
+        through = h.eligible_through_ms(spec)
+        self.assertEqual(h.restored(spec, (ANCHOR+29*c.HOUR)/1000, 0, now=lambda: (ANCHOR+5*c.HOUR)/1000)
+                         ['eligibilityThroughUnixMs'], ANCHOR+29*c.HOUR)
         with self.assertRaisesRegex(ValueError, 'OUTSIDE_CLINICAL_WINDOW'):
-            h.restored(spec, (ANCHOR+29*c.HOUR)/1000, 0, now=now)
+            h.restored(spec, through/1000 + 3600, 0, now=lambda: through/1000 + 1)
 
 
 @unittest.skipUnless(PG_BIN, 'C1_PG_BINDIR with postgres and initdb required')

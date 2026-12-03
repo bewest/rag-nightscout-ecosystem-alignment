@@ -39,6 +39,19 @@ GIB = 1024**3
 STORE_PREALLOCATION_BYTES = 16 * GIB
 
 
+def fixture_history(profile, at, *, restored, fresh_copy):
+    """The history a grant's clinical-window bound is judged against: a stored fixture's own, a fresh COPY's
+    anchored at the case start on the 5-min grid (the restore anchors no earlier), or none for a case that seeds
+    its own. Without it a fresh COPY's window was refused only live, after the restore was paid for (SOAK,
+    2026-12-03)."""
+    history = profile.get('history')
+    if restored:
+        return history
+    if fresh_copy and isinstance(history, dict):
+        return dict(history, anchorUnixMs=int(at // 300) * 300_000)
+    return {}
+
+
 def stamp(value):
     if value is None:
         return datetime.now(timezone.utc).timestamp()
@@ -148,8 +161,9 @@ def campaign(m, *, at=None, template=None, tmpdir=None, store_dir=None, images=F
             else:
                 seeded = None if (s.get('fixture') or {}).get('action') else budget.seed(profiles[0])
             row['grant'] = plan = budget.grant(profiles, allowance, at=at, window_seconds=m['caseDeadlineSeconds'],
-                                               history=profiles[0].get('history') if restored else {}, seed=seeded)
-            for key in ('startsAt', 'workUntil', 'fixtureEligibleThrough'):
+                                               history=fixture_history(profiles[0], at, restored=restored,
+                                                                       fresh_copy='freshCopy' in s), seed=seeded)
+            for key in ('startsAt', 'workUntil', 'fixtureEligibleThrough', 'loadEntryBy'):
                 if key in plan:
                     plan[key] = iso(plan[key])
             report['refusals'] += [dict(refusal, case=row['case']) for refusal in plan['refusals']]
@@ -205,7 +219,7 @@ def case(directory, *, port_range=None, window_seconds=None, require_private=Fal
     recorded = sum(profile['phases']['workSeconds'] for profile in profiles)
     allowance = env['workDeadlineSeconds'] - recorded
     plan = budget.grant(profiles, allowance, at=at, window_seconds=window_seconds,
-                        history=profiles[0].get('history') if restored else {})
+                        history=fixture_history(profiles[0], at, restored=restored, fresh_copy='freshCopy' in control))
     # A case that seeds its own history: a storage replay is known by its plan file, any other fresh history
     # by its profile. The seed runs in the grant outside the points, so that allowance must at least hold it.
     if 'freshCopy' in control:
@@ -237,10 +251,14 @@ def case(directory, *, port_range=None, window_seconds=None, require_private=Fal
                                        'basis': 'work grant less the points, against the seed alone'})
     through = plan.get('fixtureEligibleThrough')
     if through is not None:
-        report['fixtureEligibleThrough'] = iso(through)
-        if until > through and not any(r['code'] == 'K8S_GRANT_AFTER_FIXTURE_ELIGIBILITY' for r in report['refusals']):
+        # The last point's load entry under the given grant: the given allowance and earlier points, then its own
+        # components before load (budget.load_entry with the given point seconds).
+        given = [dict(row, seconds=profile['phases']['workSeconds']) for profile, row in zip(profiles, plan['points'])]
+        entry = budget.load_entry(given, at + allowance)
+        report.update(fixtureEligibleThrough=iso(through), loadEntryBy=iso(max(entry, plan['loadEntryBy'])))
+        if entry > through and not any(r['code'] == 'K8S_GRANT_AFTER_FIXTURE_ELIGIBILITY' for r in report['refusals']):
             report['refusals'].append({'code': 'K8S_GRANT_AFTER_FIXTURE_ELIGIBILITY',
-                                       'grantEndsAfterEligibilitySeconds': round(until - through, 3), 'basis': 'given grant'})
+                                       'loadEntryAfterEligibilitySeconds': round(entry - through, 3), 'basis': 'given grant'})
     for profile, row in zip(profiles, plan['points']):
         if profile['phases']['workSeconds'] < row['seconds']:
             report['refusals'].append({'code': 'K8S_POINT_GRANT_TOO_SHORT', 'pointId': row['pointId'],

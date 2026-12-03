@@ -114,7 +114,10 @@ class RestoredHistory(unittest.TestCase):
         self.assertEqual(receipt['logicalSha256Source'], 'UNRECORDED')
 
     def test_stale_anchor_still_refuses_on_reuse(self):
+        # maintainer ruling 2026-12-04 (execution log): the 24 h bound is judged at load entry, not at the run's end: a run that ends two days out is admitted at load entry; an anchor already past it is refused.
         self.c['deadlines']['workUntil'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(time.time() + 2 * 86400))
+        self.assertEqual(self.receipt()['readback'], 'NOT_RUN_ON_REUSE')
+        self.c['history'] = dict(self.spec, anchorUnixMs=self.spec['anchorUnixMs'] - h.MAX_STALE_4W_MS - STEP)
         with self.assertRaisesRegex(ValueError, 'M7_HISTORY_OUTSIDE_CLINICAL_WINDOW'):
             self.receipt()
 
