@@ -348,6 +348,99 @@ class Run(unittest.TestCase):
         self.assertTrue(record['absence']['verified'])
         self.assertEqual(len(reads), 4)
 
+    def store_timeout_on(self, fake, failures):
+        """`failures` status reads raise as DEEP-COHORT's did (campaign.py status -> evidence_store.list timed out through a
+        live forward, surfaced by rehearse.shell as STEP_FAILED); the clock moves only when the runner sleeps."""
+        original, now, pauses = fake.__call__, [0.0], []
+        def flaky(argv, data=None, env=None):
+            out = original(argv, data, env)
+            if fake.calls[-1].startswith('status') and failures:
+                failures.pop()
+                raise RuntimeError('STEP_FAILED exit=1 argv=[campaign.py status] stderr=TimeoutError: timed out')
+            return out
+        def sleep(seconds):
+            pauses.append(seconds)
+            now[0] += seconds
+        return flaky, (lambda: now[0]), sleep, pauses
+
+    def test_regression_a_timed_out_store_read_is_asked_again_and_the_run_completes(self):
+        """DEEP-COHORT 2026-12-03 (reproduced): one timed-out status read left the poll and the runner's `finally` retired
+        both namespaces mid-run. Now it is asked again with back-off and retirement comes once, after close."""
+        fake = Fake()
+        flaky, clock, sleep, pauses = self.store_timeout_on(fake, [1, 1, 1])
+        record = prepaid.run(self.case, self.out, 'ctx', flaky, self.fit, store_env=self.env, sleep=sleep, clock=clock)
+        self.assertEqual(record['finalStatus'], {'state': 'scored'})
+        self.assertEqual(record['statusReadFailures'], 3)
+        self.assertEqual(pauses[:3], [10, 20, 40])
+        self.assertEqual(record['steps'][-4:], ['wait for seal', 'collect', 'close', 'retire'])
+        self.assertTrue(record['absence']['verified'])
+        calls = fake.calls
+        self.assertGreater(calls.index('collect --out %s' % (self.out/'collected')), max(i for i, c in enumerate(calls) if c.startswith('status')))
+        self.assertGreater(min(i for i, c in enumerate(calls) if c.startswith('delete namespace')), calls.index(next(c for c in calls if c.startswith('close'))))
+        log = (self.out/'status-poll.log').read_text().splitlines()
+        self.assertEqual(len(log), 3)
+        self.assertIn('TimeoutError: timed out', log[0])
+
+    def test_status_reads_that_keep_failing_end_at_the_deadline_and_retire(self):
+        fake = Fake()
+        flaky, clock, sleep, pauses = self.store_timeout_on(fake, [1] * 10**4)
+        with self.assertRaises(RuntimeError):   # collect at the deadline fails too: the deadline retires the run
+            fake.fail_on = 'collect'
+            prepaid.run(self.case, self.out, 'ctx', flaky, self.fit, store_env=self.env, sleep=sleep, clock=clock)
+        m = json.loads((self.out/'campaign.json').read_text())
+        self.assertGreaterEqual(clock(), prepaid.window(m))
+        self.assertEqual(max(pauses[:-1]), 60)
+        self.assertEqual(len([c for c in fake.calls if c.startswith('delete namespace')]), 2)
+        self.assertFalse((self.out/'left-for-resume.json').exists())
+
+    def test_a_failure_after_apply_leaves_the_run_for_resume_and_resume_finishes_it(self):
+        fake = Fake(fail_on='collect')
+        with self.assertRaisesRegex(prepaid.LeftForResume, 'LEFT_FOR_RESUME'):
+            self.go(fake)
+        self.assertFalse([c for c in fake.calls if c.startswith('delete namespace')])
+        left = json.loads((self.out/'left-for-resume.json').read_text())
+        self.assertEqual(left['leftForResume']['step'], 'collect')
+        self.assertIn('boom collect', left['leftForResume']['error'])
+        resumed = Fake(present={'ns-synth-b1-ladder-a1', 'b1-store'})
+        record = prepaid.run(self.case, self.out, 'ctx', resumed, {}, store_env=self.env, sleep=lambda s: None, resume=True)
+        self.assertEqual(record['steps'], ['wait for seal', 'collect', 'close', 'retire'])
+        self.assertTrue(record['absence']['verified'])
+
+    def test_an_interrupt_after_apply_is_an_explicit_stop_and_retires(self):
+        fake = Fake()
+        original = fake.__call__
+        def interrupted(argv, data=None, env=None):
+            out = original(argv, data, env)
+            if fake.calls[-1].startswith('status'):
+                raise KeyboardInterrupt
+            return out
+        with self.assertRaises(KeyboardInterrupt):
+            prepaid.run(self.case, self.out, 'ctx', interrupted, self.fit, store_env=self.env, sleep=lambda s: None)
+        self.assertEqual(len([c for c in fake.calls if c.startswith('delete namespace')]), 2)
+
+    def test_resume_keeps_the_deadline_recorded_at_apply(self):
+        with self.assertRaises(prepaid.LeftForResume):
+            self.go(Fake(fail_on='collect'))
+        state = json.loads((self.out/'resume-state.json').read_text())
+        m = json.loads((self.out/'campaign.json').read_text())
+        self.assertAlmostEqual(prepaid.deadline_left(self.out, m), prepaid.window(m), delta=5)
+        state['deadlineEpoch'] -= prepaid.window(m) + 1   # the deadline has passed: no status read, collect and retire
+        (self.out/'resume-state.json').write_text(json.dumps(state))
+        fake = Fake(present={'ns-synth-b1-ladder-a1', 'b1-store'})
+        record = prepaid.run(self.case, self.out, 'ctx', fake, {}, store_env=self.env, sleep=lambda s: None, resume=True)
+        self.assertFalse([c for c in fake.calls if c.startswith('status')])
+        self.assertEqual(record['steps'], ['wait for seal', 'collect', 'close', 'retire'])
+
+    def test_stop_retires_a_left_run_and_verifies_absence(self):
+        with self.assertRaises(prepaid.LeftForResume):
+            self.go(Fake(fail_on='collect'))
+        fake = Fake(present={'ns-synth-b1-ladder-a1', 'b1-store'})
+        record = prepaid.stop(self.case, self.out, 'ctx', fake, sleep=lambda s: None)
+        self.assertEqual(record['steps'], ['retire'])
+        self.assertTrue(record['absence']['verified'])
+        self.assertFalse(fake.present)
+        self.assertFalse([c for c in fake.calls if c.startswith(('create', 'apply', 'label', 'status', 'collect', 'close'))])
+
     def test_refuses_a_dirty_start_and_provider_pools(self):
         with self.assertRaisesRegex(prepaid.Absent, 'NOT_EMPTY_AT_START'):
             self.go(Fake(present={'b1-store'}))
@@ -402,8 +495,10 @@ class KindRun(unittest.TestCase):
     def test_red_control_objects_left_by_a_refused_close_fail_absence(self):
         fake = Fake(fail_on='close')
         fake.control = ['job.batch/campaign-b1']
-        with self.assertRaisesRegex(RuntimeError, 'boom close'):
+        with self.assertRaisesRegex(prepaid.LeftForResume, 'boom close'):   # live: left for resume, not retired
             prepaid.run(self.case, self.out, 'kind-x', fake, self.na, store_env=self.env, sleep=lambda s: None)
+        with self.assertRaisesRegex(prepaid.Absent, 'NOT_ABSENT:job.batch/campaign-b1'):
+            prepaid.stop(self.case, self.out, 'kind-x', fake, sleep=lambda s: None)
         record = json.loads((self.out/'absence.json').read_text())
         self.assertEqual(record['absence']['remaining'], ['job.batch/campaign-b1'])
         self.assertFalse(record['absence']['verified'])

@@ -5,10 +5,12 @@
   rehearse.py diff A_DIR B_DIR                           which rendered files differ (ignoring nothing)
   rehearse.py fit CASE.json OUT --live CONTEXT          requests summed against allocatable, with the stated headroom (a report)
   rehearse.py run CASE.json OUT --context C              prepaid or kind: store, controller, collection, retirement and absence
-  rehearse.py resume CASE.json OUT --context C           re-attach to a run whose runner was killed (same OUT; idempotent)
+  rehearse.py resume CASE.json OUT --context C           re-attach to a run whose runner was killed or left it (same OUT; idempotent)
+  rehearse.py stop CASE.json OUT --context C             explicit stop: retire a left or orphaned run and verify absence
 
 `render` and `fit` without --live create nothing and call nothing. `fit --live` only reads (`kubectl get nodes`,
-`get pods -A`). `run` creates Kubernetes objects and exists for the live phase.
+`get pods -A`). `run` creates Kubernetes objects and exists for the live phase. A live run retires on completion, its
+deadline, an interrupt or `stop`; any other failure after its apply leaves it for `resume` (prepaid.run).
 """
 import argparse
 import json
@@ -360,8 +362,9 @@ def run_prepaid(case, out, context, port=None, resume=False):
     if resume:   # the killed runner's port-forward child may still hold the port: stop the recorded one, refuse any other holder
         reclaim(Path(out)/'forward.pid.json', port)
     import time
-    try:   # the run's own deadline, from the rendered manifest prepaid.run reads (an unrendered OUT: six hours)
-        window = json.loads((Path(out)/'campaign.json').read_bytes())['caseDeadlineSeconds'] + 900
+    try:   # the run's own deadline, from the rendered manifest prepaid.run reads (an unrendered OUT: six hours); a resume
+        m = json.loads((Path(out)/'campaign.json').read_bytes())   # keeps the deadline recorded at the run's apply
+        window = prepaid.deadline_left(out, m) if resume else prepaid.window(m)
     except (OSError, ValueError, KeyError):
         window = 6 * 3600
     give_up = time.monotonic() + window
@@ -444,6 +447,8 @@ def main(argv=None):
     a = s.add_parser('resume', help='re-attach to a run whose runner was killed: same store keys, forward reopened, collect and retire')
     a.add_argument('case', type=Path); a.add_argument('out', type=Path); a.add_argument('--context', required=True)
     a.add_argument('--store-port', type=int, default=STORE_PORT)
+    a = s.add_parser('stop', help='explicit stop of a run left for resume (or whose runner was killed): retire its namespaces and verify absence; collects nothing')
+    a.add_argument('case', type=Path); a.add_argument('out', type=Path); a.add_argument('--context', required=True)
     a = s.add_parser('diff'); a.add_argument('a', type=Path); a.add_argument('b', type=Path); a.add_argument('--normalize', action='store_true')
     a.add_argument('--rename', metavar='OLD=NEW', help='B names NEW where A names OLD (campaign id, controller digest)', action='append', default=[])
     args = p.parse_args(argv)
@@ -459,6 +464,10 @@ def main(argv=None):
         record = run_prepaid(case_file.load(args.case), args.out, args.context, port=args.store_port, resume=True)
         print(json.dumps(record, indent=1))
         return 0 if (record.get('finalStatus') or {}).get('state') == 'scored' else 1
+    if args.action == 'stop':
+        import prepaid
+        print(json.dumps(prepaid.stop(case_file.load(args.case), args.out, args.context, shell), indent=1))
+        return 0
     if args.action == 'fit':
         report = fit(case_file.load(args.case), args.out, kube_reader(args.live))
         print(json.dumps({k: report[k] for k in ('verdict', 'allocatable', 'requestedByOthers', 'requested', 'headroom',
