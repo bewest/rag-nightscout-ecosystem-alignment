@@ -79,3 +79,75 @@ test('a load failure keeps error.cause.code', async () => {
     assert.deepEqual(out.load, { ok: false, code: 'UND_ERR_HEADERS_TIMEOUT' });
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+// Status during the load (MIGRATION-SCALE): while the one cohort load request is open, status is read on the watcher's
+// own timer and each read is recorded compactly. A core that answers status from the committed record gives code 200
+// rows with the loaded and running counts; a core whose status waits behind the load gives timed-out rows (red control).
+async function heldAdmin ({ holdMs, statusWaitsForLoad }) {
+  let loaded = 0, releaseLoad = null;
+  const server = http.createServer((req, res) => {
+    req.resume();
+    req.on('end', () => {
+      const reply = (status, value) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(value)); };
+      if (/\/enroll$/.test(req.url)) return reply(200, { ok: true });
+      if (req.url === '/v1/migration/cohort/load') {
+        const done = new Promise(resolve => { releaseLoad = resolve; });
+        setTimeout(() => { loaded = 1; }, holdMs / 2);
+        setTimeout(() => { loaded = 2; releaseLoad(); }, holdMs);
+        return done.then(() => reply(200, { ok: true, checked: [{ name: A, ok: true }, { name: B, ok: true }] }));
+      }
+      if (req.url.startsWith('/v1/migration/status?cohort=')) {
+        const answer = () => reply(200, { ok: true, checked: [A, B].map((tenant, i) => ({ name: tenant, ok: true, detail: { status: [
+          ...(i < loaded ? [{ name: 'load', ok: true, detail: { at: new Date(1000 + i).toISOString() } }] : []),
+          ...(i === loaded && loaded < 2 ? [{ name: 'running', ok: true, detail: { verb: 'load' } }] : [])] } })) });
+        if (statusWaitsForLoad && releaseLoad && loaded < 2) return new Promise(resolve => { const t = setInterval(() => { if (loaded >= 2) { clearInterval(t); resolve(); } }, 10); }).then(answer);
+        return answer();
+      }
+      reply(404, {});
+    });
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  return { url: 'http://127.0.0.1:' + server.address().port, close: () => { server.closeAllConnections(); return new Promise(resolve => server.close(resolve)); } };
+}
+
+async function runHeld (t, statusWaitsForLoad) {
+  if (!fs.existsSync(MOVE)) return t.skip('NS_DEPLOY_MOVE not found');
+  const up = await heldAdmin({ holdMs: 1200, statusWaitsForLoad }), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cohort-runner-'));
+  try {
+    const plan = { cohort: 'cohort-w', tenants: [A, B].map((tenant, i) => ({ tenant, hostname: 'cohort-' + i + '.test',
+      legacyUpstream: 'http://cohort-' + i + ':1337', source: 'http://cohort-' + i + ':1337' })) };
+    fs.writeFileSync(path.join(dir, 'plan.json'), JSON.stringify(plan));
+    return await runner.run({ env: { COHORT_PLAN: path.join(dir, 'plan.json'), NS_MOVE_ADMIN_URL: up.url, COHORT_STATUS_EVERY_MS: '200', COHORT_STATUS_TIMEOUT_MS: '150' },
+      move: require(MOVE), sleep: async () => {}, log: () => {} });
+  } finally { await up.close(); fs.rmSync(dir, { recursive: true, force: true }); }
+}
+
+test('status is read while the load runs: rows carry the loaded and running counts', async t => {
+  const out = await runHeld(t, false);
+  if (!out) return;
+  assert.deepEqual(out.load, { ok: true });
+  assert.ok(out.statusPolls.length >= 3, JSON.stringify(out.statusPolls));
+  assert.ok(out.statusPolls.every(row => row.code === 200 && typeof row.ms === 'number' && row.t >= 0), JSON.stringify(out.statusPolls));
+  assert.equal(out.statusPolls[0].loaded, 0); assert.equal(out.statusPolls[0].running, 1);
+  assert.ok(out.statusPolls.some(row => row.loaded === 1), 'progress shows mid-load');
+  assert.ok(out.statusPolls.every(row => !('tenant' in row) && !('hostname' in row)), 'no identifiers in the rows');
+});
+
+test('a status that waits behind the load gives timed-out rows (red control)', async t => {
+  const out = await runHeld(t, true);
+  if (!out) return;
+  assert.deepEqual(out.load, { ok: true });
+  assert.ok(out.statusPolls.length >= 3);
+  assert.ok(out.statusPolls.every(row => row.code === 'TimeoutError'), JSON.stringify(out.statusPolls));
+});
+
+test('COHORT_STATUS_EVERY_MS 0 reads no status during the load', async t => {
+  if (!fs.existsSync(MOVE)) return t.skip('NS_DEPLOY_MOVE not found');
+  const up = await heldAdmin({ holdMs: 300, statusWaitsForLoad: false }), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cohort-runner-'));
+  try {
+    fs.writeFileSync(path.join(dir, 'plan.json'), JSON.stringify({ cohort: 'c0', tenants: [{ tenant: A, hostname: 'cohort-0.test', legacyUpstream: 'http://cohort-0:1337' }] }));
+    const out = await runner.run({ env: { COHORT_PLAN: path.join(dir, 'plan.json'), NS_MOVE_ADMIN_URL: up.url, COHORT_STATUS_EVERY_MS: '0' },
+      move: require(MOVE), sleep: async () => {}, log: () => {} });
+    assert.equal(out.statusPolls, undefined);
+  } finally { await up.close(); fs.rmSync(dir, { recursive: true, force: true }); }
+});

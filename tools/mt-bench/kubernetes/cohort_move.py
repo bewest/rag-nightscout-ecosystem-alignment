@@ -266,7 +266,26 @@ def throughput(load, window=None):
                'loadSeconds': round((end - start) / 1000, 3) if isinstance(end, int) else 'UNMEASURED',
                'rowsPerDomain': _sum_rows(tenants), 'clock': 'the cohort Pod\'s clock (load interval) against the probe\'s (frames); NTP skew not corrected'}
     figures['servedFrames'] = served_frames(load, start, end, window)
+    figures['statusDuringLoad'] = status_during_load(result.get('statusPolls'))
     return figures
+
+
+def status_during_load(polls):
+    """What an operator watching the move saw (cohort-runner.cjs statusPolls): reads answered while the load request was
+    open, their answer time, and the loaded count rising. A reported signal, never a gate; no rows is UNMEASURED."""
+    if not isinstance(polls, list) or not polls:
+        return {'verdict': 'UNMEASURED', 'reason': 'no status reads during the load'}
+    answered = [p for p in polls if isinstance(p, dict) and p.get('code') == 200 and isinstance(p.get('ms'), (int, float))]
+    failed = {}
+    for p in polls:
+        if isinstance(p, dict) and p.get('code') != 200:
+            failed[str(p.get('code'))] = failed.get(str(p.get('code')), 0) + 1
+    ms = [p['ms'] for p in answered]
+    loaded = [p.get('loaded') for p in answered if isinstance(p.get('loaded'), int)]
+    return {'verdict': 'OBSERVED', 'reads': len(polls), 'answered': len(answered), 'failed': failed,
+            'p50Ms': percentile(ms, .5), 'p95Ms': percentile(ms, .95), 'maxMs': max(ms) if ms else 'UNMEASURED',
+            'loadedFirst': loaded[0] if loaded else 'UNMEASURED', 'loadedLast': loaded[-1] if loaded else 'UNMEASURED',
+            'readsShowingRunning': sum(1 for p in answered if isinstance(p.get('running'), int) and p['running'] > 0)}
 
 
 def _sum_rows(tenants):
