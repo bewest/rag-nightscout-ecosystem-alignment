@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "name": "benchmark-10k-day2-restart",
+  "notes": "10K DAY-2 RESTART (maintainer, 2026-12-04): the 10k steady point at nominal load, then a planned rolling restart of api, evaluator, connector and realtime (42 slices, 90 s per slice allowance; segment 5,430 s), restored from ladder r2's snapshot bm510k-ladder-a1 (same candidate: core f23a03408, deploy 0f00ddd, app cc767e31). The restart is the reported T4 segment; C5(1) gates as for the 10k rerun (benchmark-10k-rerun.json, C5(1) PASS). Otherwise as benchmark-5k-10k.json.",
+  "campaign": "bm10kd2",
+  "caseName": "ladder",
+  "base": "/mnt/data/nightscout-workspace/worktrees/alignment/harness-api-retry-20261202/tools/mt-bench/kubernetes/rehearsal-cases/round5-3k-base/campaign.json",
+  "pins": {
+    "core": {
+      "commit": "f23a034086e03865e680913e37cf3000e3e17a38"
+    },
+    "deploy": {
+      "commit": "0f00dddd5a3b50f7eca07cc9ecef73aaf149705e"
+    },
+    "harness": "e87e969155f9d1462ca47a6be89d49eec38517ce",
+    "builder": {
+      "receipt": "/mnt/data/nightscout-workspace/artifacts/pg-scale-2b-20261203/fixture10k.receipt.json"
+    },
+    "appImage": {
+      "reference": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:cc767e31c5c84447758de900541932bfcc938778553e82ba4c7f360a64f4b376",
+      "imageId": "sha256:28f9d1c76ed3448e773f776c601635c02177780c991acb8fa0ec1ad9f5bbafb3"
+    },
+    "postgresImage": {
+      "reference": "registry.digitalocean.com/staget1pal0/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15",
+      "imageId": "sha256:21e7e1665c3dd2fdd80ebd9ce6d36fb160d6a4129683b315b6492a71d87bfda7"
+    },
+    "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:fd1b828dfe89bb2136f68a48e205318566b28c1cc6c4ad0fe31ff3cad4937010"
+  },
+  "storageLayout": "lean",
+  "tenants": 10000,
+  "slices": {
+    "evaluator": 17,
+    "realtime": 42
+  },
+  "apiReplicas": 7,
+  "pools": {
+    "api": 8
+  },
+  "postgresSizing": "10k",
+  "evaluator": {
+    "roleEnv": "campaign-defaults"
+  },
+  "freshCopy": {
+    "streams": 4,
+    "loadSeconds": 6000,
+    "millicpu": 1600,
+    "memoryMiB": 768,
+    "postgresGiB": 250,
+    "storageClass": "do-block-storage"
+  },
+  "target": {
+    "kind": "paid"
+  },
+  "workload": {
+    "loadSeconds": 600,
+    "clientMix": "client-mix-v1",
+    "probeTenants": 400,
+    "probeEveryMs": 1000
+  },
+  "storageKeysNamespace": "nsdemo_storagekeys",
+  "runProfile": "service-envelope",
+  "sets": {
+    "served": [
+      [
+        0,
+        8990
+      ]
+    ],
+    "follower": [
+      [
+        8990,
+        9990
+      ]
+    ],
+    "import": [
+      [
+        9990,
+        10000
+      ]
+    ]
+  },
+  "k3": {
+    "count": 1000,
+    "cadenceSeconds": 300
+  },
+  "stageBounds": {
+    "restore": 6000,
+    "catchup": 1800,
+    "commissioning": 900,
+    "viewer-priming": 600
+  },
+  "catalogue": {
+    "profile": "f79112f5a97ca631acd59072ab40f38a5847fb53b37e6d6e85b51b2b4426f37b",
+    "entries": "5b109accc86e492536267a16d177800a1bb2cd8ed262f262351d33a5ab246919",
+    "devicestatus": "a2280ebf3a48b750026f47bd6b9dfe09560fa396efafbaa84acd437720fd5883",
+    "treatments": "7e0398a0b7cff03a19a444845c9d1b117b0b821b5d21214f839e4a102d95f7d8",
+    "clock": "864f4f76871a8808b2ae09e22468ad571c466251d6853c9d0e044a5b5192eb9c",
+    "control": "22614234027fee7a1c2dad1e102a3d9717dd0c856197190e1c4f23c7cfd7c4a9",
+    "eval_checkpoint": "2a4f645157c8edaec59c7e1da13c6b1f277832010de6f346564a7d487e44a294",
+    "storageKeys": "e284d4db4bc0d541094056d0aeebe35efb39438eda7909ad164c2235ac3ee488"
+  },
+  "encoder": "1ed526e625532b93",
+  "launch": {
+    "context": "do-sfo2-do-helloworld",
+    "ownerLabel": "ladder-10k-day2-20261204",
+    "appHourlyUsd": 0.75,
+    "pgHourlyUsd": 1.0,
+    "appCount": 5,
+    "pgCount": 1,
+    "appShape": "g-16vcpu-64gb",
+    "pgShape": "m-16vcpu-128gb",
+    "ceilingUsd": 39,
+    "port": 18426,
+    "storeCapacityGiB": 64,
+    "pgTaint": "nominal-pg=only:NoSchedule"
+  },
+  "resources": {
+    "realtime": {
+      "requests": {
+        "cpu": "250m",
+        "memory": "2100Mi"
+      }
+    },
+    "evaluator": {
+      "requests": {
+        "cpu": "615m"
+      }
+    }
+  },
+  "rerunSnapshot": {
+    "snapshotClass": "do-block-storage",
+    "from": "bm510k-ladder-a1"
+  },
+  "rollingRestart": {
+    "segmentSeconds": 5430,
+    "roles": [
+      "api",
+      "evaluator",
+      "connector",
+      "realtime"
+    ],
+    "perRoleSeconds": 400,
+    "sliceSeconds": {
+      "evaluator": 50,
+      "realtime": 90
+    }
+  }
+}

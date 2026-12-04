@@ -53,5 +53,17 @@ class LadderCase(unittest.TestCase):
                 rehearse.render(case_file.load(CASE), Path(tmp) / 'render')
 
 
+DAY2 = HERE / 'rehearsal-cases' / 'benchmark-10k-day2-restart.json'
+
+
+@unittest.skipUnless(inputs_present() and DAY2.is_file(), 'day-2 case inputs absent')
+class SinglePointRestart(unittest.TestCase):
+    def test_a_single_point_with_a_restart_gets_a_window_that_covers_its_load(self):
+        m = case_file.build_manifest(case_file.load(DAY2), check_git=False)
+        p = m['standard']['profile']
+        self.assertEqual(p['workload']['loadSeconds'], 600 + 5430)
+        workload_profile.validate(p, require_pins=False)
+
+
 if __name__ == '__main__':
     unittest.main()

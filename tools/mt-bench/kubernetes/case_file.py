@@ -438,6 +438,10 @@ def build_manifest(case, *, check_git=True):
         # point's window against its own load before the grant replaces it (workloads/profile.py K8S_LOAD_WORK_WINDOW).
         for point in (*earlier, final):
             point['phases']['workSeconds'] = __import__('budget').point(point)['seconds']
+    elif 'rollingRestart' in case and 'phases' in profile:
+        # A single measured point with a restart: the same rule, since the restart segment lengthens its load past the
+        # base's window (10k day-2 case, 2026-12-04: work 5,966 s under a load of 6,030 s).
+        profile['phases']['workSeconds'] = __import__('budget').point(profile)['seconds']
     if k_case(case):
         need(profile['workload'].get('driverShape') in ('looping-v1', 'looping-v2'), 'CASE_SETS_REQUIRE_LOOPING_DRIVER')
         need(profile['workload'].get('catchupGate') is not None, 'CASE_K_CATCHUP_GATE')
