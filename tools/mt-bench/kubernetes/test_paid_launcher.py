@@ -564,7 +564,9 @@ out['retire'] = (hard - datetime.fromisoformat(armed['retireAt'])).total_seconds
 out['backup'] = (hard - datetime.fromisoformat(armed['backupAt'])).total_seconds()
 out['actions'] = [t[-1] for t in timers]
 out['cost'] = round(armed['maxFleetUsdWithReserve'], 4)
-out['too_long'] = arm(timedelta(hours=5, minutes=40))
+fleet.C['ceilingUsd'] = 100   # so only the armed-window cap (8 h) can refuse 8 h 10 min
+out['too_long'] = arm(timedelta(hours=8, minutes=10))
+out['longest'] = arm(timedelta(hours=7, minutes=55))
 out['too_short'] = arm(timedelta(minutes=110))
 fleet.C['ceilingUsd'] = 15
 out['over_budget'] = arm(timedelta(hours=5))
@@ -575,6 +577,7 @@ print(json.dumps(out))
                          ('ARMED', 1800, 900, ['teardown', 'retire-pools']))
         self.assertAlmostEqual(got['cost'], 5 * 3.25 + 1.5, places=2)
         self.assertEqual((got['too_long'], got['too_short'], got['over_budget']), ('REFUSED', 'REFUSED', 'REFUSED'))
+        self.assertEqual(got['longest'], 'ARMED')
 
 
 SMOKE = CASES / 'paid-path-smoke-20-prepaid.json'

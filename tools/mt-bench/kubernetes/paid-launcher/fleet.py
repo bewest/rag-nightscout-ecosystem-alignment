@@ -124,11 +124,17 @@ def active_timer(suffix):
     return cmd(['systemctl', '--user', 'is-active', UNIT + '-' + suffix + '.timer']).strip() == 'active'
 
 
+# The longest armed window: 8 h (5 h 30 min until 2026-12-04; raised for the 5k -> 10k ladder, whose case deadline is
+# 23,122 s, under the maintainer's ruling that limits on nominal runs may be raised for it). The case's ceilingUsd
+# still bounds the armed fleet's cost below.
+MAX_ARMED = timedelta(hours=8)
+
+
 def arm(cutoff):
     baseline()
     opening = now()
     hard = datetime.fromisoformat(cutoff)
-    assert opening < hard <= opening + timedelta(hours=5, minutes=30)
+    assert opening < hard <= opening + MAX_ARMED
     retire = hard - timedelta(minutes=30)
     backup = hard - timedelta(minutes=15)
     assert (retire - opening) >= timedelta(minutes=90)
