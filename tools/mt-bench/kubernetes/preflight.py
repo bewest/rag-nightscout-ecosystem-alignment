@@ -48,6 +48,11 @@ def fixture_history(profile, at, *, restored, fresh_copy):
     if restored:
         return history
     if fresh_copy and isinstance(history, dict):
+        alarms = (profile.get('workload') or {}).get('catchupAlarms')
+        if alarms is not None:
+            # A case with catch-up alarms restores earlier, so they are due before the restore (catchup_alarms.py).
+            import catchup_alarms
+            return dict(history, anchorUnixMs=catchup_alarms.restore_anchor_ms(alarms, at * 1000))
         return dict(history, anchorUnixMs=int(at // 300) * 300_000)
     return {}
 
