@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "ladder-shakeout-200-kind",
-  "notes": "LADDER-SHAKEOUT kind check (2026-12-04, -b5 amendment: the prepaid pair stays with the SOAK). Narrowed to the ladder's churn paths: the socket-edge K 42 route map, a 42-slice realtime rolling restart, and two points scored in one receipt through k_receipt with a clock bound. Pins = benchmark-5k-10k.json (core f23a0340, deploy 0f00ddd, harness e87e969155, app cc767e31, controller fd1b828d). Evaluator K 2, realtime K 42; requests shrunk for kind only: realtime 10m/96Mi, socket-edge 2 replicas (ladder-kind-base). 200-tenant fixture (180 served, 20 followers): at K 42 the 180 served own all 42 slices under core bucket() (the 20-tenant roster owns 13). Earlier point 90 served (300 s) on the same restore, then the 600 s window and the rolling restart. Kind shares the workstation CPU: no capacity or latency meaning.",
+  "notes": "LADDER-SHAKEOUT kind check (2026-12-04, -b5 amendment: the prepaid pair stays with the SOAK). Narrowed to the ladder's churn paths: the socket-edge K 42 route map, a 42-slice realtime rolling restart, and two points scored in one receipt through k_receipt with a clock bound. Pins = benchmark-5k-10k.json (core f23a0340, deploy 0f00ddd, harness e87e969155, app cc767e31, controller fd1b828d). Evaluator K 2, realtime K 42; requests shrunk for kind only: realtime 10m/96Mi, socket-edge 2 replicas (ladder-kind-base). 200-tenant fixture (180 served, 20 followers): at K 42 the 180 served own all 42 slices under core bucket() (the 20-tenant roster owns 13). Earlier point 160 served (300 s) on the same restore (run1 at 90: the probe's 60 tenants left 11 of 42 slices without a mark, sockets UNMEASURED, and an UNMEASURED earlier point ends the attempt; 160 is the smallest host-ordered prefix that owns all 42 slices). Probe 160 tenants every 1,000 ms, so every slice gets a mark in each window, then the 600 s window and the rolling restart. Kind shares the workstation CPU: no capacity or latency meaning.",
   "campaign": "lkk",
   "caseName": "ladder",
   "base": "/mnt/data/nightscout-workspace/worktrees/alignment/ladder-shakeout-20261204/tools/mt-bench/kubernetes/rehearsal-cases/ladder-kind-base/campaign.json",
@@ -103,7 +103,9 @@
   },
   "workload": {
     "loadSeconds": 600,
-    "clientMix": "client-mix-v1"
+    "clientMix": "client-mix-v1",
+    "probeTenants": 160,
+    "probeEveryMs": 1000
   },
   "storageKeysNamespace": "nsdemo_storagekeys",
   "runProfile": "service-envelope",
@@ -158,7 +160,7 @@
   "encoder": "1ed526e625532b93",
   "points": [
     {
-      "servedTenants": 90,
+      "servedTenants": 160,
       "loadSeconds": 300
     }
   ]
