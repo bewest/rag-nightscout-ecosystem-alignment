@@ -432,6 +432,11 @@ def build_manifest(case, *, check_git=True):
         # Each earlier point adds its whole budget grant (budget.point: attach, catch-up, priming, jwt setup, load, drain, export)
         # to the controller's window: the campaign preflight charges each earlier point exactly that.
         points_extra += sum(__import__('budget').point(p)['seconds'] for p in earlier)
+        # Each point's work window is its own budget grant, as the case render sets it (standard_case: workSeconds = the
+        # plan row). The base's window covers neither the restart segment nor a longer load: the controller validates every
+        # point's window against its own load before the grant replaces it (workloads/profile.py K8S_LOAD_WORK_WINDOW).
+        for point in (*earlier, final):
+            point['phases']['workSeconds'] = __import__('budget').point(point)['seconds']
     if k_case(case):
         need(profile['workload'].get('driverShape') in ('looping-v1', 'looping-v2'), 'CASE_SETS_REQUIRE_LOOPING_DRIVER')
         need(profile['workload'].get('catchupGate') is not None, 'CASE_K_CATCHUP_GATE')

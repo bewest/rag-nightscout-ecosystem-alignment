@@ -67,7 +67,13 @@ def render(case, out, controller_image=None):
     directory = out/rid
     window = m['caseDeadlineSeconds'] - 300
     d = s['caseDefaults']
-    standard_case.prepare(Path(s['template']), Path(s['binding']), out/'profile.json', directory,
+    # Every later point, as the controller passes them (campaign.StandardRunner.run): each is validated and rendered here,
+    # so a point the controller would refuse is refused before spend.
+    next_points = []
+    for index, point in enumerate(d.get('nextPoints', []), start=2):
+        next_points.append(out/('profile-%d.json' % index))
+        save(next_points[-1], point)
+    standard_case.prepare(Path(s['template']), Path(s['binding']), out/'profile.json', directory, next_points=next_points,
         core=Path(s['core']), namespace_prefix=s['namespacePrefix'],
         app_image=s['images']['app']['reference'], postgres_image=s['images']['postgres']['reference'],
         binding_extra=out/'binding.json', inspect=runner.inspect, node_pool=d.get('nodePool'), node_name=d.get('nodeName'), taint=d.get('taint'),
