@@ -267,6 +267,7 @@ def score(load, rows_path=None):
     totals = {stage:Counter() for stage in ('response','storage','durable','viewer','slots')}
     ordinary_docs = Counter()
     violated = set()
+    censored = {'rows': 0, 'slots': set()}
     def emit(stream):
         for ident in sorted(set(writes)|set(stored)):
             tenant, domain, key, detail = ident
@@ -311,6 +312,12 @@ def score(load, rows_path=None):
                 if lower_bound is not None and any(last_frame.get(slot,0) >= lower_bound+120000 for slot in missed):
                     viewer = 'MISSING'
                     violated.add('expected-viewer-delivery-missing')
+                elif delivered:
+                    # Another viewer of the tenant received the write, so its delivery is measured; only these slots'
+                    # observation ended (a socket that stopped reconnecting). Reported (viewerCensored), not an unknown.
+                    viewer = 'CENSORED'
+                    censored['rows'] += 1
+                    censored['slots'].update(missed)
                 else:
                     viewer = 'CENSORED'
                     issues.add('viewer-observation-censored')
@@ -334,7 +341,8 @@ def score(load, rows_path=None):
     for row in (aggregate or {}).values():
         by_domain.update(row)
     return {'version':1,'runId':run,'verdict':verdict,'storageCountsByDomain':dict(by_domain) if aggregate is not None else None,'failures':sorted(violated),'unknowns':sorted(issues),
-            'documentCounts':totals,'ordinaryRequests':{'recorded':ordinary,'reported':expected},
+            'documentCounts':totals,
+            'viewerCensored':{'deliveredElsewhere':censored['rows'],'slots':sorted(censored['slots'])},'ordinaryRequests':{'recorded':ordinary,'reported':expected},
             'ordinaryDocuments':{'recorded':ordinary_docs,'reported':expected_documents},
             'probeRequests':{'recorded':probes,'reported':probe_expected},
             'access':access_layers(load.parent)}

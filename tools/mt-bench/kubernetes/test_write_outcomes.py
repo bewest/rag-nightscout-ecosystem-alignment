@@ -114,6 +114,11 @@ class Identity(unittest.TestCase):
         self.frames[1]['atMs']=120997  # 120 s since send; still short of 120 s since the server response.
         self.write_lines('viewer-frames.jsonl',self.frames)
         self.assertNotIn('expected-viewer-delivery-missing',score()['failures'])
+        # Slot 0 received the write: slot 1's ended observation is reported, not an unknown (DAY2-RESCORE).
+        self.assertEqual((score()['verdict'],score()['viewerCensored']),('PASS',{'deliveredElsewhere':1,'slots':[1]}))
+        self.frames[0]['documents']['treatments'].pop()
+        self.frames[0]['atMs']=120997  # no slot received it: the write's delivery is unmeasured
+        self.write_lines('viewer-frames.jsonl',self.frames)
         self.assertIn('viewer-observation-censored',score()['unknowns'])
         self.pg.run_sql(f"DELETE FROM nsdemo_entries.entries WHERE tenant_id='{A}';")
         self.capture('write-readback.jsonl',self.end)
@@ -145,6 +150,55 @@ class Identity(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class DarkViewerSocket(unittest.TestCase):
+    """bm10kd2 (DAY2-RESCORE): one of a tenant's viewer sockets stops receiving frames mid-run (a refused namespace
+    handshake ends the stock client's reconnects) while another socket of the tenant keeps receiving them. The write's
+    delivery is measured on the other socket; the dark slot is reported (viewerCensored), not a reason to void the
+    write outcome. A write no slot of its tenant received stays UNMEASURED. No PostgreSQL: the readback is given."""
+    ENDED = 1_796_423_520_376   # the in-cluster load process end (window.json), as in bm10kd2
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.out = Path(self.temp.name)/'load'
+        self.out.mkdir()
+        (self.out/'runid').write_text(RUN)
+        k.write(self.out.parent/'run.json', {'pins': {}, 'workload': {'logicalPollingClients': 2}})
+        k.write(self.out/'window.json', {'driverTransport': 'in-cluster-k6-service', 'loadProcessEndedAt': self.ENDED/1000})
+        at = self.ENDED - 600_000
+        self.key = str(at - 45_000)
+        event = dict(event='m7-input-accepted', run=RUN, tenant=A, domain='entries', key=self.key,
+                     documents=[[self.key, '']], responseAtMs=at, requestToAcceptanceMs=30)
+        (self.out/'k6.log').write_text(json.dumps({'msg': json.dumps(event)}) + '\n')
+        k.write(self.out/'probe-accounting.json', {'admissionsClosed': True, 'byTenant': {}})
+        k.write(self.out/'k6-summary.json', {'metrics': {name: {'count': n} for name, n in dict(
+            writes_ok=1, writes_uncertain=0, writes_refused=0, writes_ok_documents=1, writes_uncertain_documents=0).items()}})
+        k.write(self.out/'probe.json', {'viewerBindings': [{'tenant': A, 'socket': i} for i in range(2)]})
+        self.ident = (A, 'entries', outcomes.key_ms('entries', self.key), '')
+        # Slot 1's last frame was 30 min before the write; slot 0 received the write.
+        self.frames = [dict(run=RUN, version=2, tenant=A, socket=1, atMs=at - 1_800_000, keys={'entries': []}),
+                       dict(run=RUN, version=2, tenant=A, socket=0, atMs=at + 200, keys={'entries': [self.ident[2]]})]
+
+    def score(self):
+        from unittest import mock
+        (self.out/'viewer-frames.jsonl').write_text(''.join(json.dumps(f) + '\n' for f in self.frames))
+        stored = {self.ident: [(105, 'COVERED', 1)]}
+        with mock.patch.object(outcomes, 'readback', return_value=(stored, True)):
+            return outcomes.score(self.out)
+
+    def test_a_dark_socket_is_reported_when_another_viewer_received_the_write(self):
+        result = self.score()
+        self.assertEqual(result['documentCounts']['viewer'], {'CENSORED': 1})
+        self.assertEqual((result['verdict'], result['unknowns']), ('PASS', []), result)
+        self.assertEqual(result['viewerCensored'], {'deliveredElsewhere': 1, 'slots': [1]})
+
+    def test_a_write_no_viewer_received_stays_unmeasured(self):
+        self.frames[1]['keys'] = {'entries': []}   # slot 0 received a frame without the write
+        result = self.score()
+        self.assertEqual(result['documentCounts']['viewer'], {'CENSORED': 1})
+        self.assertEqual((result['verdict'], result['unknowns']), ('UNMEASURED', ['viewer-observation-censored']), result)
 
 
 class ReadbackTransactions(unittest.TestCase):
