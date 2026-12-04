@@ -601,8 +601,11 @@ def score(out):
     """The run's C5(1) verdict (k_receipt.collected): the collected attempt's seal checked, then the gate lines from the
     offline sources, written to the pickup as k-receipt.json and to scores/c5-verdict.txt. Exit 0 only on PASS."""
     import k_receipt
+    import latency_oracle
     pickup = D/'collected'/C['caseName']/'attempt-1'
-    receipt = k_receipt.collected(pickup, json.loads((D/'case.json').read_text()))
+    # The observer's measured clock bound (observe-case.py clocks()); the delivered-frame join allows it (None: not measured).
+    receipt = k_receipt.collected(pickup, json.loads((D/'case.json').read_text()),
+                                  clock_bound_ms=latency_oracle.measured_clock_bound(D/'clock-samples.jsonl'))
     (D/'scores').mkdir(exist_ok=True)
     (D/'scores'/'c5-verdict.txt').write_text('\n'.join(k_receipt.lines(receipt)) + '\n')
     print('\n'.join(k_receipt.lines(receipt)))

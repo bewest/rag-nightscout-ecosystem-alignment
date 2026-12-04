@@ -409,5 +409,34 @@ class RunVerdict(unittest.TestCase):
             k_receipt.collected(self.attempt, {'name': 'c'}, local=k_receipt.no_prometheus)
 
 
+class DeliveredFrameClockBound(unittest.TestCase):
+    """LATE-FRAME (2026-12-04): the receipt re-joins the delivered rows with the run's measured clock bound."""
+    def test_the_receipt_join_allows_the_measured_bound_and_without_one_reads_the_in_run_rows(self):
+        import stage_split
+        with tempfile.TemporaryDirectory() as d:
+            load, podlogs = Path(d) / 'load', Path(d) / 'podlogs'
+            podlogs.mkdir()
+            tenant, at, request = 'tenant-a', 1000000000, 45
+            msg = json.dumps({'event': 'm7-input-accepted', 'run': 'r1', 'tenant': tenant, 'domain': 'entries', 'key': 990000,
+                              'requestToAcceptanceMs': request, 'acceptedAtMs': at})
+            load.mkdir()
+            (load / 'k6.log').write_text('level=info msg=%s source=console\n' % json.dumps(msg))
+            (load / 'runid').write_text('r1\n')
+            put(load / 'window.json', {'loadStartedAt': at / 1000 - 60, 'loadEndedAt': at / 1000 + 3600})
+            frames = [(at - request - 16, True), (at + 1230820, False)]   # a delta 16 ms before the request start, then a full frame
+            (load / 'viewer-frames.jsonl').write_text(''.join(json.dumps(
+                {'event': 'viewer-frame', 'version': 2, 'run': 'r1', 'tenant': tenant, 'socket': 0, 'atMs': t, 'delta': delta,
+                 'keys': {'entries': [990000], 'devicestatus': [], 'treatments': []}}) + '\n' for t, delta in frames))
+            (load / 'm3-latency-rows.jsonl').write_text(json.dumps(
+                {'tenant': tenant, 'domain': 'entries', 'keyMs': 990000, 'acceptedAtMs': at, 'frameAtMs': at + 1230820,
+                 'lagMs': 1230820}) + '\n')
+            today = stage_split.from_load(load, podlogs)['stages']['acceptedToDeliveredFrame']
+            self.assertEqual(k_receipt.stage_gate(today)['verdict'], 'FAIL')
+            bounded = stage_split.from_load(load, podlogs, clock_bound_ms=689)
+            self.assertEqual(bounded['deliveredClockBoundMs'], 689)
+            gate = k_receipt.stage_gate(bounded['stages']['acceptedToDeliveredFrame'])
+            self.assertEqual((gate['verdict'], gate['window']['maxMs']), ('PASS', -61))
+
+
 if __name__ == '__main__':
     unittest.main()

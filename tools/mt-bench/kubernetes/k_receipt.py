@@ -376,13 +376,13 @@ def selected_signals(load, selected, window):
     return out
 
 
-def point_signals(case_dir, load, local, tags=None, selected=frozenset()):
+def point_signals(case_dir, load, local, tags=None, selected=frozenset(), clock_bound_ms=None):
     window = steady_window(load)
     if window is None:
         return {'window': unmeasured('no window.json'), **{name: unmeasured('no window.json') for name in SIGNALS},
                 **selected_signals(load, selected, None)}
     import wal_lsn
-    split = stage_split.from_load(load, Path(case_dir) / 'observer' / 'podlogs', tags=tags)
+    split = stage_split.from_load(load, Path(case_dir) / 'observer' / 'podlogs', tags=tags, clock_bound_ms=clock_bound_ms)
     blocks, connections = prometheus(load, window, local)
     rows, binding = hs_signals(case_dir, load, window, local)
     return {'window': window,
@@ -459,12 +459,13 @@ def node_cores(path):
         return None
 
 
-def signals(runtime, local=None, tags=None, case=None):
+def signals(runtime, local=None, tags=None, case=None, clock_bound_ms=None):
     if local is None:
         import case_observer
         local = case_observer.LocalPrometheus
     selected = frozenset(field for field in ('cohortMove', 'catchupAlarms') if field in (case or {}))
-    return [{'pointId': point, **point_signals(Path(runtime).parent, load, local, tags, selected)} for point, load in load_dirs(runtime)]
+    return [{'pointId': point, **point_signals(Path(runtime).parent, load, local, tags, selected, clock_bound_ms)}
+            for point, load in load_dirs(runtime)]
 
 
 def restore_receipt(runtime):
@@ -778,21 +779,22 @@ def verify_seal(attempt):
     return {'status': seal.get('status'), 'files': len(seal['files']), 'sealSha256': sha256(Path(attempt) / 'SEAL.json')}
 
 
-def collected(attempt, case, local=None, out=None):
+def collected(attempt, case, local=None, out=None, clock_bound_ms=None):
     """The run receipt of one collected attempt (<collected>/<case>/attempt-<n>: SEAL.json + files/), written to OUT
     (default <attempt>/k-receipt.json, beside the seal and outside what it lists): the signals of every load point, the failed scheduled Jobs and the C5(1)
-    gate lines, whose worst is the run's verdict."""
+    gate lines, whose worst is the run's verdict. CLOCK_BOUND_MS is the run's measured clock bound
+    (latency_oracle.measured_clock_bound over the observer's clock-samples.jsonl); the delivered-frame join allows it."""
     attempt = Path(attempt)
     seal = verify_seal(attempt)
     files = attempt / 'files'
     runtime = files / 'runtime'
     points = []
-    for (point, load), signal in zip(load_dirs(runtime), signals(runtime, local, case=case)):
+    for (point, load), signal in zip(load_dirs(runtime), signals(runtime, local, case=case, clock_bound_ms=clock_bound_ms)):
         signal = {k: v for k, v in signal.items() if k != 'pointId'}
         points.append({'pointId': point, 'c5': c5(files, load, signal, case),
                        'scheduledJobs': scheduled_jobs(files, load), 'signals': signal})
     receipt = {'version': 1, 'kind': 'k-run-receipt', 'case': case.get('name'), 'seal': seal,
-               'harnessCheckout': harness_checkout(),
+               'harnessCheckout': harness_checkout(), 'clockBoundMs': clock_bound_ms,
                'verdict': worst(*(p['c5']['verdict'] for p in points)), 'points': points}
     outage = store_outage(attempt)
     if outage:
@@ -848,9 +850,13 @@ def main(argv=None):
     parser.add_argument('attempt', type=Path)
     parser.add_argument('--out', type=Path, help='where to write the receipt (default <attempt>/k-receipt.json)')
     parser.add_argument('--no-prometheus', action='store_true', help='leave the snapshot-backed signals UNMEASURED (no container)')
+    parser.add_argument('--clock-samples', type=Path, help="the run's observer clock-samples.jsonl (its measured clock bound)")
     args = parser.parse_args(argv)
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'm7-joined'))
+    import latency_oracle
     receipt = collected(args.attempt, case_file.load(args.case), local=no_prometheus if args.no_prometheus else None,
-                        out=args.out)
+                        out=args.out, clock_bound_ms=latency_oracle.measured_clock_bound(args.clock_samples))
     print('\n'.join(lines(receipt)))
     return {'PASS': 0, 'FAIL': 1}.get(receipt['verdict'], 3)
 

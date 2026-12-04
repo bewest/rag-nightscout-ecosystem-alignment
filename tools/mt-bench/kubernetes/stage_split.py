@@ -16,7 +16,9 @@ reads), and the records are the evaluator and realtime pod logs the case observe
                                 (realtime's own send; traced tenants only).
   accepted → delivered frame    the M3 oracle's rows (m3-latency-rows.jsonl: viewer receipt), every viewed tenant. This
                                 all-viewer distribution is the primary delivered-stage figure; the probe (probe_latency.py)
-                                is the black-box check beside it.
+                                is the black-box check beside it. Given the run's measured clock bound (clock_bound_ms,
+                                latency_oracle.measured_clock_bound), the rows are joined again from k6 and
+                                viewer-frames.jsonl with that bound (the in-cluster oracle has no clock samples).
 
 `tags` ({tenant: tag}, e.g. 'deep' for the fixture's deep-history slice, 'shallow' for the rest, 'untagged' for a tenant outside the roster; k_receipt.deep_tags builds
 it) adds `byTag`: the steady-window stats of each stage per tag. Read pages per tag are not measured here:
@@ -220,8 +222,9 @@ def split(writes, recs, delivered, win, end_ms=None, tags=None, stored=None):
     return out
 
 
-def from_load(load, podlogs, tags=None):
-    """The split of one retained load point; UNMEASURED with a reason when its inputs are absent."""
+def from_load(load, podlogs, tags=None, clock_bound_ms=None):
+    """The split of one retained load point; UNMEASURED with a reason when its inputs are absent. A measured clock bound
+    re-joins the delivered rows with it (latency_oracle.join); without one the in-run rows are read as written."""
     load = Path(load)
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'm7-joined'))
     import latency_oracle
@@ -233,11 +236,16 @@ def from_load(load, podlogs, tags=None):
     writes, counts = latency_oracle.accepted(paths, run)
     delivered = []
     rows = load / 'm3-latency-rows.jsonl'
-    if rows.is_file():
+    ledger = load / 'viewer-frames.jsonl'
+    rejoined = bool(clock_bound_ms) and ledger.is_file()
+    if rejoined:
+        _, delivered = latency_oracle.join(writes, latency_oracle.frames(ledger, run), 0, clock_bound_ms)
+    elif rows.is_file():
         delivered = [json.loads(line) for line in rows.read_text().splitlines() if line.strip()]
     win = window(load)
     out = split(writes, records(podlogs), delivered, win, end_ms=win['endMs'] if win else None, tags=tags, stored=stamps(load))
-    out.update(run=run, driver=counts, window=win)
+    out.update(run=run, driver=counts, window=win, deliveredClockBoundMs=clock_bound_ms,
+               deliveredSource='rejoined with the measured clock bound' if rejoined else 'm3-latency-rows.jsonl')
     evaluator = out['stages']['acceptedToEvaluatorOutput']
     out['verdict'] = evaluator['verdict']   # the stage K is sized on (C5(3)); the others are reported beside it
     if evaluator['verdict'] != 'OBSERVED':

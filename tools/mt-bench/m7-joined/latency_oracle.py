@@ -10,12 +10,16 @@ an id. Nothing reads the database.
 
     lag = frame receipt (viewer clock) + offset - acceptance (driver clock)
 
-where offset = driver clock - viewer clock, measured and passed in. Only tenants
+where offset = driver clock - viewer clock, measured and passed in. A frame matches from the request start less the
+run's measured clock bound (the workstation observer's clock-samples.jsonl, worst pair over the run; viewer and
+writer included): across pods the viewer can receive a delta a few ms before the driver's own request start on its
+clock. The lag is computed as above, so such a row is slightly negative. Without a measured bound (kind: one host
+clock) the cutoff is the request start. Only tenants
 with a viewer are joined; the rest are counted as unviewed. A write whose frame
 never arrived is `unmatched`; it is `censored` if the ledger ends less than the
 120 s deadline after its acceptance.
 
-    python3 latency_oracle.py --k6 DIR --frames FILE --run RUNID [--offset-ms N] [--rows OUT.jsonl] > m3-latency.json
+    python3 latency_oracle.py --k6 DIR --frames FILE --run RUNID [--offset-ms N] [--clock-samples FILE] [--rows OUT.jsonl] > m3-latency.json
 """
 import argparse
 import bisect
@@ -95,7 +99,18 @@ def pct(values, p):
     return s[min(len(s) - 1, max(0, math.ceil(p / 100 * len(s)) - 1))]
 
 
-def join(writes, by_tenant, offset_ms=0):
+def measured_clock_bound(path):
+    """The run's measured clock bound in ms: the largest `worstPairBoundMs` in the observer's clock-samples.jsonl
+    (paid-launcher/observe-case.py clocks()), or None when the file is absent or holds no sample (not measured)."""
+    path = Path(path) if path else None
+    if path is None or not path.is_file():
+        return None
+    bounds = [json.loads(line).get('worstPairBoundMs') for line in path.read_text().splitlines() if line.strip()]
+    bounds = [b for b in bounds if isinstance(b, (int, float)) and b >= 0]
+    return math.ceil(max(bounds)) if bounds else None
+
+
+def join(writes, by_tenant, offset_ms=0, clock_bound_ms=None):
     end, sightings, legacy = {}, {}, set()
     for tenant, frames_seen in by_tenant.items():
         for frame in frames_seen:
@@ -113,8 +128,8 @@ def join(writes, by_tenant, offset_ms=0):
             bucket['unviewed'] += 1
             continue
         times = sightings.get((tenant, domain, key), ())
-        # Frames sent before the request started cannot reflect it (viewer clock).
-        start = at - (request if isinstance(request, (int, float)) else 0) - offset_ms
+        # Frames sent before the request started cannot reflect it (viewer clock), up to the measured clock bound.
+        start = at - (request if isinstance(request, (int, float)) else 0) - offset_ms - (clock_bound_ms or 0)
         index = bisect.bisect_left(times, start)
         if index == len(times):
             if tenant in legacy:
@@ -163,18 +178,21 @@ def main(argv=None):
     p.add_argument('--frames', required=True)
     p.add_argument('--run', required=True)
     p.add_argument('--offset-ms', type=int, default=0, help='driver clock minus viewer clock, measured')
+    p.add_argument('--clock-samples', help='the observer clock-samples.jsonl; its worst pair bound widens the cutoff')
     p.add_argument('--rows')
     a = p.parse_args(argv)
+    bound = measured_clock_bound(a.clock_samples)
     folder = Path(a.k6)
     paths = sorted(folder.glob('k6-shard-*.log')) or [folder / 'k6.log']
     writes, counts = accepted([x for x in paths if x.is_file()], a.run)
-    summary, rows = join(writes, frames(a.frames, a.run), a.offset_ms)
+    summary, rows = join(writes, frames(a.frames, a.run), a.offset_ms, bound)
     if a.rows:
         with open(a.rows, 'x') as stream:
             for row in rows:
                 stream.write(json.dumps(row) + '\n')
     json.dump({'version': 2, 'kind': 'm3-offline-latency-v2', 'runId': a.run, 'offsetMs': a.offset_ms,
                'offsetBasis': 'driver clock minus viewer clock; 0 means not measured or same host',
+               'clockBoundMs': bound, 'clockBoundBasis': 'worst pair over the run (clock-samples.jsonl); null: not measured, cutoff at request start',
                'deadlineMs': DEADLINE_MS, 'driver': counts, 'domains': summary, 'overall': overall(summary, rows)}, sys.stdout, indent=1)
     sys.stdout.write('\n')
 
