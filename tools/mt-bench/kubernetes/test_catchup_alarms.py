@@ -3,11 +3,17 @@
 Red control (C7(4), the gate's cheapest form): a handoff never made by drain end turns the verdict FAIL and assess_stage's
 refusal FAIL. A late handoff (past 120 s) is a T4 signal: reported with its figures, verdict PASS, no refusal."""
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parent / 'm7-joined')]
 
 import catchup_alarms as ca
+import fresh_copy
 
 IDS = ['00000000-0000-4000-8000-%012d' % i for i in range(3)]
 ANCHOR, PENDING, LOAD = 1_800_000_000_000, 1_800_003_600_000, 1_800_004_200_000   # restore took an hour
@@ -114,6 +120,62 @@ class Enable(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'ENABLE_REFUSED'):
             ca.enable(call_with({'job': 'catchup-alarms', 'enabled': 1, 'refused': [{'id': ids[1], 'status': 404}], 'startedAtMs': 1, 'endedAtMs': 2}),
                       ids, {'share': 0.1}, 'ns', 'img', {}, clock=Clock())
+
+
+class DueBeforeLoad(unittest.TestCase):
+    """A case with alarms has them due before its load starts, however fast the restore (c3ks, 2026-12-04: the restore-time
+    anchor put the due bound 19.6 s after the load start, NOT_EXERCISED)."""
+    GRID = 1_796_354_100_000              # c3ks: the restore's own grid point (anchor), measured
+    LAUNCH = GRID + 30_000                # the restore Job is launched
+    PENDING = GRID + 50_701               # pending mark: catch-up start, measured
+    LOAD = GRID + 280_433                 # load start, measured
+
+    def restore(self, alarms):
+        """fresh_copy.run with the restore Job replaced by restore.cjs's anchor rule (cfg.anchorUnixMs, else the launch
+        time's grid point) and the shake-out's measured pending mark."""
+        profile = {'history': {'mode': 'synthetic-history-looping-2d-v2', 'anchorUnixMs': 0},
+                   'workload': {} if alarms is None else {'catchupAlarms': alarms}}
+        options = {'image': 'img@sha256:' + 'a' * 64, 'streams': 1, 'loadSeconds': 300, 'millicpu': 400, 'memoryMiB': 512}
+        seen = []
+
+        def execute(label, argv, seconds):
+            argv = [str(a) for a in argv]
+            seen.append(argv)
+            step = 300000                                                      # fixture-files/common.cjs STEP_MS
+            anchor = int(argv[argv.index('--anchor') + 1]) if '--anchor' in argv else self.LAUNCH // step * step
+            assert anchor <= self.LAUNCH and anchor % step == 0                # restore.cjs ANCHOR
+            Path(argv[argv.index('--output') + 1]).write_text(json.dumps(
+                {'pendingAtMs': self.PENDING, 'history': dict(profile['history'], anchorUnixMs=anchor)}))
+        with tempfile.TemporaryDirectory() as d, patch('time.time', return_value=self.LAUNCH / 1000):
+            receipt = fresh_copy.run(execute, options, profile, 'inv.json', 'roster.json', {}, {'consumer': 'c'}, 'ctx', Path(d))
+        return receipt, seen[0]
+
+    def test_a_fast_restore_is_judged_from_the_catchup_start(self):
+        alarms = {'share': 0.1, 'warnMins': 5}
+        receipt, _ = self.restore(alarms)
+        enabled = {'tenants': IDS[:2], 'spec': alarms}
+        accepted = [{'tenant': t, 'acceptedAt': str(self.PENDING + 30_000), 'createdAt': str(self.PENDING), 'requests': 1} for t in IDS[:2]]
+        r = ca.judge(accepted, enabled, receipt, self.LOAD)
+        self.assertEqual((r['verdict'], r['clockBasis'], r.get('handedOff')), ('PASS', 'catch-up start', 2))
+        self.assertLess(r['dueBoundMs'], self.LAUNCH)
+        # Red control: a missing handoff still fails; the judgement is unchanged.
+        self.assertEqual(ca.judge(accepted[:1], enabled, receipt, self.LOAD)['verdict'], 'FAIL')
+
+    def test_a_case_without_alarms_keeps_the_restore_time_anchor(self):
+        receipt, argv = self.restore(None)
+        self.assertNotIn('--anchor', argv)
+        self.assertEqual(receipt['history']['anchorUnixMs'], self.GRID)
+
+    def test_the_anchor_is_the_latest_grid_point_already_due(self):
+        for warn in (1, 5, 15, 59, 60):
+            for now in range(self.GRID - 600_000, self.GRID + 600_000, 7_919):
+                anchor = ca.restore_anchor_ms({'share': 0.1, 'warnMins': warn}, now)
+                due = anchor + warn * 60000 + 1
+                self.assertEqual(anchor % ca.STEP_MS, 0)
+                self.assertLessEqual(due, now)
+                self.assertGreater(due + ca.STEP_MS, now)                      # the latest such grid point
+                self.assertLessEqual(now - anchor, ca.ANCHOR_AGE_MAX_MS)
+        self.assertEqual(ca.restore_anchor_ms({'share': 0.1}, self.LAUNCH), self.GRID - 3 * ca.STEP_MS)  # default 15 min
 
 
 if __name__ == '__main__':

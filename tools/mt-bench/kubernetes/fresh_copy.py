@@ -8,6 +8,7 @@ import math
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import kube_retry
@@ -106,17 +107,24 @@ def require_catchup(record, tenants):
 
 
 def run(execute, options, profile, inventory, roster, source, completion, context, runtime):
-    """The restore Job writes its receipt beside the other controller evidence."""
+    """The restore Job writes its receipt beside the other controller evidence. A case with catch-up alarms restores its
+    history anchored so that the alarms are due before the restore starts (catchup_alarms.restore_anchor_ms); any other
+    case at the restore's own 5-minute grid point."""
     builder = Path(__file__).parent / 'fixture-files' / 'run.py'
     spec = runtime / 'fresh-copy-spec.json'
     pins = runtime / 'fresh-copy-source.json'
     output = runtime / 'fresh-copy-receipt.json'
     spec.write_text(json.dumps({k: v for k, v in profile['history'].items() if k != 'anchorUnixMs'}))
     pins.write_text(json.dumps(source))
+    alarms = profile['workload'].get('catchupAlarms')
+    anchor = []
+    if alarms is not None:
+        import catchup_alarms
+        anchor = ['--anchor', catchup_alarms.restore_anchor_ms(alarms, time.time() * 1000)]
     execute('fresh-copy', [sys.executable, '-B', builder, '--context', context, '--inventory', inventory,
                            '--roster', roster, '--spec', spec, '--source', pins, '--output', output,
                            '--image', options['image'], '--streams', options['streams'],
                            '--consumer', completion['consumer'], '--load-timeout', options['loadSeconds'],
                            '--load-only', '--cpu', '%dm' % options['millicpu'],
-                           '--memory', '%dMi' % options['memoryMiB']], grant(options)['seconds'])
+                           '--memory', '%dMi' % options['memoryMiB'], *anchor], grant(options)['seconds'])
     return json.loads(output.read_bytes())

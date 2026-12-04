@@ -45,6 +45,12 @@ class LoadEntryGrant(unittest.TestCase):
         self.assertEqual(preflight.fixture_history(profile(0), AT, restored=False, fresh_copy=False), {})
         self.assertEqual(preflight.fixture_history(profile(0), AT, restored=True, fresh_copy=False), SPEC)
 
+    def test_a_case_with_catchup_alarms_is_judged_on_the_earlier_anchor_it_restores(self):
+        alarms = profile(0)
+        alarms['workload']['catchupAlarms'] = {'share': 0.1, 'warnMins': 5}
+        history = preflight.fixture_history(alarms, AT, restored=False, fresh_copy=True)
+        self.assertEqual(history['anchorUnixMs'], 1_796_337_600_000)       # due (anchor + 5 min + 1 ms) before AT
+
     def test_a_soak_whose_load_starts_inside_the_window_is_granted(self):
         plan = budget.grant([profile(50 * HOUR)], 1500, at=AT, history=self.history(), seed={'seconds': 960})
         self.assertEqual(refused(plan), [])

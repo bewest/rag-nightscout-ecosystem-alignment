@@ -16,12 +16,12 @@ module.loader.exec_module(fixture)
 
 
 class FixtureFilesRestoreReceipts(unittest.TestCase):
-    def run_fixture(self, directory, *, catchup=None, postgres_changed=False, job_failed=False, manifest=None, pinned=None):
+    def run_fixture(self, directory, *, catchup=None, postgres_changed=False, job_failed=False, manifest=None, pinned=None, anchor=None):
         args = argparse.Namespace(context='capacity-test', consumer='evaluator-test-completed',
                                   image='registry.example.test/builder@sha256:' + 'a' * 64,
                                   load_timeout=600, catchup_timeout=catchup, cpu='500m', memory='512Mi',
                                   uuid_handling=True, streams=4, evidence_key=None, output=directory/'receipt.json',
-                                  anchor=None, manifest_sha256=pinned)
+                                  anchor=anchor, manifest_sha256=pinned)
         source = {key: char * 40 for key, char in zip(('core', 'deploy', 'harness'), 'bcd')}
         namespace, rid = 'ns-synth-fixture', 'fixture-test'
         inputs = {
@@ -114,6 +114,18 @@ class FixtureFilesRestoreReceipts(unittest.TestCase):
         with TemporaryDirectory() as directory:
             with self.assertRaisesRegex(RuntimeError, 'BULK_FIXTURE_LOAD_RECEIPT'):
                 self.run_fixture(Path(directory), manifest='not-a-digest')
+
+    def test_off_kind_only_the_anchor_catchup_alarms_derive_is_fresh(self):
+        import time
+        step = 300000
+        now = time.time() * 1000
+        derived = (int(now) - 60 * 60000 - 1) // step * step      # catchup_alarms.restore_anchor_ms at warnMins 60
+        with TemporaryDirectory() as directory:
+            self.assertEqual(self.run_fixture(Path(directory), anchor=derived)['status'], 'LOADED')
+        for stale in (derived - step, int(now) // step * step + step):
+            with TemporaryDirectory() as directory:
+                with self.assertRaisesRegex(ValueError, 'BULK_FIXTURE_ANCHOR_MUST_BE_FRESH'):
+                    self.run_fixture(Path(directory), anchor=stale)
 
     def test_replaced_postgres_pod_cannot_get_a_loaded_receipt(self):
         with TemporaryDirectory() as directory:

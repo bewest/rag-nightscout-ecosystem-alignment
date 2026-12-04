@@ -16,6 +16,10 @@ Clock (C5(1) clarified 2026-11-30: a pushed path's clock stops at the handoff to
          anchor (receipt history.anchorUnixMs), so the warn alarm is due at or before anchor + warnMins + 1 ms (core
          lib/data/evaluator-due.js:100-104); that bound is used for every tenant. It can only start the clock late, never
          early, so lateness is never overstated.
+Due before load (restore_anchor_ms): a fresh copy of a case with alarms restores its history anchored at the latest 5-minute
+grid point at which the warn alarm is already due when the restore is launched, so the due bound precedes the pending mark
+and the load's start and every alarm tenant is due at catch-up start, whatever the restore and startup take. With the
+restore-time anchor a fast restore left the bound after the load start (prepaid shake-out c3ks, 2026-12-04: 19.6 s).
 Verdict: FAIL when any expected tenant's handoff is later than 120 s or missing at drain end; PASS otherwise. NOT_EXERCISED
 when the population is empty: no enabled tenant, or the due bound falls after the load's start, when uploads may make the
 data fresh before the alarm comes due (reported with its reason). UNMEASURED when the read fails or an input is absent.
@@ -32,6 +36,10 @@ LABEL = 'app.kubernetes.io/component'
 ADMIN = 'http://admin:1342'
 DEADLINE_MS = 120000
 DEFAULT_WARN_MINS = 15              # core lib/data/evaluator-due.js: settings.alarmTimeagoWarnMins || 15
+STEP_MS = 300000                    # the fixture's 5-minute grid (fixture-files/common.cjs STEP_MS)
+MAX_WARN_MINS = 60
+# The oldest anchor restore_anchor_ms gives: the largest warnMins and 1 ms, then less than one step back to the grid.
+ANCHOR_AGE_MAX_MS = MAX_WARN_MINS * 60000 + STEP_MS
 UUID = re.compile('[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}')
 NAME = re.compile('[a-z][a-z0-9_]{0,62}')
 RECORD = 'catchup-alarms.json'
@@ -46,8 +54,15 @@ def validate(spec):
     """The case field `catchupAlarms`: {share in (0, 0.5], warnMins 1-60 (optional)}."""
     need(isinstance(spec, dict) and set(spec) <= FIELDS and 'share' in spec, 'FIELDS')
     need(type(spec['share']) in (int, float) and 0 < spec['share'] <= 0.5, 'SHARE')
-    need('warnMins' not in spec or (type(spec['warnMins']) is int and 1 <= spec['warnMins'] <= 60), 'WARN_MINS')
+    need('warnMins' not in spec or (type(spec['warnMins']) is int and 1 <= spec['warnMins'] <= MAX_WARN_MINS), 'WARN_MINS')
     return dict(spec)
+
+
+def restore_anchor_ms(spec, now_ms):
+    """The history anchor for a fresh copy of a case with alarms, launched at NOW_MS: the latest grid point with
+    anchor + warnMins + 1 ms <= NOW_MS, so the due bound judge() uses is already past before the restore starts."""
+    warn = validate(spec).get('warnMins', DEFAULT_WARN_MINS)
+    return (int(now_ms) - warn * 60000 - 1) // STEP_MS * STEP_MS
 
 
 def subset(roster, share, excluded=()):

@@ -13,6 +13,7 @@ import time
 import uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import catchup_alarms
 import catchup_gate
 import evidence_store
 import kube_retry
@@ -179,7 +180,10 @@ def run(a):
     cfg = request(inventory, read(a.roster), spec, source, a.consumer, a.uuid_handling, a.streams, a.anchor, a.manifest_sha256)
     if not (DIGEST.fullmatch(a.image) or a.context.startswith('kind-') and a.image.startswith('kind.local/')):
         raise ValueError('BULK_FIXTURE_IMAGE_PIN')
-    if a.anchor is not None and not a.context.startswith('kind-'):
+    # Off kind an anchor is only the fresh one a case with catch-up alarms derives (catchup_alarms.restore_anchor_ms):
+    # at most the largest warn window and one grid step before now.
+    if a.anchor is not None and not a.context.startswith('kind-') and \
+            not 0 <= time.time() * 1000 - a.anchor <= catchup_alarms.ANCHOR_AGE_MAX_MS:
         raise ValueError('BULK_FIXTURE_ANCHOR_MUST_BE_FRESH')
     if a.load_timeout < 1 or (a.catchup_timeout is not None and a.catchup_timeout <= 30):
         raise ValueError('BULK_FIXTURE_DEADLINE')
@@ -283,7 +287,7 @@ def main():
     cli.add_argument('--cpu', default='500m')
     cli.add_argument('--memory', default='512Mi')
     cli.add_argument('--streams', type=int, default=4, help='Fixture files copied at once')
-    cli.add_argument('--anchor', type=int, help='kind only: restore with the history ending at this 5-minute grid point')
+    cli.add_argument('--anchor', type=int, help='restore with the history ending at this 5-minute grid point (off kind: the fresh one catch-up alarms derive)')
     cli.add_argument('--manifest-sha256', help='The fixture MANIFEST.json digest the restore must find')
     cli.add_argument('--evidence-key')
     args = cli.parse_args()
