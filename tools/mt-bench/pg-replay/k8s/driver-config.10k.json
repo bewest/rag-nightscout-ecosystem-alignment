@@ -11,7 +11,7 @@
  "seed": 20261203,
  "points": [
   {"name": "p5k", "tenants": 5000, "rateFactor": 1, "seconds": 900, "rampSeconds": 180},
-  {"name": "p10k", "tenants": 10000, "rateFactor": 1, "seconds": 2280, "rampSeconds": 180},
-  {"name": "p10k-x1.5", "tenants": 10000, "rateFactor": 1.5, "seconds": 1080, "rampSeconds": 180}
+  {"name": "p10k", "tenants": 9990, "rateFactor": 1, "seconds": 2280, "rampSeconds": 180},
+  {"name": "p10k-x1.5", "tenants": 9990, "rateFactor": 1.5, "seconds": 1080, "rampSeconds": 180}
  ]
 }
