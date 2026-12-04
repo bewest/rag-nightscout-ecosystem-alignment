@@ -46,6 +46,15 @@ const MIX=(args.viewerSetup?JSON.parse(args.viewerSetup):{}).mix;
 if(!tenants.length||new Set(tenants.map(t=>t.id)).size!==tenants.length)throw Error('M7_VIEWER_TOTAL_RANGE');
 const mixed=MIX===undefined?null:mixCounts(MIX,tenants.length);
 const TOTAL=mixed?mixed.reduce((a,b)=>a+b,0):Number(args.clients??tenants.length*PER);if(!Number.isSafeInteger(TOTAL)||TOTAL<0||TOTAL>0xffffffff)throw Error('M7_VIEWER_TOTAL_RANGE');const viewers=mixed||tenants.map((_,i)=>Math.floor(TOTAL/tenants.length)+(i<TOTAL%tenants.length?1:0));
+// Probe tenants (probe-cover.cjs): with the harness's viewer owners (K and each tenant's slice), every realtime slice that
+// owns a followed tenant is in the rotation by construction, refused before any socket opens when a slice owns none.
+// Without owners: --probeTenants N rotates over the first N followed tenants; default the whole roster.
+// Each probed tenant gets one reading every (rotation) x probeEvery ms (a CGM-like cadence) and every mark has a follower.
+const probed = args.viewerOwners
+  ? require('./probe-cover.cjs').select({tenants, viewers, owners: JSON.parse(fs.readFileSync(args.viewerOwners, 'utf8')), probeTenants: args.probeTenants})
+  : args.probeTenants === undefined ? tenants.map((_, i) => i)
+  : tenants.map((_, i) => i).filter(i => viewers[i] > 0).slice(0, Number(args.probeTenants));
+if (!probed.length || args.probeTenants !== undefined && !(Number(args.probeTenants) >= 1)) throw Error('M7_PROBE_TENANTS');
 const EVAL_TIMEOUT = Number(args.evalTimeout ?? 900) * 1000;
 // Decision drain-ends-on-condition: the viewer drain ends this long after the last accepted probe write.
 const DRAIN_AFTER_ACCEPT = args.drainAfterAcceptMs === undefined ? null : Number(args.drainAfterAcceptMs);
@@ -502,11 +511,7 @@ function open (index, jwt) {
     }
     for (const e of evalPending) if (e.evaluatedAt === null) evalMissed.push(e.tenant);
   })();
-  // --probeTenants N: rotate over the first N tenants that have a follower, so each probed tenant gets one reading
-  // every N x probeEvery ms (a CGM-like cadence) and every mark has a follower to see it. Default: the whole roster.
-  const probed = args.probeTenants === undefined ? tenants.map((_, i) => i)
-    : tenants.map((_, i) => i).filter(i => viewers[i] > 0).slice(0, Number(args.probeTenants));
-  if (!probed.length || args.probeTenants !== undefined && !(Number(args.probeTenants) >= 1)) throw Error('M7_PROBE_TENANTS');
+  // The probe rotation (`probed`) is selected before any socket opens (top of file; probe-cover.cjs).
   if (args.probeTenants !== undefined) out.args.probeTenants = probed.length;
   // HTTP follower (--httpFollowerEvery MS, with the frame ledger): after each accepted mark, poll the public v1 entries
   // API for it with the tenant's own token until it appears or the 120 s clinical deadline passes; the first sight is

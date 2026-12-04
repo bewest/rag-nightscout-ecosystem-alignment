@@ -54,9 +54,10 @@ TOP |= {'rerunSnapshot'}   # rerun_snapshot.py: {snapshotClass[, from]}: capture
 # nodeLoss.snapshot names the capacity run's PostgreSQL VolumeSnapshot the run restores from (C5(5)). It is a placeholder
 # until the snapshot claim path (lane R6-RESTONLY) merges: null is accepted here and the paid launch refuses it.
 NODE_LOSS_CASE_FIELDS = {'snapshot'}
-# Evaluator K is 1-32 (C5(6)). A case either authors slices.evaluator or gives evaluatorTenantsPerSlice and leaves K to the
-# deploy binding (deploy e7582ab: K = ceil(tenantCount / target), refused above 32); the harness derives the same K.
-MAX_EVALUATOR_K = 32
+# Evaluator K follows the inputs (C5(6), 2026-12-04). A case either authors slices.evaluator or gives evaluatorTenantsPerSlice
+# and leaves K to the deploy binding (K = ceil(tenantCount / target)); the harness derives the same K. The one bound is core's
+# slice limit (lib/pool-membership/slice.js MAX_MEMBERS, 1024: owner-marker packing), which the binding also refuses above.
+MAX_EVALUATOR_K = 1024
 # Decision run-profiles-by-question: a storage-and-latency case primes no viewer sockets (and has no priming stage);
 # a service-envelope case primes the base manifest's viewers. The default keeps today's primed case.
 RUN_PROFILES = ('storage-latency', 'service-envelope')

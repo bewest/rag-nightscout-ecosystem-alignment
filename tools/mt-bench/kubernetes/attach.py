@@ -51,7 +51,7 @@ def execute(label,args,deadline=1800):
             stage_bounds.stop_if_bound(stage,stop,remaining,runtime,began,path.read_text(errors='replace')[-300:],str(path),kubectl=kub)
             raise
     if result.returncode:
-        if label == 'load' and point and phase_actors.scored_failure(packet):
+        if label == 'load' and point and phase_actors.scored_point(packet):
             return path
         detail=sorted(set(re.findall(r'\b(?:K8S_|M7_|PRIMER_)[A-Z_]{2,88}',path.read_text(errors='replace')[-2500:])))
         write(live/'attachment-refusal.json',{'stage':label,'exit':result.returncode,'codes':detail})

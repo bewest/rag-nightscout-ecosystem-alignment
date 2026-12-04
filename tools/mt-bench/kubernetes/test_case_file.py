@@ -76,10 +76,23 @@ class CaseFile(unittest.TestCase):
         binding = case_file.build_manifest(c, check_git=False)['standard']['caseDefaults']['binding']
         self.assertEqual((binding['slices'], binding['evaluatorTenantsPerSlice']), ({'realtime': 1}, 333))
         for slices, target, code in (({'evaluator': 3, 'realtime': 1}, 333, 'CASE_SLICES'), ({'realtime': 1}, 0, 'CASE_EVALUATOR_TENANTS_PER_SLICE'),
-                                     ({'realtime': 1}, 31, 'CASE_EVALUATOR_K_ABOVE_32')):
+                                     ({'realtime': 1}, 0.5, 'CASE_EVALUATOR_TENANTS_PER_SLICE')):
             bad = dict(c, slices=slices, evaluatorTenantsPerSlice=target)
             with self.assertRaisesRegex(case_file.CaseError, code):
                 case_file.validate(bad)
+
+    def test_evaluator_k_follows_the_roster_above_the_old_bound(self):
+        # C5(6), 2026-12-04: slice counts follow the inputs; only core's slice limit (1024) bounds K.
+        c = case(self.tmp.name)
+        c['slices'] = {'realtime': 64}
+        c['evaluatorTenantsPerSlice'] = 10
+        self.assertEqual(case_file.evaluator_k(case_file.validate(c)), 100)
+        authored = dict(c, slices={'evaluator': 64, 'realtime': 64})
+        authored.pop('evaluatorTenantsPerSlice')
+        self.assertEqual(case_file.evaluator_k(case_file.validate(authored)), 64)
+        over = dict(authored, slices={'evaluator': 1025, 'realtime': 1})
+        with self.assertRaisesRegex(case_file.CaseError, 'CASE_EVALUATOR_K_ABOVE_1024'):
+            case_file.validate(over)
 
     def test_an_input_with_one_api_replica_is_refused_before_render(self):
         for count in (1, 0, 17, True, '2'):

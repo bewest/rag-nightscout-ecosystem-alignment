@@ -20,12 +20,22 @@ def storage_identity(run, namespace, namespace_uid, run_id, claim):
             'postgresClaimUid': owned_uid(run, 'pvc', claim, run_id)}
 
 
-def scored_failure(packet):
-    """Distinguish a measured, completed product failure from an interrupted collection."""
+SCORED = ('FAIL', 'UNMEASURED')
+
+
+def scored_point(packet):
+    """A completed, scored point (FAIL or UNMEASURED), as against an interrupted collection.
+
+    load/result.json is written only by execute()'s scoring, after every stage measure (execute.py, the
+    `k.write(out/'result.json', summary)` before its refusal); experiment/result.json is written in experiment.run()'s
+    finally block whether or not scoring ran. Both present with a scored verdict: the point is recorded as it scored and
+    the attempt moves on (C5(1) unchanged: UNMEASURED is never PASS; the receipt takes the worst point). An interrupted
+    collection has no load/result.json and stops the attempt; attach.py then still requires the point's native capture
+    to be CAPTURED and complete before the next point (POINT_NATIVE_CAPTURE_CHANGED)."""
     stage = packet/'load/result.json'
     experiment = packet/'experiment/result.json'
-    return (stage.is_file() and experiment.is_file() and k.document(stage).get('verdict') == 'FAIL'
-            and k.document(experiment).get('verdict') == 'FAIL')
+    return (stage.is_file() and experiment.is_file() and k.document(stage).get('verdict') in SCORED
+            and k.document(experiment).get('verdict') in SCORED)
 
 
 def new_job(run, namespace, run_id, storage, prior, job, cutoff):
