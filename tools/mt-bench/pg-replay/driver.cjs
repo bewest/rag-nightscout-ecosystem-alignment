@@ -7,6 +7,7 @@
 //   node driver.cjs <config.json>
 // config: { templates, pg: {host, port, database}, passwords: {<login>: file}, adminPasswordFile, out,
 //           points: [{name, tenants, rateFactor, seconds, rampSeconds}], pools: {<login>: n} | poolPer1k,
+//           fixedRates: {<kind id or statement text>: units/s} (optional; replaces the roster-scaled rate of those kinds),
 //           roster: {from: 'database'} , seed }
 // Output (config.out): driver.jsonl (one line per 10 s interval per point: per kind and per class counts, errors,
 // latency histograms, start delays, backlog, host CPU), points.jsonl (point marks), setup.json.
@@ -263,6 +264,16 @@ async function worker (w, W) {
   }
 }
 
+// config.fixedRates: { "<kind id or text in one of its statements>": units per second over all workers }. A kind listed
+// here is replayed at that rate whatever the roster and the point's rateFactor: for work the product does per process
+// or per wake (the discovery sweep), not per tenant.
+function fixedRate (k) {
+  const fixed = config.fixedRates || {};
+  if (fixed[k.id] !== undefined) return Number(fixed[k.id]);
+  const hit = Object.entries(fixed).find(([m]) => k.statements.some(s => s.text.includes(m)));
+  return hit ? Number(hit[1]) : undefined;
+}
+
 function runPoint (point, tenants, kinds, pools, w) {
   return new Promise(resolve => {
     const byClass = new Map();
@@ -275,7 +286,8 @@ function runPoint (point, tenants, kinds, pools, w) {
     // One scheduler tick every 2 ms fires every arrival that is due (Poisson per kind; ramped rate in the ramp).
     const arrivals = [];
     for (const k of kinds) {
-      const rate = k.ratePerTenantPerS * tenants.length * (point.rateFactor || 1);
+      const fixed = fixedRate(k);
+      const rate = fixed !== undefined ? fixed / (config.workers || 1) : k.ratePerTenantPerS * tenants.length * (point.rateFactor || 1);
       if (rate > 0) arrivals.push({ k, rate, next: startMs + 1000 * expo(rate) });
     }
     const tick = setInterval(() => {
