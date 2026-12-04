@@ -13,6 +13,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const rr = require('./resolve.cjs');
 
 function loadPg () {
   for (const base of [process.env.PGREPLAY_APP || '/opt/app', process.cwd(), __dirname]) {
@@ -51,6 +52,8 @@ function quantile (h, q) {
 const ISO = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})/g;
 const UUIDRE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 const HEX24 = /(?<![0-9a-f])[0-9a-f]{24}(?![0-9a-f])/g; // also after a bytea \\x prefix
+// A notification cycle key ('realtime-cycle:generation=1:<64 hex>') is a new head per alarm cycle: made fresh with the request ids.
+const CYCLE_KEY = /(generation=\d+:)([0-9a-f]{64})(?![0-9a-f])/g;
 // JSON parameters (lean row batches) carry epoch-millisecond times as numbers (date, srv_modified, created_ms): moved
 // with the ISO times, so a replayed row is new rather than an ON CONFLICT no-op on the captured (tenant, date, type).
 const EPOCH_MS_IN_JSON = /([:\[,]\s*)(1\d{12})(?=\s*[,\]}])/g;
@@ -80,7 +83,7 @@ function relabel (ctx, v) {
 }
 function freshFor (ctx, value) {
   let v = ctx.fresh.get(value);
-  if (!v) { v = /^[0-9a-f]{24}$/.test(value) ? crypto.randomBytes(12).toString('hex') : crypto.randomUUID(); ctx.fresh.set(value, v); }
+  if (!v) { v = /^[0-9a-f]{64}$/.test(value) ? crypto.randomBytes(32).toString('hex') : /^[0-9a-f]{24}$/.test(value) ? crypto.randomBytes(12).toString('hex') : crypto.randomUUID(); ctx.fresh.set(value, v); }
   return v;
 }
 function rewriteText (ctx, text, fresh) {
@@ -91,6 +94,10 @@ function rewriteText (ctx, text, fresh) {
   if (fresh) {
     s = s.replace(UUIDRE, m => (src && m.toLowerCase() === src.id) || m.toLowerCase() === ctx.target.id ? m : freshFor(ctx, m.toLowerCase()));
     s = s.replace(HEX24, m => freshFor(ctx, m));
+    s = s.replace(CYCLE_KEY, (m, pre, hex) => pre + freshFor(ctx, hex));
+  } else if (ctx.fresh.size) {
+    // a later statement of the unit names what an earlier one made fresh: the same new identifier
+    for (const [from, to] of ctx.fresh) if (s.includes(from)) s = s.split(from).join(to);
   }
   return shiftIso(s, ctx.shiftMs, ctx.lo, ctx.hi);
 }
@@ -160,6 +167,17 @@ async function internLabels (admin, tenants) {
   return { labels: labels.length, tenants: tenants.length, seconds: (Date.now() - started) / 1000 };
 }
 
+// A notification producer's state row exists in a running stack (the product inserts it on first use and then only
+// updates it under a revision guard); a commission-local restore has none. Created once per tenant, as the labels are.
+async function seedOutboxState (admin, tenants) {
+  const seed = rr.stateSeed(T);
+  if (!seed || config.seedOutboxState === false) return null;
+  const started = Date.now();
+  const r = await admin.query('INSERT INTO ' + seed.table + " (tenant_id, consumer, revision, config_identity, producer) SELECT t, $2, 1, $3, '{}'::jsonb FROM unnest($1::uuid[]) AS t ON CONFLICT DO NOTHING",
+    [tenants.map(t => t.id), seed.consumer, seed.config]);
+  return { table: seed.table, consumer: seed.consumer, inserted: r.rowCount, seconds: (Date.now() - started) / 1000 };
+}
+
 async function setPasswords (admin) {
   const out = {};
   for (const login of Object.keys(T.logins)) {
@@ -190,9 +208,10 @@ async function main () {
   const tenantsAll = await roster(admin);
   const passwords = await setPasswords(admin);
   const labelled = await internLabels(admin, tenantsAll);
+  const seeded = await seedOutboxState(admin, tenantsAll);
   await admin.end();
   const absent = Object.entries(passwords).filter(([, v]) => v === 'ROLE_ABSENT').map(([k]) => k);
-  write('setup.json', { at: Date.now(), tenants: tenantsAll.length, absentLogins: absent, kinds: T.kinds.length, workers: W, labelled });
+  write('setup.json', { at: Date.now(), tenants: tenantsAll.length, absentLogins: absent, kinds: T.kinds.length, workers: W, labelled, seeded });
   if (absent.length && !config.allowAbsentLogins) throw new Error('PGREPLAY_LOGIN_ABSENT:' + absent.join(','));
   const maxTenants = Math.max(...config.points.map(p => p.tenants));
   if (tenantsAll.length < maxTenants) throw new Error('PGREPLAY_ROSTER_SHORT:' + tenantsAll.length + '<' + maxTenants);
@@ -221,6 +240,7 @@ async function worker (w, W) {
   const setup = JSON.parse(fs.readFileSync(path.join(out, '.setup.private.json'), 'utf8'));
   const kinds = T.kinds.filter(k => setup.passwords[k.login] && setup.passwords[k.login] !== 'ROLE_ABSENT' && k.ratePerTenantPerS > 0);
   const logins = [...new Set(kinds.map(k => k.login))];
+  if (config.resolveOwnRows !== false) for (const k of kinds) k.own = rr.classifyKind(k);
   for (const point of setup.schedule) {
     const mine = setup.tenants.slice(0, point.tenants).filter((_, i) => i % W === w);
     const load = point.tenants * (point.rateFactor || 1);
@@ -249,7 +269,8 @@ function runPoint (point, tenants, kinds, pools, w) {
     for (const t of tenants) { if (!byClass.has(t.cls)) byClass.set(t.cls, []); byClass.get(t.cls).push(t); }
     const startMs = point.startAt; const endMs = point.endAt; const rampMs = (point.rampSeconds || 0) * 1000;
     let interval = fresh(); let inflight = 0; let queued = 0; let last = cpuSample();
-    function fresh () { return { kinds: {}, classes: {}, errors: {}, startDelay: hist(), issued: 0, done: 0 }; }
+    const ownPools = rr.newPools();   // this worker's own notification requests (its tenants only)
+    function fresh () { return { kinds: {}, classes: {}, errors: {}, startDelay: hist(), issued: 0, done: 0, own: {}, guards: 0 }; }
     const stats = (bag, key) => bag[key] || (bag[key] = { n: 0, stmts: 0, rows: 0, errors: 0, lat: hist() });
     // One scheduler tick every 2 ms fires every arrival that is due (Poisson per kind; ramped rate in the ramp).
     const arrivals = [];
@@ -274,7 +295,14 @@ function runPoint (point, tenants, kinds, pools, w) {
       return { sample, target };
     }
     async function fire (k, scheduledAt) {
-      const { sample, target } = pick(k);
+      let { sample, target } = pick(k);
+      // A follow-up of the request lifecycle works on a request this replay created (and its tenant).
+      let entry = null;
+      if (k.own && k.own.role !== 'create') {
+        entry = rr.takeFor(k.own.role, ownPools, rand);
+        const tally = interval.own[k.own.role] || (interval.own[k.own.role] = { hit: 0, miss: 0 });
+        if (entry) { target = entry.target; tally.hit++; } else tally.miss++;
+      }
       interval.issued++; queued++;
       const client = await pools[k.login].connect();
       queued--; inflight++;
@@ -287,6 +315,8 @@ function runPoint (point, tenants, kinds, pools, w) {
           const st = k.statements[i];
           if (st.gapUs >= 1000 && i > 0) await new Promise(r => setTimeout(r, Math.min(st.gapUs, 200000) / 1000));
           const values = st.params.map((spec, j) => param(ctx, spec, sample.params[i][j], st));
+          if (entry && i === k.own.lookup) values[1] = entry.id;
+          interval.guards += rr.rebindGuards(st, i, values, ctx.results);
           // templates.py masks the unit tenant's id in statement text as <uuid> (set_config literals in simple-protocol strings)
           const text = (sample.tenant ? st.text.split(sample.tenant.id).join(target.id) : st.text).split('<uuid>').join(target.id);
           const r = await client.query({ text, values: values.map(v => relabel(ctx, v)) });
@@ -300,6 +330,7 @@ function runPoint (point, tenants, kinds, pools, w) {
         try { await client.query('ROLLBACK'); } catch { /* connection may be gone */ }
       }
       const us = Number(process.hrtime.bigint() - t0) / 1000;
+      if (!failed && k.own) rr.recordSuccess(k.own.role, ownPools, entry, k.own.role === 'create' ? ctx.results[k.own.insert] : null, target);
       client.release(); inflight--;
       for (const s of [ks, cs]) { s.n++; s.lat[bucketOf(us)]++; if (failed) s.errors++; }
       if (failed) interval.errors[k.id + ':' + failed] = (interval.errors[k.id + ':' + failed] || 0) + 1;
@@ -315,7 +346,8 @@ function runPoint (point, tenants, kinds, pools, w) {
         p50us: quantile(s.lat, 0.5), p95us: quantile(s.lat, 0.95), p99us: quantile(s.lat, 0.99), hist: s.lat.map((v, b) => v ? [b, v] : null).filter(Boolean) }]));
       write('driver-' + w + '.jsonl', { point: point.name, worker: w, at: Date.now(), issued: interval.issued, done: interval.done, inflight, queued,
         startDelayP95us: quantile(interval.startDelay, 0.95), startDelayMaxBucketUs: quantile(interval.startDelay, 1), host,
-        errors: interval.errors, classes: summarize(interval.classes), kinds: brief(interval.kinds) });
+        errors: interval.errors, classes: summarize(interval.classes), kinds: brief(interval.kinds),
+        own: interval.own, ownPending: ownPools.pending.length, ownClaimed: ownPools.claimed.length, guardsRebound: interval.guards });
       if (config.stopQueued && queued > config.stopQueued) { write('points.jsonl', { point: point.name, worker: w, event: 'stop-backlog', at: Date.now(), queued }); finish(); }
       interval = fresh();
     }, 10000);
