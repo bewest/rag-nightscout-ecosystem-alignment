@@ -66,7 +66,7 @@ Expect `"status":"BUILT"`, documents about 16.2 M entries (read-derived), and a 
 ## 2. Tools image (workstation, no spend)
 
 ```bash
-mkdir $RUN/tools-ctx && cp $T/driver.cjs $T/sampler.cjs $T/converge-db.cjs $A2/templates.json $RUN/fixture10k/MANIFEST.json $RUN/tools-ctx/
+mkdir $RUN/tools-ctx && cp $T/driver.cjs $T/resolve.cjs $T/sampler.cjs $T/converge-db.cjs $A2/templates.json $RUN/fixture10k/MANIFEST.json $RUN/tools-ctx/
 docker build --cpuset-cpus 6-7 --build-arg APP_IMAGE=$APP -f $T/Dockerfile -t $REG:pgscale-tools-$(git -C $BR rev-parse --short=10 HEAD) $RUN/tools-ctx
 docker push $REG:pgscale-tools-$(git -C $BR rev-parse --short=10 HEAD) | tail -1     # prints the digest
 export TOOLS=$REG@sha256:<digest printed>
