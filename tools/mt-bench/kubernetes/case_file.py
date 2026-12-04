@@ -26,6 +26,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / 'm7-joined'), str(HERE / 'connectors')]
+import evidence_bucket
 import stage_bounds
 import tenant_sets
 import rolling_restart
@@ -148,14 +149,28 @@ def validate(case):
          or pins['controllerImage'].startswith('kind.local/'), 'CASE_PIN_CONTROLLER')
     target = case['target']
     need(target.get('kind') in TARGETS, 'CASE_TARGET_KIND')
+    # The evidence store: in-cluster (default; `capacityGiB` sizes its volume) or an external bucket (evidence_bucket.py),
+    # which has no store namespace, no store pod and no store volume to size.
+    store = case.get('store', {})
+    need(isinstance(store, dict) and set(store) <= {'capacityGiB', 'external'}, 'CASE_STORE_FIELDS')
+    external = evidence_bucket.of_case(case)
+    if external is not None:
+        need('capacityGiB' not in store, 'CASE_EXTERNAL_STORE_HAS_NO_CAPACITY')
+        try:
+            evidence_bucket.validate(external, target['kind'])
+            evidence_bucket.bucket_name(external, case['campaign'])
+        except evidence_bucket.Refused as error:
+            raise CaseError('CASE_' + str(error)) from None
+        need(not {'storeNamespace', 'storeStorageClass'} & set(target), 'CASE_EXTERNAL_STORE_HAS_NO_STORE_NAMESPACE')
     launch = case.get('launch')
     if target['kind'] == 'paid':
         # The paid launcher's admission is derived from the case file (paid_launcher.admission), never from a prior attempt.
-        need(isinstance(launch, dict) and set(launch) == LAUNCH_FIELDS, 'CASE_LAUNCH_FIELDS')
+        fields = LAUNCH_FIELDS - {'storeCapacityGiB'} if external is not None else LAUNCH_FIELDS
+        need(isinstance(launch, dict) and set(launch) == fields, 'CASE_LAUNCH_FIELDS')
         need(all(isinstance(launch[k], str) and launch[k] for k in ('context', 'ownerLabel', 'pgTaint')), 'CASE_LAUNCH_TEXT')
         need(launch['appShape'] in LAUNCH_SHAPES and launch['pgShape'] in LAUNCH_SHAPES, 'CASE_LAUNCH_SHAPE')
         need(all(type(launch[k]) in (int, float) and launch[k] > 0 for k in
-                 ('appHourlyUsd', 'pgHourlyUsd', 'appCount', 'pgCount', 'ceilingUsd', 'port', 'storeCapacityGiB')), 'CASE_LAUNCH_NUMBERS')
+                 ('appHourlyUsd', 'pgHourlyUsd', 'appCount', 'pgCount', 'ceilingUsd', 'port', 'storeCapacityGiB') if k in launch), 'CASE_LAUNCH_NUMBERS')
     else:
         need(launch is None, 'CASE_LAUNCH_ONLY_FOR_PAID')
     if target['kind'] == 'prepaid':
@@ -163,11 +178,13 @@ def validate(case):
         need(isinstance(nodes, dict) and {'big', 'small'} == set(nodes), 'CASE_PREPAID_NODES')
         need(all(NAME.fullmatch(n) for n in nodes.values()) and nodes['big'] != nodes['small'], 'CASE_PREPAID_NODE_NAMES')
         place = target.get('placement')
-        need(isinstance(place, dict) and set(place) == {'controller', 'store', 'postgres', 'loadJob'}
+        roles = {'controller', 'postgres', 'loadJob'} | (set() if external is not None else {'store'})
+        need(isinstance(place, dict) and set(place) == roles
              and all(v in ('big', 'small') for v in place.values()), 'CASE_PREPAID_PLACEMENT')
         need(isinstance(target.get('pullSecretSource'), dict) and set(target['pullSecretSource']) == {'namespace', 'name'},
              'CASE_PREPAID_PULL_SECRET_SOURCE')
-        need(target.get('storeNamespace') and NAME.fullmatch(target['storeNamespace']), 'CASE_PREPAID_STORE_NAMESPACE')
+        need(external is not None or (target.get('storeNamespace') and NAME.fullmatch(target['storeNamespace'])),
+             'CASE_PREPAID_STORE_NAMESPACE')
     if target['kind'] == 'kind':
         # A kind target names only what its run creates: the store namespace and class, and the pull secret source.
         need(set(target) <= {'kind', 'storeNamespace', 'storeStorageClass', 'pullSecretSource'}, 'CASE_KIND_TARGET_FIELDS')
@@ -483,7 +500,9 @@ def build_manifest(case, *, check_git=True):
     if 'rerunSnapshot' in case:
         s['rerunSnapshot'] = dict(case['rerunSnapshot'])
     # Store.
-    if 'store' in case:
+    if evidence_bucket.of_case(case) is not None:
+        m['store'] = evidence_bucket.manifest_store(evidence_bucket.of_case(case), case['campaign'])
+    elif 'capacityGiB' in case.get('store', {}):
         m['store'].update(capacityBytes=case['store']['capacityGiB'] * 1024**3)
     # The case window: base window plus the fresh COPY grant (the base manifest has not had it added).
     base_grant = 0

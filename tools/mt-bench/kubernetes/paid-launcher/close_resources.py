@@ -23,13 +23,15 @@ def delete_namespace(name, label, value):
 
 def observe():
     pv = get('pv')['items']
-    namespaces = {NS, C['storeNamespace']}
+    namespaces = {NS, C['storeNamespace']} - {None}   # None: evidence in an external bucket, no store namespace
     volumes = {x['spec']['csi']['volumeHandle'] for x in pv if 'csi' in x['spec']
                and x['spec'].get('claimRef', {}).get('namespace') in namespaces}
     prior = read('storage-custody.json') if (D / 'storage-custody.json').exists() else {}
     volumes.update(prior.get('volumes', []))
     claims = set(prior.get('claims', []))
     for namespace, label, value in ((NS, RUN_LABEL, RID), (C['storeNamespace'], 'lane', C['ownerLabel'])):
+        if namespace is None:
+            continue
         owner = get('namespace', namespace, '--ignore-not-found=true')
         if owner is None:
             continue
@@ -74,8 +76,7 @@ if __name__ == '__main__':
     steps = [
         ('observe', observe), ('controls', controls),
         ('case', lambda: delete_namespace(NS, RUN_LABEL, RID)),
-        ('store', lambda: delete_namespace(C['storeNamespace'], 'lane', C['ownerLabel']))
-    ]
+    ] + ([('store', lambda: delete_namespace(C['storeNamespace'], 'lane', C['ownerLabel']))] if C['storeNamespace'] else [])
     result = {}
     for name, operation in steps:
         try:

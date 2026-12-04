@@ -42,6 +42,7 @@ sys.path.append(str(HERE.parent / 'm7-joined'))
 import case_supervisor
 import kube_retry
 import stage_bounds
+import evidence_bucket
 import evidence_store
 import packet_seal
 import run_cleanup
@@ -100,6 +101,11 @@ def validate(m):
     need(store.get('bucket') and NAME.fullmatch(store['bucket']) and store.get('endpoint'), 'STORE')
     need(not any(k in store for k in ('accessKey', 'secretKey', 'NS_EVIDENCE_ACCESS_KEY', 'NS_EVIDENCE_SECRET_KEY')),
          'STORE_CREDENTIALS_IN_MANIFEST')
+    # An external bucket (evidence_bucket.py) names its provider, signing region and addressing; the in-cluster store
+    # defaults them.
+    need(store.get('external') in (None, True) and (not store.get('external') or (
+        store.get('provider') in ('spaces', 'minio') and store.get('region')
+        and store.get('addressing') in ('path', 'virtual'))), 'STORE_EXTERNAL')
     RUNNERS[m['runner']].validate(m)
     return m
 
@@ -263,7 +269,7 @@ def render(m):
     return {'apiVersion': 'v1', 'kind': 'List', 'items': items}
 
 
-def apply(m, call, env=None, create_bucket=False, store=None):
+def apply(m, call, env=None, create_bucket=False, store=None, provision=None):
     validate(m)
     if standard_load(m):
         # Every render-time refusal, before anything is created (preflight.py; the same report as `preflight`).
@@ -277,6 +283,12 @@ def apply(m, call, env=None, create_bucket=False, store=None):
                                                         NS_EVIDENCE_REGION=m['store'].get('region', 'us-east-1'),
                                                         NS_EVIDENCE_ADDRESSING=m['store'].get('addressing', 'virtual')),
                                                    bucket=m['store']['bucket'])
+    key = {k: env[k] for k in ('NS_EVIDENCE_ACCESS_KEY', 'NS_EVIDENCE_SECRET_KEY')}
+    if m['store'].get('external'):
+        # The campaign's own bucket and a key limited to it, created here by the workstation (ruling 2026-12-04); an
+        # existing bucket or key is refused. The key goes only into the controller's Secret below.
+        need(not create_bucket, 'EXTERNAL_BUCKET_IS_CREATED_BY_APPLY')
+        key = (provision or evidence_bucket.provision)(m['store'], env)
     if create_bucket and not store.bucket_exists():
         store.create_bucket()
     need(store.bucket_exists(), 'BUCKET_ABSENT')
@@ -286,7 +298,7 @@ def apply(m, call, env=None, create_bucket=False, store=None):
         call(['create', 'namespace', CONTROL_NS])
     secret = {'apiVersion': 'v1', 'kind': 'Secret', 'type': 'Opaque',
               'metadata': {'name': 'campaign-store-' + m['campaign'], 'namespace': CONTROL_NS, 'labels': {CAMPAIGN_LABEL: m['campaign']}},
-              'data': {k: base64.b64encode(env[k].encode()).decode() for k in ('NS_EVIDENCE_ACCESS_KEY', 'NS_EVIDENCE_SECRET_KEY')}}
+              'data': {k: base64.b64encode(v.encode()).decode() for k, v in key.items()}}
     call(['apply', '-f', '-'], json.dumps(secret))
     # The policy must be in force before the controller starts writing.
     first, job = manifests['items'][:-1], manifests['items'][-1]
@@ -940,8 +952,9 @@ def collect(store, campaign, out, case=None):
     return report
 
 
-def close(m, store, call):
-    """Remove the campaign's controller objects, then delete the bucket, which must be empty (collect first)."""
+def close(m, store, call, env=None, remove=None):
+    """Remove the campaign's controller objects, then delete the bucket, which must be empty (collect first). An
+    external bucket (the campaign's own) is deleted the same way and its key is revoked (evidence_bucket.remove)."""
     c, name = m['campaign'], controller_name(m)
     left = store.list('') if store.bucket_exists() else []
     need(not left, 'BUCKET_NOT_EMPTY:%d:%s' % (len(left), ','.join(o['key'] for o in left[:8])))
@@ -957,8 +970,11 @@ def close(m, store, call):
         # Re-checked after the controller is gone: it could have written between the first check and its deletion.
         left = store.list('')
         need(not left, 'BUCKET_NOT_EMPTY_AFTER_STOP:%d' % len(left))
-        store.delete_bucket()
-    return census(m, store, call)
+        if not m['store'].get('external'):
+            store.delete_bucket()
+    if m['store'].get('external'):
+        (remove or evidence_bucket.remove)(m['store'], os.environ if env is None else env)
+    return census(m, store, call, env=env)
 
 
 def supervisor_results(call, campaign_name):
@@ -968,7 +984,7 @@ def supervisor_results(call, campaign_name):
                   if i['metadata']['name'].startswith('case-cleanup-%s-' % campaign_name))
 
 
-def census(m, store, call, doctl=None, doctl_cluster=None):
+def census(m, store, call, doctl=None, doctl_cluster=None, env=None, keys=None):
     """Everything billable or campaign-owned that still exists. Empty means nothing of this campaign keeps billing.
     Fixture snapshots registered in the catalog are listed apart (`retainedByFixture`): they outlive campaigns on
     purpose and end with `fixture_copy.py delete`."""
@@ -977,6 +993,11 @@ def census(m, store, call, doctl=None, doctl_cluster=None):
     if store.bucket_exists():
         objects = store.list('')
         rows['bucket'] = [{'bucket': store.bucket, 'objects': len(objects), 'bytes': sum(o['bytes'] for o in objects)}]
+    if m['store'].get('external'):
+        # The campaign's key to its own bucket (evidence_bucket.py): present = remaining.
+        keys = keys or evidence_bucket.keys_for(m['store'], os.environ if env is None else env)
+        if keys.exists(m['store']['bucket']):
+            rows['bucketKey'] = [m['store']['bucket']]
     runs = lambda items: [i for i in items if (i['metadata'].get('labels') or {}).get(RUN_LABEL, '').startswith(c + '-')]
     namespaces = runs(kjson(call, ['get', 'namespaces', '-l', RUN_LABEL])['items'])
     names = {n['metadata']['name'] for n in namespaces}

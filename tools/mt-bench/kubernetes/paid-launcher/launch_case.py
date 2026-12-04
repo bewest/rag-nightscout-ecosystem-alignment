@@ -52,7 +52,32 @@ def pull_secret(ns):
                   'data': {'.dockerconfigjson': base64.b64encode(cred.encode()).decode()}})
 
 
+def external():
+    """The run's evidence goes to an external bucket (evidence_bucket.py): no store namespace, pod or tunnel."""
+    return C.get('storeExternal') is not None
+
+
+def bucket_store():
+    """The manifest's store block of the run's own external bucket (evidence_bucket.manifest_store)."""
+    return {'endpoint': C['storeEndpoint'], 'bucket': C['storeBucket'], **C['storeExternal'], 'external': True}
+
+
+def store_env():
+    """NS_EVIDENCE_* for the workstation's calls: the in-cluster store through the local tunnel with the run's minted key,
+    or the run's own external bucket directly with the workstation's account-level key from the launcher's environment
+    (`campaign.py apply` creates the bucket and its controller key, `close` revokes the key and deletes the bucket)."""
+    if external():
+        import evidence_bucket
+        return evidence_bucket.workstation_env(bucket_store())
+    key = read('store.private.json')['identities'][0]['credentials'][0]
+    return {'NS_EVIDENCE_ENDPOINT': f"http://127.0.0.1:{C['port']}", 'NS_EVIDENCE_BUCKET': C['storeBucket'],
+            'NS_EVIDENCE_ACCESS_KEY': key['accessKey'], 'NS_EVIDENCE_SECRET_KEY': key['secretKey'],
+            'NS_EVIDENCE_REGION': 'us-east-1', 'NS_EVIDENCE_ADDRESSING': 'path'}
+
+
 def store_resources():
+    if external():
+        return []
     templates = list(yaml.safe_load_all((D / 'store.yaml').read_text()))
     for obj in templates:
         meta = obj['metadata']
@@ -70,6 +95,9 @@ def store_resources():
 
 def store():
     assert (D / 'armed.json').exists()
+    if external():   # nothing to create in the cluster for the evidence; the controller still needs the pull secret
+        pull_secret('bench-control')
+        return
     namespace(C['storeNamespace'], {'lane': C['ownerLabel']})
     conf = D / 'store.private.json'
     if not conf.exists():
@@ -91,14 +119,11 @@ def operate(action, manifest):
     pools = [] if C.get('smoke') else [C['appPool'], C['pgPool']]   # a smoke runs on prepaid nodes: no provider pools
     assert meta['campaign'] == RUN and meta['nodePools'] == pools
     assert meta['store']['endpoint'] == C['storeEndpoint'] and meta['store']['bucket'] == C['storeBucket']
-    key = read('store.private.json')['identities'][0]['credentials'][0]
-    env = dict(os.environ, NS_EVIDENCE_ENDPOINT=f"http://127.0.0.1:{C['port']}", NS_EVIDENCE_BUCKET=C['storeBucket'],
-               NS_EVIDENCE_ACCESS_KEY=key['accessKey'], NS_EVIDENCE_SECRET_KEY=key['secretKey'],
-               NS_EVIDENCE_REGION='us-east-1', NS_EVIDENCE_ADDRESSING='path')
+    env = dict(os.environ, **store_env())
     args = [sys.executable, '-B', str(HARNESS / 'campaign.py'), action, str(manifest)]
     if action in ('apply', 'close', 'census'):
         args += ['--context', C['context']]
-    if action == 'apply':
+    if action == 'apply' and not external():   # an external bucket is the operator's and exists already
         args.append('--create-bucket')
     if action == 'collect':
         args += ['--out', str(D / 'collected')]

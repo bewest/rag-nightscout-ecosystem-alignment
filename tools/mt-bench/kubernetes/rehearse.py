@@ -351,21 +351,34 @@ def shell(argv, data=None, env=None):
 
 def run_prepaid(case, out, context, port=None, resume=False):
     """Live: the prepaid target (the store and controller on the two named nodes) or a kind target (a local kind
-    context, no request fit). Always retires what it created."""
+    context, no request fit). Always retires what it created. A case whose evidence goes to an external bucket
+    (evidence_bucket.py) creates no store and opens no port-forward: `campaign.py apply` creates the campaign's bucket
+    and its key (into the controller's Secret only), the workstation reads the bucket with its own account-level key
+    from its environment, and close (or retirement) revokes the key and deletes the bucket. Nothing is written to OUT."""
+    import evidence_bucket
     import prepaid
     import secrets
     need = case_file.need
+    external = evidence_bucket.of_case(case)
     port = STORE_PORT if port is None else port
     need(type(port) is int and 1024 <= port <= 65535, 'RUN_STORE_PORT')
     kind = case['target']['kind']
     need(kind in ('prepaid', 'kind'), 'RUN_TARGET_NOT_PREPAID_OR_KIND')
     if kind == 'kind':
-        need(context.startswith('kind-') and {'storeNamespace', 'pullSecretSource'} <= set(case['target']), 'RUN_KIND_TARGET')
+        need(context.startswith('kind-') and ({'pullSecretSource'} if external else {'storeNamespace', 'pullSecretSource'})
+             <= set(case['target']), 'RUN_KIND_TARGET')
         report = {'verdict': 'NOT-APPLICABLE', 'target': 'kind', 'context': context}
     elif resume:
         report = {'verdict': 'RESUME'}
     else:
         report = fit(case, out, kube_reader(context))
+    if external is not None:
+        try:
+            env = evidence_bucket.workstation_env(evidence_bucket.manifest_store(external, case['campaign']))
+        except evidence_bucket.Refused as error:
+            raise case_file.CaseError('RUN_' + str(error)) from None
+        Path(out).mkdir(parents=True, exist_ok=True)
+        return prepaid.run(case, out, context, shell, report, store_env=env, forward=None, resume=resume)
     keys = Path(out)/'store-env.private.json'   # the run's throwaway synthetic store keys; resume reads the same ones
     if resume:
         env = json.loads(keys.read_text())
@@ -484,8 +497,12 @@ def main(argv=None):
         print(json.dumps(record, indent=1))
         return 0 if (record.get('finalStatus') or {}).get('state') == 'scored' else 1
     if args.action == 'stop':
+        import evidence_bucket
         import prepaid
-        print(json.dumps(prepaid.stop(case_file.load(args.case), args.out, args.context, shell), indent=1))
+        case = case_file.load(args.case)
+        external = evidence_bucket.of_case(case)
+        env = evidence_bucket.workstation_env(evidence_bucket.manifest_store(external, case['campaign'])) if external else None
+        print(json.dumps(prepaid.stop(case, args.out, args.context, shell, store_env=env), indent=1))
         return 0
     if args.action == 'fit':
         report = fit(case_file.load(args.case), args.out, kube_reader(args.live))

@@ -15,13 +15,17 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / 'm7-joined')]
 
 import case_file
+import evidence_bucket
 
 HOST = case_file.HOST_LABEL
 STORE_LABEL = 'nightscout.org/campaign'
 
 
 def store_resources(case):
-    """The transient SeaweedFS evidence store in the case's store namespace, pinned to the store node."""
+    """The transient SeaweedFS evidence store in the case's store namespace, pinned to the store node. None for a case
+    whose evidence goes to an external bucket (evidence_bucket.py)."""
+    if evidence_bucket.of_case(case) is not None:
+        return []
     t = case['target']
     ns = t['storeNamespace']
     pinned = {'nodeSelector': {HOST: t['nodes'][t['placement']['store']]}} if t['kind'] == 'prepaid' else {}
@@ -240,7 +244,9 @@ class Runner:
         self.manifest = self.out/'campaign.json'
         self.m = json.loads(self.manifest.read_bytes())
         self.run_id = '%s-%s-a1' % (case['campaign'], case['caseName'])
-        self.store_ns = case['target']['storeNamespace']
+        self.store_ns = case['target'].get('storeNamespace')   # None: evidence goes to an external bucket
+        self.external = evidence_bucket.of_case(case) is not None
+        self.store_env = None   # set by run/stop: the workstation's store environment (external bucket: its admin key)
 
     def kube(self, *args, data=None):
         return self.sh(['kubectl', '--context', self.context, '--request-timeout=60s', *args], data=data)
@@ -251,7 +257,7 @@ class Runner:
     def existing(self):
         """Objects of this run that exist now: the store namespace, the run namespace, the control objects."""
         found = []
-        for ns in (self.store_ns, 'ns-synth-' + self.run_id):
+        for ns in filter(None, (self.store_ns, 'ns-synth-' + self.run_id)):
             if self.kube('get', 'namespace', ns, '--ignore-not-found', '-o', 'name').strip():
                 found.append('namespace/' + ns)
         return found
@@ -260,7 +266,7 @@ class Runner:
         """Verified absence: the run and store namespaces, their claims and volumes, and the campaign census."""
         left = self.existing()
         pv = json.loads(self.kube('get', 'pv', '-o', 'json') or '{"items":[]}')['items']
-        names = {self.store_ns, 'ns-synth-' + self.run_id}
+        names = {self.store_ns, 'ns-synth-' + self.run_id} - {None}
         left += ['pv/' + p['metadata']['name'] for p in pv if (p['spec'].get('claimRef') or {}).get('namespace') in names]
         # On a shared prepaid cluster only this run's namespaces count: other owners' Pods on the named nodes come and
         # go (R6-SHAKEOUT attempt 5: a DaemonSet Pod in `default` recreated mid-run was reported as ours and cut the
@@ -379,8 +385,21 @@ def retire(r, record, out):
     try:
         r.kube('delete', 'namespace', 'ns-synth-' + r.run_id, '--ignore-not-found', '--wait=true', '--timeout=170s')
     finally:
-        r.kube('delete', 'namespace', r.store_ns, '--ignore-not-found', '--wait=true', '--timeout=170s')
+        if r.store_ns:
+            r.kube('delete', 'namespace', r.store_ns, '--ignore-not-found', '--wait=true', '--timeout=170s')
+        if r.external and r.store_env:
+            # The campaign's own bucket and key (ruling 2026-12-04): close removed both after a verified collect. On
+            # any other path (deadline, stop, a failed collect) the key is revoked and the bucket kept with all its
+            # evidence (Amendment 2): retainedForCollection, retired later by `campaign.py collect` + `close`.
+            try:
+                record['evidenceBucket'] = evidence_bucket.retain(r.m['store'], r.store_env)
+            except Exception as error:   # absence below reports the key or bucket that remains
+                record['evidenceBucket'] = {'error': str(error)[:300]}
     left = r.absence()
+    if r.external and r.store_env:
+        extra, kept = evidence_bucket.accounted(r.m['store'], r.store_env)
+        left += extra
+        record['retainedForCollection'] = kept
     # DigitalOcean deletes a released claim's volume after the namespace is gone; the PV can outlive the delete by
     # about a minute (KP prepaid runs, 2026-11-29). Only volumes get a bounded re-read; anything else fails now.
     for _ in range(PV_RELEASE_SECONDS // PV_POLL_SECONDS):
@@ -407,6 +426,7 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
     import time
     wall = wall or time.time
     r = Runner(case, out, context, sh, sleep=sleep, clock=clock)
+    r.store_env = store_env
     state = Path(out)/'resume-state.json'
     if resume:
         # Re-attach after a killed or rebooted workstation process: the run's namespaces exist, nothing is created again.
@@ -422,7 +442,7 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
     step = lambda name: record['steps'].append(name)
     retiring = True
     try:
-        if not resume:
+        if not resume and not r.external:
             step('store namespace')
             r.kube('create', 'namespace', r.store_ns)
             r.kube('label', 'namespace', r.store_ns, 'lane=%s' % case['campaign'], '--overwrite')
@@ -435,6 +455,7 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
             for obj in store_resources(case):
                 r.kube('apply', '-f', '-', data=json.dumps(obj))
             r.kube('-n', r.store_ns, 'rollout', 'status', 'deployment/s3', '--timeout=240s')
+        if not resume:
             step('pull secret')
             source = case['target']['pullSecretSource']
             if not r.kube('get', 'namespace', 'bench-control', '--ignore-not-found', '-o', 'name').strip():
@@ -448,7 +469,8 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
             deadline = r.clock() + deadline_left(out, r.m, wall)
         else:
             step('apply controller')
-            r.campaign('apply', '--context', context, '--create-bucket', env=store_env)
+            # The in-cluster store's bucket is the campaign's and is created here; an external bucket exists already.
+            r.campaign('apply', '--context', context, *(() if r.external else ('--create-bucket',)), env=store_env)
             # The run is live from here; its deadline is recorded so a resume keeps it rather than starting a new one.
             deadline = r.clock() + window(r.m)
             state.write_text(json.dumps({'baseline': list(r.baseline), 'deadlineEpoch': wall() + window(r.m)}) + '\n')
@@ -513,10 +535,11 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
     return record
 
 
-def stop(case, out, context, sh, *, sleep=None, clock=None):
+def stop(case, out, context, sh, *, sleep=None, clock=None, store_env=None):
     """Explicit stop of a run left for resume (or whose runner was killed): retire its namespaces and verify absence,
     with the baseline recorded at its start. Collects nothing; `resume` is the way to finish a run with its evidence."""
     r = Runner(case, out, context, sh, sleep=sleep, clock=clock)
+    r.store_env = store_env
     r.baseline = tuple(json.loads((Path(out)/'resume-state.json').read_text())['baseline'])
     record = {'case': case['name'], 'runId': r.run_id, 'steps': [], 'stopped': True}
     left = retire(r, record, out)

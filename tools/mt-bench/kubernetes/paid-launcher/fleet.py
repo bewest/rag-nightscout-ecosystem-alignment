@@ -191,9 +191,31 @@ def retire_pool(name):
     return name + ' retirement requested'
 
 
+def revoke_evidence_key():
+    """External bucket (Amendment 2): the controller's key ends with the pools, at the retire timer and again at the hard
+    stop. Revocation is a doctl call by key name (evidence_bucket.SpacesKeys), so it needs only doctl's own login, which
+    the timers have, not the workstation's S3 account key. The bucket and its evidence are not touched here."""
+    if C.get('storeExternal') is None:
+        return None
+    import sys
+    sys.path.insert(0, C['harness'])   # the harness's evidence_bucket.py, as launch_case imports it
+    import evidence_bucket
+    keys = evidence_bucket.keys_for({'provider': C['storeExternal']['provider']}, os.environ)
+    if keys.exists(C['storeBucket']):
+        keys.revoke(C['storeBucket'])
+    gone = not keys.exists(C['storeBucket'])
+    save('evidence-key-revoked-' + str(int(now().timestamp())) + '.json', {'utc': stamp(), 'bucket': C['storeBucket'],
+                                                                          'keyAbsent': gone})
+    return gone
+
+
 def retire_pools():
     if not (D / 'armed.json').exists():
         return
+    try:
+        revoke_evidence_key()
+    except Exception as error:   # recorded; verify-close reports a key that remains
+        save('evidence-key-revoke-error.json', {'utc': stamp(), 'error': str(error)[:300]})
     with ThreadPoolExecutor(max_workers=2) as threads:
         futures = [threads.submit(retire_pool, name) for name in SHAPES]
         outcomes = [(str(f.exception()) if f.exception() else f.result()) for f in futures]
