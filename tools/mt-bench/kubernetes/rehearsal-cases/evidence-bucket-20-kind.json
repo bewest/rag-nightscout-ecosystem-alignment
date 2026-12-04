@@ -12,7 +12,7 @@
   "deploy": {
    "commit": "e2aa1bc7d4821bbd8e29b8d7853a262a13ad1cb6"
   },
-  "harness": "0fe742f8251b42e87f0e6257f756c962cc5b66e4",
+  "harness": "78d503df1ba8c3fe1a10dff008282014051fcf80",
   "builder": {
    "receipt": "/mnt/data/nightscout-workspace/artifacts/harness-api-retry-20261202/fixture20.receipt.json"
   },
@@ -24,7 +24,7 @@
    "reference": "registry.digitalocean.com/staget1pal0/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15",
    "imageId": "sha256:21e7e1665c3dd2fdd80ebd9ce6d36fb160d6a4129683b315b6492a71d87bfda7"
   },
-  "controllerImage": "kind.local/evb-controller:0fe742f825"
+  "controllerImage": "kind.local/evb-controller:78d503df1b"
  },
  "storageLayout": "lean",
  "tenants": 20,
