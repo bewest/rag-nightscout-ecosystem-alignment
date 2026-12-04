@@ -1,0 +1,181 @@
+{
+ "version": 1,
+ "name": "migration-scale-200-prepaid",
+ "notes": "MIGRATION-SCALE (BRIEF-MIGRATION-SCALE-20261204, lane of -b5): migration throughput for an adoption cohort beside a served roster under nominal load. From r6-shakeout-200-prepaid (the DEEP-COHORT a3 venue: fixture200, 180 served + 20 followers, K 1/2, catch-up alarms) without the rolling restart. Cohort: 15 sites, 6 deep at a3's exact depths (3 x 1,095 + 3 x 2,190 = 9,855 site-days, so their rate compares with a3's 1.18 tenant-days/s) and 9 shallow at 30-365 days (1,390 site-days; per-tenant fixed cost), interleaved; 40 % deep is the midpoint of the 30-50 % planning input (capacity question map rows 11 and 15); lcoh-v1 source; start 300 s into the window (served-only baseline), deadline 14,000 s so the cohort ends inside the 14,400 s window. Bound: 11,245 site-days at a3's slowest site rate (1.07) is 10,500 s plus per-tenant overhead. Pins: core 9db075c84 (f23a03408 + cohort status lock fix), deploy b2c8b88 (move-timeout, cap-removal), harness 32422ec696 (the runner reads status every 60 s during the load: statusDuringLoad). Reports importThroughput (per-tenant wall time, tenant-days/s, served frames inside vs outside the load, status during the load) and C5(1). Synthetic data only. VENUE: prepaid pair (alternative).",
+ "campaign": "migs",
+ "caseName": "ladder",
+ "base": "/mnt/data/nightscout-workspace/worktrees/alignment/migration-scale-20261204/tools/mt-bench/kubernetes/rehearsal-cases/r6-shakeout-200-base/campaign.json",
+ "pins": {
+  "core": {
+   "commit": "9db075c84cb2490e86c460e652a1e472ace0c531"
+  },
+  "deploy": {
+   "commit": "b2c8b883c1b0c7144de5e128992cb5a49da9b2de"
+  },
+  "harness": "32422ec696ffbe6d7df66ede703e1353e7119d91",
+  "builder": {
+   "receipt": "/mnt/data/nightscout-workspace/artifacts/r6-confirm-20261202/fixture200.r4.receipt.json"
+  },
+  "appImage": {
+   "reference": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:e50f76157b7133b5aada63aff9743f996878f3484c10a8bc0ce90da3d9e82823",
+   "imageId": "sha256:45ac07ed2fcad87050c8b15e9ddcf538ff2f60e3512932da1ba8884a856f94fa"
+  },
+  "postgresImage": {
+   "reference": "registry.digitalocean.com/staget1pal0/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15",
+   "imageId": "sha256:21e7e1665c3dd2fdd80ebd9ce6d36fb160d6a4129683b315b6492a71d87bfda7"
+  },
+  "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:62193631ec40d8f3f885a9afd6e48b3b7417dbdcdabdf1ef17a376017ab7f489"
+ },
+ "storageLayout": "lean",
+ "tenants": 200,
+ "slices": {
+  "evaluator": 1,
+  "realtime": 2
+ },
+ "apiReplicas": 2,
+ "pools": {
+  "api": 8
+ },
+ "resources": {
+  "api": {
+   "requests": {
+    "cpu": "100m",
+    "memory": "256Mi"
+   }
+  },
+  "evaluator": {
+   "requests": {
+    "cpu": "300m",
+    "memory": "768Mi"
+   }
+  },
+  "realtime": {
+   "requests": {
+    "cpu": "100m",
+    "memory": "256Mi"
+   }
+  },
+  "k6": {
+   "requests": {
+    "cpu": "100m",
+    "memory": "256Mi"
+   }
+  },
+  "postgres": {
+   "requests": {
+    "cpu": "1000m",
+    "memory": "1Gi"
+   }
+  }
+ },
+ "controllerResources": {
+  "requests": {
+   "cpu": "500m",
+   "memory": "1Gi"
+  },
+  "limits": {
+   "cpu": "2000m",
+   "memory": "3Gi"
+  }
+ },
+ "evaluator": {
+  "roleEnv": "campaign-defaults"
+ },
+ "freshCopy": {
+  "streams": 2,
+  "loadSeconds": 900,
+  "millicpu": 400,
+  "memoryMiB": 512,
+  "postgresGiB": 30,
+  "storageClass": "do-block-storage"
+ },
+ "target": {
+  "kind": "prepaid",
+  "nodes": {
+   "big": "bigger-tenant-runners-3jmrn8",
+   "small": "additional-apps-3jmx4l"
+  },
+  "placement": {
+   "controller": "big",
+   "store": "big",
+   "postgres": "big",
+   "loadJob": "big"
+  },
+  "storeNamespace": "migs-store",
+  "pullSecretSource": {
+   "namespace": "default",
+   "name": "registry-staget1pal0"
+  }
+ },
+ "store": {
+  "capacityGiB": 32
+ },
+ "workload": {
+  "loadSeconds": 14400,
+  "clientMix": "client-mix-v1"
+ },
+ "storageKeysNamespace": "nsdemo_storagekeys",
+ "runProfile": "service-envelope",
+ "sets": {
+  "served": [
+   [
+    0,
+    180
+   ]
+  ],
+  "follower": [
+   [
+    180,
+    200
+   ]
+  ]
+ },
+ "k3": {
+  "count": 20,
+  "cadenceSeconds": 300
+ },
+ "stageBounds": {
+  "restore": 900,
+  "catchup": 1200,
+  "commissioning": 600,
+  "viewer-priming": 600
+ },
+ "cohortMove": {
+  "tenants": 15,
+  "historyDays": [
+   1095,
+   30,
+   2190,
+   60,
+   1095,
+   90,
+   2190,
+   180,
+   1095,
+   365,
+   2190,
+   30,
+   90,
+   180,
+   365
+  ],
+  "sourceShape": "lcoh-v1",
+  "startAfterSeconds": 300,
+  "deadlineSeconds": 14000
+ },
+ "catchupAlarms": {
+  "share": 0.1,
+  "warnMins": 5
+ },
+ "catalogue": {
+  "profile": "f79112f5a97ca631acd59072ab40f38a5847fb53b37e6d6e85b51b2b4426f37b",
+  "entries": "5b109accc86e492536267a16d177800a1bb2cd8ed262f262351d33a5ab246919",
+  "devicestatus": "a2280ebf3a48b750026f47bd6b9dfe09560fa396efafbaa84acd437720fd5883",
+  "treatments": "7e0398a0b7cff03a19a444845c9d1b117b0b821b5d21214f839e4a102d95f7d8",
+  "clock": "864f4f76871a8808b2ae09e22468ad571c466251d6853c9d0e044a5b5192eb9c",
+  "control": "22614234027fee7a1c2dad1e102a3d9717dd0c856197190e1c4f23c7cfd7c4a9",
+  "eval_checkpoint": "2a4f645157c8edaec59c7e1da13c6b1f277832010de6f346564a7d487e44a294",
+  "storageKeys": "e284d4db4bc0d541094056d0aeebe35efb39438eda7909ad164c2235ac3ee488"
+ },
+ "encoder": "1ed526e625532b93"
+}
