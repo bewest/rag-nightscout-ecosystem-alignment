@@ -481,7 +481,7 @@ restore and node loss leave the capacity run").*
        the fix. Volume snapshots are built only if repeated runs make restores the cost that matters.
      - Prerequisites before spend: a workstation measurement of the restore's peak disk use under the paid settings,
        the prepaid shake-out of the candidate's image passing C5(1), and a paid dry run.
-     - *Shake-out venue* (*proposed 2026-12-04, not ratified*): the candidate's shake-out may run on kind when, since
+     - *Shake-out venue* (*ratified 2026-12-04, maintainer, launching the migration-at-scale run*): the candidate's shake-out may run on kind when, since
        the last candidate whose shake-out passed C5(1) on prepaid, only product code changed. Changes to the harness
        (controller, launcher, runner), the deploy binding, the case shape or the storage and restore path count as
        more than product code. A schema migration counts as product code; the paid run's restore stage is where it
