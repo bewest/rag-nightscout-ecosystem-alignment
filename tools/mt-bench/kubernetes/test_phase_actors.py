@@ -66,3 +66,32 @@ class ActorRotation(unittest.TestCase):
             self.assertFalse(actors.scored_failure(packet))
             stage.write_text('{"verdict":"FAIL"}')
             self.assertTrue(actors.scored_failure(packet))
+
+
+class ScoredPoint(unittest.TestCase):
+    """A completed, scored point advances whatever its verdict (FAIL or UNMEASURED); an interrupted one stops."""
+    def packet(self, scratch, stage=None, experiment=None):
+        packet = Path(scratch)
+        for name, verdict in (('load', stage), ('experiment', experiment)):
+            if verdict is not None:
+                (packet/name).mkdir(exist_ok=True)
+                (packet/name/'result.json').write_text(json.dumps({'verdict': verdict}))
+        return packet
+
+    def test_unmeasured_scored_point_advances(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            self.assertTrue(actors.scored_point(self.packet(scratch, 'UNMEASURED', 'UNMEASURED')))
+
+    def test_fail_scored_point_advances(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            self.assertTrue(actors.scored_point(self.packet(scratch, 'FAIL', 'FAIL')))
+
+    def test_interrupted_collection_stops(self):
+        # experiment.py writes experiment/result.json in its finally block even when execute() raised before scoring;
+        # only execute()'s scoring writes load/result.json.
+        with tempfile.TemporaryDirectory() as scratch:
+            self.assertFalse(actors.scored_point(self.packet(scratch, None, 'UNMEASURED')))
+        with tempfile.TemporaryDirectory() as scratch:
+            self.assertFalse(actors.scored_point(self.packet(scratch, 'UNMEASURED', None)))
+        with tempfile.TemporaryDirectory() as scratch:
+            self.assertFalse(actors.scored_point(self.packet(scratch, 'PASS', 'PASS')), 'a PASS exits 0; it never reaches this path')

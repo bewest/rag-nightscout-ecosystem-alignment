@@ -71,6 +71,20 @@ class Point(unittest.TestCase):
             p.point(2, pools={'receiver': 2})
 
 
+class SliceCountsFollowInputs(unittest.TestCase):
+    # C5(6), 2026-12-04: no fixed 1..32 / 1..8; core's slice limit (1024) is the one bound.
+    def test_k_above_the_old_bounds_plans_and_owns(self):
+        self.assertEqual(p.point(64)['slices'], {'evaluator': 64, 'realtime': 64})
+        self.assertEqual(p.point(20, realtime_k=42)['slices'], {'evaluator': 20, 'realtime': 42})
+        v = p.ownership(roster(10000), inventory(64))
+        for role in p.SLICED:
+            self.assertEqual(sum(v[role]['perOrdinal']), 10000)
+            self.assertEqual(len(v[role]['perOrdinal']), 64)
+        for k in (0, 1025):
+            with self.assertRaises(p.Refused):
+                p.point(k)
+
+
 class Profile(unittest.TestCase):
     BASE = {'version': 1, 'kind': 'k8s-m7-workload-profile', 'name': 'b', 'basis': 'x',
             'history': {'mode': 'synthetic-history-2d-v1', 'anchorUnixMs': 1}, 'phases': {'workSeconds': 7200},
