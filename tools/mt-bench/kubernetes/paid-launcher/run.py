@@ -538,6 +538,19 @@ def start_observer():
                                 preexec_fn=rehearse.die_with_parent)
 
 
+def observe_custody():
+    """One storage-custody observation in the collection loop. A kubectl call that fails or times out (an API-server
+    blip) is recorded and asked again on the next pass, like the status read below it: it never ends a paid run. A
+    custody mismatch (an AssertionError) still ends it."""
+    try:
+        close_resources.observe()
+        return True
+    except subprocess.SubprocessError as error:
+        with (D/'api-blips.jsonl').open('a') as log:
+            print(json.dumps({'utc': fleet.stamp(), 'step': 'storage-custody', 'error': type(error).__name__}), file=log)
+        return False
+
+
 def collect(manifest, tunnel):
     monitor = start_observer()
     launch = PY+[D/'launch_case.py']
@@ -549,7 +562,7 @@ def collect(manifest, tunnel):
         while fleet.now() < stop - timedelta(seconds=PICKUP_SECONDS):
             keep_tunnel(tunnel, stop - timedelta(seconds=PICKUP_SECONDS))
             assert monitor.poll() is None, 'WORKSTATION_OBSERVER_EXITED'
-            close_resources.observe()
+            observe_custody()
             with (D/'disk-free.jsonl').open('a') as free:
                 print(json.dumps({'utc':fleet.stamp(),'workspaceBytes':shutil.disk_usage(D).free,
                                   'rootBytes':shutil.disk_usage('/').free}),file=free)

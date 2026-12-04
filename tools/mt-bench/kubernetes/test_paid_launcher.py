@@ -245,6 +245,38 @@ print(json.dumps(out))
         self.assertEqual(got['deadline'][0], 'STORE_FORWARD_NOT_READY')
         self.assertGreaterEqual(got['deadline'][1], 60)
 
+    def test_an_api_blip_in_the_custody_read_is_asked_again_and_a_custody_mismatch_still_ends_the_run(self):
+        # r6c3k (2026-12-04) ended at 02:52Z on one `kubectl get pv` EOF inside close_resources.observe(), unretried.
+        code = '''
+import run, subprocess
+calls = []
+def blip():
+    calls.append(1)
+    raise subprocess.CalledProcessError(1, ['kubectl', 'get', 'pv'])
+run.close_resources.observe = blip
+out = {'blip': run.observe_custody(), 'calls': len(calls)}
+def mismatch():
+    raise AssertionError('Unexpected snapshot custody on fresh COPY')
+run.close_resources.observe = mismatch
+try:
+    run.observe_custody(); out['mismatch'] = 'swallowed'
+except AssertionError as e:
+    out['mismatch'] = str(e)
+run.close_resources.observe = lambda: None
+out['ok'] = run.observe_custody()
+src = open(run.__file__).read()
+body = src[src.index('def collect(manifest, tunnel):'):]
+out['loop_uses_helper'] = 'observe_custody()' in body and 'close_resources.observe()' not in body
+print(json.dumps(out))
+'''
+        got = json.loads(in_lane(self.lane, code).stdout)
+        self.assertEqual(got['blip'], False)
+        self.assertEqual(got['calls'], 1)
+        self.assertEqual(got['mismatch'], 'Unexpected snapshot custody on fresh COPY')
+        self.assertEqual(got['ok'], True)
+        self.assertTrue(got['loop_uses_helper'])
+        self.assertTrue((self.lane/'api-blips.jsonl').exists())
+
     # Rescue opens its own bounded forward and never holds up retirement; resume re-attaches idempotently; timers persist.
     def test_rescue_uses_a_fresh_forward_and_records_lost_evidence_when_the_copy_fails(self):
         code = '''
