@@ -28,12 +28,16 @@ def frame(tenant, at, entries=None, devicestatus=None, treatments=None, socket=0
 
 
 class LatencyOracle(unittest.TestCase):
-    def run_oracle(self, lines, frames, offset=0):
+    def run_oracle(self, lines, frames, offset=0, clock_samples=None):
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / 'k6.log').write_text(''.join(lines))
             (Path(d) / 'frames.jsonl').write_text(''.join(frames))
+            extra = []
+            if clock_samples is not None:
+                (Path(d) / 'clock-samples.jsonl').write_text(''.join(json.dumps(x) + '\n' for x in clock_samples))
+                extra = ['--clock-samples', str(Path(d) / 'clock-samples.jsonl')]
             out = subprocess.run([sys.executable, '-I', str(HERE / 'latency_oracle.py'), '--k6', d, '--frames', str(Path(d) / 'frames.jsonl'),
-                                  '--run', RUN, '--offset-ms', str(offset), '--rows', str(Path(d) / 'rows.jsonl')],
+                                  '--run', RUN, '--offset-ms', str(offset), '--rows', str(Path(d) / 'rows.jsonl')] + extra,
                                  check=True, capture_output=True, text=True).stdout
             rows = [json.loads(x) for x in (Path(d) / 'rows.jsonl').read_text().splitlines()]
         return json.loads(out), rows
@@ -78,6 +82,46 @@ class LatencyOracle(unittest.TestCase):
                                  [frame(A, 4800, entries=2000000), frame(A, 200000, entries=0)])
         self.assertEqual(doc['domains']['entries']['matched'], 0)
         self.assertEqual(doc['domains']['entries']['unmatched'], 1)
+
+    # LATE-FRAME (2026-12-04, r6c3k): across pods the viewer received the write's delta 16 ms before the driver's own
+    # request start on its clock; the join took the reconnect full frame 20.5 min later. Measured bounds 689 and 615 ms.
+    SAMPLES = [{'worstPairBoundMs': 689, 'bounds': {}}, {'worstPairBoundMs': 615, 'bounds': {}}]
+    AT, REQUEST = 1000000, 45
+
+    def late_frame_case(self, delta_before_start):
+        start = self.AT - self.REQUEST
+        line = k6_line(A, 'devicestatus', '1970-01-01T00:16:30.000Z', self.AT, request=self.REQUEST)
+        delta = json.loads(frame(A, start - delta_before_start, devicestatus=990000))
+        delta['delta'] = True
+        return [line], [json.dumps(delta) + '\n', frame(A, self.AT + 1230820, devicestatus=990000, socket=1)]
+
+    def test_a_delta_inside_the_measured_clock_bound_matches(self):
+        lines, frames = self.late_frame_case(16)
+        doc, rows = self.run_oracle(lines, frames)
+        self.assertEqual(rows[0]['lagMs'], 1230820, 'WITHOUT_A_BOUND_TODAYS_CUTOFF')
+        self.assertIsNone(doc['clockBoundMs'])
+        doc, rows = self.run_oracle(lines, frames, clock_samples=self.SAMPLES)
+        self.assertEqual(doc['clockBoundMs'], 689, 'WORST_PAIR_OVER_THE_RUN')
+        self.assertEqual(rows[0]['lagMs'], -61, 'LAG_AS_TODAY_SLIGHTLY_NEGATIVE')
+        self.assertEqual(doc['domains']['devicestatus']['negative'], 1)
+
+    def test_a_frame_earlier_than_the_bound_still_does_not_match(self):
+        lines, frames = self.late_frame_case(690)
+        _, rows = self.run_oracle(lines, frames, clock_samples=self.SAMPLES)
+        self.assertEqual(rows[0]['lagMs'], 1230820, 'OUTSIDE_THE_BOUND')
+        lines, frames = self.late_frame_case(689)
+        _, rows = self.run_oracle(lines, frames, clock_samples=self.SAMPLES)
+        self.assertEqual(rows[0]['lagMs'], -734, 'AT_THE_BOUND')
+
+    def test_an_absent_or_empty_clock_sample_file_is_not_measured(self):
+        self.assertIsNone(o.measured_clock_bound(None))
+        with tempfile.TemporaryDirectory() as d:
+            self.assertIsNone(o.measured_clock_bound(Path(d) / 'clock-samples.jsonl'))
+            (Path(d) / 'clock-samples.jsonl').write_text('')
+            self.assertIsNone(o.measured_clock_bound(Path(d) / 'clock-samples.jsonl'))
+        lines, frames = self.late_frame_case(16)
+        doc, rows = self.run_oracle(lines, frames, clock_samples=[])
+        self.assertEqual(rows[0]['lagMs'], 1230820)
 
     def test_unviewed_censored_and_unmatched(self):
         lines = [k6_line(B, 'entries', '1000000', 5000),           # no viewer
