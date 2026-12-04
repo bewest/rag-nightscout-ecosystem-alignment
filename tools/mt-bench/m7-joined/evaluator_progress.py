@@ -12,7 +12,7 @@ UUID=re.compile(r'[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}')
 # One reader policy. Failed completions are judged by outcome_gate (decision
 # outcome-evaluator-gate); the original strict-zero and earlier policy versions
 # are not live. Retained runs re-reduce through assessor.py.
-POLICY={'version': 2, 'moduleVersion': 5, 'selectorRows': 128, 'maxTenants': 4294967295, 'maxInstances': 32, 'roundsPerPhase': 3, 'maxQueriesPerPhase': 1024, 'maxBytesPerPhase': 67108864, 'responseMaxBytes': 1048576, 'rpcTimeoutMs': 5000, 'roundDeadlineMs': 15000, 'idleWitness': 'successful-work-progression-not-clinical-proof', 'loadWitness': 'successful-work-progression', 'recoveryCadenceMs': 15000, 'recoveryTimeoutMs': 900000, 'recoveryMaxRounds': 60, 'readinessMaxQueries': 25600, 'readinessMaxBytes': 268435456, 'readinessMaxRounds': 80, 'deadlineClaim': False, 'workloadCohortChanged': False, 'dueState': 'captured-only-not-opportunity-assessed', 'cacheGeneration': 'disposable-not-process-identity'}  # Deploy evaluator-workers.js MAX_WORKERS: 1-32 (deploy 9160d81).
+POLICY={'version': 2, 'moduleVersion': 5, 'selectorRows': 128, 'maxTenants': 4294967295, 'maxInstances': 1024, 'roundsPerPhase': 3, 'maxQueriesPerPhase': 1024, 'maxBytesPerPhase': 67108864, 'responseMaxBytes': 1048576, 'rpcTimeoutMs': 5000, 'roundDeadlineMs': 15000, 'idleWitness': 'successful-work-progression-not-clinical-proof', 'loadWitness': 'successful-work-progression', 'recoveryCadenceMs': 15000, 'recoveryTimeoutMs': 900000, 'recoveryMaxRounds': 60, 'readinessMaxQueries': 25600, 'readinessMaxBytes': 268435456, 'readinessMaxRounds': 80, 'deadlineClaim': False, 'workloadCohortChanged': False, 'dueState': 'captured-only-not-opportunity-assessed', 'cacheGeneration': 'disposable-not-process-identity'}  # maxInstances: core's slice limit (lib/pool-membership/slice.js MAX_MEMBERS); K follows the inputs (C5(6), 2026-12-04).
 # Decision outcome-evaluator-gate: failed completions are judged by
 # outcome_gate from raw typed reasons, not by a lifetime zero here.
 OUTCOME_FAILURE_POLICY='outcome-evaluator-gate-v1'
@@ -56,7 +56,7 @@ def validate_ids(ids):
     need(isinstance(ids,list) and 1<=len(ids)<=POLICY['maxTenants'] and len(set(ids))==len(ids) and all(isinstance(v,str) and UUID.fullmatch(v) for v in ids),'M7_EVALUATOR_PROGRESS_TENANTS')
 
 SLICE_RULE='sha256-range-v1'
-SERVICE=re.compile(r'evaluator(?:-([2-9]|[12][0-9]|3[0-2]))?')
+SERVICE=re.compile(r'evaluator(?:-([2-9]|[1-9][0-9]+))?')
 
 def bucket(tenant,members):
     """Core lib/pool-membership/slice.js bucket(): the first 8 bytes of
@@ -68,7 +68,7 @@ def bucket(tenant,members):
 def service_ordinal(service):
     """Compose service names: evaluator is ordinal 0, evaluator-<i+1> is ordinal i."""
     match=SERVICE.fullmatch(service) if isinstance(service,str) else None
-    need(match is not None,'M7_EVALUATOR_PROGRESS_INSTANCE_BOUND')
+    need(match is not None and int(match[1] or 1)<=POLICY['maxInstances'],'M7_EVALUATOR_PROGRESS_INSTANCE_BOUND')
     return int(match[1] or 1)-1
 
 def partition(services,ids):

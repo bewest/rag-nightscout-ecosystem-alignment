@@ -50,7 +50,7 @@ class Point(unittest.TestCase):
     def test_one_k_sets_both_roles_two_api_and_leaves_memory_to_the_binding(self):
         for k in range(1, 33):
             v = p.point(k)
-            self.assertEqual(v['slices'], {'evaluator': k, 'realtime': min(k, 8)})
+            self.assertEqual(v['slices'], {'evaluator': k, 'realtime': k})
             self.assertEqual(v['apiReplicas'], 2)
             self.assertNotIn('evaluatorMemory', v, 'the binding default model applies')
             self.assertTrue(v['labMetrics']['enabled'])
@@ -60,11 +60,11 @@ class Point(unittest.TestCase):
             with self.assertRaises(p.Refused):
                 p.point(8, evaluator_memory=bad)
 
-    def test_k_outside_1_to_32_refuses_and_realtime_keeps_1_to_8(self):
-        for k in (0, 33, 2.0, '4'):
+    def test_malformed_k_refuses(self):
+        for k in (0, 1025, 2.0, '4'):
             with self.assertRaises(p.Refused):
                 p.point(k)
-        for realtime_k in (0, 9, 20):
+        for realtime_k in (0, 1025, 2.0):
             with self.assertRaises(p.Refused):
                 p.point(20, realtime_k=realtime_k)
         with self.assertRaises(p.Refused):
@@ -263,7 +263,7 @@ class Rendered(unittest.TestCase):
             return json.loads(out.stdout)['inventory']['i']
 
     def test_k_20_renders_with_realtime_8_and_the_binding_memory_model(self):
-        inv = self.render({**p.point(20), 'tenantCount': 10000})
+        inv = self.render({**p.point(20, realtime_k=8), 'tenantCount': 10000})
         self.assertEqual(inv['slices'], {'evaluator': 20, 'realtime': 8})
         ev = inv['connectionBudget']['evaluator']
         self.assertEqual((ev['residentMax'], ev['memoryRequestMiB'], ev['heapMiB']), (599, 4461, 5621))
@@ -279,7 +279,7 @@ class Rendered(unittest.TestCase):
         # 3 transient per overlapping Pod, (13 + 3) x K + (11 + 3) x 8 more.
         expected = {9: (850, 1253, 7711), 16: (1151, 734, 5131), 20: (1323, 599, 4461), 32: (1839, 391, 3427)}
         for k, (budget, resident, memory) in expected.items():
-            inv = self.render({**p.point(k), 'tenantCount': 10000})
+            inv = self.render({**p.point(k, realtime_k=8), 'tenantCount': 10000})
             self.assertEqual(inv['slices'], {'evaluator': k, 'realtime': 8})
             self.assertEqual(budget, 322 + 29 + 27 * k + 16 * k + 14 * 8)
             self.assertEqual((inv['connectionBudget']['budget'], inv['connectionBudget']['maxConnections']), (budget, budget))

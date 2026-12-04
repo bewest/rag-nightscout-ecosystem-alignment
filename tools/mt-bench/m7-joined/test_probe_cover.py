@@ -22,10 +22,10 @@ def roster(n):
 
 def select(tenants, viewers, members, probe_tenants=None):
     owners = {'rule': 'sha256-range-v1', 'members': members, 'byTenant': {t: bucket(t, members) for t in tenants}}
-    script = ("const s=require(process.argv[1]);const a=JSON.parse(process.argv[2]);"
+    script = ("const s=require(process.argv[1]);const a=JSON.parse(require('node:fs').readFileSync(0,'utf8'));"
               "try{process.stdout.write(JSON.stringify({probed:s.select(a)}))}catch(e){process.stdout.write(JSON.stringify({error:e.message}))}")
     args = {'tenants': [{'id': t} for t in tenants], 'viewers': viewers, 'owners': owners, 'probeTenants': probe_tenants}
-    out = subprocess.run(['node', '-e', script, str(HERE/'probe-cover.cjs'), json.dumps(args)],
+    out = subprocess.run(['node', '-e', script, str(HERE/'probe-cover.cjs')], input=json.dumps(args),
                          capture_output=True, text=True, timeout=60, check=True).stdout
     return json.loads(out), owners
 

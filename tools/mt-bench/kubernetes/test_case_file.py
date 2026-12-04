@@ -76,7 +76,7 @@ class CaseFile(unittest.TestCase):
         binding = case_file.build_manifest(c, check_git=False)['standard']['caseDefaults']['binding']
         self.assertEqual((binding['slices'], binding['evaluatorTenantsPerSlice']), ({'realtime': 1}, 333))
         for slices, target, code in (({'evaluator': 3, 'realtime': 1}, 333, 'CASE_SLICES'), ({'realtime': 1}, 0, 'CASE_EVALUATOR_TENANTS_PER_SLICE'),
-                                     ({'realtime': 1}, 31, 'CASE_EVALUATOR_K_ABOVE_32')):
+                                     ({'realtime': 1}, 0.5, 'CASE_EVALUATOR_TENANTS_PER_SLICE')):
             bad = dict(c, slices=slices, evaluatorTenantsPerSlice=target)
             with self.assertRaisesRegex(case_file.CaseError, code):
                 case_file.validate(bad)

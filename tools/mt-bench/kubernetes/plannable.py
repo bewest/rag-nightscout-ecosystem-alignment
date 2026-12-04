@@ -5,7 +5,7 @@ Lane mt-plannable-scale-20261121, workstream E5. Decisions: pg-connection-budget
 pg-connection-pooler-allowed, evaluator-k-planned-restart, stateful-evaluator-resident-window,
 requests-typical-scheduler-decides.
 
-    point     one K (1..32) sets evaluator K and realtime K (the same, up to realtime's bound of 8),
+    point     one K sets evaluator K and realtime K (the same unless realtime K is given),
               2 api replicas, lab metrics, and optionally
               pools and the evaluator memory constants. The deploy binding renders from that input
               max_connections (connection budget), the evaluator memory request
@@ -43,10 +43,9 @@ import population_ceiling
 import set_names
 import workload_inputs
 
-# Evaluator K follows deploy evaluator-workers.js MAX_WORKERS (32 since deploy 9160d81); realtime keeps 1..8.
-K_MAX = 32
-REALTIME_K_MAX = 8
-K_MAX_BY_ROLE = {'evaluator': K_MAX, 'realtime': REALTIME_K_MAX}
+# K follows the inputs (C5(6), 2026-12-04); the one bound is core's slice limit (lib/pool-membership/slice.js MAX_MEMBERS,
+# the same 1024 bucket() below refuses above), for both roles.
+K_MAX = 1024
 SLICED = ('evaluator', 'realtime')
 UUID = re.compile('[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}')
 HISTORY_MODE = re.compile('synthetic-history-[a-z0-9-]{1,48}-v[0-9]{1,3}')
@@ -94,10 +93,10 @@ def bucket(tenant, members):
 
 
 def point(k, *, realtime_k=None, api_replicas=2, pools=None, evaluator_memory=None, lab_metrics=True, role_env=None):
-    """Binding input for one evaluator K; realtime takes the same K up to its own bound of 8 unless given."""
+    """Binding input for one evaluator K; realtime takes the same K unless given."""
     need(type(k) is int and 1 <= k <= K_MAX, 'K')
-    realtime_k = min(k, REALTIME_K_MAX) if realtime_k is None else realtime_k
-    need(type(realtime_k) is int and 1 <= realtime_k <= REALTIME_K_MAX, 'REALTIME_K')
+    realtime_k = k if realtime_k is None else realtime_k
+    need(type(realtime_k) is int and 1 <= realtime_k <= K_MAX, 'REALTIME_K')
     # Deploy 6af2c0a60: the api is a RollingUpdate with a PodDisruptionBudget, and its render refuses one replica.
     need(type(api_replicas) is int and 2 <= api_replicas <= 16, 'API_REPLICAS')
     value = {'inputTransport': 'writer-driven', 'apiReplicas': api_replicas,
@@ -153,7 +152,7 @@ def rendered_slices(inventory, role):
         replicas = inventory['workloads'][set_names.inventory_workload(inventory, role).split('/', 1)[1]]['replicas']
     except set_names.Mismatch as error:
         need(False, str(error))
-    need(type(k) is int and 1 <= k <= K_MAX_BY_ROLE[role], 'K')
+    need(type(k) is int and 1 <= k <= K_MAX, 'K')
     return k, replicas
 
 

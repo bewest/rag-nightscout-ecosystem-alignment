@@ -53,19 +53,17 @@ class ActorRotation(unittest.TestCase):
             self.rotate()
         self.assertEqual(self.deleted, [])
 
-    def test_requires_measured_stage_and_experiment_for_failure_to_advance(self):
+    def test_requires_measured_stage_and_experiment_to_advance(self):
         with tempfile.TemporaryDirectory() as scratch:
             packet = Path(scratch)
             result = packet/'experiment/result.json'
             result.parent.mkdir()
             result.write_text('{"verdict":"FAIL"}')
-            self.assertFalse(actors.scored_failure(packet))
+            self.assertFalse(actors.scored_point(packet))
             stage = packet/'load/result.json'
             stage.parent.mkdir()
-            stage.write_text('{"verdict":"UNMEASURED"}')
-            self.assertFalse(actors.scored_failure(packet))
             stage.write_text('{"verdict":"FAIL"}')
-            self.assertTrue(actors.scored_failure(packet))
+            self.assertTrue(actors.scored_point(packet))
 
 
 class ScoredPoint(unittest.TestCase):

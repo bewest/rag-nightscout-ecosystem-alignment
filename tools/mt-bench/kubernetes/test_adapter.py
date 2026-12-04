@@ -368,12 +368,25 @@ class Adapter(unittest.TestCase):
             detail = json.loads((directory / setup['firstFrameEvidence']).read_text())
             self.assertEqual((detail['status'], detail['code']), (setup['status'], setup['code']))
             self.assertEqual([(row['tenant'], row['owner'], row['firstSocket']) for row in detail['tenants']],
-                             [(A, 0, 0), (B, 3, 1)])
+                             [(A, 0, 0), (B, 1, 1)])
             self.assertGreaterEqual(detail['tenants'][0]['initialFirstFrameMs'][0], 0)
             self.assertEqual(detail['tenants'][1]['initialFirstFrameMs'], [None])
             self.assertEqual([(owner['requested'], owner['initialFirstFrames']) for owner in detail['byOwner']],
-                             [(1, 1), (0, 0), (0, 0), (1, 0)])
+                             [(1, 1), (1, 0)])
             self.assertFalse((directory/'.window').exists())
+
+    def test_probe_refuses_a_slice_that_owns_no_followed_tenant_before_any_socket(self):
+        # probe-cover.cjs: every realtime slice is in the probe rotation by construction; a slice owning no followed
+        # served tenant could only score UNMEASURED, so the probe refuses before viewer setup.
+        with tempfile.TemporaryDirectory() as name:
+            directory = Path(name)
+            target = directory / 'probe.cjs'
+            k.generate_probe(target)
+            result = subprocess.run(['node', str(HERE/'probe.test.cjs'), str(target), 'uncovered-slice'],
+                                    capture_output=True, text=True, timeout=15)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('M7_PROBE_SLICE_UNCOVERED:1,2', result.stderr)
+            self.assertFalse((directory/'probe.json').exists())
 
     def test_native_finite_process_control_and_restore(self):
         self.assertEqual(execute.finite(self.c,[sys.executable,'-c',"print('green')"],seconds=2).strip(),b'green')

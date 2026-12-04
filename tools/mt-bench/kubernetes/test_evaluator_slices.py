@@ -214,9 +214,9 @@ class SliceRule(unittest.TestCase):
             self.assertEqual(sum(len(v) for v in shares.values()), len(ids), count)
             for ordinal, service in enumerate(services):
                 self.assertEqual(shares[service], [t for t in ids if k.evaluator_progress.bucket(t, count) == ordinal], (count, service))
-        # One service more than the bound is not a roster the reader accepts.
+        # One service more than core's slice limit is not a roster the reader accepts.
         with self.assertRaises(k.evaluator_progress.Refused):
-            k.evaluator_progress.partition(k.evaluator_services(33), ids)
+            k.evaluator_progress.partition(k.evaluator_services(1025), ids)
 
     def test_partition_covers_each_id_once_and_k1_asks_everyone(self):
         ids = sorted(CORE_BUCKETS)
@@ -280,24 +280,24 @@ class Progress(unittest.TestCase):
 
 
 class Bound(unittest.TestCase):
-    @unittest.skipUnless(os.environ.get('NS_DEPLOY_DIR'), 'NS_DEPLOY_DIR unset: the deploy tree holds the bound')
-    def test_progress_reader_bound_equals_the_deploy_bound(self):
-        # One evaluator K bound: deploy bindings/compose/multitenant/evaluator-workers.js MAX_WORKERS
-        # (its own tests hold the Kubernetes assert and input schema to it).
-        module = Path(os.environ['NS_DEPLOY_DIR'])/'bindings/compose/multitenant/evaluator-workers.js'
-        value = subprocess.run(['node', '-e', 'process.stdout.write(String(require(process.argv[1]).MAX_WORKERS))', str(module)],
+    @unittest.skipUnless(os.environ.get('NS_TEST_CORE'), 'NS_TEST_CORE unset: the core tree holds the bound')
+    def test_progress_reader_bound_equals_core_slice_limit(self):
+        # K follows the inputs (C5(6), 2026-12-04): the one bound is core's slice limit, lib/pool-membership/slice.js MAX_MEMBERS.
+        module = Path(os.environ['NS_TEST_CORE'])/'lib/pool-membership/slice.js'
+        value = subprocess.run(['node', '-e', 'process.stdout.write(String(require(process.argv[1]).MAX_MEMBERS))', str(module)],
                                check=True, capture_output=True, text=True).stdout
         self.assertEqual(int(value), k.evaluator_progress.POLICY['maxInstances'])
 
 
 class ProgressRoster(unittest.TestCase):
-    def test_compose_names_cover_1_to_32_and_refuse_beyond(self):
+    def test_compose_names_cover_1_to_the_slice_limit_and_refuse_beyond(self):
         ordinal = k.evaluator_progress.service_ordinal
-        self.assertEqual([ordinal(s) for s in ('evaluator', 'evaluator-2', 'evaluator-20', 'evaluator-32')], [0, 1, 19, 31])
-        for bad in ('evaluator-1', 'evaluator-33', 'evaluator-02', 'evaluator-0'):
+        self.assertEqual([ordinal(s) for s in ('evaluator', 'evaluator-2', 'evaluator-20', 'evaluator-32', 'evaluator-64', 'evaluator-1024')],
+                         [0, 1, 19, 31, 63, 1023])
+        for bad in ('evaluator-1', 'evaluator-1025', 'evaluator-02', 'evaluator-0'):
             with self.assertRaises(k.evaluator_progress.Refused):
                 ordinal(bad)
-        self.assertEqual(k.evaluator_progress.POLICY['maxInstances'], 32)
+        self.assertEqual(k.evaluator_progress.POLICY['maxInstances'], 1024)
 
 
 class SeedAndFixtureK(unittest.TestCase):
