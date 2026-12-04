@@ -447,7 +447,7 @@ restore and node loss leave the capacity run").*
      of them at once. Labs may run K 1; the binding does not refuse it.
    - Each role's density comes from the capacity model's per-operation costs and the workload mix, refitted from
      every campaign. A join that lowers cost per cycle re-measures it.
-   - **PostgreSQL node** (*proposed 2026-12-04, not ratified*): the tier's database node holds the tier's tenants when
+   - **PostgreSQL node** (*ratified 2026-12-04, maintainer*): the tier's database node holds the tier's tenants when
      the predicted PostgreSQL CPU at planned peak (1.5 × steady) is at most 0.8 of the node's vCPU on the slowest
      planned node class.
      - **Steady figure:** tenants × the measured per-tenant PostgreSQL cost for the workload mix, at that class's cost
@@ -458,6 +458,10 @@ restore and node loss leave the capacity run").*
      - **Memory** does not size the node at fixture scale; at production age it is open.
      - Like K, this sets provisioning only, never fails a run, and is refitted from every campaign and from the first
        operator's observed use.
+     - *Basis:* PG-SCALE 2B/2C (10k on Xeon 8168: 6.5–8.5 cores steady, 9.7–12.7 at planned peak, 0.61–0.80 of 16
+       vCPU; 8 vCPU fails 10k and holds 5k). Common practice is consistent and less conservative: managed-database
+       guidance alarms on, or upsizes at, sustained CPU above about 80 % and ties sustained 70–90 % to degradation.
+       This rule keeps steady load at or below about 53 % so spikes (checkpoints, cohort loads) have room.
    - The level sets provisioning only and never fails a run.
    - K changes only by a planned restart.
 4. **Readiness and the run sequence.**
