@@ -481,6 +481,14 @@ restore and node loss leave the capacity run").*
        the fix. Volume snapshots are built only if repeated runs make restores the cost that matters.
      - Prerequisites before spend: a workstation measurement of the restore's peak disk use under the paid settings,
        the prepaid shake-out of the candidate's image passing C5(1), and a paid dry run.
+     - *Shake-out venue* (*proposed 2026-12-04, not ratified*): the candidate's shake-out may run on kind when, since
+       the last candidate whose shake-out passed C5(1) on prepaid, only product code changed. Changes to the harness
+       (controller, launcher, runner), the deploy binding, the case shape or the storage and restore path count as
+       more than product code. A schema migration counts as product code; the paid run's restore stage is where it
+       first meets DigitalOcean storage.
+       - The kind shake-out uses the candidate's own image and the scorer's C5(1) gates.
+       - Kind latency figures are not compared with prepaid or paid ones: kind shares the workstation's CPU.
+       - The paid dry run is still required.
      There is no node-loss run: node loss is reported, not gated (C5(6)).
    - **Sizing inputs, not separate qualification:** the round-5 labs (L-DEEP, L-COH, L-RTPROF, L-RTK6, L-EVD) and
      the K5 rerun.
