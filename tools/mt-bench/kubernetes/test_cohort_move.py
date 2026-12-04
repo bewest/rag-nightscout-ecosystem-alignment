@@ -157,6 +157,16 @@ class Throughput(unittest.TestCase):
         frames = out['servedFrames']
         self.assertEqual(frames['insideLoad'], {'n': 2, 'p95Ms': 130_000, 'p50Ms': 900})
         self.assertEqual(frames['outsideLoad'], {'n': 2, 'p95Ms': 400, 'p50Ms': 300})
+        self.assertEqual(out['statusDuringLoad'], {'verdict': 'UNMEASURED', 'reason': 'no status reads during the load'})
+
+    def test_status_during_the_load_is_summarized(self):
+        polls = [{'t': 60_000, 'ms': 40, 'code': 200, 'loaded': 0, 'running': 1}, {'t': 120_000, 'ms': 35, 'code': 200, 'loaded': 1, 'running': 1},
+                 {'t': 180_000, 'ms': 30_001, 'code': 'TimeoutError'}, {'t': 240_000, 'ms': 50, 'code': 200, 'loaded': 2, 'running': 0}]
+        self.assertEqual(cm.status_during_load(polls), {'verdict': 'OBSERVED', 'reads': 4, 'answered': 3, 'failed': {'TimeoutError': 1},
+                                                         'p50Ms': 40, 'p95Ms': 50, 'maxMs': 50, 'loadedFirst': 0, 'loadedLast': 2,
+                                                         'readsShowingRunning': 2})
+        self.assertEqual(cm.status_during_load([])['verdict'], 'UNMEASURED')
+        self.assertEqual(cm.status_during_load(None)['verdict'], 'UNMEASURED')
 
     def test_missing_evidence_is_unmeasured_never_green(self):
         with tempfile.TemporaryDirectory() as d:
