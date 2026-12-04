@@ -14,6 +14,7 @@ import subprocess
 import tempfile
 import time
 
+from evidence_store import BACKOFF   # the harness's one back-off
 import kube_adapter as k
 import scheduling
 import workload_runtime
@@ -29,6 +30,11 @@ TRACE_CHUNK_BYTES = 8 * 1024**2
 # marker. Allow the full 100-byte run marker and space for diagnostics.
 BYTES_PER_WRITE = 512
 EVENT_LOG_OVERHEAD = 64 * 1024
+# The node taints a control-plane loss puts on a node. With the cluster's default 300 s tolerations the pod is deleted
+# while its node is away, and its kubelet kills it, emptyDir and all, when the node returns (DEEP-COHORT attempt 2: the
+# node was away ~28 min and came back without a reboot). The pod tolerates them up to the Job deadline, which still ends it.
+NODE_AWAY_TAINTS = ('node.kubernetes.io/not-ready', 'node.kubernetes.io/unreachable')
+NODE_LOST = 'K8S_NATIVE_LOAD_NODE_LOST'
 
 
 def publication_selection(selection):
@@ -147,6 +153,9 @@ def decorate(c, job, secret, receipt, script, *, exporter_resources, shell_contr
         exporter['env'] = [{'name': 'NS_PUBLICATION_ROOT', 'value': '/publication'},
                            {'name': 'NS_PUBLICATION_POD_UID', 'valueFrom': {'fieldRef': {'fieldPath': 'metadata.uid'}}}]
     pod['containers'].append(exporter)
+    pod['tolerations'] = pod.get('tolerations', []) + [
+        {'key': key, 'operator': 'Exists', 'effect': 'NoExecute', 'tolerationSeconds': receipt['activeDeadlineSeconds']}
+        for key in NODE_AWAY_TAINTS]
     # This is disposable local Pod storage; requests/limits and the full new Pod
     # must still enter the operating owner's fit/quota admission.
     pod['volumes'].append({'name': 'artifacts', 'emptyDir': {'sizeLimit': str(sum(files.values()) + 4096)}})
@@ -244,12 +253,50 @@ def copy_artifact(kube, command, target, size, namespace, remaining, range_bytes
         os.link(stream.name, target)
 
 
+def node_away(kube, pod):
+    """True when the load pod's node is gone or not Ready, so its emptyDir cannot be read. An unanswered read is False."""
+    node = ((pod or {}).get('spec') or {}).get('nodeName')
+    if not node:
+        return False
+    try:
+        raw = kube.call(['get', 'node', node, '--ignore-not-found', '-o', 'json'], timeout=10)
+    except Exception:
+        return False
+    raw = raw.decode() if isinstance(raw, bytes) else raw
+    if not raw.strip():
+        return True
+    conditions = json.loads(raw).get('status', {}).get('conditions', [])
+    return not any(row.get('type') == 'Ready' and row.get('status') == 'True' for row in conditions)
+
+
+# Ends of an export that a node that is away explains (node_away), reported as NODE_LOST instead.
+AWAY_ENDS = {'K8S_NATIVE_LOAD_EXPORT_DEADLINE', 'K8S_NATIVE_LOAD_EXPORT_LIFETIME_UNMEASURED',
+             'K8S_NATIVE_LOAD_EXPORTER_FAILED', 'K8S_OBSERVATION_LOST'}
+
+
 def capture(kube, c, wanted, out, receipt, *, clock=time, failures=None, private_data=None):
     """Writer exit -> bounded exec read -> ack -> Job completion.
 
     No terminal-log artifact fallback, upload service or indefinitely waiting
     sidecar. The Job deadline also fences an interrupted controller's exporter.
+
+    A node that is away for a while (lost the control plane, then returned) costs time, not the files: the pod tolerates
+    it up to the Job deadline (decorate), and each exec read is asked again while the same pod and exporter are there.
+    A pod that is gone, or a node still away at the deadline, ends the export; when the node is gone or not Ready the
+    reason is NODE_LOST (C5(6): node loss is reported, not gated), UNMEASURED.
     """
+    seen = {}
+    try:
+        return _capture(kube, c, wanted, out, receipt, clock, failures, private_data, seen)
+    except k.Refused as error:
+        if str(error) in AWAY_ENDS and node_away(kube, seen.get('pod')):
+            receipt['nodeLost'] = {'node': seen['pod']['spec']['nodeName'], 'end': str(error)}
+            k.write(Path(out)/'native-load.json', receipt)
+            raise k.Refused(NODE_LOST, 'UNMEASURED') from error
+        raise
+
+
+def _capture(kube, c, wanted, out, receipt, clock, failures, private_data, seen):
     import native_load as n
     import driver_accounting as driver
     out = Path(out)
@@ -282,6 +329,8 @@ def capture(kube, c, wanted, out, receipt, *, clock=time, failures=None, private
     while True:
         remaining()
         row = pod_read()
+        # backoffLimit 0: no replacement comes, and the emptyDir went with the pod.
+        k.need(row is not None or pod is None, 'NATIVE_LOAD_EXPORT_LIFETIME_UNMEASURED', 'UNMEASURED')
         if row is not None:
             k.owned(c, row)
             k.need(k.subset(wanted['spec']['template']['metadata']['labels'],row['metadata'].get('labels',{})),
@@ -289,7 +338,7 @@ def capture(kube, c, wanted, out, receipt, *, clock=time, failures=None, private
             ref = k.controller(row)
             k.need(ref.get('uid') == job['metadata']['uid'] and ref.get('kind') == 'Job'
                    and ref.get('name') == 'k6', 'NATIVE_LOAD_POD_CONTROLLER')
-            pod = row
+            pod = seen['pod'] = row
             placement = scheduling.outcome(row)
             retry_event = placement['placement'] == 'Unschedulable' and clock.monotonic() >= next_event_read
             if placement['placement'] != last_placement or retry_event:
@@ -328,6 +377,27 @@ def capture(kube, c, wanted, out, receipt, *, clock=time, failures=None, private
     check_namespace()
     name, pod_uid = pod['metadata']['name'], pod['metadata']['uid']
     command = ['exec', name, '-c', 'artifact-exporter', '--', 'node', '/inputs/native-artifacts.cjs']
+    def exporter_there():
+        current = pod_read()
+        k.need(current is not None and current['metadata']['uid'] == pod_uid,
+               'NATIVE_LOAD_EXPORT_LIFETIME_UNMEASURED', 'UNMEASURED')
+        states = {s['name']: s for s in current.get('status', {}).get('containerStatuses', [])}
+        k.need('terminated' not in states.get('artifact-exporter', {}).get('state', {}),
+               'NATIVE_LOAD_EXPORTER_FAILED', 'UNMEASURED')
+    class Reader:
+        """Exec reads asked again (BACKOFF, doubling) while the same pod and exporter are there, to the deadline."""
+        @staticmethod
+        def call(args, *, timeout, **options):
+            pause = BACKOFF[0]
+            while True:
+                try:
+                    return kube.call(args, timeout=min(timeout, remaining()), **options)
+                except Exception as error:
+                    if isinstance(error, k.Refused) and str(error) != 'K8S_OBSERVATION_LOST':
+                        raise
+                    exporter_there()
+                    clock.sleep(min(pause, remaining()))
+                    pause = min(BACKOFF[1], pause * 2)
     raw = None
     while raw is None:
         remaining()
@@ -336,12 +406,7 @@ def capture(kube, c, wanted, out, receipt, *, clock=time, failures=None, private
         try:
             raw = kube.call(command + ['manifest'], namespace=ns, timeout=min(20, remaining()))
         except Exception:
-            current = pod_read()
-            k.need(current is not None and current['metadata']['uid'] == pod['metadata']['uid'],
-                   'NATIVE_LOAD_EXPORT_LIFETIME_UNMEASURED', 'UNMEASURED')
-            states = {s['name']: s for s in current.get('status', {}).get('containerStatuses', [])}
-            k.need('terminated' not in states.get('artifact-exporter', {}).get('state', {}),
-                   'NATIVE_LOAD_EXPORTER_FAILED', 'UNMEASURED')
+            exporter_there()
             clock.sleep(min(.5, remaining()))
     raw = raw.encode() if isinstance(raw, str) else raw
     k.need(len(raw) <= 16384, 'NATIVE_LOAD_MANIFEST_BOUND', 'UNMEASURED')
@@ -356,7 +421,7 @@ def capture(kube, c, wanted, out, receipt, *, clock=time, failures=None, private
         expected = meta['files'][filename]
         k.need(type(expected.get('bytes')) is int and 0 < expected['bytes'] <= maximum,
                'NATIVE_LOAD_ARTIFACT_BOUND', 'UNMEASURED')
-        copy_artifact(kube, command, out / filename, expected['bytes'], ns, remaining, range_bytes)
+        copy_artifact(Reader, command, out / filename, expected['bytes'], ns, remaining, range_bytes)
     limits = (out / 'file-limits.txt').read_text()
     match = re.search(r'^Max file size\s+([0-9]+)\s+([0-9]+)\s+bytes\s*$', limits, re.M)
     k.need(match and int(match[1]) == int(match[2]) == receipt['fileLimitBytes'], 'NATIVE_LOAD_FILE_LIMIT_UNPROVEN')
