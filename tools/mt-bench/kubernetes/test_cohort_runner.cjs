@@ -65,3 +65,17 @@ test('enroll still refused after the attempts: no load is sent', async t => {
     assert.equal(up.seen.filter(r => r.url === '/v1/migration/cohort/load').length, 0);
   } finally { await up.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+// A transport failure without its own code (global fetch's TypeError) keeps its cause's code, not a bare MOVE_FAILED
+// (DEEP-COHORT a3: UND_ERR_HEADERS_TIMEOUT at 300 s was recorded as MOVE_FAILED).
+test('a load failure keeps error.cause.code', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cohort-runner-'));
+  try {
+    fs.writeFileSync(path.join(dir, 'plan.json'), JSON.stringify({ cohort: 'c', tenants: [] }));
+    const move = { httpPost: () => async () => ({ status: 200, body: {} }),
+      move: async (plan, { load }) => { if (load !== false) throw new TypeError('fetch failed', { cause: { code: 'UND_ERR_HEADERS_TIMEOUT' } }); } };
+    const out = await runner.run({ env: { COHORT_PLAN: path.join(dir, 'plan.json'), NS_MOVE_ADMIN_URL: 'http://127.0.0.1:9' },
+      move, fetchImpl: async () => { throw new Error('status unavailable'); }, sleep: async () => {}, log: () => {} });
+    assert.deepEqual(out.load, { ok: false, code: 'UND_ERR_HEADERS_TIMEOUT' });
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

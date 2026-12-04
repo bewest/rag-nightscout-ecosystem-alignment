@@ -46,7 +46,7 @@ async function run ({ env = process.env, move = require(MOVE), fetchImpl = globa
       await sleep(pause);
     }
   }
-  try { await move.move(plan, { post, log }); out.load = { ok: true }; } catch (error) { out.load = { ok: false, code: error.code || 'MOVE_FAILED' }; }
+  try { await move.move(plan, { post, log }); out.load = { ok: true }; } catch (error) { out.load = { ok: false, code: error.code || error.cause?.code || 'MOVE_FAILED' }; }
   out.loadEndedAtMs = now();
   try {
     const res = await fetchImpl(new URL('/v1/migration/status?cohort=' + encodeURIComponent(plan.cohort), admin), { signal: AbortSignal.timeout(60000) });
