@@ -18,8 +18,9 @@ Pod and harness commit, with the catch-up starting when this run's evaluators st
 
 The catalogue entry's key is the data spec (fixture_catalog.key) with a per-candidate seed name (`seed`), so a snapshot
 never serves another candidate and never collides with a seeded fixture. A first run refuses when its candidate already
-has an entry (name it with `from`, or retire it first). `retire` ends one: fixture_copy.delete on its contents (the CSI
-driver deletes the provider snapshots), then the two catalogue objects.
+has an entry (name it with `from`, or retire it first). A capture ends in the cluster: the controller registers it with a
+retirement Job (snapshot_retire.py) that deletes its contents (the CSI driver deletes the provider snapshots) and the two
+catalogue objects when the window ends. The workstation keeps a fallback and check (`arm_retire_timer`).
 
 Not here, on purpose (lane D, alignment 3c6f5dc846): no restore-only qualification case, no export or import of the
 capture to the workstation, no premade-partition window (inside the 24 h clinical window for any premadeDays >= 1), no
@@ -29,7 +30,6 @@ import hashlib
 import json
 from pathlib import Path
 import re
-import sys
 
 import fixture_copy
 
@@ -171,14 +171,6 @@ def receipt(manifest, uids, source, evaluator_start_ms, timings):
                           'catchupStartBasis': 'latest evaluator container start of this run', **timings})
 
 
-def retire(k, directory, digest, until, control_ns='bench-control'):
-    """End one rerun snapshot: Delete policy on its contents and delete them (fixture_copy.delete), then the catalogue
-    ConfigMap and Secret."""
-    result = fixture_copy.delete(k, directory, until)
-    k(['-n', control_ns, 'delete', 'configmap,secret', 'fixture-' + digest, '--ignore-not-found=true'])
-    return dict(result, catalogObjectsDeleted='fixture-' + digest)
-
-
 def prespend(m, get_json, now_s, run_seconds, control_ns='bench-control'):
     """Before a paid launcher spends: a campaign that names a snapshot (`from`) finds it in the in-cluster catalogue,
     for this candidate and fixture image, inside the window over the run it is about to buy (the controller asks the same
@@ -205,19 +197,20 @@ def prespend(m, get_json, now_s, run_seconds, control_ns='bench-control'):
 
 TIMER_PREFIX = 'nightscout-rerun-retire-'
 TIMER_FLOOR_SECONDS = 300
+FALLBACK_SECONDS = 3600   # after the window's end: the cluster's Job has had its turn and its retries
 
 
 def arm_retire_timer(published, context, harness, kubectl, cmd, now_s):
-    """A retained snapshot stops billing without anyone remembering it: a Persistent user timer (the pattern of
-    paid-launcher/fleet.py arm) runs `rerun_snapshot.py retire` when its window ends (24 h after the first run's restore
-    anchor; at least TIMER_FLOOR_SECONDS from now, since a calendar time already past never fires). A rerun that consumes
-    the snapshot leaves it in place. An already active timer for the same catalogue digest is kept (verify-close may run
+    """The workstation's fallback and check for the cluster's retirement Job (snapshot_retire.py): a Persistent user
+    timer an hour after the window's end runs the same idempotent retire through kubectl, and its journal reports what
+    it found (`already-retired` when the Job did its job). At least TIMER_FLOOR_SECONDS from now, since a calendar time
+    already past never fires. An already active timer for the same catalogue digest is kept (verify-close may run
     again). `cmd(argv)` returns stdout text; `kubectl` is the absolute path the timer's PATH needs."""
     import datetime as dt
     digest = published['catalogDigest']
     need(re.fullmatch(r'[0-9a-f]{16}', digest) and NAME.fullmatch(context or ''), 'TIMER_INPUT')
     unit = TIMER_PREFIX + digest
-    at = max(published['eligibleThroughUnixMs'] / 1000, now_s + TIMER_FLOOR_SECONDS)
+    at = max(published['eligibleThroughUnixMs'] / 1000 + FALLBACK_SECONDS, now_s + TIMER_FLOOR_SECONDS)
     when = dt.datetime.fromtimestamp(at, dt.timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')
     record = {'unit': unit + '.timer', 'onCalendar': when, 'action': ['retire', digest, context]}
 
@@ -230,32 +223,6 @@ def arm_retire_timer(published, context, harness, kubectl, cmd, now_s):
         return dict(record, status='ALREADY_ARMED')
     cmd(['systemd-run', '--user', '--unit=' + unit, '--on-calendar=' + when, '--timer-property=AccuracySec=1s',
          '--timer-property=Persistent=true', '--setenv=PATH=' + str(Path(kubectl).parent) + ':/usr/bin:/bin',
-         '/usr/bin/python3', '-B', str(Path(harness) / 'rerun_snapshot.py'), 'retire', digest, context])
+         '/usr/bin/python3', '-B', str(Path(harness) / 'snapshot_retire.py'), 'retire', digest, context])
     need(active(), 'TIMER_NOT_ACTIVE')
     return dict(record, status='ARMED')
-
-
-def main(argv):
-    """retire DIGEST CONTEXT: sync the in-cluster catalogue to a private scratch directory and retire one entry."""
-    import subprocess
-    import tempfile
-    import time
-    if len(argv) != 3 or argv[0] != 'retire' or not re.fullmatch(r'[0-9a-f]{16}', argv[1]):
-        raise SystemExit('retire CATALOG_DIGEST KUBE_CONTEXT')
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'm7-joined'))
-    import campaign
-
-    def k(args, body=None):
-        return subprocess.run(['kubectl', '--context', argv[2], *args], input=json.dumps(body).encode() if body else None,
-                              check=True, capture_output=True, timeout=180).stdout
-    with tempfile.TemporaryDirectory() as scratch:
-        root = Path(scratch) / 'catalog'
-        campaign.sync_catalog(k, root)
-        directory = root / 'kubernetes' / argv[1]
-        need(directory.is_dir(), 'NOT_IN_CATALOG')
-        need(json.loads((directory / fixture_copy.MANIFEST).read_bytes()).get('rerun'), 'NOT_A_RERUN_SNAPSHOT')
-        print(json.dumps(retire(k, directory, argv[1], time.time() + 300), indent=2))
-
-
-if __name__ == '__main__':
-    main(sys.argv[1:])

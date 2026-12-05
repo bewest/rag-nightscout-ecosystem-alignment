@@ -789,10 +789,12 @@ class StandardRunner:
 
     def publish_capture(self, rid, directory, target):
         """Register a finished capture in the in-cluster catalogue (bench-control, no campaign label: it outlives the
-        campaign and ends with `rerun_snapshot.py retire`). The record in the evidence names no Secret."""
+        campaign) with its retirement Job (snapshot_retire.py), which ends it at its window's end in the cluster. The
+        record in the evidence names no Secret."""
         import fixture_catalog
         import fixture_copy
         import rerun_snapshot
+        import snapshot_retire
         out = directory / 'runtime' / rerun_snapshot.PUBLISHED
         out.parent.mkdir(mode=0o700, exist_ok=True)
         if not (Path(target['directory']) / fixture_copy.MANIFEST).is_file():
@@ -801,9 +803,11 @@ class StandardRunner:
         try:
             digest = fixture_catalog.digest(target['key'])
             record = rerun_snapshot.catalog_record(target['directory'], rid)
-            for obj in catalog_objects(digest, {'key': target['key']}, record):
+            retire = snapshot_retire.job(digest, record['identity']['fixtureId'])
+            for obj in catalog_objects(digest, {'key': target['key']}, record) + (retire,):
                 self.call(['apply', '-f', '-'], json.dumps(obj))
-            out.write_bytes(jdump({'status': 'PUBLISHED', 'catalogDigest': digest, **record['identity']}))
+            out.write_bytes(jdump({'status': 'PUBLISHED', 'catalogDigest': digest, 'retireJob': retire['metadata']['name'],
+                                   **record['identity']}))
         except Exception as error:   # an aid to a rerun, never the run's verdict
             out.write_bytes(jdump({'status': 'FAILED', 'code': type(error).__name__}))
 
