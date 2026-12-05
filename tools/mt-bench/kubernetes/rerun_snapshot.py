@@ -12,8 +12,7 @@ A later run names the first run's id, `rerunSnapshot: {snapshotClass, from}`, an
 restored as it was taken and the candidate's own bootstrap (the provision Job, which runs after the claims are restored)
 applies whatever migrations the snapshot's database lacks; a migration that cannot apply fails there, loudly (forward
 fixtures, 2026-12-05). The lookup (`named`) finds the catalogue entry by that id; `choose` reports the history's age at
-launch and whether it is past the old 24 h mark (populated_history.eligible_through_ms), and refuses nothing for it
-(maintainer ruling 2026-12-05). The run then restores the four claims from the snapshot through fixture_copy's ordinary restore
+launch and refuses nothing for it (maintainer ruling 2026-12-05). The run then restores the four claims from the snapshot through fixture_copy's ordinary restore
 path instead of the COPY Job, and its restore receipt (`receipt`) is the first run's, bound to this run's namespace,
 PostgreSQL Pod and source, with the catch-up starting when this run's evaluators start and the restore stage reported as
 `from-snapshot` with its own time (T4, C5(2)). The receipt names the snapshot's candidate as a fact (`snapshot.capturedSource`,
@@ -82,13 +81,10 @@ def key(data_key, candidate):
 
 
 def window(history, now_ms):
-    """The restored history's age at launch, reported and never refused (maintainer ruling 2026-12-05); `pastOldWindow`
-    is true when it is past the old 24 h mark (an older start is a catch-up). `eligibleThroughUnixMs` is the snapshot's
-    retire time (catalog_record)."""
-    import populated_history
-    through = populated_history.eligible_through_ms(history)
-    return {'restoreAnchorUnixMs': history['anchorUnixMs'], 'eligibleThroughUnixMs': through,
-            'ageSecondsAtLaunch': round((now_ms - history['anchorUnixMs']) / 1000, 1), 'pastOldWindow': now_ms > through}
+    """The restored history's age at launch, reported and never refused (maintainer ruling 2026-12-05; an older start
+    is a catch-up). The snapshot's retire time is a separate matter (RETIRE_HOLD_SECONDS, catalog_record)."""
+    return {'restoreAnchorUnixMs': history['anchorUnixMs'],
+            'ageSecondsAtLaunch': round((now_ms - history['anchorUnixMs']) / 1000, 1)}
 
 
 def named(entries, fixture_id):
@@ -149,13 +145,18 @@ def finish(k, namespace, run_id, target, fields, until):
     return fixture_copy.capture(k, namespace, run_id, target, {'items': []}, fields, until)
 
 
+# A retained snapshot costs storage; it is retired this long after capture. A cost hold on a workstation timer, not a
+# clinical rule.
+RETIRE_HOLD_SECONDS = 24 * 3600
+
+
 def catalog_record(directory, run_id):
-    import populated_history
+    import calendar
     manifest = fixture_copy.read_manifest(directory)
-    through = populated_history.eligible_through_ms(manifest['rerun']['restore']['history'])
+    retire_at = (calendar.timegm(time.strptime(manifest['capturedAt'], '%Y-%m-%dT%H:%M:%SZ')) + RETIRE_HOLD_SECONDS) * 1000
     return {'status': 'ready', 'directory': str(directory), 'builtAt': manifest['capturedAt'],
             'identity': {'fixtureId': manifest['fixtureId'], 'volumeSnapshotContents': manifest['seedContents'],
-                         'providerSnapshots': manifest['handles'], 'capturedBy': run_id, 'eligibleThroughUnixMs': through}}
+                         'providerSnapshots': manifest['handles'], 'capturedBy': run_id, 'retireAtUnixMs': retire_at}}
 
 
 def stage_seconds(stages, first, last):
@@ -211,7 +212,7 @@ RETRY_SECONDS = 300   # the pause before systemd restarts a failed attempt
 
 
 def arm_retire_timer(published, context, harness, kubectl, cmd, now_s, retry_seconds=RETRY_SECONDS):
-    """A Persistent user timer at the window's end runs snapshot_retire.py through kubectl. Its service is restarted on
+    """A Persistent user timer at the snapshot's retire time runs snapshot_retire.py through kubectl. Its service is restarted on
     failure after `retry_seconds` (exit 2, an error no retry cures, stops it), and each attempt records itself in the
     snapshot's state file for `status`. At least TIMER_FLOOR_SECONDS from now, since a calendar time already past never
     fires. A timer or service already running for the same catalogue digest is kept (verify-close may run again).
@@ -221,7 +222,7 @@ def arm_retire_timer(published, context, harness, kubectl, cmd, now_s, retry_sec
     digest = published['catalogDigest']
     need(re.fullmatch(r'[0-9a-f]{16}', digest) and NAME.fullmatch(context or ''), 'TIMER_INPUT')
     unit = TIMER_PREFIX + digest
-    at = max(published['eligibleThroughUnixMs'] / 1000, now_s + TIMER_FLOOR_SECONDS)
+    at = max(snapshot_retire.retire_at_ms(published) / 1000, now_s + TIMER_FLOOR_SECONDS)
     when = dt.datetime.fromtimestamp(at, dt.timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')
     record = {'unit': unit + '.timer', 'onCalendar': when, 'action': ['retire', digest, context]}
 
