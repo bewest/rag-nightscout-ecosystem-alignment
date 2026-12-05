@@ -708,7 +708,7 @@ class StandardRunner:
         fixture = self.s.get('fixture')
         capture = None
         if self.s.get('rerunSnapshot'):
-            prepared, capture = self.prepare_rerun(standard_case, rid, directory, profile, extra, deadline, options)
+            prepared, capture = self.prepare_rerun(standard_case, rid, directory, profile, extra, options)
         elif fixture:
             import fixture_catalog
             catalog = fixture_catalog.Catalog(sync_catalog(self.call, self.workdir_catalog(directory)))
@@ -751,9 +751,9 @@ class StandardRunner:
     def workdir_catalog(self, directory):
         return directory.parent / 'catalog'
 
-    def prepare_rerun(self, standard_case, rid, directory, profile, extra, deadline, options):
+    def prepare_rerun(self, standard_case, rid, directory, profile, extra, options):
         """rerun_snapshot.py: a first run (no `from`) restores fresh and captures at LOADED; a rerun restores the named
-        snapshot, of any candidate, inside its window. Returns (preparation, capture target or None)."""
+        snapshot, of any candidate. Returns (preparation, capture target or None)."""
         import fixture_catalog
         import fixture_copy
         import rerun_snapshot
@@ -771,7 +771,7 @@ class StandardRunner:
             key = record['key'] if record else key
         else:
             record = catalog.lookup(key, 'kubernetes')
-        mode, found = rerun_snapshot.choose(spec, record, time.time() * 1000, int(deadline - time.time()))
+        mode, found = rerun_snapshot.choose(spec, record, time.time() * 1000)
         common = dict(fresh_copy=fresh, stage_bounds=self.s.get('stageBounds'), **options)
         inputs = directory.parent / (rid + '.inputs')
         if mode == 'capture':

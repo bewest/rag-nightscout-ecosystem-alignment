@@ -272,7 +272,7 @@ class Grant(unittest.TestCase):
         parts = seeded['components']
         self.assertEqual((parts['write']['seconds'], parts['witness']['seconds'], parts['census']['seconds']), (4574, 60, 418))
         self.assertEqual((parts['census']['when'], seeded['beforeLoadSeconds'], seeded['seconds']), ('after load', 4634, 5052))
-        plan = budget.grant([profile(seedWriter='api-replay-v1')], 0, at=0, history={}, seed=seeded)
+        plan = budget.grant([profile(seedWriter='api-replay-v1')], 0, at=0, seed=seeded)
         self.assertEqual(plan['workSeconds'], 5052 + plan['points'][0]['seconds'])
         self.assertEqual(plan['seed'], seeded)
 

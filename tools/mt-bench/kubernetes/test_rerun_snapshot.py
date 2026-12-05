@@ -114,7 +114,7 @@ class RerunSnapshotTests(unittest.TestCase):
         record = catalog.lookup(key, 'kubernetes')
         self.assertEqual(record['identity']['fixtureId'], 'r6snap-ladder-a1')
         mode, found = rerun_snapshot.choose({'snapshotClass': 'do-block-storage', 'from': 'r6snap-ladder-a1'}, record,
-                                            self.now_ms, 3600)
+                                            self.now_ms)
         self.assertEqual(mode, 'restore')
         self.assertEqual(found['window']['eligibleThroughUnixMs'], self.anchor + populated_history.MAX_STALE_4W_MS)
         # The restore path's own check accepts the capture as a keyed restore of this case.
@@ -131,21 +131,23 @@ class RerunSnapshotTests(unittest.TestCase):
 
     def test_choose_refusals(self):
         spec = {'snapshotClass': 'do-block-storage'}
-        self.assertEqual(rerun_snapshot.choose(spec, None, self.now_ms, 3600), ('capture', None))
+        self.assertEqual(rerun_snapshot.choose(spec, None, self.now_ms), ('capture', None))
         key, target, _, _ = self.capture()
         record = {'directory': target['directory']}
         cases = [
-            (spec, record, 3600, 'EXISTS'),
-            (dict(spec, **{'from': 'r6snap-ladder-a1'}), None, 3600, 'MISSING'),
-            (dict(spec, **{'from': 'another-run-a1'}), record, 3600, 'REFERENCE'),
-            # The anchor is 2 h old: a run of 22 h + 1 s ends after the 24 h window.
-            (dict(spec, **{'from': 'r6snap-ladder-a1'}), record, 22 * 3600 + 1, 'OUTSIDE_WINDOW'),
+            (spec, record, 'EXISTS'),
+            (dict(spec, **{'from': 'r6snap-ladder-a1'}), None, 'MISSING'),
+            (dict(spec, **{'from': 'another-run-a1'}), record, 'REFERENCE'),
         ]
-        for spec_, record_, seconds, code in cases:
+        for spec_, record_, code in cases:
             with self.subTest(code), self.assertRaisesRegex(rerun_snapshot.Refused, 'K8S_RERUN_SNAPSHOT_' + code):
-                rerun_snapshot.choose(spec_, record_, self.now_ms, seconds)
-        mode, found = rerun_snapshot.choose(dict(spec, **{'from': 'r6snap-ladder-a1'}), record, self.now_ms, 22 * 3600)
+                rerun_snapshot.choose(spec_, record_, self.now_ms)
+        mode, found = rerun_snapshot.choose(dict(spec, **{'from': 'r6snap-ladder-a1'}), record, self.now_ms)
         self.assertEqual((mode, found['window']['ageSecondsAtLaunch']), ('restore', 7200.0))
+        self.assertFalse(found['window']['pastOldWindow'])
+        # History age at load entry is reported, never refused (maintainer ruling 2026-12-05): an anchor 30 h old.
+        mode, found = rerun_snapshot.choose(dict(spec, **{'from': 'r6snap-ladder-a1'}), record, self.now_ms + 28 * 3600_000)
+        self.assertEqual((mode, found['window']['ageSecondsAtLaunch'], found['window']['pastOldWindow']), ('restore', 108000.0, True))
         for bad in ({}, {'snapshotClass': 'x', 'other': 1}, {'snapshotClass': 'Bad_Class'}, {'snapshotClass': 'x', 'from': ''}):
             with self.subTest(bad), self.assertRaisesRegex(rerun_snapshot.Refused, 'CONFIGURATION'):
                 rerun_snapshot.validate(bad)
@@ -164,14 +166,13 @@ class RerunSnapshotTests(unittest.TestCase):
         self.assertEqual(report['history']['anchorUnixMs'], self.anchor)
         self.assertEqual((receipt['pendingAtMs'], receipt['restoreMode'], receipt['snapshot']['sourceLoadSeconds']),
                          (start, 'from-snapshot', 87.3))
-        # Live window (maintainer ruling 2026-12-04 (execution log): the 24 h bound is judged at load entry, not at the run's end): a rerun that ends after it is admitted; the same receipt loaded a day after the
-        # first restore is refused.
+        # History age at load entry is reported, never refused (maintainer ruling 2026-12-05).
         through = populated_history.eligible_through_ms(receipt['history']) / 1000
         fresh_copy.loaded(receipt, self.fresh, profile, source, ('rerun-ns', 'rerun-pg'), through + 86400,
                           clock=lambda: self.now_ms / 1000)
-        with self.assertRaisesRegex(ValueError, 'OUTSIDE_CLINICAL_WINDOW'):
-            fresh_copy.loaded(receipt, self.fresh, profile, source, ('rerun-ns', 'rerun-pg'), through + 3600,
-                              clock=lambda: through + 1)
+        late = fresh_copy.loaded(receipt, self.fresh, profile, source, ('rerun-ns', 'rerun-pg'), through + 3600,
+                                 clock=lambda: through + 1)
+        self.assertGreater(late['anchorAgeMs'], populated_history.MAX_STALE_4W_MS)
         self.assertIsNone(receipt['snapshot']['upgradeFrom'])
         self.assertEqual(receipt['snapshot']['capturedSource'], self.source)
         with self.assertRaisesRegex(rerun_snapshot.Refused, 'EVALUATOR_START'):
@@ -228,7 +229,7 @@ class RerunSnapshotTests(unittest.TestCase):
         self.assertNotIn('Env', runner.inspect(pg['reference'])['Config'])
         with patch.object(standard_case, 'prepare', prepare), \
                 patch.object(campaign.time, 'time', return_value=self.now_ms / 1000):
-            _, target = runner.prepare_rerun(standard_case, rid, work / rid, work / 'p.json', None, 10**10, options)
+            _, target = runner.prepare_rerun(standard_case, rid, work / rid, work / 'p.json', None, options)
             self.assertEqual(Path(target['directory']).parent, work / 'captures')   # outside <rid>.* evidence siblings
             self.assertIn('rerun_capture', seen)
             # The run's capture (as lifecycle.py finishes it), then the controller publishes it.
@@ -250,13 +251,11 @@ class RerunSnapshotTests(unittest.TestCase):
             rid2 = 'r6snap2-ladder-a1'
             (work / (rid2 + '.inputs')).mkdir()
             with self.assertRaisesRegex(rerun_snapshot.Refused, 'EXISTS'):
-                runner.prepare_rerun(standard_case, rid2, work / rid2, work / 'p.json', None, 10**10, options)
+                runner.prepare_rerun(standard_case, rid2, work / rid2, work / 'p.json', None, options)
             # The rerun names it and restores from it.
             m['standard']['rerunSnapshot']['from'] = rid
             seen.clear()
-            with self.assertRaisesRegex(rerun_snapshot.Refused, 'OUTSIDE_WINDOW'):
-                runner.prepare_rerun(standard_case, rid2, work / rid2, work / 'p.json', None, int(self.now_ms / 1000) + 23 * 3600, options)
-            runner.prepare_rerun(standard_case, rid2, work / rid2, work / 'p.json', None, int(self.now_ms / 1000) + 3600, options)
+            runner.prepare_rerun(standard_case, rid2, work / rid2, work / 'p.json', None, options)
         chosen = seen['fixture']
         self.assertEqual((chosen['mode'], chosen['rerun']['fixtureId'], chosen['lookup']), ('restore', rid, 'hit'))
         self.assertEqual(seen['fresh_copy'], self.fresh)
@@ -274,15 +273,14 @@ class RerunSnapshotTests(unittest.TestCase):
         app = {'imageId': self.candidate['appImageId'], 'core': self.candidate['coreCommit'], 'deploy': self.candidate['deployCommit']}
         m = {'standard': {'images': {'app': app, 'postgres': {'imageId': self.candidate['postgresImageId']}}, 'freshCopy': self.fresh,
                           'rerunSnapshot': {'snapshotClass': 'do-block-storage', 'from': 'r6snap-ladder-a1'}}}
-        record = rerun_snapshot.prespend(m, get_json, self.now_ms / 1000, 3600)
+        record = rerun_snapshot.prespend(m, get_json, self.now_ms / 1000)
         self.assertEqual((record['fixtureId'], record['catalogObject']), ('r6snap-ladder-a1', cm['metadata']['name']))
         self.assertTrue(all('secret' not in argv for argv in asked))   # the Secrets are never read before spend
-        with self.assertRaisesRegex(rerun_snapshot.Refused, 'OUTSIDE_WINDOW'):
-            rerun_snapshot.prespend(m, get_json, self.now_ms / 1000, 22 * 3600 + 1)
+        self.assertTrue(rerun_snapshot.prespend(m, get_json, self.now_ms / 1000 + 28 * 3600)['window']['pastOldWindow'])
         with self.assertRaisesRegex(rerun_snapshot.Refused, 'MISSING'):
-            rerun_snapshot.prespend(m, lambda argv: {'items': []}, self.now_ms / 1000, 3600)
+            rerun_snapshot.prespend(m, lambda argv: {'items': []}, self.now_ms / 1000)
         first = dict(m, standard=dict(m['standard'], rerunSnapshot={'snapshotClass': 'do-block-storage'}))
-        self.assertIsNone(rerun_snapshot.prespend(first, get_json, self.now_ms / 1000, 3600))
+        self.assertIsNone(rerun_snapshot.prespend(first, get_json, self.now_ms / 1000))
 
     def retirement_api(self):
         import snapshot_retire

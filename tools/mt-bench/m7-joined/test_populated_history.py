@@ -55,11 +55,12 @@ class History(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'M7_HISTORY_'):
                 self.fixture(verify_only=True)
             self.data = copy.deepcopy(healthy)
-        for clock in (self.anchor/1000-1, (self.anchor+h.LOOKBACK_MS-(h.ROWS-1)*h.STEP_MS)/1000):
-            with self.assertRaisesRegex(ValueError, 'OUTSIDE_CLINICAL_WINDOW'):
-                self.fixture(now=lambda: clock)
-        with self.assertRaisesRegex(ValueError, 'OUTSIDE_CLINICAL_WINDOW'):
-            self.fixture(until=time.time()+h.LOOKBACK_MS/1000)
+        with self.assertRaisesRegex(ValueError, 'ANCHOR_IN_FUTURE'):
+            self.fixture(now=lambda: self.anchor/1000-1)
+        # History age at load entry is reported, never refused (maintainer ruling 2026-12-05).
+        old = self.anchor + 30*3_600_000
+        self.assertEqual(self.fixture(now=lambda: old/1000, verify_only=True)['anchorAgeMs'], 30*3_600_000)
+        self.assertEqual(self.fixture(until=time.time()+h.LOOKBACK_MS/1000, verify_only=True)['seededBatches'], 0)
         self.assertEqual(self.fixture(verify_only=True)['seededBatches'], 0)
 
     def test_paired_snapshot_and_legacy(self):

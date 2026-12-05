@@ -99,8 +99,8 @@ def history_receipt(d, c, objects, client, plan_file, *, k, execute, history):
     until = k.timestamp(c['deadlines']['workUntil'])
     observed = int(time.time() * 1000)
     horizon = max(history.window(c['workload']) * 1000, int(until * 1000) - observed)
-    if not manifest['spec']['anchorUnixMs'] <= observed or observed + horizon > history.eligible_through_ms(manifest['spec']):
-        raise ValueError('Storage case is outside its shared clinical window')
+    if not manifest['spec']['anchorUnixMs'] <= observed:
+        raise ValueError('Storage case history is anchored in the future')
 
     def sql(query):
         return k.sql(d, c, objects, query, client, timeout=k.table_read_seconds(c))

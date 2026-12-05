@@ -328,11 +328,8 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
     source = frozen.source(intent)
     # Carry forward only the platform setup allowance, independently of the selected load duration.
     setup_allowance = env['workDeadlineSeconds'] - prior['profile']['phases']['workSeconds']
-    # The work grant is the sum of what the plan asks for (budget.py). It is refused here, offline, when it ends
-    # after the restored fixture stops being eligible or does not fit the controller's window.
-    restored = fixture is not None and fixture['mode'] == 'restore'
-    # A rerun is refused here when it would end after the first run's restored history leaves its clinical window.
-    restored_history = rerun['history'] if rerun else profile.get('history')
+    # The work grant is the sum of what the plan asks for (budget.py). It is refused here, offline, when it does not
+    # fit the controller's window.
     # A case that seeds its own history before load is granted the seed's writes and verification as well.
     if fresh_copy is not None:
         k.need(fixture is None or rerun, 'FRESH_COPY_SCOPE')
@@ -340,8 +337,7 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
         seeded = copy_fixture.grant(fresh_copy)
     else:
         seeded = budget.seed(profile) if fixture is None else None
-    plan = budget.grant(profiles, setup_allowance, at=time.time(), window_seconds=window_seconds,
-                        history=restored_history if restored else {}, seed=seeded)
+    plan = budget.grant(profiles, setup_allowance, at=time.time(), window_seconds=window_seconds, seed=seeded)
     k.write(output/'budget.json', plan)
     for refusal in plan['refusals']:
         raise k.Refused(refusal['code'], 'UNMEASURED')

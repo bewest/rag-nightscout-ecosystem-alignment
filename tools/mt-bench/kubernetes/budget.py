@@ -13,9 +13,9 @@ than the exchange needs; one viewer source cannot hold the sockets). Nothing her
 
 The measured inputs below came from the paid Candidate 5 ladder of 2026-11-24 (reproduced there, read here);
 each is a planning rate, not a product limit. A plan may override the catch-up deadline and windows, the
-JWT concurrency and the export allowance; the 24 h fixture staleness bound and the
-catch-up gate's 30 s confirmation window (decision catchup-gate-short-confirmation, 2026-11-25; 300 s before)
-are product-semantics inputs (populated_history.MAX_STALE_4W_MS, catchup_gate.DEFAULTS) and are only read here.
+JWT concurrency and the export allowance; the catch-up gate's 30 s confirmation window (decision
+catchup-gate-short-confirmation, 2026-11-25; 300 s before) is a product-semantics input (catchup_gate.DEFAULTS)
+and is only read here.
 The grant carries the gate's whole deadline; the window and poll interval are recorded beside it as its input.
 """
 import math
@@ -133,15 +133,6 @@ def point(profile):
             'seconds': sum(part['seconds'] for part in parts.values())}
 
 
-def eligibility_through(history):
-    """Epoch seconds after which a restored fixture is outside its clinical window, or None for a history
-    without an anchor. The bound itself is populated_history's."""
-    import populated_history as h
-    if not isinstance(history, dict) or type(history.get('anchorUnixMs')) is not int:
-        return None
-    return h.eligible_through_ms(history) / 1000
-
-
 def seed_documents(history, tenants):
     """Documents a fresh case writes before load, exact for the looping-v2 generator (its counts do not depend
     on the seed) and a looping tenant's count times the roster otherwise. None for a history that seeds nothing."""
@@ -193,26 +184,11 @@ def seed(profile, *, restored=False, writer=None, census_on_critical_path=None):
             'beforeLoadSeconds': before, 'seconds': sum(part['seconds'] for part in parts.values())}
 
 
-# A point's components before its load starts, in the order attach.py runs them.
-BEFORE_LOAD = ('attach', 'catchup', 'viewerPrime', 'jwtSetup')
-
-
-def load_entry(points, start):
-    """Epoch seconds by which the last of POINTS starts its load, the points run in order from START. The
-    fixture's clinical-window bound is judged here, not at the grant's end (maintainer ruling 2026-12-04)."""
-    entry = start
-    for row in points:
-        entry = start + sum(row['components'][name]['seconds'] for name in BEFORE_LOAD)
-        start += row['seconds']
-    return entry
-
-
-def grant(profiles, platform_seconds, *, at, history=None, window_seconds=None, startup_seconds=0, cleanup_seconds=None,
+def grant(profiles, platform_seconds, *, at, window_seconds=None, startup_seconds=0, cleanup_seconds=None,
           seed=None):
     """The native work grant for PROFILES started at AT (epoch seconds), and the reasons it cannot be honoured.
     SEED (from `seed`) is the first profile's own seeding, added to the platform allowance and the points.
-    HISTORY's clinical window is judged at the last point's load entry: the startup, the platform allowance and
-    the seed's part before load, every earlier point, then that point's components before load."""
+    The fixture's history age is not judged here (maintainer ruling 2026-12-05)."""
     points = [point(profile) for profile in profiles]
     work = sum(row['seconds'] for row in points) + platform_seconds + (seed['seconds'] if seed else 0)
     cleanup = max(profile.get('phases', {}).get('cleanupSeconds', 600) for profile in profiles) if cleanup_seconds is None else cleanup_seconds
@@ -221,14 +197,6 @@ def grant(profiles, platform_seconds, *, at, history=None, window_seconds=None, 
              'startsAt': at, 'workUntil': ends, 'refusals': []}
     if seed:
         value['seed'] = seed
-    through = eligibility_through(history if history is not None else profiles[0].get('history'))
-    if through is not None:
-        before = seed.get('beforeLoadSeconds', seed['seconds']) if seed else 0
-        entry = load_entry(points, at + startup_seconds + platform_seconds + before)
-        value.update(fixtureEligibleThrough=through, loadEntryBy=entry)
-        if entry > through:
-            value['refusals'].append({'code': 'K8S_GRANT_AFTER_FIXTURE_ELIGIBILITY',
-                                      'loadEntryAfterEligibilitySeconds': round(entry - through, 3)})
     if window_seconds is not None:
         value['controllerWindowSeconds'] = window_seconds
         if startup_seconds + work + cleanup > window_seconds:
