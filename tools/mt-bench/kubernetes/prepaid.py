@@ -538,6 +538,10 @@ def stop(case, out, context, sh, *, sleep=None, clock=None, store_env=None):
     r.store_env = store_env
     r.baseline = tuple(json.loads((Path(out)/'resume-state.json').read_text())['baseline'])
     record = {'case': case['name'], 'runId': r.run_id, 'steps': [], 'stopped': True}
+    # The controller objects the campaign created in bench-control and the cluster; the run never reached `close`.
+    import campaign
+    record['steps'].append('remove controller')
+    campaign.remove_controller(r.m, lambda argv: r.kube(*argv))
     left = retire(r, record, out)
     if left:
         raise Absent('NOT_ABSENT:' + ','.join(left))

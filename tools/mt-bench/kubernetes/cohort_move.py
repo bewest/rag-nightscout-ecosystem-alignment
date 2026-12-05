@@ -246,6 +246,11 @@ def throughput(load, window=None):
     if record.get('verdict') != 'OBSERVED' or not isinstance(result.get('loadStartedAtMs'), int):
         return {'verdict': 'UNMEASURED', 'reason': record.get('reason') or 'the cohort load did not start', 'jobState': record.get('jobState')}
     start, end = result['loadStartedAtMs'], result.get('loadEndedAtMs')
+    try:
+        plan = json.loads((load / 'cohort-plan.json').read_text())
+    except (OSError, ValueError):
+        plan = {}
+    days = {t.get('tenant'): t.get('historyDays') for t in plan.get('tenants') or [] if isinstance(t, dict)}
     rows = []
     for row in sorted(result.get('tenants') or [], key=lambda r: (r.get('loadAt') is None, r.get('loadAt') or 0)):
         rows.append(row)
@@ -257,6 +262,8 @@ def throughput(load, window=None):
                         # gap from the previous receipt (the first from the load request), loader and generation advance.
                         'loadSeconds': round((at - previous) / 1000, 3) if isinstance(at, int) else 'UNMEASURED',
                         'rows': row.get('rows') or 'UNMEASURED'})
+        tenants[-1]['historyDays'] = days.get(row.get('tenant'), 'UNMEASURED')
+        tenants[-1]['siteDaysPerSecond'] = _rate(tenants[-1]['historyDays'], tenants[-1]['loadSeconds'])
         if isinstance(at, int):
             previous = at
     figures = {'verdict': 'OBSERVED', 'source': 'cohort Job result: move.js enroll and cohort load, GET /v1/migration/status',
@@ -265,9 +272,19 @@ def throughput(load, window=None):
                'cohortWallSeconds': round((end - result['startedAtMs']) / 1000, 3) if isinstance(end, int) and isinstance(result.get('startedAtMs'), int) else 'UNMEASURED',
                'loadSeconds': round((end - start) / 1000, 3) if isinstance(end, int) else 'UNMEASURED',
                'rowsPerDomain': _sum_rows(tenants), 'clock': 'the cohort Pod\'s clock (load interval) against the probe\'s (frames); NTP skew not corrected'}
+    total = sum(t['historyDays'] for t in tenants if isinstance(t['historyDays'], int))
+    figures['siteDays'] = total if total else 'UNMEASURED'
+    figures['siteDaysPerSecond'] = _rate(figures['siteDays'], figures['loadSeconds'])
     figures['servedFrames'] = served_frames(load, start, end, window)
     figures['statusDuringLoad'] = status_during_load(result.get('statusPolls'))
     return figures
+
+
+def _rate(days, seconds):
+    """Site-days of history moved per second; a signal, never a gate."""
+    if isinstance(days, int) and isinstance(seconds, (int, float)) and seconds > 0:
+        return round(days / seconds, 4)
+    return 'UNMEASURED'
 
 
 def status_during_load(polls):
