@@ -66,6 +66,20 @@ single-site MongoDB behaviour is unchanged.*
    connectors copy both together): it is stored as written, and no cross-day lookup is added to detect or refuse it.
 5. **Bounded reads:** every read is bounded by time or by a cursor. Window reads come from the hot tier, range reads
    serve reports, and v3 `/history` reads changed days only.
+   *Amended 2026-12-04 (maintainer, DS-WALK ruling "both"; catalogue migration `0104_devicestatus_days_devices`,
+   core `35224e7c0`):* each sealed tenant-day row also holds `devices text[]`. It contains the distinct string `device`
+   values of the day's members, including the string elements of an array `device`, and it is written whenever the day
+   is sealed or rewritten (the seal job, a write fold or a tenant import). A read whose filter has a top-level `device`
+   equality or `$in` on strings reads only the days whose `devices` overlap the operands, plus every day whose `devices`
+   is NULL. A NULL day was sealed before the migration: it cannot be pruned and is read, and a rewrite fills it; there is
+   no reseal. Any other `device` operand, and an ObjectId day lookup, prunes nothing. The overlap is a filter after the
+   `(tenant, day)` key, as for `ids` and `identifiers`; there is no index (C1(6)). For a filter that cannot be pruned, a
+   created_at-first read whose two consecutive steps each match fewer than half of what they decode reads whole 7-day
+   batches. Such a read skips parsing a day whose text holds no JSON form of an equality operand. It serves
+   nightscout-connect's Glooko checkpoint load and save (`find[device]` with an epoch `created_at` bound, on every
+   sync). Basis (measured, workstation, 364 sealed days, 104,832 members): checkpoint load 730 statements and 1,288 ms
+   becomes 3 statements and 28 ms; `count=1` and the 14-day report are unchanged. The pruned read still examines one
+   metadata row per sealed day (14 buffers at 364 days), a reported signal under (7). Single site is unchanged.
 6. **By-id access:** a by-`_id` or by-`identifier` access tries the ObjectId's timestamp day first. A miss or a
    non-ObjectId id falls back to a scan, counted by reason, and optimized only if wave-1 counts show it matters. There
    is no GIN or `btree_gin` index on the sealed ids; a lane stops and reports before adding one.
