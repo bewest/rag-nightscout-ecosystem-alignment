@@ -234,16 +234,6 @@ def run(spec, tenants, base, sql, until, window_seconds, *, verify_only=False, p
                 storedDocBytes=sum(r['storedDocBytes'] for r in per_tenant), tenants=per_tenant)
 
 
-def eligible_through_ms(spec):
-    """The old 24 h clinical-window mark of a fixture anchored at spec.anchorUnixMs. Nothing is refused against it
-    (history age at load entry is reported, maintainer ruling 2026-12-05); a rerun snapshot's retire time derives from it
-    (kubernetes/rerun_snapshot.py: catalog_record)."""
-    anchor = spec['anchorUnixMs']
-    if is_looping(spec) or spec['mode'] in SHAPES:
-        return anchor + MAX_STALE_4W_MS
-    return anchor - (ROWS-1)*STEP_MS + LOOKBACK_MS
-
-
 def restored(spec, until, window_seconds, *, now=time.time):
     """A restored fixture's receipt without a census. Its identity is the catalog key and the readback
     the import ran against the archive's logical digest; on reuse only the anchor's age is
@@ -287,10 +277,6 @@ TREATMENTS_4W = DAYS_4W * TREATMENTS_PER_DAY
 SGV_BATCH = 288           # one day per request (short requests: the edge proxy_read_timeout is 60 s)
 DS_BATCH = 288            # one day per request
 WORKERS_4W = 16
-# The old clinical-window mark: nothing is refused against it (maintainer ruling 2026-12-05). A load that
-# starts later is a catch-up; stale-data alarms last until the run's own writes refresh, and tenants the load
-# does not write to age out of history. Only the rerun snapshot's retire time still derives from it.
-MAX_STALE_4W_MS = 24 * 3_600_000
 
 # synthetic-history-2d-v1: the same generator over two days, the evaluator's cold window
 # (LOOKBACK_MS): 576 SGV, 576 devicestatus, 16 treatments, one profile per tenant. Its own

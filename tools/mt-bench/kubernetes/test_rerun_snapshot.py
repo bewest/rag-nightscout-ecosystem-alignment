@@ -4,6 +4,7 @@ import base64
 import json
 from pathlib import Path
 import tempfile
+import time
 import unittest
 
 import campaign
@@ -15,6 +16,7 @@ import rerun_snapshot
 import fixture_catalog
 
 HOUR_MS = 3_600_000
+DAY_S = 86400
 
 
 class Kube:
@@ -72,7 +74,10 @@ class RerunSnapshotTests(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def capture(self, run_id='r6snap-ladder-a1'):
+    def captured_ms(self):
+        return self.captured_at_ms
+
+    def capture(self, run_id='r6snap-ladder-a1', captured_at_ms=None):
         """The first run: cut at LOADED, then finish with the unchanged fixture_copy.capture."""
         key = rerun_snapshot.key(self.data_key, self.candidate)
         captures = self.root / 'captures'
@@ -88,6 +93,12 @@ class RerunSnapshotTests(unittest.TestCase):
         fields = rerun_snapshot.provenance(environment, control, {'inputTransport': 'writer-driven', 'slices': {'evaluator': 2}},
                                            self.receipt, {'spec': {'share': 0.1}, 'tenants': ['t1']})
         done = rerun_snapshot.finish(kube, kube.ns, run_id, target, fields, float('inf'))
+        # The capture time is the wall clock; pin it so the retire time is a function of the test's clock.
+        self.captured_at_ms = self.now_ms if captured_at_ms is None else captured_at_ms
+        path = Path(target['directory']) / fixture_copy.MANIFEST
+        manifest = json.loads(path.read_bytes())
+        manifest['capturedAt'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(self.captured_at_ms / 1000))
+        path.write_text(json.dumps(manifest))
         # finish creates nothing more: the snapshots are the ones cut at LOADED.
         self.assertEqual(sum(1 for c in kube.calls if c[0] == 'create'), 4)
         return key, target, done, kube
@@ -116,7 +127,6 @@ class RerunSnapshotTests(unittest.TestCase):
         mode, found = rerun_snapshot.choose({'snapshotClass': 'do-block-storage', 'from': 'r6snap-ladder-a1'}, record,
                                             self.now_ms)
         self.assertEqual(mode, 'restore')
-        self.assertEqual(found['window']['eligibleThroughUnixMs'], self.anchor + populated_history.MAX_STALE_4W_MS)
         # The restore path's own check accepts the capture as a keyed restore of this case.
         fixture_copy.check_restore(found['manifest'], 200, environment_pg(), key=key)
 
@@ -144,10 +154,9 @@ class RerunSnapshotTests(unittest.TestCase):
                 rerun_snapshot.choose(spec_, record_, self.now_ms)
         mode, found = rerun_snapshot.choose(dict(spec, **{'from': 'r6snap-ladder-a1'}), record, self.now_ms)
         self.assertEqual((mode, found['window']['ageSecondsAtLaunch']), ('restore', 7200.0))
-        self.assertFalse(found['window']['pastOldWindow'])
         # History age at load entry is reported, never refused (maintainer ruling 2026-12-05): an anchor 30 h old.
         mode, found = rerun_snapshot.choose(dict(spec, **{'from': 'r6snap-ladder-a1'}), record, self.now_ms + 28 * 3600_000)
-        self.assertEqual((mode, found['window']['ageSecondsAtLaunch'], found['window']['pastOldWindow']), ('restore', 108000.0, True))
+        self.assertEqual((mode, found['window']['ageSecondsAtLaunch'], found['window'].get('pastOldWindow')), ('restore', 108000.0, None))
         for bad in ({}, {'snapshotClass': 'x', 'other': 1}, {'snapshotClass': 'Bad_Class'}, {'snapshotClass': 'x', 'from': ''}):
             with self.subTest(bad), self.assertRaisesRegex(rerun_snapshot.Refused, 'CONFIGURATION'):
                 rerun_snapshot.validate(bad)
@@ -167,12 +176,12 @@ class RerunSnapshotTests(unittest.TestCase):
         self.assertEqual((receipt['pendingAtMs'], receipt['restoreMode'], receipt['snapshot']['sourceLoadSeconds']),
                          (start, 'from-snapshot', 87.3))
         # History age at load entry is reported, never refused (maintainer ruling 2026-12-05).
-        through = populated_history.eligible_through_ms(receipt['history']) / 1000
+        through = self.anchor / 1000 + DAY_S
         fresh_copy.loaded(receipt, self.fresh, profile, source, ('rerun-ns', 'rerun-pg'), through + 86400,
                           clock=lambda: self.now_ms / 1000)
         late = fresh_copy.loaded(receipt, self.fresh, profile, source, ('rerun-ns', 'rerun-pg'), through + 3600,
                                  clock=lambda: through + 1)
-        self.assertGreater(late['anchorAgeMs'], populated_history.MAX_STALE_4W_MS)
+        self.assertGreater(late['anchorAgeMs'], DAY_S * 1000)
         self.assertIsNone(receipt['snapshot']['upgradeFrom'])
         self.assertEqual(receipt['snapshot']['capturedSource'], self.source)
         with self.assertRaisesRegex(rerun_snapshot.Refused, 'EVALUATOR_START'):
@@ -276,11 +285,43 @@ class RerunSnapshotTests(unittest.TestCase):
         record = rerun_snapshot.prespend(m, get_json, self.now_ms / 1000)
         self.assertEqual((record['fixtureId'], record['catalogObject']), ('r6snap-ladder-a1', cm['metadata']['name']))
         self.assertTrue(all('secret' not in argv for argv in asked))   # the Secrets are never read before spend
-        self.assertTrue(rerun_snapshot.prespend(m, get_json, self.now_ms / 1000 + 28 * 3600)['window']['pastOldWindow'])
+        self.assertEqual(rerun_snapshot.prespend(m, get_json, self.now_ms / 1000 + 28 * 3600)['window']['ageSecondsAtLaunch'], 108000.0)
         with self.assertRaisesRegex(rerun_snapshot.Refused, 'MISSING'):
             rerun_snapshot.prespend(m, lambda argv: {'items': []}, self.now_ms / 1000)
         first = dict(m, standard=dict(m['standard'], rerunSnapshot={'snapshotClass': 'do-block-storage'}))
         self.assertIsNone(rerun_snapshot.prespend(first, get_json, self.now_ms / 1000))
+
+    def test_retire_time_is_a_hold_after_capture_not_the_history_anchor(self):
+        # A snapshot captured from history 30 h old retires 24 h after capture, not at anchor + 24 h (already past).
+        _, target, _, _ = self.capture(captured_at_ms=self.anchor + 30 * HOUR_MS)
+        identity = rerun_snapshot.catalog_record(target['directory'], 'r6snap-ladder-a1')['identity']
+        self.assertEqual(identity['retireAtUnixMs'], self.anchor + 54 * HOUR_MS)
+        self.assertNotIn('eligibleThroughUnixMs', identity)
+
+    def test_records_published_before_the_hold_retire_by_their_old_field(self):
+        import snapshot_retire
+        # r6c3k-ladder-a1 and bm510k-ladder-a1 carry only eligibleThroughUnixMs; removable once both are retired.
+        self.assertEqual(snapshot_retire.retire_at_ms({'eligibleThroughUnixMs': 5}), 5)
+        self.assertEqual(snapshot_retire.retire_at_ms({'retireAtUnixMs': 7, 'eligibleThroughUnixMs': 5}), 7)
+        published = {'catalogDigest': '0123456789abcdef', 'fixtureId': 'r6c3k-ladder-a1', 'providerSnapshots': {},
+                     'eligibleThroughUnixMs': self.anchor + DAY_S * 1000}
+        import os
+        os.environ['NIGHTSCOUT_RETIRE_STATE'] = str(self.root / 'state')
+        self.addCleanup(os.environ.pop, 'NIGHTSCOUT_RETIRE_STATE')
+        armed = []
+
+        def cmd(argv, timeout=90):
+            if argv[0] == 'systemd-run':
+                armed.append(argv)
+                return ''
+            if armed:
+                return 'active\n'
+            raise RuntimeError('inactive')
+        # Past due: armed a few minutes ahead of now.
+        now_s = self.anchor / 1000 + 3 * DAY_S
+        record = rerun_snapshot.arm_retire_timer(published, 'do-sfo2-x', '/h/kubernetes', '/u/bin/kubectl', cmd, now_s)
+        self.assertEqual(record['status'], 'ARMED')
+        self.assertEqual(record['onCalendar'], time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime(now_s + 300)))
 
     def retirement_api(self):
         import snapshot_retire
@@ -350,7 +391,7 @@ class RerunSnapshotTests(unittest.TestCase):
         self.addCleanup(os.environ.pop, 'NIGHTSCOUT_RETIRE_STATE')
         _, target, _, _ = self.capture()
         identity = rerun_snapshot.catalog_record(target['directory'], 'r6snap-ladder-a1')['identity']
-        self.assertEqual(identity['eligibleThroughUnixMs'], self.anchor + populated_history.MAX_STALE_4W_MS)
+        self.assertEqual(identity['retireAtUnixMs'], self.captured_ms() + DAY_S * 1000)
         published = {'status': 'PUBLISHED', 'catalogDigest': '0123456789abcdef', **identity}
         calls, armed = [], []
 
@@ -371,7 +412,7 @@ class RerunSnapshotTests(unittest.TestCase):
         self.assertIn('--property=Restart=on-failure', run)
         self.assertIn('--property=RestartSec=300', run)
         self.assertIn('--property=RestartPreventExitStatus=2', run)
-        self.assertIn('--on-calendar=2026-11-26 20:35:00 UTC', run)   # restore anchor 2026-11-25 20:35 UTC + 24 h
+        self.assertIn('--on-calendar=2026-11-26 22:35:00 UTC', run)   # captured 2026-11-25 22:35 UTC (anchor + 2 h) + 24 h
         self.assertEqual(run[-4:], ['/h/kubernetes/snapshot_retire.py', 'retire', '0123456789abcdef', 'do-sfo2-x'])
         self.assertIn('--setenv=PATH=/u/bin:/usr/bin:/bin', run)
         state = snapshot_retire.read_state('0123456789abcdef')
@@ -383,7 +424,7 @@ class RerunSnapshotTests(unittest.TestCase):
         # A window already past is armed a few minutes ahead (a past calendar time never fires).
         armed.clear()
         late = rerun_snapshot.arm_retire_timer(dict(published, catalogDigest='fedcba9876543210'), 'do-sfo2-x', '/h/kubernetes',
-                                               '/u/bin/kubectl', cmd, (self.anchor + 2 * populated_history.MAX_STALE_4W_MS) / 1000)
+                                               '/u/bin/kubectl', cmd, (self.anchor + 2 * DAY_S * 1000) / 1000)
         self.assertEqual(late['status'], 'ARMED')
         self.assertIn('--on-calendar=2026-11-27 20:40:00 UTC', armed[0])
         # A timer that does not come up is refused (verify-close records it as FAILED).

@@ -20,6 +20,7 @@ import looping_history_v2 as V2
 import populated_history as h
 
 STEP = h.STEP_MS
+DAY_MS = 24 * 3_600_000
 
 
 class Store:
@@ -117,8 +118,8 @@ class RestoredHistory(unittest.TestCase):
         # History age at load entry is reported, never refused (maintainer ruling 2026-12-05).
         self.c['deadlines']['workUntil'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(time.time() + 2 * 86400))
         self.assertEqual(self.receipt()['readback'], 'NOT_RUN_ON_REUSE')
-        self.c['history'] = dict(self.spec, anchorUnixMs=self.spec['anchorUnixMs'] - h.MAX_STALE_4W_MS - STEP)
-        self.assertGreater(self.receipt()['anchorAgeMs'], h.MAX_STALE_4W_MS)
+        self.c['history'] = dict(self.spec, anchorUnixMs=self.spec['anchorUnixMs'] - DAY_MS - STEP)
+        self.assertGreater(self.receipt()['anchorAgeMs'], DAY_MS)
 
     def test_seeded_case_keeps_the_full_readback(self):
         self.c['restoredHistory'] = False

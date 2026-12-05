@@ -67,6 +67,13 @@ class Kubectl:
         return json.loads(done.stdout) if done.stdout.strip().startswith('{') else {}
 
 
+def retire_at_ms(identity):
+    """The snapshot's retire time: `retireAtUnixMs`. Records published before RETIRE-HOLD (2026-12-05) carry only
+    `eligibleThroughUnixMs`, the same instant under its old name; the fallback can go once the retained snapshots
+    r6c3k-ladder-a1 and bm510k-ladder-a1 are retired."""
+    return identity['retireAtUnixMs'] if 'retireAtUnixMs' in identity else identity['eligibleThroughUnixMs']
+
+
 def retire(api, digest, now=time.time, sleep=time.sleep):
     """Remove the snapshot's contents and its catalogue entry once the window has ended. Raises on any failure (the
     timer's service retries); returns the record of what was done."""
@@ -77,7 +84,7 @@ def retire(api, digest, now=time.time, sleep=time.sleep):
     manifest = json.loads(cm['data']['fixture.json'])
     if not manifest.get('rerun'):
         raise ValueError('NOT_A_RERUN_SNAPSHOT')
-    until = json.loads(cm['data']['record.json'])['identity']['eligibleThroughUnixMs'] / 1000
+    until = retire_at_ms(json.loads(cm['data']['record.json'])['identity']) / 1000
     if now() < until:   # run by hand before the window's end: nothing to do yet
         return {'catalogObject': name, 'result': 'not-due', 'retireAtUnix': until}
     fixture = manifest['fixtureId']

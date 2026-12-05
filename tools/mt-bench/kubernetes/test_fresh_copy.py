@@ -96,11 +96,11 @@ class FreshCopyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'FRESH_COPY_RECEIPT'):
             self.validate(self.receipt, ('namespace-uid', 'recreated-postgres'))
         # History age at load entry is reported, never refused (maintainer ruling 2026-12-05).
-        through = populated_history.eligible_through_ms(self.receipt['history'])/1000
+        through = self.receipt['history']['anchorUnixMs']/1000 + 86400
         self.validate(self.receipt, until=through+86400)
         late = fresh_copy.loaded(self.receipt, self.options, self.profile, self.source, self.uids, through+3600,
                                  clock=lambda: through+1)
-        self.assertGreater(late['anchorAgeMs'], populated_history.MAX_STALE_4W_MS)
+        self.assertGreater(late['anchorAgeMs'], 86400_000)
 
     def test_native_gate_requires_the_whole_roster(self):
         sample = {'readAtMs': 5000, 'tenants': 10000, 'pending': 0, 'overdue': 0}
