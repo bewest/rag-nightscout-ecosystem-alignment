@@ -169,6 +169,12 @@ function witnessTenants (manifest, roster) {
 const ESCAPED = { b: '\b', f: '\f', n: '\n', r: '\r', t: '\t', v: '\v' };
 const unescapeText = text => text.includes('\\') ? text.replace(/\\(.)/g, (_, ch) => ESCAPED[ch] ?? ch) : text;
 
+// The staged seal's devicestatus_days row from the product's encode() output, as COPY csv text in SEALED_COLUMNS order.
+// devices (0104_devicestatus_days_devices) is what a device eq/$in prunes on; a NULL day is read, never pruned.
+const SEALED_COLUMNS = ['tenant', 'day', 'body', 'ids', 'identifiers', 'devices', 'max_srv_modified', 'min_srv_modified', 'count'];
+const sealedRow = (tenant, day, s) => c.csv([tenant, day, c.csvValue(s.body), c.csvValue(s.ids, 'bytea[]'),
+  c.csvValue(s.identifiers, 'text[]'), c.csvValue(s.devices, 'text[]'), s.maxSrvModified, s.minSrvModified, s.count]);
+
 // One staging table's tenant-days before the horizon, in (tenant, day) order, encoded and copied into devicestatus_days.
 // The order comes from a narrow (tenant, day) index scan, not a sort of the whole rows: at 3k those sorts spilled 56.9 GB
 // of temp files (R6-PGSIZE). The heap is close to file order, which is tenant then created_at, so the scan is almost
@@ -187,8 +193,7 @@ async function encodeStage (stage, days, pg, horizon, tally) {
       if (!group) return;
       const s = encode(group.members);
       c.requireThat(new Set(s.ids.map(id => id.toString('hex'))).size === s.count, 'DEVICESTATUS_SEAL_DUPLICATE_MEMBER');
-      push(c.csv([Number(group.tenant), group.day, c.csvValue(s.body), c.csvValue(s.ids, 'bytea[]'),
-        c.csvValue(s.identifiers, 'text[]'), s.maxSrvModified, s.minSrvModified, s.count]));
+      push(sealedRow(Number(group.tenant), group.day, s));
       const t = tally.get(group.tenant) ?? { count: 0, days: 0, first: group.first, last: group.last };
       tally.set(group.tenant, { count: t.count + s.count, days: t.days + 1,
         first: group.first < t.first ? group.first : t.first, last: group.last > t.last ? group.last : t.last });
@@ -219,7 +224,7 @@ async function encodeStage (stage, days, pg, horizon, tally) {
     });
     await pipeline(source.query(copyTo(`COPY (SELECT tenant, day, resend_order, doc->>'created_at', doc::text FROM ${stage}
       WHERE day < '${horizon}' ORDER BY tenant, day) TO STDOUT`)), rows,
-    sink.query(copyFrom(`COPY ${days} (tenant,day,body,ids,identifiers,max_srv_modified,min_srv_modified,count) FROM STDIN WITH (FORMAT csv)`)));
+    sink.query(copyFrom(`COPY ${days} (${SEALED_COLUMNS.join(',')}) FROM STDIN WITH (FORMAT csv)`)));
   } finally {
     await source.end(); await sink.end();
   }
@@ -465,7 +470,7 @@ async function main () {
   }
 }
 
-if (require.main !== module) module.exports = { witnessTenants, servingWitness };
+if (require.main !== module) module.exports = { witnessTenants, servingWitness, SEALED_COLUMNS, sealedRow };
 else main().then(record => console.log(JSON.stringify(record)), error => {
   // PostgreSQL's detail/context can include an entire synthetic row.
   const code = /^FIXTURE_FILES_[A-Z_]+$/.test(error.message) ? error.message : error.code || error.name;
