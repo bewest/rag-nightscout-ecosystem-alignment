@@ -18,9 +18,9 @@ Pod and harness commit, with the catch-up starting when this run's evaluators st
 
 The catalogue entry's key is the data spec (fixture_catalog.key) with a per-candidate seed name (`seed`), so a snapshot
 never serves another candidate and never collides with a seeded fixture. A first run refuses when its candidate already
-has an entry (name it with `from`, or retire it first). A capture ends in the cluster: the controller registers it with a
-retirement Job (snapshot_retire.py) that deletes its contents (the CSI driver deletes the provider snapshots) and the two
-catalogue objects when the window ends. The workstation keeps a fallback and check (`arm_retire_timer`).
+has an entry (name it with `from`, or retire it first). A capture is retired from the workstation: `arm_retire_timer` arms a user timer for the window's end that deletes its
+contents (the CSI driver deletes the provider snapshots) and the two catalogue objects, retrying until done; `status`
+lists each snapshot's state.
 
 Not here, on purpose (lane D, alignment 3c6f5dc846): no restore-only qualification case, no export or import of the
 capture to the workstation, no premade-partition window (inside the 24 h clinical window for any premadeDays >= 1), no
@@ -30,6 +30,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import time
 
 import fixture_copy
 
@@ -197,32 +198,94 @@ def prespend(m, get_json, now_s, run_seconds, control_ns='bench-control'):
 
 TIMER_PREFIX = 'nightscout-rerun-retire-'
 TIMER_FLOOR_SECONDS = 300
-FALLBACK_SECONDS = 3600   # after the window's end: the cluster's Job has had its turn and its retries
+RETRY_SECONDS = 300   # the pause before systemd restarts a failed attempt
 
 
-def arm_retire_timer(published, context, harness, kubectl, cmd, now_s):
-    """The workstation's fallback and check for the cluster's retirement Job (snapshot_retire.py): a Persistent user
-    timer an hour after the window's end runs the same idempotent retire through kubectl, and its journal reports what
-    it found (`already-retired` when the Job did its job). At least TIMER_FLOOR_SECONDS from now, since a calendar time
-    already past never fires. An already active timer for the same catalogue digest is kept (verify-close may run
-    again). `cmd(argv)` returns stdout text; `kubectl` is the absolute path the timer's PATH needs."""
+def arm_retire_timer(published, context, harness, kubectl, cmd, now_s, retry_seconds=RETRY_SECONDS):
+    """A Persistent user timer at the window's end runs snapshot_retire.py through kubectl. Its service is restarted on
+    failure after `retry_seconds` (exit 2, an error no retry cures, stops it), and each attempt records itself in the
+    snapshot's state file for `status`. At least TIMER_FLOOR_SECONDS from now, since a calendar time already past never
+    fires. A timer or service already running for the same catalogue digest is kept (verify-close may run again).
+    `cmd(argv)` returns stdout text; `kubectl` is the absolute path the timer's PATH needs."""
     import datetime as dt
+    import snapshot_retire
     digest = published['catalogDigest']
     need(re.fullmatch(r'[0-9a-f]{16}', digest) and NAME.fullmatch(context or ''), 'TIMER_INPUT')
     unit = TIMER_PREFIX + digest
-    at = max(published['eligibleThroughUnixMs'] / 1000 + FALLBACK_SECONDS, now_s + TIMER_FLOOR_SECONDS)
+    at = max(published['eligibleThroughUnixMs'] / 1000, now_s + TIMER_FLOOR_SECONDS)
     when = dt.datetime.fromtimestamp(at, dt.timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')
     record = {'unit': unit + '.timer', 'onCalendar': when, 'action': ['retire', digest, context]}
 
     def active():
-        try:
-            return cmd(['systemctl', '--user', 'is-active', unit + '.timer']).strip() == 'active'
-        except Exception:   # is-active exits non-zero when inactive or unknown
-            return False
+        for suffix in ('.timer', '.service'):
+            try:
+                if cmd(['systemctl', '--user', 'is-active', unit + suffix]).strip() in ('active', 'activating'):
+                    return True
+            except Exception:   # is-active exits non-zero when inactive or unknown
+                pass
+        return False
     if active():
         return dict(record, status='ALREADY_ARMED')
+    state = snapshot_retire.read_state(digest)
+    snapshot_retire.write_state(digest, fixtureId=published['fixtureId'], context=context, retireAtUnix=at,
+                                providerSnapshots=published['providerSnapshots'], state='retained',
+                                attempt=0 if state.get('state') in (None, 'retired', 'failed-permanent') else state.get('attempt', 0),
+                                lastError=None)
     cmd(['systemd-run', '--user', '--unit=' + unit, '--on-calendar=' + when, '--timer-property=AccuracySec=1s',
-         '--timer-property=Persistent=true', '--setenv=PATH=' + str(Path(kubectl).parent) + ':/usr/bin:/bin',
+         '--timer-property=Persistent=true', '--property=Restart=on-failure', '--property=RestartSec=%d' % retry_seconds,
+         '--property=RestartPreventExitStatus=%d' % snapshot_retire.PERMANENT,
+         '--setenv=PATH=' + str(Path(kubectl).parent) + ':/usr/bin:/bin',
+         '--setenv=NIGHTSCOUT_RETIRE_STATE=' + str(snapshot_retire.state_dir()),
          '/usr/bin/python3', '-B', str(Path(harness) / 'snapshot_retire.py'), 'retire', digest, context])
     need(active(), 'TIMER_NOT_ACTIVE')
     return dict(record, status='ARMED')
+
+
+def status(digest=None, listed=None, now_s=None):
+    """Each retained snapshot's state from the state files the timer writes: `retained` (until T), `retrying` / `retiring`
+    (attempt N, last error), `retired`, `failed-permanent`. `listed` is the set of provider snapshot ids the provider
+    lists now (None: not measured). A retired snapshot whose handles the provider still lists is `PROVIDER_STILL_LISTS`."""
+    import snapshot_retire
+    now_s = time.time() if now_s is None else now_s
+    paths = [snapshot_retire.state_path(digest)] if digest else sorted(snapshot_retire.state_dir().glob('*.json'))
+    rows = []
+    for path in paths:
+        row = json.loads(path.read_text()) if path.is_file() else {'digest': digest, 'state': 'no-state'}
+        handles = {str(h) for h in (row.get('providerSnapshots') or {}).values()}
+        if listed is not None:
+            row['providerListed'] = sorted(handles & {str(h) for h in listed})
+            if row['state'] == 'retired' and row['providerListed']:
+                row['state'] = 'PROVIDER_STILL_LISTS'
+        else:
+            row['providerListed'] = 'UNMEASURED'
+        if row['state'] == 'retained' and row.get('retireAtUnix') and row['retireAtUnix'] <= now_s:
+            row['due'] = True
+        rows.append(row)
+    return rows
+
+
+def provider_listing():
+    """The provider snapshot ids now (DigitalOcean volume snapshots, through doctl's configured account)."""
+    import subprocess
+    out = subprocess.check_output(['doctl', 'compute', 'snapshot', 'list', '--resource', 'volume', '-o', 'json'], text=True, timeout=90)
+    return {str(row['id']) for row in json.loads(out)}
+
+
+if __name__ == '__main__':
+    import shutil
+    import subprocess
+    import sys
+    usage = 'status [DIGEST]   |   arm PUBLISHED_JSON KUBE_CONTEXT'
+    if sys.argv[1:2] == ['status'] and len(sys.argv) in (2, 3):
+        try:
+            listed = provider_listing()
+        except Exception as error:
+            print('provider check UNMEASURED: %s' % str(error)[:150], file=sys.stderr)
+            listed = None
+        print(json.dumps(status(sys.argv[2] if len(sys.argv) == 3 else None, listed), indent=1))
+    elif sys.argv[1:2] == ['arm'] and len(sys.argv) == 4:
+        run = lambda argv, timeout=90: subprocess.check_output(argv, text=True, timeout=timeout)
+        print(json.dumps(arm_retire_timer(json.loads(Path(sys.argv[2]).read_text()), sys.argv[3], Path(__file__).resolve().parent,
+                                          shutil.which('kubectl'), run, time.time()), indent=1))
+    else:
+        raise SystemExit(usage)
