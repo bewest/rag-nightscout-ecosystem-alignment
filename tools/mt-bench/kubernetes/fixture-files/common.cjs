@@ -39,16 +39,14 @@ function selection (prefix, storageKeysNamespace) {
 
 const LEDGER_KINDS = keys => [...DOMAINS, 'clock', 'control', 'eval_checkpoint', ...(keys ? ['storageKeys'] : [])];
 
-// The catalogue key: each selected kind's schema_migrations (name, checksum), checked against the source catalogue.
+// Each selected kind's schema_migrations (name, checksum) as installed, by digest: a reported fact (the build's key, the
+// restore's receipt), never compared (forward fixtures, 2026-12-05).
 async function ledgers (db, prefix, storageKeysNamespace) {
-  const { validateCatalogue } = app('lib/migrations/catalogue');
-  const { bindings, catalogues } = selection(prefix, storageKeysNamespace);
+  const { bindings } = selection(prefix, storageKeysNamespace);
   const out = {};
   for (const kind of LEDGER_KINDS(bindings.storageKeys)) {
-    const files = validateCatalogue(catalogues[kind]).map(({ name, checksum }) => ({ name, checksum }));
     const rows = (await db.query('SELECT name,checksum FROM ' + relation(bindings[kind], 'schema_migrations') +
       ' ORDER BY name COLLATE "C"')).rows;
-    requireThat(digest(files) === digest(rows), 'CATALOGUE_' + kind.toUpperCase());
     out[kind] = digest(rows);
   }
   return out;

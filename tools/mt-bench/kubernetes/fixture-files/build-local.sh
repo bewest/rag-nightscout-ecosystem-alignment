@@ -6,7 +6,6 @@
 #      FIXTURE_DOCKER_ARGS (extra `docker run` arguments for the builder, e.g. a bind mount for a control),
 #      FIXTURE_SCRATCH (data directory parent, default the out dir's parent), FIXTURE_ZSTD_LEVEL (default 3),
 #      FIXTURE_SEED_ROLES (JSON list of generator roles that carry documents, e.g. '["deep"]' for the deep-slice rehearsal),
-#      FIXTURE_CATALOGUE (JSON {kind: ledger digest} the build must find, e.g. a freeze notice's or a receipt's `catalogue`),
 #      FIXTURE_CONTAINER_NAME (the scratch container and network name, default fixture-build-<pid>),
 #      FIXTURE_IMAGE (a registry tag; when set, the fixture image is built from the directory and pushed, and the
 #      case's builder receipt is written by receipt.py as <out dir>.receipt.json)
@@ -30,10 +29,9 @@ mkdir -p "$(dirname "$out")"
 req=$(mktemp); trap 'rm -f "$req"; cleanup' EXIT
 jq -n --arg pg "postgres://postgres:$pw@$name:5432/nightscout_compose_test" --arg out "/out/$(basename "$out")" --slurpfile spec "$spec" \
   --slurpfile source "$source" --argjson n "$tenants" --argjson k "$shards" --arg keys "${FIXTURE_STORAGE_KEYS-nsdemo_storagekeys}" \
-  --argjson level "${FIXTURE_ZSTD_LEVEL:-3}" --argjson sets "${FIXTURE_SETS:-null}" --argjson roles "${FIXTURE_SEED_ROLES:-null}" --argjson catalogue "${FIXTURE_CATALOGUE:-null}" \
+  --argjson level "${FIXTURE_ZSTD_LEVEL:-3}" --argjson sets "${FIXTURE_SETS:-null}" --argjson roles "${FIXTURE_SEED_ROLES:-null}" \
   '{pgUrl:$pg, out:$out, spec:$spec[0], tenants:$n, shards:$k, storageKeysNamespace:(if $keys=="" then null else $keys end),
-    source:$source[0], level:$level} + (if $sets then {sets:$sets} else {} end) + (if $roles then {seedRoles:$roles} else {} end)
-    + (if $catalogue then {catalogue:$catalogue} else {} end)' > "$req"
+    source:$source[0], level:$level} + (if $sets then {sets:$sets} else {} end) + (if $roles then {seedRoles:$roles} else {} end)' > "$req"
 chmod 644 "$req"
 parent=$(dirname "$out"); base=$(basename "$out")
 docker run --rm ${FIXTURE_DOCKER_ARGS:-} --network "$net" --user "$(id -u):$(id -g)" -v "$parent:/out" -v "$req:/run/request.json:ro" \

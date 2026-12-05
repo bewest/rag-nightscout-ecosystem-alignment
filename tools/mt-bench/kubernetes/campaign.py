@@ -753,7 +753,7 @@ class StandardRunner:
 
     def prepare_rerun(self, standard_case, rid, directory, profile, extra, deadline, options):
         """rerun_snapshot.py: a first run (no `from`) restores fresh and captures at LOADED; a rerun restores the named
-        snapshot of the same candidate inside its window. Returns (preparation, capture target or None)."""
+        snapshot, of any candidate, inside its window. Returns (preparation, capture target or None)."""
         import fixture_catalog
         import fixture_copy
         import rerun_snapshot
@@ -766,8 +766,12 @@ class StandardRunner:
         # no image Env; the candidate's seed pins the PostgreSQL image by id).
         key = rerun_snapshot.key(standard_case.data_spec(Path(self.s['template']), profile, extra), candidate)
         catalog = fixture_catalog.Catalog(sync_catalog(self.call, self.workdir_catalog(directory)))
-        record = catalog.lookup(key, 'kubernetes')
-        mode, found = rerun_snapshot.choose(spec, record, candidate, fresh['image'], time.time() * 1000, int(deadline - time.time()))
+        if 'from' in spec:
+            record = rerun_snapshot.named(catalog.entries(), spec['from'])
+            key = record['key'] if record else key
+        else:
+            record = catalog.lookup(key, 'kubernetes')
+        mode, found = rerun_snapshot.choose(spec, record, time.time() * 1000, int(deadline - time.time()))
         common = dict(fresh_copy=fresh, stage_bounds=self.s.get('stageBounds'), **options)
         inputs = directory.parent / (rid + '.inputs')
         if mode == 'capture':

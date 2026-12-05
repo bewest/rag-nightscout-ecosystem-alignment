@@ -44,8 +44,7 @@ HOST_LABEL = 'kubernetes.io/hostname'
 POOL_LABEL = 'doks.digitalocean.com/node-pool'
 TOP = {'version', 'name', 'campaign', 'caseName', 'base', 'pins', 'storageLayout', 'tenants', 'slices', 'apiReplicas',
        'pools', 'postgresSizing', 'resources', 'controllerResources', 'postgresSettings', 'evaluator', 'workload', 'population', 'freshCopy', 'store', 'target', 'launch', 'notes', 'storageKeysNamespace',
-       'runProfile', 'sets', 'k3', 'stageBounds', 'catalogue', 'rollingRestart', 'points', 'evaluatorTenantsPerSlice'}
-TOP |= {'encoder'}         # the catalogue encoder's VERSION (core lib/storage/catalogue-encoder.js) the fixture is keyed by
+       'runProfile', 'sets', 'k3', 'stageBounds', 'rollingRestart', 'points', 'evaluatorTenantsPerSlice'}
 TOP |= {'capacityModel'}   # R5-CM: {scenario, overlays}, the pre-registered capacity prediction (a signal, never a gate)
 TOP |= {'cohortMove'}      # cohort_move.py: a migrating cohort loading history inside the window (C5(4); M1 (a), M2)
 TOP |= {'catchupAlarms'}   # catchup_alarms.py: time-driven alarms for a share of tenants, gated in the catch-up (C5(1))
@@ -260,7 +259,7 @@ def validate(case):
     if k_case(case):
         validate_k(case)
     else:
-        need('k3' not in case and 'catalogue' not in case and 'encoder' not in case, 'CASE_K_FIELD_WITHOUT_SETS')
+        need('k3' not in case, 'CASE_K_FIELD_WITHOUT_SETS')
     return case
 
 
@@ -279,12 +278,6 @@ def validate_k(case):
     # (b) a warm-up storage request before the window: the workload is catch-up, connection setup, the window.
     workload = case.get('workload', {})
     need(not any(WARMUP.search(key) for key in workload), 'CASE_WARMUP_BEFORE_WINDOW')
-    catalogue = case.get('catalogue')
-    need(isinstance(catalogue, dict) and catalogue and all(isinstance(k, str) and re.fullmatch('[0-9a-f]{64}', str(v))
-         for k, v in catalogue.items()), 'CASE_CATALOGUE')
-    # A lean fixture is written by the core's catalogue encoder; the case names the encoder version it was frozen with.
-    if case.get('storageLayout') == 'lean' or 'encoder' in case:
-        need(re.fullmatch('[0-9a-f]{16}', str(case.get('encoder'))), 'CASE_ENCODER')
 
 
 def load(path):
@@ -479,10 +472,9 @@ def build_manifest(case, *, check_git=True):
         binding['postgresSettings'] = dict(case['postgresSettings'])
     # Fixture image (pins.builder.receipt) and its restore.
     builder = read(pins['builder']['receipt'])
-    # The fixture is keyed by what it depends on, not by the commits it was built at (brittle-check-removal: run identity
-    # is the image digest plus the run configuration): the catalogue ledgers and the encoder (K case, below), the
-    # generator spec and the layout. The restore refuses the same mismatches again (restore.cjs ENCODER_VERSION,
-    # FIXTURE_FILES_CATALOGUE, FIXTURE_FILES_SPEC).
+    # The fixture is chosen by its data (generator spec, roster size, layout), not by the commits or the catalogue it was
+    # built at (brittle-check-removal; forward fixtures, 2026-12-05): any candidate restores it, and the candidate's own
+    # bootstrap and the restore's COPY fail loudly on a schema the files do not fit. The receipt records both.
     layout = builder.get('storageLayout', 'document')
     need(layout == case['storageLayout'], 'CASE_STORAGE_LAYOUT_BUILDER:' + layout)
     # A fixture image (fixture-files) is built for one roster size; its restore refuses any other.
@@ -492,11 +484,6 @@ def build_manifest(case, *, check_git=True):
     if 'generator' in builder:
         spec = {k: v for k, v in (profile.get('history') or {}).items() if k != 'anchorUnixMs'}
         need(spec == builder['generator'], 'CASE_FIXTURE_HISTORY_SPEC')
-    if k_case(case):
-        # (a) the fixture's catalogue ledgers are the ones the case was frozen with (the freeze notice's digests); the
-        # restore itself refuses a database whose ledgers differ (restore.cjs FIXTURE_FILES_CATALOGUE).
-        need(builder.get('catalogue') == case['catalogue'], 'CASE_CATALOGUE_MISMATCH')
-        need(builder.get('encoder') == case.get('encoder'), 'CASE_ENCODER_MISMATCH')
     if check_git:
         # The derived checkout (the render reads it and the controller image carries it at the same path) must exist and
         # stand at its commit, or the case is refused before anything is rendered. The builder's harness commit is not

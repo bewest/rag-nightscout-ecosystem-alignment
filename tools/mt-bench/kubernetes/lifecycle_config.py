@@ -125,7 +125,7 @@ def fixture_config(path, capture=False):
              and target.get('snapshotClass') and Path(target.get('directory', '')).is_absolute()
              and (d/'stages/fixture-snapshots.json').is_file(), 'RERUN_CAPTURE')
     if c.get('fixture', {}).get('mode') == 'restore' and not c['fixture'].get('rerun'):
-        # A rerun's identity is its candidate, key and window (rerun_snapshot.choose), checked before the case is made.
+        # A rerun's identity is the snapshot it names and its window (rerun_snapshot.choose), checked before the case is made.
         import fixture_copy
         fixture_copy.check_history_source(c['fixture'], m['profile']['history'], fixture_copy.read_manifest(c['fixture']['directory']))
     if 'loadPoints' in c:
