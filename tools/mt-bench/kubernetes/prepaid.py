@@ -413,7 +413,7 @@ def retire(r, record, out):
     return left
 
 
-def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_seconds=30, sleep=None, clock=None, wall=None,
+def run(case, out, context, sh, fit_report, *, store_env, poll_seconds=30, sleep=None, clock=None, wall=None,
         resume=False):
     """Create the store and controller on the two named nodes, wait for the case to seal, collect, close, and verify
     absence. Returns the absence record; raises Absent when anything of this run remains.
@@ -463,8 +463,6 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
             secret = json.loads(r.kube('-n', source['namespace'], 'get', 'secret', source['name'], '-o', 'json'))
             secret['metadata'] = {'name': r.m['pullSecret'], 'namespace': 'bench-control', 'labels': {'nightscout.org/campaign': case['campaign']}}
             r.kube('apply', '-f', '-', data=json.dumps(secret))
-        if forward:
-            forward.start()
         if resume:
             deadline = r.clock() + deadline_left(out, r.m, wall)
         else:
@@ -522,8 +520,6 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
         if loss is not None:
             loss_stop.set()
             loss.join(timeout=30)
-        if forward:
-            forward.stop()
         if retiring:
             left = retire(r, record, out)
     record['c5'] = verdict(case, out)
@@ -542,6 +538,10 @@ def stop(case, out, context, sh, *, sleep=None, clock=None, store_env=None):
     r.store_env = store_env
     r.baseline = tuple(json.loads((Path(out)/'resume-state.json').read_text())['baseline'])
     record = {'case': case['name'], 'runId': r.run_id, 'steps': [], 'stopped': True}
+    # The controller objects the campaign created in bench-control and the cluster; the run never reached `close`.
+    import campaign
+    record['steps'].append('remove controller')
+    campaign.remove_controller(r.m, lambda argv: r.kube(*argv))
     left = retire(r, record, out)
     if left:
         raise Absent('NOT_ABSENT:' + ','.join(left))

@@ -244,6 +244,8 @@ class RerunSnapshotTests(unittest.TestCase):
             record = json.loads((work / rid / 'runtime' / rerun_snapshot.PUBLISHED).read_bytes())
             self.assertEqual((record['status'], record['fixtureId']), ('PUBLISHED', rid))
             self.assertFalse({'data', 'secrets'} & set(record))   # the evidence record carries no Secret
+            self.assertNotIn('retireJob', record)   # retirement is the workstation's timer, not a cluster object
+            self.assertNotIn('Job', {o['kind'] for o in published})
             # A second first run of the same candidate is refused while the snapshot is retained.
             rid2 = 'r6snap2-ladder-a1'
             (work / (rid2 + '.inputs')).mkdir()
@@ -282,7 +284,72 @@ class RerunSnapshotTests(unittest.TestCase):
         first = dict(m, standard=dict(m['standard'], rerunSnapshot={'snapshotClass': 'do-block-storage'}))
         self.assertIsNone(rerun_snapshot.prespend(first, get_json, self.now_ms / 1000, 3600))
 
-    def test_retained_snapshot_arms_a_persistent_retire_timer_at_its_window_end(self):
+    def retirement_api(self):
+        import snapshot_retire
+        handles = {'postgres': 'h-pg', 'vault': 'h-v'}
+        contents = {'postgres': 'c-pg', 'vault': 'c-v'}
+        manifest = {'fixtureId': 'r6snap-ladder-a1', 'rerun': {'candidate': {}}, 'handles': handles, 'seedContents': contents}
+        until_ms = self.now_ms + HOUR_MS
+        name = 'fixture-0123456789abcdef'
+        cm_path = '/api/v1/namespaces/bench-control/configmaps/' + name
+        secret_path = '/api/v1/namespaces/bench-control/secrets/' + name
+
+        class Api:
+            def __init__(self, fail=None):
+                self.calls, self.fail = [], fail
+                self.objects = {cm_path: {'data': {'fixture.json': json.dumps(manifest), 'record.json': json.dumps(
+                                    {'identity': {'eligibleThroughUnixMs': until_ms}})}}, secret_path: {}}
+                for part, content in contents.items():
+                    self.objects[snapshot_retire.CONTENTS + content] = {
+                        'metadata': {'labels': {snapshot_retire.FIXTURE_LABEL: manifest['fixtureId']}},
+                        'status': {'snapshotHandle': handles[part]}}
+
+            def request(self, method, path, body=None, content_type=None):
+                self.calls.append((method, path))
+                if self.fail and (method, path) == self.fail:
+                    self.fail = None
+                    raise OSError('one API error')
+                if method == 'DELETE':
+                    return self.objects.pop(path, None)
+                return self.objects.get(path)
+        return Api, until_ms / 1000, cm_path, secret_path
+
+    def test_retirement_deletes_only_its_own_contents_after_the_window_and_a_retry_finishes(self):
+        import os
+        import snapshot_retire
+        Api, until, cm_path, secret_path = self.retirement_api()
+        os.environ['NIGHTSCOUT_RETIRE_STATE'] = str(self.root / 'state')
+        self.addCleanup(os.environ.pop, 'NIGHTSCOUT_RETIRE_STATE')
+        api = Api(fail=('DELETE', secret_path))
+        # Before the window's end nothing is touched (a by-hand run).
+        self.assertEqual(snapshot_retire.attempt(api, '0123456789abcdef', now=lambda: until - 1), 0)
+        self.assertEqual([c for c in api.calls if c[0] != 'GET'], [])
+        self.assertEqual(snapshot_retire.read_state('0123456789abcdef')['state'], 'retained')
+        # One API error leaves the snapshot, records the error and asks for a retry (exit 1: systemd restarts).
+        self.assertEqual(snapshot_retire.attempt(api, '0123456789abcdef', now=lambda: until), 1)
+        state = snapshot_retire.read_state('0123456789abcdef')
+        self.assertEqual((state['state'], state['attempt'], state['lastError']), ('retrying', 2, 'one API error'))
+        first = [c for c in api.calls if c[0] != 'GET']
+        self.assertEqual(first[:2], [('PATCH', snapshot_retire.CONTENTS + 'c-pg'), ('DELETE', snapshot_retire.CONTENTS + 'c-pg')])
+        self.assertIn(cm_path, api.objects)   # the catalogue entry goes last, so the retry finds it
+        self.assertEqual(snapshot_retire.attempt(api, '0123456789abcdef', now=lambda: until), 0)
+        state = snapshot_retire.read_state('0123456789abcdef')
+        self.assertEqual((state['state'], state['attempt'], state['lastError']), ('retired', 3, None))
+        self.assertEqual(api.objects, {})
+        self.assertEqual(snapshot_retire.retire(api, '0123456789abcdef')['result'], 'already-retired')
+        # A content whose handle is not this snapshot's is never touched, and no retry is asked for (exit 2).
+        api = Api()
+        api.objects[snapshot_retire.CONTENTS + 'c-v']['status']['snapshotHandle'] = 'another'
+        self.assertEqual(snapshot_retire.attempt(api, '0123456789abcdef', now=lambda: until), snapshot_retire.PERMANENT)
+        self.assertEqual(snapshot_retire.read_state('0123456789abcdef')['state'], 'failed-permanent')
+        self.assertIn(snapshot_retire.CONTENTS + 'c-v', api.objects)
+        self.assertNotIn(('PATCH', snapshot_retire.CONTENTS + 'c-v'), api.calls)
+
+    def test_retained_snapshot_arms_a_persistent_retrying_timer_at_its_window_end(self):
+        import os
+        import snapshot_retire
+        os.environ['NIGHTSCOUT_RETIRE_STATE'] = str(self.root / 'state')
+        self.addCleanup(os.environ.pop, 'NIGHTSCOUT_RETIRE_STATE')
         _, target, _, _ = self.capture()
         identity = rerun_snapshot.catalog_record(target['directory'], 'r6snap-ladder-a1')['identity']
         self.assertEqual(identity['eligibleThroughUnixMs'], self.anchor + populated_history.MAX_STALE_4W_MS)
@@ -303,9 +370,14 @@ class RerunSnapshotTests(unittest.TestCase):
         run, = armed
         self.assertEqual(record['status'], 'ARMED')
         self.assertIn('--timer-property=Persistent=true', run)
+        self.assertIn('--property=Restart=on-failure', run)
+        self.assertIn('--property=RestartSec=300', run)
+        self.assertIn('--property=RestartPreventExitStatus=2', run)
         self.assertIn('--on-calendar=2026-11-26 20:35:00 UTC', run)   # restore anchor 2026-11-25 20:35 UTC + 24 h
-        self.assertEqual(run[-4:], ['/h/kubernetes/rerun_snapshot.py', 'retire', '0123456789abcdef', 'do-sfo2-x'])
+        self.assertEqual(run[-4:], ['/h/kubernetes/snapshot_retire.py', 'retire', '0123456789abcdef', 'do-sfo2-x'])
         self.assertIn('--setenv=PATH=/u/bin:/usr/bin:/bin', run)
+        state = snapshot_retire.read_state('0123456789abcdef')
+        self.assertEqual((state['state'], state['attempt'], state['fixtureId']), ('retained', 0, 'r6snap-ladder-a1'))
         # Asked again (verify-close re-run, or the rerun's close): the active timer is kept, not duplicated.
         self.assertEqual(rerun_snapshot.arm_retire_timer(published, 'do-sfo2-x', '/h/kubernetes', '/u/bin/kubectl', cmd,
                                                          self.now_ms / 1000)['status'], 'ALREADY_ARMED')
@@ -316,11 +388,30 @@ class RerunSnapshotTests(unittest.TestCase):
                                                '/u/bin/kubectl', cmd, (self.anchor + 2 * populated_history.MAX_STALE_4W_MS) / 1000)
         self.assertEqual(late['status'], 'ARMED')
         self.assertIn('--on-calendar=2026-11-27 20:40:00 UTC', armed[0])
-        # A timer that does not come up is refused (verify-close then reports the close as not empty).
+        # A timer that does not come up is refused (verify-close records it as FAILED).
         with self.assertRaisesRegex(rerun_snapshot.Refused, 'TIMER_NOT_ACTIVE'):
             rerun_snapshot.arm_retire_timer(dict(published, catalogDigest='aaaaaaaaaaaaaaaa'), 'do-sfo2-x', '/h/kubernetes',
                                             '/u/bin/kubectl', lambda argv, timeout=90: (_ for _ in ()).throw(RuntimeError('x'))
                                             if argv[0] == 'systemctl' else '', self.now_ms / 1000)
+
+    def test_status_reports_each_step_and_checks_the_provider_once_retired(self):
+        import os
+        import snapshot_retire
+        os.environ['NIGHTSCOUT_RETIRE_STATE'] = str(self.root / 'state')
+        self.addCleanup(os.environ.pop, 'NIGHTSCOUT_RETIRE_STATE')
+        digest = '0123456789abcdef'
+        snapshot_retire.write_state(digest, fixtureId='f', retireAtUnix=1000, providerSnapshots={'postgres': '77'}, state='retained',
+                                    attempt=0)
+        row, = rerun_snapshot.status(digest, {'77', '88'}, now_s=999)
+        self.assertEqual((row['state'], row['providerListed'], 'due' in row), ('retained', ['77'], False))
+        self.assertTrue(rerun_snapshot.status(digest, {'77'}, now_s=1000)[0]['due'])
+        snapshot_retire.write_state(digest, state='retrying', attempt=2, lastError='one API error')
+        row, = rerun_snapshot.status(digest, None)
+        self.assertEqual((row['state'], row['attempt'], row['lastError'], row['providerListed']), ('retrying', 2, 'one API error', 'UNMEASURED'))
+        snapshot_retire.write_state(digest, state='retired', lastError=None)
+        self.assertEqual(rerun_snapshot.status(digest, set())[0]['state'], 'retired')
+        self.assertEqual(rerun_snapshot.status(digest, {'77'})[0]['state'], 'PROVIDER_STILL_LISTS')
+        self.assertEqual([r['digest'] for r in rerun_snapshot.status(listed=set())], [digest])
 
     def test_fixture_key_is_data_spec_plus_postgres_major(self):
         import standard_case
@@ -339,19 +430,6 @@ class RerunSnapshotTests(unittest.TestCase):
         stages = [{'stage': 'fixture claims', 'monoMs': 1000.0}, {'stage': 'private-admin', 'monoMs': 71000.0}]
         self.assertEqual(rerun_snapshot.stage_seconds(stages, 'fixture claims', 'private-admin'), 70.0)
         self.assertIsNone(rerun_snapshot.stage_seconds(stages, 'fixture claims', 'serving'))
-
-    def test_retire_deletes_contents_then_catalogue_objects(self):
-        _, target, _, _ = self.capture()
-        calls = []
-
-        def k(args, body=None):
-            calls.append(args)
-            return b''
-        result = rerun_snapshot.retire(k, target['directory'], '0123456789abcdef', float('inf'))
-        self.assertTrue(result['contentsAbsent'])
-        self.assertEqual(calls[-1], ['-n', 'bench-control', 'delete', 'configmap,secret', 'fixture-0123456789abcdef',
-                                     '--ignore-not-found=true'])
-        self.assertEqual(sum(1 for c in calls if c[0] == 'patch'), 4)
 
 
 def environment_pg():

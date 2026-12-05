@@ -382,13 +382,12 @@ class PrepaidRunner(unittest.TestCase):
     def test_rehearse_opens_no_forward_and_keeps_every_key_out_of_the_output(self):
         c = external_case(self.tmp.name, 'kind')
         seen = []
-        with patch.object(prepaid, 'run', side_effect=lambda case, out, ctx, sh, report, store_env, forward, resume=False:
-                          seen.append((sh, store_env, forward, resume)) or {}), patch.dict(os.environ, ADMIN):
+        with patch.object(prepaid, 'run', side_effect=lambda case, out, ctx, sh, report, store_env, resume=False:
+                          seen.append((sh, store_env, resume)) or {}), patch.dict(os.environ, ADMIN):
             rehearse.run_prepaid(c, self.out, 'kind-evb')
             rehearse.run_prepaid(c, self.out, 'kind-evb', resume=True)
-        for sh, env, forward, _ in seen:
-            self.assertIs(sh, rehearse.shell)
-            self.assertIsNone(forward)
+        for sh, env, _ in seen:
+            self.assertIs(sh, rehearse.shell)   # no forward around the campaign.py calls
             self.assertEqual((env['NS_EVIDENCE_ENDPOINT'], env['NS_EVIDENCE_BUCKET']), (LOCAL['endpoint'], 'nsev-b1'))
             self.assertEqual(env['NS_EVIDENCE_ACCESS_KEY'], 'account-id')
         self.assertEqual(list(self.out.iterdir()), [])
@@ -450,12 +449,14 @@ launch_case.namespace = lambda name, labels: calls.append('namespace ' + name)
 launch_case.store()
 (launch_case.D / 'armed.json').unlink()
 store = run.evidence_store()
-print(json.dumps({'resources': launch_case.store_resources(), 'calls': calls, 'ready': run.port_ready(),
-                  'direct': isinstance(run.port_forward(), evidence_bucket.Direct), 'store': store.describe(),
+def no_forward():
+    raise AssertionError('a forward was opened')
+print(json.dumps({'resources': launch_case.store_resources(), 'calls': calls,
+                  'direct': run.with_store(lambda: 'stepped', None, opener=no_forward), 'store': store.describe(),
                   'key': store.access_key}))
 ''')
         self.assertEqual(got['calls'], ['pull-secret bench-control'])
-        self.assertEqual((got['resources'], got['direct'], got['ready']), ([], True, True))
+        self.assertEqual((got['resources'], got['direct']), ([], 'stepped'))
         self.assertEqual(got['store'], {'endpoint': SPACES['endpoint'], 'bucket': 'nsev-b10nov26', 'addressing': 'virtual'})
         self.assertEqual(got['key'], 'account-id')
 

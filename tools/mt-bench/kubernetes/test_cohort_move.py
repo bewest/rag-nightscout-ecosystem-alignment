@@ -135,6 +135,18 @@ class Throughput(unittest.TestCase):
         (Path(d) / 'cohort-move.json').write_text(json.dumps(record))
         (Path(d) / 'probe-latency-rows.jsonl').write_text(''.join(json.dumps(r) + '\n' for r in rows))
 
+    def test_site_days_per_second_from_the_plan(self):
+        result = {'version': 1, 'startedAtMs': 100_000, 'loadStartedAtMs': 110_000, 'loadEndedAtMs': 170_000, 'load': {'ok': True},
+                  'tenants': [{'tenant': 'a', 'loadOk': True, 'loadAt': 130_000, 'rows': {'entries': 1}},
+                              {'tenant': 'b', 'loadOk': True, 'loadAt': 170_000, 'rows': {'entries': 1}}]}
+        with tempfile.TemporaryDirectory() as d:
+            self.write(d, {'verdict': 'OBSERVED', 'result': result})
+            self.assertEqual(cm.throughput(d)['siteDays'], 'UNMEASURED')
+            (Path(d) / 'cohort-plan.json').write_text(json.dumps({'tenants': [{'tenant': 'a', 'historyDays': 40}, {'tenant': 'b', 'historyDays': 100}]}))
+            out = cm.throughput(d)
+        self.assertEqual([(t['historyDays'], t['loadSeconds'], t['siteDaysPerSecond']) for t in out['tenants']], [(40, 20.0, 2.0), (100, 40.0, 2.5)])
+        self.assertEqual((out['siteDays'], out['siteDaysPerSecond']), (140, 2.3333))
+
     def test_figures_and_frames_inside_vs_outside_the_load(self):
         result = {'version': 1, 'cohort': 'c', 'enrollAttempts': 1, 'startedAtMs': 100_000, 'loadStartedAtMs': 110_000, 'loadEndedAtMs': 170_000,
                   'load': {'ok': True},

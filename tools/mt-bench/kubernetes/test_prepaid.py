@@ -1,5 +1,6 @@
 """Prepaid target: request fit on named nodes (reads only), and the run's retirement and absence checks. No cluster."""
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -163,8 +164,11 @@ class StorePort(unittest.TestCase):
     def test_run_takes_the_store_port_and_defaults_to_18426(self):
         from unittest.mock import patch
         seen = []
-        with patch.object(prepaid, 'run', side_effect=lambda case, out, ctx, sh, report, store_env, forward, resume=False:
-                          seen.append((store_env['NS_EVIDENCE_ENDPOINT'], forward.argv[-2:])) or {'finalStatus': {'state': 'scored'}}), \
+        made = []
+        real = rehearse.Forward
+        with patch.object(prepaid, 'run', side_effect=lambda case, out, ctx, sh, report, store_env, resume=False:
+                          seen.append((store_env['NS_EVIDENCE_ENDPOINT'], made[-1].argv[-2:])) or {'finalStatus': {'state': 'scored'}}), \
+                patch.object(rehearse, 'Forward', side_effect=lambda *a, **k: made.append(real(*a, **k)) or made[-1]), \
                 patch.object(case_file, 'load', side_effect=lambda path: self.case):
             with tempfile.TemporaryDirectory() as tmp:
                 self.case = case(tmp, kind='kind')
@@ -185,6 +189,7 @@ class Fake:
         self.calls, self.fail_on, self.leave = [], fail_on, set(leave)
         self.present, self.pods = set(present), ['kube-system/sys']
         self.control = []
+        self.sticky = False   # a refused delete: the control objects stay
 
     def __call__(self, argv, data=None, env=None):
         if 'campaign.py' in ' '.join(argv):
@@ -195,6 +200,8 @@ class Fake:
         self.calls.append(line)
         if self.fail_on and self.fail_on in line:
             raise RuntimeError('boom ' + line)
+        if 'delete' in args and '-l' in args and not self.sticky:
+            self.control = []   # the campaign's controller objects, by label
         if line.startswith('delete namespace'):
             name = args[2]
             if name not in self.leave:
@@ -436,7 +443,7 @@ class Run(unittest.TestCase):
             self.go(Fake(fail_on='collect'))
         fake = Fake(present={'ns-synth-b1-ladder-a1', 'b1-store'})
         record = prepaid.stop(self.case, self.out, 'ctx', fake, sleep=lambda s: None)
-        self.assertEqual(record['steps'], ['retire'])
+        self.assertEqual(record['steps'], ['remove controller', 'retire'])
         self.assertTrue(record['absence']['verified'])
         self.assertFalse(fake.present)
         self.assertFalse([c for c in fake.calls if c.startswith(('create', 'apply', 'label', 'status', 'collect', 'close'))])
@@ -494,7 +501,7 @@ class KindRun(unittest.TestCase):
 
     def test_red_control_objects_left_by_a_refused_close_fail_absence(self):
         fake = Fake(fail_on='close')
-        fake.control = ['job.batch/campaign-b1']
+        fake.control, fake.sticky = ['job.batch/campaign-b1'], True
         with self.assertRaisesRegex(prepaid.LeftForResume, 'boom close'):   # live: left for resume, not retired
             prepaid.run(self.case, self.out, 'kind-x', fake, self.na, store_env=self.env, sleep=lambda s: None)
         with self.assertRaisesRegex(prepaid.Absent, 'NOT_ABSENT:job.batch/campaign-b1'):
@@ -502,6 +509,17 @@ class KindRun(unittest.TestCase):
         record = json.loads((self.out/'absence.json').read_text())
         self.assertEqual(record['absence']['remaining'], ['job.batch/campaign-b1'])
         self.assertFalse(record['absence']['verified'])
+
+    def test_stop_removes_the_controller_objects_the_campaign_created(self):
+        # Before the fix `stop` deleted only the namespaces and reported NOT_ABSENT:job.batch/campaign-b1 on kind.
+        fake = Fake(fail_on='close')
+        fake.control = ['job.batch/campaign-b1']
+        with self.assertRaises(prepaid.LeftForResume):
+            prepaid.run(self.case, self.out, 'kind-x', fake, self.na, store_env=self.env, sleep=lambda s: None)
+        record = prepaid.stop(self.case, self.out, 'kind-x', fake, sleep=lambda s: None)
+        self.assertEqual(record['steps'], ['remove controller', 'retire'])
+        self.assertEqual((record['absence']['remaining'], record['absence']['verified']), ([], True))
+        self.assertEqual(fake.control, [])
 
     def test_red_kind_target_refuses_a_non_kind_context_and_a_fit_verdict(self):
         with self.assertRaisesRegex(prepaid.Absent, 'KIND_TARGET_NEEDS_KIND_CONTEXT'):
@@ -535,12 +553,12 @@ class ForwardReadiness(unittest.TestCase):
         f.ensure()
         self.assertEqual(f.starts, 2)
 
-    def test_keep_waits_for_an_answer_from_a_live_but_not_yet_listening_forward(self):
+    def test_ensure_waits_for_an_answer_from_a_live_but_not_yet_listening_forward(self):
         answers = iter([False, False, True])
         f = rehearse.Forward('kind-x', 'ns', 1, spawn=lambda argv, out: self.Proc(True), probe=lambda: next(answers),
                              sleep=lambda s: None)
         f.launch()
-        f.keep()
+        f.ensure()
         self.assertEqual(f.starts, 1)
         with self.assertRaises(StopIteration):
             next(answers)
@@ -592,7 +610,7 @@ class ForwardReadiness(unittest.TestCase):
 
 
 class ForwardReasons(unittest.TestCase):
-    """forward.log gets a reason and a UTC stamp per start; the pid file records the process for a resume."""
+    """forward.log gets a reason and a UTC stamp per start."""
 
     class Proc:
         pid = 4242
@@ -603,22 +621,17 @@ class ForwardReasons(unittest.TestCase):
         def poll(self):
             return self.code
 
-    def test_start_lines_carry_reason_and_stamp_and_the_pid_is_recorded(self):
+    def test_start_lines_carry_reason_and_stamp(self):
         with tempfile.TemporaryDirectory() as t:
-            log, pidfile = Path(t)/'forward.log', Path(t)/'forward.pid.json'
-            procs = iter([self.Proc(3), self.Proc(None), self.Proc(None)])
-            f = rehearse.Forward('c', 'ns', 1, log=log, pidfile=pidfile, spawn=lambda argv, out: next(procs),
+            log = Path(t)/'forward.log'
+            procs = iter([self.Proc(3), self.Proc(None)])
+            f = rehearse.Forward('c', 'ns', 1, log=log, spawn=lambda argv, out: next(procs),
                                  probe=lambda: True, sleep=lambda s: None)
             f.ensure()
             f.ensure()   # the first process exited 3
-            r = rehearse.Forward('c', 'ns', 1, log=log, pidfile=pidfile, spawn=lambda argv, out: next(procs),
-                                 probe=lambda: True, sleep=lambda s: None, resume=True)
-            r.ensure()
             lines = log.read_text().splitlines()
-            self.assertEqual([l.split(' forward start: ')[1] for l in lines], ['initial', 'restart after exit 3', 'resume'])
+            self.assertEqual([l.split(' forward start: ')[1] for l in lines], ['initial', 'restart after exit 3'])
             self.assertRegex(lines[0], r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ forward start: ')
-            record = json.loads(pidfile.read_text())
-            self.assertEqual((record['pid'], record['argv'], record['reason']), (4242, r.argv, 'resume'))
 
     def test_the_default_spawn_makes_the_forward_die_with_its_runner(self):
         import inspect
@@ -645,57 +658,6 @@ class ForwardReasons(unittest.TestCase):
                 break
             time.sleep(0.1)
         self.assertIn(state, ('gone', 'Z'))
-
-
-class Reclaim(unittest.TestCase):
-    """A resume stops the forward its own lane recorded and refuses any other holder of the store port."""
-    ARGV = ['kubectl', '--context', 'c', '-n', 'ns', 'port-forward', 'service/s3', '1:8333', '--address=127.0.0.1']
-
-    def setUp(self):
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        self.pidfile = Path(tmp.name)/'forward.pid.json'
-        self.alive = {}      # pid -> argv: the fake process table
-        self.held = True
-        self.signals = []
-
-    def record(self, pid=77, argv=None):
-        self.pidfile.write_text(json.dumps({'pid': pid, 'argv': argv or self.ARGV}))
-
-    def kill(self, pid, sig):
-        self.signals.append((pid, sig))
-        if self.alive.pop(pid, None) is not None:
-            self.held = False
-
-    def go(self):
-        return rehearse.reclaim(self.pidfile, 1, held=lambda p: self.held, cmdline=lambda pid: self.alive.get(pid),
-                                kill=self.kill, sleep=lambda s: None)
-
-    def test_a_free_port_needs_nothing(self):
-        self.held = False
-        self.assertEqual(self.go(), 'free')
-        self.assertEqual(self.signals, [])
-
-    def test_the_recorded_orphan_is_stopped(self):
-        self.alive[77] = self.ARGV
-        self.record()
-        self.assertEqual(self.go(), 'stopped-recorded-forward')
-        self.assertEqual([p for p, _ in self.signals], [77])
-        self.assertNotIn(77, self.alive)
-
-    def test_a_foreign_holder_is_refused_and_never_signalled(self):
-        for case in ('no record', 'pid reused by another command', 'recorded process gone'):
-            with self.subTest(case):
-                self.signals.clear()
-                self.alive = {} if case != 'pid reused by another command' else {77: ['python3', 'hold-port.py']}
-                self.held = True
-                if case != 'no record':
-                    self.record()
-                elif self.pidfile.exists():
-                    self.pidfile.unlink()
-                with self.assertRaisesRegex(RuntimeError, 'STORE_PORT_HELD_BY_OTHER'):
-                    self.go()
-                self.assertEqual(self.signals, [])
 
 
 class Diff(unittest.TestCase):
@@ -725,6 +687,44 @@ class Verdict(unittest.TestCase):
             receipt = {'verdict': 'PASS', 'case': 'c', 'points': []}
             got = prepaid.verdict({'caseName': 'ladder'}, tmp, collect=lambda a, c: receipt)
             self.assertEqual((got['verdict'], got['lines']), ('PASS', ['C5(1) verdict PASS (c)']))
+
+
+KIND = os.environ.get('PREPAID_KIND_CONTEXT', '')
+
+
+@unittest.skipUnless(KIND.startswith('kind-'), 'set PREPAID_KIND_CONTEXT=kind-<name> (an empty kind cluster, its own)')
+class KindStop(unittest.TestCase):
+    """`rehearse.py stop` on a real kind cluster: the controller objects the campaign created in bench-control and the
+    cluster are gone and absence is verified (it reported NOT_ABSENT for them before)."""
+
+    def test_stop_leaves_no_controller_objects(self):
+        import subprocess
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        c = case(tmp.name, kind='kind')
+        c['target'] = {'kind': 'kind', 'storeNamespace': 'b1-store', 'storeStorageClass': 'standard',
+                       'pullSecretSource': {'namespace': 'default', 'name': 'reg'}}
+        case_file.validate(c)
+        out = Path(tmp.name)/'out'
+        out.mkdir()
+        m = case_file.build_manifest(c, check_git=False)
+        (out/'campaign.json').write_text(json.dumps(m))
+        label = 'nightscout.org/campaign=' + c['campaign']
+        k = lambda *a, data=None: subprocess.run(['kubectl', '--context', KIND, *a], input=data, text=True, capture_output=True, check=True, timeout=120).stdout
+        if not k('get', 'namespace', 'bench-control', '--ignore-not-found', '-o', 'name').strip():
+            k('create', 'namespace', 'bench-control')
+        k('-n', 'bench-control', 'create', 'configmap', 'campaign-status-' + c['campaign'])
+        k('-n', 'bench-control', 'create', 'serviceaccount', 'campaign-' + c['campaign'])
+        k('create', 'clusterrole', 'campaign-' + c['campaign'], '--verb=get', '--resource=configmaps')
+        k('-n', 'bench-control', 'label', 'configmap/campaign-status-' + c['campaign'], 'serviceaccount/campaign-' + c['campaign'], label)
+        k('label', 'clusterrole', 'campaign-' + c['campaign'], label)
+        base = [p for p in json.loads(k('get', 'pods', '-A', '-o', 'json'))['items']]
+        (out/'resume-state.json').write_text(json.dumps({'baseline': sorted('%s/%s' % (p['metadata']['namespace'], p['metadata']['name']) for p in base)}))
+        self.addCleanup(lambda: subprocess.run(['kubectl', '--context', KIND, 'delete', 'clusterrole', 'campaign-' + c['campaign'], '--ignore-not-found'], capture_output=True))
+        record = prepaid.stop(c, out, KIND, rehearse.shell, sleep=lambda s: None)
+        self.assertTrue(record['absence']['verified'])
+        self.assertEqual(k('-n', 'bench-control', 'get', 'configmaps,serviceaccounts', '-l', label, '-o', 'name').strip(), '')
+        self.assertEqual(k('get', 'clusterroles', '-l', label, '-o', 'name').strip(), '')
 
 
 if __name__ == '__main__':
