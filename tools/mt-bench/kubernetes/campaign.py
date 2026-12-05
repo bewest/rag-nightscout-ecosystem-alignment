@@ -956,17 +956,24 @@ def collect(store, campaign, out, case=None):
     return report
 
 
-def close(m, store, call, env=None, remove=None):
-    """Remove the campaign's controller objects, then delete the bucket, which must be empty (collect first). An
-    external bucket (the campaign's own) is deleted the same way and its key is revoked (evidence_bucket.remove)."""
+def remove_controller(m, call):
+    """Delete the campaign's controller objects (Job, its ConfigMaps, Secrets, ServiceAccount, Role, bindings, admission
+    policy). Shared by `close` and `prepaid.stop`; the supervisors' result ConfigMaps are `close`'s."""
     c, name = m['campaign'], controller_name(m)
-    left = store.list('') if store.bucket_exists() else []
-    need(not left, 'BUCKET_NOT_EMPTY:%d:%s' % (len(left), ','.join(o['key'] for o in left[:8])))
     for argv in (['-n', CONTROL_NS, 'delete', 'job', '-l', CAMPAIGN_LABEL + '=' + c, '--ignore-not-found=true', '--cascade=foreground', '--wait=true'],
                  ['-n', CONTROL_NS, 'delete', 'configmap,secret,serviceaccount,role,rolebinding', '-l', CAMPAIGN_LABEL + '=' + c, '--ignore-not-found=true'],
                  ['delete', 'clusterrolebinding,clusterrole', '-l', CAMPAIGN_LABEL + '=' + c, '--ignore-not-found=true'],
                  ['delete', 'validatingadmissionpolicybinding,validatingadmissionpolicy', name, '--ignore-not-found=true']):
         call(argv)
+
+
+def close(m, store, call, env=None, remove=None):
+    """Remove the campaign's controller objects, then delete the bucket, which must be empty (collect first). An
+    external bucket (the campaign's own) is deleted the same way and its key is revoked (evidence_bucket.remove)."""
+    c = m['campaign']
+    left = store.list('') if store.bucket_exists() else []
+    need(not left, 'BUCKET_NOT_EMPTY:%d:%s' % (len(left), ','.join(o['key'] for o in left[:8])))
+    remove_controller(m, call)
     # The supervisors' result ConfigMaps (case_supervisor.record) carry no campaign label: found by name.
     for name_ in supervisor_results(call, c):
         call(['-n', CONTROL_NS, 'delete', 'configmap', name_, '--ignore-not-found=true'])
