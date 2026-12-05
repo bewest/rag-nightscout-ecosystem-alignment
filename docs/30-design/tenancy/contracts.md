@@ -885,6 +885,27 @@ restore and node loss leave the capacity run").*
     The 10k repeat is the public benchmark, not an exit criterion. Bursts, refusal codes and other signals are
     reported, not gated (C5(1)).
 
+12. **Cut method** *(new, approved 2026-12-05, maintainer)*. After the exit (C7(11)), the work reaches `official/dev`
+    as a series of PRs. Each PR is rebuilt from the pile's final state, not by replaying its history.
+    - **#8898 is the pile:** working code and its evidence, not merged. It is updated at the exit and after the
+      cross-cutting refactors. It is closed with links when the series reaches equivalence.
+    - **Order:** the PRs that add nothing multitenant come first. These are single-tenant fixes and backfixes, features
+      and enhancements, security, test infrastructure, and the architecture a single site runs. **One multitenant
+      PR** follows and adds the tenancy pieces on that base, changing single-site behaviour little or not at all. A
+      piece goes before the multitenant PR when a single site runs it; otherwise it is in the multitenant PR. Parts
+      that are only reviewable together land together; the cut plan says which.
+    - **Refactor timing:**
+      - A cross-cutting refactor changes an interface or a construction pattern that several PRs use, or the order the
+        PRs can stack in. It is done on the pile before the cut, and all of them are requalified once together.
+      - A refactor local to one PR is done while that PR is cut.
+      - Everything else goes in follow-up PRs.
+    - **Each PR** is green on `official/dev` plus the PRs before it, and it passes the single-site differential
+      (Gate 1 `--single-site`). Its body names any change a single site notices. Once a piece is cut, its fixes go to
+      its PR, not the pile.
+    - **Equivalence:** the series' final tree equals the pile's, excluding harness and tooling that stay out of core,
+      and every remaining difference is explained. Then one requalification (a kind shake-out and a 3k confirm) runs
+      on that tree, and the pile's evidence carries over to it.
+
 - **Motivation:** velocity without reintroducing retired machinery, and agents of any model reading only what their
   phase needs.
 - **Basis:** process; read-derived from the 2026-11-28 and 2026-11-29 rulings.
