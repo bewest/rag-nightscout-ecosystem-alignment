@@ -402,9 +402,10 @@ restore and node loss leave the capacity run").*
    - wrong, foreign-scope or stale clinical output;
    - cross-tenant access or an authorization breach;
    - an unhealthy datastore;
-   - a failed completion: in the steady window, any reason except a declared transient one (startup warming,
-     verification pending), which is reported; in a T4 segment (C5(2)), only an untyped reason or one of authority
-     or scope, and the rest are reported.
+   - a failed completion whose reason is untyped or one of authority or scope, in any window. Every other reason is
+     reported: its effect on users is judged by the clinical-output deadline above, not by its code. *(Amended
+     2026-12-05, maintainer: the steady window no longer keeps its own list of declared transients. A refusal that
+     recovered with on-time output, such as a tenant meeting its own import lock, is not a failure.)*
 
    Capacity and latency are judged on the nominal (steady) window only; operational events (a planned restart, a K
    change, a restore and its catch-up) are T4 and reported. The correctness gates (stored writes, output scope,
