@@ -1059,13 +1059,12 @@ catalog record there, with the seed Secrets in a Secret). A catalog miss refuses
 from committed sources and the template case's recorded inputs. The kind controls are in
 `test_campaign_kind.py`.
 
-A same-day rerun snapshot (`rerun_snapshot.py`) retires in the cluster: when the controller registers the capture
-it also creates a Job, `fixture-retire-<digest>` in `bench-control`, that waits for the window's end and deletes the
-snapshot's own contents and catalogue entry (`snapshot_retire.py`; Kubernetes retries it, every step is idempotent).
-The Job runs as the standing `fixture-retire` ServiceAccount, applied once per bench cluster with
-`kubectl apply -f fixture-retire.yaml`. The paid launcher's `verify-close.py` also arms a workstation timer an hour
-later that runs the same retire through kubectl: a fallback, and a check whose journal says `already-retired` when the
-Job did its job.
+A same-day rerun snapshot (`rerun_snapshot.py`) is retired from the workstation: the paid launcher's `verify-close.py`
+arms a user timer for the window's end that runs `snapshot_retire.py` through kubectl. A failed attempt is restarted
+after five minutes until it succeeds (an error no retry cures stops it). `python3 rerun_snapshot.py status [DIGEST]`
+lists each snapshot's state (retained until T, retrying with attempt and last error, retired) from the timer's state
+file, and checks the provider no longer lists a retired snapshot's handles. To arm one by hand:
+`python3 rerun_snapshot.py arm PUBLISHED_JSON KUBE_CONTEXT`. Nothing about retirement runs in the cluster.
 
 The workstation holds no store port-forward during a run. The paid launcher (`paid-launcher/run.py`) watches the
 controller Job with kubectl and opens a forward only for a step that reads or writes the store (apply, status after the
