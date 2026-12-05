@@ -86,7 +86,7 @@ The history moves at restore, so sealed bodies cannot be built ahead; they are m
 `encode()` (core `lib/storage/devicestatus-days.js`). By default (staged) each device-status file is copied into an
 unlogged staging table whose `resend_order` comes from the heap's own sequence in file order. Rows on or after the
 product's horizon (`HOT_MS` before now) go to the heap; every earlier tenant-day is read back as PostgreSQL's `doc::text`
-in tenant and day order, its day checked against `created_at` (`day.cjs`), encoded, and copied into `devicestatus_days`.
+in tenant and day order, its day checked against `created_at` (`day.cjs`), encoded, and copied into `devicestatus_days` with every product column, `devices` included (`sealed-row.test.cjs`).
 The order comes from a narrow `(tenant, day)` index on each staging table, built before the read, so the whole rows are
 never sorted (at 3k those sorts spilled 56.9 GB of temp files). Then the seal-lock rows the job would leave are written and the staging schema dropped. No hot row is written and deleted, so
 no `VACUUM` is owed, and the heap's index rebuild and day check cover the hot rows only. The witness adds the sealed
@@ -133,4 +133,4 @@ The paid launcher requires no local restore before spend: the case's render chec
 reference leaf by leaf, including sealed device-status days, without the restore's field list: each paired leaf must be
 equal or a time moved by exactly `shiftMs`, and the only in-window values allowed to stay are `pumpId`.
 
-Tests: `node --test shift.test.cjs`; `test_fixture_files_run.py`, `test_fixture_files_shards.py`, `test_fresh_copy.py`.
+Tests: `node --test shift.test.cjs`; `node --test sealed-row.test.cjs` (in the tool image); `test_fixture_files_run.py`, `test_fixture_files_shards.py`, `test_fresh_copy.py`.

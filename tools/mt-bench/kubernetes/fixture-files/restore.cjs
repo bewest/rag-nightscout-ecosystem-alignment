@@ -170,9 +170,10 @@ const ESCAPED = { b: '\b', f: '\f', n: '\n', r: '\r', t: '\t', v: '\v' };
 const unescapeText = text => text.includes('\\') ? text.replace(/\\(.)/g, (_, ch) => ESCAPED[ch] ?? ch) : text;
 
 // The staged seal's devicestatus_days row from the product's encode() output, as COPY csv text in SEALED_COLUMNS order.
-const SEALED_COLUMNS = ['tenant', 'day', 'body', 'ids', 'identifiers', 'max_srv_modified', 'min_srv_modified', 'count'];
+// devices (0104_devicestatus_days_devices) is what a device eq/$in prunes on; a NULL day is read, never pruned.
+const SEALED_COLUMNS = ['tenant', 'day', 'body', 'ids', 'identifiers', 'devices', 'max_srv_modified', 'min_srv_modified', 'count'];
 const sealedRow = (tenant, day, s) => c.csv([tenant, day, c.csvValue(s.body), c.csvValue(s.ids, 'bytea[]'),
-  c.csvValue(s.identifiers, 'text[]'), s.maxSrvModified, s.minSrvModified, s.count]);
+  c.csvValue(s.identifiers, 'text[]'), c.csvValue(s.devices, 'text[]'), s.maxSrvModified, s.minSrvModified, s.count]);
 
 // One staging table's tenant-days before the horizon, in (tenant, day) order, encoded and copied into devicestatus_days.
 // The order comes from a narrow (tenant, day) index scan, not a sort of the whole rows: at 3k those sorts spilled 56.9 GB
