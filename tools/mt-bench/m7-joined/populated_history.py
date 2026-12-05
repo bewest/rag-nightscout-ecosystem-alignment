@@ -185,9 +185,8 @@ def run(spec, tenants, base, sql, until, window_seconds, *, verify_only=False, p
 
     def inspect():
         at = int(now() * 1000)
-        # Finite arms must remain eligible through their outer work deadline, including startup.
         horizon = max(window_seconds*1000, math.ceil(until*1000)-at if until is not None else 0)
-        require(anchor <= at and at+horizon-LOOKBACK_MS <= anchor-(ROWS-1)*STEP_MS, 'OUTSIDE_CLINICAL_WINDOW')
+        require(anchor <= at, 'ANCHOR_IN_FUTURE')   # the history's age is reported (anchorAgeMs), never refused
         measured = census(sql, at, horizon)
         require(measured.keys() <= expected.keys(), 'FOREIGN_TENANT')
         for tenant, row in measured.items():
@@ -236,9 +235,9 @@ def run(spec, tenants, base, sql, until, window_seconds, *, verify_only=False, p
 
 
 def eligible_through_ms(spec):
-    """When a fixture anchored at spec.anchorUnixMs stops being inside its clinical window: the latest a load may
-    start on it. The work grant is refused offline against this (kubernetes/budget.py: the last point's load entry)
-    before a restore is paid for; `restored` applies it live, after the restore and again at load entry."""
+    """The old 24 h clinical-window mark of a fixture anchored at spec.anchorUnixMs. Nothing is refused against it
+    (history age at load entry is reported, maintainer ruling 2026-12-05); a rerun snapshot's retire time derives from it
+    (kubernetes/rerun_snapshot.py: catalog_record)."""
     anchor = spec['anchorUnixMs']
     if is_looping(spec) or spec['mode'] in SHAPES:
         return anchor + MAX_STALE_4W_MS
@@ -247,15 +246,15 @@ def eligible_through_ms(spec):
 
 def restored(spec, until, window_seconds, *, now=time.time):
     """A restored fixture's receipt without a census. Its identity is the catalog key and the readback
-    the import ran against the archive's logical digest; on reuse only the anchor's clinical window is
-    checked, with no SQL. The bound is judged now, at load entry (restore + catch-up), not at the run's end
-    (maintainer ruling 2026-12-04, execution log): the run's own writes fill the evaluator window after that.
+    the import ran against the archive's logical digest; on reuse only the anchor's age is
+    reported, with no SQL. The anchor's age at load entry is reported as anchorAgeMs, never refused (maintainer ruling
+    2026-12-05): an older start is a catch-up, and the run's own writes fill the evaluator window.
     UNTIL and WINDOW_SECONDS only size the receipt's eligibilityThroughUnixMs, the horizon the run declares."""
     validate(spec)
     require(spec != BASELINE and type(window_seconds) is int and window_seconds >= 0, 'INPUT')
     anchor = spec['anchorUnixMs']
     at = int(now() * 1000)
-    require(anchor <= at <= eligible_through_ms(spec), 'OUTSIDE_CLINICAL_WINDOW')
+    require(anchor <= at, 'ANCHOR_IN_FUTURE')
     return dict(version=1, history=spec, observedUnixMs=at, anchorAgeMs=at-anchor,
                 eligibilityThroughUnixMs=max(at+window_seconds*1000, math.ceil(until*1000) if until else 0),
                 measuredWindowSeconds=window_seconds, coldEntriesLookbackMs=LOOKBACK_MS, seededBatches=0)
@@ -288,10 +287,9 @@ TREATMENTS_4W = DAYS_4W * TREATMENTS_PER_DAY
 SGV_BATCH = 288           # one day per request (short requests: the edge proxy_read_timeout is 60 s)
 DS_BATCH = 288            # one day per request
 WORKERS_4W = 16
-# The fixture ends at its anchor; when a load starts (load entry: restore + catch-up), the evaluator's
-# 48 h window must still hold at least half fixture history. After load entry the run's own writes fill
-# the window, so a run may end later than this (maintainer ruling 2026-12-04, execution log); tenants
-# the load does not write to then age out of history, and stale-data alarms on them are expected.
+# The old clinical-window mark: nothing is refused against it (maintainer ruling 2026-12-05). A load that
+# starts later is a catch-up; stale-data alarms last until the run's own writes refresh, and tenants the load
+# does not write to age out of history. Only the rerun snapshot's retire time still derives from it.
 MAX_STALE_4W_MS = 24 * 3_600_000
 
 # synthetic-history-2d-v1: the same generator over two days, the evaluator's cold window
@@ -515,8 +513,7 @@ def run_4w(spec, tenants, base, sql, until, window_seconds, *, verify_only=False
     def inspect():
         at = int(now() * 1000)
         horizon = max(window_seconds*1000, math.ceil(until*1000)-at if until is not None else 0)
-        # Judged at load entry, not at the run's end (MAX_STALE_4W_MS); the horizon sizes the census only.
-        require(anchor <= at and at - anchor <= MAX_STALE_4W_MS, 'OUTSIDE_CLINICAL_WINDOW')
+        require(anchor <= at, 'ANCHOR_IN_FUTURE')   # the age is reported (anchorAgeMs); the horizon sizes the census only
         logical_counts = {tenant['id']: count_logical(base, tenant, ('openaps://' + device,), oldest, until) for tenant in roster}
         measured = census_4w(sql, tables, at, horizon, device, logical_counts)
         require(measured.keys() <= expected.keys(), 'FOREIGN_TENANT')

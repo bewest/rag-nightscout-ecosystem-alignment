@@ -611,8 +611,7 @@ def seed_and_verify(g, spec, tenants, base, sql, until, window_seconds, *, verif
     def inspect():
         at = int(now() * 1000)
         horizon = max(window_seconds*1000, math.ceil(until*1000)-at if until is not None else 0)
-        # Judged at load entry, not at the run's end (populated_history.MAX_STALE_4W_MS); the horizon sizes the census only.
-        require(anchor <= at and at - anchor <= h.MAX_STALE_4W_MS, 'OUTSIDE_CLINICAL_WINDOW')
+        require(anchor <= at, 'ANCHOR_IN_FUTURE')   # the age is reported (anchorAgeMs); the horizon sizes the census only
         counts = {}
         if logical_devicestatus_count is not None:
             counts['logical_counts'] = {

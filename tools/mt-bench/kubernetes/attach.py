@@ -182,7 +182,7 @@ try:
     elif rerun:
         # rerun_snapshot.py: the four claims are clones of the first run's snapshot; no COPY Job runs. Its LOADED receipt
         # stands for this run's (this run's namespace, PostgreSQL Pod and harness; the catch-up from this run's evaluator
-        # start), and fresh_copy.loaded applies the clinical window live, as for a fresh restore.
+        # start), and fresh_copy.loaded reports the history's age (anchorAgeMs), as for a fresh restore.
         import fresh_copy, fixture_copy, rerun_snapshot
         native = json.loads(kube_retry.check_output(kub + ['get', 'job', 'k6', '-o', 'json'], timeout=15))
         if (native['metadata']['labels'].get('nightscout.org/run-id') != e['runId']

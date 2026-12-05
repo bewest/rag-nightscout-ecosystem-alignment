@@ -11,9 +11,9 @@ label, the original Secrets, the manifest), and the controller registers it in t
 A later run names the first run's id, `rerunSnapshot: {snapshotClass, from}`, and may run any candidate: the snapshot is
 restored as it was taken and the candidate's own bootstrap (the provision Job, which runs after the claims are restored)
 applies whatever migrations the snapshot's database lacks; a migration that cannot apply fails there, loudly (forward
-fixtures, 2026-12-05). The lookup (`named`) finds the catalogue entry by that id and `choose` refuses a run that would end
-after the restored history's clinical window (populated_history.eligible_through_ms: 24 h after the first run's restore
-anchor, MAX_STALE_4W_MS). The run then restores the four claims from the snapshot through fixture_copy's ordinary restore
+fixtures, 2026-12-05). The lookup (`named`) finds the catalogue entry by that id; `choose` reports the history's age at
+launch and whether it is past the old 24 h mark (populated_history.eligible_through_ms), and refuses nothing for it
+(maintainer ruling 2026-12-05). The run then restores the four claims from the snapshot through fixture_copy's ordinary restore
 path instead of the COPY Job, and its restore receipt (`receipt`) is the first run's, bound to this run's namespace,
 PostgreSQL Pod and source, with the catch-up starting when this run's evaluators start and the restore stage reported as
 `from-snapshot` with its own time (T4, C5(2)). The receipt names the snapshot's candidate as a fact (`snapshot.capturedSource`,
@@ -81,15 +81,14 @@ def key(data_key, candidate):
     return dict(value, history=history, seed=seed(candidate))
 
 
-def window(history, now_ms, run_seconds):
-    """The run must end inside the restored history's clinical window (24 h after the first run's restore anchor)."""
+def window(history, now_ms):
+    """The restored history's age at launch, reported and never refused (maintainer ruling 2026-12-05); `pastOldWindow`
+    is true when it is past the old 24 h mark (an older start is a catch-up). `eligibleThroughUnixMs` is the snapshot's
+    retire time (catalog_record)."""
     import populated_history
     through = populated_history.eligible_through_ms(history)
-    ends = int(now_ms + run_seconds * 1000)
-    record = {'restoreAnchorUnixMs': history['anchorUnixMs'], 'eligibleThroughUnixMs': through, 'runEndsByUnixMs': ends,
-              'ageSecondsAtLaunch': round((now_ms - history['anchorUnixMs']) / 1000, 1)}
-    need(ends <= through, 'OUTSIDE_WINDOW')
-    return record
+    return {'restoreAnchorUnixMs': history['anchorUnixMs'], 'eligibleThroughUnixMs': through,
+            'ageSecondsAtLaunch': round((now_ms - history['anchorUnixMs']) / 1000, 1), 'pastOldWindow': now_ms > through}
 
 
 def named(entries, fixture_id):
@@ -102,7 +101,7 @@ def named(entries, fixture_id):
     return None
 
 
-def choose(spec, record, now_ms, run_seconds):
+def choose(spec, record, now_ms):
     """('capture', None) for a first run, ('restore', {manifest, window}) for a rerun. For a first run `record` is the
     catalogue lookup for this candidate's `key(...)`; for a rerun, `named(...)` (None on a miss)."""
     validate(spec)
@@ -115,7 +114,7 @@ def choose(spec, record, now_ms, run_seconds):
     need(manifest['fixtureId'] == spec['from'], 'REFERENCE')
     restore = rerun.get('restore') or {}
     need(restore.get('status') == 'LOADED', 'NOT_LOADED')
-    return 'restore', {'manifest': manifest, 'window': window(restore['history'], now_ms, run_seconds)}
+    return 'restore', {'manifest': manifest, 'window': window(restore['history'], now_ms)}
 
 
 def capture_target(directory, fresh_copy, snapshot_class):
@@ -187,9 +186,9 @@ def receipt(manifest, uids, source, evaluator_start_ms, timings):
                           'catchupStartBasis': 'latest evaluator container start of this run', **timings})
 
 
-def prespend(m, get_json, now_s, run_seconds, control_ns='bench-control'):
-    """Before a paid launcher spends: a campaign that names a snapshot (`from`) finds it in the in-cluster catalogue,
-    inside the window over the run it is about to buy (the controller asks the same again at its start). Reads the
+def prespend(m, get_json, now_s, control_ns='bench-control'):
+    """Before a paid launcher spends: a campaign that names a snapshot (`from`) finds it in the in-cluster catalogue
+    and reports its age (the controller asks the same again at its start). Reads the
     catalogue ConfigMaps only, never the Secrets. None when the campaign names no snapshot."""
     s = m['standard']
     spec = s.get('rerunSnapshot') or {}
@@ -203,7 +202,7 @@ def prespend(m, get_json, now_s, run_seconds, control_ns='bench-control'):
     restore = (manifest.get('rerun') or {}).get('restore') or {}
     need(restore.get('status') == 'LOADED', 'NOT_LOADED')
     return {'fixtureId': spec['from'], 'catalogObject': found[0]['metadata']['name'],
-            'providerSnapshots': manifest['handles'], 'window': window(restore['history'], now_s * 1000, run_seconds)}
+            'providerSnapshots': manifest['handles'], 'window': window(restore['history'], now_s * 1000)}
 
 
 TIMER_PREFIX = 'nightscout-rerun-retire-'

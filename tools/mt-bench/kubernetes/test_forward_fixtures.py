@@ -61,7 +61,7 @@ class SnapshotFromAnOlderCandidate(unittest.TestCase):
         m = {'standard': {'images': {'app': app, 'postgres': {'imageId': self.candidate['postgresImageId']}},
                           'freshCopy': dict(self.fresh, image='registry.test/builder@sha256:' + '2' * 64),
                           'rerunSnapshot': {'snapshotClass': 'do-block-storage', 'from': 'r6snap-ladder-a1'}}}
-        record = rerun_snapshot.prespend(m, lambda argv: {'items': [cm]}, self.now_ms / 1000, 3600)
+        record = rerun_snapshot.prespend(m, lambda argv: {'items': [cm]}, self.now_ms / 1000)
         self.assertEqual(record['fixtureId'], 'r6snap-ladder-a1')
 
     def test_the_controller_restores_a_snapshot_captured_by_an_older_candidate(self):
@@ -93,7 +93,7 @@ class SnapshotFromAnOlderCandidate(unittest.TestCase):
         options = {'app_image': app['reference'], 'postgres_image': pg['reference']}
         with patch.object(standard_case, 'prepare', prepare), \
                 patch.object(campaign.time, 'time', return_value=self.now_ms / 1000):
-            _, target = runner.prepare_rerun(standard_case, rid, work / rid, work / 'p.json', None, 10**10, options)
+            _, target = runner.prepare_rerun(standard_case, rid, work / rid, work / 'p.json', None, options)
             self.candidate.update(coreCommit=app['core'], deployCommit=app['deploy'])
             kube = trs.Kube('ns-synth-' + rid)
             environment = {'tenantCount': 200, 'images': {'app': app['reference'], 'postgres': pg['reference']}}
@@ -111,7 +111,7 @@ class SnapshotFromAnOlderCandidate(unittest.TestCase):
             rid2 = 'r6up-ladder-a1'
             (work / (rid2 + '.inputs')).mkdir()
             seen.clear()
-            runner.prepare_rerun(standard_case, rid2, work / rid2, work / 'p.json', None, int(self.now_ms / 1000) + 3600, options)
+            runner.prepare_rerun(standard_case, rid2, work / rid2, work / 'p.json', None, options)
         chosen = seen['fixture']
         self.assertEqual((chosen['mode'], chosen['rerun']['fixtureId'], chosen['lookup']), ('restore', rid, 'hit'))
 
