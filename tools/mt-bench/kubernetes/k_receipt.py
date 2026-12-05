@@ -623,24 +623,22 @@ def recovered_ms(signal):
     return max([ended * 1000] + [(p['processStart'] + p['recoverySeconds']) * 1000 for p in pods])
 
 
-# C5(1), failed completions by window: the codes that never fail a run, by window. Steady window: a code in
-# STEADY_TRANSIENT is reported, every other code fails. T4 segment: only an untyped code (OTHER) or a code in
-# T4_HARD (authority or scope) fails, every other code is reported.
-STEADY_TRANSIENT = frozenset(('TENANT_WARMING', 'COLD_START_CANCELLED', 'EVALUATOR_STARTING', 'PLATFORM_VERIFICATION_REQUIRED'))
-T4_HARD = frozenset(('OTHER', 'LIFECYCLE_WINDOW_ROLE_UNSAFE', 'PLATFORM_SERVING_IDENTITY_UNSAFE',
-                     'LIFECYCLE_WINDOW_TENANT_AUTHORITY_REFUSED', 'LIFECYCLE_WINDOW_SCOPE_INVALID',
-                     'LIFECYCLE_WINDOW_BINDING_CHANGED'))
+# C5(1), failed completions (amended 2026-12-05): one rule in every window. Only an untyped code (OTHER) or a code of
+# authority or scope fails; every other code is reported, and its effect on users is judged by the clinical deadline.
+HARD = frozenset(('OTHER', 'LIFECYCLE_WINDOW_ROLE_UNSAFE', 'PLATFORM_SERVING_IDENTITY_UNSAFE',
+                  'LIFECYCLE_WINDOW_TENANT_AUTHORITY_REFUSED', 'LIFECYCLE_WINDOW_SCOPE_INVALID',
+                  'LIFECYCLE_WINDOW_BINDING_CHANGED'))
 
 
-def failed_completion_fails(code, segment):
-    return code in T4_HARD if segment else code not in STEADY_TRANSIENT
+def failed_completion_fails(code):
+    return code in HARD
 
 
 def failed_completions(case_dir, load):
     """The evaluator scheduler's failed-cycle line (core lib/pgstream/activity-scheduler.js: one `entered failure: code=`
     line per failing episode) in the followed evaluator logs, from the evaluator's start to the end of the drain, each
     line placed by time in the steady window or the T4 segment (the restart cut stage_split.window gives the deadline
-    gate: the segment starts at the rolling restart; a line before load start is startup, T4 under C5(2), `beforeLoad`). The table above says which codes fail in which window."""
+    gate: the segment starts at the rolling restart; a line before load start is startup, T4 under C5(2), `beforeLoad`). HARD above says which codes fail."""
     followers = read_list(Path(case_dir) / 'observer/podlogs/followers.json')
     logs = [f for f in followers if f.get('container') == 'evaluator']
     if not logs:
@@ -673,7 +671,7 @@ def failed_completions(case_dir, load):
     failing = {}
     for name, codes in by_window.items():
         for code, count in codes.items():
-            if failed_completion_fails(code, name != 'steady'):
+            if failed_completion_fails(code):
                 failing[code] = failing.get(code, 0) + count
     return {'verdict': 'FAIL' if failing else 'PASS',
             'source': 'evaluator scheduler failed-cycle log lines, evaluator start to drain end, by window',

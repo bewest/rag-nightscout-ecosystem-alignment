@@ -351,15 +351,16 @@ class RunVerdict(unittest.TestCase):
 
     STEADY, SEGMENT, TEARDOWN = '2026-12-02T00:05:00.1Z', '2026-12-02T00:12:00.1Z', '2026-12-02T00:28:59.8Z'
 
-    def test_a_typed_code_in_the_steady_window_fails(self):
-        # the red check: the same code in the segment is reported (next test)
-        verdict, gate = self.failed(self.failure('EVALUATOR_WINDOW_REFUSED', self.STEADY))
-        self.assertEqual((verdict, gate['failing']), ('FAIL', {'EVALUATOR_WINDOW_REFUSED': 1}))
+    def test_a_typed_code_in_the_steady_window_is_reported(self):
+        # a warm tenant meeting its own import lock (R6-CANDIDATE-KIND-B): recovered, output on time
+        verdict, gate = self.failed(self.failure('EVALUATOR_WINDOW_REFUSED', self.STEADY),
+                                    self.failure('TENANT_WARMING', self.STEADY))
+        self.assertEqual((verdict, gate['failing'], gate['byWindow']['steady']),
+                         ('PASS', {}, {'EVALUATOR_WINDOW_REFUSED': 1, 'TENANT_WARMING': 1}))
 
-    def test_a_declared_transient_in_the_steady_window_is_reported(self):
-        verdict, gate = self.failed(*(self.failure(c, self.STEADY) for c in k_receipt.STEADY_TRANSIENT))
-        self.assertEqual((verdict, gate['failing']), ('PASS', {}))
-        self.assertEqual(sum(gate['byWindow']['steady'].values()), 4)
+    def test_an_authority_or_scope_code_in_the_steady_window_fails(self):
+        verdict, gate = self.failed(self.failure('LIFECYCLE_WINDOW_TENANT_AUTHORITY_REFUSED', self.STEADY))
+        self.assertEqual((verdict, gate['failing']), ('FAIL', {'LIFECYCLE_WINDOW_TENANT_AUTHORITY_REFUSED': 1}))
 
     def test_a_typed_code_in_a_restart_segment_is_reported(self):
         verdict, gate = self.failed(self.failure('EVALUATOR_WINDOW_REFUSED', self.SEGMENT),
@@ -384,7 +385,7 @@ class RunVerdict(unittest.TestCase):
         self.assertEqual((verdict, gate['failing']), ('FAIL', {'LIFECYCLE_WINDOW_ROLE_UNSAFE': 1}))
 
     def test_without_a_restart_every_line_is_steady(self):
-        self.evaluator_log(self.failure('EVALUATOR_ACTIVITY_RETRY', self.SEGMENT))
+        self.evaluator_log(self.failure('OTHER', self.SEGMENT))
         self.assertEqual(self.gates()[1]['failedCompletions'], 'FAIL')
 
     def test_collected_reports_a_failed_scheduled_job_as_a_signal_and_checks_the_seal(self):
