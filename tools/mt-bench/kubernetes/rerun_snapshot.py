@@ -30,6 +30,7 @@ volume warm-up, no claim resizing (the capture is of the fresh COPY volume, alre
 """
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import time
@@ -244,7 +245,8 @@ def arm_retire_timer(published, context, harness, kubectl, cmd, now_s, retry_sec
     cmd(['systemd-run', '--user', '--unit=' + unit, '--on-calendar=' + when, '--timer-property=AccuracySec=1s',
          '--timer-property=Persistent=true', '--property=Restart=on-failure', '--property=RestartSec=%d' % retry_seconds,
          '--property=RestartPreventExitStatus=%d' % snapshot_retire.PERMANENT,
-         '--setenv=PATH=' + str(Path(kubectl).parent) + ':/usr/bin:/bin',
+         # The workstation's PATH, so the kubeconfig's credential plugin (doctl) resolves as it does when armed.
+         '--setenv=PATH=' + str(Path(kubectl).parent) + ':' + os.environ.get('PATH', '/usr/bin:/bin'),
          '--setenv=NIGHTSCOUT_RETIRE_STATE=' + str(snapshot_retire.state_dir()),
          '/usr/bin/python3', '-B', str(Path(harness) / 'snapshot_retire.py'), 'retire', digest, context])
     need(active(), 'TIMER_NOT_ACTIVE')

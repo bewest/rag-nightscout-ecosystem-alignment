@@ -2,10 +2,12 @@
 the rerun's restore receipt. Offline: kubectl is a fake."""
 import base64
 import json
+import os
 from pathlib import Path
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 import campaign
 import fixture_copy
@@ -405,7 +407,9 @@ class RerunSnapshotTests(unittest.TestCase):
                     return 'active\n'
                 raise RuntimeError('inactive')
             raise AssertionError(argv)
-        record = rerun_snapshot.arm_retire_timer(published, 'do-sfo2-x', '/h/kubernetes', '/u/bin/kubectl', cmd, self.now_ms / 1000)
+        # The kubeconfig's credential plugin (doctl) lives on the workstation's PATH, not beside kubectl.
+        with mock.patch.dict(os.environ, {'PATH': '/snap/bin:/usr/bin:/bin'}):
+            record = rerun_snapshot.arm_retire_timer(published, 'do-sfo2-x', '/h/kubernetes', '/u/bin/kubectl', cmd, self.now_ms / 1000)
         run, = armed
         self.assertEqual(record['status'], 'ARMED')
         self.assertIn('--timer-property=Persistent=true', run)
@@ -414,7 +418,7 @@ class RerunSnapshotTests(unittest.TestCase):
         self.assertIn('--property=RestartPreventExitStatus=2', run)
         self.assertIn('--on-calendar=2026-11-26 22:35:00 UTC', run)   # captured 2026-11-25 22:35 UTC (anchor + 2 h) + 24 h
         self.assertEqual(run[-4:], ['/h/kubernetes/snapshot_retire.py', 'retire', '0123456789abcdef', 'do-sfo2-x'])
-        self.assertIn('--setenv=PATH=/u/bin:/usr/bin:/bin', run)
+        self.assertIn('--setenv=PATH=/u/bin:/snap/bin:/usr/bin:/bin', run)
         state = snapshot_retire.read_state('0123456789abcdef')
         self.assertEqual((state['state'], state['attempt'], state['fixtureId']), ('retained', 0, 'r6snap-ladder-a1'))
         # Asked again (verify-close re-run, or the rerun's close): the active timer is kept, not duplicated.
