@@ -867,6 +867,24 @@ restore and node loss leave the capacity run").*
     - **Out-of-contract shapes are not emulated:** a shape no corpus client sends gets the general behaviour or a stable
       4xx (C4(8)); no lookup, index or machinery is added only to detect it.
 
+11. **Design and implementation exit** *(new, approved 2026-12-05, maintainer)*. The multitenant design and
+    implementation phase closes, and cutting the work into reviewable commits for `official/dev` begins, when all of
+    these hold:
+    - **E1 frozen candidate:** one core and one deploy commit are named. After it, only fixes for failures found under
+      E2–E4 join, and no new migration.
+    - **E2 upgrade confirm:** the 3k confirm (a retained snapshot restored into the candidate, a steady window, then a
+      rolling restart) passes C5(1).
+    - **E3 suite:** the full suite and prcheck pass once on the candidate.
+    - **E4 single-site parity:** a differential against `official/dev` on the candidate shows that a single-site
+      MongoDB install behaves as before.
+    - **E5 soak:** the SOAK on an earlier candidate counts for this one, together with each later merge's targeted
+      test; it is not rerun.
+    - **E6 ratification:** the maintainer ratifies C1–C8 as the frozen design. Each open item is closed or deferred,
+      and a deferral becomes a stated limit of the PR.
+
+    The 10k repeat is the public benchmark, not an exit criterion. Bursts, refusal codes and other signals are
+    reported, not gated (C5(1)).
+
 - **Motivation:** velocity without reintroducing retired machinery, and agents of any model reading only what their
   phase needs.
 - **Basis:** process; read-derived from the 2026-11-28 and 2026-11-29 rulings.
