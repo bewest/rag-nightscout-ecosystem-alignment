@@ -2291,6 +2291,42 @@ uses:
     lines: '60'
     match: 'var query = { find: { [field]: { $gt: since.toISOString( ) } }, count: sourceMaxCount };'
   basis: read-derived
+- id: connect-glooko-checkpoint-read-devicestatus
+  client: nightscout-connect
+  collection: devicestatus
+  transport: v1
+  operations:
+  - read
+  - filter
+  endpoint: GET /api/v1/devicestatus.json (qs stringify)
+  filter:
+  - field: device
+    op: $eq
+    value_type: string
+  - field: created_at
+    op: $gte
+    value_type: string-iso8601
+  limit:
+    param: count
+    value: 100
+  span: whole history (the lower bound is the epoch, 1970-01-01T00:00:00.000Z, so that the default recent-window bound does not apply)
+  notes: The checkpoint load. The Nightscout output runs it once per output instance as part of the gap read, for every
+    source kind, including a Nightscout source that never holds a checkpoint; an output that is rebuilt runs it again.
+    The result is empty for a tenant without a checkpoint. A result of 100 or more rows is an error in the client
+    (GLOOKO_CHECKPOINT_LIMIT). The Glooko sync's save sends the same shape with an added glookoSyncState.owner
+    filter before each state write. These are connector bookkeeping, not pump or loop statuses.
+  evidence:
+  - repo: nightscout-connect
+    commit: 4dde1ecdcad1fd923e69d458e5e2faa7bc78e4f1
+    path: lib/outputs/glooko-checkpoint.js
+    lines: '20-21'
+    match: "const rows = await list({ find: find(), count: 100 });"
+  - repo: nightscout-connect
+    commit: 4dde1ecdcad1fd923e69d458e5e2faa7bc78e4f1
+    path: lib/outputs/nightscout.js
+    lines: '353'
+    match: "bookmark.glookoSyncStates = await checkpoints.load(listCheckpoints);"
+  basis: read-derived
 - id: connect-glooko-checkpoint-delete-devicestatus
   client: nightscout-connect
   collection: devicestatus
