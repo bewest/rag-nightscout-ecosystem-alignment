@@ -96,10 +96,10 @@ class Tunnel(unittest.TestCase):
         f = rehearse.Forward('ctx', 'ns', 18426, spawn=lambda argv, out: argvs.append(argv) or next(procs),
                              probe=lambda: True, sleep=lambda s: None, seconds=60)
         f.process = self.Proc(False)
-        f.keep()
+        f.ensure()
         self.assertEqual((f.starts, len(argvs), f.alive()), (1, 1, True))
         self.assertIn('18426:8333', argvs[0])
-        f.keep()
+        f.ensure()
         self.assertEqual(f.starts, 1)
 
     def test_fails_only_when_it_cannot_come_back(self):
@@ -107,15 +107,15 @@ class Tunnel(unittest.TestCase):
                              sleep=lambda s: None, seconds=60)
         f.process = self.Proc(False)
         with self.assertRaisesRegex(RuntimeError, 'STORE_FORWARD_NOT_READY'):
-            f.keep()
+            f.ensure()
         self.assertEqual(f.starts, 30)
 
 
 class Through(unittest.TestCase):
-    """rehearse.through_forward: a campaign.py call lost to a killed port-forward is asked again once it is back."""
+    """rehearse.through_forward: each campaign.py call has its own forward; a call lost to a killed one is asked again."""
     class F:
         def __init__(self):
-            self.process, self.up, self.ensured = object(), False, 0
+            self.process, self.up, self.ensured, self.stopped = object(), False, 0, 0
 
         def alive(self):
             return self.up
@@ -123,6 +123,10 @@ class Through(unittest.TestCase):
         def ensure(self):
             self.ensured += 1
             self.up = True
+
+        def stop(self):
+            self.stopped += 1
+            self.up = False
 
     def test_status_is_repeated_after_the_tunnel_is_restored_and_apply_is_not(self):
         f, seen = self.F(), []
@@ -137,6 +141,8 @@ class Through(unittest.TestCase):
         self.assertEqual(sh(['py', '-B', 'campaign.py', 'status', 'm']), 'ok')   # ensure, call 1
         self.assertEqual(sh(['py', '-B', 'campaign.py', 'status', 'm']), 'ok')   # call 2 fails, ensure, call 3
         self.assertEqual(seen, ['status'] * 3)
+        # IN-CLUSTER-OPS: each call opens its own forward and leaves none open after it.
+        self.assertEqual((f.ensured, f.up), (3, False))
         calls = []
 
         def broken(argv, data=None, env=None):

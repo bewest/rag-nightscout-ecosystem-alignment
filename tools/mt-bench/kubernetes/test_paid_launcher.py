@@ -186,11 +186,12 @@ class PaidLauncher(unittest.TestCase):
         admission = json.loads((lane / 'admission.json').read_text())
         admission['port'] = port
         (lane / 'admission.json').write_text(json.dumps(admission))
-        done = in_lane(lane, 'import run; print(json.dumps([run.port_in_use(), run.port_ready()]))')
+        done = in_lane(lane, 'import run; print(json.dumps([run.port_in_use(), run.rehearse.store_answers(run.C["port"])]))')
         self.assertEqual(json.loads(done.stdout), [True, False])
 
-    # A dropped store tunnel is reconnected and never ends the run (ruling 4435af51e8); only the run's deadline does.
-    def test_a_dropped_tunnel_is_reconnected_and_only_the_deadline_gives_up(self):
+    # IN-CLUSTER-OPS (2026-12-05): no forward is held during the load. Each step that needs the store opens its own,
+    # closes it after, and a forward or step that fails is asked again with a fresh one until the step's deadline.
+    def test_each_store_step_opens_and_closes_its_own_forward_and_is_asked_again_until_its_deadline(self):
         code = '''
 import run
 from datetime import datetime, timedelta, timezone
@@ -198,52 +199,88 @@ t0 = datetime(2026, 12, 2, tzinfo=timezone.utc)
 clock = [t0]
 def now(): return clock[0]
 def sleep(s): clock[0] += timedelta(seconds=s)
-class Tunnel:
-    def __init__(self, drops): self.drops, self.ups = drops, 0
-    def alive(self): return self.drops == 0
-    def keep(self):
-        if self.drops:
-            self.drops -= 1
+events = []
+class F:
+    def __init__(self, answers): self.answers = answers
+    def ensure(self):
+        events.append('open')
+        if not self.answers:
             raise RuntimeError('STORE_FORWARD_NOT_READY')
-        self.ups += 1
-class Never(Tunnel):
-    def keep(self): raise RuntimeError('STORE_FORWARD_NOT_READY')
-    def alive(self): return False
+    def stop(self): events.append('close')
+answers = iter([False, False, False, True])
 out = {}
-tunnel = Tunnel(3)
-run.keep_tunnel(tunnel, t0 + timedelta(minutes=30), sleep, now)
-out['reconnected_after_three_failures'] = [tunnel.ups, (now() - t0).seconds]
-tunnel = Tunnel(0); calls = []
-def step():
+out['opened_after_three'] = [run.with_store(lambda: 'done', t0 + timedelta(minutes=30), sleep=sleep, now=now,
+                                            opener=lambda: F(next(answers))), (now() - t0).seconds, events[:]]
+events.clear(); calls = []
+def flaky():
     calls.append(1)
     if len(calls) == 1:
-        tunnel.drops = 1                  # the tunnel dropped under the step
         raise RuntimeError('step lost')
     return 'done'
-run.port_ready = lambda: tunnel.drops == 0
-out['step_asked_again'] = [run.through_tunnel(tunnel, t0 + timedelta(minutes=30), step, sleep, now), len(calls)]
-tunnel = Tunnel(0)
-def real():
-    raise RuntimeError('real failure')
+out['step_asked_again'] = [run.with_store(flaky, t0 + timedelta(hours=1), sleep=sleep, now=now, opener=lambda: F(True)), events[:]]
+events.clear(); calls.clear()
 try:
-    run.through_tunnel(tunnel, t0 + timedelta(minutes=30), real, sleep, now)
-    out['real_failure'] = 'swallowed'
+    run.with_store(flaky, t0 + timedelta(hours=1), repeat=False, sleep=sleep, now=now, opener=lambda: F(True))
+    out['once'] = 'no error'
 except RuntimeError as e:
-    out['real_failure'] = str(e)
+    out['once'] = [str(e), events[:]]
 clock[0] = t0
 try:
-    run.keep_tunnel(Never(0), t0 + timedelta(seconds=60), sleep, now)
+    run.with_store(lambda: 'never', t0 + timedelta(seconds=60), repeat=False, sleep=sleep, now=now, opener=lambda: F(False))
     out['deadline'] = 'no error'
 except RuntimeError as e:
     out['deadline'] = [str(e), (now() - t0).seconds]
 print(json.dumps(out))
 '''
         got = json.loads(in_lane(self.lane, code).stdout)
-        self.assertEqual(got['reconnected_after_three_failures'], [1, 70])   # back-off 10, 20, 40
-        self.assertEqual(got['step_asked_again'], ['done', 2])
-        self.assertEqual(got['real_failure'], 'real failure')
+        self.assertEqual(got['opened_after_three'], ['done', 70, ['open', 'close'] * 4])   # back-off 10, 20, 40
+        self.assertEqual(got['step_asked_again'], ['done', ['open', 'close'] * 2])
+        self.assertEqual(got['once'], ['step lost', ['open', 'close']])        # apply: never repeated
         self.assertEqual(got['deadline'][0], 'STORE_FORWARD_NOT_READY')
         self.assertGreaterEqual(got['deadline'][1], 60)
+
+    def test_red_the_load_is_watched_with_kubectl_and_no_forward_opens_until_the_controller_ended(self):
+        code = '''
+import run, subprocess
+from datetime import datetime, timedelta, timezone
+t0 = datetime(2026, 12, 3, tzinfo=timezone.utc)
+clock = [t0]
+run.fleet.now = lambda: clock[0]
+run.fleet.stamp = lambda: clock[0].isoformat()
+run.time.sleep = lambda s: clock.__setitem__(0, clock[0] + timedelta(seconds=s))
+run.fleet.read = lambda name: ({'retireAt': (t0 + timedelta(hours=5)).isoformat()} if name == 'armed.json'
+                               else {'kept': [], 'failures': [], 'pending': [], 'collected': {run.C['caseName']: 'scored'}})
+run.fleet.save = lambda name, value: None
+class P:
+    def poll(self): return None
+    def terminate(self): pass
+    def wait(self, timeout=None): pass
+run.start_observer = lambda: P()
+run.observe_custody = lambda: True
+events, polls = [], []
+class F:
+    def ensure(self): events.append(('open', len(polls)))
+    def stop(self): events.append(('close', len(polls)))
+run.forward = lambda: F()
+def cmd(argv, timeout=90):
+    if 'job' in argv:
+        polls.append(argv)
+        if len(polls) == 2:
+            raise subprocess.CalledProcessError(1, argv)   # an API blip, or the workstation off the network
+        done = len(polls) >= 5
+        return json.dumps({'status': {'conditions': [{'type': 'Complete', 'status': 'True'}] if done else []}})
+    return json.dumps({run.C['caseName']: {'state': 'scored'}})
+run.fleet.cmd = cmd
+run.do = lambda *a, **k: None
+print(json.dumps({'result': run.collect('m'), 'events': events, 'polls': len(polls)}))
+'''
+        lane = self.fresh('l-no-held-forward')
+        shutil.copytree(self.lane, lane, ignore=shutil.ignore_patterns('render'))
+        got = json.loads(in_lane(lane, code).stdout)
+        self.assertEqual(got['result'], 'scored')
+        self.assertEqual(got['polls'], 5)
+        # Forwards open only after the fifth poll saw the Job complete: status, collect, close, each opened and closed.
+        self.assertEqual(got['events'], [['open', 5], ['close', 5]] * 3)
 
     def test_an_api_blip_in_the_custody_read_is_asked_again_and_a_custody_mismatch_still_ends_the_run(self):
         # r6c3k (2026-12-04) ended at 02:52Z on one `kubectl get pv` EOF inside close_resources.observe(), unretried.
@@ -265,7 +302,7 @@ except AssertionError as e:
 run.close_resources.observe = lambda: None
 out['ok'] = run.observe_custody()
 src = open(run.__file__).read()
-body = src[src.index('def collect(manifest, tunnel):'):]
+body = src[src.index('def collect(manifest):'):]
 out['loop_uses_helper'] = 'observe_custody()' in body and 'close_resources.observe()' not in body
 print(json.dumps(out))
 '''
@@ -278,7 +315,7 @@ print(json.dumps(out))
         self.assertTrue((self.lane/'api-blips.jsonl').exists())
 
     # Rescue opens its own bounded forward and never holds up retirement; resume re-attaches idempotently; timers persist.
-    def test_rescue_uses_a_fresh_forward_and_records_lost_evidence_when_the_copy_fails(self):
+    def test_rescue_uses_its_own_forward_and_records_lost_evidence_when_the_copy_fails(self):
         code = '''
 import run
 from datetime import datetime, timedelta, timezone
@@ -289,26 +326,24 @@ run.fleet.stamp = lambda: 'T'
 run.fleet.read = lambda name: {'retireAt': (t0 + timedelta(minutes=30)).isoformat()}
 run.fleet.save = lambda name, value: saved.__setitem__(name, value)
 class T:
-    def __init__(self, name): self.name = name
-    def stop(self): events.append('stop ' + self.name)
-    def keep(self): events.append('keep ' + self.name)
-run.port_forward = lambda: T('fresh')
+    def stop(self): events.append('stop')
+    def ensure(self): events.append('open')
+run.forward = lambda: T()
 out = {}
-launcher = T('launcher')
 run.do = lambda *a, **k: events.append('copy')
-run.rescue_before_retire('o', launcher)
+run.rescue_before_retire('o')
 out['ok'] = [events[:], sorted(saved)]
 events.clear(); saved.clear()
 def failing(*a, **k): raise TimeoutError('slow')
 run.do = failing
-run.rescue_before_retire('o', launcher)          # does not raise: retirement goes on
+run.rescue_before_retire('o')          # does not raise: retirement goes on
 out['lost'] = [events[:], sorted(saved)]
 print(json.dumps(out))
 '''
         got = json.loads(in_lane(self.lane, code).stdout)
-        self.assertEqual(got['ok'][0], ['stop launcher', 'keep fresh', 'copy', 'stop fresh'])
+        self.assertEqual(got['ok'][0], ['open', 'copy', 'stop'])
         self.assertEqual(got['ok'][1], ['evidence-rescue.json'])
-        self.assertEqual(got['lost'][0], ['stop launcher', 'keep fresh', 'stop fresh'])
+        self.assertEqual(got['lost'][0], ['open', 'stop'])
         self.assertEqual(got['lost'][1], ['emergency-pickup-error.json', 'evidence-lost.json'])
 
     def test_resume_refuses_an_unapplied_run_and_otherwise_attends_without_applying_and_concludes(self):
@@ -317,7 +352,6 @@ import run
 from pathlib import Path
 out = {}
 run.preflight = lambda o: {'caseDeadlineSeconds': 100}
-run.rehearse.reclaim = lambda *a, **k: 'free'
 calls = []
 run.attend = lambda o, m, d, apply: calls.append(('attend', apply)) or 'scored'
 run.conclude = lambda c, manifest=None: calls.append(('conclude', c.isoformat()))
@@ -334,13 +368,6 @@ except AssertionError as e:
 out['result'] = run.resume(Path('r'))
 out['calls'] = calls
 out['marker_removed'] = not (D / 'observation-ended').exists()
-def refuse(*a, **k): raise RuntimeError('STORE_PORT_HELD_BY_OTHER: no recorded forward')
-run.rehearse.reclaim = refuse
-try:
-    run.resume(Path('r'))
-    out['busy'] = 'no error'
-except AssertionError as e:
-    out['busy'] = str(e)
 print(json.dumps(out))
 '''
         lane = self.fresh('l-resume')
@@ -350,11 +377,10 @@ print(json.dumps(out))
         self.assertEqual(got['result'], 'scored')
         self.assertEqual(got['calls'], [['attend', False], ['conclude', '2026-12-02T20:00:00+00:00']])
         self.assertTrue(got['marker_removed'])
-        self.assertEqual(got['busy'], 'RESUME_PORT_HELD_BY_OTHER: STORE_PORT_HELD_BY_OTHER: no recorded forward')
 
     # PAID-PATH-SMOKE review: a resume joins a case already running. The before-apply window check (the whole case must
     # fit before retirement) refused any resume later than the arming margin, and the refusal ran rescue and retirement.
-    def test_before_apply_the_store_wait_is_bounded_and_a_resume_rides_to_retirement(self):
+    def test_before_apply_the_store_wait_is_bounded_and_a_resume_opens_no_forward(self):
         code = '''
 import run
 from datetime import datetime, timedelta, timezone
@@ -363,25 +389,25 @@ armed = {'retireAt': (t0 + timedelta(hours=5)).isoformat()}
 run.fleet.now = lambda: t0
 run.fleet.read = lambda name: armed
 run.fleet.active_timer = lambda suffix: True
-class T:
-    def stop(self): pass
-run.port_forward = lambda: T()
 seen = []
-def keep(tunnel, give_up, *a, **k):
-    seen.append((give_up - t0).total_seconds())
+def with_store(step, give_up, repeat=True, **k):
+    seen.append([(give_up - t0).total_seconds(), repeat])
     raise RuntimeError('STORE_FORWARD_NOT_READY')
-run.keep_tunnel = keep
-run.rescue_before_retire = lambda out, tunnel: None
+run.with_store = with_store
+run.collect = lambda manifest: 'scored'
+run.rescue_before_retire = lambda out: None
+out = []
 for apply in (True, False):
     try:
-        run.attend('o', 'm', 100, apply=apply)
-    except RuntimeError:
-        pass
-print(json.dumps(seen))
+        out.append(run.attend('o', 'm', 100, apply=apply))
+    except RuntimeError as e:
+        out.append(str(e))
+print(json.dumps([seen, out]))
 '''
         lane = self.fresh('l-first-answer')
         shutil.copytree(self.lane, lane, ignore=shutil.ignore_patterns('render'))
-        self.assertEqual(json.loads(in_lane(lane, code).stdout), [600.0, 5 * 3600.0])
+        self.assertEqual(json.loads(in_lane(lane, code).stdout),
+                         [[[600.0, False]], ['STORE_FORWARD_NOT_READY', 'scored']])
 
     def test_a_resume_mid_run_attends_while_the_timers_are_armed_and_apply_still_needs_the_whole_window(self):
         code = '''
@@ -394,14 +420,10 @@ clock = [t0 + timedelta(minutes=30)]                  # the launcher was killed 
 run.fleet.now = lambda: clock[0]
 run.fleet.read = lambda name: armed
 run.fleet.active_timer = lambda suffix: True
-class T:
-    def keep(self): pass
-    def stop(self): pass
-run.port_forward = lambda: T()
 calls = []
 run.do = lambda log, *a, **k: calls.append(log)
-run.collect = lambda manifest, tunnel: 'scored'
-run.rescue_before_retire = lambda out, tunnel: calls.append('rescue')
+run.collect = lambda manifest: 'scored'
+run.rescue_before_retire = lambda out: calls.append('rescue')
 out = {}
 try:
     out['resume'] = run.attend('o', 'm', deadline, apply=False)
@@ -436,35 +458,24 @@ print(json.dumps(out))
         self.assertEqual(got['late'], 'RETIREMENT_WINDOW_TOO_SHORT')
         self.assertEqual(got['disarmed'], 'RETIREMENT_TIMERS_NOT_ACTIVE')
 
-    # PAID-PATH-SMOKE review: collect, collect-final and close are asked again when the tunnel dropped under them, and a
-    # resume asks collect again. Each attempt appended to the same log, so the report read back was not JSON.
+    # PAID-PATH-SMOKE review: a report asked again (a failed attempt, or a resume) appended to the same log, so the
+    # report read back was not JSON.
     def test_a_report_asked_twice_reads_the_last_attempt(self):
         code = '''
 import run, sys
 from datetime import datetime, timedelta, timezone
 t0 = datetime(2026, 12, 3, tzinfo=timezone.utc)
 run.fleet.now = lambda: t0
-state = {'up': True}
 class T:
-    def keep(self): state['up'] = True
-    def alive(self): return state['up']
-run.port_ready = lambda: state['up']
+    def ensure(self): pass
+    def stop(self): pass
 flaky = run.D / 'flaky.py'
 flaky.write_text(FLAKY)
 marker = run.D / 'flaky.marker'
 marker.unlink(missing_ok=True)
 (run.D / 'collect.log').unlink(missing_ok=True)
-tunnel = T()
-def drop_then(step):
-    def wrapped():
-        try:
-            return step()
-        except Exception:
-            state['up'] = False      # the tunnel was down under the first attempt
-            raise
-    return wrapped
-got = run.report(tunnel, t0 + timedelta(minutes=10), 'collect.log', [sys.executable, str(flaky), str(marker)], 30,
-                 sleep=lambda s: None, wrap=drop_then)
+got = run.report(t0 + timedelta(minutes=10), 'collect.log', [sys.executable, str(flaky), str(marker)], 30,
+                 sleep=lambda s: None, opener=T)
 print(json.dumps({'report': got, 'kept': sorted(p.name for p in run.D.glob('collect.log*'))}))
 '''.replace('FLAKY', repr(FLAKY_SCRIPT))
         lane = self.fresh('l-report')
@@ -474,7 +485,7 @@ print(json.dumps({'report': got, 'kept': sorted(p.name for p in run.D.glob('coll
         self.assertEqual(got['kept'], ['collect.log', 'collect.log.1'])   # the failed attempt is kept beside it
 
     # PAID-PATH-SMOKE review: after `kill -9` of the launcher its workstation observer lived on, and `resume` (which removes
-    # observation-ended) started a second one beside it. The observer now dies with the launcher, like the forward.
+    # observation-ended) started a second one beside it. The observer now dies with the launcher.
     def test_the_workstation_observer_dies_with_the_launcher(self):
         code = '''
 import run

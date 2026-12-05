@@ -280,30 +280,3 @@ def accounted(store, environ, keys=None, s3=None):
         else:
             left.insert(0, 'bucket/' + store['bucket'])
     return left, kept
-
-
-class Direct:
-    """The store "tunnel" of an external bucket: there is none. Same calls as rehearse.Forward, all no-ops, so the
-    paid launcher's attend/collect/rescue path needs no second branch."""
-    process = None
-
-    def launch(self, reason='initial'):
-        return self
-
-    def start(self, reason='initial'):
-        return self
-
-    def keep(self):
-        return self
-
-    def ensure(self):
-        return self
-
-    def hold(self, give_up=None):
-        return self
-
-    def alive(self):
-        return True
-
-    def stop(self):
-        return None
