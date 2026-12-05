@@ -3,8 +3,7 @@
 // lean key and label tables, a MANIFEST.json (key, row counts, per-tenant witnesses and content digests) and SHA256SUMS.
 //   node build.cjs <request.json>   request: { pgUrl, out, spec (with anchorUnixMs), tenants, shards, prefix,
 //                                              storageKeysNamespace, uuidHandling, source: {core, deploy, harness}, level,
-//                                              seedRoles (optional: only these generator roles carry documents),
-//                                              catalogue (optional: the expected ledger digest per kind, as the key holds it) }
+//                                              seedRoles (optional: only these generator roles carry documents) }
 // The selected catalogue (its schema_migrations checksums, the key's `catalogue`) is the build's only schema input: the
 // heap columns and the encoder come from the application image that carries that catalogue.
 // pgUrl names an empty scratch database (superuser) that this build installs the selected catalogues into and packs
@@ -79,8 +78,6 @@ async function main () {
     await install(db, pgUrl, prefix, storageKeysNamespace);
     timings.installSeconds = (performance.now() - t) / 1000;
     const ledgers = await c.ledgers(db, prefix, storageKeysNamespace);
-    // The frozen catalogue, named by its checksums (the freeze notice's ledgers): the build refuses another image's catalogue.
-    if (req.catalogue) c.requireThat(c.digest(Object.fromEntries(Object.entries(req.catalogue).sort())) === c.digest(Object.fromEntries(Object.entries(ledgers).sort())), 'CATALOGUE_PIN');
     const { bindings, domains } = await c.domains(db, prefix, storageKeysNamespace);
     const roster = c.roster(tenants);
     const tenantKeys = {};

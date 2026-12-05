@@ -146,17 +146,6 @@
   "share": 0.1,
   "warnMins": 5
  },
- "catalogue": {
-  "profile": "f79112f5a97ca631acd59072ab40f38a5847fb53b37e6d6e85b51b2b4426f37b",
-  "entries": "5b109accc86e492536267a16d177800a1bb2cd8ed262f262351d33a5ab246919",
-  "devicestatus": "175309ea6f804fb9cf913e8e8f3ca744ec0c963f4f5f33a0daa7e5117cde377d",
-  "treatments": "7e0398a0b7cff03a19a444845c9d1b117b0b821b5d21214f839e4a102d95f7d8",
-  "clock": "864f4f76871a8808b2ae09e22468ad571c466251d6853c9d0e044a5b5192eb9c",
-  "control": "22614234027fee7a1c2dad1e102a3d9717dd0c856197190e1c4f23c7cfd7c4a9",
-  "eval_checkpoint": "2a4f645157c8edaec59c7e1da13c6b1f277832010de6f346564a7d487e44a294",
-  "storageKeys": "e284d4db4bc0d541094056d0aeebe35efb39438eda7909ad164c2235ac3ee488"
- },
- "encoder": "c43dab2c7f3e7b10",
  "rollingRestart": {
   "segmentSeconds": 1260,
   "roles": [

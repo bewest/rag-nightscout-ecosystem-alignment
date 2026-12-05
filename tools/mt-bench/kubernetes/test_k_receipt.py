@@ -51,6 +51,7 @@ class Receipt(unittest.TestCase):
 
     def test_transitions_sets_identity_and_assessors_restricted_to_the_served_set(self):
         put(self.runtime / 'fresh-copy-receipt.json', {'status': 'LOADED', 'pendingAtMs': 5, 'loadSeconds': 700.5,
+                                                       'catalogue': {'entries': 'c' * 64},
                                                        'fixture': {'keySha256': 'a' * 64, 'manifestSha256': 'b' * 64}})
         self.evidence(self.runtime / 'packet')
         r = self.build()
@@ -59,7 +60,9 @@ class Receipt(unittest.TestCase):
         self.assertEqual((t['restored']['status'], t['caughtUp']['caughtUpAtMs'], t['window']['endSeconds'], t['drainEnd']['endAtMs']),
                          ('LOADED', 9, 700.0, 850000))
         self.assertEqual(len(t['ready']['viewerPrimeSha256']), 64)
-        self.assertEqual((r['identity']['fixture']['manifestSha256'], r['identity']['catalogue']), ('b' * 64, kc.LEDGERS))
+        # The fixture's catalogue (its builder receipt) and the database's (the restore receipt): facts, not compared.
+        self.assertEqual((r['identity']['fixture']['manifestSha256'], r['identity']['catalogue']),
+                         ('b' * 64, {'fixture': kc.LEDGERS, 'database': {'entries': 'c' * 64}}))
         self.assertEqual({k: v['count'] for k, v in r['sets'].items()}, {'served': 900, 'follower': 100, 'import': 0})
         (folder, ids), = self.seen
         by_host = sorted(roster(1000), key=lambda row: row['host'])

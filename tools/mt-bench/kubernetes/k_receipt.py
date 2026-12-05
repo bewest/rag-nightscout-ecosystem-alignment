@@ -512,7 +512,8 @@ def build(case, runtime, roster, *, evidence_id, judge, heads=None, local=None):
     pins = case['pins']
     builder = case_file.read(pins['builder']['receipt'])
     restore = restore_receipt(runtime)
-    fixture = (read(restore) or {}).get('fixture') or {}
+    restored = read(restore) or {}
+    fixture = restored.get('fixture') or {}
     parsed = tenant_sets.validate(case['sets'], case['tenants'])
     served_ids = member_ids(roster, parsed['served'])
     loads = load_dirs(runtime)
@@ -530,7 +531,9 @@ def build(case, runtime, roster, *, evidence_id, judge, heads=None, local=None):
                       **(heads or {})},
             'images': {'app': pins['appImage']['reference'], 'postgres': pins['postgresImage']['reference'],
                        'fixture': builder.get('reference'), 'controller': pins['controllerImage']},
-            'catalogue': case['catalogue'],
+            # Facts, not gates (forward fixtures, 2026-12-05): the catalogue the fixture was built at and the one the
+            # candidate's bootstrap left in the database it was restored into.
+            'catalogue': {'fixture': builder.get('catalogue'), 'database': restored.get('catalogue')},
             'fixture': {'keySha256': fixture.get('keySha256'), 'manifestSha256': fixture.get('manifestSha256')},
             'base': {'path': case['base'], 'sha256': sha256(case['base'])},
             'stageBounds': case.get('stageBounds'),

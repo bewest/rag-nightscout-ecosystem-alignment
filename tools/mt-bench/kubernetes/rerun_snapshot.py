@@ -8,18 +8,21 @@ namespace is deleted, lifecycle.py finishes it with the unchanged `fixture_copy.
 label, the original Secrets, the manifest), and the controller registers it in the in-cluster fixture catalogue
 (campaign.py catalog_objects in bench-control; no campaign label, so a campaign's close keeps it).
 
-A rerun of the same candidate names the first run's id, `rerunSnapshot: {snapshotClass, from}`. Its lookup (`choose`) finds
-the catalogue entry, refuses another candidate or another fixture image, and refuses a run that would end after the
-restored history's clinical window (populated_history.eligible_through_ms: 24 h after the first run's restore anchor,
-MAX_STALE_4W_MS). The run then restores the four claims from the snapshot through fixture_copy's ordinary restore path
-instead of the COPY Job, and its restore receipt (`receipt`) is the first run's, bound to this run's namespace, PostgreSQL
-Pod and harness commit, with the catch-up starting when this run's evaluators start and the restore stage reported as
-`from-snapshot` with its own time (T4, C5(2)).
+A later run names the first run's id, `rerunSnapshot: {snapshotClass, from}`, and may run any candidate: the snapshot is
+restored as it was taken and the candidate's own bootstrap (the provision Job, which runs after the claims are restored)
+applies whatever migrations the snapshot's database lacks; a migration that cannot apply fails there, loudly (forward
+fixtures, 2026-12-05). The lookup (`named`) finds the catalogue entry by that id and `choose` refuses a run that would end
+after the restored history's clinical window (populated_history.eligible_through_ms: 24 h after the first run's restore
+anchor, MAX_STALE_4W_MS). The run then restores the four claims from the snapshot through fixture_copy's ordinary restore
+path instead of the COPY Job, and its restore receipt (`receipt`) is the first run's, bound to this run's namespace,
+PostgreSQL Pod and source, with the catch-up starting when this run's evaluators start and the restore stage reported as
+`from-snapshot` with its own time (T4, C5(2)). The receipt names the snapshot's candidate as a fact (`snapshot.capturedSource`,
+and `snapshot.upgradeFrom` when its core or deploy differ from this run's); nothing is refused for it.
 
-The catalogue entry's key is the data spec (fixture_catalog.key) with a per-candidate seed name (`seed`), so a snapshot
-never serves another candidate and never collides with a seeded fixture. A first run refuses when its candidate already
-has an entry (name it with `from`, or retire it first). `retire` ends one: fixture_copy.delete on its contents (the CSI
-driver deletes the provider snapshots), then the two catalogue objects.
+The catalogue entry's key is the data spec (fixture_catalog.key) with a per-candidate seed name (`seed`), so captures of
+different candidates never collide with each other or with a seeded fixture. A first run refuses when its candidate
+already has an entry (name it with `from`, or retire it first). `retire` ends one: fixture_copy.delete on its contents (the
+CSI driver deletes the provider snapshots), then the two catalogue objects.
 
 Not here, on purpose (lane D, alignment 3c6f5dc846): no restore-only qualification case, no export or import of the
 capture to the workstation, no premade-partition window (inside the 24 h clinical window for any premadeDays >= 1), no
@@ -88,9 +91,19 @@ def window(history, now_ms, run_seconds):
     return record
 
 
-def choose(spec, record, candidate, fixture_image, now_ms, run_seconds):
-    """('capture', None) for a first run, ('restore', {manifest, window}) for a rerun. `record` is the catalogue
-    lookup for `key(...)` (None on a miss)."""
+def named(entries, fixture_id):
+    """The ready Kubernetes catalogue record captured by run `fixture_id` (fixture_catalog.Catalog.entries()), with its
+    digest and key, or None. A rerun finds its snapshot by the id it names, whichever candidate captured it."""
+    for digest, entry in entries.items():
+        record = (entry.get('platforms') or {}).get('kubernetes') or {}
+        if record.get('status') == 'ready' and (record.get('identity') or {}).get('fixtureId') == fixture_id:
+            return dict(record, digest=digest, key=entry['key'])
+    return None
+
+
+def choose(spec, record, now_ms, run_seconds):
+    """('capture', None) for a first run, ('restore', {manifest, window}) for a rerun. For a first run `record` is the
+    catalogue lookup for this candidate's `key(...)`; for a rerun, `named(...)` (None on a miss)."""
     validate(spec)
     if 'from' not in spec:
         need(record is None, 'EXISTS')
@@ -99,9 +112,8 @@ def choose(spec, record, candidate, fixture_image, now_ms, run_seconds):
     manifest = fixture_copy.read_manifest(record['directory'])
     rerun = manifest.get('rerun') or {}
     need(manifest['fixtureId'] == spec['from'], 'REFERENCE')
-    need(rerun.get('candidate') == candidate_of(candidate), 'CANDIDATE')
     restore = rerun.get('restore') or {}
-    need(restore.get('status') == 'LOADED' and restore.get('image') == fixture_image, 'FIXTURE_IMAGE')
+    need(restore.get('status') == 'LOADED', 'NOT_LOADED')
     return 'restore', {'manifest': manifest, 'window': window(restore['history'], now_ms, run_seconds)}
 
 
@@ -155,18 +167,21 @@ def stage_seconds(stages, first, last):
 
 
 def receipt(manifest, uids, source, evaluator_start_ms, timings):
-    """The first run's LOADED receipt as this run's: this run's namespace, PostgreSQL Pod and source (the same
-    candidate: core and deploy must match), the catch-up from this run's latest evaluator start (the evaluators start on
-    the restored pending marks), and the restore stage marked from-snapshot with this run's own times."""
+    """The first run's LOADED receipt as this run's: this run's namespace, PostgreSQL Pod and source, the catch-up from
+    this run's latest evaluator start (the evaluators start on the restored pending marks), and the restore stage marked
+    from-snapshot with this run's own times. The snapshot's own source is reported, and `upgradeFrom` names its core and
+    deploy when this run's candidate differs (the run is an upgrade from the snapshot's candidate)."""
     rerun = manifest['rerun']
     first = rerun['restore']
-    need(all(first['source'].get(part) == source[part] for part in ('core', 'deploy')), 'CANDIDATE')
     need(type(evaluator_start_ms) is int and evaluator_start_ms >= first['pendingAtMs'], 'EVALUATOR_START')
+    upgrade = ({part: first['source'].get(part) for part in ('core', 'deploy')}
+               if any(first['source'].get(part) != source[part] for part in ('core', 'deploy')) else None)
     return dict(first, source=dict(source), namespaceUid=uids[0], postgresPodUid=uids[1], pendingAtMs=evaluator_start_ms,
                 restoreMode='from-snapshot',
                 snapshot={'fixtureId': manifest['fixtureId'], 'capturedAt': manifest['capturedAt'],
                           'sourceLoadSeconds': first['loadSeconds'], 'sourceJobSeconds': first['jobSeconds'],
                           'sourcePendingAtMs': first['pendingAtMs'], 'sourceNamespaceUid': first['namespaceUid'],
+                          'capturedSource': first['source'], 'upgradeFrom': upgrade,
                           'catchupStartMs': evaluator_start_ms,
                           'catchupStartBasis': 'latest evaluator container start of this run', **timings})
 
@@ -181,24 +196,19 @@ def retire(k, directory, digest, until, control_ns='bench-control'):
 
 def prespend(m, get_json, now_s, run_seconds, control_ns='bench-control'):
     """Before a paid launcher spends: a campaign that names a snapshot (`from`) finds it in the in-cluster catalogue,
-    for this candidate and fixture image, inside the window over the run it is about to buy (the controller asks the same
-    again at its start). Reads the catalogue ConfigMaps only, never the Secrets. None when the campaign names no snapshot."""
+    inside the window over the run it is about to buy (the controller asks the same again at its start). Reads the
+    catalogue ConfigMaps only, never the Secrets. None when the campaign names no snapshot."""
     s = m['standard']
     spec = s.get('rerunSnapshot') or {}
     if 'from' not in spec:
         return None
     validate(spec)
-    images = s['images']
-    candidate = {'appImageId': images['app']['imageId'], 'postgresImageId': images['postgres']['imageId'],
-                 'coreCommit': images['app'].get('core'), 'deployCommit': images['app'].get('deploy')}
     found = [cm for cm in get_json(['-n', control_ns, 'get', 'configmap', '-l', 'app.kubernetes.io/name=fixture-catalog'])['items']
              if json.loads(cm['data'][fixture_copy.MANIFEST]).get('fixtureId') == spec['from']]
     need(len(found) == 1, 'MISSING')
     manifest = json.loads(found[0]['data'][fixture_copy.MANIFEST])
-    rerun = manifest.get('rerun') or {}
-    need(rerun.get('candidate') == candidate_of(candidate), 'CANDIDATE')
-    restore = rerun.get('restore') or {}
-    need(restore.get('status') == 'LOADED' and restore.get('image') == s['freshCopy']['image'], 'FIXTURE_IMAGE')
+    restore = (manifest.get('rerun') or {}).get('restore') or {}
+    need(restore.get('status') == 'LOADED', 'NOT_LOADED')
     return {'fixtureId': spec['from'], 'catalogObject': found[0]['metadata']['name'],
             'providerSnapshots': manifest['handles'], 'window': window(restore['history'], now_s * 1000, run_seconds)}
 

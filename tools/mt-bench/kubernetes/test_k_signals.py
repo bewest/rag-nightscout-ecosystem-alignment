@@ -258,7 +258,7 @@ class WeakScaling(unittest.TestCase):
             self.assertEqual((l3['slices'], l3['sets']['served'], l3['tenants']), ({'evaluator': 2, 'realtime': 1}, [[0, 1350]], 3000))
             self.assertEqual(l3['sets']['follower'], l2['sets']['follower'])
             self.assertNotIn('rollingRestart', l3)
-            self.assertEqual((l3['pins'], l3['catalogue']), (l2['pins'], l2['catalogue']))
+            self.assertEqual(l3['pins'], l2['pins'])
             self.assertEqual(l2['slices'], {'evaluator': 4, 'realtime': 2}, 'the L2 case is not edited')
             l2['slices'] = {'evaluator': 1, 'realtime': 1}
             with self.assertRaisesRegex(case_file.CaseError, 'L3_L2_TOPOLOGY'):

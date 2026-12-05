@@ -1,7 +1,9 @@
 'use strict';
 // Restore one built fixture directory into a commissioned, empty capacity database with plain PostgreSQL COPY.
-//   1. sha256sum -c SHA256SUMS; the MANIFEST binds the generator spec, roster, layout and catalogue ledgers.
-//   2. The target's catalogue ledgers and heap columns must equal the manifest's; its active roster must be the manifest's.
+//   1. sha256sum -c SHA256SUMS; the MANIFEST binds the generator spec, roster and layout.
+//   2. The target's active roster must be the manifest's. Its catalogue is whatever the candidate's bootstrap installed:
+//      the files load at their own columns (COPY names them), and a schema they do not fit fails the COPY, loudly. The
+//      fixture's catalogue and the target's are both in the receipt, as facts (forward fixtures, 2026-12-05).
 //   3. Secondary indexes are dropped, the lean key and label tables and every domain file are copied with
 //      `zstd -dc | node shift.cjs | psql \copy` (streams files at a time), indexes rebuilt, indexed witnesses checked.
 //   4. Tenant clocks and evaluator pending marks advance; serving-role witness.
@@ -298,11 +300,7 @@ async function main () {
     c.requireThat(state.rolsuper && state.checksums === 'on', 'RESTORE_IDENTITY_OR_CHECKSUMS');
     c.requireThat((await db.query("SELECT pg_try_advisory_lock(hashtext('nightscout-bulk-fixture')) AS held")).rows[0].held, 'RESTORE_LOCK');
     const catalogue = await c.ledgers(db, cfg.prefix, cfg.storageKeysNamespace);
-    c.requireThat(canonical(catalogue) === canonical(manifest.key.catalogue), 'CATALOGUE');
     const { bindings, domains } = await c.domains(db, cfg.prefix, cfg.storageKeysNamespace);
-    for (const d of c.DOMAINS) c.requireThat(canonical(domains[d].columns) === canonical(manifest.key.layout.domains[d].columns), 'LAYOUT');
-    // A fixture written by one encoder is not restored into a catalogue read by another (the version moves with the catalogue).
-    c.requireThat((manifest.key.encoder ?? null) === (c.encoder()?.VERSION ?? null), 'ENCODER_VERSION');
     const clock = c.relation(bindings.clock, 'tenant_write_clock');
     const lifecycle = c.relation(bindings.control, 'tenant_lifecycle_windows');
     const writer = c.app('lib/writer-driven');
@@ -461,7 +459,8 @@ async function main () {
       dataChecksums: state.checksums, walLevel: state.wal_level, catalogue, collections: results,
       ...(bindings.storageKeys ? { storageKeysNamespace: bindings.storageKeys } : {}),
       documents: Object.values(results).reduce((sum, row) => sum + row.documents, 0),
-      fixture: { keySha256: manifest.keySha256, manifestSha256, buildAnchorUnixMs: manifest.buildAnchorUnixMs, shiftMs, srvShiftMs,
+      fixture: { keySha256: manifest.keySha256, manifestSha256, catalogue: manifest.key.catalogue, encoder: manifest.key.encoder ?? null,
+        buildAnchorUnixMs: manifest.buildAnchorUnixMs, shiftMs, srvShiftMs,
         builtSource: manifest.source, builtPostgres: manifest.postgres, files: manifest.files.length },
       isolation, pendingAtMs, timings, loadSeconds: (performance.now() - start) / 1000 };
   } finally {

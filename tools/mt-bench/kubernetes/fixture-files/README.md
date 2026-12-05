@@ -28,9 +28,24 @@ domain count, first and last clinical time and content digest. `SHA256SUMS` cove
 The build refuses an in-window number under a key the restore does not move (`FIXTURE_FILES_UNMOVED_TIME_FIELD`).
 
 The selected catalogue is the build's only schema input: heap columns and row encoding come from the application
-image's catalogue and encoder, and the key holds each kind's `schema_migrations` digest. `FIXTURE_CATALOGUE` (JSON
-`{kind: digest}`, as a receipt's `catalogue` or a freeze notice names it) makes the build refuse any other catalogue
-(`FIXTURE_FILES_CATALOGUE_PIN`).
+image's catalogue and encoder, and the key records each kind's `schema_migrations` digest as a fact.
+
+## Any candidate restores any fixture (forward fixtures, 2026-12-05)
+
+Nothing compares the fixture's catalogue with the candidate's: not the case render, not the restore. The candidate's
+bootstrap migrates the database before the restore runs; the files then load at their own columns (each `COPY` names
+them), so a column added by a later migration takes its default, and a schema the files do not fit fails the `COPY`,
+loudly. The restore receipt and the K receipt record the fixture's catalogue and the database's, as facts.
+
+The restore code must be the candidate's: a fixture image carries the tool image it was built with, so to run an older
+fixture against a newer candidate, put its directory on the candidate's tool image (no regeneration):
+
+```bash
+docker build --build-arg TOOL_IMAGE="$CANDIDATE_TOOL" -f tools/mt-bench/kubernetes/fixture-files/Dockerfile.fixture -t "$FIXTURE" "$OLD_FIXTURE_DIR"
+```
+
+A migration that rewrites existing rows, rather than adding schema, needs a fixture rebuild: the files are copied after
+the bootstrap, so its rewrite never sees them.
 
 ## Deep slice (C5(5))
 
@@ -62,12 +77,13 @@ seals the days before the product's hot horizon (below).
 
 ## Restore
 
-`restore.cjs` (the tool and fixture images' entrypoint) verifies `sha256sum -c SHA256SUMS`, checks the key against the
-request and the target's ledgers and heap columns, drops secondary indexes, copies the key and label tables and then
+`restore.cjs` (the tool and fixture images' entrypoint) verifies `sha256sum -c SHA256SUMS`, checks the key's generator spec,
+roster and layout against the request, drops secondary indexes, copies the key and label tables and then
 `streams` domain files at a time, rebuilds indexes, checks the device-status day against the core's SQL function,
 checks per-tenant indexed counts and first and last times (moved), advances tenant clocks and evaluator pending
 marks and runs the serving-role isolation witness. Its last stdout line is the `LOADED` receipt,
-with `fixture.{keySha256, manifestSha256, buildAnchorUnixMs, shiftMs, srvShiftMs}`.
+with `fixture.{keySha256, manifestSha256, catalogue, encoder, buildAnchorUnixMs, shiftMs, srvShiftMs}` (the fixture's) and
+`catalogue` (the database's).
 
 In Kubernetes the files travel as an image: `Dockerfile.fixture` adds one built directory at `/fixture` to the tool
 image. The registry is already the path every node pulls from on kind (`kind load`), prepaid and paid, the digest pins
@@ -124,7 +140,7 @@ The receipt carries the key's generator spec; a case whose history differs is re
 container (`commission-local.cjs`) for timing only.
 
 The paid launcher requires no local restore before spend: the case's render checks the builder receipt against the case
-(manifest, catalogue, encoder, history spec, tenants, layout) and the restore refuses the same mismatches again.
+(history spec, tenants, layout) and the restore refuses the same mismatches again.
 
 ## Parity
 
