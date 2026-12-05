@@ -3,9 +3,11 @@
 // candidate (PostgreSQL) and compare responses.
 //   node http-differential.js --candidate <core tree> --reference <core tree> --corpus <corpus.json> --out <dir>
 //        [--control drop-seed|reorder-candidate] [--mongo-image mongo:8.0.34]
+//        [--candidate-mode multitenant|single-site]
 // Both trees are plain source directories with node_modules (see prepare-tree.sh).
 // The candidate is started by its own tests/fixtures/multitenant-preview-replicas.js (the shipping
-// `nightscout multitenant api` CLI, PostgreSQL and Vault in containers owned by that fixture).
+// `nightscout multitenant api` CLI, PostgreSQL and Vault in containers owned by that fixture), or with
+// --candidate-mode single-site exactly as the reference is (server.js, default env, MongoDB; C7(11) E4).
 // Comparison: status, JSON content-type, and body after removing server-assigned fields.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -20,6 +22,8 @@ const corpus = JSON.parse(fs.readFileSync(arg('corpus'), 'utf8'));
 const out = path.resolve(arg('out')); fs.mkdirSync(out, { recursive: true });
 const control = arg('control', '');
 const mongoImage = arg('mongo-image', 'mongo:8.0.34');
+const candidateMode = arg('candidate-mode', 'multitenant');
+if (!['multitenant', 'single-site'].includes(candidateMode)) throw new Error('--candidate-mode multitenant|single-site');
 const anchor = Math.floor(Date.now() / 3600000) * 3600000 + 1800000 - 3600000; // fixed within the hour, in the past
 const SECRET = 'synthetic-api-secret-' + crypto.randomBytes(6).toString('hex');
 const sha1 = s => crypto.createHash('sha1').update(s).digest('hex');
@@ -77,28 +81,34 @@ const view = r => ({ status: r.status, type: r.type, body: r.json === undefined 
 async function main () {
   const cleanup = [];
   const mongoName = 'jg-ref-mongo-' + crypto.randomBytes(4).toString('hex');
-  let refChild, lab, worker;
+  let lab, worker;
   try {
     sh('docker', ['run', '-d', '--rm', '--name', mongoName, '--tmpfs', '/data/db', '-p', '127.0.0.1::27017', mongoImage]);
     cleanup.push(() => sh('docker', ['rm', '-f', mongoName]));
     const mongoPort = sh('docker', ['port', mongoName, '27017/tcp']).split('\n')[0].split(':').pop();
     const mongoVersion = (() => { for (let i = 0; i < 30; i++) { try { return sh('docker', ['exec', mongoName, 'mongosh', '--quiet', '--eval', 'db.version()']); } catch { sh('sleep', ['1']); } } return 'unknown'; })();
-    const refPort = await new Promise(r => { const s = require('node:net').createServer().listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); });
-    refChild = spawn(process.execPath, ['server.js'], { cwd: refTree, stdio: ['ignore', 'pipe', 'pipe'],
-      env: { PATH: process.env.PATH, HOME: process.env.HOME, TZ: 'UTC', NODE_ENV: 'production', API_SECRET: SECRET, PORT: String(refPort),
-        HOSTNAME: '127.0.0.1', INSECURE_USE_HTTP: 'true', CUSTOMCONNSTR_mongo: 'mongodb://127.0.0.1:' + mongoPort + '/jg', MONGO_COLLECTION: 'entries' } });
-    let refLog = ''; refChild.stdout.on('data', b => { refLog += b; }); refChild.stderr.on('data', b => { refLog += b; });
-    cleanup.push(() => refChild.kill('SIGTERM'));
-    for (let i = 0; i < 90 && !/Listening on port/.test(refLog); i++) await new Promise(r => setTimeout(r, 500));
-    if (!/Listening on port/.test(refLog)) throw new Error('reference did not start: ' + refLog.slice(-500));
-    const ref = { port: refPort };
-    const refAuth = { 'api-secret': sha1(SECRET) };
-    await raw(ref, 'POST', '/api/v2/authorization/subjects', { name: 'Synthetic Viewer 0', roles: ['admin'] }, refAuth);
-    const subj = (await raw(ref, 'GET', '/api/v2/authorization/subjects', undefined, refAuth)).json.find(s => s.name === 'Synthetic Viewer 0');
-    const refJwt = (await raw(ref, 'GET', '/api/v2/authorization/request/' + subj.accessToken)).json.token;
-    const refHeaders = v => v === 3 ? { Authorization: 'Bearer ' + refJwt } : refAuth;
+    // one single-site server per tree, each on its own database in the same container
+    async function singleSite (tree, db) {
+      const port = await new Promise(r => { const s = require('node:net').createServer().listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); });
+      const child = spawn(process.execPath, ['server.js'], { cwd: tree, stdio: ['ignore', 'pipe', 'pipe'],
+        env: { PATH: process.env.PATH, HOME: process.env.HOME, TZ: 'UTC', NODE_ENV: 'production', API_SECRET: SECRET, PORT: String(port),
+          HOSTNAME: '127.0.0.1', INSECURE_USE_HTTP: 'true', CUSTOMCONNSTR_mongo: 'mongodb://127.0.0.1:' + mongoPort + '/' + db, MONGO_COLLECTION: 'entries' } });
+      let log = ''; child.stdout.on('data', b => { log += b; }); child.stderr.on('data', b => { log += b; });
+      cleanup.push(() => child.kill('SIGTERM'));
+      for (let i = 0; i < 90 && !/Listening on port/.test(log); i++) await new Promise(r => setTimeout(r, 500));
+      if (!/Listening on port/.test(log)) throw new Error(db + ' did not start: ' + log.slice(-500));
+      const target = { port };
+      const auth = { 'api-secret': sha1(SECRET) };
+      await raw(target, 'POST', '/api/v2/authorization/subjects', { name: 'Synthetic Viewer 0', roles: ['admin'] }, auth);
+      const subj = (await raw(target, 'GET', '/api/v2/authorization/subjects', undefined, auth)).json.find(s => s.name === 'Synthetic Viewer 0');
+      const jwt = (await raw(target, 'GET', '/api/v2/authorization/request/' + subj.accessToken)).json.token;
+      return { target, headers: v => v === 3 ? { Authorization: 'Bearer ' + jwt } : auth };
+    }
+    const { target: ref, headers: refHeaders } = await singleSite(refTree, 'jg');
 
-    // candidate
+    let cand, candHeaders;
+    if (candidateMode === 'single-site') ({ target: cand, headers: candHeaders } = await singleSite(candTree, 'jgc'));
+    else {
     lab = require(path.join(candTree, 'tests/fixtures/multitenant-preview-replicas.js'))();
     cleanup.push(() => lab.cleanup());
     await lab.setup();
@@ -108,8 +118,9 @@ async function main () {
     worker = lab.start(); await lab.ready(worker);
     const [A] = lab.tenants;
     const candJwt = await lab.localToken(A);
-    const candHeaders = v => v === 3 ? { Authorization: 'Bearer ' + candJwt } : { 'api-secret': lab.rootCredential(A) };
-    const cand = { port: worker.port, host: lab.hosts[0] };
+    candHeaders = v => v === 3 ? { Authorization: 'Bearer ' + candJwt } : { 'api-secret': lab.rootCredential(A) };
+    cand = { port: worker.port, host: lab.hosts[0] };
+    }
 
     const plan = build(corpus, anchor);
     const results = [];
@@ -142,8 +153,8 @@ async function main () {
     for (const coll of ['entries', 'treatments']) await both('state-after-delete ' + coll, 1, 'GET', '/api/v1/' + coll + '.json?count=1000&find[' + (coll === 'entries' ? 'date' : 'created_at') + '][$gte]=' + (coll === 'entries' ? 0 : '1970-01-01'));
 
     const diffs = results.filter(r => !r.same);
-    const summary = { gate: 'http-differential', control: control || null, anchor, candidateTree: candTree, referenceTree: refTree,
-      mongoVersion, postgresImage: 'postgres@sha256:9e2cf628… (PG 16.15, fixture-owned)', uses: corpus.uses.length, usesWithRequest: corpus.uses.length - plan.skipped.length,
+    const summary = { gate: 'http-differential', control: control || null, candidateMode, anchor, candidateTree: candTree, referenceTree: refTree,
+      mongoVersion, postgresImage: candidateMode === 'multitenant' ? 'postgres@sha256:9e2cf628… (PG 16.15, fixture-owned)' : null, uses: corpus.uses.length, usesWithRequest: corpus.uses.length - plan.skipped.length,
       skippedUses: plan.skipped.length, requests: results.length, same: results.length - diffs.length, differ: diffs.length };
     fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify({ summary, skipped: plan.skipped, results }, null, 1));
     const byStatus = {}; for (const d of diffs) { const k = d.reference.status + '->' + d.candidate.status; byStatus[k] = (byStatus[k] || 0) + 1; }
