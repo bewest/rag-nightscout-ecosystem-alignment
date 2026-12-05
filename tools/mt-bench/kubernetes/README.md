@@ -1059,6 +1059,20 @@ catalog record there, with the seed Secrets in a Secret). A catalog miss refuses
 from committed sources and the template case's recorded inputs. The kind controls are in
 `test_campaign_kind.py`.
 
+A same-day rerun snapshot (`rerun_snapshot.py`) retires in the cluster: when the controller registers the capture
+it also creates a Job, `fixture-retire-<digest>` in `bench-control`, that waits for the window's end and deletes the
+snapshot's own contents and catalogue entry (`snapshot_retire.py`; Kubernetes retries it, every step is idempotent).
+The Job runs as the standing `fixture-retire` ServiceAccount, applied once per bench cluster with
+`kubectl apply -f fixture-retire.yaml`. The paid launcher's `verify-close.py` also arms a workstation timer an hour
+later that runs the same retire through kubectl: a fallback, and a check whose journal says `already-retired` when the
+Job did its job.
+
+The workstation holds no store port-forward during a run. The paid launcher (`paid-launcher/run.py`) watches the
+controller Job with kubectl and opens a forward only for a step that reads or writes the store (apply, status after the
+controller ended, collect, close, rescue), closing it after; `rehearse.py` opens one per `campaign.py` call (its status
+poll included). After apply the paid launcher may be stopped or lose its network; `paid_launcher.py resume LANE`
+collects, scores and closes. The pools stay bounded by the workstation's retire and hard-stop timers.
+
 The joined disposable binding uses `secrets.sh seed`, waits for the provision Job and role readiness,
 then runs the deployment's primer as an init container using the private admin and API Services.
 The reader mounts the same disposable results volume read-only and transfers the DATA roster for

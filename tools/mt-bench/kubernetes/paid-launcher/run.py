@@ -1,4 +1,9 @@
-"""One fresh-build campaign with both retirement timers and retained native evidence."""
+"""One fresh-build campaign with both retirement timers and retained native evidence.
+
+The load runs in the cluster; the workstation holds no store tunnel during it. It reads the controller Job's state with
+kubectl, and reaches the in-cluster evidence store only for a step that needs it (apply, collection, close, rescue),
+through a forward opened for that step and closed after it. The launcher may be killed, or its workstation lose its
+network, once the controller is applied: `paid_launcher.py resume LANE` collects, scores and closes."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
@@ -76,12 +81,6 @@ def wait_until(check, seconds, message):
             return
         time.sleep(max(0, min(10, end - time.monotonic())))
     raise TimeoutError(message)
-
-
-def port_ready():
-    """The store answers through the tunnel. A TCP accept is not enough: kubectl listens before the store does, and
-    that check failed the kind rehearsal (run 2, 2026-11-26). An external bucket has no tunnel: always ready."""
-    return launch_case.external() or rehearse.store_answers(C['port'])
 
 
 def port_in_use():
@@ -184,68 +183,44 @@ def pickup_timeout(stop, reserve, limit):
     return min(available, limit)
 
 
-RESUMING = False   # set by `resume`: the first forward start of the process is logged as `resume`
+def forward():
+    """A store forward for one step: started by `with_store`, stopped when the step ends."""
+    return rehearse.Forward(K[2], C['storeNamespace'], C['port'], log=D/'forward.log', seconds=60, kubectl=K[0])
 
 
-def port_forward():
-    """The store tunnel, started once. `collect` calls `.keep()`: a forward that ended (one API-server error ended two
-    paid runs, 2026-12-02) is started again on the same port within 60 s, and the run fails only if it cannot return."""
-    global RESUMING
-    if launch_case.external():   # evidence in an external bucket: no store, no tunnel (evidence_bucket.Direct)
-        import evidence_bucket
-        return evidence_bucket.Direct()
-    tunnel = rehearse.Forward(K[2], C['storeNamespace'], C['port'], log=D/'forward.log', seconds=60, kubectl=K[0],
-                              pidfile=D/'forward.pid.json', resume=RESUMING)
-    RESUMING = False
-    tunnel.launch()
-    return tunnel
-
-
-def stop_tunnel(tunnel):
-    tunnel.stop()
-
-
-def keep_tunnel(tunnel, give_up, sleep=time.sleep, now=None):
-    """Bring the store tunnel back if it ended, as often as it takes until `give_up` (the run's own deadline, a datetime).
-    A dropped tunnel is never a reason to retire the pools (maintainer ruling 4435af51e8): the run ends on completion,
-    on its deadline or on an explicit stop."""
-    now = now or fleet.now
-    pause = 10
+def with_store(step, give_up, repeat=True, sleep=time.sleep, now=None, opener=None):
+    """Run `step` through a forward opened for it and closed after it (an external bucket needs none). A forward that
+    does not answer, or a step that fails (`repeat`), is asked again with a fresh forward and back-off (10, 20, 40, 60 s)
+    until `give_up` (a datetime). `repeat=False` (apply, which creates objects) runs the step once."""
+    if launch_case.external():
+        return step()
+    now, opener, pause = now or fleet.now, opener or forward, 10
     while True:
+        tunnel, opened = opener(), False
         try:
-            return tunnel.keep()
-        except RuntimeError as error:
-            if str(error) != 'STORE_FORWARD_NOT_READY' or now() >= give_up:
-                raise
-            sleep(pause)
-            pause = min(60, pause * 2)   # back-off 10, 20, 40, 60 s: an outage of minutes costs a few attempts
-
-
-def through_tunnel(tunnel, give_up, step, sleep=time.sleep, now=None):
-    """Run `step` with the tunnel up. A step that fails while the tunnel is down is asked again once it is back; a step
-    that fails with the tunnel up is a real failure and is raised."""
-    now = now or fleet.now
-    while True:
-        keep_tunnel(tunnel, give_up, sleep, now)
-        try:
+            tunnel.ensure()
+            opened = True
             return step()
         except Exception:
-            if (tunnel.alive() and port_ready()) or now() >= give_up:
+            if (opened and not repeat) or now() >= give_up:
                 raise
-            sleep(5)
+        finally:
+            tunnel.stop()
+        sleep(pause)
+        pause = min(60, pause * 2)
 
 
-def report(tunnel, until, log, argv, timeout, sleep=time.sleep, now=None, wrap=lambda step: step):
-    """A JSON report step (collect, collect-final) through the tunnel; the report read back is the last attempt's.
+def report(until, log, argv, timeout, sleep=time.sleep, now=None, opener=None):
+    """A JSON report step (collect, collect-final) through its own forward; the report read back is the last attempt's.
     `timeout` is a number or a callable asked at each attempt (the pickup window shrinks between attempts)."""
-    through_tunnel(tunnel, until, wrap(lambda: do(log, argv, timeout() if callable(timeout) else timeout, fresh=True)),
-                   sleep, now)
+    with_store(lambda: do(log, argv, timeout() if callable(timeout) else timeout, fresh=True), until, sleep=sleep, now=now,
+               opener=opener)
     return fleet.read(log)
 
 
-def rescue_before_retire(out, tunnel):
-    """Copy the evidence still in the in-cluster store before the pools retire. It opens its own fresh forward (the
-    launcher's is stopped first), bounded by RESCUE_SECONDS and the retire time. If the copy does not finish, the pools
+def rescue_before_retire(out):
+    """Copy the evidence still in the in-cluster store before the pools retire, through its own forward, bounded by
+    RESCUE_SECONDS and the retire time. If the copy does not finish, the pools
     retire anyway (spend wins) and `evidence-lost.json` records that the store's evidence was not copied. Evidence in an
     external bucket outlives the pools: nothing is copied, and `campaign.py collect` reads it after retirement."""
     if launch_case.external():
@@ -253,21 +228,16 @@ def rescue_before_retire(out, tunnel):
                                             'note': 'evidence is in the external bucket, which outlives the pools'})
         return
     stop = datetime.fromisoformat(fleet.read('armed.json')['retireAt'])
-    fresh = None
     try:
         window = pickup_timeout(stop, 10, RESCUE_SECONDS)
-        stop_tunnel(tunnel)
-        fresh = port_forward()
-        keep_tunnel(fresh, fleet.now() + timedelta(seconds=min(30, max(1, window // 4))))
-        do('emergency-pickup.log', PY+[D/'run.py','--output',out,'--rescue'], pickup_timeout(stop, 10, RESCUE_SECONDS))
+        with_store(lambda: do('emergency-pickup.log', PY+[D/'run.py','--output',out,'--rescue'],
+                              pickup_timeout(stop, 10, RESCUE_SECONDS)),
+                   fleet.now() + timedelta(seconds=min(30, max(1, window // 4))), repeat=False)
         fleet.save('evidence-rescue.json', {'utc':fleet.stamp(), 'result':'copied'})
     except Exception as error:
         fleet.save('emergency-pickup-error.json', {'utc':fleet.stamp(),'errorType':type(error).__name__})
         fleet.save('evidence-lost.json', {'utc':fleet.stamp(), 'reason':type(error).__name__,
                                           'note':'the in-cluster store was not copied before retirement; pools retired anyway'})
-    finally:
-        if fresh is not None:
-            stop_tunnel(fresh)
 
 
 def retry_visible_pools(report, cutoff):
@@ -457,40 +427,31 @@ STORE_FIRST_ANSWER_SECONDS = 600   # the store's first answer before apply; it t
 
 
 def attend(out, manifest, deadline, apply):
-    """The run proper: the store tunnel, the controller's apply (not on resume), then collection. A failure copies what
-    the store holds before the pools retire; a dropped tunnel is reconnected, never a reason to retire."""
-    tunnel = port_forward()
+    """The run proper: the controller's apply (not on resume), then collection. A failure copies what the store holds
+    before the pools retire. No forward is held: apply and each collection step open their own."""
     try:
-        # Before apply nothing runs yet: a store that never answers is a failed start, not an outage to ride through, so the
-        # first wait is bounded (spend wins); once the case is applied, a dropped tunnel is reconnected until retirement.
-        retire_at = datetime.fromisoformat(fleet.read('armed.json')['retireAt'])
-        keep_tunnel(tunnel, min(retire_at, fleet.now() + timedelta(seconds=STORE_FIRST_ANSWER_SECONDS)) if apply else retire_at)
         # Before apply the whole case must fit before retirement. A resume joins a case already running, whose own deadline
         # governs: the timers must be armed and retirement not yet due (the full-window check retired a resumed run).
         check_timers(fleet.active_timer, fleet.read('armed.json'), fleet.now(), deadline+PICKUP_SECONDS-300 if apply else -300)
         if apply:
-            do('apply.log', PY+[D/'launch_case.py', 'apply', manifest], 120)
-        return collect(manifest, tunnel)
+            # Before apply nothing runs yet: a store that never answers is a failed start, not an outage to ride through,
+            # so the wait is bounded (spend wins); apply creates objects and runs once.
+            retire_at = datetime.fromisoformat(fleet.read('armed.json')['retireAt'])
+            with_store(lambda: do('apply.log', PY+[D/'launch_case.py', 'apply', manifest], 120),
+                       min(retire_at, fleet.now() + timedelta(seconds=STORE_FIRST_ANSWER_SECONDS)), repeat=False)
+        return collect(manifest)
     except (Exception, KeyboardInterrupt):
-        rescue_before_retire(out, tunnel)
+        rescue_before_retire(out)
         raise
-    finally:
-        stop_tunnel(tunnel)
 
 
 def resume(out, cutoff=None):
-    """Re-attach to an armed run after the launcher was killed or the workstation rebooted: reopen the store forward and
-    continue collecting from where it stopped. Idempotent: it never creates pools or applies the controller again, and
-    refuses a run that was never applied (its timers retire the pools). The cutoff is the original run's."""
+    """Re-attach to an armed run after the launcher was killed, lost its network or the workstation rebooted: continue
+    from where it stopped (wait for the controller, collect, close). Idempotent: it never creates pools or applies the
+    controller again, and refuses a run that was never applied (its timers retire the pools). The cutoff is the
+    original run's."""
     m = preflight(out)
     assert (D/'armed.json').exists() and (D/'apply.log').exists(), 'RESUME_RUN_NOT_APPLIED'
-    global RESUMING
-    try:   # a forward left by the killed launcher is stopped (the one recorded in forward.pid.json); any other holder refuses
-        if not launch_case.external():
-            rehearse.reclaim(D/'forward.pid.json', C['port'])
-    except RuntimeError as error:
-        raise AssertionError('RESUME_PORT_HELD_BY_OTHER: %s' % error)
-    RESUMING = True
     cutoff = datetime.fromisoformat(cutoff or fleet.read('live-forecast.json')['cutoffUtc'])
     (D/'observation-ended').unlink(missing_ok=True)
     try:
@@ -509,9 +470,9 @@ def node_loss_actor(stop):
     store = evidence_store()
     key = node_loss.marker_key(RUN, C['caseName'])
 
-    def marker():
+    def marker():   # one read through its own forward per poll; no forward is held while the actor waits
         try:
-            return json.loads(store.get(key))
+            return with_store(lambda: json.loads(store.get(key)), fleet.now())
         except Exception:
             return None
     last = [0.0]
@@ -551,7 +512,16 @@ def observe_custody():
         return False
 
 
-def collect(manifest, tunnel):
+def controller_finished():
+    """The controller Job has ended (Complete or Failed) or is gone: read with kubectl, no store."""
+    raw = fleet.cmd(K+['-n', 'bench-control', 'get', 'job', 'campaign-'+RUN, '--ignore-not-found=true', '-o', 'json'], timeout=40)
+    if not raw.strip():
+        return True
+    conditions = json.loads(raw).get('status', {}).get('conditions') or []
+    return any(c['type'] in ('Complete', 'Failed') and c['status'] == 'True' for c in conditions)
+
+
+def collect(manifest):
     monitor = start_observer()
     launch = PY+[D/'launch_case.py']
     import threading
@@ -560,33 +530,32 @@ def collect(manifest, tunnel):
     try:
         stop = datetime.fromisoformat(fleet.read('armed.json')['retireAt'])
         while fleet.now() < stop - timedelta(seconds=PICKUP_SECONDS):
-            keep_tunnel(tunnel, stop - timedelta(seconds=PICKUP_SECONDS))
             assert monitor.poll() is None, 'WORKSTATION_OBSERVER_EXITED'
             observe_custody()
             with (D/'disk-free.jsonl').open('a') as free:
                 print(json.dumps({'utc':fleet.stamp(),'workspaceBytes':shutil.disk_usage(D).free,
                                   'rootBytes':shutil.disk_usage('/').free}),file=free)
             try:
-                status = json.loads(fleet.cmd(launch+['status', str(manifest)], timeout=40)).get(C['caseName'])
-            except (subprocess.SubprocessError, ValueError):
+                if controller_finished():
+                    break
+            except (subprocess.SubprocessError, ValueError):   # an API blip or a lost network: asked again
                 time.sleep(10)
                 continue
-            if status:
-                fleet.save('native-status.json', status)
-            if status and status['state'] in ('scored','failed','UNMEASURED'):
-                break
             time.sleep(25)
         else:
             raise TimeoutError('CASE_NOT_SEALED_IN_PICKUP_WINDOW')
         until = stop - timedelta(seconds=RESCUE_SECONDS)
-        result = report(tunnel, until, 'collect.log', launch+['collect', manifest],
+        status = with_store(lambda: json.loads(fleet.cmd(launch+['status', str(manifest)], timeout=40)).get(C['caseName']), until)
+        fleet.save('native-status.json', status)
+        assert status and status['state'] in ('scored','failed','UNMEASURED'), 'CONTROLLER_ENDED_CASE_NOT_FINAL'
+        result = report(until, 'collect.log', launch+['collect', manifest],
                         lambda: pickup_timeout(stop, RESCUE_SECONDS, PICKUP_SECONDS))
         if result['kept'] and not result['failures']:
-            retain_and_clear_staging(result, stop)
-            result = report(tunnel, until, 'collect-final.log', launch+['collect', manifest],
+            with_store(lambda: retain_and_clear_staging(result, stop), until, repeat=False)   # deletes as it copies
+            result = report(until, 'collect-final.log', launch+['collect', manifest],
                         lambda: pickup_timeout(stop, RESCUE_SECONDS, PICKUP_SECONDS))
         assert not result['failures'] and not result['kept'] and not result['pending']
-        through_tunnel(tunnel, until, lambda: do('native-close.log', launch+['close', manifest], pickup_timeout(stop, RESCUE_SECONDS, 120)))
+        with_store(lambda: do('native-close.log', launch+['close', manifest], pickup_timeout(stop, RESCUE_SECONDS, 120)), until)
         return result['collected'][C['caseName']]
     finally:
         (D/'observation-ended').touch()

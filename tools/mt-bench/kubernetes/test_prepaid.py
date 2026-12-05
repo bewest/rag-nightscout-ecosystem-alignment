@@ -163,8 +163,11 @@ class StorePort(unittest.TestCase):
     def test_run_takes_the_store_port_and_defaults_to_18426(self):
         from unittest.mock import patch
         seen = []
-        with patch.object(prepaid, 'run', side_effect=lambda case, out, ctx, sh, report, store_env, forward, resume=False:
-                          seen.append((store_env['NS_EVIDENCE_ENDPOINT'], forward.argv[-2:])) or {'finalStatus': {'state': 'scored'}}), \
+        made = []
+        real = rehearse.Forward
+        with patch.object(prepaid, 'run', side_effect=lambda case, out, ctx, sh, report, store_env, resume=False:
+                          seen.append((store_env['NS_EVIDENCE_ENDPOINT'], made[-1].argv[-2:])) or {'finalStatus': {'state': 'scored'}}), \
+                patch.object(rehearse, 'Forward', side_effect=lambda *a, **k: made.append(real(*a, **k)) or made[-1]), \
                 patch.object(case_file, 'load', side_effect=lambda path: self.case):
             with tempfile.TemporaryDirectory() as tmp:
                 self.case = case(tmp, kind='kind')
@@ -535,12 +538,12 @@ class ForwardReadiness(unittest.TestCase):
         f.ensure()
         self.assertEqual(f.starts, 2)
 
-    def test_keep_waits_for_an_answer_from_a_live_but_not_yet_listening_forward(self):
+    def test_ensure_waits_for_an_answer_from_a_live_but_not_yet_listening_forward(self):
         answers = iter([False, False, True])
         f = rehearse.Forward('kind-x', 'ns', 1, spawn=lambda argv, out: self.Proc(True), probe=lambda: next(answers),
                              sleep=lambda s: None)
         f.launch()
-        f.keep()
+        f.ensure()
         self.assertEqual(f.starts, 1)
         with self.assertRaises(StopIteration):
             next(answers)
@@ -592,7 +595,7 @@ class ForwardReadiness(unittest.TestCase):
 
 
 class ForwardReasons(unittest.TestCase):
-    """forward.log gets a reason and a UTC stamp per start; the pid file records the process for a resume."""
+    """forward.log gets a reason and a UTC stamp per start."""
 
     class Proc:
         pid = 4242
@@ -603,22 +606,17 @@ class ForwardReasons(unittest.TestCase):
         def poll(self):
             return self.code
 
-    def test_start_lines_carry_reason_and_stamp_and_the_pid_is_recorded(self):
+    def test_start_lines_carry_reason_and_stamp(self):
         with tempfile.TemporaryDirectory() as t:
-            log, pidfile = Path(t)/'forward.log', Path(t)/'forward.pid.json'
-            procs = iter([self.Proc(3), self.Proc(None), self.Proc(None)])
-            f = rehearse.Forward('c', 'ns', 1, log=log, pidfile=pidfile, spawn=lambda argv, out: next(procs),
+            log = Path(t)/'forward.log'
+            procs = iter([self.Proc(3), self.Proc(None)])
+            f = rehearse.Forward('c', 'ns', 1, log=log, spawn=lambda argv, out: next(procs),
                                  probe=lambda: True, sleep=lambda s: None)
             f.ensure()
             f.ensure()   # the first process exited 3
-            r = rehearse.Forward('c', 'ns', 1, log=log, pidfile=pidfile, spawn=lambda argv, out: next(procs),
-                                 probe=lambda: True, sleep=lambda s: None, resume=True)
-            r.ensure()
             lines = log.read_text().splitlines()
-            self.assertEqual([l.split(' forward start: ')[1] for l in lines], ['initial', 'restart after exit 3', 'resume'])
+            self.assertEqual([l.split(' forward start: ')[1] for l in lines], ['initial', 'restart after exit 3'])
             self.assertRegex(lines[0], r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ forward start: ')
-            record = json.loads(pidfile.read_text())
-            self.assertEqual((record['pid'], record['argv'], record['reason']), (4242, r.argv, 'resume'))
 
     def test_the_default_spawn_makes_the_forward_die_with_its_runner(self):
         import inspect
@@ -645,57 +643,6 @@ class ForwardReasons(unittest.TestCase):
                 break
             time.sleep(0.1)
         self.assertIn(state, ('gone', 'Z'))
-
-
-class Reclaim(unittest.TestCase):
-    """A resume stops the forward its own lane recorded and refuses any other holder of the store port."""
-    ARGV = ['kubectl', '--context', 'c', '-n', 'ns', 'port-forward', 'service/s3', '1:8333', '--address=127.0.0.1']
-
-    def setUp(self):
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        self.pidfile = Path(tmp.name)/'forward.pid.json'
-        self.alive = {}      # pid -> argv: the fake process table
-        self.held = True
-        self.signals = []
-
-    def record(self, pid=77, argv=None):
-        self.pidfile.write_text(json.dumps({'pid': pid, 'argv': argv or self.ARGV}))
-
-    def kill(self, pid, sig):
-        self.signals.append((pid, sig))
-        if self.alive.pop(pid, None) is not None:
-            self.held = False
-
-    def go(self):
-        return rehearse.reclaim(self.pidfile, 1, held=lambda p: self.held, cmdline=lambda pid: self.alive.get(pid),
-                                kill=self.kill, sleep=lambda s: None)
-
-    def test_a_free_port_needs_nothing(self):
-        self.held = False
-        self.assertEqual(self.go(), 'free')
-        self.assertEqual(self.signals, [])
-
-    def test_the_recorded_orphan_is_stopped(self):
-        self.alive[77] = self.ARGV
-        self.record()
-        self.assertEqual(self.go(), 'stopped-recorded-forward')
-        self.assertEqual([p for p, _ in self.signals], [77])
-        self.assertNotIn(77, self.alive)
-
-    def test_a_foreign_holder_is_refused_and_never_signalled(self):
-        for case in ('no record', 'pid reused by another command', 'recorded process gone'):
-            with self.subTest(case):
-                self.signals.clear()
-                self.alive = {} if case != 'pid reused by another command' else {77: ['python3', 'hold-port.py']}
-                self.held = True
-                if case != 'no record':
-                    self.record()
-                elif self.pidfile.exists():
-                    self.pidfile.unlink()
-                with self.assertRaisesRegex(RuntimeError, 'STORE_PORT_HELD_BY_OTHER'):
-                    self.go()
-                self.assertEqual(self.signals, [])
 
 
 class Diff(unittest.TestCase):

@@ -413,7 +413,7 @@ def retire(r, record, out):
     return left
 
 
-def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_seconds=30, sleep=None, clock=None, wall=None,
+def run(case, out, context, sh, fit_report, *, store_env, poll_seconds=30, sleep=None, clock=None, wall=None,
         resume=False):
     """Create the store and controller on the two named nodes, wait for the case to seal, collect, close, and verify
     absence. Returns the absence record; raises Absent when anything of this run remains.
@@ -463,8 +463,6 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
             secret = json.loads(r.kube('-n', source['namespace'], 'get', 'secret', source['name'], '-o', 'json'))
             secret['metadata'] = {'name': r.m['pullSecret'], 'namespace': 'bench-control', 'labels': {'nightscout.org/campaign': case['campaign']}}
             r.kube('apply', '-f', '-', data=json.dumps(secret))
-        if forward:
-            forward.start()
         if resume:
             deadline = r.clock() + deadline_left(out, r.m, wall)
         else:
@@ -522,8 +520,6 @@ def run(case, out, context, sh, fit_report, *, store_env, forward=None, poll_sec
         if loss is not None:
             loss_stop.set()
             loss.join(timeout=30)
-        if forward:
-            forward.stop()
         if retiring:
             left = retire(r, record, out)
     record['c5'] = verdict(case, out)

@@ -10,8 +10,10 @@ that file and its render; nothing is read from an earlier attempt.
       core and deploy labels with the case's commits. FILE, if given, is checked against the
       case instead of the derived admission (a prior attempt's admission is refused).
   paid_launcher.py resume LANE
-      re-attach to an armed, applied run after a launcher kill or a workstation reboot: reopen the store forward and
-      continue collecting from where it stopped. Idempotent; it creates no pool and applies nothing again.
+      re-attach to an armed, applied run after the launcher was killed, lost its network or the workstation rebooted:
+      wait for the controller, collect, close and score. Idempotent; it creates no pool and applies nothing again. The
+      launcher holds no store forward during the load, so it may be stopped (SIGTERM, SIGHUP, SIGKILL) any time after
+      apply; the pools stay bounded by the retire and hard-stop timers.
   paid_launcher.py launch CASE LANE --cutoff ISO [--controller-image ...]
       prepare, then exec LANE/run.py. Calls the provider and creates cluster objects: the live phase only.
   paid_launcher.py smoke PREPAID_CASE LANE --context C --port P --cutoff ISO
@@ -241,7 +243,7 @@ def main(argv=None):
     try:
         if args.action == 'resume':
             # An armed, applied run whose launcher was killed or whose workstation rebooted: the lane is already prepared,
-            # so nothing is rendered again; run.py reopens the store forward and continues collecting (idempotent).
+            # so nothing is rendered again; run.py waits for the controller and collects (idempotent).
             lane = Path(args.lane)
             refuse((lane / 'armed.json').is_file() and (lane / 'apply.log').is_file(), 'RESUME_RUN_NOT_APPLIED')
             os.execv(sys.executable, [sys.executable, '-B', str(lane / 'run.py'), '--output', str(lane / 'render'), '--resume'])
