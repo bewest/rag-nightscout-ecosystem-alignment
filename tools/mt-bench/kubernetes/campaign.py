@@ -966,11 +966,17 @@ def collect(store, campaign, out, case=None):
                 path = staging / 'files' / rel
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(store.get(key))
+            check = out / name / ('attempt-%d.seal-check.json' % attempt['attempt'])   # which check ran, and its result
             try:
-                packet_seal.verify(staging / 'files', seal)
+                checked = packet_seal.verify(staging / 'files', seal)
             except packet_seal.SealError as error:
                 report['failures'].setdefault(name, []).append({'attempt': attempt['attempt'], 'code': error.code, 'files': error.files})
+                check.write_bytes(jdump({'check': 'packet_seal.verify (sha256 and bytes of every sealed file)', 'verified': False,
+                                         'code': error.code, 'files': error.files}))
+                for rel in error.files:   # an object that does not match its seal is never kept
+                    (staging / 'files' / rel).unlink(missing_ok=True)
                 continue
+            check.write_bytes(jdump({'check': 'packet_seal.verify (sha256 and bytes of every sealed file)', 'verified': True, **checked}))
             (staging / packet_seal.SEAL).write_bytes(jdump(seal))
             if target.exists():
                 shutil.rmtree(target)

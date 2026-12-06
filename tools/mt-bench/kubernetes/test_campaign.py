@@ -337,6 +337,21 @@ class Collect(Base):
         self.assertEqual(self.store.deleted, [])
         self.assertFalse((self.tmp / 'out/one/attempt-1').exists())
 
+    def test_regression_an_object_that_fails_its_seal_sha256_is_not_kept_and_the_check_is_recorded(self):
+        # SOAK s6 2026-12-06: an 860 MB object assembled from ranged continuations; its seal sha256 is the integrity check.
+        self.finished('one', tamper=True)
+        campaign.collect(self.store, 'c1', self.tmp / 'out')
+        self.assertFalse((self.tmp / 'out/one/attempt-1.partial/files/result.json').exists())
+        check = json.loads((self.tmp / 'out/one/attempt-1.seal-check.json').read_text())
+        self.assertEqual((check['verified'], check['code'], check['files']), (False, 'PACKET_FILE_ALTERED', ['result.json']))
+        self.assertIn('sha256', check['check'])
+
+    def test_a_verified_attempt_records_its_seal_check(self):
+        self.finished('one')
+        campaign.collect(self.store, 'c1', self.tmp / 'out')
+        check = json.loads((self.tmp / 'out/one/attempt-1.seal-check.json').read_text())
+        self.assertEqual((check['verified'], check['files']), (True, 1))
+
     def test_a_missing_object_fails_verification(self):
         self.finished('one')
         del self.store.objects[campaign.attempt_prefix('c1', 'one', 1) + 'files/result.json']
@@ -571,7 +586,7 @@ class StoreOutage(Base):
 class BrokenRead(unittest.TestCase):
     """The workstation's collect reads large objects through a port-forward that can cut a stream and stay alive (SOAK
     s6, 2026-12-06: every read of one 860 MB object broke off at 825-851 MB, six times). A cut body is continued with a
-    Range request from the cut and appended; the assembled object is checked against its length and its MD5 ETag."""
+    Range request from the cut and appended; the assembled object is checked against its length and each Content-Range."""
     OBJECT = bytes(range(256)) * 2 + b'tail' * 22   # 600 bytes
 
     class Answer:
@@ -634,12 +649,11 @@ class BrokenRead(unittest.TestCase):
             store.get('big')
         self.assertEqual(len(self.asked), evidence_store.CONTINUATIONS + 1)
 
-    def test_an_assembled_object_that_does_not_match_its_etag_or_a_range_not_honoured_is_refused(self):
-        with self.assertRaisesRegex(evidence_store.StoreError, 'OBJECT_MD5'):
-            self.store(cap=100, tries=5, etag='0' * 32).get('big')
+    def test_a_range_not_honoured_is_refused_and_the_etag_is_not_compared(self):
         with self.assertRaisesRegex(evidence_store.StoreError, 'RANGE_NOT_CONTINUED'):
             self.store(cap=100, tries=5, ranges=False).get('big')
-        self.assertEqual(self.store(cap=100, tries=5, etag='abc-3').get('big'), self.OBJECT)   # a multipart ETag: length only
+        # A chunked object's ETag need not be its MD5 (s6); the seal's sha256 in collect is the content check.
+        self.assertEqual(self.store(cap=100, tries=5, etag='0' * 32).get('big'), self.OBJECT)
 
     def test_a_write_a_refused_connection_and_the_default_store_are_never_retried(self):
         import http.client

@@ -188,8 +188,10 @@ class Store:
     def _whole(self, key, query, headers, bucket_level):
         """GET whose body, when cut short, is continued with `Range: bytes=<got>-` and appended, at most CONTINUATIONS
         times. The assembled object must have the first answer's length, each continuation must start at the cut
-        (Content-Range), and an ETag that is a plain MD5 must match; otherwise StoreError, never a partial object."""
-        got, total, etag, first = b'', None, None, None
+        (Content-Range); otherwise StoreError, never a partial object. Content integrity is the caller's: collect checks
+        every file against the seal's sha256 (packet_seal.verify). The ETag is not compared: for a large object the store
+        chunked, it need not be the content MD5 (SOAK s6, 2026-12-06: OBJECT_MD5 on an 860 MB object)."""
+        got, total, first = b'', None, None
         for continuation in range(CONTINUATIONS + 1):
             ask, answer = dict(headers or {}), {}
             if got:
@@ -201,7 +203,6 @@ class Store:
                 status, part, cut = answer.get('status'), error.partial, error
             if not got:
                 first = status
-                etag = (answer.get('etag') or '').strip('"').lower()
                 total = len(part) + (cut.expected if cut is not None and cut.expected is not None else 0)
             else:
                 start = (answer.get('content-range') or '').partition(' ')[2].partition('-')[0]
@@ -214,8 +215,6 @@ class Store:
             raise StoreError(None, 'OBJECT_CUT', '%d of %d bytes after %d continuations' % (len(got), total, CONTINUATIONS))
         if len(got) != total:
             raise StoreError(None, 'OBJECT_SIZE', '%d bytes, expected %d' % (len(got), total))
-        if len(etag) == 32 and all(c in '0123456789abcdef' for c in etag) and hashlib.md5(got).hexdigest() != etag:
-            raise StoreError(None, 'OBJECT_MD5', 'assembled object does not match its ETag')
         return first, got
 
     def _request(self, method, key, query, body, headers, bucket_level, answer=None):
