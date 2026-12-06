@@ -930,6 +930,10 @@ def statuses(store, campaign):
     return out
 
 
+# Tries of each collect read that broke off (evidence_store.Store.read_tries): pauses 10, 20, 40, 60 s (BACKOFF).
+COLLECT_READ_TRIES = 5
+
+
 def collect(store, campaign, out, case=None):
     """Fetch every finished case (or one), verify each sealed attempt against its seal locally, then delete exactly the
     verified objects. An object that is not part of a verified seal stays in the store (and in the census)."""
@@ -1165,6 +1169,7 @@ def main(argv=None):
     if a.action == 'status':
         return statuses(store, m['campaign'])
     if a.action == 'collect':
+        store.read_tries = COLLECT_READ_TRIES
         report = collect(store, m['campaign'], a.out, a.case)
         if report['failures']:
             print(json.dumps(report, indent=1, sort_keys=True))

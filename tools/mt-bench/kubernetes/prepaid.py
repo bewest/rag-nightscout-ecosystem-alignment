@@ -413,6 +413,23 @@ def retire(r, record, out):
     return left
 
 
+def sealed_in_store(r, out, context, store_env):
+    """The resume of a run whose run namespace is gone (the campaign's supervisor deleted it after the controller was
+    lost) but which was left for resume at `collect`, with its store namespace and a sealed attempt in the store (SOAK
+    s6, 2026-12-06). Returns the case's final status as the store holds it; refuses RESUME_RUN_NOT_STARTED otherwise."""
+    try:
+        left = json.loads((Path(out)/'left-for-resume.json').read_text())['leftForResume']
+    except (OSError, ValueError, KeyError, TypeError):
+        left = None
+    if not left or left.get('step') != 'collect' or r.external or not r.existing():
+        raise Absent('RESUME_RUN_NOT_STARTED')
+    status = (json.loads(r.campaign('status', '--context', context, env=store_env) or '{}')).get(r.case['caseName'])
+    if not status or status.get('state') not in ('scored', 'failed', 'UNMEASURED') or \
+            not any(a.get('sealed') for a in status.get('attempts') or ()):
+        raise Absent('RESUME_RUN_NOT_STARTED: no sealed attempt in the store')
+    return status
+
+
 def run(case, out, context, sh, fit_report, *, store_env, poll_seconds=30, sleep=None, clock=None, wall=None,
         resume=False):
     """Create the store and controller on the two named nodes, wait for the case to seal, collect, close, and verify
@@ -428,10 +445,11 @@ def run(case, out, context, sh, fit_report, *, store_env, poll_seconds=30, sleep
     r = Runner(case, out, context, sh, sleep=sleep, clock=clock)
     r.store_env = store_env
     state = Path(out)/'resume-state.json'
+    collect_only = None
     if resume:
         # Re-attach after a killed or rebooted workstation process: the run's namespaces exist, nothing is created again.
         if not r.kube('get', 'namespace', 'ns-synth-' + r.run_id, '--ignore-not-found', '-o', 'name').strip():
-            raise Absent('RESUME_RUN_NOT_STARTED')
+            collect_only = sealed_in_store(r, out, context, store_env)
         r.baseline = tuple(json.loads(state.read_text())['baseline'])
     else:
         r.preflight(fit_report)
@@ -463,7 +481,10 @@ def run(case, out, context, sh, fit_report, *, store_env, poll_seconds=30, sleep
             secret = json.loads(r.kube('-n', source['namespace'], 'get', 'secret', source['name'], '-o', 'json'))
             secret['metadata'] = {'name': r.m['pullSecret'], 'namespace': 'bench-control', 'labels': {'nightscout.org/campaign': case['campaign']}}
             r.kube('apply', '-f', '-', data=json.dumps(secret))
-        if resume:
+        if collect_only is not None:
+            step('collect from the store')
+            deadline = r.clock() + deadline_left(out, r.m, wall)
+        elif resume:
             deadline = r.clock() + deadline_left(out, r.m, wall)
         else:
             step('apply controller')
@@ -472,13 +493,14 @@ def run(case, out, context, sh, fit_report, *, store_env, poll_seconds=30, sleep
             # The run is live from here; its deadline is recorded so a resume keeps it rather than starting a new one.
             deadline = r.clock() + window(r.m)
             state.write_text(json.dumps({'baseline': list(r.baseline), 'deadlineEpoch': wall() + window(r.m)}) + '\n')
-        if case.get('nodeLoss'):
+        if case.get('nodeLoss') and collect_only is None:
             import threading
             loss_stop = threading.Event()
             loss = node_loss_actor(case, r, store_env, out, loss_stop)
-        step('wait for seal')
-        status, pause, failed = None, BACKOFF[0], 0
-        while r.clock() < deadline:
+        status, pause, failed = collect_only, BACKOFF[0], 0
+        if collect_only is None:
+            step('wait for seal')
+        while collect_only is None and r.clock() < deadline:
             try:
                 status = (json.loads(r.campaign('status', '--context', context, env=store_env) or '{}')).get(case['caseName'])
             except Exception as error:   # noqa: BLE001 - a store read that fails is asked again until the deadline
@@ -506,7 +528,9 @@ def run(case, out, context, sh, fit_report, *, store_env, poll_seconds=30, sleep
         if census and not census.get('empty', False):
             record['censusRemaining'] = census.get('billable')
     except Exception as error:   # an interrupt (explicit stop) is not caught here and retires
-        if deadline is not None and r.clock() < deadline:
+        # A collect-only resume leaves the store in place on any failure, deadline or not: its sealed attempt is the
+        # only copy of the evidence, and `rehearse.py stop` is the explicit retire.
+        if deadline is not None and (collect_only is not None or r.clock() < deadline):
             retiring = False
             record['leftForResume'] = {'utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(wall())),
                                        'step': record['steps'][-1] if record['steps'] else None,

@@ -190,6 +190,7 @@ class Fake:
         self.present, self.pods = set(present), ['kube-system/sys']
         self.control = []
         self.sticky = False   # a refused delete: the control objects stay
+        self.status = {'state': 'scored'}
 
     def __call__(self, argv, data=None, env=None):
         if 'campaign.py' in ' '.join(argv):
@@ -217,7 +218,7 @@ class Fake:
             return json.dumps({'items': [{'metadata': {'name': p.split('/')[1], 'namespace': p.split('/')[0]},
                                           'spec': {'nodeName': 'big-1'}, 'status': {'phase': 'Running'}} for p in self.pods]})
         if line.startswith('status'):
-            return json.dumps({'ladder': {'state': 'scored'}})
+            return json.dumps({'ladder': self.status} if self.status else {})
         if line.startswith('close'):
             return json.dumps({'empty': True, 'billable': {}})
         if line.startswith('collect'):
@@ -412,6 +413,64 @@ class Run(unittest.TestCase):
         record = prepaid.run(self.case, self.out, 'ctx', resumed, {}, store_env=self.env, sleep=lambda s: None, resume=True)
         self.assertEqual(record['steps'], ['wait for seal', 'collect', 'close', 'retire'])
         self.assertTrue(record['absence']['verified'])
+
+    SEALED = {'state': 'UNMEASURED', 'reason': 'controller-interrupted; attempts exhausted',
+              'attempts': [{'attempt': 1, 'state': 'UNMEASURED', 'sealed': True}]}
+
+    def left_at_collect(self, deadline_passed=False):
+        with self.assertRaises(prepaid.LeftForResume):
+            self.go(Fake(fail_on='collect'))
+        if deadline_passed:
+            state = json.loads((self.out/'resume-state.json').read_text())
+            state['deadlineEpoch'] -= prepaid.window(json.loads((self.out/'campaign.json').read_text())) + 1
+            (self.out/'resume-state.json').write_text(json.dumps(state))
+
+    def test_regression_resume_collects_from_the_store_when_the_run_namespace_is_gone(self):
+        # SOAK s6 2026-12-06: the controller was evicted, the supervisor deleted the run namespace, the collect broke
+        # off; the store namespace and its sealed attempt remained, and resume refused RESUME_RUN_NOT_STARTED.
+        self.left_at_collect(deadline_passed=True)
+        fake = Fake(present={'b1-store'})
+        fake.status = self.SEALED
+        record = prepaid.run(self.case, self.out, 'ctx', fake, {}, store_env=self.env, sleep=lambda s: None, resume=True)
+        self.assertEqual(record['steps'], ['collect from the store', 'collect', 'close', 'retire'])
+        self.assertEqual(record['finalStatus'], self.SEALED)
+        self.assertEqual(len([c for c in fake.calls if c.startswith('status')]), 1)
+        self.assertFalse([c for c in fake.calls if c.startswith(('create', 'apply', 'label'))])
+        self.assertTrue(record['absence']['verified'])
+        self.assertFalse(fake.present)
+
+    def test_a_collect_only_resume_that_fails_keeps_the_store_even_past_the_deadline(self):
+        self.left_at_collect(deadline_passed=True)
+        fake = Fake(fail_on='collect', present={'b1-store'})
+        fake.status = self.SEALED
+        with self.assertRaisesRegex(prepaid.LeftForResume, 'LEFT_FOR_RESUME'):
+            prepaid.run(self.case, self.out, 'ctx', fake, {}, store_env=self.env, sleep=lambda s: None, resume=True)
+        self.assertFalse([c for c in fake.calls if c.startswith('delete')])
+        self.assertEqual(fake.present, {'b1-store'})
+        self.assertEqual(json.loads((self.out/'left-for-resume.json').read_text())['leftForResume']['step'], 'collect')
+
+    def test_red_resume_without_the_run_namespace_refuses_unless_the_store_holds_a_sealed_attempt(self):
+        def resume(fake):
+            with self.assertRaisesRegex(prepaid.Absent, 'RESUME_RUN_NOT_STARTED'):
+                prepaid.run(self.case, self.out, 'ctx', fake, {}, store_env=self.env, sleep=lambda s: None, resume=True)
+            self.assertFalse([c for c in fake.calls if c.startswith(('delete', 'collect', 'close', 'create', 'apply'))])
+        self.left_at_collect()
+        resume(Fake())                                     # no store namespace either
+        unsealed = Fake(present={'b1-store'})
+        unsealed.status = {'state': 'UNMEASURED', 'attempts': [{'attempt': 1, 'sealed': False}]}
+        resume(unsealed)                                   # the store holds no sealed attempt
+        running = Fake(present={'b1-store'})
+        running.status = {'state': 'running', 'attempts': [{'attempt': 1, 'sealed': True}]}
+        resume(running)                                    # not final
+        empty = Fake(present={'b1-store'})
+        empty.status = None
+        resume(empty)                                      # no status for the case
+        left = json.loads((self.out/'left-for-resume.json').read_text())
+        left['leftForResume']['step'] = 'wait for seal'
+        (self.out/'left-for-resume.json').write_text(json.dumps(left))
+        sealed = Fake(present={'b1-store'})
+        sealed.status = self.SEALED
+        resume(sealed)                                     # left at another step: the run namespace is required
 
     def test_an_interrupt_after_apply_is_an_explicit_stop_and_retires(self):
         fake = Fake()

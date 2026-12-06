@@ -568,6 +568,86 @@ class StoreOutage(Base):
         self.assertNotIn(campaign.attempt_prefix('c1', 'one', 1) + 'files/' + campaign.STORE_OUTAGE, self.store.objects)
 
 
+class BrokenRead(unittest.TestCase):
+    """The workstation's collect reads large objects through a port-forward that can cut one stream and stay alive
+    (SOAK s6, 2026-12-06: IncompleteRead at 850,919,453 bytes); the read is asked again with the one back-off."""
+
+    class Answer:
+        def __init__(self, body, cut=None):
+            self.status, self.body, self.cut = 200, body, cut
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            if self.cut is not None:
+                raise self.cut
+            return self.body
+
+    def store(self, failures, tries=None):
+        import http.client
+        import urllib.error
+        self.methods, self.pauses = [], []
+        failures = list(failures)
+
+        def opener(req, timeout=None):
+            self.methods.append(req.get_method())
+            kind = failures.pop(0) if failures else None
+            if kind == 'reset':
+                raise urllib.error.URLError(ConnectionResetError(104, 'Connection reset by peer'))
+            if kind == 'cut':
+                return self.Answer(b'', http.client.IncompleteRead(b'x' * 5, 7))
+            if kind == 'refused':
+                raise urllib.error.URLError(ConnectionRefusedError(111, 'Connection refused'))
+            return self.Answer(b'whole object')
+        store = evidence_store.Store('http://127.0.0.1:1', 'b', 'k', 's', opener=opener)
+        if tries is not None:   # as `campaign.py collect` sets it on the store it builds
+            store.read_tries, store.sleep = tries, self.pauses.append
+        return store
+
+    def test_regression_a_cut_body_or_a_reset_is_read_again_with_the_one_back_off(self):
+        store = self.store(['cut', 'reset', 'cut'], tries=5)
+        self.assertEqual(store.get('big'), b'whole object')
+        self.assertEqual((self.methods, self.pauses), (['GET'] * 4, [10, 20, 40]))
+
+    def test_the_tries_are_bounded_and_the_last_failure_is_raised(self):
+        import http.client
+        store = self.store(['cut'] * 9, tries=campaign.COLLECT_READ_TRIES)
+        with self.assertRaises(http.client.IncompleteRead):
+            store.get('big')
+        self.assertEqual(len(self.methods), campaign.COLLECT_READ_TRIES)
+        self.assertEqual(self.pauses, [10, 20, 40, 60])
+
+    def test_a_write_a_refused_connection_and_the_default_store_are_never_retried(self):
+        import http.client
+        import urllib.error
+        store = self.store(['reset'], tries=5)
+        with self.assertRaises(urllib.error.URLError):
+            store.put('k', b'v')   # a write is never repeated here
+        store = self.store(['refused'], tries=5)
+        with self.assertRaises(urllib.error.URLError):
+            store.get('k')         # no answer at all: the caller's forward restart, not a broken read
+        store = self.store(['cut'])
+        with self.assertRaises(http.client.IncompleteRead):
+            store.get('k')         # the controller's store (Riding retries it) and every other caller: one try
+        self.assertEqual(self.pauses, [])
+
+    def test_collect_command_reads_with_the_collect_tries(self):
+        seen = {}
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        manifest = Path(tmp.name) / 'campaign.json'
+        manifest.write_text('{"campaign": "c1"}')
+        store = evidence_store.Store('http://127.0.0.1:1', 'b', 'k', 's')
+        with patch.object(campaign, 'validate', side_effect=lambda m: m), patch.object(campaign, 'store_for', return_value=store), \
+                patch.object(campaign, 'collect', side_effect=lambda st, c, out, case: seen.update(tries=st.read_tries) or {'failures': {}}):
+            campaign.main(['collect', str(manifest), '--out', tmp.name])
+        self.assertEqual(seen, {'tries': campaign.COLLECT_READ_TRIES})
+
+
 class CensusClose(Base):
     def test_census_is_non_empty_while_anything_remains_and_close_needs_an_empty_bucket(self):
         m = manifest()

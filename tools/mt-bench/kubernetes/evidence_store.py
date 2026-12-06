@@ -45,6 +45,13 @@ def transient(error):
     return isinstance(error, (urllib.error.URLError, OSError, http.client.HTTPException))
 
 
+def broken_read(error):
+    """An answer that broke off: a body cut short, or a connection reset (raised directly or wrapped by urllib)."""
+    if isinstance(error, urllib.error.URLError) and not isinstance(error, urllib.error.HTTPError):
+        error = error.reason
+    return isinstance(error, (http.client.IncompleteRead, ConnectionResetError, ConnectionAbortedError, BrokenPipeError))
+
+
 class Outage:
     """A reported signal, never a gate: the windows in which store operations failed transiently, each with its start,
     its end (the first operation answered after it; null while it lasts) and the operations that failed in it."""
@@ -128,7 +135,7 @@ def _quote(value, safe='/'):
 
 class Store:
     def __init__(self, endpoint, bucket, access_key, secret_key, region='us-east-1', addressing='path', timeout=60,
-                 opener=None):
+                 opener=None, read_tries=1, sleep=time.sleep):
         parsed = urllib.parse.urlsplit(endpoint)
         if parsed.scheme not in ('http', 'https') or not parsed.netloc:
             raise ValueError('EVIDENCE_STORE_ENDPOINT')
@@ -140,6 +147,11 @@ class Store:
         self.access_key, self.secret_key, self.region = access_key, secret_key, region
         self.addressing, self.timeout = addressing, timeout
         self.opener = opener or urllib.request.urlopen
+        # Tries of one read (GET, HEAD) whose answer broke off: a body cut short (IncompleteRead) or a reset connection.
+        # 1 = no retry (the controller's Riding retries on its own). The workstation's collect reads large objects
+        # through a port-forward that can cut one stream and stay alive (SOAK s6, 2026-12-06: IncompleteRead at
+        # 850,919,453 of 860,463,403 bytes), so it sets more (campaign.COLLECT_READ_TRIES), with the one back-off.
+        self.read_tries, self.sleep = read_tries, sleep
 
     @classmethod
     def from_env(cls, env=None, bucket=None):
@@ -158,6 +170,18 @@ class Store:
         return self.host, '/' + self.bucket + ('/' + _quote(key) if key else '')
 
     def request(self, method, key='', query=None, body=b'', headers=None, bucket_level=False):
+        tries = self.read_tries if method in ('GET', 'HEAD') else 1
+        pause = BACKOFF[0]
+        for attempt in range(1, tries + 1):
+            try:
+                return self._request(method, key, query, body, headers, bucket_level)
+            except Exception as error:
+                if attempt == tries or not broken_read(error):
+                    raise
+                self.sleep(pause)
+                pause = min(BACKOFF[1], pause * 2)
+
+    def _request(self, method, key, query, body, headers, bucket_level):
         host, path = self._target('' if bucket_level else key)
         query = sorted((query or {}).items())
         canonical_query = '&'.join('%s=%s' % (_quote(k, ''), _quote(str(v), '')) for k, v in query)
