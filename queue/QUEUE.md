@@ -8673,7 +8673,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** Brief: /mnt/data/nightscout-workspace/artifacts/handoffs/BRIEF- ADV-1600-20261205.md (local). Disclosure: live on 15.0.9, so mechanism only in this repository until a release with the fix ships and the advisory is published.
+**Notes.** Candidate 2026-12-05: cand/adv-1600 8c3bf91ba (official/dev 79144cbd0 + the five ADV branches, no conflicts), full npm test 6396 passing / 3 pending / 0 failing on MongoDB 8.0.34, Node 22.23.4; the two new socket test files together 22 passing. Brief: /mnt/data/nightscout- workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md (local). Disclosure: live on 15.0.9, so mechanism only in this repository until a release with the fix ships and the advisory is published.
 
 ### `ADV-STATUS-SECRETS` &mdash; adv/secrets-1600 - websocket status filters settings as REST does (BF-251, GHSA-9f89, GHSA-2cmq)
 
@@ -8703,7 +8703,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** Brief and lane record: /mnt/data/nightscout- workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md and HANDOFF- ADV-1600-20261205.md (local). The advisory has no private fork yet; the maintainer creates one before pushing. Mechanism only until a release with the fix ships and the advisory is published.
+**Notes.** Candidate 2026-12-05: cand/adv-1600 8c3bf91ba (official/dev 79144cbd0 + the five ADV branches, no conflicts), full npm test 6396 passing / 3 pending / 0 failing on MongoDB 8.0.34, Node 22.23.4; the two new socket test files together 22 passing. Brief and lane record: /mnt/data/nightscout- workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md and HANDOFF- ADV-1600-20261205.md (local). The advisory has no private fork yet; the maintainer creates one before pushing. Mechanism only until a release with the fix ships and the advisory is published.
 
 ### `ADV-SOCKET-AUTHORITY` &mdash; adv/l2-1600 - sockets act on current permission; close at exp and on revocation (BF-252, GHSA-5hph, GHSA-2v64)
 
@@ -8733,7 +8733,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** Brief and lane record: /mnt/data/nightscout- workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md and HANDOFF- ADV-1600-20261205.md (local). The advisory has no private fork yet; the maintainer creates one before pushing. Mechanism only until a release with the fix ships and the advisory is published.
+**Notes.** Candidate 2026-12-05: cand/adv-1600 8c3bf91ba (official/dev 79144cbd0 + the five ADV branches, no conflicts), full npm test 6396 passing / 3 pending / 0 failing on MongoDB 8.0.34, Node 22.23.4; the two new socket test files together 22 passing. Brief and lane record: /mnt/data/nightscout- workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md and HANDOFF- ADV-1600-20261205.md (local). The advisory has no private fork yet; the maintainer creates one before pushing. Mechanism only until a release with the fix ships and the advisory is published.
 
 ### `ADV-DDATA-SCOPE` &mdash; adv/ddata-1600 - /api/v2/ddata withholds collections the caller cannot read (BF-253, GHSA-pr23)
 
@@ -8763,7 +8763,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** Brief and lane record: /mnt/data/nightscout- workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md and HANDOFF- ADV-1600-20261205.md (local). The advisory has no private fork yet; the maintainer creates one before pushing. Mechanism only until a release with the fix ships and the advisory is published.
+**Notes.** Candidate 2026-12-05: cand/adv-1600 8c3bf91ba (official/dev 79144cbd0 + the five ADV branches, no conflicts), full npm test 6396 passing / 3 pending / 0 failing on MongoDB 8.0.34, Node 22.23.4; the two new socket test files together 22 passing. Brief and lane record: /mnt/data/nightscout- workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md and HANDOFF- ADV-1600-20261205.md (local). The advisory has no private fork yet; the maintainer creates one before pushing. Mechanism only until a release with the fix ships and the advisory is published.
 
 ### `ADV-PUSHOVER-LOGS` &mdash; adv/l5-1600 - Pushover receipts and recipient keys kept out of server logs (BF-254, GHSA-qf7p)
 
@@ -8793,7 +8793,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** Brief and lane record: /mnt/data/nightscout- workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md and HANDOFF- ADV-1600-20261205.md (local). The advisory has no private fork yet; the maintainer creates one before pushing. Mechanism only until a release with the fix ships and the advisory is published.
+**Notes.** Candidate 2026-12-05: cand/adv-1600 8c3bf91ba (official/dev 79144cbd0 + the five ADV branches, no conflicts), full npm test 6396 passing / 3 pending / 0 failing on MongoDB 8.0.34, Node 22.23.4; the two new socket test files together 22 passing. Brief and lane record: /mnt/data/nightscout- workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md and HANDOFF- ADV-1600-20261205.md (local). The advisory has no private fork yet; the maintainer creates one before pushing. Mechanism only until a release with the fix ships and the advisory is published.
 
 ---
 

@@ -67,7 +67,10 @@ maintainer, plus one reviewer who has not merged their own work here
 
 ## Notes carried on the item
 
-Brief and lane record: /mnt/data/nightscout-
+Candidate 2026-12-05: cand/adv-1600 8c3bf91ba (official/dev 79144cbd0 + the
+five ADV branches, no conflicts), full npm test 6396 passing / 3 pending / 0
+failing on MongoDB 8.0.34, Node 22.23.4; the two new socket test files
+together 22 passing. Brief and lane record: /mnt/data/nightscout-
 workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md and HANDOFF-
 ADV-1600-20261205.md (local). The advisory has no private fork yet; the
 maintainer creates one before pushing. Mechanism only until a release with the

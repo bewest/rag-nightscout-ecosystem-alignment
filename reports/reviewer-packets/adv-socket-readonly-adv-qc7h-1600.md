@@ -72,10 +72,13 @@ maintainer, plus one reviewer who has not merged their own work here
 
 ## Notes carried on the item
 
-Brief: /mnt/data/nightscout-workspace/artifacts/handoffs/BRIEF-
-ADV-1600-20261205.md (local). Disclosure: live on 15.0.9, so mechanism only in
-this repository until a release with the fix ships and the advisory is
-published.
+Candidate 2026-12-05: cand/adv-1600 8c3bf91ba (official/dev 79144cbd0 + the
+five ADV branches, no conflicts), full npm test 6396 passing / 3 pending / 0
+failing on MongoDB 8.0.34, Node 22.23.4; the two new socket test files
+together 22 passing. Brief: /mnt/data/nightscout-
+workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md (local). Disclosure:
+live on 15.0.9, so mechanism only in this repository until a release with the
+fix ships and the advisory is published.
 
 ---
 
