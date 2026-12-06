@@ -28759,14 +28759,15 @@ items:
     branch: adv/qc7h-1600
     base: official/dev@79144cbd0
     worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/crm-adv-qc7h-1600
-    state: in-progress
+    state: ready-to-push
     blast_radius: >
-      Not yet measured. Expected: lib/server/websocket.js (or the socket
-      write step it calls), a shared read-only predicate used by API v3 and
-      the socket, and one test file. The reporter's patch on the advisory's
-      private fork (PR 1, base master) is the starting point; only its
-      read-only half is new on dev, because ID-Q3 already covers edits of
-      deleted records.
+      1 commit e98f31c35 on official/dev 79144cbd0, 11 files, +408/-16:
+      lib/server/record-read-only.js (new, one predicate), lib/storage/write-intent.js
+      (readOnly refuse rule before ID-Q3's deleted check), lib/server/websocket.js
+      (three handlers answer the refusal slot), API v3 update/delete call the
+      shared predicate (no behaviour change), tests. 1768 passing / 0 failing
+      across the socket, API v3 and write-step suites (81 files, MongoDB 8.0.34);
+      prcheck OK.
     review: maintainer, plus one reviewer who has not merged their own work here
     operator_visible: >
       Records that an app has locked against changes could still be changed
@@ -28781,9 +28782,11 @@ items:
     register: [BF-250]
     gates:
       - no-gate: >
-          The lane builds the gate: a unit test on the socket handlers that
-          fails with the guard removed, then a static gate in
-          tools/queue/gates/ reading the branch head.
+          The instrument is the branch's tests/websocket.read-only.test.js
+          (red control: 7 passing / 9 failing with the guards removed, 16
+          passing restored). A static gate reading the branch head adds
+          nothing until the branch reaches official/dev; then a gate reads
+          official/dev for the readOnly refuse rule.
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
