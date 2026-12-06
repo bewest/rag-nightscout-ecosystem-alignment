@@ -15,16 +15,23 @@ deploy's memory and CPU requests within 0.9 of allocatable (a packing allowance,
 Prices are `doctl compute size list` on 2026-12-04 (monthly price, the provider's cap of 672 h). The volume is the
 deploy's C5(6) claim at $0.10/GiB-month, plus one load balancer at $12/month (both **R**, public prices).
 
-| tier (roster) | load assumed | app nodes | K evaluator / realtime, api pods | PostgreSQL node | PG cores steady / planned peak, share of vCPU | PG memory need | volume | $/h | $/month | $ per tenant-month | tightest resource |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1k (**E**) | 900 served, 11 writes/s, 2.3k sockets | 2 | 2 / 5, 2 | g-4vcpu-16gb | 1.7 / 2.5, 0.63 | 3–6 GiB | 110 GiB | 0.97 | 653 | 0.65 | PostgreSQL CPU, 0.79 of the margin |
-| 3k (**R**, at a measured point) | 2,700 served, 32 writes/s, 7.0k sockets | 3 | 6 / 13, 3 | g-8vcpu-32gb | 3.0 / 4.5, 0.57 | 4–13 GiB | 300 GiB | 1.56 | 1,050 | 0.35 | app memory requests, 0.75 |
-| 5k (**R**) | 4,500 served, 53 writes/s, 11.7k sockets | 4 | 9 / 21, 4 | m-8vcpu-64gb | 4.0–4.4 / 5.9–6.6, **0.74–0.82** | 6–21 GiB | 490 GiB | 2.08 | 1,405 | 0.28 | **PostgreSQL CPU, 0.93–1.03 of the margin** |
-| 10k (**R**) | 9,000 served, 106 writes/s, 23.4k sockets | 8 | 17 / 42, 7 | m-16vcpu-128gb | 7.0–7.8 / 10.5–11.6, 0.65–0.73 | 9–39 GiB | 980 GiB | 4.15 | 2,798 | 0.28 | PostgreSQL CPU, 0.91 of the margin; app memory requests 0.88 |
-| 20k (**E**) | 18,000 served, 212 writes/s, 46.8k sockets | 14 | 34 / 83, 13 | g-32vcpu-128gb | 14.5 / 21.8, 0.68 | 16–75 GiB | 1,850 GiB | 7.02 | 4,733 | 0.24 | app memory requests, 0.99 |
+| tier (roster) | load assumed | app nodes | app memory GiB, working set / requests | K evaluator / realtime, api pods | PostgreSQL node | PG cores steady / planned peak, share of vCPU | PG memory need | volume | $/h | $/month | $ per tenant-month | tightest resource |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1k (**E**) | 900 served, 11 writes/s, 2.3k sockets | 2 | 12.5 / 19.9 | 2 / 5, 2 | g-4vcpu-16gb | 1.7 / 2.5, 0.63 | 3–6 GiB | 110 GiB | 0.97 | 653 | 0.65 | PostgreSQL CPU, 0.79 of the margin |
+| 3k (**R**, at a measured point) | 2,700 served, 32 writes/s, 7.0k sockets | 3 | 34.3 / 55.9 | 6 / 13, 3 | g-8vcpu-32gb | 3.0 / 4.5, 0.57 | 4–13 GiB | 300 GiB | 1.56 | 1,050 | 0.35 | app memory requests, 0.73 |
+| 5k (**R**) | 4,500 served, 53 writes/s, 11.7k sockets | 4 | 56.2 / 91.4 | 9 / 21, 4 | m-8vcpu-64gb | 4.0–4.4 / 5.9–6.6, **0.74–0.82** | 6–21 GiB | 490 GiB | 2.08 | 1,405 | 0.28 | **PostgreSQL CPU, 0.93–1.03 of the margin** |
+| 10k (**R**) | 9,000 served, 106 writes/s, 23.4k sockets | 8 | 114.5 / 182.7 | 17 / 42, 7 | m-16vcpu-128gb | 7.0–7.8 / 10.5–11.6, 0.65–0.73 | 9–39 GiB | 980 GiB | 4.15 | 2,798 | 0.28 | PostgreSQL CPU, 0.91 of the margin; app memory requests 0.89 |
+| 20k (**E**) | 18,000 served, 212 writes/s, 46.8k sockets | 15 | 244.4 / 377.8 | 34 / 83, 13 | g-32vcpu-128gb | 14.5 / 21.8, 0.68 | 16–75 GiB | 1,850 GiB | 7.39 | 4,985 | 0.25 | app memory requests, 0.98 |
 
 How to read it:
 
+- **api memory follows the roster, on every api pod** (recomputed 2026-12-05, lane API-MEMORY-SIZING): 245 + 0.148 MiB
+  per tenant (§3), because each pod caches a service for every tenant it meets and the edge sends every tenant to every
+  pod. Planned per pod: 393 MiB (1k), 689 (3k), 985 (5k), 1,725 (10k), 3,205 (20k); it was a fixed 1,011 MiB working
+  set and 1,408 Mi request (as authored in the runs). The deploy request now follows the same line (branch
+  `claude/api-memory-sizing-20261205`, not merged). Node counts are unchanged from 1k to 10k; 20k needs one more node.
+  The 20k row is also above core's api tenant cache cap (10,000 per pod, `NS_POOL_API_TENANT_CACHE_MAX`): at the
+  default the cache evicts and rebuilds instead of growing, so that row assumes the cap is raised (**R**).
 - **Load per tenant** is the runs' nominal mix, taken at its highest across the three points (**M**): 11.8 writes/s and
   33.8 api requests/s per 1,000 served, 2.60 sockets and 0.867 watched tenants per served tenant, 10 % followers
   (C5(5)). An operator whose clients upload more often scales writes and evaluator CPU with it.
@@ -37,7 +44,7 @@ How to read it:
 - **The 3k, 5k and 10k rows sit at measured points** but are not measured deployments of those tiers: the 5k point ran
   on the 10k fleet and roster (K 17/42, 7 api pods, 32 GB shared buffers), and the 3k run had 2 api pods on 4 nodes.
   The 1k and 20k rows are extrapolations.
-- **Cheaper, if the binding's requests followed the measured fits** (§3) at 1.25 × the working set: 2 / 2 / 3 / 6 / 11
+- **Cheaper, if the binding's requests followed the measured fits** (§3) at 1.25 × the working set: 2 / 2 / 3 / 6 / 12
   application nodes. That saves one node at 3k and 5k, two at 10k and three at 20k, about $0.04–0.08 per
   tenant-month. A `g-16vcpu-64gb` PostgreSQL node ($504 against $672/month) also holds 10k's measured working set and
   the 14-day memory bound if shared_buffers drops to 16 GB, but production-age memory is unmeasured (§5 gap 2).
@@ -99,6 +106,10 @@ sample), and the in-cluster Prometheus snapshot of each run (process RSS of the 
 | transactions / s | 1,465 | 2,685 | 4,454 | 1,387 |
 | statements / s (client counters) | 3,947 | 7,081 | 12,132 | 3,803 |
 
+The api rows are not warm: each window starts within about 10 minutes of load on fresh pods, and an api pod's tenant
+cache takes about an hour to fill (§3). In the 10k rolling-restart run the same 7 pods reached 1,576 MiB mean (largest
+1,712) after an hour (**M**).
+
 Requests against use (signals, not gates): at 10k the evaluator used at most 3,169 MiB of a 4,938 Mi request and
 realtime 1,581 of 2,100 Mi; V8 heap peaked at 2,762 MiB (evaluator, 0.44 of its 6,222 MiB ceiling) and 1,372 MiB
 (realtime, 0.32 of 4,288). Three small roles run above their requests: socket-edge 54–58 MiB against 26 Mi, the
@@ -115,7 +126,7 @@ Least squares over the measured points; n is points, not repeats (each point is 
 | evaluator CPU | residents R and writes/s W | 0.244 mcores × R + 0.065 cores × W | 3, two drivers, residuals −6 %, 0, +1 % | **linear in two drivers**: at 5k the evaluator held the 10k roster and used 5.9 cores for 53 writes/s |
 | realtime CPU | watched (equivalently sockets) | 0.47 + 0.90 mcores × watched | 3, r² 0.988 | about linear; per-slice and per-tenant cost cannot be separated (K changed with load) |
 | api CPU | api requests/s | 0.17 + 11.1 ms × requests/s | 3, r² 0.967 | about linear; 11–14 ms CPU per request |
-| api working set per pod | any driver tried | none | r² 0.07 | **the data cannot tell**: 523–1,011 MiB per pod |
+| api working set per pod, once warm | tenants on the roster (every pod meets every active tenant) | 245 + 0.148 MiB × tenants | 2 warmed points, n = 1 each (see below) | **linear** (two points); fills over about 1 h of load |
 | socket-edge CPU, memory | sockets | 0.03 + 9.4 µcores per socket; 27 + 0.018 MiB per socket per pod | 3, r² 0.999 | linear, small |
 | edge nginx CPU, memory | sockets | 7.7 µcores and 28 KiB per socket, + 59 MiB | 3, r² 1.000 | linear; one pod carries every socket |
 | connector | — | 0.08–0.15 cores, 0.19–0.28 GiB | 3 | flat: its load is the connector fixture, not the roster |
@@ -123,6 +134,18 @@ Least squares over the measured points; n is points, not repeats (each point is 
 | PostgreSQL backends | api + realtime + evaluator pods | 55 + 11.2 per pod | 4, r² 0.975 | follows the pod count, not tenants; 7–14 active of 860 at 10k |
 | PostgreSQL transactions/s | served tenants | 392 + 0.46 per tenant | 3, r² 0.982 | linear |
 | PostgreSQL WAL per served tenant-day | — | 13.1 (3k), 15.2 (5k), 21.1 MB (10k) | 3 | **the data cannot tell** whether it rises: 10k restored from a snapshot, so its window carried the first-write full-page images after the restore's checkpoint (195k in 600 s) |
+
+**api working set (lane API-MEMORY-SIZING, 2026-12-05).** The §2 windows found no driver (r² 0.07) because they caught
+api pods 10 minutes into load, before their tenant caches filled. Each api pod keeps one service per tenant it meets
+(core `lib/server/serve/api-tenant-cache.js`), built part by part as routes reach the tenant; the edge has one api
+upstream with no affinity, so every pod meets every active tenant (**R**, lane API-HEAP). Two warmed points, n = 1 each:
+bm10kd2's 7 api pods at 8,990 tenants met, metrics-server working set 1,576 MiB mean over 22:10–22:27Z after about 1 h of
+steady load (476 samples, largest 1,712; old space levelled at about 1,066 MiB) (**M**), and soak s6's 2 pods at 200
+tenants after 20 h, process RSS 275 MiB, used for the working set, which was not scraped (**M**, RSS for working set
+**R**). The line through them is 245 + 0.148 MiB per tenant, about 155 kB. Old space alone grows 122 kB per tenant
+under the runs' route mix; a tenant with every storage port and collection built costs 193–194 kB (lab, **M**), so a
+mix that reaches every route for every tenant would plan about 1.9 GB of old space per pod at 10k (**R**). Two points
+cannot separate the load's share of the base from the tenants' share.
 
 **api p99, 80 → 224 ms from 5k to 10k (read-derived, not diagnosed).** On the same 7 api pods, requests per pod rose
 1.47× and event-loop utilization from 0.18–0.22 to 0.27–0.42. The client-measured mean statement time for the api
@@ -174,7 +197,7 @@ Ranked by effect on an operator's sizing decision.
    during the next paid steady window, or a workstation lab on the L-DEEP fixture with shared buffers below the
    projected 14-day set (no spend).
 3. **Application requests versus use.** The binding's realtime and evaluator memory rules plan 1.6× the measured
-   working set, and app memory requests are the tightest app resource at every tier. Refitting to measured × 1.25
+   working set, and app memory requests are the tightest app resource at every tier from 3k (1k: CPU requests). Refitting to measured × 1.25
    saves one to three nodes per tier. Smallest step: a deploy refit from §3 and one kind check (no run).
 4. **20k connections.** About 1,500 backends at the 20k tier, and twice that at its K-change ceiling. PG-SCALE saw
    lock-manager contention only near saturation. Smallest test: a PG-SCALE replay at 20k on a 32-vCPU node (paid,
@@ -186,7 +209,11 @@ Ranked by effect on an operator's sizing decision.
    with 10 api pods decides the api count.
 7. **Steady WAL at 10k** (FPI-inflated after the restore). It sizes the WAL term of the volume and backup egress.
    Smallest test: WAL per tenant-day after the day-2 case's first checkpoint (no spend).
-8. **Small roles above their requests** (socket-edge, connector, edge nginx). They do not change node counts. Smallest step: deploy
+8. **api per-tenant cost** (§3): every api pod pays 0.148 MiB for every tenant on the roster. The coefficient
+   shrinks if api stops building storage ports per tenant: ports differ between tenants only in environment and
+   bus, and they carry about 168 of the 193 kB of a fully built tenant (lab, **M**). That is a separate maintainer
+   decision, not in this model. Smallest step after it: the same warmed-pod reading in the next 10k run.
+9. **Small roles above their requests** (socket-edge, connector, edge nginx). They do not change node counts. Smallest step: deploy
    request refit.
 
 ## 6. Method
@@ -195,3 +222,6 @@ Ranked by effect on an operator's sizing decision.
   sums per 15 s sample from `observer/samples.jsonl`; a local, network-less Prometheus (the binding's image) on each
   `metrics-tsdb.tar`; WAL from the receipt's LSN difference (5k: `wal-lsn.jsonl`, 70 samples).
 - Raw outputs and the scripts stay outside Git (retained evidence: lane RESOURCE-MODEL, 2026-12-04).
+- The api working-set line and the recomputed tier rows (app memory, nodes, cost, tightest resource) come from lane
+  API-MEMORY-SIZING (2026-12-05): the 10k rolling-restart run's observer samples, the soak s6 heap series, and the
+  RESOURCE-MODEL sizing script with only the api terms changed (retained evidence: lane API-MEMORY-SIZING).
