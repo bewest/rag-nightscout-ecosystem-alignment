@@ -29,6 +29,8 @@ NS = '{http://s3.amazonaws.com/doc/2006-03-01/}'
 # First and longest pause (doubling) after a failed store operation or tunnel attempt: the harness's one back-off, used
 # by the in-cluster controller here (Riding), by prepaid status polling and by rehearse.Forward.hold (prepaid.BACKOFF).
 BACKOFF = (10, 60)
+# Range continuations of one cut GET body (Store._whole), when read_tries > 1.
+CONTINUATIONS = 8
 
 
 class StoreError(RuntimeError):
@@ -43,6 +45,13 @@ def transient(error):
     if isinstance(error, StoreError):
         return error.status == 429 or (isinstance(error.status, int) and error.status >= 500)
     return isinstance(error, (urllib.error.URLError, OSError, http.client.HTTPException))
+
+
+def broken_read(error):
+    """An answer that broke off: a body cut short, or a connection reset (raised directly or wrapped by urllib)."""
+    if isinstance(error, urllib.error.URLError) and not isinstance(error, urllib.error.HTTPError):
+        error = error.reason
+    return isinstance(error, (http.client.IncompleteRead, ConnectionResetError, ConnectionAbortedError, BrokenPipeError))
 
 
 class Outage:
@@ -128,7 +137,7 @@ def _quote(value, safe='/'):
 
 class Store:
     def __init__(self, endpoint, bucket, access_key, secret_key, region='us-east-1', addressing='path', timeout=60,
-                 opener=None):
+                 opener=None, read_tries=1, sleep=time.sleep):
         parsed = urllib.parse.urlsplit(endpoint)
         if parsed.scheme not in ('http', 'https') or not parsed.netloc:
             raise ValueError('EVIDENCE_STORE_ENDPOINT')
@@ -140,6 +149,11 @@ class Store:
         self.access_key, self.secret_key, self.region = access_key, secret_key, region
         self.addressing, self.timeout = addressing, timeout
         self.opener = opener or urllib.request.urlopen
+        # Tries of one read (GET, HEAD) whose answer broke off: a body cut short (IncompleteRead) or a reset connection.
+        # 1 = no retry (the controller's Riding retries on its own). The workstation's collect reads large objects
+        # through a port-forward that can cut one stream and stay alive (SOAK s6, 2026-12-06: IncompleteRead at
+        # 850,919,453 of 860,463,403 bytes), so it sets more (campaign.COLLECT_READ_TRIES), with the one back-off.
+        self.read_tries, self.sleep = read_tries, sleep
 
     @classmethod
     def from_env(cls, env=None, bucket=None):
@@ -158,6 +172,52 @@ class Store:
         return self.host, '/' + self.bucket + ('/' + _quote(key) if key else '')
 
     def request(self, method, key='', query=None, body=b'', headers=None, bucket_level=False):
+        tries = self.read_tries if method in ('GET', 'HEAD') else 1
+        pause = BACKOFF[0]
+        for attempt in range(1, tries + 1):
+            try:
+                if method == 'GET' and tries > 1:
+                    return self._whole(key, query, headers, bucket_level)
+                return self._request(method, key, query, body, headers, bucket_level)
+            except Exception as error:
+                if attempt == tries or not broken_read(error):
+                    raise
+                self.sleep(pause)
+                pause = min(BACKOFF[1], pause * 2)
+
+    def _whole(self, key, query, headers, bucket_level):
+        """GET whose body, when cut short, is continued with `Range: bytes=<got>-` and appended, at most CONTINUATIONS
+        times. The assembled object must have the first answer's length, each continuation must start at the cut
+        (Content-Range); otherwise StoreError, never a partial object. Content integrity is the caller's: collect checks
+        every file against the seal's sha256 (packet_seal.verify). The ETag is not compared: for a large object the store
+        chunked, it need not be the content MD5 (SOAK s6, 2026-12-06: OBJECT_MD5 on an 860 MB object)."""
+        got, total, first = b'', None, None
+        for continuation in range(CONTINUATIONS + 1):
+            ask, answer = dict(headers or {}), {}
+            if got:
+                ask['range'] = 'bytes=%d-' % len(got)
+            try:
+                status, part = self._request('GET', key, query, b'', ask, bucket_level, answer)
+                cut = None
+            except http.client.IncompleteRead as error:
+                status, part, cut = answer.get('status'), error.partial, error
+            if not got:
+                first = status
+                total = len(part) + (cut.expected if cut is not None and cut.expected is not None else 0)
+            else:
+                start = (answer.get('content-range') or '').partition(' ')[2].partition('-')[0]
+                if status != 206 or start != str(len(got)):
+                    raise StoreError(status, 'RANGE_NOT_CONTINUED', 'Content-Range %r at %d' % (answer.get('content-range'), len(got)))
+            got += part
+            if cut is None:
+                break
+        else:
+            raise StoreError(None, 'OBJECT_CUT', '%d of %d bytes after %d continuations' % (len(got), total, CONTINUATIONS))
+        if len(got) != total:
+            raise StoreError(None, 'OBJECT_SIZE', '%d bytes, expected %d' % (len(got), total))
+        return first, got
+
+    def _request(self, method, key, query, body, headers, bucket_level, answer=None):
         host, path = self._target('' if bucket_level else key)
         query = sorted((query or {}).items())
         canonical_query = '&'.join('%s=%s' % (_quote(k, ''), _quote(str(v), '')) for k, v in query)
@@ -180,6 +240,9 @@ class Store:
                                      headers={k: v for k, v in hdrs.items() if k != 'host'})
         try:
             with self.opener(req, timeout=self.timeout) as response:
+                if answer is not None:   # the status and headers, kept even when the body is cut short
+                    answer.update({k.lower(): v for k, v in (getattr(response, 'headers', None) or {}).items()})
+                    answer['status'] = response.status
                 return response.status, response.read()
         except urllib.error.HTTPError as error:
             raw = error.read()

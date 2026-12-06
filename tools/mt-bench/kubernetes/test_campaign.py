@@ -328,14 +328,25 @@ class Collect(Base):
         self.assertEqual(json.loads((self.tmp / 'out/one/attempt-1/files/result.json').read_text())['verdict'], 'PASS')
         self.assertTrue((self.tmp / 'out/campaign.json').is_file())
 
-    def test_an_altered_object_fails_verification_and_nothing_of_it_is_deleted(self):
+    # An altered object no longer fails the whole attempt (maintainer, SOAK s6 2026-12-06): the old
+    # test_an_altered_object_fails_verification_and_nothing_of_it_is_deleted encoded the retired rule and is replaced.
+    def test_regression_an_object_that_fails_its_seal_is_left_out_named_and_the_rest_is_collected(self):
         self.finished('one', tamper=True)
-        before = dict(self.store.objects)
         report = campaign.collect(self.store, 'c1', self.tmp / 'out')
-        self.assertEqual(report['failures']['one'][0]['code'], 'PACKET_FILE_ALTERED')
-        self.assertEqual(self.store.objects, before)
-        self.assertEqual(self.store.deleted, [])
-        self.assertFalse((self.tmp / 'out/one/attempt-1').exists())
+        self.assertEqual((report['collected'], report['failures']), ({'one': 'scored'}, {}))
+        self.assertEqual(report['missingFromSeal'], {'one': {1: ['result.json']}})
+        self.assertFalse((self.tmp / 'out/one/attempt-1/files/result.json').exists())
+        self.assertTrue((self.tmp / 'out/one/attempt-1/SEAL.json').is_file())
+        check = json.loads((self.tmp / 'out/one/attempt-1.seal-check.json').read_text())
+        self.assertEqual((check['verified'], check['code'], check['missingFromSeal']), (False, 'PACKET_FILE_ALTERED', ['result.json']))
+        self.assertIn('sha256', check['check'])
+        self.assertEqual(self.store.objects, {})
+
+    def test_a_verified_attempt_records_its_seal_check(self):
+        self.finished('one')
+        campaign.collect(self.store, 'c1', self.tmp / 'out')
+        check = json.loads((self.tmp / 'out/one/attempt-1.seal-check.json').read_text())
+        self.assertEqual((check['verified'], check['files']), (True, 1))
 
     def test_a_missing_object_fails_verification(self):
         self.finished('one')
@@ -566,6 +577,106 @@ class StoreOutage(Base):
         done = self.controller().run()
         self.assertNotIn('storeOutage', done['one']['attempts'][0])
         self.assertNotIn(campaign.attempt_prefix('c1', 'one', 1) + 'files/' + campaign.STORE_OUTAGE, self.store.objects)
+
+
+class BrokenRead(unittest.TestCase):
+    """The workstation's collect reads large objects through a port-forward that can cut a stream and stay alive (SOAK
+    s6, 2026-12-06: every read of one 860 MB object broke off at 825-851 MB, six times). A cut body is continued with a
+    Range request from the cut and appended; the assembled object is checked against its length and each Content-Range."""
+    OBJECT = bytes(range(256)) * 2 + b'tail' * 22   # 600 bytes
+
+    class Answer:
+        def __init__(self, status, body, headers, cap):
+            self.status, self.body, self.headers, self.cap = status, body, headers, cap
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            import http.client
+            if self.cap is not None and len(self.body) > self.cap:
+                raise http.client.IncompleteRead(self.body[:self.cap], len(self.body) - self.cap)
+            return self.body
+
+    def store(self, failures=(), tries=None, cap=None, etag=None, ranges=True):
+        """A store serving OBJECT. `cap`: every answer's body breaks off after that many bytes (the s6 shape);
+        `failures`: per request, 'reset' or 'refused' before any answer; `ranges` False: Range is ignored."""
+        import hashlib
+        import urllib.error
+        self.asked, self.pauses = [], []
+        failures = list(failures)
+        tag = etag or hashlib.md5(self.OBJECT).hexdigest()
+
+        def opener(req, timeout=None):
+            wanted = req.get_header('Range')
+            self.asked.append((req.get_method(), wanted))
+            kind = failures.pop(0) if failures else None
+            if kind == 'reset':
+                raise urllib.error.URLError(ConnectionResetError(104, 'Connection reset by peer'))
+            if kind == 'refused':
+                raise urllib.error.URLError(ConnectionRefusedError(111, 'Connection refused'))
+            start = int(wanted.split('=')[1].rstrip('-')) if wanted and ranges else 0
+            headers = {'ETag': '"%s"' % tag}
+            if start:
+                headers['Content-Range'] = 'bytes %d-%d/%d' % (start, len(self.OBJECT) - 1, len(self.OBJECT))
+            return self.Answer(206 if start else 200, self.OBJECT[start:], headers, cap)
+        store = evidence_store.Store('http://127.0.0.1:1', 'b', 'k', 's', opener=opener)
+        if tries is not None:   # as `campaign.py collect` sets it on the store it builds
+            store.read_tries, store.sleep = tries, self.pauses.append
+        return store
+
+    def test_regression_a_body_cut_every_time_is_continued_from_the_cut_and_assembled(self):
+        store = self.store(cap=100, tries=campaign.COLLECT_READ_TRIES)
+        self.assertEqual(store.get('big'), self.OBJECT)
+        self.assertEqual(self.asked, [('GET', None)] + [('GET', 'bytes=%d-' % n) for n in range(100, 600, 100)])
+        self.assertEqual(self.pauses, [])   # a continuation is not a retry: no back-off
+
+    def test_a_reset_is_asked_again_with_the_one_back_off(self):
+        store = self.store(['reset', 'reset'], tries=campaign.COLLECT_READ_TRIES)
+        self.assertEqual(store.get('big'), self.OBJECT)
+        self.assertEqual(self.pauses, [10, 20])
+
+    def test_continuations_are_bounded_and_no_partial_object_is_returned(self):
+        store = self.store(cap=10, tries=campaign.COLLECT_READ_TRIES)
+        with self.assertRaisesRegex(evidence_store.StoreError, 'OBJECT_CUT'):
+            store.get('big')
+        self.assertEqual(len(self.asked), evidence_store.CONTINUATIONS + 1)
+
+    def test_a_range_not_honoured_is_refused_and_the_etag_is_not_compared(self):
+        with self.assertRaisesRegex(evidence_store.StoreError, 'RANGE_NOT_CONTINUED'):
+            self.store(cap=100, tries=5, ranges=False).get('big')
+        # A chunked object's ETag need not be its MD5 (s6); the seal's sha256 in collect is the content check.
+        self.assertEqual(self.store(cap=100, tries=5, etag='0' * 32).get('big'), self.OBJECT)
+
+    def test_a_write_a_refused_connection_and_the_default_store_are_never_retried(self):
+        import http.client
+        import urllib.error
+        store = self.store(['reset'], tries=5)
+        with self.assertRaises(urllib.error.URLError):
+            store.put('k', b'v')   # a write is never repeated here
+        store = self.store(['refused'], tries=5)
+        with self.assertRaises(urllib.error.URLError):
+            store.get('k')         # no answer at all: the caller's forward restart, not a broken read
+        store = self.store(cap=100)
+        with self.assertRaises(http.client.IncompleteRead):
+            store.get('k')         # the controller's store (Riding retries it) and every other caller: one plain try
+        self.assertEqual(self.pauses, [])
+        self.assertEqual(self.asked, [('GET', None)])
+
+    def test_collect_command_reads_with_the_collect_tries(self):
+        seen = {}
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        manifest = Path(tmp.name) / 'campaign.json'
+        manifest.write_text('{"campaign": "c1"}')
+        store = evidence_store.Store('http://127.0.0.1:1', 'b', 'k', 's')
+        with patch.object(campaign, 'validate', side_effect=lambda m: m), patch.object(campaign, 'store_for', return_value=store), \
+                patch.object(campaign, 'collect', side_effect=lambda st, c, out, case: seen.update(tries=st.read_tries) or {'failures': {}}):
+            campaign.main(['collect', str(manifest), '--out', tmp.name])
+        self.assertEqual(seen, {'tries': campaign.COLLECT_READ_TRIES})
 
 
 class CensusClose(Base):
