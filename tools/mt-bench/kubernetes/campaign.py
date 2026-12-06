@@ -19,7 +19,7 @@ Store layout:  <campaign>/campaign.json
                <campaign>/cases/<case>/attempt-<n>/files/...              packet, uploaded as it is written
                <campaign>/cases/<case>/attempt-<n>/INDEX.json             what has been uploaded (resume seals from it)
                <campaign>/cases/<case>/attempt-<n>/SEAL.json              written last
-Kubernetes:    namespace bench-control; per campaign: ServiceAccount, ClusterRole(+Binding), ValidatingAdmissionPolicy
+Kubernetes:    namespace bench-control; per campaign: ServiceAccount, ClusterRole(+Binding), secrets ClusterRole + RoleBinding (bench-control), ValidatingAdmissionPolicy
                (+Binding), ConfigMap campaign-<c> (manifest), Secret campaign-store-<c>, Job campaign-<c>.
 Run ids are <campaign>-<case>-a<n>; every case namespace carries nightscout.org/run-id=<run id>, so the census and the
 admission policy find them by that prefix with no state from the store.
@@ -183,6 +183,31 @@ def controller_resources(m):
                                     **authored.get('requests', {})}, limits=limits)
 
 
+SECRETS_SUFFIX = '-secrets'
+# Every core resource the controller touches except Secrets. RBAC has no deny: a rule with resources ['*'] in the core
+# group would also grant Secrets in every namespace, so the core group is enumerated and Secrets come from the
+# secrets role below. No other API group serves Secrets.
+CORE_RESOURCES = ['namespaces', 'namespaces/status', 'namespaces/finalize', 'pods', 'pods/log', 'pods/exec', 'pods/attach',
+                  'pods/portforward', 'pods/status', 'pods/eviction', 'services', 'services/status', 'endpoints', 'configmaps',
+                  'serviceaccounts', 'serviceaccounts/token', 'persistentvolumeclaims', 'persistentvolumeclaims/status',
+                  'persistentvolumes', 'persistentvolumes/status', 'events', 'resourcequotas', 'resourcequotas/status',
+                  'limitranges', 'nodes', 'nodes/status', 'replicationcontrollers', 'replicationcontrollers/scale', 'podtemplates']
+OTHER_GROUPS = ['apps', 'batch', 'networking.k8s.io', 'admissionregistration.k8s.io', 'snapshot.storage.k8s.io', 'storage.k8s.io',
+                'metrics.k8s.io', 'policy', 'autoscaling', 'coordination.k8s.io', 'events.k8s.io', 'discovery.k8s.io',
+                'apiextensions.k8s.io', 'scheduling.k8s.io', 'node.k8s.io']
+RBAC_VERBS = ['get', 'list', 'watch', 'create', 'update', 'patch', 'delete', 'deletecollection']
+
+
+def controller_rules(secrets_role):
+    """What lifecycle.py does today, less Secrets everywhere and less `escalate`/`bind` on any role: the controller binds
+    only its own secrets role (per run namespace, lifecycle.py) and the Vault TokenReview delegator."""
+    return [{'apiGroups': [''], 'resources': CORE_RESOURCES, 'verbs': ['*']},
+            {'apiGroups': OTHER_GROUPS, 'resources': ['*'], 'verbs': ['*']},
+            {'apiGroups': ['rbac.authorization.k8s.io'], 'resources': ['*'], 'verbs': RBAC_VERBS},
+            {'apiGroups': ['rbac.authorization.k8s.io'], 'resources': ['clusterroles'], 'verbs': ['bind'],
+             'resourceNames': [secrets_role, 'system:auth-delegator']}]
+
+
 def render(m):
     """Every Kubernetes object of the campaign's control plane. The store Secret is created by `apply` from the
     environment and never rendered."""
@@ -193,7 +218,7 @@ def render(m):
     run_prefix = c + '-'
     # RBAC grants what lifecycle.py does today; the admission policy below confines every write to objects of this
     # campaign's runs (namespaces, objects inside them, labelled cluster-scoped objects) and to bench-control.
-    rules = [{'apiGroups': ['*'], 'resources': ['*'], 'verbs': ['*']}]
+    rules = controller_rules(name + SECRETS_SUFFIX)
     obj = "(request.operation == 'DELETE' ? oldObject : object)"
     run_of = lambda o: "(has(%s.metadata.labels) && '%s' in %s.metadata.labels && %s.metadata.labels['%s'].startsWith('%s'))" % (
         o, RUN_LABEL, o, o, RUN_LABEL, run_prefix)
@@ -230,6 +255,8 @@ def render(m):
     if m.get('pullSecret'):
         volumes.append({'name': 'pull', 'secret': {'secretName': m['pullSecret']}})
         mounts.append({'name': 'pull', 'mountPath': '/var/run/campaign-pull', 'readOnly': True})
+    env += [{'name': 'NS_CAMPAIGN_SECRETS_ROLE', 'value': name + SECRETS_SUFFIX},
+            {'name': 'NS_CAMPAIGN_SERVICE_ACCOUNT', 'value': '%s/%s' % (CONTROL_NS, name)}]
     resources = controller_resources(m)
     command = ['python3', '-B', '/app/campaign.py', 'controller', '/etc/campaign/manifest.json']
     if standard_load(m):
@@ -259,6 +286,12 @@ def render(m):
         {'apiVersion': 'rbac.authorization.k8s.io/v1', 'kind': 'ClusterRole', 'metadata': meta(name, None), 'rules': rules},
         {'apiVersion': 'rbac.authorization.k8s.io/v1', 'kind': 'ClusterRoleBinding', 'metadata': meta(name, None),
          'roleRef': {'apiGroup': 'rbac.authorization.k8s.io', 'kind': 'ClusterRole', 'name': name},
+         'subjects': [{'kind': 'ServiceAccount', 'name': name, 'namespace': CONTROL_NS}]},
+        # Secrets: bench-control here; each run namespace gets the same binding when lifecycle.py creates it.
+        {'apiVersion': 'rbac.authorization.k8s.io/v1', 'kind': 'ClusterRole', 'metadata': meta(name + SECRETS_SUFFIX, None),
+         'rules': [{'apiGroups': [''], 'resources': ['secrets'], 'verbs': ['*']}]},
+        {'apiVersion': 'rbac.authorization.k8s.io/v1', 'kind': 'RoleBinding', 'metadata': meta(name + SECRETS_SUFFIX),
+         'roleRef': {'apiGroup': 'rbac.authorization.k8s.io', 'kind': 'ClusterRole', 'name': name + SECRETS_SUFFIX},
          'subjects': [{'kind': 'ServiceAccount', 'name': name, 'namespace': CONTROL_NS}]},
         policy,
         {'apiVersion': 'admissionregistration.k8s.io/v1', 'kind': 'ValidatingAdmissionPolicyBinding', 'metadata': meta(name, None),

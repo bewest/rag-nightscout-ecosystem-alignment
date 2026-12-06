@@ -319,6 +319,16 @@ sys.excepthook = sys.__excepthook__
 try:
     node=create(objects('namespace')[0]);nsuid=node['metadata']['uid'];put('custody.json',{'namespace':ns,'namespaceUid':nsuid})
     owned();node=create(trust);trustuid=node['metadata']['uid'];put('custody.json',{'namespace':ns,'namespaceUid':nsuid,'trustName':tn,'trustUid':trustuid})
+    secrets_role=os.environ.get('NS_CAMPAIGN_SECRETS_ROLE')
+    if secrets_role:
+        # A campaign controller reads Secrets only in bench-control and its own run namespaces (campaign.py controller_rules).
+        sa_ns,sa_name=os.environ['NS_CAMPAIGN_SERVICE_ACCOUNT'].split('/')
+        owned();create({'apiVersion':'rbac.authorization.k8s.io/v1','kind':'RoleBinding','metadata':{'name':secrets_role,'namespace':ns,'labels':{'nightscout.org/run-id':rid}},
+                        'roleRef':{'apiGroup':'rbac.authorization.k8s.io','kind':'ClusterRole','name':secrets_role},
+                        'subjects':[{'kind':'ServiceAccount','name':sa_name,'namespace':sa_ns}]})
+        for _ in range(30):   # the authorizer learns a new binding a moment later
+            if subprocess.run([str(x) for x in rpc+['auth','can-i','create','secrets','-n',ns]],capture_output=True,env=env,timeout=20).stdout.strip()==b'yes':break
+            time.sleep(1)
     install('foundation')
     publication = (intent.get('nativeLoad') or {}).get('writerPublication')
     if publication is not None:

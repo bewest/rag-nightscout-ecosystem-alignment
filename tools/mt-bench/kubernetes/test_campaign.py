@@ -195,6 +195,48 @@ class Manifest(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaisesRegex(campaign.Refused, 'CONTROLLER_PORT_RANGE'):
                 spec(controllerPortRange=invalid)
 
+    @staticmethod
+    def allowed(items, verb, group, resource, namespace=None, name=None):
+        """Kubernetes RBAC for the controller's ServiceAccount from the rendered objects alone: ClusterRoleBindings apply
+        everywhere, RoleBindings only in their own namespace."""
+        roles = {i['metadata']['name']: i['rules'] for i in items if i['kind'] == 'ClusterRole'}
+        bound = [b['roleRef']['name'] for b in items if b['kind'] == 'ClusterRoleBinding']
+        if namespace:
+            bound += [b['roleRef']['name'] for b in items if b['kind'] == 'RoleBinding' and b['metadata'].get('namespace') == namespace]
+        return any((group in r['apiGroups'] or '*' in r['apiGroups']) and ('*' in r['verbs'] or verb in r['verbs'])
+                   and (resource in r['resources'] or '*' in r['resources'])
+                   and (not r.get('resourceNames') or name in r['resourceNames'])
+                   for n in bound for r in roles[n])
+
+    def test_controller_reads_secrets_only_in_bench_control_and_its_own_runs(self):
+        items = campaign.render(manifest())['items']
+        can = lambda *a, **k: self.allowed(items, *a, **k)
+        for verb in ('get', 'list', 'watch', 'create'):
+            self.assertFalse(can(verb, '', 'secrets', 'ns-other-run'), verb)       # a namespace outside its runs
+            self.assertFalse(can(verb, '', 'secrets', 'ns-vault-unseal-ns'), verb)
+            self.assertFalse(can(verb, '', 'secrets'), verb)                       # cluster-wide
+            self.assertTrue(can(verb, '', 'secrets', 'bench-control'), verb)
+        self.assertFalse(can('get', '', 'secrets', 'kube-system'))
+        # nothing else was lost: what lifecycle.py, the census and the supervisors call
+        for group, resource in [('', 'namespaces'), ('', 'pods'), ('', 'pods/log'), ('', 'configmaps'), ('', 'persistentvolumes'),
+                                ('', 'nodes'), ('batch', 'jobs'), ('apps', 'statefulsets'), ('networking.k8s.io', 'networkpolicies'),
+                                ('snapshot.storage.k8s.io', 'volumesnapshotcontents'), ('storage.k8s.io', 'volumeattachments'),
+                                ('admissionregistration.k8s.io', 'validatingadmissionpolicies'), ('metrics.k8s.io', 'pods'),
+                                ('rbac.authorization.k8s.io', 'clusterrolebindings'), ('rbac.authorization.k8s.io', 'roles')]:
+            for verb in ('get', 'create', 'delete'):
+                self.assertTrue(can(verb, group, resource, 'ns-run'), (group, resource, verb))
+        # no way to bind or escalate to a wider role than its own secrets role and the Vault delegator
+        self.assertFalse(can('escalate', 'rbac.authorization.k8s.io', 'clusterroles', name='cluster-admin'))
+        self.assertFalse(can('bind', 'rbac.authorization.k8s.io', 'clusterroles', name='cluster-admin'))
+        self.assertTrue(can('bind', 'rbac.authorization.k8s.io', 'clusterroles', name='campaign-c1-secrets'))
+        self.assertTrue(can('bind', 'rbac.authorization.k8s.io', 'clusterroles', name='system:auth-delegator'))
+        env = {e['name']: e.get('value') for e in items[-1]['spec']['template']['spec']['containers'][0]['env']}
+        self.assertEqual(env['NS_CAMPAIGN_SECRETS_ROLE'], 'campaign-c1-secrets')
+        self.assertEqual(env['NS_CAMPAIGN_SERVICE_ACCOUNT'], 'bench-control/campaign-c1')
+        # a run namespace is bound by lifecycle.py when it creates the namespace
+        life = (Path(__file__).parent / 'lifecycle.py').read_text()
+        self.assertLess(life.index("os.environ.get('NS_CAMPAIGN_SECRETS_ROLE')"), life.index("install('foundation')"))
+
     def test_render_confines_writes_and_carries_no_credentials(self):
         items = campaign.render(manifest())['items']
         kinds = [i['kind'] for i in items]
