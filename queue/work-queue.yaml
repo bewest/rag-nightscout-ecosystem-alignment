@@ -28795,3 +28795,117 @@ items:
       (local). Disclosure: live on 15.0.9, so mechanism only in this
       repository until a release with the fix ships and the advisory is
       published.
+  - id: ADV-STATUS-SECRETS
+    title: "adv/secrets-1600 - websocket status filters settings as REST does (BF-251, GHSA-9f89, GHSA-2cmq)"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: adv/secrets-1600
+    base: official/dev@79144cbd0
+    worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/crm-adv-secrets-1600
+    state: ready-to-push
+    blast_radius: >
+      1 commit 6ce8f3248, 4 files, +138/-5: lib/server/client-settings.js (new), lib/server/websocket.js, lib/api/status.js, one test file. REST output unchanged.
+    review: maintainer, plus one reviewer who has not merged their own work here
+    operator_visible: >
+      Some private settings, such as the key Loop uses to send push notifications, could be read by anyone viewing the site's live connection, even though the site's status page already hid them. After this fix the live connection hides them too. If you use Loop push notifications, your setup does not change.
+    semver: patch
+    semver_reason: >
+      The socket status stops carrying keys the REST status already withholds; no setting or route changes.
+    ships_to_operators_today: true
+    register: [BF-251]
+    gates:
+      - no-gate: >
+          The instrument is tests/websocket.status-secrets.test.js on the branch (0/2 with a pass-through helper, 2/2 restored). A gate reading official/dev is added when the branch merges.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      Brief and lane record: /mnt/data/nightscout-workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md
+      and HANDOFF-ADV-1600-20261205.md (local). The advisory has no private fork yet;
+      the maintainer creates one before pushing. Mechanism only until a release with
+      the fix ships and the advisory is published.
+  - id: ADV-SOCKET-AUTHORITY
+    title: "adv/l2-1600 - sockets act on current permission; close at exp and on revocation (BF-252, GHSA-5hph, GHSA-2v64)"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: adv/l2-1600
+    base: official/dev@79144cbd0
+    worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/crm-adv-l2-1600
+    state: ready-to-push
+    blast_radius: >
+      1 commit a29b3c546, 11 files, +617/-95: lib/server/socket-authority.js (new), lib/authorization/index.js (recheck shares resolve's credential decision), lib/server/websocket.js, lib/api3/alarmSocket.js, lib/api3/storageSocket.js, tests. Auto-merges with adv/qc7h-1600 (trial merge); combination untested until the candidate.
+    review: maintainer, plus one reviewer who has not merged their own work here
+    operator_visible: >
+      When an administrator removes someone's access, or a login token expires, an app that was already connected kept receiving data and could still acknowledge alarms until it reconnected. After this fix those actions stop at once, and live data stops within about 30 seconds. Apps whose access is still valid reconnect by themselves without the user doing anything.
+    semver: minor
+    semver_reason: >
+      Socket connections are closed at token expiry and on revocation; inbound commands are refused when permission was withdrawn. No setting added.
+    ships_to_operators_today: true
+    register: [BF-252]
+    gates:
+      - no-gate: >
+          The instrument is tests/socket-authority.revocation.test.js on the branch: six red controls each fail; 6 passing restored. A gate reading official/dev is added when the branch merges.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      Brief and lane record: /mnt/data/nightscout-workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md
+      and HANDOFF-ADV-1600-20261205.md (local). The advisory has no private fork yet;
+      the maintainer creates one before pushing. Mechanism only until a release with
+      the fix ships and the advisory is published.
+  - id: ADV-DDATA-SCOPE
+    title: "adv/ddata-1600 - /api/v2/ddata withholds collections the caller cannot read (BF-253, GHSA-pr23)"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: adv/ddata-1600
+    base: official/dev@79144cbd0
+    worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/crm-adv-ddata-1600
+    state: ready-to-push
+    blast_radius: >
+      1 commit abb66d8c6, 2 files, +92/-2: lib/data/endpoints.js, tests/data.ddata-at.test.js. dbstats stays in the bundle (maintainer question).
+    review: maintainer, plus one reviewer who has not merged their own work here
+    operator_visible: ""
+    semver: patch
+    semver_reason: >
+      A token scoped to entries and treatments receives empty lists for profiles, device status, food and activity; full-read callers see no change.
+    ships_to_operators_today: true
+    register: [BF-253]
+    gates:
+      - no-gate: >
+          The instrument is tests/data.ddata-at.test.js on the branch (2 failing with the step removed, 10 passing restored). A gate reading official/dev is added when the branch merges.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      Brief and lane record: /mnt/data/nightscout-workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md
+      and HANDOFF-ADV-1600-20261205.md (local). The advisory has no private fork yet;
+      the maintainer creates one before pushing. Mechanism only until a release with
+      the fix ships and the advisory is published.
+  - id: ADV-PUSHOVER-LOGS
+    title: "adv/l5-1600 - Pushover receipts and recipient keys kept out of server logs (BF-254, GHSA-qf7p)"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: adv/l5-1600
+    base: official/dev@79144cbd0
+    worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/crm-adv-l5-1600
+    state: ready-to-push
+    blast_radius: >
+      1 commit 856caf1b0, 3 files, +95/-7: lib/server/pushnotify.js, lib/plugins/pushover.js, tests/pushover-log-redaction.test.js. Ack matching unchanged.
+    review: maintainer, plus one reviewer who has not merged their own work here
+    operator_visible: ""
+    semver: patch
+    semver_reason: >
+      Log lines only; no behaviour change.
+    ships_to_operators_today: true
+    register: [BF-254]
+    gates:
+      - no-gate: >
+          The instrument is tests/pushover-log-redaction.test.js on the branch (0/2 with lib at base, 2/2 restored). A gate reading official/dev is added when the branch merges.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      Brief and lane record: /mnt/data/nightscout-workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md
+      and HANDOFF-ADV-1600-20261205.md (local). The advisory has no private fork yet;
+      the maintainer creates one before pushing. Mechanism only until a release with
+      the fix ships and the advisory is published.

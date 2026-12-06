@@ -23,7 +23,11 @@ repository.
 |---|---|---|---|
 | [`ADV-CONFIG`](adv-config.md) | #8746 | `needs-decision` | The readable-by-world warning, the careportal role, and the two settings behind both (BF-77, BF-78, BF-81) |
 | [`BFQ-ENV`](bfq-env-bf-16-0-0-boot-resilience.md) | #8849 | `needs-decision` | BF-48, BF-49, BF-50, BF-51 - four ways the configuration surface lies |
+| [`ADV-DDATA-SCOPE`](adv-ddata-scope-adv-ddata-1600.md) | &mdash; | `ready-to-push` | adv/ddata-1600 - /api/v2/ddata withholds collections the caller cannot read (BF-253, GHSA-pr23) |
+| [`ADV-PUSHOVER-LOGS`](adv-pushover-logs-adv-l5-1600.md) | &mdash; | `ready-to-push` | adv/l5-1600 - Pushover receipts and recipient keys kept out of server logs (BF-254, GHSA-qf7p) |
+| [`ADV-SOCKET-AUTHORITY`](adv-socket-authority-adv-l2-1600.md) | &mdash; | `ready-to-push` | adv/l2-1600 - sockets act on current permission; close at exp and on revocation (BF-252, GHSA-5hph, GHSA-2v64) |
 | [`ADV-SOCKET-READONLY`](adv-socket-readonly-adv-qc7h-1600.md) | &mdash; | `ready-to-push` | adv/qc7h-1600 - socket update, unset and remove honour the read-only flag (BF-250, GHSA-qc7h) |
+| [`ADV-STATUS-SECRETS`](adv-status-secrets-adv-secrets-1600.md) | &mdash; | `ready-to-push` | adv/secrets-1600 - websocket status filters settings as REST does (BF-251, GHSA-9f89, GHSA-2cmq) |
 | [`ADV-XSS-META`](adv-xss-meta.md) | &mdash; | `needs-decision` | GHSA-5mrq + GHSA-mjp4 - both closed in 15.0.8; metadata is wrong (BF-73, BF-74) |
 | [`BFQ-241`](bfq-241-claude-upload-body-limit-20261121.md) | &mdash; | `ready-to-push` | BF-241 - one upload limit, UPLOAD_BODY_LIMIT, for entries, treatments and device status |
 | [`BFQ-246`](bfq-246-claude-bf-246-dataloader-merge-linear.md) | &mdash; | `ready-to-push` | BF-246 - linear mergeProcessSort in the shared dataloader (16.0.0) |

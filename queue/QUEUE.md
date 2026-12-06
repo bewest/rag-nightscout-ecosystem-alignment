@@ -31,11 +31,11 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 
 | | count |
 |---|---|
-| items | 451 |
+| items | 455 |
 | runnable gates | 462 |
-| explicit `no-gate:` markers | 446 |
+| explicit `no-gate:` markers | 450 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 446 of the 908 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 450 of the 912 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
@@ -44,7 +44,7 @@ A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It r
 | `not-started` | 94 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, BFQ-242, BFQ-243, BFQ-244, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-DS-HISTORY, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, MT-R6-D1, MT-R6-D2, MT-R6-SCALING, MT-R6-MEASUREMENT-FOLLOWUP |
 | `in-progress` | 44 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, ARCH-SEAM-CONTRACT, ARCH-SEAM-COMPOSE, ARCH-SEAM-CONSOLIDATE, ST-VIEWS-PROFILE, ARCH-DERIVED-FRAME, MT-ENDPOINT-TRANSPORT, MT-API-FIXED-ROSTER, DEPLOY-TREE-HOME, DEPLOY-VAULT-AGENT, MT-BENCH-BASELINE, MT-REALTIME-SHARDING, MT-SCALE-UNBOUND, MT-EVALUATOR-PARTITION, DEPLOY-K8S-BINDING, MT-CAPACITY-FIXES, MT-TENANT-REGISTRY, MT-TENANT-LIVE-ADD, MT-REALTIME-SOCKET-CAP, MT-AUTHZ-COST, MT-D6-SLOT-READER, BFQ-247, LMOVE-CRED-IMPORT, LMOVE-CONTROLLER, LMOVE-COMPARATOR, LMOVE-EDGE-REF, LMOVE-SETTINGS, LMOVE-VENDOR-SOURCES, MT-R4-EV-FRAME, MT-R4-EV-DS-COPY, MT-R4-EV-SWITCHES, MT-R5-DELTA, MT-R5-K5-HARNESS |
 | `gate-not-met` | 4 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR, BFQ-248 |
-| `ready-to-push` | 4 | WS-LAB, BFQ-241, BFQ-246, ADV-SOCKET-READONLY |
+| `ready-to-push` | 8 | WS-LAB, BFQ-241, BFQ-246, ADV-SOCKET-READONLY, ADV-STATUS-SECRETS, ADV-SOCKET-AUTHORITY, ADV-DDATA-SCOPE, ADV-PUSHOVER-LOGS |
 | `blocked` | 14 | T31-REM, T33-REM, A7A-GATE, ID-VALIDATE, ID-V1-LOOKUP, BFQ-72, BFQ-52, BFQ-66, BFQ-154, BFQ-161, BFQ-164, BFQ-245, MT-R5-K5, MT-R5-PAID-3K |
 | `in-flight-upstream` | 24 | LOOP-UPSTREAM-CARB-EDIT, MT-OIDC-NATIVE, MT-M6A-JOIN, MT-M6B-JOIN, MT-OIDC-SINGLE-PROVISION, MT-OWNERSHIP-OPS, MT-ADMIN-ROLE-OWNERSHIP, MT-ROOT-ADMIN-PARITY, MT-INTERNAL-LISTENER, MT-ACTIVITY-ELIGIBILITY, MT-EXPORT-EXPIRY, MT-ADMIN-LIFECYCLE-FIT, MT-CONSUMER-STALE-RESELECT, MT-TENANT-EXTENDED-SETTINGS, MT-BATCH-JOIN-1110, MT-OWNER-LAST-GUARD, MT-KEY-RETENTION, MT-VAULT-TOKEN-FILE, MT-POOL-PRIMITIVE, MT-CONNECTOR-REVERSE, MT-PERF-DB, MT-PERF-REALTIME, MT-PERF-EVALUATOR, MT-EVAL-COST |
 | `merged-upstream` | 86 | BFQ-177, RT-D3-SUITE, RT-REBASE, RT-TEST-TIERS, RT-CI-DIAGONAL, RT-CI-WEBKIT-REPORTS, RT-CI-FLAKES-8DBB60C2, RT-BOOT-INDEX-AWAIT, RT-CONNECT-TEARDOWN, RT-1, RT-2, RT-3, RT-5, ID-SIMPLE-MATCH, BFQ-09, WRITE-CONTRACT, ARCH-8854, WC-STEP-PATCH, ID-FIRST-MATCH, BFQ-46, BFQ-92, BFQ-93, BFQ-158, RT-CONNECT-PIN-CUTS, RT-NODE-FLOOR-TESTED, BFQ-137, BFQ-145, RT-PR-8730, BFQ-152, BFQ-156, BFQ-157, BFQ-159, BFQ-160, BFQ-163, BFQ-165, BFQ-166, BFQ-167, BFQ-169, BFQ-170, BFQ-172, BFQ-173, BFQ-174, BFQ-176, BFQ-179, BFQ-180, BFQ-182, BFQ-183, BFQ-185, BFQ-186, BFQ-190, BFQ-201, BFQ-202, BFQ-203, BFQ-204, BFQ-205, BFQ-206, BFQ-207, BFQ-209, BFQ-211, BFQ-213, BFQ-214, BFQ-217, BFQ-223, BFQ-224, BFQ-225, BFQ-226, BFQ-219, BFQ-220, BFQ-221, BFQ-222, BFQ-192, BFQ-193, BFQ-194, BFQ-200, BFQ-195, MOD-WRITE-VALIDATION, ST-FILTER-READS, ST-WRITES, ST-COUNT-ONEPATH, PLAT-ENTRY, PLAT-SERVE, DEV-LINT-OVERLAY-REGEX, UI-DRAWER-RESIZE, UI-STALE-SECRET-HASH, BFQ-227, RT-CI-FIXTURES-8896 |
@@ -176,6 +176,10 @@ The register's `§1` vs `§1b` distinction, carried as `ships_to_operators_today
 - **BFQ-248** BF-248 - API v3 history continuation keeps records that share the page boundary's stamp
 - **BFQ-247** BF-247 - preserve treatment history across parallel read orders
 - **ADV-SOCKET-READONLY** adv/qc7h-1600 - socket update, unset and remove honour the read-only flag (BF-250, GHSA-qc7h)
+- **ADV-STATUS-SECRETS** adv/secrets-1600 - websocket status filters settings as REST does (BF-251, GHSA-9f89, GHSA-2cmq)
+- **ADV-SOCKET-AUTHORITY** adv/l2-1600 - sockets act on current permission; close at exp and on revocation (BF-252, GHSA-5hph, GHSA-2v64)
+- **ADV-DDATA-SCOPE** adv/ddata-1600 - /api/v2/ddata withholds collections the caller cannot read (BF-253, GHSA-pr23)
+- **ADV-PUSHOVER-LOGS** adv/l5-1600 - Pushover receipts and recipient keys kept out of server logs (BF-254, GHSA-qf7p)
 
 ---
 
@@ -2854,7 +2858,7 @@ that costs.
 
 ## Open backfix-register entries
 
-`parcel: register-open` &mdash; 173 items
+`parcel: register-open` &mdash; 177 items
 
 The §1 / §1b distinction is preserved in `ships_to_operators_today`. That
 distinction is the only thing that makes the register mean anything - widening
@@ -3035,6 +3039,10 @@ distinction is the only thing that makes the register mean anything - widening
 | `BFQ-248` | BF-248 - API v3 history continuation keeps records that share the page boundary's stamp | `gate-not-met` | `codex/v3-history-continuation-20261124` | patch | 1 run |
 | `BFQ-247` | BF-247 - preserve treatment history across parallel read orders | `in-progress` | `codex/shared-loader-order-20261123` | patch | 1 run |
 | `ADV-SOCKET-READONLY` | adv/qc7h-1600 - socket update, unset and remove honour the read-only flag (BF-250, GHSA-qc7h) | `ready-to-push` | `adv/qc7h-1600` | patch | 0 run + 1 no-gate |
+| `ADV-STATUS-SECRETS` | adv/secrets-1600 - websocket status filters settings as REST does (BF-251, GHSA-9f89, GHSA-2cmq) | `ready-to-push` | `adv/secrets-1600` | patch | 0 run + 1 no-gate |
+| `ADV-SOCKET-AUTHORITY` | adv/l2-1600 - sockets act on current permission; close at exp and on revocation (BF-252, GHSA-5hph, GHSA-2v64) | `ready-to-push` | `adv/l2-1600` | minor | 0 run + 1 no-gate |
+| `ADV-DDATA-SCOPE` | adv/ddata-1600 - /api/v2/ddata withholds collections the caller cannot read (BF-253, GHSA-pr23) | `ready-to-push` | `adv/ddata-1600` | patch | 0 run + 1 no-gate |
+| `ADV-PUSHOVER-LOGS` | adv/l5-1600 - Pushover receipts and recipient keys kept out of server logs (BF-254, GHSA-qf7p) | `ready-to-push` | `adv/l5-1600` | patch | 0 run + 1 no-gate |
 
 ### `BFQ-91` &mdash; BF-91 - connector capture mode cannot find trace-axios for two sources
 
@@ -8666,6 +8674,126 @@ distinction is the only thing that makes the register mean anything - widening
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
 **Notes.** Brief: /mnt/data/nightscout-workspace/artifacts/handoffs/BRIEF- ADV-1600-20261205.md (local). Disclosure: live on 15.0.9, so mechanism only in this repository until a release with the fix ships and the advisory is published.
+
+### `ADV-STATUS-SECRETS` &mdash; adv/secrets-1600 - websocket status filters settings as REST does (BF-251, GHSA-9f89, GHSA-2cmq)
+
+| | |
+|---|---|
+| state (claimed) | `ready-to-push` |
+| repo | `cgm-remote-monitor` |
+| branch | `adv/secrets-1600` |
+| base | `official/dev@79144cbd0` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/crm-adv-secrets-1600` |
+| semver | `patch` |
+| review | maintainer, plus one reviewer who has not merged their own work here |
+| ships to operators today | **yes** |
+| register | `BF-251` |
+
+**Blast radius.** 1 commit 6ce8f3248, 4 files, +138/-5: lib/server/client-settings.js (new), lib/server/websocket.js, lib/api/status.js, one test file. REST output unchanged.
+
+**What an operator sees.** Some private settings, such as the key Loop uses to send push notifications, could be read by anyone viewing the site's live connection, even though the site's status page already hid them. After this fix the live connection hides them too. If you use Loop push notifications, your setup does not change.
+
+**Why `patch`.** The socket status stops carrying keys the REST status already withholds; no setting or route changes.
+
+**Gates.**
+
+- **NO GATE** &mdash; The instrument is tests/websocket.status-secrets.test.js on the branch (0/2 with a pass-through helper, 2/2 restored). A gate reading official/dev is added when the branch merges.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** Brief and lane record: /mnt/data/nightscout- workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md and HANDOFF- ADV-1600-20261205.md (local). The advisory has no private fork yet; the maintainer creates one before pushing. Mechanism only until a release with the fix ships and the advisory is published.
+
+### `ADV-SOCKET-AUTHORITY` &mdash; adv/l2-1600 - sockets act on current permission; close at exp and on revocation (BF-252, GHSA-5hph, GHSA-2v64)
+
+| | |
+|---|---|
+| state (claimed) | `ready-to-push` |
+| repo | `cgm-remote-monitor` |
+| branch | `adv/l2-1600` |
+| base | `official/dev@79144cbd0` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/crm-adv-l2-1600` |
+| semver | `minor` |
+| review | maintainer, plus one reviewer who has not merged their own work here |
+| ships to operators today | **yes** |
+| register | `BF-252` |
+
+**Blast radius.** 1 commit a29b3c546, 11 files, +617/-95: lib/server/socket-authority.js (new), lib/authorization/index.js (recheck shares resolve's credential decision), lib/server/websocket.js, lib/api3/alarmSocket.js, lib/api3/storageSocket.js, tests. Auto-merges with adv/qc7h-1600 (trial merge); combination untested until the candidate.
+
+**What an operator sees.** When an administrator removes someone's access, or a login token expires, an app that was already connected kept receiving data and could still acknowledge alarms until it reconnected. After this fix those actions stop at once, and live data stops within about 30 seconds. Apps whose access is still valid reconnect by themselves without the user doing anything.
+
+**Why `minor`.** Socket connections are closed at token expiry and on revocation; inbound commands are refused when permission was withdrawn. No setting added.
+
+**Gates.**
+
+- **NO GATE** &mdash; The instrument is tests/socket-authority.revocation.test.js on the branch: six red controls each fail; 6 passing restored. A gate reading official/dev is added when the branch merges.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** Brief and lane record: /mnt/data/nightscout- workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md and HANDOFF- ADV-1600-20261205.md (local). The advisory has no private fork yet; the maintainer creates one before pushing. Mechanism only until a release with the fix ships and the advisory is published.
+
+### `ADV-DDATA-SCOPE` &mdash; adv/ddata-1600 - /api/v2/ddata withholds collections the caller cannot read (BF-253, GHSA-pr23)
+
+| | |
+|---|---|
+| state (claimed) | `ready-to-push` |
+| repo | `cgm-remote-monitor` |
+| branch | `adv/ddata-1600` |
+| base | `official/dev@79144cbd0` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/crm-adv-ddata-1600` |
+| semver | `patch` |
+| review | maintainer, plus one reviewer who has not merged their own work here |
+| ships to operators today | **yes** |
+| register | `BF-253` |
+
+**Blast radius.** 1 commit abb66d8c6, 2 files, +92/-2: lib/data/endpoints.js, tests/data.ddata- at.test.js. dbstats stays in the bundle (maintainer question).
+
+**What an operator sees.** _Nothing. No operator-visible change._
+
+**Why `patch`.** A token scoped to entries and treatments receives empty lists for profiles, device status, food and activity; full-read callers see no change.
+
+**Gates.**
+
+- **NO GATE** &mdash; The instrument is tests/data.ddata-at.test.js on the branch (2 failing with the step removed, 10 passing restored). A gate reading official/dev is added when the branch merges.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** Brief and lane record: /mnt/data/nightscout- workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md and HANDOFF- ADV-1600-20261205.md (local). The advisory has no private fork yet; the maintainer creates one before pushing. Mechanism only until a release with the fix ships and the advisory is published.
+
+### `ADV-PUSHOVER-LOGS` &mdash; adv/l5-1600 - Pushover receipts and recipient keys kept out of server logs (BF-254, GHSA-qf7p)
+
+| | |
+|---|---|
+| state (claimed) | `ready-to-push` |
+| repo | `cgm-remote-monitor` |
+| branch | `adv/l5-1600` |
+| base | `official/dev@79144cbd0` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/crm-adv-l5-1600` |
+| semver | `patch` |
+| review | maintainer, plus one reviewer who has not merged their own work here |
+| ships to operators today | **yes** |
+| register | `BF-254` |
+
+**Blast radius.** 1 commit 856caf1b0, 3 files, +95/-7: lib/server/pushnotify.js, lib/plugins/pushover.js, tests/pushover-log-redaction.test.js. Ack matching unchanged.
+
+**What an operator sees.** _Nothing. No operator-visible change._
+
+**Why `patch`.** Log lines only; no behaviour change.
+
+**Gates.**
+
+- **NO GATE** &mdash; The instrument is tests/pushover-log-redaction.test.js on the branch (0/2 with lib at base, 2/2 restored). A gate reading official/dev is added when the branch merges.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** Brief and lane record: /mnt/data/nightscout- workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md and HANDOFF- ADV-1600-20261205.md (local). The advisory has no private fork yet; the maintainer creates one before pushing. Mechanism only until a release with the fix ships and the advisory is published.
 
 ---
 

@@ -16,10 +16,10 @@ this page come from the [work queue](../../queue/README.md).*
 
 | horizon | parcels | items | claimed `not-started` | claimed waiting on a person |
 |---|---|---:|---:|---:|
-| **Remedial** | `phase0`, `register-open`, `docs-truth` | 214 | 42 | 9 |
+| **Remedial** | `phase0`, `register-open`, `docs-truth` | 218 | 42 | 13 |
 | **Modernization** | `release-train` | 55 | 8 | 2 |
 | **Multitenant** | `tenancy`, `platform` | 180 | 44 | 25 |
-| | **total** | **451** | **94** | **36** |
+| | **total** | **455** | **94** | **40** |
 
 <!-- END GENERATED: horizons -->
 
@@ -39,8 +39,12 @@ cover several defect IDs. The affected versions and evidence are in the
 |---|---|---|
 | `ADV-ALARM` | `released` | GHSA-8849 - /alarm broadcasts to the whole namespace (BF-75, BF-76) |
 | `ADV-CONFIG` | `needs-decision` | The readable-by-world warning, the careportal role, and the two settings behind both (BF-7 |
+| `ADV-DDATA-SCOPE` | `ready-to-push` | adv/ddata-1600 - /api/v2/ddata withholds collections the caller cannot read (BF-253, GHSA- |
+| `ADV-PUSHOVER-LOGS` | `ready-to-push` | adv/l5-1600 - Pushover receipts and recipient keys kept out of server logs (BF-254, GHSA-q |
 | `ADV-RETRO` | `released` | GHSA-gjhc - loadRetro serves devicestatus to any socket (BF-79) |
+| `ADV-SOCKET-AUTHORITY` | `ready-to-push` | adv/l2-1600 - sockets act on current permission; close at exp and on revocation (BF-252, G |
 | `ADV-SOCKET-READONLY` | `ready-to-push` | adv/qc7h-1600 - socket update, unset and remove honour the read-only flag (BF-250, GHSA-qc |
+| `ADV-STATUS-SECRETS` | `ready-to-push` | adv/secrets-1600 - websocket status filters settings as REST does (BF-251, GHSA-9f89, GHSA |
 | `ADV-XSS-META` | `needs-decision` | GHSA-5mrq + GHSA-mjp4 - both closed in 15.0.8; metadata is wrong (BF-73, BF-74) |
 | `BFQ-04` | `released` | BF-04 - the v1 operator allowlist - superseded by P0-K |
 | `BFQ-09` | `merged-upstream` | BF-09 - socket dedup truthiness skips a falsy value |
@@ -169,7 +173,7 @@ An item marked `in-flight-upstream` has been handed to upstream. An item marked
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `phase0` | 3 |  |  |  |  |  |  | 18 |  | 1 |  |  |  | **22** |
 | `release-train` | 8 | 2 | 1 |  |  |  | 22 | 15 | 2 | 1 |  |  | 4 | **55** |
-| `register-open` | 32 | 5 | 2 | 4 | 6 |  | 56 | 58 | 5 |  |  | 5 |  | **173** |
+| `register-open` | 32 | 5 | 2 | 8 | 6 |  | 56 | 58 | 5 |  |  | 5 |  | **177** |
 | `tenancy` | 36 | 35 |  |  | 8 | 23 | 6 |  |  | 10 | 1 | 16 | 7 | **142** |
 | `docs-truth` | 7 |  | 1 |  |  |  |  |  |  | 11 |  |  |  | **19** |
 | `backfix2` |  |  |  |  |  |  |  | 2 |  |  |  |  |  | **2** |
@@ -189,14 +193,14 @@ or release image. The release record identifies the tag available to operators.
 
 | the item is waiting for | items | share |
 |---|---:|---:|
-| Maintainer | 409 | 91% |
+| Maintainer | 409 | 90% |
 | SECURITY reviewer | 17 | 4% |
-| Maintainer + a second human | 11 | 2% |
+| Maintainer + a second human | 15 | 3% |
 | SAFETY reviewer | 6 | 1% |
 | Unassigned | 3 | 1% |
 | Whoever edits it next | 3 | 1% |
 | Upstream reviewers | 2 | 0% |
-| **total** | **451** | |
+| **total** | **455** | |
 
 <!-- END GENERATED: reviewer-load -->
 
