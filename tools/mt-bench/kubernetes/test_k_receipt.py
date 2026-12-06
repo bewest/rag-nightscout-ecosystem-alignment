@@ -413,6 +413,32 @@ class RunVerdict(unittest.TestCase):
             k_receipt.collected(self.attempt, {'name': 'c'}, local=k_receipt.no_prometheus)
 
 
+class MissingFromSeal(unittest.TestCase):
+    """SOAK s6 (maintainer, 2026-12-06): a file collect left out because it failed its seal is absent and named; the
+    receipt is built from the rest, and every other sealed file is still checked."""
+    def test_regression_a_file_named_missing_from_seal_is_skipped_and_reported(self):
+        with tempfile.TemporaryDirectory() as d:
+            attempt = Path(d) / 'one' / 'attempt-1'
+            files = attempt / 'files'
+            put(files / 'runtime/packet/load/kept.json', {'x': 1})
+            put(files / 'runtime/packet/load/statements.jsonl', {'y': 2})
+            listed = [p for p in files.rglob('*') if p.is_file()]
+            put(attempt / 'SEAL.json', {'status': 'UNMEASURED', 'files': {
+                str(p.relative_to(files)): {'bytes': p.stat().st_size, 'sha256': k_receipt.sha256(p)} for p in listed}})
+            (files / 'runtime/packet/load/statements.jsonl').unlink()
+            with self.assertRaisesRegex(ValueError, 'SEAL_MISMATCH:runtime/packet/load/statements.jsonl'):
+                k_receipt.verify_seal(attempt)      # not named: still a mismatch
+            put(Path(d) / 'one' / 'attempt-1.seal-check.json', {'verified': False, 'code': 'PACKET_FILE_ALTERED',
+                                                                'missingFromSeal': ['runtime/packet/load/statements.jsonl']})
+            seal = k_receipt.verify_seal(attempt)
+            self.assertEqual(seal['missingFromSeal'], ['runtime/packet/load/statements.jsonl'])
+            self.assertIn('  signal missingFromSeal runtime/packet/load/statements.jsonl: failed its seal at collect, not kept; '
+                          'signals reading it are UNMEASURED', k_receipt.lines({'verdict': 'UNMEASURED', 'points': [], 'seal': seal}))
+            (files / 'runtime/packet/load/kept.json').write_text('{"x": 2}')
+            with self.assertRaisesRegex(ValueError, 'SEAL_MISMATCH:runtime/packet/load/kept.json'):
+                k_receipt.verify_seal(attempt)      # every other file is still checked
+
+
 class DeliveredFrameClockBound(unittest.TestCase):
     """LATE-FRAME (2026-12-04): the receipt re-joins the delivered rows with the run's measured clock bound."""
     def test_the_receipt_join_allows_the_measured_bound_and_without_one_reads_the_in_run_rows(self):

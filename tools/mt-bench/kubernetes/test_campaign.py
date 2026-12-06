@@ -328,23 +328,19 @@ class Collect(Base):
         self.assertEqual(json.loads((self.tmp / 'out/one/attempt-1/files/result.json').read_text())['verdict'], 'PASS')
         self.assertTrue((self.tmp / 'out/campaign.json').is_file())
 
-    def test_an_altered_object_fails_verification_and_nothing_of_it_is_deleted(self):
+    # An altered object no longer fails the whole attempt (maintainer, SOAK s6 2026-12-06): the old
+    # test_an_altered_object_fails_verification_and_nothing_of_it_is_deleted encoded the retired rule and is replaced.
+    def test_regression_an_object_that_fails_its_seal_is_left_out_named_and_the_rest_is_collected(self):
         self.finished('one', tamper=True)
-        before = dict(self.store.objects)
         report = campaign.collect(self.store, 'c1', self.tmp / 'out')
-        self.assertEqual(report['failures']['one'][0]['code'], 'PACKET_FILE_ALTERED')
-        self.assertEqual(self.store.objects, before)
-        self.assertEqual(self.store.deleted, [])
-        self.assertFalse((self.tmp / 'out/one/attempt-1').exists())
-
-    def test_regression_an_object_that_fails_its_seal_sha256_is_not_kept_and_the_check_is_recorded(self):
-        # SOAK s6 2026-12-06: an 860 MB object assembled from ranged continuations; its seal sha256 is the integrity check.
-        self.finished('one', tamper=True)
-        campaign.collect(self.store, 'c1', self.tmp / 'out')
-        self.assertFalse((self.tmp / 'out/one/attempt-1.partial/files/result.json').exists())
+        self.assertEqual((report['collected'], report['failures']), ({'one': 'scored'}, {}))
+        self.assertEqual(report['missingFromSeal'], {'one': {1: ['result.json']}})
+        self.assertFalse((self.tmp / 'out/one/attempt-1/files/result.json').exists())
+        self.assertTrue((self.tmp / 'out/one/attempt-1/SEAL.json').is_file())
         check = json.loads((self.tmp / 'out/one/attempt-1.seal-check.json').read_text())
-        self.assertEqual((check['verified'], check['code'], check['files']), (False, 'PACKET_FILE_ALTERED', ['result.json']))
+        self.assertEqual((check['verified'], check['code'], check['missingFromSeal']), (False, 'PACKET_FILE_ALTERED', ['result.json']))
         self.assertIn('sha256', check['check'])
+        self.assertEqual(self.store.objects, {})
 
     def test_a_verified_attempt_records_its_seal_check(self):
         self.finished('one')
