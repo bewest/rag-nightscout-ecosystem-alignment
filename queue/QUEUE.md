@@ -31,18 +31,18 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 
 | | count |
 |---|---|
-| items | 450 |
+| items | 451 |
 | runnable gates | 462 |
-| explicit `no-gate:` markers | 445 |
+| explicit `no-gate:` markers | 446 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 445 of the 907 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 446 of the 908 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
 | state | n | ids |
 |---|---|---|
 | `not-started` | 94 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, BFQ-242, BFQ-243, BFQ-244, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-DS-HISTORY, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, MT-R6-D1, MT-R6-D2, MT-R6-SCALING, MT-R6-MEASUREMENT-FOLLOWUP |
-| `in-progress` | 44 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, ARCH-SEAM-CONTRACT, ARCH-SEAM-COMPOSE, ARCH-SEAM-CONSOLIDATE, ST-VIEWS-PROFILE, ARCH-DERIVED-FRAME, MT-ENDPOINT-TRANSPORT, MT-API-FIXED-ROSTER, DEPLOY-TREE-HOME, DEPLOY-VAULT-AGENT, MT-BENCH-BASELINE, MT-REALTIME-SHARDING, MT-SCALE-UNBOUND, MT-EVALUATOR-PARTITION, DEPLOY-K8S-BINDING, MT-CAPACITY-FIXES, MT-TENANT-REGISTRY, MT-TENANT-LIVE-ADD, MT-REALTIME-SOCKET-CAP, MT-AUTHZ-COST, MT-D6-SLOT-READER, BFQ-247, LMOVE-CRED-IMPORT, LMOVE-CONTROLLER, LMOVE-COMPARATOR, LMOVE-EDGE-REF, LMOVE-SETTINGS, LMOVE-VENDOR-SOURCES, MT-R4-EV-FRAME, MT-R4-EV-DS-COPY, MT-R4-EV-SWITCHES, MT-R5-DELTA, MT-R5-K5-HARNESS |
+| `in-progress` | 45 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, ARCH-SEAM-CONTRACT, ARCH-SEAM-COMPOSE, ARCH-SEAM-CONSOLIDATE, ST-VIEWS-PROFILE, ARCH-DERIVED-FRAME, MT-ENDPOINT-TRANSPORT, MT-API-FIXED-ROSTER, DEPLOY-TREE-HOME, DEPLOY-VAULT-AGENT, MT-BENCH-BASELINE, MT-REALTIME-SHARDING, MT-SCALE-UNBOUND, MT-EVALUATOR-PARTITION, DEPLOY-K8S-BINDING, MT-CAPACITY-FIXES, MT-TENANT-REGISTRY, MT-TENANT-LIVE-ADD, MT-REALTIME-SOCKET-CAP, MT-AUTHZ-COST, MT-D6-SLOT-READER, BFQ-247, LMOVE-CRED-IMPORT, LMOVE-CONTROLLER, LMOVE-COMPARATOR, LMOVE-EDGE-REF, LMOVE-SETTINGS, LMOVE-VENDOR-SOURCES, MT-R4-EV-FRAME, MT-R4-EV-DS-COPY, MT-R4-EV-SWITCHES, MT-R5-DELTA, MT-R5-K5-HARNESS, ADV-SOCKET-READONLY |
 | `gate-not-met` | 4 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR, BFQ-248 |
 | `ready-to-push` | 3 | WS-LAB, BFQ-241, BFQ-246 |
 | `blocked` | 14 | T31-REM, T33-REM, A7A-GATE, ID-VALIDATE, ID-V1-LOOKUP, BFQ-72, BFQ-52, BFQ-66, BFQ-154, BFQ-161, BFQ-164, BFQ-245, MT-R5-K5, MT-R5-PAID-3K |
@@ -175,6 +175,7 @@ The register's `§1` vs `§1b` distinction, carried as `ships_to_operators_today
 - **BFQ-246** BF-246 - linear mergeProcessSort in the shared dataloader (16.0.0)
 - **BFQ-248** BF-248 - API v3 history continuation keeps records that share the page boundary's stamp
 - **BFQ-247** BF-247 - preserve treatment history across parallel read orders
+- **ADV-SOCKET-READONLY** adv/qc7h-1600 - socket update, unset and remove honour the read-only flag (BF-250, GHSA-qc7h)
 
 ---
 
@@ -2853,7 +2854,7 @@ that costs.
 
 ## Open backfix-register entries
 
-`parcel: register-open` &mdash; 172 items
+`parcel: register-open` &mdash; 173 items
 
 The §1 / §1b distinction is preserved in `ships_to_operators_today`. That
 distinction is the only thing that makes the register mean anything - widening
@@ -3033,6 +3034,7 @@ distinction is the only thing that makes the register mean anything - widening
 | `BFQ-246` | BF-246 - linear mergeProcessSort in the shared dataloader (16.0.0) | `ready-to-push` | `claude/bf-246-dataloader-merge-linear` | patch | 1 run |
 | `BFQ-248` | BF-248 - API v3 history continuation keeps records that share the page boundary's stamp | `gate-not-met` | `codex/v3-history-continuation-20261124` | patch | 1 run |
 | `BFQ-247` | BF-247 - preserve treatment history across parallel read orders | `in-progress` | `codex/shared-loader-order-20261123` | patch | 1 run |
+| `ADV-SOCKET-READONLY` | adv/qc7h-1600 - socket update, unset and remove honour the read-only flag (BF-250, GHSA-qc7h) | `in-progress` | `adv/qc7h-1600` | patch | 0 run + 1 no-gate |
 
 ### `BFQ-91` &mdash; BF-91 - connector capture mode cannot find trace-axios for two sources
 
@@ -8634,6 +8636,36 @@ distinction is the only thing that makes the register mean anything - widening
 - `docs/30-design/tenancy/execution-log.md`
 
 **Notes.** Fixed at 43f9ae804. Next integration is by the join owner. The active capacity campaign uses its own frozen image. Single-site publication remains with the maintainer.
+
+### `ADV-SOCKET-READONLY` &mdash; adv/qc7h-1600 - socket update, unset and remove honour the read-only flag (BF-250, GHSA-qc7h)
+
+| | |
+|---|---|
+| state (claimed) | `in-progress` |
+| repo | `cgm-remote-monitor` |
+| branch | `adv/qc7h-1600` |
+| base | `official/dev@79144cbd0` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/crm-adv-qc7h-1600` |
+| semver | `patch` |
+| review | maintainer, plus one reviewer who has not merged their own work here |
+| ships to operators today | **yes** |
+| register | `BF-250` |
+
+**Blast radius.** Not yet measured. Expected: lib/server/websocket.js (or the socket write step it calls), a shared read-only predicate used by API v3 and the socket, and one test file. The reporter's patch on the advisory's private fork (PR 1, base master) is the starting point; only its read-only half is new on dev, because ID-Q3 already covers edits of deleted records.
+
+**What an operator sees.** Records that an app has locked against changes could still be changed or removed through the live connection by someone with write access. After this fix the live connection refuses those changes, as the REST API already does. Nothing changes for records that are not locked.
+
+**Why `patch`.** A socket write to a locked record is refused instead of applied; no setting, field or route is added.
+
+**Gates.**
+
+- **NO GATE** &mdash; The lane builds the gate: a unit test on the socket handlers that fails with the guard removed, then a static gate in tools/queue/gates/ reading the branch head.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** Brief: /mnt/data/nightscout-workspace/artifacts/handoffs/BRIEF- ADV-1600-20261205.md (local). Disclosure: live on 15.0.9, so mechanism only in this repository until a release with the fix ships and the advisory is published.
 
 ---
 

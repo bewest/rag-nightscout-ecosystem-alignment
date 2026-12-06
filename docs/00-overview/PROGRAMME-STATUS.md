@@ -16,10 +16,10 @@ this page come from the [work queue](../../queue/README.md).*
 
 | horizon | parcels | items | claimed `not-started` | claimed waiting on a person |
 |---|---|---:|---:|---:|
-| **Remedial** | `phase0`, `register-open`, `docs-truth` | 213 | 42 | 8 |
+| **Remedial** | `phase0`, `register-open`, `docs-truth` | 214 | 42 | 8 |
 | **Modernization** | `release-train` | 55 | 8 | 2 |
 | **Multitenant** | `tenancy`, `platform` | 180 | 44 | 25 |
-| | **total** | **450** | **94** | **35** |
+| | **total** | **451** | **94** | **35** |
 
 <!-- END GENERATED: horizons -->
 
@@ -40,6 +40,7 @@ cover several defect IDs. The affected versions and evidence are in the
 | `ADV-ALARM` | `released` | GHSA-8849 - /alarm broadcasts to the whole namespace (BF-75, BF-76) |
 | `ADV-CONFIG` | `needs-decision` | The readable-by-world warning, the careportal role, and the two settings behind both (BF-7 |
 | `ADV-RETRO` | `released` | GHSA-gjhc - loadRetro serves devicestatus to any socket (BF-79) |
+| `ADV-SOCKET-READONLY` | `in-progress` | adv/qc7h-1600 - socket update, unset and remove honour the read-only flag (BF-250, GHSA-qc |
 | `ADV-XSS-META` | `needs-decision` | GHSA-5mrq + GHSA-mjp4 - both closed in 15.0.8; metadata is wrong (BF-73, BF-74) |
 | `BFQ-04` | `released` | BF-04 - the v1 operator allowlist - superseded by P0-K |
 | `BFQ-09` | `merged-upstream` | BF-09 - socket dedup truthiness skips a falsy value |
@@ -168,7 +169,7 @@ An item marked `in-flight-upstream` has been handed to upstream. An item marked
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `phase0` | 3 |  |  |  |  |  |  | 18 |  | 1 |  |  |  | **22** |
 | `release-train` | 8 | 2 | 1 |  |  |  | 22 | 15 | 2 | 1 |  |  | 4 | **55** |
-| `register-open` | 32 | 5 | 2 | 3 | 6 |  | 56 | 58 | 5 |  |  | 5 |  | **172** |
+| `register-open` | 32 | 6 | 2 | 3 | 6 |  | 56 | 58 | 5 |  |  | 5 |  | **173** |
 | `tenancy` | 36 | 35 |  |  | 8 | 23 | 6 |  |  | 10 | 1 | 16 | 7 | **142** |
 | `docs-truth` | 7 |  | 1 |  |  |  |  |  |  | 11 |  |  |  | **19** |
 | `backfix2` |  |  |  |  |  |  |  | 2 |  |  |  |  |  | **2** |
@@ -190,12 +191,12 @@ or release image. The release record identifies the tag available to operators.
 |---|---:|---:|
 | Maintainer | 409 | 91% |
 | SECURITY reviewer | 17 | 4% |
-| Maintainer + a second human | 10 | 2% |
+| Maintainer + a second human | 11 | 2% |
 | SAFETY reviewer | 6 | 1% |
 | Unassigned | 3 | 1% |
 | Whoever edits it next | 3 | 1% |
 | Upstream reviewers | 2 | 0% |
-| **total** | **450** | |
+| **total** | **451** | |
 
 <!-- END GENERATED: reviewer-load -->
 

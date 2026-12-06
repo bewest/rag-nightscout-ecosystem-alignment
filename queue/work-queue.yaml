@@ -28752,3 +28752,43 @@ items:
       - docs/30-design/tenancy/execution-log.md
     notes: >
       Contracts: C5(1), C5(2). Recorded as the round-6 list in the execution log.
+  - id: ADV-SOCKET-READONLY
+    title: "adv/qc7h-1600 - socket update, unset and remove honour the read-only flag (BF-250, GHSA-qc7h)"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: adv/qc7h-1600
+    base: official/dev@79144cbd0
+    worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/crm-adv-qc7h-1600
+    state: in-progress
+    blast_radius: >
+      Not yet measured. Expected: lib/server/websocket.js (or the socket
+      write step it calls), a shared read-only predicate used by API v3 and
+      the socket, and one test file. The reporter's patch on the advisory's
+      private fork (PR 1, base master) is the starting point; only its
+      read-only half is new on dev, because ID-Q3 already covers edits of
+      deleted records.
+    review: maintainer, plus one reviewer who has not merged their own work here
+    operator_visible: >
+      Records that an app has locked against changes could still be changed
+      or removed through the live connection by someone with write access.
+      After this fix the live connection refuses those changes, as the REST
+      API already does. Nothing changes for records that are not locked.
+    semver: patch
+    semver_reason: >
+      A socket write to a locked record is refused instead of applied; no
+      setting, field or route is added.
+    ships_to_operators_today: true
+    register: [BF-250]
+    gates:
+      - no-gate: >
+          The lane builds the gate: a unit test on the socket handlers that
+          fails with the guard removed, then a static gate in
+          tools/queue/gates/ reading the branch head.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      Brief: /mnt/data/nightscout-workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md
+      (local). Disclosure: live on 15.0.9, so mechanism only in this
+      repository until a release with the fix ships and the advisory is
+      published.
