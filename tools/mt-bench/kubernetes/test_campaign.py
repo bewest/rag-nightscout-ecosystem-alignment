@@ -569,12 +569,14 @@ class StoreOutage(Base):
 
 
 class BrokenRead(unittest.TestCase):
-    """The workstation's collect reads large objects through a port-forward that can cut one stream and stay alive
-    (SOAK s6, 2026-12-06: IncompleteRead at 850,919,453 bytes); the read is asked again with the one back-off."""
+    """The workstation's collect reads large objects through a port-forward that can cut a stream and stay alive (SOAK
+    s6, 2026-12-06: every read of one 860 MB object broke off at 825-851 MB, six times). A cut body is continued with a
+    Range request from the cut and appended; the assembled object is checked against its length and its MD5 ETag."""
+    OBJECT = bytes(range(256)) * 2 + b'tail' * 22   # 600 bytes
 
     class Answer:
-        def __init__(self, body, cut=None):
-            self.status, self.body, self.cut = 200, body, cut
+        def __init__(self, status, body, headers, cap):
+            self.status, self.body, self.headers, self.cap = status, body, headers, cap
 
         def __enter__(self):
             return self
@@ -583,43 +585,61 @@ class BrokenRead(unittest.TestCase):
             return False
 
         def read(self):
-            if self.cut is not None:
-                raise self.cut
+            import http.client
+            if self.cap is not None and len(self.body) > self.cap:
+                raise http.client.IncompleteRead(self.body[:self.cap], len(self.body) - self.cap)
             return self.body
 
-    def store(self, failures, tries=None):
-        import http.client
+    def store(self, failures=(), tries=None, cap=None, etag=None, ranges=True):
+        """A store serving OBJECT. `cap`: every answer's body breaks off after that many bytes (the s6 shape);
+        `failures`: per request, 'reset' or 'refused' before any answer; `ranges` False: Range is ignored."""
+        import hashlib
         import urllib.error
-        self.methods, self.pauses = [], []
+        self.asked, self.pauses = [], []
         failures = list(failures)
+        tag = etag or hashlib.md5(self.OBJECT).hexdigest()
 
         def opener(req, timeout=None):
-            self.methods.append(req.get_method())
+            wanted = req.get_header('Range')
+            self.asked.append((req.get_method(), wanted))
             kind = failures.pop(0) if failures else None
             if kind == 'reset':
                 raise urllib.error.URLError(ConnectionResetError(104, 'Connection reset by peer'))
-            if kind == 'cut':
-                return self.Answer(b'', http.client.IncompleteRead(b'x' * 5, 7))
             if kind == 'refused':
                 raise urllib.error.URLError(ConnectionRefusedError(111, 'Connection refused'))
-            return self.Answer(b'whole object')
+            start = int(wanted.split('=')[1].rstrip('-')) if wanted and ranges else 0
+            headers = {'ETag': '"%s"' % tag}
+            if start:
+                headers['Content-Range'] = 'bytes %d-%d/%d' % (start, len(self.OBJECT) - 1, len(self.OBJECT))
+            return self.Answer(206 if start else 200, self.OBJECT[start:], headers, cap)
         store = evidence_store.Store('http://127.0.0.1:1', 'b', 'k', 's', opener=opener)
         if tries is not None:   # as `campaign.py collect` sets it on the store it builds
             store.read_tries, store.sleep = tries, self.pauses.append
         return store
 
-    def test_regression_a_cut_body_or_a_reset_is_read_again_with_the_one_back_off(self):
-        store = self.store(['cut', 'reset', 'cut'], tries=5)
-        self.assertEqual(store.get('big'), b'whole object')
-        self.assertEqual((self.methods, self.pauses), (['GET'] * 4, [10, 20, 40]))
+    def test_regression_a_body_cut_every_time_is_continued_from_the_cut_and_assembled(self):
+        store = self.store(cap=100, tries=campaign.COLLECT_READ_TRIES)
+        self.assertEqual(store.get('big'), self.OBJECT)
+        self.assertEqual(self.asked, [('GET', None)] + [('GET', 'bytes=%d-' % n) for n in range(100, 600, 100)])
+        self.assertEqual(self.pauses, [])   # a continuation is not a retry: no back-off
 
-    def test_the_tries_are_bounded_and_the_last_failure_is_raised(self):
-        import http.client
-        store = self.store(['cut'] * 9, tries=campaign.COLLECT_READ_TRIES)
-        with self.assertRaises(http.client.IncompleteRead):
+    def test_a_reset_is_asked_again_with_the_one_back_off(self):
+        store = self.store(['reset', 'reset'], tries=campaign.COLLECT_READ_TRIES)
+        self.assertEqual(store.get('big'), self.OBJECT)
+        self.assertEqual(self.pauses, [10, 20])
+
+    def test_continuations_are_bounded_and_no_partial_object_is_returned(self):
+        store = self.store(cap=10, tries=campaign.COLLECT_READ_TRIES)
+        with self.assertRaisesRegex(evidence_store.StoreError, 'OBJECT_CUT'):
             store.get('big')
-        self.assertEqual(len(self.methods), campaign.COLLECT_READ_TRIES)
-        self.assertEqual(self.pauses, [10, 20, 40, 60])
+        self.assertEqual(len(self.asked), evidence_store.CONTINUATIONS + 1)
+
+    def test_an_assembled_object_that_does_not_match_its_etag_or_a_range_not_honoured_is_refused(self):
+        with self.assertRaisesRegex(evidence_store.StoreError, 'OBJECT_MD5'):
+            self.store(cap=100, tries=5, etag='0' * 32).get('big')
+        with self.assertRaisesRegex(evidence_store.StoreError, 'RANGE_NOT_CONTINUED'):
+            self.store(cap=100, tries=5, ranges=False).get('big')
+        self.assertEqual(self.store(cap=100, tries=5, etag='abc-3').get('big'), self.OBJECT)   # a multipart ETag: length only
 
     def test_a_write_a_refused_connection_and_the_default_store_are_never_retried(self):
         import http.client
@@ -630,10 +650,11 @@ class BrokenRead(unittest.TestCase):
         store = self.store(['refused'], tries=5)
         with self.assertRaises(urllib.error.URLError):
             store.get('k')         # no answer at all: the caller's forward restart, not a broken read
-        store = self.store(['cut'])
+        store = self.store(cap=100)
         with self.assertRaises(http.client.IncompleteRead):
-            store.get('k')         # the controller's store (Riding retries it) and every other caller: one try
+            store.get('k')         # the controller's store (Riding retries it) and every other caller: one plain try
         self.assertEqual(self.pauses, [])
+        self.assertEqual(self.asked, [('GET', None)])
 
     def test_collect_command_reads_with_the_collect_tries(self):
         seen = {}

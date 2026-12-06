@@ -29,6 +29,8 @@ NS = '{http://s3.amazonaws.com/doc/2006-03-01/}'
 # First and longest pause (doubling) after a failed store operation or tunnel attempt: the harness's one back-off, used
 # by the in-cluster controller here (Riding), by prepaid status polling and by rehearse.Forward.hold (prepaid.BACKOFF).
 BACKOFF = (10, 60)
+# Range continuations of one cut GET body (Store._whole), when read_tries > 1.
+CONTINUATIONS = 8
 
 
 class StoreError(RuntimeError):
@@ -174,6 +176,8 @@ class Store:
         pause = BACKOFF[0]
         for attempt in range(1, tries + 1):
             try:
+                if method == 'GET' and tries > 1:
+                    return self._whole(key, query, headers, bucket_level)
                 return self._request(method, key, query, body, headers, bucket_level)
             except Exception as error:
                 if attempt == tries or not broken_read(error):
@@ -181,7 +185,40 @@ class Store:
                 self.sleep(pause)
                 pause = min(BACKOFF[1], pause * 2)
 
-    def _request(self, method, key, query, body, headers, bucket_level):
+    def _whole(self, key, query, headers, bucket_level):
+        """GET whose body, when cut short, is continued with `Range: bytes=<got>-` and appended, at most CONTINUATIONS
+        times. The assembled object must have the first answer's length, each continuation must start at the cut
+        (Content-Range), and an ETag that is a plain MD5 must match; otherwise StoreError, never a partial object."""
+        got, total, etag, first = b'', None, None, None
+        for continuation in range(CONTINUATIONS + 1):
+            ask, answer = dict(headers or {}), {}
+            if got:
+                ask['range'] = 'bytes=%d-' % len(got)
+            try:
+                status, part = self._request('GET', key, query, b'', ask, bucket_level, answer)
+                cut = None
+            except http.client.IncompleteRead as error:
+                status, part, cut = answer.get('status'), error.partial, error
+            if not got:
+                first = status
+                etag = (answer.get('etag') or '').strip('"').lower()
+                total = len(part) + (cut.expected if cut is not None and cut.expected is not None else 0)
+            else:
+                start = (answer.get('content-range') or '').partition(' ')[2].partition('-')[0]
+                if status != 206 or start != str(len(got)):
+                    raise StoreError(status, 'RANGE_NOT_CONTINUED', 'Content-Range %r at %d' % (answer.get('content-range'), len(got)))
+            got += part
+            if cut is None:
+                break
+        else:
+            raise StoreError(None, 'OBJECT_CUT', '%d of %d bytes after %d continuations' % (len(got), total, CONTINUATIONS))
+        if len(got) != total:
+            raise StoreError(None, 'OBJECT_SIZE', '%d bytes, expected %d' % (len(got), total))
+        if len(etag) == 32 and all(c in '0123456789abcdef' for c in etag) and hashlib.md5(got).hexdigest() != etag:
+            raise StoreError(None, 'OBJECT_MD5', 'assembled object does not match its ETag')
+        return first, got
+
+    def _request(self, method, key, query, body, headers, bucket_level, answer=None):
         host, path = self._target('' if bucket_level else key)
         query = sorted((query or {}).items())
         canonical_query = '&'.join('%s=%s' % (_quote(k, ''), _quote(str(v), '')) for k, v in query)
@@ -204,6 +241,9 @@ class Store:
                                      headers={k: v for k, v in hdrs.items() if k != 'host'})
         try:
             with self.opener(req, timeout=self.timeout) as response:
+                if answer is not None:   # the status and headers, kept even when the body is cut short
+                    answer.update({k.lower(): v for k, v in (getattr(response, 'headers', None) or {}).items()})
+                    answer['status'] = response.status
                 return response.status, response.read()
         except urllib.error.HTTPError as error:
             raw = error.read()
