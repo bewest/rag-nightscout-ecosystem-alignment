@@ -39,6 +39,13 @@ def reference(value):
 # carries its pod template one level down, under spec.jobTemplate.
 POD_KINDS = ('Deployment','StatefulSet','Job','CronJob')
 
+# Kinds another object in the same stage refers to, created first. A campaign controller without `bind` makes the
+# apiserver read a RoleBinding's Role at creation, so a binding rendered before its Role is NotFound. The stable sort
+# keeps the render's order otherwise.
+REFERENCED_FIRST = ('ServiceAccount', 'Role', 'ClusterRole')
+def creation_order(items):
+    return sorted(items, key=lambda o: 0 if o.get('kind') in REFERENCED_FIRST else 1)
+
 def pod_spec(obj):
     spec = obj['spec']['jobTemplate']['spec'] if obj['kind'] == 'CronJob' else obj['spec']
     return spec['template']['spec']

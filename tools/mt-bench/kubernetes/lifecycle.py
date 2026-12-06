@@ -6,7 +6,7 @@ import base64, datetime as dt, hashlib, json, os, subprocess, sys, time, traceba
 import signal
 from contextlib import contextmanager
 from pathlib import Path
-from lifecycle_config import fixture_config, startup_preflight
+from lifecycle_config import creation_order, fixture_config, startup_preflight
 import frozen
 import kube_retry
 import producer_startup
@@ -98,7 +98,7 @@ def create(obj):
 def owned():
     cur=get('namespace',ns,False)
     assert cur and cur['metadata']['uid']==nsuid and cur['metadata']['labels']['nightscout.org/run-id']==rid
-def objects(stage):return read(d/'stages'/f'{stage}.json')['items']
+def objects(stage):return creation_order(read(d/'stages'/f'{stage}.json')['items'])
 startup_stages = ('foundation','stores','provision','private-admin','primer','serving')
 def step(stage):
     global current

@@ -7,6 +7,15 @@ from unittest.mock import patch
 import lifecycle_config as l
 
 class Lifecycle(unittest.TestCase):
+    def test_roles_are_created_before_the_bindings_that_name_them(self):
+        items=[{'kind':'Deployment','n':1},{'kind':'RoleBinding','n':2},{'kind':'Role','n':3},{'kind':'Service','n':4},
+               {'kind':'ServiceAccount','n':5}]
+        ordered=l.creation_order(items)
+        kinds=[o['kind'] for o in ordered]
+        self.assertLess(kinds.index('Role'),kinds.index('RoleBinding'))
+        self.assertLess(kinds.index('ServiceAccount'),kinds.index('RoleBinding'))
+        self.assertEqual([o['n'] for o in ordered if o['kind'] not in l.REFERENCED_FIRST],[1,2,4])
+
     def test_bound_inputs_refuse_allocation_preflight_and_stages_then_restore(self):
         with TemporaryDirectory() as tmp:
             p=Path(tmp);case=p/'any-tiny-case';case.mkdir();(case/'stages').mkdir()
