@@ -152,8 +152,11 @@ single-site MongoDB behaviour is unchanged.*
 7. **Readiness and connections:** a role is ready once its own dependencies are up; tenants warm in the background
    with bounded concurrency, and a misconfigured tenant fails alone and alerts. Realtime loads a tenant only while it
    has sockets, parks a socket for an unloaded tenant instead of refusing it, drops the tenant after a grace period, and
-   accepts the evaluator's alarm handoff for a tenant without loading it. The api's per-tenant state is a bounded LRU
-   cache: a cold tenant is built inline, not refused for being cold. Reconnects do not replay alarms; they return on
+   accepts the evaluator's alarm handoff for a tenant without loading it. The api builds its storage ports, v3
+   collections and legacy graph once per process; every storage call takes its tenant from the tenant-scope context at
+   query time, and a call with no tenant bound is refused (`TENANT_SCOPE_UNBOUND`) before any SQL. Its only per-tenant
+   state is the tenant's registry record (label keys, C3(4), and the last display environment), bounded by
+   `maxTenants`; an evicted record is re-read, never refused. Reconnects do not replay alarms; they return on
    the heartbeat. There is no per-process socket cap; each disconnect carries a cause code and a counter, sockets have
    an authorization deadline, and flood control belongs at the edge.
 8. **Alarms** are idempotent by content (digest, input checkpoint, identity) and repeat on the single-site heartbeat
