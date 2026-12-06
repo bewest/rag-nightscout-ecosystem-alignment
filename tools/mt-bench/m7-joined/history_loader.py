@@ -138,11 +138,7 @@ class StorageLoader:
         require(1 <= processes <= 16, 'LIMITS')
         container = api_container(project)
         script = SCRIPT.read_text()
-        # The loader's own api tenant-service cache (product knob, process-local): each tenant is visited
-        # once, so a small LRU bounds the loader's memory at any roster size.
-        cache = str(int(environ.get('S4_HISTORY_LOADER_TENANT_CACHE', 256)))
         commands = [['docker', 'exec', '-i', '-w', '/opt/app', '-e', 'NS_LOADER_WORKERS=' + str(workers),
-                     '-e', 'NS_POOL_API_TENANT_CACHE_MAX=' + cache,
                      '-e', 'NS_LOADER_API_PORT=' + str(18337 + k), '-e', 'NS_LOADER_INTERNAL_PORT=' + str(17101 + k),
                      container, 'node', '-e', script] for k in range(processes)]
         loader = cls(commands, receipt_path, environ)

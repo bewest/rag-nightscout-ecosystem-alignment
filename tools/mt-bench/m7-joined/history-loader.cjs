@@ -6,7 +6,7 @@
 // api role exactly as `nightscout multitenant api` does (lib/server/serve
 // start: configuration, operation window, readiness, write clock with the
 // writer-driven pending binding and its post-commit hint), on loopback
-// ephemeral listeners that nothing calls, and captures the tenant domain
+// ephemeral listeners that nothing calls, and captures the domain
 // services it builds. Each batch is then written through the shipping v1
 // domain function the POST handler calls (ctx.<collection>.create), inside
 // the same registry record, operation window and tenant scope a request
@@ -113,7 +113,7 @@ async function main () {
   // scope refusal a withdrawn admission raises (datastore probe lost under load): the HTTP seed resends
   // those, so the loader resends the batch as sent (a fresh copy: create() mutates its documents).
   const RETRYABLE = new Set(['STORAGE_TIMEOUT', 'STORAGE_BUSY', 'STORAGE_UNAVAILABLE', 'TENANT_ACTIVITY_UNAVAILABLE',
-    'LIFECYCLE_WINDOW_SUSPENDED', 'LIFECYCLE_WINDOW_SCOPE_INVALID', 'API_TENANT_BUILD_OVERLOADED', 'TENANT_WARMING']);
+    'LIFECYCLE_WINDOW_SUSPENDED', 'LIFECYCLE_WINDOW_SCOPE_INVALID', 'TENANT_WARMING']);
   const ATTEMPTS = Number(process.env.NS_LOADER_ATTEMPTS || 8);
   const retryCodes = {};
   async function loadTenant (tenant, batches) {
@@ -121,12 +121,16 @@ async function main () {
     while (next < batches.length) {
       try {
         await inTenant(tenant, async () => {
-          const service = await domains.prepareTenant(tenant);
+          await domains.prepareTenant(tenant);
+          // The api's per-process storage ports and frozen environment (they hold no tenant: each
+          // storage call reads its tenant from the scope bound above), through the api's own seam,
+          // socketContextFor, which returns them without building anything.
+          const shared = await domains.socketContextFor({ tenant, actor: { tenant } });
           // The raw POST path's request frame (preview-domains legacyRouter): a private bus, an empty
-          // raw cache and a lazy ddata; the storage ports are the tenant's own.
-          const ctx = { storagePorts: service.storagePorts, purifier: purifier({}, {}), bus: new EventEmitter(),
+          // raw cache and a lazy ddata.
+          const ctx = { storagePorts: shared.ctx.storagePorts, purifier: purifier({}, {}), bus: new EventEmitter(),
             cache: EMPTY_CACHE, ddata: createData() };
-          const graph = createLegacy({ env: service.env, ctx, domains: legacyNames });
+          const graph = createLegacy({ env: shared.env, ctx, domains: legacyNames });
           for (; next < batches.length; next++) {
             const { c, d } = batches[next];
             const docs = structuredClone(d);
