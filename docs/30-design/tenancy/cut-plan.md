@@ -207,7 +207,7 @@ names its own.
 | id | refactor | why cross-cutting | owner | size |
 |---|---|---|---|---|
 | X-1 | **STATELESS-API-PORTS**: per-process storage ports, tenant per request; removes the api tenant cache, build queue, four `NS_POOL_API_TENANT_*` knobs, two refusals and the 10,000 cap. Census rows A1, A2, A3, A5, A11, with A6 moving (`per-tenant-construction-census.md`, branch `24f86e2021`) | changes the port factory signature and the `storagePorts.resolve` seam that the shipping v1/v3 handlers carry (census); the guarded branches in shared files (section 3.2) are built on it | held lane (brief amended by -a8): A Opus, B Fable, C Sonnet | census: about 168 KB per tenant removed; lines not measured |
-| X-2 | **One storage-hook seam in the shared handlers**, folded into X-1 phase B: the about 33 guarded hunk groups (`port()`, `storageError()`, `validateSubmission`, `resolveRequest`, `reads.intent`) collapse to the port interface X-1 creates, so the single-site handler code is the same text in PR-D/E and PR-MT | decides what PR-D and PR-E contain and how PR-MT adds to them; doing it during the cut would be done three times | X-1 phase B (proposal; phase A's census says go or stop) | read-derived, about 600 lines touched |
+| X-2 | **One storage-hook seam in the shared handlers**, folded into X-1 phase B: the about 33 guarded hunk groups (`port()`, `storageError()`, `validateSubmission`, `resolveRequest`, `reads.intent`) collapse to the port interface X-1 creates, so the single-site handler code is the same text in PR-D/E and PR-MT | decides what PR-D and PR-E contain and how PR-MT adds to them; doing it during the cut would be done three times | lane X-2 STORAGE-SEAM (decided M-1, 2026-12-07): A Opus, B Fable, C Sonnet; X-1 did not fold it in | read-derived, about 600 lines touched |
 | X-3 | **Move single-site modules out of multitenant-named directories**: `lib/tenant-authorization/{access-token,signature-proof}.js` to `lib/authorization/` (or `lib/human-session/`); review whether `lib/secrets/{derived-signing,vault-access-signing,vault-token-source}.js` stay under `secrets/` | PR-F needs them and PR-MT's requires change with them | Sonnet, on the pile | about 10 require edits |
 
 Census rows R7, F2, E2, E5/R5, E4/R4, E6/R6, F1, V2 and A4 are local to PR-MT (census handoff) and are done while PR-MT
@@ -244,6 +244,11 @@ Switch count (signal, C7(6)): 122 distinct `NS_*` names in the pile's `lib/` (me
 per-role PostgreSQL connection settings (`NS_*_PG`).
 
 ## 8. Decisions for the maintainer
+
+**Decided 2026-12-07 (maintainer; execution log row "Rulings: cut-plan decisions…"):** M-1 by X-2 on the pile
+before the cut (one port interface, adapter chosen once at startup; no mode checks in shared handlers); M-2, M-3,
+M-4, M-6, M-9 as recommended; M-5 after a schema reduction (lane SCHEMA-REDUCE); M-7 widened to every test and path
+for retired or unjustified behaviour. **M-8 open.** The texts below are the questions as asked.
 
 One topic each. All single- versus multitenant effects are stated; "measured" and "read-derived" as above.
 
