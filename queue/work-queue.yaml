@@ -28930,9 +28930,9 @@ items:
     parcel: register-open
     repo: cgm-remote-monitor
     branch: claude/converge-rules-20261207
-    base: claude/freeze-20261205@b3ba56a42
+    base: claude/freeze-20261205@b3ba56a42 (in the pile at 5c7398882)
     worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/converge-rules-20261207
-    state: in-progress
+    state: done
     blast_radius: >
       The four backend rules X-2 kept on storagePorts.rules (lib/storage/ports.js, lib/storage/postgres-write-rules.js) and their call sites in the v1 activity, treatments, devicestatus and profile/food paths.
     review: maintainer, plus one reviewer who has not merged their own work here
