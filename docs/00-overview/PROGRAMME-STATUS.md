@@ -16,10 +16,10 @@ this page come from the [work queue](../../queue/README.md).*
 
 | horizon | parcels | items | claimed `not-started` | claimed waiting on a person |
 |---|---|---:|---:|---:|
-| **Remedial** | `phase0`, `register-open`, `docs-truth` | 218 | 42 | 13 |
+| **Remedial** | `phase0`, `register-open`, `docs-truth` | 219 | 42 | 13 |
 | **Modernization** | `release-train` | 55 | 8 | 2 |
 | **Multitenant** | `tenancy`, `platform` | 180 | 44 | 25 |
-| | **total** | **455** | **94** | **40** |
+| | **total** | **456** | **94** | **40** |
 
 <!-- END GENERATED: horizons -->
 
@@ -157,6 +157,7 @@ cover several defect IDs. The affected versions and evidence are in the
 | `BFQ-CONNECTOR` | `gate-not-met` | BF-42, BF-43 - master pins the leaking connector, with a violated axios override |
 | `BFQ-ENV` | `needs-decision` | BF-48, BF-49, BF-50, BF-51 - four ways the configuration surface lies |
 | `BFQ-MINIMED` | `not-started` | BF-44, BF-45, BF-85 - MiniMed ingestion divergences and the CareLink zero reading |
+| `CONVERGE-RULES` | `in-progress` | Storage backend rules converge: failed activity DELETE answered, only stored writes announ |
 | `RT-PR-8815` | `released` | #8815 - a bearer token whose subject was deleted is refused instead of stopping the server |
 
 <!-- END GENERATED: operator-exposure -->
@@ -173,7 +174,7 @@ An item marked `in-flight-upstream` has been handed to upstream. An item marked
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `phase0` | 3 |  |  |  |  |  |  | 18 |  | 1 |  |  |  | **22** |
 | `release-train` | 8 | 2 | 1 |  |  |  | 22 | 15 | 2 | 1 |  |  | 4 | **55** |
-| `register-open` | 32 | 5 | 2 | 8 | 6 |  | 56 | 58 | 5 |  |  | 5 |  | **177** |
+| `register-open` | 32 | 6 | 2 | 8 | 6 |  | 56 | 58 | 5 |  |  | 5 |  | **178** |
 | `tenancy` | 36 | 35 |  |  | 8 | 23 | 6 |  |  | 10 | 1 | 16 | 7 | **142** |
 | `docs-truth` | 7 |  | 1 |  |  |  |  |  |  | 11 |  |  |  | **19** |
 | `backfix2` |  |  |  |  |  |  |  | 2 |  |  |  |  |  | **2** |
@@ -195,12 +196,12 @@ or release image. The release record identifies the tag available to operators.
 |---|---:|---:|
 | Maintainer | 409 | 90% |
 | SECURITY reviewer | 17 | 4% |
-| Maintainer + a second human | 15 | 3% |
+| Maintainer + a second human | 16 | 4% |
 | SAFETY reviewer | 6 | 1% |
 | Unassigned | 3 | 1% |
 | Whoever edits it next | 3 | 1% |
 | Upstream reviewers | 2 | 0% |
-| **total** | **455** | |
+| **total** | **456** | |
 
 <!-- END GENERATED: reviewer-load -->
 

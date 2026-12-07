@@ -28924,3 +28924,31 @@ items:
       and HANDOFF-ADV-1600-20261205.md (local). The advisory has no private fork yet;
       the maintainer creates one before pushing. Mechanism only until a release with
       the fix ships and the advisory is published.
+
+  - id: CONVERGE-RULES
+    title: "Storage backend rules converge: failed activity DELETE answered, only stored writes announced, device-status errors kept (BF-255, BF-256, BF-257)"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: claude/converge-rules-20261207
+    base: claude/freeze-20261205@b3ba56a42
+    worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/converge-rules-20261207
+    state: in-progress
+    blast_radius: >
+      The four backend rules X-2 kept on storagePorts.rules (lib/storage/ports.js, lib/storage/postgres-write-rules.js) and their call sites in the v1 activity, treatments, devicestatus and profile/food paths.
+    review: maintainer, plus one reviewer who has not merged their own work here
+    operator_visible: "Single site: a failed activity delete answers 500 instead of 200; a failed treatment write is no longer shown on open displays; a failed device-status upload keeps its error status."
+    semver: patch
+    semver_reason: >
+      Error paths only; successful requests are unchanged.
+    ships_to_operators_today: true
+    register: [BF-255, BF-256, BF-257]
+    gates:
+      - no-gate: >
+          Instrument: the lane's targeted tests on the pile (red with the old rules, green converged). Ships in prep PR-H rebuilt from the pile's final state (C7(12)); a gate reading official/dev is added when PR-H merges.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+      - docs/30-design/tenancy/execution-log.md
+    notes: >
+      Maintainer ruling 2026-12-07 (execution log row "Rulings: schema reduction accepted; the four backend rules converge").
+      Brief and lane record: /mnt/data/nightscout-workspace/artifacts/handoffs/BRIEF-CONVERGE-RULES-20261207.md and its handoff (local).
