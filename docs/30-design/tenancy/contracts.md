@@ -122,6 +122,7 @@ single-site MongoDB behaviour is unchanged.*
    results realtime still needs. It does not hold the browser frame or window rows, and the frame leaves the content
    digest. *Amended 2026-11-30 (maintainer, round-6 ruling D3; effective at the round-6 catalogue cut):* completions are HOT updates: the due time has no index,
    the table sets a `fillfactor`, and the durable state stays exact.
+   *Amended 2026-12-07 (maintainer, SCHEMA-REDUCE rulings; lands with its phase B):* Realtime keeps no checkpoint row (the realtime checkpoint schema is removed), and the evaluator checkpoint carries only the columns the evaluator reads; the delivery and harness-lag columns and their index go.
 3. **Completion** is one conditional `UPDATE … WHERE` against the versions read, with no row lock held across client
    work; zero rows means re-read and recompute. A failed cycle retries with bounded backoff inside the clinical
    deadline, logging once on entering failure and once on recovery, with a failure metric by reason and a gauge of
@@ -256,13 +257,16 @@ single-site MongoDB behaviour is unchanged.*
    The storage volume budget (1.2–2× MongoDB, indexes included) is a planning signal, not a gate. Storage is measured
    on long-history tenants against single-site MongoDB Snappy for the same documents; short-history tenants and the
    MongoDB zstd comparison are reported separately.
+   *Amended 2026-12-07 (maintainer, SCHEMA-REDUCE rulings; lands with its phase B):* The document collections (profile, food, activity, settings) keep the indexes their compiled queries reach; the identifier-array indexes are removed (`declared-types-trusted`).
 6. **Machinery admission (both modes, product code and harness):** a new table, column, index, trigger, lock, role
    or parameter names the client or operator behaviour it serves; an addition of more than a few lines is put to the
    maintainer first. Retired machinery is not restored to make a test pass.
+   *Amended 2026-12-07 (maintainer, SCHEMA-REDUCE rulings; lands with its phase B):* The database enforces keys, relations and NOT NULL. Value validation lives in the API (C4(4)) and is not repeated as CHECK constraints; structural CHECKs stay (key shape such as `octet_length(object_id)=12`, generation > 0, seal-day invariants). Tables, views, functions and indexes with no behaviour found are removed: the lifecycle operations and clearance tables, `subject_policy` and its audit, the entries and treatments SQL views, `window_time_text`, and 13 unreached indexes (list in local `HANDOFF-SCHEMA-REDUCE-20261207.md` §5). The pushnotify outbox columns and the connector source history table go if phase B confirms no reader.
 7. **One catalogue owner per round** (S4a in round 4); the catalogue freezes once per round, after which only a
    measured correctness or bounded-work defect changes it. Schema changes are made in place until the first production
    tenant (staff wave); from then on every change ships as a forward-only migration tested from the previously released
    catalogue, on a baseline squashed once.
+   *Amended 2026-12-07 (maintainer, SCHEMA-REDUCE rulings; lands with its phase B):* The squashed baseline is one schema and one ledger: numbered plain SQL files, one transaction each, including group roles and grants. No per-domain namespaces, catalogue digest pins or JS-rendered migrations.
 8. **Fixtures** are rebuilt per catalogue, not migrated.
 9. **Per-write work (new, approved 2026-11-30, maintainer):** a serving role's work for one write (pages read, rows
    decoded, output rebuilt) is bounded by the rows the write changed plus a constant, except for named full reads:
@@ -732,6 +736,7 @@ restore and node loss leave the capacity run").*
      deployments; no migration changes. Built on core `57f9c49a5` and deploy `0566829` (GRANTS-NARROW); in effect from
      the image built after the paid launch-1 head.
    - No role gains a grant that a ruling has not named.
+   *Amended 2026-12-07 (maintainer, SCHEMA-REDUCE rulings; lands with its phase B):* Grants go to one NOLOGIN group role per process, written in the baseline SQL; the deploy only creates logins and grants them membership. About 33 roles become about 14: the `lifetime_*` roles fold into their process role, `owner_reader` into `owner_writer`, `suppression` and `activity_reader` into the evaluator, `display_reader` into each reader. The seal pair, migration and the NOLOGIN owners stay.
 4. **Definer functions** take the tenant from the binding and return keys only. *Amended 2026-11-30 (maintainer, round-6 ruling D5; effective at the round-6 catalogue cut):* `tenant_notification_schedule` is retired: discovery is a plain statement under the outbox login's role-scoped read
    policy. `tenant_notification_mark_ack` (alarm, serving) is unchanged.
 5. **Restore** is suspend, drain, replace, activate, under a tenant generation fence. A write takes the tenant lock,
@@ -748,6 +753,7 @@ restore and node loss leave the capacity run").*
    because only the deploy's bootstrap identity, which can already do anything, writes it (D7 design note).
    The deployment admin API revokes and restores it (`PUT /v1/tenants/{id}/restore-authority/{role}`, body
    `{"active": false|true}`; ruled 2026-12-01). Deactivating a tenant's site is a separate question, not ruled.
+   *Amended 2026-12-07 (maintainer, SCHEMA-REDUCE rulings; lands with its phase B):* The lifecycle operations and clearance tables are removed (no writer). Replacing restore claims keyed on backend pid and start time with session advisory locks, and the trigger-maintained registry change log with a revision column, are deferred to follow-up PRs.
 6. **Operational catalogues** stay out of per-tenant export, restore and delete. The pre-restore census of connected
    writers is retired (`unclear-rows-resolved`, 2026-11-18); a role's write privileges are checked by a privilege test.
    A tenant's defect is handled as that tenant's, not the deployment's. *(Corrected 2026-11-29.)*
