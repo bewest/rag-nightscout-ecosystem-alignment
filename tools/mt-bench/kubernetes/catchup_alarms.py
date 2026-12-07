@@ -22,7 +22,8 @@ and the load's start and every alarm tenant is due at catch-up start, whatever t
 restore-time anchor a fast restore left the bound after the load start (prepaid shake-out c3ks, 2026-12-04: 19.6 s).
 Verdict: FAIL when any expected tenant's handoff is later than 120 s or missing at drain end; PASS otherwise. NOT_EXERCISED
 when the population is empty: no enabled tenant, or the due bound falls after the load's start, when uploads may make the
-data fresh before the alarm comes due (reported with its reason). UNMEASURED when the read fails or an input is absent.
+data fresh before the alarm comes due, or the restored history is 48 h or more older than the catch-up start, past the
+evaluator's entries window, so no reading reaches it (rq3k, 2026-12-07); each reported with its reason. UNMEASURED when the read fails or an input is absent.
 """
 import json
 import re
@@ -35,6 +36,7 @@ ACTOR = 'catchup-alarms'            # adapter.py LAB_ACTORS class
 LABEL = 'app.kubernetes.io/component'
 ADMIN = 'http://admin:1342'
 DEADLINE_MS = 120000
+ENTRIES_WINDOW_MS = 2 * 24 * 3600 * 1000  # core lib/data/dataloader.js: the evaluator loads entries for TWO_DAYS (both modes)
 DEFAULT_WARN_MINS = 15              # core lib/data/evaluator-due.js: settings.alarmTimeagoWarnMins || 15
 STEP_MS = 300000                    # the fixture's 5-minute grid (fixture-files/common.cjs STEP_MS)
 MAX_WARN_MINS = 60
@@ -191,6 +193,8 @@ def judge(rows, enabled, restored, load_start_ms):
     start = max(due, pending_at)
     record.update(catchupStartMs=pending_at, dueBoundMs=due, clockStartMs=start, loadStartMs=int(load_start_ms),
                   clockBasis='due bound' if due >= pending_at else 'catch-up start')
+    if pending_at - anchor >= ENTRIES_WINDOW_MS:
+        return dict(record, verdict='NOT_EXERCISED', reason='the restored history is older than the evaluator entries window at catch-up; no reading reaches it')
     if due > load_start_ms:
         return dict(record, verdict='NOT_EXERCISED', reason='the due bound falls after the load start; uploads may freshen the data first')
     by = {r.get('tenant'): r for r in rows}

@@ -53,6 +53,16 @@ class Judge(unittest.TestCase):
         self.assertEqual((r['verdict'], r['clockStartMs'], r['clockBasis']), ('PASS', due, 'due bound'))
         self.assertEqual(ca.judge(rows(due + 1_000, due + 121_000, due), spec, quick, due + 600_000)['late'], 1)
 
+    def test_history_older_than_the_entries_window_is_not_exercised(self):
+        # rq3k (2026-12-07): catch-up began 68.5 h after the snapshot anchor; the evaluator loads entries for 48 h only
+        # (core lib/data/dataloader.js, both modes), so no reading reached it and no alarm could be due. Not a FAIL.
+        stale = {'pendingAtMs': ANCHOR + ca.ENTRIES_WINDOW_MS, 'history': {'anchorUnixMs': ANCHOR}}
+        r = ca.judge(rows(None, None, None), ENABLED, stale, ANCHOR + ca.ENTRIES_WINDOW_MS + 600_000)
+        self.assertEqual(r['verdict'], 'NOT_EXERCISED')
+        self.assertIsNone(ca.refusal(r))
+        inside = {'pendingAtMs': ANCHOR + ca.ENTRIES_WINDOW_MS - 3_600_000, 'history': {'anchorUnixMs': ANCHOR}}
+        self.assertEqual(ca.judge(rows(None, None, None), ENABLED, inside, ANCHOR + ca.ENTRIES_WINDOW_MS)['verdict'], 'FAIL')
+
     def test_empty_population_and_missing_inputs(self):
         self.assertEqual(ca.judge([], {'tenants': []}, RESTORED, LOAD)['verdict'], 'NOT_EXERCISED')
         early = ca.judge(rows(PENDING), ENABLED, {'pendingAtMs': ANCHOR + 60_000, 'history': {'anchorUnixMs': ANCHOR}}, ANCHOR + 300_000)
