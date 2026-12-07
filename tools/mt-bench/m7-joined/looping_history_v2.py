@@ -65,7 +65,17 @@ DEFAULTS = dict(seed=20261121, cgmOnlyPercent=20, cgmOnlyWithoutProfilePercent=5
 #                            lowest deep ordinal of that kind): the deep slice is built by template clone (C5(5);
 #                            round 4, lane H4). The fixture builder writes each clone through the write step and the
 #                            encoder under the clone's own tenant; only the generated content is shared.
-OPTIONAL_KEYS = ('phaseSpreadMs', 'historyDays', 'unseededTailTenants', 'deepTemplateClone')
+#   gaps [[start, end], ...]  holes in the history, in ms relative to the anchor ("load time"; negative = before it),
+#                            half-open [start, end). A document whose clinical time falls in one is not generated.
+#   lastReading <= 0          trailing silence: nothing is generated after anchor + lastReading (-68 h = a site whose
+#                            newest data is 68 h old). A spec is one group of a shape; the shape compiler is a later step.
+#   gapDomains                which of entries, devicestatus, treatments the two options above drop; default all
+#                            (uploader off). ['entries'] is a sensor dropout. Profiles are never dropped.
+#   Counts from rows_per_tenant and window_rows describe the unfiltered history.
+OPTIONAL_KEYS = ('phaseSpreadMs', 'historyDays', 'unseededTailTenants', 'deepTemplateClone', 'gaps', 'lastReading',
+                 'gapDomains')
+SILENCE_KEYS = ('gaps', 'lastReading', 'gapDomains')
+DOMAINS = ('entries', 'devicestatus', 'treatments')
 MAX_HISTORY_DAYS = 60
 PRESETS = {   # name -> option changes over DEFAULTS; each is its own fixture key
     'spread-v1': dict(phaseSpreadMs=299_000),
@@ -111,7 +121,13 @@ def validate(spec):
         return history_continuation.validate(spec)
     require(isinstance(spec, dict) and spec.get('mode') == MODE and set(KEYS) <= set(spec) <= set(KEYS) | set(OPTIONAL_KEYS),
             'UNSUPPORTED')
-    ints = all(type(spec[k]) is int for k in KEYS[1:] + tuple(k for k in OPTIONAL_KEYS if k in spec))
+    ints = all(type(spec[k]) is int for k in KEYS[1:] + tuple(k for k in OPTIONAL_KEYS if k in spec and k not in SILENCE_KEYS))
+    gaps = spec.get('gaps', [])
+    require(isinstance(gaps, list) and all(isinstance(g_, list) and len(g_) == 2 and all(type(x) is int for x in g_)
+                                           and g_[0] < g_[1] <= 0 for g_ in gaps)
+            and type(spec.get('lastReading', 0)) is int and spec.get('lastReading', 0) <= 0
+            and isinstance(spec.get('gapDomains', []), list) and set(spec.get('gapDomains', [])) <= set(DOMAINS),
+            'LOOPING_OPTIONS')
     require(ints and 1 <= spec.get('phaseSpreadMs', 1) < STEP_MS and 3 <= spec.get('historyDays', 3) <= MAX_HISTORY_DAYS
             and spec.get('unseededTailTenants', 1) >= 1 and spec.get('deepTemplateClone', 1) == 1,
             'LOOPING_OPTIONS')
@@ -177,6 +193,14 @@ def tenant_factory(spec, n, *, series_cycles=None):
 
 def days_for(spec, role):
     return v1.days_for(spec, role)
+
+
+def silent(spec, stamp, domain):
+    """Whether a `domain` document with clinical time `stamp` (ms) is dropped by the spec's gaps or lastReading."""
+    if domain not in spec.get('gapDomains', DOMAINS):
+        return False
+    rel = stamp - spec['anchorUnixMs']
+    return ('lastReading' in spec and rel > spec['lastReading']) or any(a <= rel < b for a, b in spec.get('gaps', ()))
 
 
 def loop_extra(index):
@@ -307,14 +331,14 @@ class Tenant(v1.Tenant):
         return out
 
     def expected(self):
-        e = v1.entries(self)
-        e = [dict(r, device=DEVICE) for r in e]
-        ds = self.ds_stamps()
+        e = entries(self)
+        ds = [d for d in self.ds_stamps() if not silent(self.spec, self.stamp(d[0]) + d[1], 'devicestatus')]
+        kept = [t for t in self.treatments if not silent(self.spec, self.stamp(t[0]), 'treatments')]
         return dict(entries=len(e), entriesMd5=h.digest(e), devicestatus=len(ds),
                     dsBattery=sum(self.battery[i] for i, _, _ in ds),
-                    treatments=len(self.treatments),
-                    insulinX100=round(sum(t[2] or 0 for t in self.treatments) * 100),
-                    carbs=sum(t[3] or 0 for t in self.treatments),
+                    treatments=len(kept),
+                    insulinX100=round(sum(t[2] or 0 for t in kept) * 100),
+                    carbs=sum(t[3] or 0 for t in kept),
                     profile=len(profiles(self)))
 
     @property
@@ -325,7 +349,7 @@ class Tenant(v1.Tenant):
 # ------------------------------------------------------------------ documents
 
 def entries(t, cycles=None):
-    return [dict(r, device=DEVICE) for r in v1.entries(t, cycles)]
+    return [dict(r, device=DEVICE) for r in v1.entries(t, cycles) if not silent(t.spec, r['date'], 'entries')]
 
 
 def _loop_status(t, i, iso, which):
@@ -392,7 +416,8 @@ STATUS = dict(loop=_loop_status, trio=_trio_status, aaps=_aaps_status, cgm=_cgm_
 
 def devicestatus(t):
     build = STATUS[t.kind]
-    return [build(t, i, h._iso(t.stamp(i) + offset), which) for i, offset, which in t.ds_stamps()]
+    return [build(t, i, h._iso(t.stamp(i) + offset), which) for i, offset, which in t.ds_stamps()
+            if not silent(t.spec, t.stamp(i) + offset, 'devicestatus')]
 
 
 def _store(t, rng, scale):
@@ -446,6 +471,8 @@ def treatments(t, cycles=None, *, calendar_ids=False):
         if cycles is not None and c not in cycles:
             continue
         stamp = t.stamp(c)
+        if silent(t.spec, stamp, 'treatments'):
+            continue
         iso = h._iso(stamp)
         ident = (t.spec['seed'], t.ordinal, c, kind_)
         if calendar_ids:
