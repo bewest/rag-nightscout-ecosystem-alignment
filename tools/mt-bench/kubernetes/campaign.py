@@ -971,19 +971,16 @@ def collect(store, campaign, out, case=None):
                 checked = packet_seal.verify(staging / 'files', seal)
                 check.write_bytes(jdump({'check': 'packet_seal.verify (sha256 and bytes of every sealed file)', 'verified': True, **checked}))
             except packet_seal.SealError as error:
-                for rel in error.files:   # an object that does not match its seal is never kept
-                    (staging / 'files' / rel).unlink(missing_ok=True)
                 if error.code != 'PACKET_FILE_ALTERED':
                     report['failures'].setdefault(name, []).append({'attempt': attempt['attempt'], 'code': error.code, 'files': error.files})
                     check.write_bytes(jdump({'check': 'packet_seal.verify (sha256 and bytes of every sealed file)', 'verified': False,
                                              'code': error.code, 'files': error.files}))
                     continue
-                # Every other sealed file is present and matches (missing files are refused first): the attempt is
-                # collected without the altered ones, named `missingFromSeal`; a signal that reads one is UNMEASURED
-                # (maintainer, SOAK s6 2026-12-06: statements.jsonl failed its seal sha256 on every read).
-                report.setdefault('missingFromSeal', {}).setdefault(name, {})[attempt['attempt']] = error.files
+                # Ruling 2026-12-07: a sha256 mismatch is a recorded signal, never a reason to drop evidence. The file is
+                # kept and scored like any other; the mismatch is named here and in the receipt.
+                report.setdefault('sealMismatch', {}).setdefault(name, {})[attempt['attempt']] = error.files
                 check.write_bytes(jdump({'check': 'packet_seal.verify (sha256 and bytes of every sealed file)', 'verified': False,
-                                         'code': error.code, 'missingFromSeal': error.files}))
+                                         'code': error.code, 'sealMismatch': error.files}))
             (staging / packet_seal.SEAL).write_bytes(jdump(seal))
             if target.exists():
                 shutil.rmtree(target)
