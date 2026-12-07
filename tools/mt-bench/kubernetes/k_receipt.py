@@ -771,18 +771,19 @@ def c5(case_dir, load, signal, case):
 
 
 def verify_seal(attempt):
+    """A sealed file that is absent or not a regular file is refused. A sha256 or size that differs from the seal is a
+    recorded signal (`sealMismatch`), never a reason to drop the file (ruling 2026-12-07)."""
     seal = json.loads((Path(attempt) / 'SEAL.json').read_bytes())
     root = (Path(attempt) / 'files').resolve()
-    # Files collect left out because they failed their seal (campaign.collect, <case>/attempt-N.seal-check.json): absent.
-    missing = (read(Path(attempt).parent / (Path(attempt).name + '.seal-check.json')) or {}).get('missingFromSeal') or []
+    mismatch = []
     for relative, record in seal['files'].items():
         path = (root / relative).resolve()
-        if relative in missing and not path.exists():
-            continue
-        if not path.is_relative_to(root) or not path.is_file() or path.stat().st_size != record['bytes'] or sha256(path) != record['sha256']:
+        if not path.is_relative_to(root) or not path.is_file():
             raise ValueError('SEAL_MISMATCH:' + relative)
+        if path.stat().st_size != record['bytes'] or sha256(path) != record['sha256']:
+            mismatch.append(relative)
     return {'status': seal.get('status'), 'files': len(seal['files']), 'sealSha256': sha256(Path(attempt) / 'SEAL.json'),
-            **({'missingFromSeal': missing} if missing else {})}
+            **({'sealMismatch': sorted(mismatch)} if mismatch else {})}
 
 
 def collected(attempt, case, local=None, out=None, clock_bound_ms=None):
@@ -839,8 +840,8 @@ def lines(receipt):
             out.append('  signal scheduledJob FAILED %s exit %s %s: %s' % (job['job'], job['exitCode'], job['reason'], job['logTail']))
         if jobs.get('verdict') != 'OBSERVED':
             out.append('  signal scheduledJobs UNMEASURED %s' % jobs.get('reason'))
-    for rel in (receipt.get('seal') or {}).get('missingFromSeal') or ():
-        out.append('  signal missingFromSeal %s: failed its seal at collect, not kept; signals reading it are UNMEASURED' % rel)
+    for rel in (receipt.get('seal') or {}).get('sealMismatch') or ():
+        out.append('  signal sealMismatch %s: sha256 or bytes differ from the seal; kept and scored' % rel)
     for window in (receipt.get('storeOutage') or {}).get('windows', ()):
         out.append('  signal storeOutage %s -> %s, %d operations retried %s' % (
             window.get('startedAt'), window.get('endedAt'), window.get('operationsRetried', 0), window.get('operations')))

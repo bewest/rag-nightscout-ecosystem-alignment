@@ -328,17 +328,16 @@ class Collect(Base):
         self.assertEqual(json.loads((self.tmp / 'out/one/attempt-1/files/result.json').read_text())['verdict'], 'PASS')
         self.assertTrue((self.tmp / 'out/campaign.json').is_file())
 
-    # An altered object no longer fails the whole attempt (maintainer, SOAK s6 2026-12-06): the old
-    # test_an_altered_object_fails_verification_and_nothing_of_it_is_deleted encoded the retired rule and is replaced.
-    def test_regression_an_object_that_fails_its_seal_is_left_out_named_and_the_rest_is_collected(self):
+    # Ruling 2026-12-07: an altered object is kept and recorded; the old left-out rule (SOAK s6 2026-12-06) is retired.
+    def test_regression_an_object_that_fails_its_seal_is_kept_named_and_the_rest_is_collected(self):
         self.finished('one', tamper=True)
         report = campaign.collect(self.store, 'c1', self.tmp / 'out')
         self.assertEqual((report['collected'], report['failures']), ({'one': 'scored'}, {}))
-        self.assertEqual(report['missingFromSeal'], {'one': {1: ['result.json']}})
-        self.assertFalse((self.tmp / 'out/one/attempt-1/files/result.json').exists())
+        self.assertEqual(report['sealMismatch'], {'one': {1: ['result.json']}})
+        self.assertEqual(json.loads((self.tmp / 'out/one/attempt-1/files/result.json').read_text())['verdict'], 'FAIL')
         self.assertTrue((self.tmp / 'out/one/attempt-1/SEAL.json').is_file())
         check = json.loads((self.tmp / 'out/one/attempt-1.seal-check.json').read_text())
-        self.assertEqual((check['verified'], check['code'], check['missingFromSeal']), (False, 'PACKET_FILE_ALTERED', ['result.json']))
+        self.assertEqual((check['verified'], check['code'], check['sealMismatch']), (False, 'PACKET_FILE_ALTERED', ['result.json']))
         self.assertIn('sha256', check['check'])
         self.assertEqual(self.store.objects, {})
 

@@ -409,34 +409,33 @@ class RunVerdict(unittest.TestCase):
         self.assertIn('  signal scheduledJob FAILED devicestatus-seal-1 exit 1 Error: Device-status sealing failed 42501',
                       k_receipt.lines(receipt))
         (self.load / 'drain.json').write_text('{}')
-        with self.assertRaisesRegex(ValueError, 'SEAL_MISMATCH'):
-            k_receipt.collected(self.attempt, {'name': 'c'}, local=k_receipt.no_prometheus)
+        # Ruling 2026-12-07: an altered sealed file is a recorded signal, not a refusal.
+        again = k_receipt.collected(self.attempt, {'name': 'c'}, local=k_receipt.no_prometheus)
+        self.assertEqual(again['seal']['sealMismatch'], [str((self.load / 'drain.json').relative_to(self.files))])
 
 
-class MissingFromSeal(unittest.TestCase):
-    """SOAK s6 (maintainer, 2026-12-06): a file collect left out because it failed its seal is absent and named; the
-    receipt is built from the rest, and every other sealed file is still checked."""
-    def test_regression_a_file_named_missing_from_seal_is_skipped_and_reported(self):
+class SealMismatch(unittest.TestCase):
+    """Ruling 2026-12-07 (replaces the SOAK s6 2026-12-06 missingFromSeal rule): a file whose sha256 differs from the seal
+    is kept, read like any other, and named in the receipt; an absent file is still refused."""
+    def test_regression_an_altered_file_is_kept_scored_and_its_mismatch_recorded(self):
         with tempfile.TemporaryDirectory() as d:
             attempt = Path(d) / 'one' / 'attempt-1'
             files = attempt / 'files'
             put(files / 'runtime/packet/load/kept.json', {'x': 1})
             put(files / 'runtime/packet/load/statements.jsonl', {'y': 2})
             listed = [p for p in files.rglob('*') if p.is_file()]
-            put(attempt / 'SEAL.json', {'status': 'UNMEASURED', 'files': {
+            put(attempt / 'SEAL.json', {'status': 'scored', 'files': {
                 str(p.relative_to(files)): {'bytes': p.stat().st_size, 'sha256': k_receipt.sha256(p)} for p in listed}})
-            (files / 'runtime/packet/load/statements.jsonl').unlink()
-            with self.assertRaisesRegex(ValueError, 'SEAL_MISMATCH:runtime/packet/load/statements.jsonl'):
-                k_receipt.verify_seal(attempt)      # not named: still a mismatch
-            put(Path(d) / 'one' / 'attempt-1.seal-check.json', {'verified': False, 'code': 'PACKET_FILE_ALTERED',
-                                                                'missingFromSeal': ['runtime/packet/load/statements.jsonl']})
+            altered = files / 'runtime/packet/load/statements.jsonl'
+            altered.write_text('{"y": 3}')
             seal = k_receipt.verify_seal(attempt)
-            self.assertEqual(seal['missingFromSeal'], ['runtime/packet/load/statements.jsonl'])
-            self.assertIn('  signal missingFromSeal runtime/packet/load/statements.jsonl: failed its seal at collect, not kept; '
-                          'signals reading it are UNMEASURED', k_receipt.lines({'verdict': 'UNMEASURED', 'points': [], 'seal': seal}))
-            (files / 'runtime/packet/load/kept.json').write_text('{"x": 2}')
-            with self.assertRaisesRegex(ValueError, 'SEAL_MISMATCH:runtime/packet/load/kept.json'):
-                k_receipt.verify_seal(attempt)      # every other file is still checked
+            self.assertEqual(seal['sealMismatch'], ['runtime/packet/load/statements.jsonl'])
+            self.assertTrue(altered.is_file())
+            self.assertIn('  signal sealMismatch runtime/packet/load/statements.jsonl: sha256 or bytes differ from the seal; kept and scored',
+                          k_receipt.lines({'verdict': 'UNMEASURED', 'points': [], 'seal': seal}))
+            altered.unlink()
+            with self.assertRaisesRegex(ValueError, 'SEAL_MISMATCH:runtime/packet/load/statements.jsonl'):
+                k_receipt.verify_seal(attempt)      # absent: still refused
 
 
 class DeliveredFrameClockBound(unittest.TestCase):
