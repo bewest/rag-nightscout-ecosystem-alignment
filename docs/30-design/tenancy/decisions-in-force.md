@@ -165,17 +165,14 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [d6-activity-control-path](multitenancy-decisions.md#d6-activity-control-path) — Paused or suspended tenants do no evaluator or realtime data work; detection needs no data write.
 - [connector-pause-gap-accepted](multitenancy-decisions.md#connector-pause-gap-accepted) — A connector started while paused waits for unpause; no data is lost.
 - [deletion-request-auto-pauses](multitenancy-decisions.md#deletion-request-auto-pauses) — An owner's deletion request pauses the site; cancelling restores the earlier state.
-- [preview-deletion-confirmation](multitenancy-decisions.md#preview-deletion-confirmation) — Deletion needs an explicit request and operator confirmation; no mandatory waiting period.
+- [preview-deletion-confirmation](multitenancy-decisions.md#preview-deletion-confirmation) — Deletion needs an explicit request and operator confirmation; cancel until confirmed; no mandatory waiting period (amended 2026-12-08).
 - [platform-backup-and-test-fixtures](multitenancy-decisions.md#platform-backup-and-test-fixtures) — The deployment manages PostgreSQL and Vault backup, rollback and seeded fixture copies.
 - [tenant-copy-export](multitenancy-decisions.md#tenant-copy-export) — Core exports per-tenant COPY data with a digest manifest and restores it under the tenant fence.
-- [tenant-deletion-key-retention](multitenancy-decisions.md#tenant-deletion-key-retention) — Deletion keeps Transit keys and export artifact 30 days, then the operator destroys keys.
-- [key-destruction-removes-export](multitenancy-decisions.md#key-destruction-removes-export) — Key destruction also removes the export artifact file, in the same audit entry.
-- [export-removal-no-retry](multitenancy-decisions.md#export-removal-no-retry) — A repeat destruction reports the recorded removal outcome; it does not retry.
+- [tenant-deletion-irreversible](multitenancy-decisions.md#tenant-deletion-irreversible) — **2026-12-08**: deletion is an admin REST operation, irreversible once confirmed; confirm suspends, drains, erases and destroys keys; export optional and separate; recommission and key retention retired.
 
 ### Restore and recovery
 
 - [legacy-move-archive-contract](multitenancy-decisions.md#legacy-move-archive-contract) — **2026-11-27**: per-tenant archive contract owned by core; streaming COPY into staging, applied through product keys; initial import never deletes; fenced atomic window repair; closed device-status days written sealed; the harness shares only the format.
-- [deleted-tenant-exact-artifact-first](multitenancy-decisions.md#deleted-tenant-exact-artifact-first) — Deleted-tenant recovery first uses the exact confirmed deletion artifact within retention.
 - [m5-bounded-snapshot-reconciliation](multitenancy-decisions.md#m5-bounded-snapshot-reconciliation) — Current-state recovery reconciles a bounded consistent snapshot.
 - [tenant-local-insertion-semantics](multitenancy-decisions.md#tenant-local-insertion-semantics) — Insertion order is required only within a tenant and collection; pursue tenant-local insertion state.
 - [tenant-local-restore-existing-allocator](multitenancy-decisions.md#tenant-local-restore-existing-allocator) — Original-tenant restore preserves other tenants (narrowed by [restore-suspend-drain-replace](multitenancy-decisions.md#restore-suspend-drain-replace)).
