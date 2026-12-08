@@ -75,22 +75,19 @@ class Judge(unittest.TestCase):
 
 class Record(unittest.TestCase):
     def test_read_and_failed_read(self):
-        completion = {'checkpoint': 'nsdemo_eval_checkpoint'}
         seen = []
         with tempfile.TemporaryDirectory() as d:
-            r = ca.record(d, ENABLED, RESTORED, LOAD, completion, lambda q: seen.append(q) or json.dumps(rows(PENDING + 1, PENDING + 2, PENDING + 3)))
+            r = ca.record(d, ENABLED, RESTORED, LOAD, lambda q: seen.append(q) or json.dumps(rows(PENDING + 1, PENDING + 2, PENDING + 3)))
             self.assertEqual(r['verdict'], 'PASS')
             self.assertEqual(json.loads((Path(d) / ca.RECORD).read_text())['verdict'], 'PASS')
 
             def broken(q):
                 raise RuntimeError('psql')
-            self.assertEqual(ca.record(d, ENABLED, RESTORED, LOAD, completion, broken)['verdict'], 'UNMEASURED')
-        self.assertIn('"nsdemo_outbox".tenant_notification_requests', seen[0])
+            self.assertEqual(ca.record(d, ENABLED, RESTORED, LOAD, broken)['verdict'], 'UNMEASURED')
+        self.assertIn('FROM nightscout.tenant_notification_requests', seen[0])
         self.assertIn("payload->'plugin'->>'name' = 'timeago'", seen[0])
         with self.assertRaises(ValueError):
-            ca.query('x"; drop', IDS)
-        with self.assertRaises(ValueError):
-            ca.query('nsdemo_outbox', ["1' OR '1'='1"])
+            ca.query(["1' OR '1'='1"])
 
 
 class Enable(unittest.TestCase):

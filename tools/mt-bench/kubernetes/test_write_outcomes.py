@@ -1,23 +1,50 @@
-"""Document identity through a real PostgreSQL readback and normal final scoring."""
-import hashlib
+"""Document identity through a real PostgreSQL readback and normal final scoring.
+
+The readback classes are opt-in: set M7_WRITER_SQL_PG_CONTAINER to a disposable PostgreSQL container (psql as
+postgres). Each test creates and drops its own database, holding synthetic rows in the one schema's shape."""
 import json
 import os
+import subprocess
 import tempfile
 import unittest
+import uuid
 from pathlib import Path
 
 import kube_adapter as k
 import write_outcomes as outcomes
 import accepted_inputs
 import test_writer_sql as writer
-from test_accepted_input_sql import AcceptedInputSql
 
 A = writer.TENANT
 B = '22222222-2222-4222-8222-222222222222'
 RUN = 'identity-test'
+CONTAINER = os.environ.get('M7_WRITER_SQL_PG_CONTAINER')
+# Tenant keys, and each tenant's label keys (storage_labels): A's run marker, event types and probe device; B's device.
+KEY = {A: 1, B: 2}
+LABELS = [(A, 1, 'enteredBy', RUN), (A, 2, 'eventType', 'Temp Basal'), (A, 3, 'eventType', 'Correction Bolus'),
+          (A, 4, 'device', RUN + '-probe'), (B, 1, 'device', RUN)]
 
 
-@unittest.skipUnless(os.environ.get('C1_PG_BINDIR'), 'requires PostgreSQL single-user backend')
+class Database:
+    """One database of a disposable PostgreSQL container, dropped at cleanup."""
+    def __init__(self, test):
+        self.name = 'wo_' + uuid.uuid4().hex[:12]
+        self.psql('postgres', f'CREATE DATABASE {self.name};')
+        test.addCleanup(self.psql, 'postgres', f'DROP DATABASE IF EXISTS {self.name} WITH (FORCE);')
+
+    def psql(self, database, text):
+        return subprocess.run(['docker', 'exec', '-i', CONTAINER, 'psql', '-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-U',
+                               'postgres', '-d', database], input=text, capture_output=True, text=True, check=True,
+                              timeout=30).stdout
+
+    def run_sql(self, text):
+        return self.psql(self.name, text)
+
+    def copy(self, query):
+        return [json.loads(line) for line in self.run_sql(query + ';').splitlines() if line.startswith('{')]
+
+
+@unittest.skipUnless(CONTAINER, 'set M7_WRITER_SQL_PG_CONTAINER to a disposable PostgreSQL container')
 class Identity(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -25,41 +52,32 @@ class Identity(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.out = self.root/'load'
         self.out.mkdir()
-        self.pg = AcceptedInputSql()
-        self.pg.setUp()
-        self.addCleanup(self.pg.doCleanups)
-        self.config = {**writer.CONFIG, 'entries':'nsdemo_entries','writerDriven':{
-            'lifecycle':'lifecycle','treatments':'nsdemo_treatments','devicestatus':'nsdemo_devicestatus'}, 'checkpoint':'checkpoint'}
-        self.pg.run_sql(f"""
-        CREATE SCHEMA syn_clock;
-        CREATE TABLE syn_clock.tenant_write_clock(tenant_id uuid, last_stamp bigint);
-        CREATE SCHEMA nsdemo_profile;
-        CREATE TABLE nsdemo_profile.profile(tenant_id uuid,doc jsonb);
-        ALTER TABLE nsdemo_entries.entries ADD COLUMN date bigint GENERATED ALWAYS AS ((doc->>'date')::bigint) STORED;
-        ALTER TABLE nsdemo_treatments.treatments ADD COLUMN created_at text GENERATED ALWAYS AS (doc->>'created_at') STORED;
-        ALTER TABLE nsdemo_devicestatus.devicestatus ADD COLUMN created_at text GENERATED ALWAYS AS (doc->>'created_at') STORED;
-        INSERT INTO syn_clock.tenant_write_clock VALUES ('{A}',100),('{B}',100);
-        INSERT INTO lifecycle.tenant_lifecycle_windows VALUES ('{A}',1,'active'),('{B}',1,'active');
+        self.pg = Database(self)
+        self.config = dict(writer.CONFIG)
+        self.pg.run_sql(writer.schema() + f"""
+        ALTER TABLE nightscout.treatments_rows ADD COLUMN event_type integer;
+        CREATE TABLE nightscout.profile(tenant_id uuid, doc jsonb);
+        INSERT INTO nightscout.storage_tenant_keys VALUES ('{A}',{KEY[A]}),('{B}',{KEY[B]});
+        INSERT INTO nightscout.storage_labels VALUES {','.join("('%s',%d,'%s','%s')" % row for row in LABELS)};
+        INSERT INTO nightscout.tenant_write_clock VALUES ('{A}',100),('{B}',100);
+        INSERT INTO nightscout.tenant_lifecycle_windows VALUES ('{A}',1,'active'),('{B}',1,'active');
         """)
         self.before, self.end = accepted_inputs.writer_queries(self.config,RUN,inputs=outcomes.sql_inputs(0))
         self.capture('write-baseline.json',self.before)
-        digest = hashlib.sha256(json.dumps(['evaluator-work-v2','checkpoint','evaluator-syn',*accepted_inputs.LIFECYCLE_CODEC],
-                                           separators=(',',':')).encode()).hexdigest()
-        row = writer.completed_row(checkpoint=105,observed=910,completed=910,restore=1,result_generation=1,digest=digest)
-        cols = 'tenant_id,consumer,checkpoint,work_observed,work_completed,work_version,contract_digest,work_enabled,projection,output_revision,output_identity,output_digest,output_restore_generation'
-        row = row.replace('syn_checkpoint.tenant_consumer_checkpoint VALUES', f'checkpoint.tenant_consumer_checkpoint({cols}) VALUES')
-        self.pg.run_sql(row + row.replace(A,B) + "UPDATE syn_clock.tenant_write_clock SET last_stamp=105;")
-        tx = [{'created_at':'2026-11-24T00:00:00.000Z','eventType':detail,'enteredBy':RUN,'srvModified':stamp}
-              for detail,stamp in [('Temp Basal',101),('Correction Bolus',102)]]
-        for doc in tx:
-            self.insert(A,'treatments',doc)
-        self.insert(A,'entries',{'date':2,'device':RUN+'-probe','srvModified':103})
-        self.insert(B,'entries',{'date':3,'device':RUN,'srvModified':104})
+        row = writer.completed_row(checkpoint=105,observed=910,completed=910,restore=1,result_generation=1)
+        self.pg.run_sql(row + row.replace(A,B) + "UPDATE nightscout.tenant_write_clock SET last_stamp=105;")
+        tx = [{'created_at':'2026-11-24T00:00:00.000Z','eventType':detail} for detail in ('Temp Basal','Correction Bolus')]
+        ms=outcomes.key_ms('treatments',tx[0]['created_at'])
+        # A: two same-time treatments (stamps 101, 102) and a probe reading (103); B: one reading (104).
+        self.pg.run_sql(f"""
+        INSERT INTO nightscout.treatments_rows(tenant,entered_by,event_type,created_ms,srv_modified)
+          VALUES ({KEY[A]},1,2,{ms},101),({KEY[A]},1,3,{ms},102);
+        INSERT INTO nightscout.entries_rows(tenant,device,date,srv_modified) VALUES ({KEY[A]},4,2,103),({KEY[B]},1,3,104);
+        """)
         self.capture('write-readback.jsonl',self.end)
         (self.out/'runid').write_text(RUN)
         k.write(self.root/'run.json',{'pins':{},'workload':{'logicalPollingClients':2}})
         k.write(self.out/'before.json',{'namespace':{'uid':'owned'}})
-        ms=outcomes.key_ms('treatments',tx[0]['created_at'])
         batch=[[str(ms),d['eventType']] for d in tx]
         events = [dict(event='m7-input-accepted',tenant=A,domain='treatments',key=str(ms),documents=batch,acceptedAtMs=1000),
                   dict(event='m7-input-uncertain',tenant=B,domain='entries',key='3',documents=[['3','']],responseAtMs=1000)]
@@ -74,9 +92,6 @@ class Identity(unittest.TestCase):
                             documents={'probe':[[2,'']],'treatments':[[ms,d['eventType']] for d in tx]}) for i in range(2)]
         self.write_lines('viewer-frames.jsonl',self.frames)
         k.write(self.root/'access.json',dict(verdict='PASS',records=[]))
-
-    def insert(self,tenant,domain,doc):
-        self.pg.run_sql(f"INSERT INTO nsdemo_{domain}.{domain}(tenant_id,doc) VALUES ('{tenant}','{json.dumps(doc)}');")
 
     def capture(self,name,sql):
         rows = self.pg.copy(sql.strip().removesuffix(';'))
@@ -120,10 +135,10 @@ class Identity(unittest.TestCase):
         self.frames[0]['atMs']=120997  # no slot received it: the write's delivery is unmeasured
         self.write_lines('viewer-frames.jsonl',self.frames)
         self.assertIn('viewer-observation-censored',score()['unknowns'])
-        self.pg.run_sql(f"DELETE FROM nsdemo_entries.entries WHERE tenant_id='{A}';")
+        self.pg.run_sql(f"DELETE FROM nightscout.entries_rows WHERE tenant={KEY[A]};")
         self.capture('write-readback.jsonl',self.end)
         self.assertIn('acknowledged-document-absent',score()['failures'])
-        self.pg.run_sql("UPDATE checkpoint.tenant_consumer_checkpoint SET output_restore_generation=2;")
+        self.pg.run_sql("UPDATE nightscout.tenant_consumer_checkpoint SET output_restore_generation=2;")
         self.capture('write-readback.jsonl',self.end)
         self.assertIn('durable-coverage-unmeasured',score()['unknowns'])
         print('fresh synthetic reducer control:',json.dumps(good,separators=(',',':')))
@@ -133,12 +148,12 @@ class Identity(unittest.TestCase):
         # cycle advances the row's checkpoint and clock; the ledger covers every write up to that checkpoint.
         body = lambda n: (f"projection=jsonb_set(jsonb_set(jsonb_set(projection,'{{0,output,inputCheckpoint}}','{n}'),"
                           f"'{{0,output,checkpoint}}','{n}'),'{{0,output,result,checkpoint}}','{n}')")
-        self.pg.run_sql(f"UPDATE checkpoint.tenant_consumer_checkpoint SET {body(100)};")
+        self.pg.run_sql(f"UPDATE nightscout.tenant_consumer_checkpoint SET {body(100)};")
         self.capture('write-readback.jsonl',self.end)
         retained = outcomes.score(self.out)
         self.assertEqual((retained['verdict'], retained['documentCounts']['durable']), ('PASS', {'COVERED':4}), retained)
         # Red: the completed cycle read only to 102, so the writes stamped 103 and 104 were never evaluated.
-        self.pg.run_sql(f"UPDATE checkpoint.tenant_consumer_checkpoint SET checkpoint=102,{body(102)};")
+        self.pg.run_sql(f"UPDATE nightscout.tenant_consumer_checkpoint SET checkpoint=102,{body(102)};")
         self.capture('write-readback.jsonl',self.end)
         stale = outcomes.score(self.out)
         self.assertNotEqual(stale['verdict'], 'PASS', stale)
@@ -213,12 +228,10 @@ class ReadbackTransactions(unittest.TestCase):
             def read(client, pod, container, query, timeout=None, rows=None):
                 calls.append(query)
                 rows.run(['sh', '-c', 'echo \'{"tenant":null}\''])
-            config = {**writer.CONFIG, 'writerDriven': {'lifecycle': 'lifecycle', 'treatments': 'nsdemo_treatments',
-                                                        'devicestatus': 'nsdemo_devicestatus'}}
-            c = {'completion': config, 'pins': {}}
+            c = {'completion': dict(writer.CONFIG), 'pins': {}}
             with mock.patch.object(k, 'active_baseline', return_value={'namespace': {'uid': 'u'}}), \
                  mock.patch.object(k, 'selected_pod', return_value=('pod', 'postgres')), \
-                 mock.patch.object(k, 'devicestatus_layout', return_value=None), \
+                 mock.patch.object(k, 'devicestatus_sealed', return_value=None), \
                  mock.patch.object(k, 'table_read_seconds', return_value=60), \
                  mock.patch.object(k, 'postgres_read', side_effect=read):
                 outcomes.snapshot(None, out, c, {}, None, RUN, since=0)

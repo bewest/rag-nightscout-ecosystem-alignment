@@ -355,10 +355,8 @@ class CaseField(unittest.TestCase):
                        rollingRestart={'segmentSeconds': 300, 'roles': ['api'], 'perRoleSeconds': 75})
 
     def test_the_committed_cases(self):
-        for name, mode in (('nodeloss-paid-round6', 'droplet'), ('r6-nodeloss-200-prepaid', 'pods')):
-            c = case_file.load(HERE / 'rehearsal-cases' / (name + '.json'))
-            self.assertEqual((c['nodeLoss']['mode'], c['nodeLoss']['snapshot']), (mode, None))
-        for name in ('3k-paid-round6', 'r6-shakeout-200-prepaid'):
+        # The node-loss cases left with the cut (contract C7(12)); the kept cases name no node loss.
+        for name in ('requal-3k-20261206', 'r6-shakeout-200-prepaid', 'r6-candidate-kind-20'):
             self.assertNotIn('nodeLoss', case_file.load(HERE / 'rehearsal-cases' / (name + '.json')))
 
 

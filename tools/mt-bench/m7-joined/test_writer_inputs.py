@@ -113,15 +113,13 @@ class Writer(unittest.TestCase):
                 self.assertEqual(result['components']['clinical']['classifications'], {'UNMEASURED': 1})
 
     def test_contract_digest_is_core_native_lifecycle_contract(self):
-        # Reproduced on core 1385543c6 (Compose, 2026-11-20): the -completed rows
-        # carry this digest for these names. The three-part digest never matched.
-        config = {'kind': 'evaluator-work-v2', 'checkpoint': 'nsdemo_eval_checkpoint', 'entries': 'nsdemo_entries',
-                  'clock': 'nsdemo_clock', 'consumer': 'evaluator-compose-demo-completed',
-                  'writerDriven': {'lifecycle': 'nsdemo_control', 'devicestatus': 'nsdemo_devicestatus',
-                                   'treatments': 'nsdemo_treatments'}}
+        # Measured on core efc6b883b (2026-12-08): nativeSelection().contractDigest for this consumer on the one
+        # schema, whose digest names no checkpoint relation. The earlier five-part digest never matches it.
+        config = {'kind': 'evaluator-work-v2', 'consumer': 'evaluator-compose-demo-completed', 'writerDriven': True}
         _, sql = inputs.writer_queries(config, 'run')
-        self.assertIn("'43be2b0db3cf705661472516fe1c71be755f7a4e9cc2c0a28fd86d03a9466fb9'", sql)
-        self.assertNotIn('bfeeefc290016c52a1a66cd06ce511b06015fa3f27e5ad34ea18a50c142de1e4', sql)
+        self.assertIn("'c2c672a040db98a6994643a8a7cbecc6a64a927868bdb4933f0b54aab1463fe5'", sql)
+        self.assertNotIn('43be2b0db3cf705661472516fe1c71be755f7a4e9cc2c0a28fd86d03a9466fb9', sql)
+        self.assertNotIn('nsdemo', sql)
 
     def test_compose_writer_receives_sql_attribution_without_stream_identity(self):
         roles = commissioning_context.sql_logins({'inputTransport': 'writer-driven', 'sqlRoles': ['evaluator']},

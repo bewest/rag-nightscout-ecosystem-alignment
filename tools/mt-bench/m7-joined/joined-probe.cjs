@@ -498,7 +498,7 @@ function open (index, jwt) {
         timing.checkpoint(signalDir,evalPending,pending);
       }else if (open.length) {
         const ids = [...new Set(open.map(e => e.tenant))].map(id => "'" + id + "'").join(',');
-        const rows = await psqlAsync(`SELECT w.tenant_id, w.last_stamp, coalesce(c.checkpoint, -1) FROM nsdemo_clock.tenant_write_clock w LEFT JOIN nsdemo_eval_checkpoint.tenant_consumer_checkpoint c ON c.tenant_id = w.tenant_id AND c.consumer = 'evaluator-compose-demo' WHERE w.tenant_id IN (${ids})`);
+        const rows = await psqlAsync(`SELECT w.tenant_id, w.last_stamp, coalesce(c.checkpoint, -1) FROM nightscout.tenant_write_clock w LEFT JOIN nightscout.tenant_consumer_checkpoint c ON c.tenant_id = w.tenant_id AND c.consumer = 'evaluator-compose-demo' WHERE w.tenant_id IN (${ids})`);
         const now = Date.now(); const seen = new Map();
         for (const line of rows.split('\n').filter(Boolean)) { const [id, stamp, cp] = line.split('\t'); seen.set(id, { stamp: Number(stamp), cp: Number(cp) }); }
         for (const e of open) {

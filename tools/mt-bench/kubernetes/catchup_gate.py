@@ -7,9 +7,9 @@ and caught up before load. Campaign lanel-c2-02 primed 13,000 viewers during a 3
 
   overdue   active tenants whose next due cycle (work_due_at) is more than `overdueGraceSeconds` in the past
   pending   active tenants carrying a writer pending mark (work_pending_at)
-  over120s  the summed durable lag counter of completions later than 120 s (lag_over_120s)
 
-overdue and pending stay at or below `toleranceTenants`, and over120s does not grow. The time from the gate's start to
+overdue and pending stay at or below `toleranceTenants`. (The work row's lag counters, which this gate also watched,
+are removed from the product schema: schema reduction, contracts C2(2), C3(5).) The time from the gate's start to
 the caught-up sample is reported as warm-up, scored apart. Settings (workload.catchupGate):
 {windowSeconds 30, pollSeconds 30, deadlineSeconds 3600, overdueGraceSeconds 60, toleranceTenants 0}.
 
@@ -54,20 +54,19 @@ def query(completion, grace_seconds):
             and type(grace_seconds) is int):
         raise ValueError('K8S_CATCHUP_GATE_BINDING')
     return f"""WITH now_ms AS (SELECT floor(extract(epoch FROM clock_timestamp()) * 1000)::bigint AS t),
-rows AS (SELECT o.work_due_at, o.work_pending_at, o.lag_over_120s, o.lag_count
+rows AS (SELECT o.work_due_at, o.work_pending_at
    FROM nightscout.tenant_lifecycle_windows l
    JOIN nightscout.tenant_consumer_checkpoint o ON o.tenant_id = l.tenant_id AND o.consumer = '{consumer}'
   WHERE l.phase = 'active' AND o.work_enabled)
 SELECT json_build_object('readAtMs', (SELECT t FROM now_ms)::text, 'tenants', count(*),
   'overdue', count(*) FILTER (WHERE work_due_at < (SELECT t FROM now_ms) - {grace_seconds * 1000}),
   'pending', count(*) FILTER (WHERE work_pending_at IS NOT NULL),
-  'oldestPendingAgeMs', coalesce((SELECT t FROM now_ms) - min(work_pending_at), 0)::text,
-  'over120s', coalesce(sum(lag_over_120s), 0)::text, 'lagCount', coalesce(sum(lag_count), 0)::text)::text FROM rows;"""
+  'oldestPendingAgeMs', coalesce((SELECT t FROM now_ms) - min(work_pending_at), 0)::text)::text FROM rows;"""
 
 
 def decode(raw):
     doc = json.loads(raw)
-    out = {k: int(doc[k]) for k in ('readAtMs', 'tenants', 'overdue', 'pending', 'over120s', 'lagCount')}
+    out = {k: int(doc[k]) for k in ('readAtMs', 'tenants', 'overdue', 'pending')}
     if 'oldestPendingAgeMs' in doc:
         out['oldestPendingAgeMs'] = int(doc['oldestPendingAgeMs'])
     if out['tenants'] < 1:
@@ -76,13 +75,13 @@ def decode(raw):
 
 
 def caught_up(samples, s):
-    """Index of the first sample that closes a window of `windowSeconds` in which every sample is at baseline and
-    over120s did not grow; None if no such window yet."""
+    """Index of the first sample that closes a window of `windowSeconds` in which every sample is at baseline;
+    None if no such window yet."""
     start = None
     for i, x in enumerate(samples):
         quiet = x['overdue'] <= s['toleranceTenants'] and x['pending'] <= s['toleranceTenants']
-        if not quiet or (start is not None and x['over120s'] != samples[start]['over120s']):
-            start = i if quiet else None
+        if not quiet:
+            start = None
             continue
         if start is None:
             start = i
@@ -132,17 +131,16 @@ def backlogged(x, s):
 
 
 def recurrence(samples, s, admitted=None, missed=0):
-    """Backlog after admission, as a reported field (never a stop). `admitted` is the gate's caught-up sample (its
-    over120s is the baseline); `samples` are read after it. Pending marks are ordinary while writes arrive, so the
+    """Backlog after admission, as a reported field (never a stop). `admitted` is the gate's caught-up sample;
+    `samples` are read after it. Pending marks are ordinary while writes arrive, so the
     record carries the series' extremes, the samples with backlog by the gate's own test and with the oldest
-    pending mark past the per-write clinical deadline (120 s), and the over120s growth since admission."""
+    pending mark past the per-write clinical deadline (120 s)."""
     record = {'verdict': 'OBSERVED' if samples else 'UNMEASURED', 'role': 'reported field, not a stop',
               'basis': 'catch-up gate snapshot sampled after admission through load and drain',
               'settings': s, 'samples': len(samples), 'missedSamples': missed}
     if not samples:
         return record
     origin = admitted['readAtMs'] if admitted else samples[0]['readAtMs']
-    base = admitted['over120s'] if admitted else samples[0]['over120s']
     ages = [x['oldestPendingAgeMs'] for x in samples if 'oldestPendingAgeMs' in x]
     hits = [x for x in samples if backlogged(x, s)]
     record.update({
@@ -150,7 +148,6 @@ def recurrence(samples, s, admitted=None, missed=0):
         'spanSeconds': round((samples[-1]['readAtMs'] - origin) / 1000, 3),
         'maxPending': max(x['pending'] for x in samples), 'maxOverdue': max(x['overdue'] for x in samples),
         'maxOldestPendingAgeSeconds': round(max(ages) / 1000, 3) if ages else 'UNMEASURED',
-        'over120sGrowth': samples[-1]['over120s'] - base,
         'backlogSamples': len(hits),
         'pendingPastClinicalDeadlineSamples': sum(1 for a in ages if a > 120000),
         'recurringBacklog': bool(hits),

@@ -11,8 +11,10 @@ import case_file
 import rehearse
 
 HERE = Path(__file__).resolve().parent
-CASE = HERE / 'rehearsal-cases' / '3k-paid-round6.json'
-PAID = [(case_file.PAID_TAINT_KEY, 'r6p3k', 'NoSchedule')]
+CASE = HERE / 'rehearsal-cases' / 'requal-3k-20261206.json'   # the kept paid case (contract C7(12))
+# Stand-in pins: the one-schema pair whose derived checkouts the render reads (core efc6b883b, deploy d6428e4).
+STAND_IN = {'core': 'efc6b883bd9f0531de5dba00597d405522f9300e', 'deploy': 'd6428e4b93902fd304e60c27a079e3d82bef44f1'}
+PAID = [(case_file.PAID_TAINT_KEY, 'rq3k', 'NoSchedule')]
 PG = [('nominal-pg', 'only', 'NoSchedule')]
 
 
@@ -36,17 +38,23 @@ class Semantics(unittest.TestCase):
         self.assertFalse(case_file.tolerates({'tolerations': [
             {'key': case_file.PAID_TAINT_KEY, 'operator': 'Equal', 'value': 'another-run', 'effect': 'NoSchedule'}]}, PAID))
         self.assertTrue(case_file.tolerates({'tolerations': [
-            {'key': case_file.PAID_TAINT_KEY, 'operator': 'Equal', 'value': 'r6p3k', 'effect': 'NoSchedule'}]}, PAID))
-        self.assertEqual(case_file.paid_taint('r6p3k'), 'nightscout.org/paid-run=r6p3k:NoSchedule')
+            {'key': case_file.PAID_TAINT_KEY, 'operator': 'Equal', 'value': 'rq3k', 'effect': 'NoSchedule'}]}, PAID))
+        self.assertEqual(case_file.paid_taint('rq3k'), 'nightscout.org/paid-run=rq3k:NoSchedule')
 
 
-@unittest.skipUnless(CASE.is_file() and Path(json.loads(CASE.read_text())['base']).is_file(), 'paid case inputs absent')
+@unittest.skipUnless(Path(json.loads(CASE.read_text())['base']).is_file()
+                     and all(case_file.pin_checkout(part, commit).is_dir() for part, commit in STAND_IN.items()), 'paid case inputs absent')
 class Render(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.out = Path(cls.tmp.name) / 'render'
-        rehearse.render(case_file.load(CASE), cls.out)
+        case = json.loads(CASE.read_text())
+        for part, commit in STAND_IN.items():
+            case['pins'][part]['commit'] = commit
+        path = Path(cls.tmp.name) / CASE.name
+        path.write_text(json.dumps(case))
+        rehearse.render(case_file.load(path), cls.out)
 
     @classmethod
     def tearDownClass(cls):

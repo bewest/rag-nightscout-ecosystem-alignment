@@ -58,22 +58,16 @@ DB_IDENTITY = """json_build_array((pg_control_system()).system_identifier::text,
 
 
 def writer_queries(config, run, *, inputs=None):
-    writer = config['writerDriven']
-    require(isinstance(writer, dict) and config.get('kind') == 'evaluator-work-v2' and not config.get('native'),
+    require(config.get('writerDriven') is True and config.get('kind') == 'evaluator-work-v2' and not config.get('native'),
             'M7_INPUT_SOURCE_BINDING')
     require(isinstance(run, str) and re.fullmatch('[a-z0-9-]{1,100}', run), 'M7_INPUT_SOURCE_BINDING')
     consumer = config.get('consumer')
     require(isinstance(consumer, str) and re.fullmatch('evaluator-[A-Za-z0-9_-]{1,100}-completed', consumer),
             'M7_INPUT_SOURCE_BINDING')
-    bindings = {k: config.get(k) for k in ('checkpoint', 'entries', 'clock')}
-    bindings.update({k: writer.get(k) for k in ('lifecycle', 'devicestatus', 'treatments')})
-    require(all(isinstance(v, str) and re.fullmatch('[a-z][a-z0-9_]{0,62}', v) for v in bindings.values()),
-            'M7_INPUT_SOURCE_BINDING')
-    # Core selects the native lifecycle contract whenever the evaluator has a
-    # lifecycle namespace, which writer-driven mode requires:
-    # typed-checkpoint.js digest=native?.contractDigest, native-selection.js contractDigest.
-    parts = [config['kind'], config['checkpoint'], consumer.removesuffix('-completed'), *LIFECYCLE_CODEC]
-    bindings.update(identity=DB_IDENTITY, consumer=consumer, run=run,
+    # Core's contract digest of the completed-work row (lib/tenant-lifecycle/native-selection.js): kind, consumer,
+    # codec, generation domain. The relations are the one schema's (`nightscout`).
+    parts = [config['kind'], consumer.removesuffix('-completed'), *LIFECYCLE_CODEC]
+    bindings = dict(identity=DB_IDENTITY, consumer=consumer, run=run,
                     digest=hashlib.sha256(json.dumps(parts, separators=(',', ':')).encode()).hexdigest())
     # Pin the source before the first writer starts. A surviving marker from a
     # previous run cannot qualify on its old stamp, even if the name is reused.

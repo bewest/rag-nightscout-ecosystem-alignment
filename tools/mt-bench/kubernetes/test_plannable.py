@@ -212,11 +212,12 @@ class Warmup(unittest.TestCase):
         self.assertIsNone(partial['maxAllEvaluatedSeconds'])
 
     def test_first_alarm_query_is_read_only_and_bounded(self):
-        q = p.first_alarm_query('nsdemo_notifications', 1795300000000)
+        q = p.first_alarm_query(1795300000000)
         self.assertTrue(q.startswith('SELECT ') and 'created_at >= 1795300000000' in q)
-        for bad in ('x; DROP', 'A'):
+        self.assertIn('nightscout.tenant_notification_requests', q)
+        for bad in ('1; DROP', -1):
             with self.assertRaises(p.Refused):
-                p.first_alarm_query(bad, 1)
+                p.first_alarm_query(bad)
 
 
 class DeployBinding(unittest.TestCase):

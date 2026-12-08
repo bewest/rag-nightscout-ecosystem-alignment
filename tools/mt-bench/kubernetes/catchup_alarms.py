@@ -43,7 +43,6 @@ MAX_WARN_MINS = 60
 # The oldest anchor restore_anchor_ms gives: the largest warnMins and 1 ms, then less than one step back to the grid.
 ANCHOR_AGE_MAX_MS = MAX_WARN_MINS * 60000 + STEP_MS
 UUID = re.compile('[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}')
-NAME = re.compile('[a-z][a-z0-9_]{0,62}')
 RECORD = 'catchup-alarms.json'
 
 
@@ -160,20 +159,15 @@ def enable(call, ids, spec, namespace, image, labels, placement=None, seconds=90
             'enabledFromMs': result['startedAtMs'], 'enabledByMs': result['endedAtMs']}
 
 
-def query(outbox, ids):
-    need(isinstance(outbox, str) and NAME.fullmatch(outbox) and ids and all(UUID.fullmatch(i) for i in ids), 'BINDING')
+def query(ids):
+    """The notification outbox (the one schema, `nightscout`) for the enabled tenants."""
+    need(ids and all(UUID.fullmatch(i) for i in ids), 'BINDING')
     listed = ','.join("'%s'" % i for i in ids)
     return f"""SELECT coalesce(json_agg(json_build_object('tenant', t, 'acceptedAt', a::text, 'createdAt', cr::text, 'requests', n)), '[]'::json)::text
 FROM (SELECT tenant_id::text AS t, min(accepted_at) FILTER (WHERE state = 'accepted') AS a, min(created_at) AS cr, count(*) AS n
-  FROM "{outbox}".tenant_notification_requests
+  FROM nightscout.tenant_notification_requests
  WHERE tenant_id IN ({listed}) AND payload->'plugin'->>'name' = 'timeago' AND (payload->>'clear') IS DISTINCT FROM 'true'
  GROUP BY tenant_id) x;"""
-
-
-def outbox_of(completion):
-    checkpoint = (completion or {}).get('checkpoint') or ''
-    need(checkpoint.endswith('_eval_checkpoint'), 'BINDING')
-    return checkpoint[:-len('_eval_checkpoint')] + '_outbox'
 
 
 def judge(rows, enabled, restored, load_start_ms):
@@ -217,13 +211,13 @@ def judge(rows, enabled, restored, load_start_ms):
     return record
 
 
-def record(out, enabled, restored, load_start_ms, completion, read_sql):
+def record(out, enabled, restored, load_start_ms, read_sql):
     """At drain end: one read, the verdict, OUT/catchup-alarms.json. A failed read is UNMEASURED."""
     try:
         if not (enabled or {}).get('tenants'):
             rows = []
         else:
-            rows = json.loads(read_sql(query(outbox_of(completion), enabled['tenants'])).strip() or '[]')
+            rows = json.loads(read_sql(query(enabled['tenants'])).strip() or '[]')
         result = judge(rows, enabled, restored, load_start_ms)
     except Exception as error:
         result = {'version': 1, 'verdict': 'UNMEASURED', 'reason': 'read failed: ' + type(error).__name__}

@@ -285,12 +285,15 @@ def _record(call, c, p, out, node, read_sql=None):
 def floor_sql(ids):
     """The newest entries record time per tenant that no connector wrote (synthetic upstream records excluded), read-only.
     A follower resumes after it (nightscout-connect sinceFor), so the scorer expects upstream records above it only.
-    One backward seek per tenant on the (tenant_id, date) index. The earlier form grouped `max(doc->>'date')` over every
+    One backward seek per tenant on the lean rows' (tenant, date) index; the device is the tenant's label. The earlier form grouped `max(doc->>'date')` over every
     entries row of the 300 tenants and ran past the read's 120 s limit in launch 2b (the observation was lost and the
     scorer expected the whole upstream history); a tenant with no record prints an empty value."""
     connectors.need(ids and all(re.fullmatch('[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}', i) for i in ids), 'CONNECTOR_FLOOR_TENANT_ID')
-    return ("SELECT t.id::text, (SELECT e.\"date\" FROM nsdemo_entries.entries e WHERE e.tenant_id = t.id "
-            "AND coalesce(e.doc->>'device','') NOT IN ('synthetic-upstream','synthetic-loop') ORDER BY e.\"date\" DESC LIMIT 1) "
+    return ("SELECT t.id::text, (SELECT e.date::bigint FROM nightscout.storage_tenant_keys k "
+            "JOIN nightscout.entries_rows e ON e.tenant = k.tenant_key "
+            "LEFT JOIN nightscout.storage_labels l ON l.label_key = e.device AND l.tenant_id = k.tenant_id AND l.kind = 'device' "
+            "WHERE k.tenant_id = t.id AND coalesce(l.value,'') NOT IN ('synthetic-upstream','synthetic-loop') "
+            "ORDER BY e.date DESC LIMIT 1) "
             "FROM unnest('{" + ','.join(ids) + "}'::uuid[]) AS t(id);")
 
 

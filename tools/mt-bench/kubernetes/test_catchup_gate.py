@@ -7,9 +7,8 @@ import catchup_gate as g
 S = g.settings({'windowSeconds': 300, 'pollSeconds': 30, 'deadlineSeconds': 1200})
 
 
-def row(t, overdue=0, pending=0, over=0, count=0, tenants=1000):
-    return {'readAtMs': t * 1000, 'tenants': tenants, 'overdue': overdue, 'pending': pending, 'over120s': over,
-            'lagCount': count}
+def row(t, overdue=0, pending=0, tenants=1000):
+    return {'readAtMs': t * 1000, 'tenants': tenants, 'overdue': overdue, 'pending': pending}
 
 
 class Clock:
@@ -25,14 +24,13 @@ class Clock:
 
 class CatchupGate(unittest.TestCase):
     def test_wave_then_quiet_window(self):
-        rows = [row(0, overdue=9000, pending=4000, over=10), row(60, overdue=3000, over=40), row(120, over=55),
-                row(180, over=55), row(300, over=55), row(420, over=55)]
-        self.assertEqual(g.caught_up(rows, S), 5)          # 120 s .. 420 s at baseline, over120s flat
+        rows = [row(0, overdue=9000, pending=4000), row(60, overdue=3000), row(120), row(180), row(300), row(420)]
+        self.assertEqual(g.caught_up(rows, S), 5)          # 120 s .. 420 s at baseline
 
-    def test_late_completions_reset_the_window(self):
-        rows = [row(0), row(200), row(250, over=1), row(400, over=1), row(500, over=1)]
-        self.assertIsNone(g.caught_up(rows, S))            # window restarts at 250 s; 500-250 < 300
-        self.assertEqual(g.caught_up(rows + [row(560, over=1)], S), 5)
+    def test_late_pending_work_resets_the_window(self):
+        rows = [row(0), row(200), row(250, pending=1), row(280), row(400), row(500)]
+        self.assertIsNone(g.caught_up(rows, S))            # window restarts at 280 s; 500-280 < 300
+        self.assertEqual(g.caught_up(rows + [row(580)], S), 6)
 
     def test_overdue_or_pending_above_tolerance_is_not_caught_up(self):
         self.assertIsNone(g.caught_up([row(t, overdue=1) for t in range(0, 900, 60)], S))
@@ -98,17 +96,17 @@ class ShortConfirmation(unittest.TestCase):
         self.assertEqual(g.caught_up(rows, D), 3)                 # restarts at 60 s
         self.assertIsNone(g.caught_up([row(0), row(30, pending=1), row(60)], D))
         self.assertIsNone(g.caught_up([row(t, pending=1 if t % 60 else 0) for t in range(0, 600, 30)], D))
-        self.assertIsNone(g.caught_up([row(0), row(30, over=1), row(45, over=2)], D))
 
     def test_recurring_backlog_is_reported_not_raised(self):
         admitted = row(90)
         after = [dict(row(120), oldestPendingAgeMs=2000), dict(row(150, pending=3), oldestPendingAgeMs=5000),
-                 dict(row(180, overdue=2, over=4), oldestPendingAgeMs=130000), dict(row(210, over=4), oldestPendingAgeMs=0)]
+                 dict(row(180, overdue=2), oldestPendingAgeMs=130000), dict(row(210), oldestPendingAgeMs=0)]
         r = g.recurrence(after, D, admitted)
         self.assertEqual(r['verdict'], 'OBSERVED')
         self.assertTrue(r['recurringBacklog'])
         self.assertEqual(r['firstBacklogAfterAdmissionSeconds'], 60.0)
-        self.assertEqual((r['backlogSamples'], r['maxPending'], r['maxOverdue'], r['over120sGrowth']), (2, 3, 2, 4))
+        self.assertEqual((r['backlogSamples'], r['maxPending'], r['maxOverdue']), (2, 3, 2))
+        self.assertNotIn('over120sGrowth', r)
         self.assertEqual((r['maxOldestPendingAgeSeconds'], r['pendingPastClinicalDeadlineSamples']), (130.0, 1))
         quiet = g.recurrence([dict(row(120), oldestPendingAgeMs=0)], D, admitted)
         self.assertFalse(quiet['recurringBacklog'])

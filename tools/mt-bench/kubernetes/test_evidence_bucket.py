@@ -396,7 +396,7 @@ class PrepaidRunner(unittest.TestCase):
             rehearse.run_prepaid(c, self.out, 'kind-evb')
 
 
-@unittest.skipUnless(all(p.is_file() for p in NEEDS), 'the 10k base manifest and builder receipt are not on this machine')
+@unittest.skipUnless(all(p.is_file() for p in NEEDS), 'the kept paid case base manifest and builder receipt are not on this machine')
 class PaidLauncher(unittest.TestCase):
     """The paid launcher: admission names the run's own bucket; the lane creates no store and opens no tunnel; the
     bucket outlives the pools until collection, and at the hard stop is removed after a bounded rescue copy."""
@@ -426,14 +426,14 @@ class PaidLauncher(unittest.TestCase):
         self.assertEqual(self.report['verdict'], 'ACCEPT')
         adm = json.loads((self.lane / 'admission.json').read_text())
         self.assertEqual((adm['storeNamespace'], adm['storeEndpoint'], adm['storeBucket'], adm['storeCapacityGiB']),
-                         (None, SPACES['endpoint'], 'nsev-b10nov26', None))
+                         (None, SPACES['endpoint'], 'nsev-rq3k', None))
         self.assertEqual(adm['storeExternal'], {'region': 'sfo3', 'addressing': 'virtual', 'provider': 'spaces'})
 
     def test_red_the_in_cluster_admission_is_unchanged(self):
         lane = self.tmp / 'in-cluster'
         paid_launcher.dry(A2, lane, CTRL4, labels=labelled(case_file.load(A2)))
         adm = json.loads((lane / 'admission.json').read_text())
-        self.assertEqual((adm['storeNamespace'], adm['storeCapacityGiB'], adm['storeExternal']), ('b10nov26-store', 64, None))
+        self.assertEqual((adm['storeNamespace'], adm['storeCapacityGiB'], adm['storeExternal']), ('rq3k-store', 64, None))
 
     def test_the_lane_creates_no_store_opens_no_tunnel_and_reads_with_the_workstation_key(self):
         done = in_lane(self.lane, 'import launch_case; launch_case.store_env()', check=False)
@@ -457,7 +457,7 @@ print(json.dumps({'resources': launch_case.store_resources(), 'calls': calls,
 ''')
         self.assertEqual(got['calls'], ['pull-secret bench-control'])
         self.assertEqual((got['resources'], got['direct']), ([], 'stepped'))
-        self.assertEqual(got['store'], {'endpoint': SPACES['endpoint'], 'bucket': 'nsev-b10nov26', 'addressing': 'virtual'})
+        self.assertEqual(got['store'], {'endpoint': SPACES['endpoint'], 'bucket': 'nsev-rq3k', 'addressing': 'virtual'})
         self.assertEqual(got['key'], 'account-id')
 
     def lifecycle(self, collects):
@@ -467,7 +467,7 @@ from datetime import datetime, timedelta, timezone
 t0 = datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc)
 clock = [t0]
 fleet.save('armed.json', {'backupAt': (t0 + timedelta(minutes=5)).isoformat(), 'retireAt': t0.isoformat()})
-state = {'objects': {'b10nov26/cases/ladder/status.json': 2, 'b10nov26/cases/ladder/attempt-1/INDEX.json': 9},
+state = {'objects': {'rq3k/cases/ladder/status.json': 2, 'rq3k/cases/ladder/attempt-1/INDEX.json': 9},
          'bucket': True, 'key': True, 'calls': [], 'deleted': []}
 class Keys:
     def exists(self, b): return state['key']
@@ -509,7 +509,7 @@ print(json.dumps({'record': record, 'calls': state['calls'], 'lost': (fleet.D / 
         self.assertEqual((got['objects'], got['deleted'], got['bucket'], got['key'], got['lost']), (2, [], True, False, False))
         self.assertEqual(got['record']['result'], 'retained-at-hard-stop')
         self.assertEqual({k: got['record']['retainedForCollection'][k] for k in ('bucket', 'objects', 'bytes')},
-                         {'bucket': 'nsev-b10nov26', 'objects': 2, 'bytes': 11})
+                         {'bucket': 'nsev-rq3k', 'objects': 2, 'bytes': 11})
 
     def test_the_timers_revoke_the_key_by_name_with_doctl_alone(self):
         got = self.lane_run('''
@@ -531,7 +531,7 @@ for k in list(os.environ):
     if k.startswith('NS_EVIDENCE_ADMIN'): del os.environ[k]
 print(json.dumps({'gone': fleet.revoke_evidence_key(), **seen}))
 ''')
-        self.assertEqual(got, {'gone': True, 'bucket': 'nsev-b10nov26', 'store': {'provider': 'spaces'}, 'admin': False})
+        self.assertEqual(got, {'gone': True, 'bucket': 'nsev-rq3k', 'store': {'provider': 'spaces'}, 'admin': False})
 
 
 if __name__ == '__main__':

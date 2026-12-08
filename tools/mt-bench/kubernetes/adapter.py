@@ -205,7 +205,6 @@ def validate(c, inventory, rendered, now=None, cleanup=False):
     need(inventory.get('namespace', c['namespace']) == c['namespace'] and inventory.get('ownership', {}).get('label', {c['ownerLabel']: c['runId']}) == {c['ownerLabel']: c['runId']}, 'INVENTORY_OWNERSHIP')
     accounting = resource_accounting(c)
     need(resource_accounting(inventory) == accounting, 'RESOURCE_ACCOUNTING_MISMATCH')
-    need(inventory.get('prefix') == 'nsdemo', 'SOURCE_SCHEMA_UNSUPPORTED')
     need(timestamp(c['deadlines']['workUntil']) < timestamp(c['deadlines']['cleanupUntil']) <= timestamp(c['deadlines']['workUntil']) + workload_inputs.MAX_SECONDS, 'CLEANUP_WINDOW')
     deadline(c, cleanup=cleanup, now=now)
     need(isinstance(c.get('roles'), dict) and {'postgres', 'api', 'realtime', 'evaluator'} <= set(c['roles']), 'ROLE_ROSTER')
@@ -791,100 +790,78 @@ def observe_sql(d, c, objects, output, client):
     return row
 
 
-# Each domain's stored time column and its (tenant_id, time) index (core migrations/candidates/postgres-*-v1.json).
-STORED_TIME = {'entries': ('"date"', lambda ms: str(int(ms))),
-               'devicestatus': ('created_at', lambda ms: "'" + _iso_ms(ms) + "' COLLATE \"C\""),
-               'treatments': ('created_at', lambda ms: "'" + _iso_ms(ms) + "' COLLATE \"C\"")}
+# The one schema (core migrations/postgres): entries and treatments are lean rows whose device and enteredBy are
+# per-tenant label keys (storage_labels); device status rows hold the document and a generated `device`. All three
+# carry the integer tenant key of storage_tenant_keys. The harness's cross-tenant reader binds no tenant, so it reads
+# the rows joined to the keys, never the tenant-bound devicestatus view.
+SCHEMA = 'nightscout'
+KEYS = SCHEMA + '.storage_tenant_keys'
+LABELS = SCHEMA + '.storage_labels'
+DEVICESTATUS_DAYS = SCHEMA + '.devicestatus_days'
+# domain: (rows, run-marker column, its label kind (None: the column holds the text), stored time column and the
+# literal of a unix ms in it). Each time column leads a (tenant, time) index.
+STORED = {'entries': (SCHEMA + '.entries_rows', 'device', 'device', 'date', lambda ms: str(int(ms))),
+          'devicestatus': (SCHEMA + '.devicestatus_rows', 'device', None, 'created_at',
+                           lambda ms: "'" + _iso_ms(ms) + "' COLLATE \"C\""),
+          'treatments': (SCHEMA + '.treatments_rows', 'entered_by', 'enteredBy', 'created_ms', lambda ms: str(int(ms)))}
 
 
 def _iso_ms(ms):
     return time.strftime('%Y-%m-%dT%H:%M:%S', time.gmtime(ms // 1000)) + '.%03dZ' % (ms % 1000)
 
 
-# Device status on the tenant-day layout (core migration 0103_devicestatus_tenant_days): hot rows in
-# devicestatus_rows keyed by an integer storage tenant key, older days sealed into devicestatus_days. The
-# devicestatus view's tenant_id is the session's bound tenant (app.current_tenant_id), right for the application,
-# which always binds one, and NULL for this harness's cross-tenant reader, which binds none. So the harness reads
-# the rows joined to the storage tenant keys they reference, not the view.
-DEVICESTATUS_ROWS = 'nsdemo_devicestatus.devicestatus_rows'
-DEVICESTATUS_DAYS = 'nsdemo_devicestatus.devicestatus_days'
-DEVICESTATUS_LAYOUT_QUERY = (
-    "SELECT coalesce((SELECT f.confrelid::regclass::text FROM pg_catalog.pg_constraint f "
-    "JOIN pg_catalog.pg_class r ON r.oid = f.confrelid WHERE f.conrelid = to_regclass('" + DEVICESTATUS_ROWS + "') "
-    "AND f.contype = 'f' AND r.relname = 'storage_tenant_keys' LIMIT 1), ''), to_regclass('" + DEVICESTATUS_DAYS + "') IS NOT NULL;")
-
-
-def devicestatus_layout(read, since_ms=None):
-    """The storage tenant keys relation device-status rows reference, or None on a layout whose devicestatus table
-    carries tenant_id itself. READ runs one read-only query and returns psql's unaligned text.
+def devicestatus_sealed(read, since_ms=None):
+    """Refuse a device-status read that a sealed day could hide. READ runs one read-only query and returns psql's
+    unaligned text.
 
     A sealed day is one compressed body per tenant and day; SQL cannot read a run marker inside it. Rows written
     in the last 72 hours stay hot (lib/storage/devicestatus-sealing.js HOT_MS), so a run's own writes are rows.
     The read is refused UNMEASURED when a sealed day could hold its documents: any sealed day at or after
     SINCE_MS's UTC day, or, for a whole-table read, any sealed day at all."""
-    fields = read(DEVICESTATUS_LAYOUT_QUERY).rstrip('\n').split('\t')
-    need(len(fields) == 2 and fields[1] in ('t', 'f'), 'DEVICESTATUS_LAYOUT_UNREAD', 'UNMEASURED')
-    keys, days = fields
-    if not keys:
-        return None
-    need(re.fullmatch(r'[a-z][a-z0-9_]{0,62}\.storage_tenant_keys', keys) is not None, 'DEVICESTATUS_LAYOUT_KEYS')
-    if days == 't':
-        where = '' if since_ms is None else " WHERE day >= '" + _iso_ms(since_ms)[:10] + "'::date"
-        sealed = read('SELECT count(*) FROM ' + DEVICESTATUS_DAYS + where + ';').strip()
-        need(sealed == '0', 'DEVICESTATUS_SEALED_DAY_IN_READ', 'UNMEASURED')
-    return keys
+    where = '' if since_ms is None else " WHERE day >= '" + _iso_ms(since_ms)[:10] + "'::date"
+    sealed = read('SELECT count(*) FROM ' + DEVICESTATUS_DAYS + where + ';').strip()
+    need(re.fullmatch('[0-9]+', sealed) is not None, 'DEVICESTATUS_SEALED_UNREAD', 'UNMEASURED')
+    need(sealed == '0', 'DEVICESTATUS_SEALED_DAY_IN_READ', 'UNMEASURED')
 
 
-def tenant_rows(domain, devicestatus_keys=None):
-    """(tenants, table, column): a FROM item yielding each tenant as t.tenant_id (uuid) and t.k (the value of the
-    table's tenant column), the table holding the domain's rows, and that tenant column. Tenants are enumerated by
-    skip scan on the (tenant_id, time) index, or, for device status on the tenant-day layout, from the storage
-    tenant keys (one row per tenant)."""
-    if domain == 'devicestatus' and devicestatus_keys:
-        return '(SELECT tenant_id, tenant_key AS k FROM ' + devicestatus_keys + ')', DEVICESTATUS_ROWS, 'tenant'
-    table = 'nsdemo_' + domain + '.' + domain
-    return ('(WITH RECURSIVE t AS ((SELECT tenant_id FROM ' + table + ' ORDER BY tenant_id LIMIT 1) UNION ALL '
-            'SELECT (SELECT tenant_id FROM ' + table + ' WHERE tenant_id > t.tenant_id ORDER BY tenant_id LIMIT 1) '
-            'FROM t WHERE t.tenant_id IS NOT NULL) SELECT tenant_id, tenant_id AS k FROM t WHERE tenant_id IS NOT NULL)',
-            table, 'tenant_id')
+def marked_rows(domain, alias='e'):
+    """(FROM items, marker expression) of one domain's rows with their run marker as text, for a tenant key `k`
+    (an alias of storage_tenant_keys in scope): the rows ALIAS, joined to the tenant's label when the marker is one."""
+    table, column, label, _, _ = STORED[domain]
+    if label is None:
+        return table + ' ' + alias, alias + '.' + column
+    return (table + ' ' + alias + ' JOIN ' + LABELS + ' l ON l.label_key=' + alias + '.' + column +
+            " AND l.tenant_id=k.tenant_id AND l.kind='" + label + "'", 'l.value')
 
 
-def stored_query(runid, since_ms=None, devicestatus_keys=None):
+def stored_query(runid, since_ms=None):
     """Stored documents carrying this run's marker, per tenant and domain.
 
     With SINCE_MS (the stage's start, less a margin) each count is one range read per tenant on that domain's
     (tenant, time) index: every document a run writes is stamped at or after its start, so the read grows with
     the run's writes and not with the history stored before it.
-    Without it, each count reads every stored document of its table. DEVICESTATUS_KEYS: devicestatus_layout()."""
+    Without it, each count reads every stored document of its table."""
     need(re.fullmatch('[a-z0-9-]{1,100}', runid) is not None, 'RUN_MARKER')
-    selects = [('entries', 'device', [('entries', ''), ('probe', '-probe')]), ('devicestatus', 'device', [('devicestatus', '')]),
-               ('treatments', 'enteredBy', [('treatments', '')])]
+    selects = [('entries', [('entries', ''), ('probe', '-probe')]), ('devicestatus', [('devicestatus', '')]),
+               ('treatments', [('treatments', '')])]
     parts = []
-    for domain, field, kinds in selects:
-        tenants, table, tenant_column = tenant_rows(domain, devicestatus_keys)
-        if since_ms is None:
-            if tenant_column == 'tenant_id':
-                parts += ["SELECT tenant_id::text,'" + result + "',count(*) FROM " + table + " WHERE doc->>'" + field + "'='" + runid +
-                          suffix + "' GROUP BY 1" for result, suffix in kinds]
-            else:
-                parts += ["SELECT t.tenant_id::text,'" + result + "',count(*) FROM " + table + ' e JOIN ' + tenants + ' t ON t.k=e.' +
-                          tenant_column + " WHERE e.doc->>'" + field + "'='" + runid + suffix + "' GROUP BY 1" for result, suffix in kinds]
-            continue
-        column, literal = STORED_TIME[domain]
-        counts = ','.join("count(*) FILTER (WHERE e.doc->>'" + field + "'='" + runid + suffix + "') AS n%d" % i
+    for domain, kinds in selects:
+        rows, marker = marked_rows(domain)
+        _, _, _, column, literal = STORED[domain]
+        since = '' if since_ms is None else ' AND e.' + column + ' >= ' + literal(since_ms)
+        counts = ','.join('count(*) FILTER (WHERE ' + marker + "='" + runid + suffix + "') AS n%d" % i
                           for i, (_, suffix) in enumerate(kinds))
         for i, (result, _) in enumerate(kinds):
-            parts.append("SELECT t.tenant_id::text,'" + result + "',c.n%d FROM " % i + tenants + ' t CROSS JOIN LATERAL (SELECT ' +
-                         counts + ' FROM ' + table + ' e WHERE e.' + tenant_column + '=t.k AND e.' + column + ' >= ' +
-                         literal(since_ms) + ') c WHERE c.n%d > 0' % i)
+            parts.append("SELECT k.tenant_id::text,'" + result + "',c.n%d FROM " % i + KEYS + ' k CROSS JOIN LATERAL (SELECT ' +
+                         counts + ' FROM ' + rows + ' WHERE e.tenant=k.tenant_key' + since + ') c WHERE c.n%d > 0' % i)
     return '\nUNION ALL\n'.join(parts) + ';'
 
 
 def stored(d, c, objects, runid, client=None, since_ms=None):
     client = client or Client(c)
-    keys = devicestatus_layout(lambda query: sql(d, c, objects, query, client), since_ms)
+    devicestatus_sealed(lambda query: sql(d, c, objects, query, client), since_ms)
     values = {}
-    for line in sql(d, c, objects, stored_query(runid, since_ms, keys), client, timeout=table_read_seconds(c)).splitlines():
+    for line in sql(d, c, objects, stored_query(runid, since_ms), client, timeout=table_read_seconds(c)).splitlines():
         tenant, kind, count = line.split('\t')
         need(kind not in values.setdefault(tenant, {}), 'SQL_DUPLICATE_GROUP')
         values[tenant][kind] = int(count)

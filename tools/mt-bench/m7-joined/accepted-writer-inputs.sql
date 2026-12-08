@@ -33,7 +33,7 @@ SELECT json_build_object(
 )::text
 -- Emit the database identity even when no run marker is visible yet.
 FROM source LEFT JOIN active a ON true
-LEFT JOIN "@lifecycle@".tenant_lifecycle_windows l USING (tenant_id)
-LEFT JOIN "@clock@".tenant_write_clock w USING (tenant_id)
-LEFT JOIN "@checkpoint@".tenant_consumer_checkpoint o ON o.tenant_id = a.tenant_id AND o.consumer = '@consumer@'
+LEFT JOIN nightscout.tenant_lifecycle_windows l USING (tenant_id)
+LEFT JOIN nightscout.tenant_write_clock w USING (tenant_id)
+LEFT JOIN nightscout.tenant_consumer_checkpoint o ON o.tenant_id = a.tenant_id AND o.consumer = '@consumer@'
 CROSS JOIN LATERAL (SELECT o.projection->0->'output' AS output) body;

@@ -1,7 +1,7 @@
 """One case file holds every input of a native rehearsal or paid point; the campaign manifest is derived from it.
 
 A case file (JSON, version 1) names the pins (core and deploy by commit, harness, fixture builder, controller and
-application images), the storage layout, tenant count, slice counts, the evaluator settings source and the target. Nothing of
+application images), tenant count, slice counts, the evaluator settings source and the target. Nothing of
 these is edited in source: `build_manifest` applies the case file to a base campaign manifest (the template, evidence
 store, controller resources, workload and resource model come from it) and returns the campaign manifest that
 campaign.py renders. `rehearse.py` renders and fits it.
@@ -36,14 +36,13 @@ TARGETS = ('paid', 'prepaid', 'kind')
 # places the same commit at the same path inside the controller image (the controller re-renders from it).
 WORKSPACE = Path('/mnt/data/nightscout-workspace')
 PIN_REPOSITORIES = {'core': 'cgm-remote-monitor', 'deploy': 'nightscout-deploy'}
-LAYOUTS = ('document', 'lean')
 SHA = re.compile(r'[0-9a-f]{40}')
 DIGEST = re.compile(r'sha256:[0-9a-f]{64}')
 NAME = re.compile(r'[a-z0-9]([a-z0-9-]{0,40}[a-z0-9])?')
 HOST_LABEL = 'kubernetes.io/hostname'
 POOL_LABEL = 'doks.digitalocean.com/node-pool'
-TOP = {'version', 'name', 'campaign', 'caseName', 'base', 'pins', 'storageLayout', 'tenants', 'slices', 'apiReplicas',
-       'pools', 'postgresSizing', 'resources', 'controllerResources', 'postgresSettings', 'evaluator', 'workload', 'population', 'freshCopy', 'store', 'target', 'launch', 'notes', 'storageKeysNamespace',
+TOP = {'version', 'name', 'campaign', 'caseName', 'base', 'pins', 'tenants', 'slices', 'apiReplicas',
+       'pools', 'postgresSizing', 'resources', 'controllerResources', 'postgresSettings', 'evaluator', 'workload', 'population', 'freshCopy', 'store', 'target', 'launch', 'notes',
        'runProfile', 'sets', 'k3', 'stageBounds', 'rollingRestart', 'points', 'evaluatorTenantsPerSlice'}
 TOP |= {'capacityModel'}   # R5-CM: {scenario, overlays}, the pre-registered capacity prediction (a signal, never a gate)
 TOP |= {'cohortMove'}      # cohort_move.py: a migrating cohort loading history inside the window (C5(4); M1 (a), M2)
@@ -106,20 +105,12 @@ def read(path):
 def validate(case):
     need(isinstance(case, dict) and case.get('version') == 1, 'CASE_VERSION')
     need(set(case) <= TOP, 'CASE_UNKNOWN_FIELD:' + ','.join(sorted(set(case) - TOP)))
-    for key in ('name', 'campaign', 'caseName', 'base', 'pins', 'storageLayout', 'tenants', 'slices', 'evaluator',
+    for key in ('name', 'campaign', 'caseName', 'base', 'pins', 'tenants', 'slices', 'evaluator',
                 'freshCopy', 'target'):
         need(key in case, 'CASE_MISSING:' + key)
     need(NAME.fullmatch(case['campaign']) and NAME.fullmatch(case['caseName']), 'CASE_NAME')
     # The api is a RollingUpdate behind a PodDisruptionBudget (deploy 6af2c0a60): its render refuses fewer than two replicas.
     need('apiReplicas' not in case or (type(case['apiReplicas']) is int and 2 <= case['apiReplicas'] <= 16), 'CASE_API_REPLICAS')
-    need(case['storageLayout'] in LAYOUTS, 'CASE_STORAGE_LAYOUT')
-    # The lean layout is selected by the storage keys namespace (binding input, deploy NS_STORAGE_KEYS_NAMESPACE); the
-    # document layout carries none. Either restores its fixture files with any number of COPY streams.
-    keys = case.get('storageKeysNamespace')
-    if case['storageLayout'] == 'lean':
-        need(isinstance(keys, str) and re.fullmatch(r'[a-z][a-z0-9_]{0,40}', keys), 'CASE_LEAN_STORAGE_KEYS_NAMESPACE')
-    else:
-        need(keys is None, 'CASE_DOCUMENT_HAS_STORAGE_KEYS_NAMESPACE')
     need(type(case['tenants']) is int and case['tenants'] > 0, 'CASE_TENANTS')
     need(len(case['campaign']) <= 20, 'CASE_NAME')
     slices = case['slices']
@@ -461,8 +452,6 @@ def build_manifest(case, *, check_git=True):
         # roleEnv itself still may not set it (evaluator_env.role_env above).
         binding['roleEnv'] = dict(campaign_env, evaluator=[*campaign_env['evaluator'],
                                   {'name': 'NS_EVALUATOR_RESIDENT_MAX', 'value': str(case['evaluator']['residentMax'])}])
-    if case['storageLayout'] == 'lean':
-        binding['storageKeysNamespace'] = case['storageKeysNamespace']
     # Explicit request overrides are case inputs (never silent): they are written to the manifest and to verify.json.
     for role, spec in case.get('resources', {}).items():
         binding.setdefault('resources', {}).setdefault(role, {}).update(copy.deepcopy(spec))
@@ -472,11 +461,10 @@ def build_manifest(case, *, check_git=True):
         binding['postgresSettings'] = dict(case['postgresSettings'])
     # Fixture image (pins.builder.receipt) and its restore.
     builder = read(pins['builder']['receipt'])
-    # The fixture is chosen by its data (generator spec, roster size, layout), not by the commits or the catalogue it was
+    # The fixture is chosen by its data (generator spec, roster size), not by the commits or the catalogue it was
     # built at (brittle-check-removal; forward fixtures, 2026-12-05): any candidate restores it, and the candidate's own
-    # bootstrap and the restore's COPY fail loudly on a schema the files do not fit. The receipt records both.
-    layout = builder.get('storageLayout', 'document')
-    need(layout == case['storageLayout'], 'CASE_STORAGE_LAYOUT_BUILDER:' + layout)
+    # migration and the restore's COPY fail loudly on a schema the files do not fit (restore.cjs FIXTURE_FILES_LAYOUT_KEY).
+    # The receipt records both. There is one schema (`nightscout`), so a case names no storage layout.
     # A fixture image (fixture-files) is built for one roster size; its restore refuses any other.
     need(builder.get('tenants', case['tenants']) == case['tenants'], 'CASE_FIXTURE_TENANTS')
     # The restore refuses a history spec other than the fixture key's generator (restore.cjs FIXTURE_FILES_SPEC) only
