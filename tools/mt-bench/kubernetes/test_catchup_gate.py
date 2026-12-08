@@ -63,9 +63,9 @@ class CatchupGate(unittest.TestCase):
             with self.assertRaises(ValueError):
                 g.settings(bad)
         with self.assertRaises(ValueError):
-            g.query({'checkpoint': 'x;', 'consumer': 'evaluator-a-completed', 'writerDriven': {'lifecycle': 'l'}}, 60)
-        sql = g.query({'checkpoint': 'nsdemo_eval_checkpoint', 'consumer': 'evaluator-x-completed',
-                       'writerDriven': {'lifecycle': 'nsdemo_lifecycle'}}, 60)
+            g.query({'consumer': "evaluator-a';-completed"}, 60)
+        sql = g.query({'consumer': 'evaluator-x-completed'}, 60)
+        self.assertIn('nightscout.tenant_consumer_checkpoint', sql)
         self.assertIn('work_due_at < (SELECT t FROM now_ms) - 60000', sql)
         self.assertIn("'oldestPendingAgeMs', coalesce((SELECT t FROM now_ms) - min(work_pending_at), 0)", sql)
         raw = json.dumps({k: str(v) for k, v in dict(row(5), oldestPendingAgeMs=7000).items()})

@@ -26,7 +26,7 @@ class FixtureFilesRestoreReceipts(unittest.TestCase):
         namespace, rid = 'ns-synth-fixture', 'fixture-test'
         inputs = {
             'inventory': {'namespace': namespace, 'runId': rid, 'profile': 'existing-capacity',
-                          'prefix': 'testing', 'sourceCommit': source['core'],
+                          'sourceCommit': source['core'],
                           'imageDeployCommit': source['deploy'], 'postgresDataChecksums': {'enabled': True}},
             'roster': [{'id': f'00000000-0000-4000-8000-{i:012d}', 'host': f'{i}.test'} for i in range(2)],
             'spec': {}, 'source': source,

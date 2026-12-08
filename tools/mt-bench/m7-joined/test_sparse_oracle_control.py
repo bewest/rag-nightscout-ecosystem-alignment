@@ -15,6 +15,14 @@ from discovery_counts import observe, control_domain
 import profile_provenance
 
 
+# The one schema: entries and treatments are lean rows moved between run labels, device status is edited in its document.
+TABLE={'entries':'entries_rows','treatments':'treatments_rows','devicestatus':'devicestatus_rows'}
+
+
+def restoring(domain,statement):
+    return "to_jsonb('synthetic-sparse'::text)" in statement if domain=='devicestatus' else 'DELETE FROM' in statement
+
+
 class SparseControl(unittest.TestCase):
     def fixture(self,domain='entries',size=1000):
         tmp=tempfile.TemporaryDirectory();self.addCleanup(tmp.cleanup)
@@ -35,12 +43,11 @@ class SparseControl(unittest.TestCase):
         state={ids[0]:{domain:345}};sql=[]
         def psql(directory,statement,database):
             self.assertEqual(database,'nightscout_compose_test');sql.append(statement)
-            self.assertIn('nsdemo_'+domain+'.'+domain,statement)
-            field='enteredBy' if domain=='treatments' else 'device'
-            self.assertIn("doc->>'"+field+"'",statement)
-            self.assertIn("current_setting('app.current_tenant_id')::uuid",statement)
+            self.assertIn('nightscout.'+TABLE[domain],statement)
             self.assertIn("RETURNING 'm7-count-control-victim'",statement)
-            restore="to_jsonb('synthetic-sparse'::text)" in statement
+            if domain=='devicestatus':self.assertIn("current_setting('app.current_tenant_id')::uuid",statement)
+            else:self.assertIn("kind='"+('enteredBy' if domain=='treatments' else 'device')+"'",statement)
+            restore=restoring(domain,statement)
             state[ids[0]][domain]+=1 if restore else -1
             return ids[0]+'\nm7-count-control-victim\n'
         return root,m,metrics,state,sql,psql
@@ -83,7 +90,7 @@ class SparseControl(unittest.TestCase):
             def altered(directory,statement,database):
                 if mode=='noop':sql.append(statement);return 'm7-count-control-victim\n'
                 if mode=='no-victim':sql.append(statement);return ''
-                if "to_jsonb('synthetic-sparse'::text)" in statement:
+                if restoring('entries',statement):
                     sql.append(statement);return ''
                 return psql(directory,statement,database)
             with self.runtime(state,altered):

@@ -1,7 +1,7 @@
 'use strict';
 // Restore one built fixture directory into a commissioned, empty capacity database with plain PostgreSQL COPY.
 //   1. sha256sum -c SHA256SUMS; the MANIFEST binds the generator spec, roster and layout.
-//   2. The target's active roster must be the manifest's. Its catalogue is whatever the candidate's bootstrap installed:
+//   2. The target's active roster must be the manifest's. Its schema is whatever the candidate's migrations installed:
 //      the files load at their own columns (COPY names them), and a schema they do not fit fails the COPY, loudly. The
 //      fixture's catalogue and the target's are both in the receipt, as facts (forward fixtures, 2026-12-05).
 //   3. Secondary indexes are dropped, the lean key and label tables and every domain file are copied with
@@ -14,7 +14,7 @@
 // FIXTURE_SEAL=product loads every row hot and runs the product's seal job instead: the sealer qualification
 // (qualify-sealer.sh) restores both ways and compares them.
 // Inputs (Kubernetes Job paths by default): FIXTURE_REQUEST, FIXTURE_DIR, FIXTURE_PG_HOST, FIXTURE_ADMIN_PASSWORD_FILE,
-// FIXTURE_SERVING_URL_FILE. The receipt is the last stdout line.
+// FIXTURE_SERVING_URL_FILE (the api login), FIXTURE_SEAL_URL_FILE (the seal operator login, FIXTURE_SEAL=product only). The receipt is the last stdout line.
 const { spawn } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const fs = require('node:fs');
@@ -47,8 +47,7 @@ function run (command, args, options = {}) {
 
 function input () {
   const cfg = JSON.parse(fs.readFileSync(env.FIXTURE_REQUEST || '/run/fixture/request.json', 'utf8'));
-  c.requireThat((env.FIXTURE_NAMESPACE === undefined || env.FIXTURE_NAMESPACE === cfg.namespace) &&
-    /^[a-z][a-z0-9_]{0,23}$/.test(cfg.prefix), 'BINDING');
+  c.requireThat(env.FIXTURE_NAMESPACE === undefined || env.FIXTURE_NAMESPACE === cfg.namespace, 'BINDING');
   c.requireThat(Array.isArray(cfg.roster) && cfg.roster.length >= 2 && cfg.roster.every(id => UUID.test(id)) &&
     new Set(cfg.roster).size === cfg.roster.length, 'ROSTER');
   const streams = cfg.streams ?? 1;
@@ -72,8 +71,7 @@ async function verifyFiles (cfg) {
   delete spec.anchorUnixMs;
   c.requireThat(canonical(spec) === canonical(manifest.key.generator), 'SPEC');
   c.requireThat(manifest.key.tenants === cfg.roster.length && manifest.tenants.every((t, i) => t.id === cfg.roster[i]), 'ROSTER_MISMATCH');
-  c.requireThat(manifest.key.layout.prefix === cfg.prefix && manifest.key.layout.storageKeysNamespace === (cfg.storageKeysNamespace ?? null) &&
-    manifest.key.uuidHandling === (cfg.uuidHandling ?? true), 'LAYOUT_KEY');
+  c.requireThat(manifest.key.layout.schema === c.SCHEMA && manifest.key.uuidHandling === (cfg.uuidHandling ?? true), 'LAYOUT_KEY');
   return { manifest, manifestSha256 };
 }
 
@@ -130,12 +128,12 @@ function expected (manifest, domain, shiftMs) {
 }
 
 // SEALED (staged seal): per tenant id, the count and first and last time of its members encoded outside the heap.
-async function witness (db, domain, selection, byTenant, roster, storageKeysNamespace, sealed = new Map()) {
+async function witness (db, domain, selection, byTenant, roster, sealed = new Map()) {
   const key = selection.timeKey;
   const scoped = selection.tenantColumn + '=' + (selection.lean ? 'k.tenant_key' : 'b.id');
   const edge = order => `(SELECT ${key}::text FROM ${selection.heap}
     WHERE ${scoped} AND ${key} IS NOT NULL ORDER BY ${key} ${order} LIMIT 1)`;
-  const rosterBinding = selection.lean ? ' LEFT JOIN ' + c.relation(storageKeysNamespace, 'storage_tenant_keys') + ' k ON k.tenant_id=b.id' : '';
+  const rosterBinding = selection.lean ? ' LEFT JOIN ' + c.relation('storage_tenant_keys') + ' k ON k.tenant_id=b.id' : '';
   const query = `SELECT b.id,d.n${key ? ', ' + edge('ASC') + ' AS first, ' + edge('DESC') + ' AS last' : ''}
     FROM unnest($1::uuid[]) WITH ORDINALITY AS b(id,ord)${rosterBinding} CROSS JOIN LATERAL
       (SELECT count(*)::int AS n FROM ${selection.heap} WHERE ${scoped}) d ORDER BY b.ord`;
@@ -242,32 +240,36 @@ async function stageSeal (db, pick, stages, keys, pg, streams) {
       FROM ${stage} WHERE day >= $1::date`, [horizon])).rowCount;
   }
   const tally = new Map();
-  await pool(stages, streams, stage => encodeStage(stage, c.relation(pick.namespace, 'devicestatus_days'), pg, horizon, tally));
+  await pool(stages, streams, stage => encodeStage(stage, c.relation('devicestatus_days'), pg, horizon, tally));
   const ids = new Map((await db.query('SELECT tenant_key::text AS key, tenant_id::text AS id FROM ' + keys +
     ' WHERE tenant_key = ANY($1::int[])', [[...tally.keys()]])).rows.map(row => [row.key, row.id]));
-  await db.query('INSERT INTO ' + c.relation(pick.namespace, 'tenant_seal_lock') + ' (tenant_id) SELECT unnest($1::uuid[])', [[...ids.values()]]);
+  await db.query('INSERT INTO ' + c.relation('tenant_seal_lock') + ' (tenant_id) SELECT unnest($1::uuid[])', [[...ids.values()]]);
   await db.query('DROP SCHEMA ' + STAGE + ' CASCADE');
-  await db.query('ANALYZE ' + c.relation(pick.namespace, 'devicestatus_days'));
+  await db.query('ANALYZE ' + c.relation('devicestatus_days'));
   return { horizon, hot, sealed: new Map([...tally].map(([key, row]) => [ids.get(key), row])) };
 }
 
+// The api login sees nothing unbound, exactly the bound tenant's rows when bound, and none of another tenant's.
 async function servingWitness (db, connectionString, entries, keys) {
   await c.app('lib/server/serve/role-readiness').identity({ connectionString }, 'api');
   const serving = new Client({ connectionString, connectionTimeoutMillis: 5000 });
   await serving.connect();
   try {
-    const query = `SELECT tenant_id::text AS tenant,count(*)::int AS n FROM ${entries.table}
-      WHERE tenant_id=ANY($1::uuid[]) GROUP BY tenant_id ORDER BY tenant_id`;
+    const query = `SELECT k.tenant_id::text AS tenant, count(*)::int AS n FROM ${entries.heap} r
+      JOIN ${c.relation('storage_tenant_keys')} k ON k.tenant_key = r.tenant WHERE k.tenant_id=ANY($1::uuid[]) GROUP BY 1 ORDER BY 1`;
     const admin = (await db.query(query, [keys])).rows;
     c.requireThat(admin.length === 2 && admin.every(row => row.n > 0), 'ISOLATION_WITNESS_EMPTY');
-    c.requireThat(!(await serving.query(query, [keys])).rowCount, 'ISOLATION_UNBOUND');
+    const count = `SELECT count(*)::int AS n FROM ${entries.heap}`;
+    c.requireThat((await serving.query(count)).rows[0].n === 0, 'ISOLATION_UNBOUND');
+    const keyOf = new Map((await db.query('SELECT tenant_id::text AS id, tenant_key FROM ' + c.relation('storage_tenant_keys') +
+      ' WHERE tenant_id=ANY($1::uuid[])', [keys])).rows.map(row => [row.id, row.tenant_key]));
     for (const tenant of keys) {
       await serving.query('BEGIN READ ONLY');
       await serving.query("SELECT set_config('app.current_tenant_id',$1,true)", [tenant]);
-      const actual = (await serving.query(query, [keys])).rows;
+      const actual = (await serving.query(count)).rows[0].n;
       const want = admin.find(row => row.tenant === tenant);
-      c.requireThat(actual.length === 1 && actual[0].tenant === tenant && actual[0].n === want.n, 'ISOLATION_SCOPE');
-      const foreign = await serving.query('SELECT 1 FROM ' + entries.table + ' WHERE tenant_id=$1 LIMIT 1', [keys.find(id => id !== tenant)]);
+      c.requireThat(actual === want.n, 'ISOLATION_SCOPE');
+      const foreign = await serving.query(`SELECT 1 FROM ${entries.heap} WHERE tenant=$1 LIMIT 1`, [keyOf.get(keys.find(id => id !== tenant))]);
       c.requireThat(foreign.rowCount === 0, 'ISOLATION_FOREIGN');
       await serving.query('COMMIT');
     }
@@ -299,12 +301,12 @@ async function main () {
       rolsuper FROM pg_roles WHERE rolname=current_user`)).rows[0];
     c.requireThat(state.rolsuper && state.checksums === 'on', 'RESTORE_IDENTITY_OR_CHECKSUMS');
     c.requireThat((await db.query("SELECT pg_try_advisory_lock(hashtext('nightscout-bulk-fixture')) AS held")).rows[0].held, 'RESTORE_LOCK');
-    const catalogue = await c.ledgers(db, cfg.prefix, cfg.storageKeysNamespace);
-    const { bindings, domains } = await c.domains(db, cfg.prefix, cfg.storageKeysNamespace);
-    const clock = c.relation(bindings.clock, 'tenant_write_clock');
-    const lifecycle = c.relation(bindings.control, 'tenant_lifecycle_windows');
+    const catalogue = await c.ledger(db);
+    const domains = await c.domains(db);
+    const clock = c.relation('tenant_write_clock');
+    const lifecycle = c.relation('tenant_lifecycle_windows');
     const writer = c.app('lib/writer-driven');
-    const pending = writer.binding({ namespace: bindings.eval_checkpoint, consumer: cfg.consumer });
+    const pending = writer.binding({ consumer: cfg.consumer });
     const rosterIds = new Set(cfg.roster);
     const active = (await db.query('SELECT tenant_id::text FROM ' + lifecycle + " WHERE phase='active'")).rows;
     c.requireThat(active.length === cfg.roster.length && active.every(row => rosterIds.has(row.tenant_id)), 'ACTIVE_ROSTER');
@@ -334,38 +336,29 @@ async function main () {
       savedIndexes[d] = await secondaryIndexes(db, heap);
       for (const index of savedIndexes[d]) await db.query('DROP INDEX ' + index.name);
     }
-    if (bindings.storageKeys) {
-      for (const table of ['storage_tenant_keys', 'storage_labels']) {
-        c.requireThat(!(await db.query('SELECT 1 FROM ' + c.relation(bindings.storageKeys, table) + ' LIMIT 1')).rowCount, 'NONEMPTY_' + table.toUpperCase());
-      }
+    for (const table of ['storage_tenant_keys', 'storage_labels']) {
+      c.requireThat(!(await db.query('SELECT 1 FROM ' + c.relation(table) + ' LIMIT 1')).rowCount, 'NONEMPTY_' + table.toUpperCase());
     }
     await db.query('COMMIT');
 
     t = performance.now();
-    if (bindings.storageKeys) {
-      for (const table of ['storage_tenant_keys', 'storage_labels']) {
-        const file = manifest.files.find(f => f.table === table);
-        await copyFile(file, c.relation(bindings.storageKeys, table), file.columns, null, pg);
-        const id = table === 'storage_tenant_keys' ? 'tenant_key' : 'label_key';
-        await db.query(`SELECT setval(pg_get_serial_sequence($1,$2), (SELECT max(${id}) FROM ${c.relation(bindings.storageKeys, table)}))`,
-          [c.relation(bindings.storageKeys, table), id]);
-      }
+    for (const table of ['storage_tenant_keys', 'storage_labels']) {
+      const file = manifest.files.find(f => f.table === table);
+      await copyFile(file, c.relation(table), file.columns, null, pg);
+      const id = table === 'storage_tenant_keys' ? 'tenant_key' : 'label_key';
+      await db.query(`SELECT setval(pg_get_serial_sequence($1,$2), (SELECT max(${id}) FROM ${c.relation(table)}))`, [c.relation(table), id]);
     }
     timings.keysSeconds = (performance.now() - t) / 1000;
     const sealedDomain = c.DOMAINS.find(d => domains[d].sealed);
     const seal = c.app('scripts/seal-devicestatus');
-    // The day partitions belong to the parent's owner, as the deployment's own seal job leaves them: built here as
-    // `postgres` they are unreadable to the seal owner (a member of the table-owner role), whose emptiness read before a
-    // drop then fails 42501 (R6-SHAKEOUT attempt 4, first seal after a UTC day boundary; core seal-devicestatus.js:182).
+    // The day partitions belong to the parent's owner, as the deployment's own seal job leaves them (core ensurePartitions hands
+    // each child to the device-status owner role): built here as `postgres` they would be unreadable to the seal owner.
     if (sealedDomain) {
-      const parent = domains[sealedDomain].namespace + '.devicestatus_rows';
-      const owner = (await db.query('SELECT pg_get_userbyid(relowner) AS owner FROM pg_class WHERE oid = $1::regclass', [parent])).rows[0].owner;
-      // Built as the connection's own role (the table owner role is NOBYPASSRLS, so ATTACH's foreign-key validation against the
-      // forced-RLS key table fails 42501 under SET ROLE), then handed to the parent's owner.
-      await seal.ensurePartitions(db, { namespace: domains[sealedDomain].namespace });
-      for (const row of (await db.query(`SELECT c.oid::regclass::text AS child FROM pg_inherits i JOIN pg_class c ON c.oid = i.inhrelid WHERE i.inhparent = $1::regclass AND c.relowner <> (SELECT relowner FROM pg_class WHERE oid = $1::regclass)`, [parent])).rows) {
-        await db.query('ALTER TABLE ' + row.child + ' OWNER TO "' + owner.replace(/"/g, '""') + '"');
-      }
+      const parent = domains[sealedDomain].heap;
+      await seal.ensurePartitions(db);
+      const owners = (await db.query(`SELECT count(*)::int AS n FROM pg_inherits i JOIN pg_class c ON c.oid = i.inhrelid
+        WHERE i.inhparent = $1::regclass AND c.relowner <> (SELECT relowner FROM pg_class WHERE oid = $1::regclass)`, [parent])).rows[0].n;
+      c.requireThat(owners === 0, 'PARTITION_OWNER');
     }
     const work = manifest.files.filter(f => f.domain).sort((a, b) => b.rows - a.rows);
     // Staged seal: one unlogged staging table per device-status file, numbered from the heap's resend_order sequence.
@@ -387,7 +380,7 @@ async function main () {
     let staged = null;
     if (staging.size) {
       t = performance.now();
-      staged = await stageSeal(db, domains[sealedDomain], [...staging.values()], c.relation(bindings.storageKeys, 'storage_tenant_keys'), pg, cfg.streams);
+      staged = await stageSeal(db, domains[sealedDomain], [...staging.values()], c.relation('storage_tenant_keys'), pg, cfg.streams);
       timings.sealSeconds = (performance.now() - t) / 1000;
     }
 
@@ -411,13 +404,13 @@ async function main () {
       mark = performance.now();
       if (pick.sealed) {
         const { rows: [row] } = await db.query(`SELECT count(*)::int AS n FROM ${pick.heap}
-          WHERE day IS DISTINCT FROM ${c.name(pick.namespace)}.devicestatus_day_of(doc->'created_at')`);
+          WHERE day IS DISTINCT FROM ${c.relation('devicestatus_day_of')}(doc->'created_at')`);
         c.requireThat(row.n === 0, 'DEVICESTATUS_DAY');
       }
       const daySeconds = (performance.now() - mark) / 1000;
       const files = copied.filter(([file]) => file.domain === d);
       mark = performance.now();
-      const witnessed = await witness(db, d, pick, expected(manifest, d, shiftMs), cfg.roster, bindings.storageKeys,
+      const witnessed = await witness(db, d, pick, expected(manifest, d, shiftMs), cfg.roster,
         d === sealedDomain && staged ? staged.sealed : undefined);
       results[d] = { documents: manifest.documents[d], files: files.length,
         copySeconds: files.reduce((sum, [, seconds]) => sum + seconds, 0), rebuiltIndexes: savedIndexes[d].length, indexSeconds,
@@ -443,11 +436,12 @@ async function main () {
         const owner = new URL('postgres://' + pg.host + ':' + pg.port + '/' + pg.database);
         owner.username = 'postgres'; owner.password = pg.password;
         // A restore seals every pending tenant (core 951c4b1ca scripts/seal-devicestatus.js, option all; C1(3), C5(5)): the phase split would leave a short-history tenant hot.
-        job = await seal.sealAll({ ownerConnectionString: owner.toString(), connectionString: servingUrl, namespace: pick.namespace, all: true });
+        c.requireThat(env.FIXTURE_SEAL_URL_FILE, 'SEAL_URL');
+        job = await seal.sealAll({ ownerConnectionString: owner.toString(), connectionString: fs.readFileSync(env.FIXTURE_SEAL_URL_FILE, 'utf8').trim(), all: true });
         timings.sealSeconds = (performance.now() - t) / 1000;
       }
       const hot = (await db.query(`SELECT count(*)::int AS n FROM ${pick.heap}`)).rows[0].n;
-      const sealed = (await db.query(`SELECT COALESCE(sum(count),0)::int AS n, count(*)::int AS days FROM ${c.relation(pick.namespace, 'devicestatus_days')}`)).rows[0];
+      const sealed = (await db.query(`SELECT COALESCE(sum(count),0)::int AS n, count(*)::int AS days FROM ${c.relation('devicestatus_days')}`)).rows[0];
       c.requireThat(hot + sealed.n === manifest.documents[sealedDomain], 'DEVICESTATUS_SEAL_CENSUS');
       results[sealedDomain].seal = { mode: SEAL, ...(job ? { tenants: job.tenants, sealed: job.sealed, partitionsCreated: job.created.length,
         partitionsDropped: job.dropped.length } : { tenants: staged.sealed.size, sealed: sealed.n, horizon: staged.horizon }),
@@ -457,7 +451,6 @@ async function main () {
     return { version: 1, status: 'LOADED', streams: cfg.streams, history: { ...cfg.spec, anchorUnixMs: anchor },
       tenants: cfg.roster.length, seededTenants: seeded.length, source: cfg.source, postgres: state.version,
       dataChecksums: state.checksums, walLevel: state.wal_level, catalogue, collections: results,
-      ...(bindings.storageKeys ? { storageKeysNamespace: bindings.storageKeys } : {}),
       documents: Object.values(results).reduce((sum, row) => sum + row.documents, 0),
       fixture: { keySha256: manifest.keySha256, manifestSha256, catalogue: manifest.key.catalogue, encoder: manifest.key.encoder ?? null,
         buildAnchorUnixMs: manifest.buildAnchorUnixMs, shiftMs, srvShiftMs,

@@ -68,7 +68,8 @@ def receipt(directory, *, image, tool, where=None, image_id=None):
     out = {
         'reference': image, 'imageId': image_id,
         'source': {k: manifest['source'][k] for k in ('core', 'deploy', 'harness')},
-        'storageLayout': 'lean' if key['layout'].get('storageKeysNamespace') else 'document',
+        # The one schema's entries and treatments are the lean layout (case_file.py still names it in the case).
+        'storageLayout': 'lean',
         'tenants': key['tenants'],
         'manifestSha256': manifest_sha256, 'keySha256': manifest['keySha256'],
         'kind': 'fixture-files',

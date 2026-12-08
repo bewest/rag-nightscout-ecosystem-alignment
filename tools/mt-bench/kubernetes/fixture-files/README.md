@@ -7,8 +7,10 @@ build only.
 
 ## Build (offline)
 
-`build-local.sh` starts its own scratch PostgreSQL 16 container, installs the selected catalogues the way the deploy
-bootstrap does (without roles, owners or grants), and runs `build.cjs` in the tool image:
+`build-local.sh` starts its own scratch PostgreSQL 16 container, installs the one schema (`nightscout`, one ledger,
+`lib/migrations/postgres.js up`, no login roles) and runs `build.cjs` in the tool image. There is no namespace or
+catalogue selection: the schema is the application image's `migrations/postgres/`. A fixture built before the one schema
+carries a different layout key and is refused (`FIXTURE_FILES_LAYOUT_KEY`); rebuild it.
 
 ```bash
 docker build --build-arg APP_IMAGE="$APP_IMAGE" -f tools/mt-bench/kubernetes/fixture-files/Dockerfile -t "$TOOL" .
@@ -18,17 +20,17 @@ tools/mt-bench/kubernetes/fixture-files/build-local.sh "$TOOL" "$OUT/fixture" "$
 `spec.json` is the campaign's `synthetic-history-looping-2d-v2` spec with a build `anchorUnixMs` on the 5-minute grid;
 `source.json` names the `core`, `deploy` and `harness` commits. `SHARDS` worker processes each generate every domain
 for the tenants `shard, shard+SHARDS, ...` and write one `<domain>.<shard>.csv.zst` per domain in the target heap's
-column order. The lean layout also gets `storage_tenant_keys.csv.zst` and `storage_labels.csv.zst`.
+column order. `storage_tenant_keys.csv.zst` and `storage_labels.csv.zst` carry the integer tenant keys and label keys.
 
 `MANIFEST.json` holds the key (generator spec without its anchor, tenant count, layout and heap columns, the
-`schema_migrations` ledger digest per catalogue kind, UUID handling), the build anchor, row counts, every file's
+`schema_migrations` ledger digest, UUID handling), the build anchor, row counts, every file's
 columns and SHA-256, and per tenant its UUID, host, `tenant_key`, role, controller kind, last server stamp and per
 domain count, first and last clinical time and content digest. `SHA256SUMS` covers every file and the manifest.
 
 The build refuses an in-window number under a key the restore does not move (`FIXTURE_FILES_UNMOVED_TIME_FIELD`).
 
 The selected catalogue is the build's only schema input: heap columns and row encoding come from the application
-image's catalogue and encoder, and the key records each kind's `schema_migrations` digest as a fact.
+image's encoder, and the key records the ledger's `schema_migrations` digest as a fact.
 
 ## Shapes (one description for a test fixture and a capacity fixture)
 
@@ -159,6 +161,9 @@ The paid launcher requires no local restore before spend: the case's render chec
 (history spec, tenants, layout) and the restore refuses the same mismatches again.
 
 ## Parity
+
+Not yet ported to the one schema (the old per-domain document views no longer exist for entries and treatments, whose rows are
+lean): `compare.py` and `shift_compare.py` still read `nsdemo_*` views and refuse to run against it.
 
 `compare.py` compares a restored namespace with the authenticated v1 API reference at the build anchor (restore with
 `--anchor`, kind only); its device-status input is the hot view. `shift_compare.py` compares a moved restore with a

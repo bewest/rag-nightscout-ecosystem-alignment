@@ -1,12 +1,12 @@
 'use strict';
 // Offline fixture build: one directory of per-domain, per-shard `*.csv.zst` files in the target heaps' column order, the
 // lean key and label tables, a MANIFEST.json (key, row counts, per-tenant witnesses and content digests) and SHA256SUMS.
-//   node build.cjs <request.json>   request: { pgUrl, out, spec (with anchorUnixMs), tenants, shards, prefix,
-//                                              storageKeysNamespace, uuidHandling, source: {core, deploy, harness}, level,
+//   node build.cjs <request.json>   request: { pgUrl, out, spec (with anchorUnixMs), tenants, shards,
+//                                              uuidHandling, source: {core, deploy, harness}, level,
 //                                              seedRoles (optional: only these generator roles carry documents) }
-// The selected catalogue (its schema_migrations checksums, the key's `catalogue`) is the build's only schema input: the
-// heap columns and the encoder come from the application image that carries that catalogue.
-// pgUrl names an empty scratch database (superuser) that this build installs the selected catalogues into and packs
+// The application image's migrations (its schema_migrations checksums, the key's `catalogue`) are the build's only schema
+// input: the heap columns and the encoder come from the application image.
+// pgUrl names an empty scratch database (superuser) that this build installs the one schema into and packs
 // against. Nothing here touches a campaign database.
 const { spawn } = require('node:child_process');
 const { createHash } = require('node:crypto');
@@ -19,19 +19,11 @@ const { Client } = c.app('node_modules/pg');
 const { to: copyTo } = require('pg-copy-streams');
 const PIN = /^[a-f0-9]{40}$/;
 
-// The deploy bootstrap's migrate step without its roles, owners and grants (deploy bindings/compose/multitenant/bootstrap.js).
-async function install (db, pgUrl, prefix, storageKeysNamespace) {
-  const { run } = c.app('lib/migrations/postgres');
-  const { bindings, catalogues } = c.selection(prefix, storageKeysNamespace);
-  const order = bindings.storageKeys ? [['storageKeys', catalogues.storageKeys],
-    ...Object.entries(catalogues).filter(([kind]) => kind !== 'storageKeys')] : Object.entries(catalogues);
-  const existing = await db.query('SELECT nspname FROM pg_namespace WHERE nspname LIKE $1', [prefix + '\\_%']);
+// The operator's migrate step (lib/migrations/postgres.js `up`) without the deployment's login roles: one schema, one ledger.
+async function install (db, pgUrl) {
+  const existing = await db.query('SELECT 1 FROM pg_namespace WHERE nspname = $1', [c.SCHEMA]);
   c.requireThat(!existing.rowCount, 'BUILD_DATABASE_NOT_EMPTY');
-  for (const [kind, catalogue] of order) {
-    await db.query('CREATE SCHEMA ' + c.name(bindings[kind]));
-    await run('up', { direct: true, connectionString: pgUrl, namespace: bindings[kind], catalogue,
-      ...(bindings.storageKeys && kind !== 'storageKeys' ? { storageKeysNamespace: bindings.storageKeys } : {}) });
-  }
+  await c.app('lib/migrations/postgres').run('up', { direct: true, connectionString: pgUrl });
 }
 
 async function dump (db, sql, file, level) {
@@ -57,7 +49,7 @@ function sha256 (file) {
 async function main () {
   const began = performance.now();
   const req = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-  const { pgUrl, out, spec, tenants, prefix = 'nsdemo', storageKeysNamespace, uuidHandling = true, level = 3 } = req;
+  const { pgUrl, out, spec, tenants, uuidHandling = true, level = 3 } = req;
   const shards = req.shards ?? 1;
   c.requireThat(spec.mode === 'synthetic-history-looping-2d-v2' && !spec.continuation && Number.isSafeInteger(spec.anchorUnixMs) &&
     spec.anchorUnixMs % c.STEP_MS === 0, 'SPEC');
@@ -75,24 +67,21 @@ async function main () {
     const state = (await db.query(`SELECT current_setting('server_version') AS version, rolsuper FROM pg_roles WHERE rolname=current_user`)).rows[0];
     c.requireThat(state.rolsuper, 'BUILD_SUPERUSER');
     let t = performance.now();
-    await install(db, pgUrl, prefix, storageKeysNamespace);
+    await install(db, pgUrl);
     timings.installSeconds = (performance.now() - t) / 1000;
-    const ledgers = await c.ledgers(db, prefix, storageKeysNamespace);
-    const { bindings, domains } = await c.domains(db, prefix, storageKeysNamespace);
+    const catalogue = await c.ledger(db);
+    const domains = await c.domains(db);
     const roster = c.roster(tenants);
     const tenantKeys = {};
-    if (bindings.storageKeys) {
-      // Keys 1..N in host order; the files carry them, so the restore needs no mapping.
-      await db.query('INSERT INTO ' + c.relation(bindings.storageKeys, 'storage_tenant_keys') +
-        ' (tenant_id) SELECT id FROM unnest($1::uuid[]) WITH ORDINALITY AS r(id, ord) ORDER BY ord', [roster.map(row => row.id)]);
-      for (const row of (await db.query('SELECT tenant_id::text, tenant_key FROM ' +
-        c.relation(bindings.storageKeys, 'storage_tenant_keys'))).rows) tenantKeys[row.tenant_id] = row.tenant_key;
-      c.requireThat(roster.every(row => Number.isInteger(tenantKeys[row.id])), 'STORAGE_KEY_ROSTER');
-    }
+    // Keys 1..N in host order; the files carry them, so the restore needs no mapping.
+    await db.query('INSERT INTO ' + c.relation('storage_tenant_keys') +
+      ' (tenant_id) SELECT id FROM unnest($1::uuid[]) WITH ORDINALITY AS r(id, ord) ORDER BY ord', [roster.map(row => row.id)]);
+    for (const row of (await db.query('SELECT tenant_id::text, tenant_key FROM ' + c.relation('storage_tenant_keys'))).rows) tenantKeys[row.tenant_id] = row.tenant_key;
+    c.requireThat(roster.every(row => Number.isInteger(tenantKeys[row.id])), 'STORAGE_KEY_ROSTER');
     t = performance.now();
     const seedRoles = req.seedRoles ?? null;
     c.requireThat(seedRoles === null || (Array.isArray(seedRoles) && seedRoles.length > 0 && seedRoles.every(r => typeof r === 'string')), 'SEED_ROLES');
-    const job = { spec, tenants, seeded, stride: shards, out, work, prefix, storageKeysNamespace, uuidHandling, pgUrl, level, tenantKeys, seedRoles };
+    const job = { spec, tenants, seeded, stride: shards, out, work, uuidHandling, pgUrl, level, tenantKeys, seedRoles };
     const children = Array.from({ length: shards }, (_, shard) => {
       const file = path.join(work, 'job-' + shard + '.json');
       fs.writeFileSync(file, JSON.stringify({ ...job, shard }));
@@ -104,12 +93,9 @@ async function main () {
     timings.generateSeconds = (performance.now() - t) / 1000;
     const results = Array.from({ length: shards }, (_, shard) => JSON.parse(fs.readFileSync(path.join(work, 'shard-' + shard + '.json'), 'utf8')));
     const files = results.flatMap(r => r.files.map(f => ({ ...f, table: domains[f.domain].heap, columns: domains[f.domain].columns })));
-    if (bindings.storageKeys) {
-      const keys = c.relation(bindings.storageKeys, 'storage_tenant_keys'), labels = c.relation(bindings.storageKeys, 'storage_labels');
-      files.push({ name: 'storage_tenant_keys.csv.zst', table: 'storage_tenant_keys', columns: ['tenant_id', 'tenant_key'],
-        rows: await dump(db, 'SELECT tenant_id, tenant_key FROM ' + keys + ' ORDER BY tenant_key', path.join(out, 'storage_tenant_keys.csv.zst'), level) });
-      files.push({ name: 'storage_labels.csv.zst', table: 'storage_labels', columns: ['tenant_id', 'label_key', 'kind', 'value'],
-        rows: await dump(db, 'SELECT tenant_id, label_key, kind, value FROM ' + labels + ' ORDER BY label_key', path.join(out, 'storage_labels.csv.zst'), level) });
+    for (const [table, columns, order] of [['storage_tenant_keys', ['tenant_id', 'tenant_key'], 'tenant_key'], ['storage_labels', ['tenant_id', 'label_key', 'kind', 'value'], 'label_key']]) {
+      const name = table + '.csv.zst';
+      files.push({ name, table, columns, rows: await dump(db, 'SELECT ' + columns.join(', ') + ' FROM ' + c.relation(table) + ' ORDER BY ' + order, path.join(out, name), level) });
     }
     t = performance.now();
     for (const file of files) file.sha256 = await sha256(path.join(out, file.name));
@@ -126,9 +112,9 @@ async function main () {
     }
     const history = { ...spec };
     delete history.anchorUnixMs;
-    const key = { generator: history, tenants, layout: { prefix, storageKeysNamespace: storageKeysNamespace || null,
-      domains: Object.fromEntries(c.DOMAINS.map(d => [d, { columns: domains[d].columns, lean: domains[d].lean, sealed: domains[d].sealed, ordered: domains[d].ordered }])) },
-    catalogue: ledgers, uuidHandling, ...(c.encoder() ? { encoder: c.encoder().VERSION } : {}),
+    const key = { generator: history, tenants, layout: { schema: c.SCHEMA,
+      domains: Object.fromEntries(c.DOMAINS.map(d => [d, { columns: domains[d].columns, lean: domains[d].lean, sealed: domains[d].sealed }])) },
+    catalogue, uuidHandling, encoder: c.encoder().VERSION,
     // A one-slice rehearsal (only these roles carry documents) is its own fixture, never the campaign's.
     ...(seedRoles ? { seedRoles } : {}) };
     const manifest = { version: 1, key, keySha256: c.digest(key), buildAnchorUnixMs: spec.anchorUnixMs, source: req.source,
