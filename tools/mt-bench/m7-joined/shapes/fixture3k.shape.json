@@ -1,0 +1,5 @@
+{"shape": 1, "name": "fixture3k", "seed": 20261121, "tenants": 3000, "phaseSpread": "299s",
+ "sets": {"served": [[0, 2690]], "follower": [[2690, 2990]], "import": [[2990, 3000]]},
+ "groups": [{"name": "provisioned", "count": 2990, "kind": "mix", "history": "2d", "cgm": 20, "bare": 50,
+             "deep": {"count": 100, "history": "365d", "clone": true}},
+            {"name": "import", "count": 10, "kind": "loop", "history": "0d"}]}

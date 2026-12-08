@@ -72,9 +72,15 @@ DEFAULTS = dict(seed=20261121, cgmOnlyPercent=20, cgmOnlyWithoutProfilePercent=5
 #   gapDomains                which of entries, devicestatus, treatments the two options above drop; default all
 #                            (uploader off). ['entries'] is a sensor dropout. Profiles are never dropped.
 #   Counts from rows_per_tenant and window_rows describe the unfiltered history.
+#   groups [{n, ...}, ...]    consecutive ordinals in groups, the shape compiler's output (shape.py). A group's keys are n and
+#                            any of GROUP_KEYS; it overrides the spec's for its n tenants, which draw roles from their own
+#                            sub-roster. `kind` fixes the controller of every tenant of the group. The groups cover the roster
+#                            less unseededTailTenants. Tenant ordinals stay global, so tenants of different groups differ.
 OPTIONAL_KEYS = ('phaseSpreadMs', 'historyDays', 'unseededTailTenants', 'deepTemplateClone', 'gaps', 'lastReading',
-                 'gapDomains')
-SILENCE_KEYS = ('gaps', 'lastReading', 'gapDomains')
+                 'gapDomains', 'kind', 'groups')
+SILENCE_KEYS = ('gaps', 'lastReading', 'gapDomains', 'kind', 'groups')
+GROUP_KEYS = ('kind', 'historyDays', 'gaps', 'lastReading', 'gapDomains', 'cgmOnlyPercent', 'cgmOnlyWithoutProfilePercent',
+              'deepHistoryTenants', 'deepHistoryDays', 'deepTemplateClone')
 DOMAINS = ('entries', 'devicestatus', 'treatments')
 MAX_HISTORY_DAYS = 60
 PRESETS = {   # name -> option changes over DEFAULTS; each is its own fixture key
@@ -128,6 +134,14 @@ def validate(spec):
             and type(spec.get('lastReading', 0)) is int and spec.get('lastReading', 0) <= 0
             and isinstance(spec.get('gapDomains', []), list) and set(spec.get('gapDomains', [])) <= set(DOMAINS),
             'LOOPING_OPTIONS')
+    groups = spec.get('groups')
+    if groups is not None:
+        require(isinstance(groups, list) and groups and 'kind' not in spec
+                and all(isinstance(x, dict) and type(x.get('n')) is int and x['n'] >= 1 and set(x) <= {'n', *GROUP_KEYS}
+                        and x.get('kind', 'loop') in KINDS and x.get('kind') != 'cgm' for x in groups), 'LOOPING_OPTIONS')
+        for _, _, sub in group_specs(spec, sum(x['n'] for x in groups) + spec.get('unseededTailTenants', 0)):
+            validate(sub)
+    require('kind' not in spec or spec['kind'] in KINDS, 'LOOPING_OPTIONS')
     require(ints and 1 <= spec.get('phaseSpreadMs', 1) < STEP_MS and 3 <= spec.get('historyDays', 3) <= MAX_HISTORY_DAYS
             and spec.get('unseededTailTenants', 1) >= 1 and spec.get('deepTemplateClone', 1) == 1,
             'LOOPING_OPTIONS')
@@ -145,9 +159,30 @@ def _v1_view(spec):
                 **{k: spec[k] for k in ('seed', 'cgmOnlyPercent', 'deepHistoryTenants', 'deepHistoryDays')})
 
 
+def group_specs(spec, n):
+    """[(first ordinal, tenants, group spec)] of a grouped spec; the groups must fill the roster less its unseeded tail."""
+    out, start = [], 0
+    for x in spec['groups']:
+        out.append((start, x['n'], {**{k: v for k, v in spec.items() if k not in ('groups', 'unseededTailTenants')},
+                                    **{k: v for k, v in x.items() if k != 'n'}}))
+        start += x['n']
+    require(start == n - spec.get('unseededTailTenants', 0), 'LOOPING_OPTIONS')
+    return out
+
+
+def _grouped(spec, n, per_group):
+    """The per-group lists concatenated in ordinal order, the unseeded tail padded with 'looping'."""
+    out = []
+    for _, count, sub in group_specs(spec, n):
+        out += per_group(sub, count)
+    return out + ['looping'] * (n - len(out))
+
+
 def roles(spec, n):
     """'looping', 'cgm-only' or 'deep' per ordinal: identical to v1 for the same seed and options."""
     validate(spec)
+    if 'groups' in spec:
+        return _grouped(spec, n, roles)
     return v1.roles(_v1_view(spec), n)
 
 
@@ -157,6 +192,8 @@ def kind(spec, ordinal):
 
 def without_profile(spec, n):
     """Ordinals of CGM-only tenants with no profile document: the first round(share) by rank sha256(seed:ordinal:profile)."""
+    if 'groups' in spec:
+        return frozenset(start + i for start, count, sub in group_specs(spec, n) for i in without_profile(sub, count))
     role = roles(spec, n)
     cgm = [i for i in range(n) if role[i] == 'cgm-only']
     cgm.sort(key=lambda i: hashlib.sha256(f"{spec['seed']}:{i}:profile".encode()).hexdigest())
@@ -165,29 +202,43 @@ def without_profile(spec, n):
 
 def seed_roles(spec, n):
     """Roles as the receipt groups them: CGM-only tenants without a profile are 'cgm-only-no-profile'."""
+    if 'groups' in spec:
+        return _grouped(spec, n, seed_roles)
     role, bare = roles(spec, n), without_profile(spec, n)
     return [('cgm-only-no-profile' if i in bare else r) for i, r in enumerate(role)]
 
 
-def templates(spec, n):
-    """deepTemplateClone: {controller kind: template ordinal}, the lowest deep ordinal of each kind; {} without it."""
+def templates(spec, n, base=0):
+    """deepTemplateClone: {controller kind: template ordinal}, the lowest deep ordinal of each kind; {} without it.
+    `base` is the global ordinal of this roster's first tenant (a group of a grouped spec)."""
     if not spec.get('deepTemplateClone'):
         return {}
     out = {}
     for i, r in enumerate(roles(spec, n)):
         if r == 'deep':
-            out.setdefault(kind(spec, i), i)
+            out.setdefault(kind(spec, base + i), i)
     return out
 
 
-def tenant_factory(spec, n, *, series_cycles=None):
+def tenant_factory(spec, n, *, series_cycles=None, base=0):
     """Ordinal -> Tenant. Under deepTemplateClone a deep ordinal's Tenant is its template's (Tenant.ordinal is the
-    template ordinal), so its documents are the template's."""
-    role, bare, template = roles(spec, n), without_profile(spec, n), templates(spec, n)
+    template ordinal), so its documents are the template's. A grouped spec builds each group's tenants from the group's
+    spec; their ordinals are global (`base` is the group's first)."""
+    if 'groups' in spec:
+        parts = [(start, count, tenant_factory(sub, count, series_cycles=series_cycles, base=base + start))
+                 for start, count, sub in group_specs(spec, n)]
+
+        def make_grouped(i):
+            for start, count, make in parts:
+                if start <= i < start + count:
+                    return make(i - start)
+            raise ValueError('Ordinal outside every group')
+        return make_grouped
+    role, bare, template = roles(spec, n), without_profile(spec, n), templates(spec, n, base)
 
     def make(i):
-        source = template[kind(spec, i)] if role[i] == 'deep' and template else i
-        return Tenant(spec, source, role[i], profile=source not in bare, series_cycles=series_cycles)
+        source = template[kind(spec, base + i)] if role[i] == 'deep' and template else i
+        return Tenant(spec, base + source, role[i], profile=source not in bare, series_cycles=series_cycles)
     return make
 
 

@@ -30,6 +30,22 @@ The build refuses an in-window number under a key the restore does not move (`FI
 The selected catalogue is the build's only schema input: heap columns and row encoding come from the application
 image's catalogue and encoder, and the key records each kind's `schema_migrations` digest as a fact.
 
+## Shapes (one description for a test fixture and a capacity fixture)
+
+`spec.json` is written by hand today; a shape writes it. A shape is groups of sites (controller kind, count or share, depth
+with `0d` for an empty site, `gaps`, `lastReading`, `gapDomains`, `profile`), with times relative to the load. The format and
+its rules are the docstring of [`m7-joined/shape.py`](../../m7-joined/shape.py); the presets `fixture20`, `fixture200` and
+`fixture3k` (today's specs, roster sizes and tenant sets) are data in `m7-joined/shapes/`.
+
+```bash
+python3 tools/mt-bench/m7-joined/shape.py fixture20 --anchor "$ANCHOR" > shape.json   # {spec, tenants, sets}
+jq .spec shape.json > spec.json; export FIXTURE_SETS="$(jq -c .sets shape.json)"
+tools/mt-bench/kubernetes/fixture-files/build-local.sh "$TOOL" "$OUT/fixture" "$(jq .tenants shape.json)" "$SHARDS" spec.json source.json
+```
+
+The builder, the column mapping and the restore are unchanged: only the spec is produced differently, and a preset's spec is
+the retained one, key for key.
+
 ## Any candidate restores any fixture (forward fixtures, 2026-12-05)
 
 Nothing compares the fixture's catalogue with the candidate's: not the case render, not the restore. The candidate's
