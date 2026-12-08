@@ -29,12 +29,10 @@ def base():
                          'freshCopy': None}}
 
 
-def case(tmp, kind='paid', layout='document', builder_layout=None, fixture_tenants=None):
+def case(tmp, kind='paid', fixture_tenants=None):
     tmp = Path(tmp)
     (tmp/'base.json').write_text(json.dumps(base()))
     receipt = {'reference': 'b@' + DIG('b'), 'imageId': DIG('c'), 'source': {'core': SHA('a'), 'deploy': SHA('d'), 'harness': SHA('e')}}
-    if builder_layout:
-        receipt['storageLayout'] = builder_layout
     if fixture_tenants is not None:
         receipt['tenants'] = fixture_tenants
     (tmp/'builder.json').write_text(json.dumps(receipt))
@@ -43,12 +41,10 @@ def case(tmp, kind='paid', layout='document', builder_layout=None, fixture_tenan
                   'harness': SHA('f'), 'builder': {'receipt': str(tmp/'builder.json')},
                   'appImage': {'reference': 'a@' + DIG('1'), 'imageId': DIG('2')},
                   'postgresImage': {'reference': 'p@' + DIG('3'), 'imageId': DIG('4')}, 'controllerImage': 'c@' + DIG('5')},
-         'storageLayout': layout, 'tenants': 1000, 'slices': {'evaluator': 3, 'realtime': 1}, 'apiReplicas': 2,
+         'tenants': 1000, 'slices': {'evaluator': 3, 'realtime': 1}, 'apiReplicas': 2,
          'evaluator': {'roleEnv': 'campaign-defaults'},
          'freshCopy': {'streams': 4, 'loadSeconds': 100, 'millicpu': 1, 'memoryMiB': 1, 'postgresGiB': 1, 'storageClass': 's'},
          'target': {'kind': kind}}
-    if layout == 'lean':
-        c['storageKeysNamespace'] = 'nsdemo_storagekeys'
     if kind == 'paid':
         c['launch'] = {'context': 'ctx', 'ownerLabel': 'owner-1', 'appHourlyUsd': 0.75, 'pgHourlyUsd': 1.0, 'appCount': 3,
                        'pgCount': 1, 'appShape': 'g-16vcpu-64gb', 'pgShape': 'm-16vcpu-128gb', 'ceilingUsd': 20, 'port': 18426, 'storeCapacityGiB': 64, 'pgTaint': 'k=v:NoSchedule'}
@@ -225,38 +221,23 @@ class CaseFile(unittest.TestCase):
         self.assertNotIn(case_file.POOL_LABEL, json.dumps(m['standard']['caseDefaults']))
         self.assertEqual(b['roleEnv'], ENV)
 
-    def test_storage_layout_must_match_the_builder_receipt(self):
-        with self.assertRaisesRegex(case_file.CaseError, 'STORAGE_LAYOUT_BUILDER'):
-            self.manifest(layout='lean')
-        self.assertTrue(self.manifest(layout='lean', builder_layout='lean'))
-        with self.assertRaisesRegex(case_file.CaseError, 'STORAGE_LAYOUT_BUILDER'):
-            self.manifest(layout='document', builder_layout='lean')
-
     def test_the_fixture_image_must_hold_the_case_roster_size(self):
         self.assertTrue(self.manifest(fixture_tenants=1000))
         with self.assertRaisesRegex(case_file.CaseError, 'CASE_FIXTURE_TENANTS'):
             self.manifest(fixture_tenants=200)
 
-    def test_lean_layout_binds_the_storage_keys_namespace_with_any_stream_count(self):
-        m = self.manifest(layout='lean', builder_layout='lean')
-        self.assertEqual(m['standard']['caseDefaults']['binding']['storageKeysNamespace'], 'nsdemo_storagekeys')
+    def test_a_case_names_no_storage_layout(self):
+        # One schema (`nightscout`): the layout fields are gone from the case and from the binding it renders.
         self.assertNotIn('storageKeysNamespace', self.manifest()['standard']['caseDefaults']['binding'])
-        c = case(self.tmp.name, layout='lean')
-        c.pop('storageKeysNamespace')
-        with self.assertRaisesRegex(case_file.CaseError, 'LEAN_STORAGE_KEYS'):
-            case_file.validate(c)
-        # Restored fixture files load lean heaps with several COPY streams (no COPY FREEZE single transaction).
-        c = case(self.tmp.name, layout='lean')
-        self.assertEqual(c['freshCopy']['streams'], 4)
-        case_file.validate(c)
-        c = case(self.tmp.name)
-        c['storageKeysNamespace'] = 'nsdemo_storagekeys'
-        with self.assertRaisesRegex(case_file.CaseError, 'DOCUMENT_HAS_STORAGE_KEYS'):
-            case_file.validate(c)
+        for field, value in (('storageLayout', 'lean'), ('storageKeysNamespace', 'nsdemo_storagekeys')):
+            c = case(self.tmp.name)
+            c[field] = value
+            with self.assertRaisesRegex(case_file.CaseError, 'CASE_UNKNOWN_FIELD:' + field):
+                case_file.validate(c)
 
     def test_the_fixture_is_not_keyed_by_the_commits_it_was_built_at(self):
         # brittle-check-removal: a fixture built at other core and deploy commits serves the case when what it depends on
-        # (catalogue, encoder, generator spec, layout) matches.
+        # (generator spec, roster size) matches.
         c = case(self.tmp.name)
         c['pins']['core']['commit'] = SHA('9')
         c['pins']['deploy']['commit'] = SHA('8')
@@ -264,8 +245,7 @@ class CaseFile(unittest.TestCase):
 
     def test_refusals(self):
         for label, change in (('unknown', lambda c: c.update(hosted=True)), ('slices', lambda c: c['slices'].pop('realtime')),
-                              ('kind', lambda c: c['target'].update(kind='cloud')),
-                              ('layout', lambda c: c.update(storageLayout='both'))):
+                              ('kind', lambda c: c['target'].update(kind='cloud'))):
             c = case(self.tmp.name)
             change(c)
             with self.assertRaises(case_file.CaseError, msg=label):

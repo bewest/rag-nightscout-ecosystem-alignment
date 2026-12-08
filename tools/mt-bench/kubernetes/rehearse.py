@@ -92,7 +92,7 @@ def render(case, out, controller_image=None):
          tenants=case['tenants'], slices=dict(case['slices'], evaluator=case_file.evaluator_k(case)),
          evaluatorTenantsPerSlice=case.get('evaluatorTenantsPerSlice'),
          tenantsPerEvaluatorSlice=round(case_file.tenants_per_slice(case), 1),
-         target=case['target']['kind'], storageLayout=case['storageLayout'],
+         target=case['target']['kind'],
          requestOverrides={k: case[k] for k in ('resources', 'controllerResources', 'postgresSettings') if k in case}))
     save(out/'controller-render.json', campaign.render(m))
     if case.get('capacityModel'):

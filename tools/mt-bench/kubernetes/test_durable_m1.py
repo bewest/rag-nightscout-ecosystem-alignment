@@ -1,14 +1,15 @@
 """Durable M1 from the work row (lane m1-durable): the before-load and after-drain SQL bookends feed R2's all-input
-120 s verdict. Green case and red controls; synthetic tenants and figures only."""
+120 s verdict. Green case and red controls; synthetic tenants and figures only.
+
+The one schema has no lag columns on the work row, so a new run's bookends carry no counters and progress_sql reads
+none; coverage_verdict keeps this source for packets recorded on an image that had them."""
 import json
-import os
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
 import coverage_verdict as cv
-import progress_sql
 
 A, B, C = ('11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222',
            '33333333-3333-4333-8333-333333333333')
@@ -148,27 +149,6 @@ class DurableSource(unittest.TestCase):
 
 
 class Bookend(unittest.TestCase):
-    COMPLETION = {'kind': 'evaluator-work-v2', 'checkpoint': 'nsdemo_eval_checkpoint', 'consumer': 'evaluator-compose-demo-completed',
-                  'writerDriven': {'lifecycle': 'nsdemo_control'}}
-
-    def test_query_reads_the_counters_only_on_an_image_that_has_them(self):
-        self.assertNotIn('lag_count', progress_sql.query(self.COMPLETION))
-        text = progress_sql.query({**self.COMPLETION, 'durableLag': {'boundsMs': BOUNDS}})
-        for column in ('o.lag_count::text', 'o.lag_sum_ms::text', 'o.lag_max_ms::text', 'o.lag_buckets::text[]',
-                       'o.lag_over_120s::text', 'o.lag_negative::text'):
-            self.assertIn(column, text)
-        with self.assertRaises(Exception):
-            progress_sql.query({**self.COMPLETION, 'durableLag': {'boundsMs': [250, 120]}})
-
-    def test_decode_reads_the_counters_and_old_rows(self):
-        row = ['2', '10', '10', '2', True, False, None, '3', '700', '400', ['1', '2', '0', '0', '0', '0', '0', '0', '0', '0'], '0', '0']
-        value = progress_sql.decode(json.dumps({'identity': ['1'], 'readAtMs': str(READ), 'tenants': {A: row}}), [A])
-        self.assertEqual(value['tenants'][A]['lag'], lag(3, 700, 400, [1, 2] + [0] * 8))
-        old = progress_sql.decode(json.dumps({'identity': ['1'], 'tenants': {A: row[:7]}}), [A])
-        self.assertNotIn('lag', old['tenants'][A])
-        bad = progress_sql.decode(json.dumps({'identity': ['1'], 'tenants': {A: row[:10] + [None] + row[11:]}}), [A])
-        self.assertIsNone(bad['tenants'][A]['lag'])
-
     def test_from_case_uses_both_bookends_and_reads_a_generation_change_unmeasured(self):
         with tempfile.TemporaryDirectory() as d:
             load = Path(d)
@@ -187,14 +167,7 @@ class Bookend(unittest.TestCase):
 
 
 class Observer(unittest.TestCase):
-    def test_polling_observer_is_off_by_default_on_a_durable_image_and_kept_as_a_switch(self):
-        import execute
-        durable = {'completion': {'durableLag': {'boundsMs': BOUNDS}}}
-        self.assertEqual(execute.latency_observation({}, durable), 'offline-v1')
-        self.assertEqual(execute.latency_observation({'latencyObservation': 'polling-sql-v1'}, durable), 'polling-sql-v1')
-        self.assertEqual(execute.latency_observation({}, {'completion': {}}), 'polling-sql-v1', 'an unclassified legacy run')
-
-    def test_discovery_default_on_an_image_without_durable_m1(self):
+    def test_discovery_default(self):
         import execute
         old = {'tier': 'discovery', 'completion': {}}
         self.assertEqual(execute.latency_observation({}, old), 'offline-v1')
@@ -202,20 +175,6 @@ class Observer(unittest.TestCase):
         self.assertEqual(execute.latency_observation({}, old, load=False), 'polling-sql-v1')
         for tier in ('smoke', 'acceptance'):
             self.assertEqual(execute.latency_observation({}, dict(old, tier=tier)), 'polling-sql-v1')
-
-
-class ImageReport(unittest.TestCase):
-    def test_settings_context_reports_the_bounds_only_when_the_image_has_them(self):
-        script = (M7 / 'settings-context.cjs').read_text()
-        probe = script.split('function projection')[0] + "console.log(JSON.stringify(durableLag(process.argv[1])));"
-        with tempfile.TemporaryDirectory() as d:
-            root = Path(d)
-            run = lambda: json.loads(subprocess.check_output(['node', '-e', probe, str(root)], timeout=10))
-            self.assertEqual(run(), {})
-            (root/'lib/pgstream').mkdir(parents=True)
-            (root/'lib/pgstream/completion-lag.js').write_text(
-                "module.exports={BOUNDS_MS:[250,500,1000,2000,5000,10000,30000,60000,120000,Infinity]};")
-            self.assertEqual(run(), {'durableLag': {'boundsMs': BOUNDS}})
 
 
 if __name__ == '__main__':

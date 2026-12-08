@@ -273,7 +273,7 @@ class LedgerOrder(unittest.TestCase):
                 return {'httpVerdict': 'FAIL', 'shapes': {'w_sgv': {'attempts': 2, 'httpVerdict': 'FAIL'}}}
 
             c = {'pins': {}, 'tier': 'discovery', 'workload': {'logicalPollingClients': 0},
-                 'completion': {'kind': 'evaluator-work-v2', 'writerDriven': {}}}
+                 'completion': {'kind': 'evaluator-work-v2', 'writerDriven': True}}
             with ExitStack() as stack:
                 for target, name, value in ((execute, 'completion', None), (execute, 'roster', [{'id': 'a'}]),
                                             (execute, 'stored_writes', {}), (execute, 'assess_progress', {'verdict': 'PASS'})):

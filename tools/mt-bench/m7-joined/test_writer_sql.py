@@ -1,7 +1,8 @@
-"""The writer-driven observer's own SQL on PostgreSQL, against synthetic typed rows.
+"""The writer-driven observer's own SQL on PostgreSQL, against synthetic rows in the one schema's shape.
 
 Opt-in: set M7_WRITER_SQL_PG_CONTAINER to a disposable PostgreSQL container
-(psql as postgres). Every case runs in one transaction that rolls back.
+(psql as postgres) whose default database has no `nightscout` schema. Every case runs in one transaction that
+rolls back.
 """
 import hashlib
 import json
@@ -15,23 +16,24 @@ import assessor
 CONTAINER = os.environ.get('M7_WRITER_SQL_PG_CONTAINER')
 TENANT = '11111111-1111-4111-8111-111111111111'
 RUN = 'synthetic-sql'
-CONFIG = {'kind': 'evaluator-work-v2', 'checkpoint': 'syn_checkpoint', 'entries': 'syn_entries', 'clock': 'syn_clock',
-          'consumer': 'evaluator-syn-completed',
-          'writerDriven': {'lifecycle': 'syn_control', 'devicestatus': 'syn_devicestatus', 'treatments': 'syn_treatments'}}
-DIGEST = hashlib.sha256(json.dumps(['evaluator-work-v2', 'syn_checkpoint', 'evaluator-syn', *inputs.LIFECYCLE_CODEC],
+CONFIG = {'kind': 'evaluator-work-v2', 'consumer': 'evaluator-syn-completed', 'writerDriven': True}
+DIGEST = hashlib.sha256(json.dumps(['evaluator-work-v2', 'evaluator-syn', *inputs.LIFECYCLE_CODEC],
                                    separators=(',', ':')).encode()).hexdigest()
 HEX = 'a' * 64
 MARK = "SELECT '--step--';"
 
 
 def schema():
-    ddl = ''.join(f'CREATE SCHEMA {name};\n' for name in
-                  ('syn_clock', 'syn_control', 'syn_checkpoint', 'syn_entries', 'syn_devicestatus', 'syn_treatments'))
-    ddl += ''.join(f'CREATE TABLE syn_{k}.{k} (tenant_id uuid, doc jsonb);\n' for k in ('entries', 'devicestatus', 'treatments'))
-    return ddl + """
-CREATE TABLE syn_clock.tenant_write_clock (tenant_id uuid, last_stamp bigint);
-CREATE TABLE syn_control.tenant_lifecycle_windows (tenant_id uuid, generation bigint, phase text);
-CREATE TABLE syn_checkpoint.tenant_consumer_checkpoint (tenant_id uuid, consumer text, checkpoint bigint,
+    # The columns the observer reads, named as core migrations/postgres creates them.
+    return """CREATE SCHEMA nightscout;
+CREATE TABLE nightscout.storage_tenant_keys (tenant_id uuid, tenant_key integer);
+CREATE TABLE nightscout.storage_labels (tenant_id uuid, label_key integer, kind text, value text);
+CREATE TABLE nightscout.entries_rows (tenant integer, device integer, date double precision, srv_modified bigint);
+CREATE TABLE nightscout.treatments_rows (tenant integer, entered_by integer, created_ms bigint, srv_modified bigint);
+CREATE TABLE nightscout.devicestatus_rows (tenant integer, device text, created_at text, "srvModified" bigint);
+CREATE TABLE nightscout.tenant_write_clock (tenant_id uuid, last_stamp bigint);
+CREATE TABLE nightscout.tenant_lifecycle_windows (tenant_id uuid, generation bigint, phase text);
+CREATE TABLE nightscout.tenant_consumer_checkpoint (tenant_id uuid, consumer text, checkpoint bigint,
   work_observed bigint[], work_completed bigint[], work_version int, contract_digest text, work_enabled boolean,
   projection jsonb, output_revision bigint, output_identity text, output_digest text, output_restore_generation bigint);
 """
@@ -49,7 +51,7 @@ def completed_row(*, checkpoint, observed, completed, restore, result_generation
     if not round3_body:
         result.update(emitted=[], requested=[])
     projection = json.dumps([{'kind': 'evaluator-work-v2', 'output': output}])
-    return (f"INSERT INTO syn_checkpoint.tenant_consumer_checkpoint VALUES ('{TENANT}','{CONFIG['consumer']}',{checkpoint},"
+    return (f"INSERT INTO nightscout.tenant_consumer_checkpoint VALUES ('{TENANT}','{CONFIG['consumer']}',{checkpoint},"
             f"ARRAY[{observed},1,1,1,NULL,1],ARRAY[{completed},1,1,1,NULL,1],2,'{digest}',true,'{projection}',1,"
             f"'{HEX}','{HEX}',{restore});")
 
@@ -59,14 +61,15 @@ def run_case(generation, row_sql, *, sql_edit=None):
     baseline, sql = inputs.writer_queries(CONFIG, RUN)
     if sql_edit:
         sql = sql_edit(sql)
-    write = json.dumps({'device': RUN, 'date': '7', 'srvModified': 101})
     script = '\n'.join([
         'BEGIN;', schema(),
-        f"INSERT INTO syn_clock.tenant_write_clock VALUES ('{TENANT}',100);",
-        f"INSERT INTO syn_control.tenant_lifecycle_windows VALUES ('{TENANT}',{generation},'active');",
+        f"INSERT INTO nightscout.tenant_write_clock VALUES ('{TENANT}',100);",
+        f"INSERT INTO nightscout.tenant_lifecycle_windows VALUES ('{TENANT}',{generation},'active');",
+        f"INSERT INTO nightscout.storage_tenant_keys VALUES ('{TENANT}',1);",
+        f"INSERT INTO nightscout.storage_labels VALUES ('{TENANT}',1,'device','{RUN}');",
         MARK, baseline,
-        f"INSERT INTO syn_entries.entries VALUES ('{TENANT}','{write}');",
-        f"UPDATE syn_clock.tenant_write_clock SET last_stamp=101;",
+        "INSERT INTO nightscout.entries_rows VALUES (1,1,7,101);",
+        "UPDATE nightscout.tenant_write_clock SET last_stamp=101;",
         row_sql, MARK, sql, 'ROLLBACK;'])
     out = subprocess.run(['docker', 'exec', '-i', CONTAINER, 'psql', '-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1',
                           '-U', 'postgres'], input=script, capture_output=True, text=True, check=True).stdout
@@ -97,8 +100,8 @@ class WriterSQL(unittest.TestCase):
         self.assertEqual(run_case(2, completed_row(checkpoint=101, observed=910, completed=910, restore=1,
                                                    result_generation=2)), {'UNMEASURED': 1})
 
-    def test_a_row_under_the_three_part_contract_is_not_covered(self):
-        three = hashlib.sha256(json.dumps(['evaluator-work-v2', 'syn_checkpoint', 'evaluator-syn'],
+    def test_a_row_under_another_contract_is_not_covered(self):
+        three = hashlib.sha256(json.dumps(['evaluator-work-v2', 'evaluator-syn'],
                                           separators=(',', ':')).encode()).hexdigest()
         self.assertEqual(run_case(1, completed_row(checkpoint=101, observed=910, completed=910, restore=1,
                                                    result_generation=1, digest=three)), {'UNMEASURED': 1})

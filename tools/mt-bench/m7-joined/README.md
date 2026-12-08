@@ -446,7 +446,7 @@ Focused offline controls (no SQL/runtime execution):
 ```bash
 node tools/mt-bench/m7-joined/completed-oracle-control.cjs
 node tools/mt-bench/m7-joined/completed-oracle-v2-control.cjs
-node --test tools/mt-bench/m7-joined/native-observation.test.cjs tools/mt-bench/m7-joined/client-delivery.test.cjs
+node --test tools/mt-bench/m7-joined/client-delivery.test.cjs
 cd tools/mt-bench/m7-joined
 python3 -B -m unittest test_cost_companion test_realtime_costs test_pgstream_sample
 ```

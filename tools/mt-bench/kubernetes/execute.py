@@ -350,9 +350,6 @@ def sql_bookend(d, out, c, objects, client, name):
                                               'responseRetained':raw.is_file(), 'pins':c['pins']})
         return None
     value['pins'] = c['pins']
-    if (bounds := progress_sql.durable_lag(c['completion'])) is not None:
-        # The image's durable M1 buckets (lane m1-durable): the verdict refuses a bound it does not know.
-        value['durableLagBoundsMs'] = bounds
     k.write(out/(name+'.json'), value)
     return value
 
@@ -471,9 +468,7 @@ def latency_observation(settings, c, *, load=True):
     """Commission, recovery and correctness tiers always use the live witnesses."""
     if not load or c.get('tier', 'discovery') != 'discovery':
         return 'polling-sql-v1'
-    import progress_sql
-    offline = c.get('tier') == 'discovery' or progress_sql.durable_lag(c.get('completion')) is not None
-    return settings.get('latencyObservation', 'offline-v1' if offline else 'polling-sql-v1')
+    return settings.get('latencyObservation', 'offline-v1' if c.get('tier') == 'discovery' else 'polling-sql-v1')
 
 
 def offline_latency_oracle(out, runid, mode='offline-v1'):
@@ -949,7 +944,7 @@ def execute(d, c, objects, client, load=False, recovery=False):
                 import catchup_alarms
                 pg_pod, pg_container = k.selected_pod(c, k.active_baseline(d), 'postgres')
                 catchup_alarms.record(out, c.get('catchupAlarms'), (c.get('freshCopy') or {}).get('receipt'),
-                                      load_started * 1000 if isinstance(load_started, (int, float)) else None, c['completion'],
+                                      load_started * 1000 if isinstance(load_started, (int, float)) else None,
                                       lambda query: k.postgres_read(client, pg_pod, pg_container, query, timeout=120))
         midpoint.join(timeout=min(60, k.deadline(c)))
         if midpoint_failure:

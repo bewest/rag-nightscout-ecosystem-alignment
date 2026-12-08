@@ -160,8 +160,7 @@ class Inputs(unittest.TestCase):
         self.assertIn('END_READ_MISSING', value['unmeasured'])
 
     def test_the_bookend_query_selects_the_mark_and_the_read_time(self):
-        completion = {'kind': 'evaluator-work-v2', 'checkpoint': 'nsdemo_eval_checkpoint', 'consumer': 'evaluator-compose-demo-completed',
-                      'writerDriven': {'lifecycle': 'nsdemo_control'}}
+        completion = {'kind': 'evaluator-work-v2', 'consumer': 'evaluator-compose-demo-completed', 'writerDriven': True}
         text = progress_sql.query(completion)
         self.assertIn('o.work_pending_at::text', text)
         self.assertIn("'readAtMs', floor(extract(epoch FROM clock_timestamp()) * 1000)", text)

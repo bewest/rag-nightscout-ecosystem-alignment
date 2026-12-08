@@ -17,37 +17,48 @@ from latency_oracle import key_ms
 READBACK_TENANTS = 64
 
 
-def sql_inputs(since, devicestatus_keys=None, tenants=None, exclude=None):
-    """Read new rows on tenant/time ranges. Each run marker and batch member survives the read.
-    DEVICESTATUS_KEYS: k.devicestatus_layout() (device status on the tenant-day layout is read from its rows).
-    TENANTS / EXCLUDE: only these tenant ids, or every tenant but these (uuid strings)."""
+def sql_inputs(since, tenants=None, exclude=None):
+    """Read new rows on tenant/time ranges (the one schema's lean rows; adapter.STORED). Each run marker and batch
+    member survives the read. TENANTS / EXCLUDE: only these tenant ids, or every tenant but these (uuid strings)."""
     def ids(values):
         k.need(all(re.fullmatch('[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}', v) for v in values), 'TENANT_ID')
         return "'{" + ','.join(values) + "}'::uuid[]"
-    where = ('WHERE t.tenant_id = ANY(' + ids(tenants) + ')' if tenants is not None else
-             'WHERE NOT (t.tenant_id = ANY(' + ids(exclude) + '))' if exclude is not None else '')
+    where = ('WHERE k.tenant_id = ANY(' + ids(tenants) + ')' if tenants is not None else
+             'WHERE NOT (k.tenant_id = ANY(' + ids(exclude) + '))' if exclude is not None else '')
+    event_type = ("(SELECT x.value FROM " + k.LABELS + " x WHERE x.label_key=e.event_type AND x.tenant_id=k.tenant_id "
+                  "AND x.kind='eventType')")
     parts = []
-    for domain, marker, key in (
-        ('entries', 'device', "doc->>'date'"), ('devicestatus', 'device', "doc->>'created_at'"),
-        ('treatments', 'enteredBy', "coalesce(doc->>'date',doc->>'created_at')"),
-        ('profile', 'enteredBy', "doc->>'mills'"),
+    # domain: the document's own time as the key (entries date, device status created_at, treatments created_at in ms),
+    # the detail (treatments eventType) and its srvModified.
+    for domain, key, detail, stamp in (
+        ('entries', '(e.date::numeric)::text', "''", 'e.srv_modified'),
+        ('devicestatus', 'e.created_at', "''", 'e."srvModified"'),
+        ('treatments', 'e.created_ms::text', event_type, 'e.srv_modified'),
     ):
-        tenants, table, tenant_column = k.tenant_rows(domain, devicestatus_keys)
-        time_col, literal = k.STORED_TIME.get(domain, ("(doc->'startDate')", lambda ms: "to_jsonb('" + k._iso_ms(ms) + "'::text)"))
-        detail = "doc->>'eventType'" if domain == 'treatments' else "''"
+        rows, marker = k.marked_rows(domain)
+        _, _, _, column, literal = k.STORED[domain]
         markers = "('@run@','@run@-probe')" if domain == 'entries' else "('@run@')"
-        parts.append(f"""SELECT t.tenant_id, '{domain}' AS domain, d.doc->>'{marker}' AS marker,
-          json_build_array({key},{detail}) AS key, d.doc->'srvModified' AS stamp
-          FROM {tenants} t
-          CROSS JOIN LATERAL (SELECT doc FROM {table} WHERE {tenant_column}=t.k AND {time_col} >= {literal(since)}
-            AND doc->>'{marker}' IN {markers} OFFSET 0) d {where}""")
+        parts.append(f"""SELECT k.tenant_id, '{domain}' AS domain, d.marker,
+          json_build_array(d.key,d.detail) AS key, to_jsonb(d.stamp) AS stamp
+          FROM {k.KEYS} k
+          CROSS JOIN LATERAL (SELECT {marker} AS marker, {key} AS key, {detail} AS detail, {stamp} AS stamp
+            FROM {rows} WHERE e.tenant=k.tenant_key AND e.{column} >= {literal(since)}
+            AND {marker} IN {markers} OFFSET 0) d {where}""")
+    # Profile is a document table keyed by tenant_id; the write clock has one row per provisioned tenant.
+    parts.append(f"""SELECT k.tenant_id, 'profile' AS domain, d.doc->>'enteredBy' AS marker,
+          json_build_array(d.doc->>'mills','') AS key, d.doc->'srvModified' AS stamp
+          FROM {k.SCHEMA}.tenant_write_clock k
+          CROSS JOIN LATERAL (SELECT doc FROM {k.SCHEMA}.profile WHERE tenant_id=k.tenant_id
+            AND (doc->'startDate') >= to_jsonb('{k._iso_ms(since)}'::text)
+            AND doc->>'enteredBy' IN ('@run@') OFFSET 0) d {where}""")
     return ' UNION ALL '.join(parts)
 
 
 def snapshot(d, out, c, objects, client, run, *, since=None):
     baseline = k.active_baseline(d)
     pod, container = k.selected_pod(c, baseline, 'postgres')
-    keys = None if since is None else k.devicestatus_layout(lambda query: k.postgres_read(client, pod, container, query), since)
+    if since is not None:
+        k.devicestatus_sealed(lambda query: k.postgres_read(client, pod, container, query), since)
     name = 'write-baseline.json' if since is None else 'write-readback.jsonl'
     target = out / name
     temp = target.with_suffix('.collecting')
@@ -58,7 +69,7 @@ def snapshot(d, out, c, objects, client, run, *, since=None):
         known = sorted(read(out/'write-baseline.json', {}).get('tenants', {}))
         batches = [dict(tenants=known[i:i+READBACK_TENANTS]) for i in range(0, len(known), READBACK_TENANTS)]
         batches.append(dict(exclude=known) if known else {})
-        queries = ['SELECT * FROM (' + accepted_inputs.writer_queries(c['completion'], run, inputs=sql_inputs(since, keys, **batch))[1]
+        queries = ['SELECT * FROM (' + accepted_inputs.writer_queries(c['completion'], run, inputs=sql_inputs(since, **batch))[1]
                    .rstrip().removesuffix(';') + ') AS observed;' for batch in batches]
     # Fetch in batches and stream to disk. Only successful psql exits seal
     # the file, including an empty result from a valid source.

@@ -1,6 +1,6 @@
 """The paid launcher takes a case file as its only input: admission, controller digest and pins derive from it.
 
-Offline: renders the 10k attempt-2 case with stand-in pins (core ea2ea0a52e, controller 4dad79c4) and runs the
+Offline: renders the kept 3k paid case (requal-3k-20261206) with stand-in pins (core efc6b883b, controller 4dad79c4) and runs the
 launcher's dry path. No provider, no cluster."""
 import json
 from pathlib import Path
@@ -15,12 +15,19 @@ import paid_launcher
 
 HERE = Path(__file__).resolve().parent
 CASES = HERE / 'rehearsal-cases'
-A2 = CASES / '10k-paid-attempt2.json'
-A1 = CASES / '10k-paid-attempt1-repro.json'
+# The kept paid case (contract C7(12): one requalification, kind shake-out then the 3k confirm) with its controller pin
+# left out, so the stand-in controller below is the one supplied at render.
+KEPT = json.loads((CASES / 'requal-3k-20261206.json').read_text())
+KEPT['pins']['controllerImage'] = None
+# Stand-in pins: the one-schema pair whose derived checkouts are on this machine (core efc6b883b, deploy d6428e4).
+KEPT['pins']['core']['commit'] = 'efc6b883bd9f0531de5dba00597d405522f9300e'
+KEPT['pins']['deploy']['commit'] = 'd6428e4b93902fd304e60c27a079e3d82bef44f1'
+A2 = Path(tempfile.mkdtemp()) / 'requal-3k-20261206.json'
+A2.write_text(json.dumps(KEPT))
 CTRL4 = 'sha256:4dad79c4e55cc36125a95651245b405ffa51e804e964161906e9e1515005dcfc'
 CTRL1 = 'sha256:629f63f8b31b38cce025cec309aa1550c20d6c7aca9b03ab8772416eb0524567'
 PY = '/usr/bin/python3'
-# Attempt 1's admission.json, as it was.
+# An admission.json written for another campaign (the first paid 10k attempt's, as it was).
 ATTEMPT1_ADMISSION = {
     'campaign': 'b10nov25', 'caseName': 'ladder', 'namespacePrefix': 'ns-synth-', 'ownerLabel': 'fresh-10k-20261125',
     'context': 'do-sfo2-do-helloworld', 'appPool': 'b10nov25-app', 'pgPool': 'b10nov25-pg',
@@ -61,7 +68,7 @@ def in_lane(lane, code, check=True):
     return done
 
 
-@unittest.skipUnless(all(p.is_file() for p in NEEDS), 'the 10k base manifest and builder receipt are not on this machine')
+@unittest.skipUnless(all(p.is_file() for p in NEEDS), 'the kept paid case base manifest and builder receipt are not on this machine')
 class PaidLauncher(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -81,37 +88,28 @@ class PaidLauncher(unittest.TestCase):
         code, out, err = self.dry
         self.assertEqual(code, 0, err)
         report = json.loads(out)
-        self.assertEqual((report['verdict'], report['campaign']), ('ACCEPT', 'b10nov26'))
+        self.assertEqual((report['verdict'], report['campaign']), ('ACCEPT', 'rq3k'))
         self.assertTrue(report['controllerImage'].endswith(CTRL4))
         adm = json.loads((self.lane / 'admission.json').read_text())
-        self.assertEqual((adm['appPool'], adm['pgPool'], adm['storeBucket']), ('b10nov26-app', 'b10nov26-pg', 'b10nov26'))
-        self.assertEqual(adm['pins']['core'], 'ea2ea0a52e46e53fcf1beadf30c37680a4548f2e')
+        self.assertEqual((adm['appPool'], adm['pgPool'], adm['storeBucket']), ('rq3k-app', 'rq3k-pg', 'rq3k'))
+        self.assertEqual(adm['pins']['core'], KEPT['pins']['core']['commit'])
         self.assertTrue((self.lane / 'run.py').is_file())
 
     def test_node_shapes_and_counts_come_from_the_case_file(self):
         adm = json.loads((self.lane / 'admission.json').read_text())
         self.assertEqual((adm['appShape'], adm['pgShape'], adm['appCount'], adm['pgCount']),
-                         ('g-16vcpu-64gb', 'm-16vcpu-128gb', 3, 1))
+                         ('g-8vcpu-32gb', 'g-8vcpu-32gb', 4, 1))
         got = json.loads(in_lane(self.lane, 'import fleet; print(json.dumps(fleet.SHAPES))').stdout)
-        self.assertEqual(got, {'b10nov26-app': ['g-16vcpu-64gb', 3], 'b10nov26-pg': ['m-16vcpu-128gb', 1]})
+        self.assertEqual(got, {'rq3k-app': ['g-8vcpu-32gb', 4], 'rq3k-pg': ['g-8vcpu-32gb', 1]})
         changed = json.loads(A2.read_text())
-        changed['launch'].update(appShape='g-8vcpu-32gb', appCount=2)
+        changed['launch'].update(appShape='g-16vcpu-64gb', appCount=2)
         path = self.fresh('shapes.json')
         path.write_text(json.dumps(changed))
         lane = self.fresh('l-shapes')
         code, _, err = launcher('prepare', path, lane, '--controller-image', CTRL4)
         self.assertEqual(code, 0, err)
         got = json.loads(in_lane(lane, 'import fleet; print(json.dumps(fleet.SHAPES))').stdout)
-        self.assertEqual(got['b10nov26-app'], ['g-8vcpu-32gb', 2])
-
-    def test_admission_derived_from_attempt_one_case_equals_attempt_ones_file(self):
-        # The derivation is faithful: the attempt-1 case file yields attempt 1's admission, field for field.
-        lane = self.fresh('a1')
-        code, _, err = launcher('prepare', A1, lane, '--controller-image', CTRL1)
-        self.assertEqual(code, 0, err)
-        got = json.loads((lane / 'admission.json').read_text())
-        for key, value in ATTEMPT1_ADMISSION.items():
-            self.assertEqual(got[key], value, key)
+        self.assertEqual(got['rq3k-app'], ['g-16vcpu-64gb', 2])
 
     def test_attempt_one_admission_is_refused(self):
         stale = self.fresh('stale.json')
@@ -553,6 +551,7 @@ from datetime import datetime, timedelta, timezone
 import fleet
 calls = []
 fleet.baseline = lambda: None
+fleet.C['ceilingUsd'] = 25   # the budget these rates (four app nodes, one PostgreSQL node) and windows are judged against
 fleet.save('opening.json', {'rates': {fleet.C['appPool']: 0.75, fleet.C['pgPool']: 1.0}})
 def cmd(args, timeout=90):
     calls.append(args)
@@ -586,12 +585,12 @@ print(json.dumps(out))
         got = json.loads(in_lane(lane, code).stdout.strip().splitlines()[-1])
         self.assertEqual((got['ok'], got['retire'], got['backup'], got['actions']),
                          ('ARMED', 1800, 900, ['teardown', 'retire-pools']))
-        self.assertAlmostEqual(got['cost'], 5 * 3.25 + 1.5, places=2)
+        self.assertAlmostEqual(got['cost'], 5 * 4.0 + 1.5, places=2)
         self.assertEqual((got['too_long'], got['too_short'], got['over_budget']), ('REFUSED', 'REFUSED', 'REFUSED'))
         self.assertEqual(got['longest'], 'ARMED')
 
 
-SMOKE = CASES / 'paid-path-smoke-20-prepaid.json'
+SMOKE = CASES / 'r6-shakeout-200-prepaid.json'   # the kept prepaid case
 
 
 @unittest.skipUnless(SMOKE.is_file() and Path(json.loads(SMOKE.read_text())['base']).is_file(),

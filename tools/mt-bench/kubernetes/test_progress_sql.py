@@ -14,10 +14,7 @@ import kube_adapter as k
 import execute
 import progress_sql
 
-COMPLETION = {'kind': 'evaluator-work-v2', 'checkpoint': 'nsdemo_eval_checkpoint', 'clock': 'nsdemo_clock',
-              'entries': 'nsdemo_entries', 'consumer': 'evaluator-compose-demo-completed',
-              'writerDriven': {'lifecycle': 'nsdemo_control', 'devicestatus': 'nsdemo_devicestatus',
-                               'treatments': 'nsdemo_treatments'}}
+COMPLETION = {'kind': 'evaluator-work-v2', 'consumer': 'evaluator-compose-demo-completed', 'writerDriven': True}
 IDENTITY = ['7710399298984480817', 1, 'nightscout_compose_test']
 SEED = 1795217323937   # the seed's completed write-clock version for both tenants
 
@@ -136,10 +133,11 @@ class Query(unittest.TestCase):
         sql = progress_sql.query(COMPLETION)
         digest = re.search(r"contract_digest = '([a-f0-9]{64})'", observer)[1]
         self.assertIn("contract_digest = '%s'" % digest, sql)
-        self.assertIn('"nsdemo_control".tenant_lifecycle_windows', sql)
+        self.assertIn('nightscout.tenant_lifecycle_windows', sql)
+        self.assertNotIn('nsdemo', sql)
         self.assertIn("o.consumer = 'evaluator-compose-demo-completed'", sql)
         self.assertNotRegex(sql.upper(), r'\b(INSERT|UPDATE|DELETE|ALTER|CREATE|DROP)\b')
-        for bad in ({**COMPLETION, 'checkpoint': 'x"; drop'}, {**COMPLETION, 'writerDriven': None}):
+        for bad in ({**COMPLETION, 'consumer': "x'; drop"}, {**COMPLETION, 'writerDriven': None}, {**COMPLETION, 'writerDriven': {}}):
             with self.assertRaisesRegex(k.Refused, 'BINDING'):
                 progress_sql.query(bad)
 

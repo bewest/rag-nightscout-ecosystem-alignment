@@ -35,8 +35,8 @@ class FixtureReceipt(unittest.TestCase):
             d = Path(tmp)
             built(d)
             r = receipt.receipt(d, image=IMAGE, tool='tool@sha256:' + '1' * 64, image_id='sha256:' + '2' * 64)
-            self.assertEqual((r['reference'], r['imageId'], r['tenants'], r['storageLayout']),
-                             (IMAGE, 'sha256:' + '2' * 64, 3000, 'lean'))
+            self.assertEqual((r['reference'], r['imageId'], r['tenants']), (IMAGE, 'sha256:' + '2' * 64, 3000))
+            self.assertNotIn('storageLayout', r)
             self.assertEqual(r['manifestSha256'], hashlib.sha256((d / 'MANIFEST.json').read_bytes()).hexdigest())
             self.assertEqual((r['generator'], r['catalogue'], r['source']['harness']), (GENERATOR, {'entries': 'b' * 64}, 'e' * 40))
             # A changed file after the build is refused, never receipted.

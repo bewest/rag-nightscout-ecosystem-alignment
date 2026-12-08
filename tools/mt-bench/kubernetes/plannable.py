@@ -241,13 +241,12 @@ def warmup(series, owned, first_alarm_ms=None, *, step_s):
 
 
 FIRST_ALARM_SQL = """SELECT coalesce(min(r.created_at), -1)::text FROM (
-  SELECT created_at FROM {schema}.tenant_notification_requests WHERE created_at >= {since}) r;"""
+  SELECT created_at FROM nightscout.tenant_notification_requests WHERE created_at >= {since}) r;"""
 
 
-def first_alarm_query(schema, since_ms):
-    need(re.fullmatch('[a-z][a-z0-9_]{0,62}', schema or ''), 'SCHEMA')
+def first_alarm_query(since_ms):
     need(type(since_ms) is int and since_ms >= 0, 'SINCE')
-    return 'SELECT ' + FIRST_ALARM_SQL.split('SELECT ', 1)[1].format(schema=schema, since=since_ms)
+    return 'SELECT ' + FIRST_ALARM_SQL.split('SELECT ', 1)[1].format(since=since_ms)
 
 
 def _range(server, expr, start, end, step):

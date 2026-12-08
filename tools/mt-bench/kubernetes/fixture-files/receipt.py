@@ -6,8 +6,8 @@ usage: receipt.py <fixture dir> --image <repository@sha256:...> --tool <tool ima
 Reads only the built directory and the local image: `sha256sum -c SHA256SUMS` in the directory, MANIFEST.json (key,
 source, sets, documents, build timings), `docker image inspect` of the image (its id and that the reference is one of
 its repository digests), and the image's own /fixture/MANIFEST.json digest, which must equal the directory's. Nothing
-is rebuilt or pushed. The receipt carries what case_file.build_manifest reads (reference, imageId, source, storageLayout,
-tenants, catalogue) and the key's generator spec, which the case checks against its history (CASE_FIXTURE_HISTORY_SPEC)
+is rebuilt or pushed. The receipt carries what case_file.build_manifest reads (reference, imageId, source, tenants,
+catalogue) and the key's generator spec, which the case checks against its history (CASE_FIXTURE_HISTORY_SPEC)
 before a restore would refuse it (restore.cjs FIXTURE_FILES_SPEC)."""
 import argparse
 import hashlib
@@ -68,8 +68,6 @@ def receipt(directory, *, image, tool, where=None, image_id=None):
     out = {
         'reference': image, 'imageId': image_id,
         'source': {k: manifest['source'][k] for k in ('core', 'deploy', 'harness')},
-        # The one schema's entries and treatments are the lean layout (case_file.py still names it in the case).
-        'storageLayout': 'lean',
         'tenants': key['tenants'],
         'manifestSha256': manifest_sha256, 'keySha256': manifest['keySha256'],
         'kind': 'fixture-files',

@@ -143,7 +143,6 @@ def catch_up(kube, cfg, loaded, timeout):
     check = {'consumer': consumer}
     settings = catchup_gate.settings({'windowSeconds': 30, 'pollSeconds': 5, 'deadlineSeconds': timeout})
     base = catchup_gate.query(check, settings['overdueGraceSeconds']).strip().removesuffix(';')
-    stamped = int(loaded['pendingAtMs'])
     # The standard gate checks durable pending and due work. Also require a real
     # completion of the fixture's clock mark from every seeded tenant.
     ids = ','.join("'" + ident + "'::uuid" for ident in cfg['roster'][:loaded['seededTenants']])
@@ -153,8 +152,7 @@ def catch_up(kube, cfg, loaded, timeout):
         LEFT JOIN nightscout.tenant_consumer_checkpoint p
           ON c.tenant_id=p.tenant_id AND p.consumer='{consumer}'
         WHERE c.tenant_id IN ({ids}) AND (p.work_completed[1] IS NULL
-          OR p.work_completed[1]<c.last_stamp OR p.work_completed_at IS NULL
-          OR p.work_completed_at<{stamped} OR p.output_revision<1))
+          OR p.work_completed[1]<c.last_stamp OR p.output_revision<1))
       SELECT jsonb_set(doc, '{{pending}}', to_jsonb(greatest((doc->>'pending')::bigint,n)))::text
       FROM standard, still_due;"""
     return catchup_gate.wait(lambda: fetch(kube, query), settings)

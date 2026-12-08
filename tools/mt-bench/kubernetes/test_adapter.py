@@ -35,7 +35,7 @@ def fixture():
          'driver':{'hostId':'synthetic-driver','sharedHost':True,'resources':{'millicpus':1000,'memoryBytes':1073741824}},
          'observer':{'hostId':'synthetic-observer','sharedHost':True,'resources':{'millicpus':200,'memoryBytes':268435456}},
          'roles':{r:{'workload':'StatefulSet/'+('postgres' if r=='postgres' else 'cohort'),'container':r} for r in ('api','realtime','evaluator','postgres')}}
-    inv = {'sourceCommit':c['pins']['pair']['core'],'imageDeployCommit':c['pins']['pair']['deploy'],'bindingIdentity':c['pins']['bindingCommit'],'runId':c['runId'],'prefix':'nsdemo'}
+    inv = {'sourceCommit':c['pins']['pair']['core'],'imageDeployCommit':c['pins']['pair']['deploy'],'bindingIdentity':c['pins']['bindingCommit'],'runId':c['runId']}
     labels = {c['ownerLabel']:c['runId']}
     def metadata(name, namespace=True):
         return {'name':name,**({'namespace':c['namespace']} if namespace else {}),'labels':copy.deepcopy(labels)}
@@ -314,21 +314,23 @@ class Adapter(unittest.TestCase):
         with tempfile.TemporaryDirectory() as name:
             d = Path(name)
             k.write(d/'observation.initial.json', self.green())
-            # The layout read first (the document layout: no storage keys, no sealed days), then the counts.
-            with patch.object(self.client, 'call', create=True, side_effect=[b'\tf\n', b'']) as call:
+            # The sealed-day read first (none in the range), then the counts: range reads on the one schema's lean rows.
+            with patch.object(self.client, 'call', create=True, side_effect=[b'0\n', b'']) as call:
                 self.assertEqual(k.stored(d, self.c, self.objects, 'test-run', self.client, since_ms=1000), {})
-                layout, counts = [c.kwargs['data'] for c in call.call_args_list]
-                self.assertIn(b'storage_tenant_keys', layout)
+                sealed, counts = [c.kwargs['data'] for c in call.call_args_list]
+                self.assertIn(b"FROM nightscout.devicestatus_days WHERE day >= '1970-01-01'::date", sealed)
                 self.assertTrue(counts.startswith(b'BEGIN READ ONLY;'))
-                self.assertIn(b'WITH RECURSIVE', counts)
-                self.assertNotIn(b'devicestatus_rows', counts)
-            # The tenant-day layout reads device status from its rows by storage tenant key.
-            with patch.object(self.client, 'call', create=True,
-                              side_effect=[b'nsdemo_storagekeys.storage_tenant_keys\tt\n', b'0\n', b'']) as call:
-                self.assertEqual(k.stored(d, self.c, self.objects, 'test-run', self.client, since_ms=1000), {})
-                counts = call.call_args_list[-1].kwargs['data']
-                self.assertIn(b'FROM nsdemo_devicestatus.devicestatus_rows e WHERE e.tenant=t.k', counts)
-                self.assertIn(b'FROM nsdemo_storagekeys.storage_tenant_keys', counts)
+                self.assertIn(b"FROM nightscout.devicestatus_rows e WHERE e.tenant=k.tenant_key AND e.created_at >= '1970-01-01T00:00:01.000Z'", counts)
+                self.assertIn(b"FROM nightscout.entries_rows e JOIN nightscout.storage_labels l ON l.label_key=e.device AND l.tenant_id=k.tenant_id "
+                              b"AND l.kind='device' WHERE e.tenant=k.tenant_key AND e.date >= 1000", counts)
+                self.assertIn(b"l.kind='enteredBy' WHERE e.tenant=k.tenant_key AND e.created_ms >= 1000", counts)
+                self.assertNotIn(b'nsdemo', counts)
+            # A sealed day in the range could hold the run's documents: the read is refused, and no count is sent.
+            with patch.object(self.client, 'call', create=True, side_effect=[b'1\n']) as call:
+                with self.assertRaises(k.Refused) as refused:
+                    k.stored(d, self.c, self.objects, 'test-run', self.client, since_ms=1000)
+                self.assertEqual((str(refused.exception), refused.exception.verdict, call.call_count),
+                                 ('K8S_DEVICESTATUS_SEALED_DAY_IN_READ', 'UNMEASURED', 1))
 
     def test_generated_probe_and_workload_actual_callbacks(self):
         with tempfile.TemporaryDirectory() as name:
