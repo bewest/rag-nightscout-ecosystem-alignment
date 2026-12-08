@@ -1066,8 +1066,8 @@ def primer_counts(d,m):
     require({row["id"] for row in accepted["tenants"]}==expected,"M7_PRIMER_CUSTODY_COUNT")
     # Independent of the roster: each tenant is active in the registry and its roster subject has
     # a credential row (written in the provisioning transaction with the bootstrap block).
-    raw=psql(d,"SELECT r.tenant_id::text,s.subject_id FROM nsdemo_registry.tenant_registry r "
-               "JOIN nsdemo_legacy.legacy_credential_subjects s ON s.tenant_id=r.tenant_id WHERE r.state='active';",
+    raw=psql(d,"SELECT r.tenant_id::text,s.subject_id FROM nightscout.tenant_registry r "
+               "JOIN nightscout.legacy_credential_subjects s ON s.tenant_id=r.tenant_id WHERE r.state='active';",
              application_database(d))
     subjects={}
     for line in raw.splitlines():
@@ -1439,8 +1439,6 @@ def deploy(d, m):
                 write(d/"owner.json",m)
                 if native_bootstrap(config):
                     continue
-                layout=document(d/"state/bootstrap/layout.json")
-                require(all(layout.get("namespaces",{}).get(kind)=="nsdemo_"+kind for kind in ("entries","devicestatus","treatments","clock","eval_checkpoint")),"M7_ORACLE_SCHEMA_CONTRACT_CHANGED")
                 # Raw restart is not a valid controlled-placement replacement.
                 # The coordinator must supply the committed sharding helper seam.
                 for name in service_roster(config):
@@ -1704,9 +1702,50 @@ def sampling(d, out):
                                     "overhead": "included in host/PG cgroup figures; compare sampler-disabled idle control"})
 
 
+# The one schema (migrations/postgres): entries and treatments are lean rows whose device and enteredBy are per-tenant
+# label keys; device status rows hold the document and a generated `device`. All three carry the integer tenant key.
+KEYS = "nightscout.storage_tenant_keys"
+LABELS = "nightscout.storage_labels"
+RUN_FIELD = {"entries": ("entries_rows", "device", "device"), "treatments": ("treatments_rows", "entered_by", "enteredBy"),
+             "devicestatus": ("devicestatus_rows", "device", None)}
+
+
+def count_sql(kind, value):
+    """Per tenant, the stored rows of one kind whose run field (device, enteredBy) is `value`. The value is validated by the caller."""
+    table, column, label = RUN_FIELD[kind]
+    labeled = ("JOIN " + LABELS + " l ON l.tenant_id=k.tenant_id AND l.kind='" + label + "' AND l.label_key=r." + column + " WHERE l.value='" + value + "'"
+               if label else "WHERE r." + column + "='" + value + "'")
+    return ("SELECT k.tenant_id::text,'" + kind + "',count(*) FROM nightscout." + table + " r JOIN " + KEYS + " k ON k.tenant_key=r.tenant " + labeled + " GROUP BY 1")
+
+
+def control_sql(kind, old, new, restore=False):
+    """The oracle control: move one stored row of the run (old) out of the run's count (new), or move the moved rows back.
+    Both values are validated by the caller. Prints one `m7-count-control-victim` line per row moved."""
+    table, column, label = RUN_FIELD[kind]
+    heap = "nightscout." + table
+    if label:
+        if restore:
+            return ("BEGIN; UPDATE " + heap + " r SET " + column + "=o.label_key FROM " + LABELS + " o JOIN " + LABELS + " n ON n.tenant_id=o.tenant_id AND n.kind='" + label +
+                    "' AND n.value='" + new + "' JOIN " + KEYS + " k ON k.tenant_id=o.tenant_id WHERE o.kind='" + label + "' AND o.value='" + old +
+                    "' AND r.tenant=k.tenant_key AND r." + column + "=n.label_key RETURNING 'm7-count-control-victim'; "
+                    "DELETE FROM " + LABELS + " WHERE kind='" + label + "' AND value='" + new + "'; COMMIT;")
+        return ("BEGIN; WITH victim AS (SELECT r.ctid AS at, k.tenant_id FROM " + heap + " r JOIN " + KEYS + " k ON k.tenant_key=r.tenant JOIN " + LABELS +
+                " l ON l.tenant_id=k.tenant_id AND l.kind='" + label + "' AND l.label_key=r." + column + " WHERE l.value='" + old + "' LIMIT 1), "
+                "made AS (INSERT INTO " + LABELS + " (tenant_id, kind, value) SELECT tenant_id, '" + label + "', '" + new + "' FROM victim "
+                "ON CONFLICT (tenant_id, kind, value) DO UPDATE SET value=EXCLUDED.value RETURNING tenant_id, label_key) "
+                "UPDATE " + heap + " r SET " + column + "=made.label_key FROM victim, made WHERE r.ctid=victim.at RETURNING 'm7-count-control-victim'; COMMIT;")
+    # Device status: the document's device, edited in place for one tenant (the trigger reads the bound tenant).
+    bound = "(SELECT k.tenant_id::text FROM " + heap + " r JOIN " + KEYS + " k ON k.tenant_key=r.tenant WHERE r.device='" + (new if restore else old) + "' LIMIT 1)"
+    target = old if restore else new
+    return ("BEGIN; SELECT set_config('app.current_tenant_id'," + bound + ",true); UPDATE " + heap + " SET doc=jsonb_set(doc,'{device}',to_jsonb('" + target + "'::text)) "
+            "WHERE tenant=(SELECT tenant_key FROM " + KEYS + " WHERE tenant_id=current_setting('app.current_tenant_id')::uuid) AND device='" + (new if restore else old) + "'"
+            + ("" if restore else " AND ctid=(SELECT r.ctid FROM " + heap + " r WHERE r.device='" + old + "' AND r.tenant=(SELECT tenant_key FROM " + KEYS +
+               " WHERE tenant_id=current_setting('app.current_tenant_id')::uuid) LIMIT 1)") + " RETURNING 'm7-count-control-victim'; COMMIT;")
+
+
 def stored(d, runid):
     require(re.fullmatch(r"[a-z0-9-]{1,120}", runid), "M7_RUN_ID_INVALID")
-    sql = "\nUNION ALL\n".join("SELECT tenant_id::text,'" + kind + "',count(*) FROM nsdemo_" + kind + "." + kind + " WHERE doc->>'" + field + "'='" + runid + suffix + "' GROUP BY 1" for kind, field, suffix in [("entries","device",""),("devicestatus","device",""),("treatments","enteredBy",""),("entries","device","-probe")]) + ";"
+    sql = "\nUNION ALL\n".join(count_sql(kind, runid + suffix) for kind, suffix in [("entries",""),("devicestatus",""),("treatments",""),("entries","-probe")])+";"
     # Distinguish probe rows without changing the SQL's independent role.
     sql = sql.rsplit("'entries'", 1)[0] + "'probe'" + sql.rsplit("'entries'", 1)[1]
     rows = {}
@@ -1739,18 +1778,17 @@ def oracle_control(d):
     require(count_oracle(d)["verdict"] == "GREEN", "M7_CONTROL_BASELINE_NOT_GREEN")
     marker = (d / "load/runid").read_text().strip()
     require(re.fullmatch(r"[a-z0-9-]{1,120}", marker), "M7_RUN_ID_INVALID")
-    mutate = "BEGIN; SELECT set_config('app.current_tenant_id',(SELECT tenant_id::text FROM nsdemo_entries.entries WHERE doc->>'device'='{old}' LIMIT 1),true); UPDATE nsdemo_entries.entries SET doc=jsonb_set(doc,'{{device}}',to_jsonb('{new}'::text)) WHERE ctid=(SELECT ctid FROM nsdemo_entries.entries WHERE doc->>'device'='{old}' AND tenant_id=current_setting('app.current_tenant_id')::uuid LIMIT 1) RETURNING _id;COMMIT;"
     baseline = count_oracle(d)
     changed = False
     try:
-        result = psql(d, mutate.format(old=marker, new=marker + "-control"), "nightscout_compose_test")
-        require(result.strip(), "M7_CONTROL_NO_VICTIM")
+        result = psql(d, control_sql("entries", marker, marker + "-control"), "nightscout_compose_test")
+        require(result.splitlines().count("m7-count-control-victim") == 1, "M7_CONTROL_NO_VICTIM")
         changed = True
         broken = count_oracle(d)
         require(broken["verdict"] == "RED", "M7_CONTROL_DID_NOT_FAIL")
     finally:
         if changed:
-            psql(d, mutate.format(old=marker + "-control", new=marker), "nightscout_compose_test")
+            psql(d, control_sql("entries", marker, marker + "-control", restore=True), "nightscout_compose_test")
     restored = count_oracle(d)
     require(restored["verdict"] == "GREEN", "M7_CONTROL_NOT_RESTORED")
     write(d / "load/oracle-control.json", {"baseline": baseline["verdict"], "broken": broken["verdict"], "restored": restored["verdict"]})
@@ -1775,20 +1813,18 @@ def discovery_oracle_control(d):
     baseline=snapshot('baseline')
     domain=control_domain(baseline,len(document(d/'tenants.private.json')))
     require(domain is not None,'M7_CONTROL_BASELINE_NOT_EXACT')
-    field='enteredBy' if domain=='treatments' else 'device'
-    # Domain/field are fixed above; the marker is validated, never arbitrary SQL.
-    mutate="BEGIN; SELECT set_config('app.current_tenant_id',(SELECT tenant_id::text FROM nsdemo_{domain}.{domain} WHERE doc->>'{field}'='{old}' LIMIT 1),true); UPDATE nsdemo_{domain}.{domain} SET doc=jsonb_set(doc,'{{{field}}}',to_jsonb('{new}'::text)) WHERE tenant_id=current_setting('app.current_tenant_id')::uuid AND ctid=(SELECT ctid FROM nsdemo_{domain}.{domain} WHERE doc->>'{field}'='{old}' AND tenant_id=current_setting('app.current_tenant_id')::uuid LIMIT 1) RETURNING 'm7-count-control-victim';COMMIT;"
+    # The domain is fixed above; the marker is validated, never arbitrary SQL.
     changed=False
     try:
         assert_owned(m);changed=True
-        result=psql(d,mutate.format(domain=domain,field=field,old=marker,new=marker+'-control'),'nightscout_compose_test')
+        result=psql(d,control_sql(domain,marker,marker+'-control'),'nightscout_compose_test')
         require(result.splitlines().count('m7-count-control-victim')==1,'M7_CONTROL_NO_VICTIM')
         broken=snapshot('broken')
         require(broken.get('verdict')=='RED' and broken.get('code')=='M7_DISCOVERY_WRONG_DATA','M7_CONTROL_DID_NOT_FAIL')
     finally:
         if changed:
             assert_owned(m)
-            psql(d,mutate.format(domain=domain,field=field,old=marker+'-control',new=marker),'nightscout_compose_test')
+            psql(d,control_sql(domain,marker,marker+'-control',restore=True),'nightscout_compose_test')
     restored=snapshot('restored')
     require(control_domain(restored,len(document(d/'tenants.private.json')))==domain,'M7_CONTROL_NOT_RESTORED')
     write(out/'oracle-control.json',{'baseline':baseline['verdict'],'broken':broken['verdict'],'restored':restored['verdict']})

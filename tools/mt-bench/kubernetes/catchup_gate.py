@@ -26,7 +26,6 @@ import time
 
 DEFAULTS = {'windowSeconds': 30, 'pollSeconds': 30, 'deadlineSeconds': 3600, 'overdueGraceSeconds': 60,
             'toleranceTenants': 0}
-NAME = re.compile('[a-z][a-z0-9_]{0,62}')
 MISSED_SAMPLES = 3
 
 
@@ -49,18 +48,15 @@ def settings(value):
 
 
 def query(completion, grace_seconds):
-    """One snapshot of the active tenants' evaluator work rows."""
-    writer = completion.get('writerDriven') or {}
+    """One snapshot of the active tenants' evaluator work rows (the one schema, `nightscout`)."""
     consumer = completion.get('consumer')
-    names = (completion.get('checkpoint'), writer.get('lifecycle'))
-    if not (all(isinstance(n, str) and NAME.fullmatch(n) for n in names) and isinstance(consumer, str)
-            and re.fullmatch('evaluator-[A-Za-z0-9_-]{1,100}-completed', consumer) and type(grace_seconds) is int):
+    if not (isinstance(consumer, str) and re.fullmatch('evaluator-[A-Za-z0-9_-]{1,100}-completed', consumer)
+            and type(grace_seconds) is int):
         raise ValueError('K8S_CATCHUP_GATE_BINDING')
-    checkpoint, lifecycle = names
     return f"""WITH now_ms AS (SELECT floor(extract(epoch FROM clock_timestamp()) * 1000)::bigint AS t),
 rows AS (SELECT o.work_due_at, o.work_pending_at, o.lag_over_120s, o.lag_count
-   FROM "{lifecycle}".tenant_lifecycle_windows l
-   JOIN "{checkpoint}".tenant_consumer_checkpoint o ON o.tenant_id = l.tenant_id AND o.consumer = '{consumer}'
+   FROM nightscout.tenant_lifecycle_windows l
+   JOIN nightscout.tenant_consumer_checkpoint o ON o.tenant_id = l.tenant_id AND o.consumer = '{consumer}'
   WHERE l.phase = 'active' AND o.work_enabled)
 SELECT json_build_object('readAtMs', (SELECT t FROM now_ms)::text, 'tenants', count(*),
   'overdue', count(*) FILTER (WHERE work_due_at < (SELECT t FROM now_ms) - {grace_seconds * 1000}),

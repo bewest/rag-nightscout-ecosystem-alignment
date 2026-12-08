@@ -1,7 +1,7 @@
 'use strict';
 // One build shard: generate every domain for the tenants start, start+stride, ... and write one compressed CSV file per
 // domain in the target heap's column order. The rows are what the product writes: the v1/internal write step normalizes
-// entries and treatments, and the core's lean packer encodes them and interns their labels in the build database.
+// entries and treatments, and the core's catalogue encoder encodes them; labels are interned in the build database.
 const { spawn } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const { once } = require('node:events');
@@ -14,16 +14,28 @@ const { Client } = c.app('node_modules/pg');
 const { ObjectId } = c.app('node_modules/mongodb');
 const scope = c.app('lib/storage/tenant-scope');
 const intent = c.app('lib/storage/write-intent');
+const srvDates = c.app('lib/server/srv-dates');
 const { encodeDocument } = c.app('lib/storage/postgres-identity');
-const dayOf = require('./day.cjs');
 const shift = require('./shift.cjs');
 const GENERATOR = process.env.FIXTURE_GENERATOR || path.join(__dirname, 'generate.py');
+
+// A multitenant write plan stamps through the tenant's write-clock allocator (lib/server/srv-dates.js), which the database
+// transaction provides in the product. The build has no clock row: this allocator counts up from the wall clock, and the
+// server stamps it gives are replaced below by the build's own (counted up from the build anchor).
+function allocator (tenant) {
+  let last = 0;
+  return { tenant, active: true, next: requested => { last = Math.max(requested, last + 1); return last; } };
+}
 
 function normalize (domain, tenant, docs, env) {
   if (domain === 'entries' || domain === 'treatments') {
     const step = intent.forCollection({}, domain, 'v1/internal', { env });
     c.requireThat(step.identifiers(docs).length === 0, 'IDENTIFIER');
-    return scope.withTenant(tenant, () => step.plan({ op: 'create', form: 'batch', docs }).docs);
+    const planned = scope.withTenant(tenant, () => srvDates.withAllocator(allocator(tenant), () => step.plan({ op: 'create', form: 'batch', docs }).docs));
+    // The plan's stamps are the allocator's wall-clock ones: dropped, so the document is what the plan returned before the
+    // clock moved into the plan, and the build's own stamps are set below.
+    for (const doc of planned) { delete doc.srvCreated; delete doc.srvModified; }
+    return planned;
   }
   // The generator sends UTC timestamps and has no client-supplied status IDs.
   if (domain === 'devicestatus') for (const doc of docs) doc.utcOffset = 0;
@@ -66,19 +78,19 @@ function audit (doc, inside) {
 
 // One tenant's rows from the core's catalogue encoder. Labels are allocated in the build database first (the encoder's
 // ctx.label is synchronous), the unique keys are checked, and every value is written as COPY text for its column type.
-async function encodeTenant (db, pick, heap, enc, tenant, tenantKey, storageKeysNamespace, docs, seen) {
+async function encodeTenant (db, pick, heap, enc, tenant, tenantKey, docs, seen) {
   const wanted = new Map();
   const collect = { tenantKey, label: (kind, value) => { wanted.set(kind + '\0' + value, [kind, value]); return 1; } };
   for (const doc of docs) heap.encode(doc, collect);
   const keys = new Map();
   if (wanted.size) {
     const rows = [...wanted.values()];
-    const made = await db.query('INSERT INTO ' + c.relation(storageKeysNamespace, 'storage_labels') + ' (tenant_id, kind, value) ' +
+    const made = await db.query('INSERT INTO ' + c.relation('storage_labels') + ' (tenant_id, kind, value) ' +
       'SELECT $1, k, v FROM unnest($2::text[], $3::text[]) AS x(k, v) ON CONFLICT DO NOTHING RETURNING kind, value, label_key',
     [tenant, rows.map(r => r[0]), rows.map(r => r[1])]);
     for (const row of made.rows) keys.set(row.kind + '\0' + row.value, row.label_key);
     if (keys.size < wanted.size) {
-      const known = await db.query('SELECT kind, value, label_key FROM ' + c.relation(storageKeysNamespace, 'storage_labels') + ' WHERE tenant_id=$1', [tenant]);
+      const known = await db.query('SELECT kind, value, label_key FROM ' + c.relation('storage_labels') + ' WHERE tenant_id=$1', [tenant]);
       for (const row of known.rows) keys.set(row.kind + '\0' + row.value, row.label_key);
     }
   }
@@ -91,7 +103,7 @@ async function encodeTenant (db, pick, heap, enc, tenant, tenantKey, storageKeys
 async function main () {
   scope.setTenancyMode('multi');
   const job = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-  const { spec, tenants, seeded, shard, stride, out, prefix, storageKeysNamespace, uuidHandling, pgUrl, level } = job;
+  const { spec, tenants, seeded, shard, stride, out, uuidHandling, pgUrl, level } = job;
   const roster = c.roster(tenants).map(row => row.id);
   const tenantKeys = new Map(Object.entries(job.tenantKeys));
   const { inside } = shift.mover({ shiftMs: 0, srvShiftMs: 0, buildAnchorUnixMs: spec.anchorUnixMs });
@@ -99,14 +111,12 @@ async function main () {
   await db.connect();
   const result = { shard, files: [], tenants: {} };
   try {
-    const { domains } = await c.domains(db, prefix, storageKeysNamespace);
-    const leanWrite = c.app('lib/storage/lean-clinical-write');
+    const domains = await c.domains(db);
     const enc = c.encoder();
     const env = { uuidHandling };
     const floors = new Map();
     for (const domain of c.DOMAINS) {
       const pick = domains[domain];
-      const pack = pick.lean && !pick.encoded ? leanWrite(db, domain, { namespace: pick.namespace, storageKeysNamespace }).payload : null;
       const file = domain + '.' + String(shard).padStart(3, '0') + '.csv.zst';
       const sink = compressed(path.join(out, file), level);
       const child = spawn('python3', ['-B', GENERATOR, domain], { stdio: ['pipe', 'pipe', 'inherit'] });
@@ -136,7 +146,7 @@ async function main () {
           let event = timeKey === '"date"' ? doc.date : doc.created_at;
           if (timeKey) {
             c.requireThat(timeKey === '"date"' ? Number.isSafeInteger(event) : Number.isFinite(Date.parse(event)), 'CLINICAL_TIME');
-            if (pick.lean && domain === 'treatments') event = Date.parse(event);
+            if (domain === 'treatments') event = Date.parse(event);
             if (at.first === null || event < at.first) at.first = event;
             if (at.last === null || event > at.last) at.last = event;
           }
@@ -147,27 +157,16 @@ async function main () {
           const stamp = (floors.get(tenant) ?? spec.anchorUnixMs) + 1;
           floors.set(tenant, stamp);
           doc.srvCreated = doc.srvModified = stamp;
-          if (pick.encoded) {
+          if (pick.lean) {
             encodedDocs.push(doc);
-          } else if (!pick.lean) {
+          } else {
             const row = encodeDocument(doc);
-            const fields = [tenant, row.id_kind, JSON.stringify(row.doc)];
-            if (pick.sealed) fields.push(dayOf(doc.created_at));
-            await sink.write(c.csv(fields));
+            await sink.write(c.csv([tenant, row.id_kind, JSON.stringify(row.doc)]));
           }
         }
-        if (pick.encoded) {
-          for (const line of await encodeTenant(db, pick, enc.heaps[domain], enc, tenant, tenantKeys.get(tenant), storageKeysNamespace, encodedDocs, at.seen)) {
+        if (pick.lean) {
+          for (const line of await encodeTenant(db, pick, enc.heaps[domain], enc, tenant, tenantKeys.get(tenant), encodedDocs, at.seen)) {
             await sink.write(line);
-          }
-        } else if (pick.lean && docs.length) {
-          await db.query("SELECT set_config('app.current_tenant_id',$1,false)", [tenant]);
-          const packed = JSON.parse(await pack(docs));
-          c.requireThat(packed.length === docs.length, 'LEAN_ROWS');
-          for (const row of packed) {
-            row.tenant = tenantKeys.get(tenant);
-            row.extras = row.extras === null ? null : JSON.stringify(row.extras);
-            await sink.write(c.csv(pick.columns.map(col => row[col])));
           }
         }
         if (final) {

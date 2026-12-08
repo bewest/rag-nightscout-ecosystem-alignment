@@ -39,12 +39,10 @@ def request(inventory, roster, spec, source, consumer, uuid_handling, streams=1,
             or not all(PIN.fullmatch(source.get(key, '')) for key in ('core', 'deploy', 'harness'))
             or source['deploy'] != inventory['imageDeployCommit'] or source['core'] != inventory['sourceCommit']):
         raise ValueError('BULK_FIXTURE_ROSTER_OR_SOURCE')
-    catchup_gate.query({'checkpoint': inventory['prefix'] + '_eval_checkpoint',
-                        'writerDriven': {'lifecycle': inventory['prefix'] + '_control'},
-                        'consumer': consumer}, 60)
+    catchup_gate.query({'consumer': consumer}, 60)
     if not 1 <= streams <= 64:
         raise ValueError('BULK_FIXTURE_STREAMS')
-    cfg = dict(namespace=ns, runId=inventory['runId'], prefix=inventory['prefix'], roster=ids,
+    cfg = dict(namespace=ns, runId=inventory['runId'], roster=ids,
                spec=spec, source={key: source[key] for key in ('core', 'deploy', 'harness')},
                consumer=consumer, uuidHandling=uuid_handling, streams=streams)
     if anchor is not None:
@@ -53,11 +51,6 @@ def request(inventory, roster, spec, source, consumer, uuid_handling, streams=1,
         if not re.fullmatch('[0-9a-f]{64}', manifest_sha256):
             raise ValueError('BULK_FIXTURE_MANIFEST_PIN')
         cfg['manifestSha256'] = manifest_sha256
-    keys = inventory.get('storageKeysNamespace')
-    if keys is not None:
-        if not isinstance(keys, str) or not catchup_gate.NAME.fullmatch(keys):
-            raise ValueError('BULK_FIXTURE_LEAN_BINDING')
-        cfg['storageKeysNamespace'] = keys
     return cfg
 
 
@@ -146,9 +139,8 @@ def retire(kube, call=None):
 
 
 def catch_up(kube, cfg, loaded, timeout):
-    prefix, consumer = cfg['prefix'], cfg['consumer']
-    check = {'checkpoint': prefix + '_eval_checkpoint', 'writerDriven': {'lifecycle': prefix + '_control'},
-             'consumer': consumer}
+    consumer = cfg['consumer']
+    check = {'consumer': consumer}
     settings = catchup_gate.settings({'windowSeconds': 30, 'pollSeconds': 5, 'deadlineSeconds': timeout})
     base = catchup_gate.query(check, settings['overdueGraceSeconds']).strip().removesuffix(';')
     stamped = int(loaded['pendingAtMs'])
@@ -157,8 +149,8 @@ def catch_up(kube, cfg, loaded, timeout):
     ids = ','.join("'" + ident + "'::uuid" for ident in cfg['roster'][:loaded['seededTenants']])
     query = f"""WITH standard AS (SELECT ({base})::jsonb AS doc),
       still_due AS (SELECT count(*) AS n
-        FROM "{prefix}_clock".tenant_write_clock c
-        LEFT JOIN "{prefix}_eval_checkpoint".tenant_consumer_checkpoint p
+        FROM nightscout.tenant_write_clock c
+        LEFT JOIN nightscout.tenant_consumer_checkpoint p
           ON c.tenant_id=p.tenant_id AND p.consumer='{consumer}'
         WHERE c.tenant_id IN ({ids}) AND (p.work_completed[1] IS NULL
           OR p.work_completed[1]<c.last_stamp OR p.work_completed_at IS NULL
@@ -233,7 +225,6 @@ def run(a):
     if record.get('status') == 'LOADED' and (
             not ok or record.get('streams') != cfg['streams'] or record.get('source') != cfg['source']
             or record.get('tenants') != len(cfg['roster']) or record.get('dataChecksums') != 'on'
-            or record.get('storageKeysNamespace') != cfg.get('storageKeysNamespace')
             or not re.fullmatch('[0-9a-f]{64}', str(record.get('fixture', {}).get('manifestSha256')))
             or cfg.get('manifestSha256', record['fixture']['manifestSha256']) != record['fixture']['manifestSha256']):
         record.update(status='UNMEASURED', code='BULK_FIXTURE_LOAD_RECEIPT')

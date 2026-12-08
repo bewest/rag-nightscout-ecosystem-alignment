@@ -21,7 +21,7 @@ def built(d):
     (d / 'entries.000.csv.zst').write_bytes(b'rows')
     manifest = {'version': 1, 'keySha256': 'a' * 64, 'source': {'core': 'c' * 40, 'deploy': 'd' * 40, 'harness': 'e' * 40},
                 'key': {'generator': GENERATOR, 'tenants': 3000, 'encoder': '01ac5ed31df8101a',
-                        'layout': {'prefix': 'nsdemo', 'storageKeysNamespace': 'nsdemo_storagekeys'},
+                        'layout': {'schema': 'nightscout'},
                         'catalogue': {'entries': 'b' * 64}},
                 'sets': {'served': [[0, 2690]], 'follower': [[2690, 2990]], 'import': [[2990, 3000]]},
                 'documents': {'entries': 1}, 'files': [{'name': 'entries.000.csv.zst'}], 'shards': 1}

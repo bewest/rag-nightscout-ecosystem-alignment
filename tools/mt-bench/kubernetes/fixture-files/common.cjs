@@ -9,7 +9,9 @@ const TIME_KEYS = { entries: '"date"', devicestatus: 'created_at', treatments: '
 const STEP_MS = 300000;
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const name = value => '"' + value.replaceAll('"', '""') + '"';
-const relation = (namespace, table) => name(namespace) + '.' + name(table);
+// The one schema (migrations/postgres, contracts C3(7), C6(3)): every relation lives in it, the ledger is its schema_migrations.
+const SCHEMA = 'nightscout';
+const relation = table => name(SCHEMA) + '.' + name(table);
 
 function requireThat (condition, code) {
   if (!condition) throw new Error('FIXTURE_FILES_' + code);
@@ -22,46 +24,17 @@ function csv (fields) {
   }).join(',') + '\n';
 }
 
-function deployEnv (storageKeysNamespace) {
-  return { ...process.env, NS_STORAGE_KEYS_NAMESPACE: storageKeysNamespace || '' };
+// The ledger's (name, checksum) rows as installed, by digest: a reported fact (the build's key, the restore's receipt),
+// never compared (forward fixtures, 2026-12-05).
+async function ledger (db) {
+  const rows = (await db.query('SELECT name,checksum FROM ' + relation('schema_migrations') + ' ORDER BY name COLLATE "C"')).rows;
+  return digest(rows);
 }
 
-// The deploy plan's selection, plus the lean key catalogue when the layout names one (deploy bootstrap.js migrate).
-function selection (prefix, storageKeysNamespace) {
-  const plan = app('deploy/multitenant/config');
-  const env = deployEnv(storageKeysNamespace);
-  const bindings = plan.layout(prefix, env).namespaces;
-  requireThat((bindings.storageKeys || null) === (storageKeysNamespace || null), 'STORAGE_KEYS_BINDING');
-  const catalogues = plan.catalogues(env);
-  if (bindings.storageKeys) catalogues.storageKeys = app('lib/storage/lean-storage-keys').catalogue;
-  return { bindings, catalogues };
-}
-
-const LEDGER_KINDS = keys => [...DOMAINS, 'clock', 'control', 'eval_checkpoint', ...(keys ? ['storageKeys'] : [])];
-
-// Each selected kind's schema_migrations (name, checksum) as installed, by digest: a reported fact (the build's key, the
-// restore's receipt), never compared (forward fixtures, 2026-12-05).
-async function ledgers (db, prefix, storageKeysNamespace) {
-  const { bindings } = selection(prefix, storageKeysNamespace);
-  const out = {};
-  for (const kind of LEDGER_KINDS(bindings.storageKeys)) {
-    const rows = (await db.query('SELECT name,checksum FROM ' + relation(bindings[kind], 'schema_migrations') +
-      ' ORDER BY name COLLATE "C"')).rows;
-    out[kind] = digest(rows);
-  }
-  return out;
-}
-
-// The core's catalogue encoder (S0-encoder, lib/storage/catalogue-encoder.js), when the application image carries one:
-// per heap `{ table, heap(namespace), columns, encode(doc, ctx) }`. The builder writes its output by column name, so a
-// catalogue change moves the fixture with the encoder and needs no hand-written layout here. An image without it keeps the
-// layout below (the round-3 base).
-function encoder () {
-  try { return app('lib/storage/catalogue-encoder'); } catch (error) {
-    if (error.code === 'MODULE_NOT_FOUND' && /catalogue-encoder/.test(error.message)) return null;
-    throw error;
-  }
-}
+// The core's catalogue encoder (lib/storage/catalogue-encoder.js): per heap `{ table, heap, columns, encode(doc, ctx) }`. The
+// builder writes its output by column name, so a catalogue change moves the fixture with the encoder and needs no
+// hand-written layout here.
+function encoder () { return app('lib/storage/catalogue-encoder'); }
 
 // The heap's COPY columns in physical order: not dropped, not generated, not identity. They must be exactly the encoder's.
 function checkEncoderColumns (physical, wanted, domain) {
@@ -110,50 +83,24 @@ function checkUnique (table, columns, keys, entries, seenByKey = new Map()) {
   }
 }
 
-// Per clinical domain: the heap, its COPY columns in physical order and whether it is lean, ordered or sealed.
-async function domains (db, prefix, storageKeysNamespace) {
-  const { bindings, catalogues } = selection(prefix, storageKeysNamespace);
-  const sealing = app('lib/storage/devicestatus-sealing');
-  const { isOrderedCatalogue } = app('lib/storage/postgres-insertion-readiness');
+// Per clinical domain: the heap and its COPY columns in physical order. Entries, treatments and device status are the
+// encoder's heaps (integer tenant key); profile is a document table keyed by tenant uuid.
+async function domains (db) {
+  const enc = encoder();
   const out = {};
   for (const domain of DOMAINS) {
-    const namespace = bindings[domain];
-    const sealed = domain === 'devicestatus' && sealing.selected(catalogues[domain]);
-    const lean = Boolean(bindings.storageKeys && ['entries', 'treatments'].includes(domain));
-    const heap = relation(namespace, lean || sealed ? domain + '_rows' : domain);
-    // The insertion-ordinal layout is retired in the selected cores; refuse it rather than load it half-supported.
-    const ordered = isOrderedCatalogue(catalogues[domain]);
-    requireThat(!ordered, 'ORDERED_LAYOUT_UNSUPPORTED_' + domain.toUpperCase());
-    const enc = encoder();
-    if (enc && enc.heaps[domain]) {
-      // Encoder layout: integer tenant key, columns and values from the encoder, heap named by it.
-      const heapName = enc.heaps[domain].heap(namespace);
-      const found = (await db.query(`SELECT attname, format_type(atttypid,atttypmod) AS type FROM pg_attribute
-        WHERE attrelid=$1::regclass AND attnum>0 AND NOT attisdropped AND attgenerated='' AND attidentity='' ORDER BY attnum`, [heapName])).rows;
-      const physical = found.map(row => row.attname);
-      checkEncoderColumns(physical, enc.heaps[domain].columns, domain);
-      if (domain !== 'devicestatus') await app('lib/storage/lean-storage-binding').verify(db.query.bind(db), namespace, domain, bindings.storageKeys);
-      out[domain] = { namespace, heap: heapName, table: relation(namespace, domain), columns: [...enc.heaps[domain].columns],
-        lean: true, sealed: domain === 'devicestatus', ordered: false, encoded: true, tenantColumn: 'tenant',
-        types: Object.fromEntries(found.map(row => [row.attname, row.type])),
-        timeKey: domain === 'treatments' ? 'created_ms' : TIME_KEYS[domain] };
-      continue;
-    }
-    const columns = lean
-      ? ['tenant', ...app('lib/storage/lean-clinical-codec').columns[domain].map(col => col === '_id' ? 'tagged_id' : col)]
-      : ['tenant_id', 'id_kind', 'doc'];
-    if (sealed) columns.push('day');
-    const { rows } = await db.query(`SELECT attname, format_type(atttypid,atttypmod) AS type, attgenerated
-      FROM pg_attribute WHERE attrelid=$1::regclass AND attnum>0 AND NOT attisdropped`, [heap]);
-    const physical = new Map(rows.map(row => [row.attname, row]));
-    const types = lean ? { tenant: 'integer', tagged_id: 'bytea', extras: 'jsonb' } : { tenant_id: 'uuid', id_kind: 'text', doc: 'jsonb' };
-    requireThat(Object.entries(types).every(([col, type]) => physical.get(col)?.type === type) &&
-      columns.every(col => physical.get(col)?.attgenerated === ''), 'RESTORE_LAYOUT_' + domain.toUpperCase());
-    if (lean) await app('lib/storage/lean-storage-binding').verify(db.query.bind(db), namespace, domain, bindings.storageKeys);
-    out[domain] = { namespace, heap, table: relation(namespace, domain), columns, ordered, lean, sealed,
-      tenantColumn: lean ? 'tenant' : 'tenant_id', timeKey: lean && domain === 'treatments' ? 'created_ms' : TIME_KEYS[domain] };
+    const lean = Boolean(enc.heaps[domain]);
+    const heap = lean ? enc.heaps[domain].heap : SCHEMA + '.' + domain;
+    const found = (await db.query(`SELECT attname, format_type(atttypid,atttypmod) AS type FROM pg_attribute
+      WHERE attrelid=$1::regclass AND attnum>0 AND NOT attisdropped AND attgenerated='' AND attidentity='' ORDER BY attnum`, [heap])).rows;
+    const physical = found.map(row => row.attname);
+    const columns = lean ? [...enc.heaps[domain].columns] : ['tenant_id', 'id_kind', 'doc'];
+    checkEncoderColumns(physical, columns, domain);
+    out[domain] = { heap, columns, lean, sealed: domain === 'devicestatus', tenantColumn: lean ? 'tenant' : 'tenant_id',
+      types: Object.fromEntries(found.map(row => [row.attname, row.type])),
+      timeKey: domain === 'treatments' ? 'created_ms' : TIME_KEYS[domain] };
   }
-  return { bindings, domains: out };
+  return out;
 }
 
 // The primer's synthetic roster (deploy demo-tenants.js, prime.js seedOf), in the host order the generator ordinals use.
@@ -184,4 +131,4 @@ function checkSets (sets, tenants, unseededTail) {
   requireThat(imported === unseededTail, 'SETS_UNSEEDED_RANGE_IMPORT');
 }
 
-module.exports = { APP, checkSets, encoder, checkEncoderColumns, csvValue, checkUnique, app, DOMAINS, TIME_KEYS, STEP_MS, digest, name, relation, requireThat, csv, selection, ledgers, domains, roster, deployEnv };
+module.exports = { APP, SCHEMA, checkSets, encoder, checkEncoderColumns, csvValue, checkUnique, app, DOMAINS, TIME_KEYS, STEP_MS, digest, name, relation, requireThat, csv, ledger, domains, roster };
