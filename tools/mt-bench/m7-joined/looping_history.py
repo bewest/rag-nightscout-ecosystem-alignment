@@ -106,6 +106,8 @@ def roles(spec, n):
 
 
 def kind(spec, ordinal):
+    if spec.get('kind'):     # looping-v2 group spec: one controller for the whole group
+        return spec['kind']
     return KINDS[int(hashlib.sha256(f"{spec['seed']}:{ordinal}:kind".encode()).hexdigest(), 16) % len(KINDS)]
 
 

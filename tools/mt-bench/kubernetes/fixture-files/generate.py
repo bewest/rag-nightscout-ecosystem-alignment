@@ -27,7 +27,7 @@ def main(domain):
         tenant = make(ordinal)
         if roles is not None and tenant.role not in roles:
             parts = ['[]']
-        elif tenant.role == 'deep' and spec.get('deepTemplateClone'):   # the template's documents, generated once
+        elif tenant.role == 'deep' and tenant.spec.get('deepTemplateClone'):   # the template's documents, generated once
             parts = templates.get(tenant.ordinal)
             if parts is None:
                 parts = templates[tenant.ordinal] = encode(generate(tenant))

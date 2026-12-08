@@ -1,0 +1,4 @@
+{"shape": 1, "name": "fixture200", "seed": 20261121, "tenants": 200, "phaseSpread": "299s",
+ "sets": {"served": [[0, 150]], "follower": [[150, 200]]},
+ "groups": [{"name": "all", "count": 200, "kind": "mix", "history": "2d", "cgm": 20, "bare": 50,
+             "deep": {"count": 5, "history": "90d"}}]}
