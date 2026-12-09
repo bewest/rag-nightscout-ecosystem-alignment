@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "name": "requal-cut-c-20261209",
+  "notes": "REQUAL-CUT phase C (2026-12-09): the 3k confirm on the one-schema pile. Pins: core efc6b883b (claude/freeze-20261205), deploy d6428e4 (claude/schema-reduce-b2-20261207), harness a1e1afb23b, app rqc-app-efc6b883b-d6428e4, controller rqc-controller-efc6b883b-d6428e4-a1e1afb23b, fixture3k built 2026-12-09 (receipt in pins.builder). A fresh restore of that fixture (no rerunSnapshot.from: every earlier capture is past the 48 h window, so catch-up starts inside it); the run captures its own LOADED snapshot. Evaluator request 4,426 Mi, heap 5,577 (full windows, about 500 tenants per slice, 3.71 MiB per resident). Shape as c3kup: steady load, then a rolling restart; vault-0 is deleted by the workstation watcher during the restart segment. Campaign rqc3k, name and ownerLabel requal-cut-c-20261209, port 18434. ceilingUsd 12, one launch.",
+  "campaign": "rqc3k",
+  "caseName": "ladder",
+  "base": "/home/bewest/src/rag-nightscout-ecosystem-alignment/tools/mt-bench/kubernetes/rehearsal-cases/round5-3k-base/campaign.json",
+  "pins": {
+    "core": {
+      "commit": "efc6b883bd9f0531de5dba00597d405522f9300e"
+    },
+    "deploy": {
+      "commit": "d6428e4b93902fd304e60c27a079e3d82bef44f1"
+    },
+    "harness": "a1e1afb23bb08248c8a398a90b850a3e834f12ff",
+    "builder": {
+      "receipt": "/mnt/data/nightscout-workspace/artifacts/requal-cut-c-20261209/fixture3k.receipt.json"
+    },
+    "appImage": {
+      "reference": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:41e3d92ed8161668af5ae29f2588edfcd969d411b51cfcc1e219ebc1fa12d2b9",
+      "imageId": "sha256:71ceb69c9d904b6ffab813ec64ec290689becbd71aa3c4506fa7275af545d88b"
+    },
+    "postgresImage": {
+      "reference": "registry.digitalocean.com/staget1pal0/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15",
+      "imageId": "sha256:21e7e1665c3dd2fdd80ebd9ce6d36fb160d6a4129683b315b6492a71d87bfda7"
+    },
+    "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:2ffc85c0cf45b16964dcaea8493159cc5b07ac3d4f1ba55fc7463435ef58cffe"
+  },
+  "tenants": 3000,
+  "slices": {
+    "evaluator": 6,
+    "realtime": 13
+  },
+  "apiReplicas": 2,
+  "pools": {
+    "api": 8
+  },
+  "postgresSizing": "3k",
+  "evaluator": {
+    "roleEnv": "campaign-defaults"
+  },
+  "freshCopy": {
+    "streams": 4,
+    "loadSeconds": 4800,
+    "millicpu": 1600,
+    "memoryMiB": 768,
+    "postgresGiB": 160,
+    "storageClass": "do-block-storage"
+  },
+  "target": {
+    "kind": "paid"
+  },
+  "workload": {
+    "loadSeconds": 600,
+    "clientMix": "client-mix-v1"
+  },
+  "runProfile": "service-envelope",
+  "sets": {
+    "served": [
+      [
+        0,
+        2690
+      ]
+    ],
+    "follower": [
+      [
+        2690,
+        2990
+      ]
+    ],
+    "import": [
+      [
+        2990,
+        3000
+      ]
+    ]
+  },
+  "k3": {
+    "count": 300,
+    "cadenceSeconds": 300
+  },
+  "stageBounds": {
+    "restore": 4800,
+    "catchup": 1800,
+    "commissioning": 900,
+    "viewer-priming": 600
+  },
+  "rollingRestart": {
+    "segmentSeconds": 2370,
+    "roles": [
+      "api",
+      "evaluator",
+      "connector",
+      "realtime"
+    ],
+    "perRoleSeconds": 400,
+    "sliceSeconds": {
+      "evaluator": 40,
+      "realtime": 90
+    }
+  },
+  "capacityModel": {
+    "scenario": "scenarios/r6-paid-3k.yaml"
+  },
+  "launch": {
+    "context": "do-sfo2-do-helloworld",
+    "ownerLabel": "requal-cut-c-20261209",
+    "appHourlyUsd": 0.375,
+    "pgHourlyUsd": 0.375,
+    "appCount": 4,
+    "pgCount": 1,
+    "appShape": "g-8vcpu-32gb",
+    "pgShape": "g-8vcpu-32gb",
+    "ceilingUsd": 12,
+    "port": 18434,
+    "storeCapacityGiB": 64,
+    "pgTaint": "nominal-pg=only:NoSchedule"
+  },
+  "cohortMove": {
+    "tenants": 10,
+    "historyDays": 30,
+    "startAfterSeconds": 180,
+    "deadlineSeconds": 1800
+  },
+  "catchupAlarms": {
+    "share": 0.1
+  },
+  "rerunSnapshot": {
+    "snapshotClass": "do-block-storage"
+  }
+}
