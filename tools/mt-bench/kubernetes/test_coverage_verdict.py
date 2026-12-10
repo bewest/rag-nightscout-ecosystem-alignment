@@ -1,6 +1,7 @@
 """All-input 120 s coverage verdict (coverage_verdict.py): green case and red controls. Synthetic figures only."""
 import copy
 import json
+import re
 import unittest
 
 import coverage_verdict as cv
@@ -128,8 +129,17 @@ class Inputs(unittest.TestCase):
                 return [{'labels': labels, 'value': 0}]
             if expr.startswith('timestamp('):
                 return [{'labels': labels, 'value': 500}]
-            key = 'le120' if 'le="120"' in expr else 'le90' if 'le="90"' in expr else 'unobserved' if 'unobserved' in expr else 'count'
-            return [{'labels': {**labels, **({'le': '120'} if key == 'le120' else {})}, 'value': value[key]}]
+            # The exporter stores the bound as a float string ("120.0", "90.0"): an exact le="120" matches nothing.
+            stored = {'le120': '120.0', 'le90': '90.0'}
+            wanted = re.search(r'le(=~?)"([^"]*)"', expr)
+            key = 'unobserved' if 'unobserved' in expr else 'count'
+            if wanted:
+                matcher = (lambda v: v == wanted[2]) if wanted[1] == '=' else (lambda v: re.fullmatch(bytes(wanted[2], 'utf8').decode('unicode_escape'), v))
+                key = next((name for name, le in stored.items() if matcher(le)), None)
+                if key is None:
+                    return []
+                return [{'labels': {**labels, 'le': stored[key]}, 'value': value[key]}]
+            return [{'labels': labels, 'value': value[key]}]
         m1 = cv.m1_from_prometheus(query, 100, 400, 390)
         (only,) = m1['series'].values()
         self.assertEqual(only['start']['count'], 10)
@@ -192,7 +202,7 @@ class Case(unittest.TestCase):
                 if expr.startswith('timestamp('):
                     return [{'labels': labels, 'value': BOOKEND_S + 30}]
                 count = 20 if late else 0
-                value = count - (above if late else 0) if 'le="120"' in expr or 'le="90"' in expr else 0 if 'unobserved' in expr else count
+                value = count - (above if late else 0) if 'le=' in expr else 0 if 'unobserved' in expr else count
                 return [{'labels': labels, 'value': value}]
 
             def close(self):

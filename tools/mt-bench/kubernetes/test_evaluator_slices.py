@@ -416,6 +416,57 @@ class ReaderHeld(unittest.TestCase):
         self.assertNotIn(['get', 'volumeattachments'], calls)
         self.assertTrue((directory/'reader-held.json').is_file())
 
+    def held_roster(self, exec_results):
+        """read_roster over a held reader whose exec answers come from EXEC_RESULTS ((code, stderr) or None for success)."""
+        import kube_retry
+        execs = []
+        def fake(argv, **kwargs):
+            args = argv[3:]
+            if args[0] == 'exec':
+                execs.append(args)
+                step = exec_results.pop(0)
+                if step:
+                    return subprocess.CompletedProcess(argv, step[0], b'', step[1])
+                body = {'version': 1, 'tenants': []}
+            elif args[:2] == ['get', 'pod']:
+                body = {'metadata': {'uid': 'u'}, 'status': {'conditions': [{'type': 'Ready', 'status': 'True'}]}}
+            else:
+                body = {'items': []}
+            return subprocess.CompletedProcess(argv, 0, json.dumps(body).encode(), b'')
+        directory = Path(tempfile.mkdtemp())/'fixture'
+        inventory = {**self.inventory, 'storage': {'claims': {}}}
+        with patch.object(reader.subprocess, 'run', side_effect=fake), \
+             patch.dict(kube_retry.run.__kwdefaults__, {'sleep': lambda seconds: None}), \
+             patch('contract.tenant_projection', return_value=[]):
+            try:
+                reader.read_roster(['kubectl', '-n', 'ns'], self.job, inventory, directory, 0, 1e12, 'claim',
+                                   {'name': 'fixture-reader-x', 'uid': 'u', 'node': 'n1'})
+                error = None
+            except subprocess.CalledProcessError as caught:
+                error = caught
+        return directory, execs, error
+
+    def test_a_roster_exec_lost_to_a_tunnel_interruption_is_asked_again(self):
+        # Phase C of REQUAL-CUT: one exec lost to a control-plane-to-node interruption ended the attach.
+        lost = (1, b'Error from server: error dialing backend: EOF\n')
+        directory, execs, error = self.held_roster([lost, lost, None])
+        self.assertIsNone(error)
+        self.assertEqual(len(execs), 3)
+        self.assertFalse(list(directory.glob('kubectl-failure*.json')))
+
+    def test_a_roster_exec_that_keeps_failing_leaves_its_argv_and_stderr_in_the_runtime_directory(self):
+        lost = (1, b'Error from server: error dialing backend: dial tcp 10.0.0.9:10250: i/o timeout\n')
+        directory, execs, error = self.held_roster([lost] * 5)
+        self.assertIsNotNone(error)
+        record = json.loads((directory/'kubectl-failure.json').read_text())
+        self.assertEqual(record['argv'][:5], ['kubectl', '-n', 'ns', 'exec', 'fixture-reader-x'])
+        self.assertIn('error dialing backend', record['stderrTail'])
+        self.assertEqual(record['returncode'], 1)
+
+    def test_a_credential_flag_is_not_recorded(self):
+        self.assertEqual(reader._argv_record(['kubectl', '--token', 'abc', '--password=zz', 'get']),
+                         ['kubectl', '--token', 'REDACTED', '--password=REDACTED', 'get'])
+
 
 if __name__ == '__main__':
     unittest.main()

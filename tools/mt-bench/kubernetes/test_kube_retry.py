@@ -51,6 +51,24 @@ class Retry(unittest.TestCase):
             done, slept = self.go(fake, [verb, 'x'])
             self.assertEqual((done.returncode, fake.calls, slept), (1, 1, []), verb)
 
+    def test_an_exec_marked_read_is_repeated_on_tunnel_errors_and_an_unmarked_one_is_not(self):
+        for text in (b'Error from server: error dialing backend: EOF',
+                     b'Error from server: error dialing backend: dial tcp 10.0.0.1:10250: i/o timeout',
+                     b'error: error sending request: Post "https://x/api/v1/namespaces/n/pods/p/exec": net/http: TLS handshake timeout',
+                     b'error: unable to upgrade connection: unable to read error from server response',
+                     b'Error from server: currently no tunnels available: x'):
+            fake = Fake((1, b'', text), (0, b'roster', b''))
+            done, slept = self.go(fake, ['exec', 'reader', '-c', 'reader', '--', 'node', '-e', 'x'], read=True)
+            self.assertEqual((done.stdout, fake.calls, slept), (b'roster', 2, [4]), text)
+            fake = Fake((1, b'', text))
+            self.assertEqual((self.go(fake, ['exec', 'reader', '--', 'node'])[0].returncode, fake.calls), (1, 1), text)
+
+    def test_a_marked_exec_that_fails_for_another_reason_is_not_repeated(self):
+        fake = Fake((1, b'', b'Error from server (NotFound): pods "reader" not found'))
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.go(fake, ['exec', 'reader', '--', 'node'], read=True, check=True)
+        self.assertEqual(fake.calls, 1)
+
     def test_apply_is_repeated_and_the_verb_follows_option_values(self):
         self.assertEqual(kube_retry.verb(['/bin/kubectl', '--context', 'get', '-n', 'logs', 'apply', '-f', '-']), 'apply')
         fake = Fake((1, b'', b'Unable to connect to the server: EOF'), (0, b'', b''))
@@ -184,6 +202,22 @@ class Inject(unittest.TestCase):
             fake = Fake((0, b'', b''))
             kube_retry.run(KUBE + ['create', '-f', '-'], runner=fake, sleep=slept.append, capture_output=True)   # a write: not injected
             self.assertEqual(open(path).read(), '1')
+
+    def test_the_shim_answers_a_marked_exec_and_leaves_an_unmarked_one(self):
+        import os
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, 'inject')
+            open(path, 'w').write('1')
+            os.environ['NS_KUBE_RETRY_INJECT'] = path
+            self.addCleanup(os.environ.pop, 'NS_KUBE_RETRY_INJECT')
+            fake = Fake((0, b'once', b''))
+            kube_retry.run(KUBE + ['exec', 'p', '--', 'true'], runner=fake, sleep=lambda s: None, capture_output=True)
+            self.assertEqual((open(path).read(), fake.calls), ('1', 1))
+            fake = Fake((0, b'real', b''))
+            done = kube_retry.run(KUBE + ['exec', 'p', '--', 'true'], runner=fake, sleep=lambda s: None, capture_output=True,
+                                  check=True, read=True)
+            self.assertEqual((done.stdout, open(path).read(), fake.calls), (b'real', '0', 1))
 
     def test_no_file_no_effect(self):
         fake = Fake((0, b'real', b''))

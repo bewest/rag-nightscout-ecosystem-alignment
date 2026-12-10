@@ -60,13 +60,59 @@ def wait_detached(run, claim, cutoff, seconds=DETACH_SECONDS, clock=time):
         clock.sleep(2)
 
 
-def runner(kubectl, cutoff):
+FAILURE_STDERR_BYTES = 4000
+SECRET_FLAGS = ('--token', '--password', '--client-key', '--client-certificate')
+
+
+def _argv_record(argv):
+    """The kubectl argv without a credential flag's value (none is expected; stdin input is never part of argv)."""
+    out, hide = [], False
+    for word in map(str, argv):
+        if hide:
+            out.append('REDACTED')
+            hide = False
+        elif word in SECRET_FLAGS:
+            out.append(word)
+            hide = True
+        elif word.startswith(tuple(flag + '=' for flag in SECRET_FLAGS)):
+            out.append(word.split('=', 1)[0] + '=REDACTED')
+        else:
+            out.append(word)
+    return out
+
+
+def _record_failure(directory, argv, error):
+    """Keep the failing kubectl's argv, exit status and stderr tail in the collected runtime directory (phase C of
+    REQUAL-CUT lost the roster read's stderr: nothing recorded it). Never raises; the caller re-raises the failure."""
+    try:
+        stderr = getattr(error, 'stderr', None) or b''
+        if isinstance(stderr, str):
+            stderr = stderr.encode(errors='replace')
+        record = {'argv': _argv_record(argv), 'error': type(error).__name__,
+                  'returncode': getattr(error, 'returncode', None), 'timeoutSeconds': getattr(error, 'timeout', None),
+                  'stderrTail': stderr[-FAILURE_STDERR_BYTES:].decode(errors='replace'), 'time': time.time()}
+        count = len(list(Path(directory).glob('kubectl-failure*.json')))
+        target = Path(directory)/('kubectl-failure.json' if not count else 'kubectl-failure-%d.json' % (count + 1))
+        target.write_text(json.dumps(record, indent=2) + '\n')
+        target.chmod(0o600)
+    except Exception:  # noqa: BLE001 - evidence only
+        pass
+
+
+def runner(kubectl, cutoff, record=None):
+    """`record`, a directory, receives kubectl-failure.json for each call that fails (see _record_failure)."""
     def run(args, **kwargs):
         remaining = cutoff - time.time()
         if remaining <= 0:
             raise RuntimeError('K8S_FIXTURE_DEADLINE')
-        return kube_retry.run([*kubectl, *args], check=True, capture_output=True, timeout=min(remaining, 30),
-                              left=lambda: cutoff - time.time(), **kwargs)
+        argv = [*kubectl, *args]
+        try:
+            return kube_retry.run(argv, check=True, capture_output=True, timeout=min(remaining, 30),
+                                  left=lambda: cutoff - time.time(), **kwargs)
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+            if record is not None:
+                _record_failure(record, argv, error)
+            raise
     return run
 
 
@@ -108,7 +154,7 @@ def read_roster(kubectl, job, inventory, directory, count, cutoff, location, hel
     vcpool connector entry, connectors/stage.py enter_in_reader); management credentials stay in the Pod."""
     from contract import tenant_projection
     directory.mkdir(mode=0o700, parents=True, exist_ok=False)
-    run = runner(kubectl, cutoff)
+    run = runner(kubectl, cutoff, directory)
     if held:
         (directory/'reader-held.json').write_text(json.dumps(held) + '\n')
         created = {'metadata': {'name': held['name'], 'uid': held['uid']}}
@@ -135,7 +181,7 @@ def read_roster(kubectl, job, inventory, directory, count, cutoff, location, hel
         project = """const r = require('/results/tenants.json');
 const tenants = r.tenants.map(({id, host, dataToken}) => ({id, host, dataToken}));
 process.stdout.write(JSON.stringify({version: r.version, tenants}));"""
-        result = run(['exec', name, '-c', 'reader', '--', 'node', '-e', project])
+        result = run(['exec', name, '-c', 'reader', '--', 'node', '-e', project], read=True)   # a pure read: repeatable
         rows = tenant_projection(json.loads(result.stdout), count)
         if inside is not None:
             inside(kubectl, name, rows)
@@ -167,9 +213,10 @@ def completion(kubectl, roles, pair, image, instrument):
     script = (Path(__file__).resolve().parents[1]/'m7-joined/settings-context.cjs').read_bytes()
     def sample(role):
         target = roles[role]
-        return json.loads(subprocess.check_output(
+        # settings-context.cjs only reads the role's settings: a pure read, repeatable on a transport error.
+        return json.loads(kube_retry.check_output(
             [*kubectl, 'exec', '-i', target['workload'], '-c', target['container'], '--', 'node', '-', role],
-            input=script, timeout=30))
+            input=script, timeout=30, read=True))
     return commissioning_context.completion(sample('evaluator'),sample('realtime'),pair,image,instrument)
 
 
