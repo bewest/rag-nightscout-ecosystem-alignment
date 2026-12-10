@@ -53,7 +53,7 @@ def command_codes(output):
     environment assignment echoed with the command line (VAULT_MAX_RETRIES=0), not a code."""
     import re
     return sorted(set(re.findall(rb'\b(?:K8S_|M7_|PRIMER_|BOOTSTRAP_|PLATFORM_|VAULT_|EVALUATOR_)[A-Z0-9_]{2,90}\b(?!=)',output)))
-def command(argv,data=None,timeout=None,private=False,environment=None):
+def command(argv,data=None,timeout=None,private=False,environment=None,read=False):
     rem=cleanup-time.time() if cleaning else work-time.time()
     if not cleaning and phase_cutoff is not None:
         rem=min(rem,phase_cutoff-time.time())
@@ -61,7 +61,7 @@ def command(argv,data=None,timeout=None,private=False,environment=None):
     if timeout is None:timeout=18 if cleaning else waits['commandSeconds']
     end=time.time()+rem
     q=kube_retry.run([str(x) for x in argv],input=data,capture_output=True,left=lambda:end-time.time(),
-                     timeout=ProgressWindow.read_seconds(min(timeout,rem)),env=environment or env)
+                     timeout=ProgressWindow.read_seconds(min(timeout,rem)),env=environment or env,read=read)
     if q.returncode:
         codes=command_codes(q.stderr+q.stdout)
         error = {'program':Path(str(argv[0])).name,'returncode':q.returncode,'codes':[x.decode() for x in codes]}
@@ -271,11 +271,11 @@ def wait_job(name, seconds):
     raise RuntimeError('K8S_JOB_DEADLINE_' + name.upper())
 
 
-def execpod(pod,container,args,seconds=None):
+def execpod(pod,container,args,seconds=None,read=False):
     uid=pod['metadata']['uid']; nm=pod['metadata']['name']
     owned();assert get('pod',nm)['metadata']['uid']==uid
     result=command([tool/'kubectl','--context',ctx,'-n',ns,'exec',nm,'-c',container,'--',*args],
-                   timeout=waits['execSeconds'] if seconds is None else seconds,private=True)
+                   timeout=waits['execSeconds'] if seconds is None else seconds,private=True,read=read)
     assert get('pod',nm)['metadata']['uid']==uid
     return result
 pre=read(d/'preflight.json');assert pre['commissioning']=='PREFLIGHT_ONLY'
@@ -414,7 +414,7 @@ try:
             postgres, = [pod for pod in pods('nightscout.org/run-id='+rid)
                          if any(c['name']=='postgres' for c in pod['spec']['containers'])]
             checksums = fixture_copy.data_checksums(execpod(postgres,'postgres',
-                ['psql','-X','-qAt','-U','postgres','-d','postgres','-c',fixture_copy.DATA_CHECKSUMS_SQL]))
+                ['psql','-X','-qAt','-U','postgres','-d','postgres','-c',fixture_copy.DATA_CHECKSUMS_SQL],read=True))
         except Exception:
             checksums = None
         if checksums is not None:

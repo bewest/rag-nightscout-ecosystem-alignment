@@ -53,7 +53,7 @@ def m1_from_prometheus(query, start_s, end_s, bookend_s):
     over the window and the last sample time. QUERY(expr, at_seconds) -> [{'labels', 'value'}]."""
     w = max(1, int(end_s - start_s) + 1)
     fields = {
-        'count': COUNT, 'le120': BUCKET + '{le="120"}', 'le90': BUCKET + '{le="90"}',
+        'count': COUNT, 'le120': BUCKET + '{le=~"120(\\\\.0)?"}', 'le90': BUCKET + '{le=~"90(\\\\.0)?"}',
         'unobserved': 'sum without (reason) (' + UNOBSERVED + ')'}
     start = {name: _by_series(query(expr, start_s)) for name, expr in fields.items()}
     end = {name: _by_series(query(expr, end_s)) for name, expr in fields.items()}
