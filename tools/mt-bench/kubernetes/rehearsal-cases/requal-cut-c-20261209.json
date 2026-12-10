@@ -12,7 +12,7 @@
     "deploy": {
       "commit": "d6428e4b93902fd304e60c27a079e3d82bef44f1"
     },
-    "harness": "a1e1afb23bb08248c8a398a90b850a3e834f12ff",
+    "harness": "f7c947a90937245bb8a5c3d2d1049af8927b5400",
     "builder": {
       "receipt": "/mnt/data/nightscout-workspace/artifacts/requal-cut-c-20261209/fixture3k.receipt.json"
     },
@@ -24,7 +24,7 @@
       "reference": "registry.digitalocean.com/staget1pal0/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15",
       "imageId": "sha256:21e7e1665c3dd2fdd80ebd9ce6d36fb160d6a4129683b315b6492a71d87bfda7"
     },
-    "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:2ffc85c0cf45b16964dcaea8493159cc5b07ac3d4f1ba55fc7463435ef58cffe"
+    "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:1670e3853a3d4661bef698ed376121b36a867c2dc396cbea86343aee4b7628bd"
   },
   "tenants": 3000,
   "slices": {
@@ -111,7 +111,7 @@
     "pgCount": 1,
     "appShape": "g-8vcpu-32gb",
     "pgShape": "g-8vcpu-32gb",
-    "ceilingUsd": 12,
+    "ceilingUsd": 15,
     "port": 18434,
     "storeCapacityGiB": 64,
     "pgTaint": "nominal-pg=only:NoSchedule"
