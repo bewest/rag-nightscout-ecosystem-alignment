@@ -880,8 +880,9 @@ restore and node loss leave the capacity run").*
     implementation phase closes, and cutting the work into reviewable commits for `official/dev` begins, when all of
     these hold:
     - **E1 frozen candidate:** one core and one deploy commit are named. After it, only fixes for failures found under
-      E2–E4 join, and no new migration. A substantial performance regression against the previous qualified run on the
-      same load counts as such a failure (maintainer, 2026-12-13): the candidate is expected to perform about as before.
+      E2–E4 join, and no new migration. A significant performance regression against the previous qualified run on the
+      same load and the same data shape counts as such a failure (maintainer, 2026-12-13); roughly the same is fine, and a
+      difference that comes from the data shape (full windows against mostly empty ones) is not a regression.
     - **E2 upgrade confirm:** the 3k confirm (a retained snapshot restored into the candidate, a steady window, then a
       rolling restart) passes C5(1).
     - **E3 suite:** the full suite and prcheck pass once on the candidate.
