@@ -6,8 +6,8 @@ scope, staging and remaining acceptance are in [contents](contents.md#candidate)
 Past runs are in the [integration record](../../docs/30-design/remedial/rc-16.0.0-integration-record.md).*
 
 **Release placement, 2026-12-16 (maintainer).** The single-tenant candidate is `official/dev`
-`897934347` (#8983), after a full suite on it; it replaces the November 24 candidate `79144cbd0`
-and the interim `f3a36584d`, `168837929` and `04b9e2cf4`. What remains before the tag is in
+`285e944a8` (#8984), after a full suite on it; it replaces the November 24 candidate `79144cbd0`
+and the interim `f3a36584d`, `168837929`, `04b9e2cf4` and `897934347`. What remains before the tag is in
 [path to the tag](path-to-tag.md), reconciled with the maintainers' release plan.
 The [staging PR](https://github.com/nightscout/cgm-remote-monitor/pull/8824) still requires review.
 

@@ -34,6 +34,7 @@ Current state: [candidate](contents.md#candidate) · [release notes](release-not
 | Alarms | Independent high and low snoozes bounded by configured times; opt-in shared snoozes; pump-suspension and stale-data alerts no longer dropped when readings are missing | #8976, #8501, #8983 |
 | History sync | Tied records kept together on a page (BF-248, closed for legitimate traffic); admin notice and offline repair for invalid oversized groups | #8951, #8978 |
 | Documentation | Upgrade guide, changelog, alarm and browser-origin guidance | #8952, #8972, #8981 |
+| Runtime warnings | Deprecated `url.parse()` removed from API routing, settings import and webhooks (DEP0169) | #8984 |
 | Tests on the candidate | Full suite and lint on each candidate (R25, R26, R27) | integration record |
 
 ## Critical path: required before the tag
@@ -62,11 +63,12 @@ Small changes that fix a regression or a user-visible defect without widening sc
 
 | Item | Why stretch, not critical | Note |
 |---|---|---|
-| [#8984](https://github.com/nightscout/cgm-remote-monitor/pull/8984) — remove `url.parse()` (DEP0169 warnings) | warnings only; responses unchanged | one CI job failed (Maintained MongoDB 26 / 8.0.29), cause not read |
 | Live Atlas IAM authentication | only sites using AWS IAM; driver signing passed with fixtures | critical for those sites if any are known |
 | Two-process sites with `ALARM_SNOOZE_SHARING=on`: hosted latency and live alarms | opt-in, off by default | if unchecked, the notes call it experimental |
 | Follow-ups from the #8969 review | narrow edge cases | #8947 comment wording; #8939 `mills` fallback; #8940 unused loop; #8941 announce after an identifier-race retry |
 | Weekly extended workflow | runs only from the default branch | first run after #8824 merges |
+| CI pulls from Docker Hub | each database job builds the MongoDB action's image and pulls `mongo`, on both the push and the release PR's run; 429 throttling stopped CI on `285e944a8` | start MongoDB as a `services:` container from a mirror; fix or scope the Docker Hub login |
+| Required checks | `dev` requires `Run Tests (24, 6)`, `master` `Run Tests (22, 6)` and `Run Tests (24, 6)`, both strict; the two cells exist only for these names | require `Tests pass` (it aggregates every test job), strict off on `dev`; then drop the two cells |
 
 ## Next release or out of scope
 
@@ -91,7 +93,7 @@ Where the plan and these records differ, and which is current. Read 2026-12-16 a
 | Next work 1: retry Node 24 / MongoDB 6 after a Docker Hub 429 | #8824's checks re-run on each `dev` merge; all pending when read | read again when complete |
 | Dev image pending verification | `dev_04b9e2cf4…` amd64 `sha256:5cf5cf13…`, arm64 `sha256:11946ecc…` (`docker manifest inspect`) | record the final candidate's |
 | #8977 guidance: list external origins | #8982 lets a dashboard behind an HTTPS edge that rewrites the host keep polling without listing its own origin | the plan's §7 proxy check covers both |
-| Not in the plan | #8982, #8983 merged; #8984 open | added above |
+| Not in the plan | #8982, #8983, #8984 merged | added above |
 | BF-244 check includes 415 for unsupported encodings | the register records 400 and 413 (read from #8944) | verify 415 on the candidate |
 | Local counts of 7,038 to 7,095 tests | these records count `npm test` (6,815 on `04b9e2cf4`); the plan counts the seven CI tiers | different selections, no conflict |
 | Candidate | these records name a candidate commit; the plan holds #8824 for sign-off at `dev` | same intent; the candidate is the `dev` commit tested |

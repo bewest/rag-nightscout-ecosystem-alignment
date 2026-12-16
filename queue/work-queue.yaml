@@ -3922,9 +3922,9 @@ items:
     state: in-progress
     pr: [8824]
     blast_radius: >
-      Single-tenant candidate on official/dev 897934347 (#8983, 2026-12-16).
-      Reproduced from official/master c6a0d8ed (v15.0.9) to 897934347: 1,398
-      commits (842 non-merge), 97 first-parent, 1,116 files, +184444/-21009
+      Single-tenant candidate on official/dev 285e944a8 (#8984, 2026-12-16).
+      Reproduced from official/master c6a0d8ed (v15.0.9) to 285e944a8: 1,401
+      commits (843 non-merge), 98 first-parent, 1,117 files, +184537/-21046
       (git rev-list --count and git diff --shortstat on the pinned range).
       Staging PR #8824 is open from dev to master. Full candidate evidence:
       releases/cgm-remote-monitor-16.0.0/contents.md.
@@ -3960,6 +3960,8 @@ items:
       the CI workflow was still running when recorded. #8824 follows dev.
       Then the candidate moved to 897934347 (#8982, #8983 after it): npm test 6822/2/0 (R27).
       Remaining pre-tag work: releases/cgm-remote-monitor-16.0.0/path-to-tag.md.
+      Then 285e944a8 (#8984): npm test 6826/2/0 (R28); CI stopped at Docker Hub
+      429 (failed-login throttling) before any test ran; re-run once it clears.
 
       Historical 2026-11-24 (read-derived): #8907 made Modern the default where
       the site and browser have no theme set and updated reports. On 79144cbd0
