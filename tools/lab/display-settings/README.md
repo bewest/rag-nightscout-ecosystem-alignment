@@ -50,10 +50,25 @@ Each tree needs `npm ci` (its own `node_modules`, so its own client bundle) and 
 - Both matrices set `DISABLE=ar2` and `SHOW_FORECAST=none`: no forecast cone on the chart.
 
 **Data**, 24 h of 5-minute readings ending at the run's start: a high near 280 mg/dL about 14 h
-before, an urgent low near 45 about 6 h before, one reading at 62 (non-urgent low) 100 minutes
-before with 82 either side (a basis spline draws it near 68), a 20-minute gap from 60 to 40 minutes
-before, in range since. A profile, two meal boluses, a correction bolus, a carb correction, a BG
-check and a note. Default thresholds 55/80/180/260 mg/dL, UTC.
+before and an urgent low near 45 about 6 h before. Inside the default 3 h window, each extreme is
+one reading:
+
+- (a) an in-range dip, 140 to 85 and back over 20 minutes, centred 160 minutes before; every reading
+  is green;
+- (b) a high, 190 to 235 and back, centred 125 minutes before; every reading is yellow;
+- (c) a low to 62, centred 100 minutes before, where the reading colour changes.
+
+Then a 20-minute gap from 60 to 40 minutes before, and in range since. Also a profile, two meal
+boluses, a correction bolus, a carb correction, a BG check and a note. Default thresholds
+55/80/180/260 mg/dL, UTC.
+
+**Line measurement.** The Modern trace is split into runs where the reading colour changes
+(`lib/client/glucose-trace.js`), and a run's end points are exact, so a smoothing spline rounds
+only extremes inside one run: (a) and (b), not (c). For each page that draws `path.modern-trace`,
+`lab.js` maps each marker reading's dot and the focus chart's trace paths to screen pixels
+(`getScreenCTM`; the paths are sampled every 0.25 px of length). It records, as `lineFit` in
+`run.json` and on the contact sheet, the vertical distance between the reading and the line at the
+reading's x. (c) is the control: 0 on any curve.
 
 ## Output
 
@@ -65,7 +80,7 @@ segments, the line's label, the page's theme class) and each server's log. Outpu
 
 ## Limits
 
-- Screenshots, not assertions: the lab shows the settings; whether a palette passes WCAG contrast
+- Screenshots plus one measurement (`lineFit`), no assertions: the lab shows the settings; whether a palette passes WCAG contrast
   or colour-vision simulation (proposal §4) is a separate measurement. The per-shot `seen` record is
   a diagnostic, not a gate.
 - One data set, one moment: no active alarm, stale data, or loop/pump pills, so Reserved and
@@ -93,3 +108,19 @@ shell 1243). All 15 shots taken. Drawn reading dots by fill colour, from `run.js
 `colorblindfriendly` only greys the in-range readings and keeps yellow against red, as the proposal
 (§1) read from the code. In the screenshots the fix branch's line reaches the 62 mg/dL reading; the
 base's basis line turns above it (`fix-modern-*.png` against `base-modern-*.png`).
+
+## Results, run `current-20261215-extremes` (2026-12-15)
+
+Same trees and versions, with the data above (markers (a) to (c)). All 15 shots taken. The
+distance in screen pixels between each extreme reading and the drawn line at its x (`lineFit`):
+
+| tree | view | (a) dip to 85, one run | (b) high to 235, one run | (c) low to 62, colour change |
+|---|---|---|---|---|
+| fix `370b61a70` (monotone) | desktop | 0 | 0 | 0 |
+| fix | phone | 0 | 0 | 0 |
+| base `f3a36584d` (basis) | desktop | 14.90 (line above the reading) | 5.56 (line below) | 0 |
+| base | phone | 10.78 | 4.02 | 0 |
+
+On the base tree the line makes the in-range dip look shallower and the high lower than the
+readings; on the fix branch it passes through both. The run above, `current-20261215`, had only
+the colour-changing low (c), so its before and after looked the same at the nadir.

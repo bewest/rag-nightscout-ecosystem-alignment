@@ -58,9 +58,20 @@ function treeInfo (dir) {
 
 // ---- synthetic data: 24 h of 5-minute readings ending at T0 (minutes-ago m)
 function prng (seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+// Shaped readings inside the default 3 h focus window (minutes ago -> mg/dL). Each extreme is one
+// reading; MARKERS names them for the line measurement.
+const SHAPED = {
+  170: 140, 165: 112, 160: 85, 155: 112, 150: 140,               // (a) in-range dip to 85, every reading green (80-180)
+  135: 190, 130: 212, 125: 235, 120: 212, 115: 190,              // (b) high to 235, every reading yellow (180-260)
+  110: 98, 105: 82, 100: 62, 95: 82, 90: 98                      // (c) low to 62, crossing from green into yellow
+};
+const MARKERS = [
+  { id: 'a-dip-in-range', m: 160, mgdl: 85, note: 'extreme inside one colour run' },
+  { id: 'b-high-warning', m: 125, mgdl: 235, note: 'extreme inside one colour run' },
+  { id: 'c-low-crossing', m: 100, mgdl: 62, note: 'colour changes at this reading: run end point, exact by construction' }
+];
 function glucoseAt (m, rnd) {
-  const dip = { 90: 98, 95: 82, 100: 62, 105: 82, 110: 98 };    // non-urgent low, one reading at 62 (55 < 62 < 80)
-  if (dip[m] !== undefined) return dip[m];
+  if (SHAPED[m] !== undefined) return SHAPED[m];
   if (m <= 40) return Math.round(112 + 6 * Math.sin(m / 9));     // in-range stretch to now
   let v = 115 + 12 * Math.sin(m / 70);
   v += 165 * Math.exp(-Math.pow((m - 14 * 60) / 45, 2));         // high, peak about 280 near 14 h ago
@@ -188,8 +199,40 @@ async function shotMain (browser, base, vp, file) {
       htmlClass: document.documentElement.className,
       currentBG: (document.querySelector('.currentBG') || {}).textContent || null
     }));
+    const lineFit = await page.evaluate(measureLine, MARKERS.map((k) => ({ ...k, mills: T0 - k.m * MIN })));
     await page.screenshot({ path: file });
-    return { seen };
+    return { seen, lineFit };
+  });
+}
+
+// For each marker reading: its dot's centre and the drawn line's y at the same x, both in screen
+// pixels (getScreenCTM), from paths sampled every 0.25 px of length. distancePx = |line y - reading y|.
+// null when the page draws no line (path.modern-trace).
+function measureLine (markers) {
+  const paths = Array.from(document.querySelectorAll('path.modern-trace'));
+  if (!paths.length) return null;
+  const dots = Array.from(document.querySelectorAll('circle.entry-dot'));
+  // The context chart draws path.modern-trace too, at the same screen x: sample only the paths
+  // drawn in the dot's own chart (the group holding both the dot and g.modern-lines).
+  const sample = (ps) => {
+    const out = [];
+    for (const p of ps) {
+      const len = p.getTotalLength(), ctm = p.getScreenCTM();
+      for (let l = 0; l <= len; l += 0.25) { const q = p.getPointAtLength(l); out.push({ x: ctm.a * q.x + ctm.c * q.y + ctm.e, y: ctm.b * q.x + ctm.d * q.y + ctm.f }); }
+    }
+    return out;
+  };
+  return markers.map((k) => {
+    const c = dots.find((d) => d.__data__ && d.__data__.mills === k.mills);
+    if (!c) return { id: k.id, mgdl: k.mgdl, error: 'no dot for reading' };
+    const samples = sample(paths.filter((p) => { const g = p.closest('g.modern-lines'); return g && g.parentNode.contains(c); }));
+    const ctm = c.getScreenCTM(), cx = Number(c.getAttribute('cx')), cy = Number(c.getAttribute('cy'));
+    const x = ctm.a * cx + ctm.c * cy + ctm.e, y = ctm.b * cx + ctm.d * cy + ctm.f;
+    let best = null;
+    for (const q of samples) { const dx = Math.abs(q.x - x); if (!best || dx < best.dx) best = { dx, y: q.y }; }
+    const r = (v) => Math.round(v * 100) / 100;
+    return { id: k.id, mgdl: k.mgdl, readingY: r(y), lineY: best ? r(best.y) : null, xOffsetPx: best ? r(best.dx) : null,
+      distancePx: best && best.dx <= 1 ? r(Math.abs(best.y - y)) : null };
   });
 }
 async function shotReport (browser, base, file) {
@@ -215,7 +258,7 @@ function contactSheet (run) {
   const rows = run.combos.map((c) => {
     const env = Object.entries(c.env || {}).map(([k, v]) => k + '=' + v).join(' ') || '(defaults)';
     const t = run.trees[c.tree] || {};
-    const cell = (s) => s && s.file ? `<a href="${esc(s.file)}"><img src="${esc(s.file)}" loading="lazy"></a>${s.error ? '<div class="err">' + esc(s.error) + '</div>' : ''}${s.seen ? '<div class="seen">' + esc(JSON.stringify(s.seen)) + '</div>' : ''}`
+    const cell = (s) => s && s.file ? `<a href="${esc(s.file)}"><img src="${esc(s.file)}" loading="lazy"></a>${s.error ? '<div class="err">' + esc(s.error) + '</div>' : ''}${s.lineFit ? '<div class="fit">line to reading, px: ' + s.lineFit.map((f) => esc(f.id) + ' (' + f.mgdl + ') <b>' + (f.distancePx === null ? esc(f.error || 'no line at x') : f.distancePx) + '</b>').join('; ') + '</div>' : ''}${s.seen ? '<div class="seen">' + esc(JSON.stringify(s.seen)) + '</div>' : ''}`
       : `<div class="err">${esc((s && s.error) || 'not run')}</div>`;
     return `<tr><th><div class="id">${esc(c.id)}</div><div class="env">${esc(env)}</div><div class="tree">${esc(c.tree)}: ${esc(t.branch || '')} ${esc(t.head || '')}</div>${c.note ? '<div class="note">' + esc(c.note) + '</div>' : ''}</th>
 <td>${cell(c.shots.desktop)}</td><td>${cell(c.shots.phone)}</td><td>${cell(c.shots.report)}</td></tr>`;
@@ -223,11 +266,11 @@ function contactSheet (run) {
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Display settings lab ${esc(run.runId)}</title>
 <style>body{font:14px system-ui,sans-serif;margin:16px;background:#f4f4f4}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:6px;vertical-align:top;background:#fff}
 th{text-align:left;width:220px}.id{font-weight:700}.env{font-family:monospace;margin:4px 0}.tree,.note{color:#555;font-weight:400}.seen{font:11px monospace;color:#666;max-width:420px;word-break:break-all}
-.err{color:#b00020;font-weight:700}img{max-width:420px;max-height:420px;display:block}</style></head><body>
+.fit{font:12px monospace;margin:4px 0;max-width:420px}.err{color:#b00020;font-weight:700}img{max-width:420px;max-height:420px;display:block}</style></head><body>
 <h1>Display settings lab — ${esc(run.matrix)}</h1>
 <p>Run <code>${esc(run.runId)}</code>. Synthetic data, 24 h of 5-minute readings ending ${esc(iso(run.t0))}; every page's clock fixed at ${esc(iso(run.pageNow))} (UTC).
 MongoDB ${esc(run.mongoVersion || '?')}, Node ${esc(run.node)}, Playwright ${esc(run.playwright)}. Columns: main page at 1440×900, main page at 390×844 (phone), Day to day report (desktop, full page).</p>
-<p>Data: high near 14 h ago, urgent low near 6 h ago, a one-reading low of 62 mg/dL at 100 min ago (a smoothing spline would draw it near 68), a 20-minute gap from 60 to 40 min ago, in range since. Thresholds are the defaults (55/80/180/260).</p>
+<p>Data: high near 14 h ago, urgent low near 6 h ago; in the 3 h window (a) an in-range dip to 85 mg/dL at 160 min ago, (b) a high to 235 at 125 min ago, both inside one colour run, (c) a low to 62 at 100 min ago where the colour changes; a 20-minute gap from 60 to 40 min ago, in range since. "line to reading" is the vertical distance in screen pixels between each extreme reading and the drawn line at its x. Thresholds are the defaults (55/80/180/260).</p>
 <table><tr><th>combination</th><th>desktop</th><th>phone</th><th>Day to day</th></tr>
 ${rows}</table></body></html>`;
 }
@@ -277,6 +320,7 @@ async function main () {
         rec.error = String(e.message || e); console.log('  could not run:', rec.error);
         for (const k of ['desktop', 'phone', 'report']) rec.shots[k] = rec.shots[k] || { error: rec.error };
       } finally { if (srv) await stopServer(srv.p); }
+      for (const k of ['desktop', 'phone']) { const f = rec.shots[k] && rec.shots[k].lineFit; if (f) console.log('  ', k, 'line to reading px:', f.map((x) => x.id + '=' + x.distancePx).join(' ')); }
     }
   } finally { await browser.close(); }
   fs.writeFileSync(path.join(OUT, 'run.json'), JSON.stringify(run, null, 2));
