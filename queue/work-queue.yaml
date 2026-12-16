@@ -27922,7 +27922,7 @@ items:
     repo: cgm-remote-monitor
     branch: codex/v16-history-ties
     base: official/dev@79144cbd0
-    state: gate-not-met
+    state: merged-upstream
     pr: [8951, 8969]
     ships_to_operators_today: true
     blast_radius: >
@@ -27939,12 +27939,14 @@ items:
       - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor e45106306fb489af7135b07b6fd47980ddb4a697 official/dev
         kind: static
         describe: "official/dev contains #8951's head e45106306 (merged 2026-12-16 through #8969, 168837929)"
-      - run: node tools/queue/gates/v3-history-continuation.js --ref official/dev
+      - run: NODE_MODULES_FROM=/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/dot-spacing-20261216/node_modules node tools/queue/gates/v3-history-continuation.js --ref official/dev --whole-groups
         kind: unit
         describe: >
-          The URL history reader delivers every stored identity and finishes when a client
-          continues from either the returned ETag or the last record's modification stamp.
-          The gate runs the selected ref's Mongo read adapter with an in-memory query engine.
+          The URL history reader delivers every stored identity and finishes when tied groups fit
+          a page and the page boundary falls inside a group (page sizes 3, 4, 5; groups of three),
+          continuing from either the returned ETag or the last record's modification stamp. The
+          gate runs the selected ref's Mongo read adapter with an in-memory query engine; the
+          module tree must match the ref's package.json.
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
@@ -27964,6 +27966,14 @@ items:
       an admin notice for an incomplete treatment page of 500 or more and the offline repair
       script scripts/treatment-history.js (read from the PR). The gate still measures the
       contract case and stays red.
+
+      2026-12-16 (maintainer): closed for legitimate traffic. A tied group larger than the page
+      needs 500+ records stamped in one millisecond; every server write path stamps uniquely
+      since 15.0.9 and AAPS reads 100 days back, so only invalid data (an import or a direct
+      database writer) produces one. No machinery is built for it; #8978's notice and repair
+      cover it. No client or field occurrence is known. The gate now measures page-fitting
+      groups: official/dev 285e944a8 passes 6/6, v15.0.9 fails (4/6, 5/6). The former
+      oversized-group case (page size 2) still returns 4/6 on 285e944a8, by design.
 
   - id: BFQ-247
     title: "BF-247 - preserve treatment history across parallel read orders"

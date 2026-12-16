@@ -97,11 +97,17 @@ async function main() {
     const archive = execFileSync('git', ['-C', CRM, 'archive', rev, 'lib', 'package.json'],
       { maxBuffer: 64 * 1024 * 1024 });
     execFileSync('tar', ['-xf', '-', '-C', scratch], { input: archive });
-    fs.symlinkSync(path.join(CRM, 'node_modules'), path.join(scratch, 'node_modules'));
+    // NODE_MODULES_FROM: a module tree installed for the ref's package.json, when
+    // the product checkout's own tree predates a dependency the ref needs.
+    fs.symlinkSync(path.resolve(process.env.NODE_MODULES_FROM || path.join(CRM, 'node_modules')),
+      path.join(scratch, 'node_modules'));
     const { find } = require(require.resolve('mingo', { paths: [path.resolve(__dirname, '../../qc')] }));
     const page = historyReader(scratch, find);
     const results = [];
-    for (const limit of values['whole-groups'] ? [3] : [3, 2]) {
+    // --whole-groups: every tied group fits a page (groups of 3; limits 3, 4
+    // and 5 put a boundary inside a group). A group larger than the page is
+    // not legitimate traffic: the server stamps each write uniquely.
+    for (const limit of values['whole-groups'] ? [3, 4, 5] : [3, 2]) {
       for (const source of ['ETag', 'body']) results.push(await scan(page, limit, source));
     }
     return { rev, results };

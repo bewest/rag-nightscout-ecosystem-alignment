@@ -136,7 +136,7 @@ cover several defect IDs. The affected versions and evidence are in the
 | `BFQ-245` | `merged-upstream` | BF-245 - profile and food uploads capped at 1 MB; bring them under UPLOAD_BODY_LIMIT |
 | `BFQ-246` | `merged-upstream` | BF-246 - linear mergeProcessSort in the shared dataloader (16.0.0) |
 | `BFQ-247` | `merged-upstream` | BF-247 - preserve treatment history across parallel read orders |
-| `BFQ-248` | `gate-not-met` | BF-248 - API v3 history continuation keeps records that share the page boundary's stamp |
+| `BFQ-248` | `merged-upstream` | BF-248 - API v3 history continuation keeps records that share the page boundary's stamp |
 | `BFQ-258` | `merged-upstream` | BF-258 - a secret or token that is not text is a failed sign-in, not a thrown exception |
 | `BFQ-259` | `merged-upstream` | BF-259 - authorization.resolve without a client address calls back only when given a callb |
 | `BFQ-260` | `merged-upstream` | BF-260 - reserved object names in request input never reach a property assignment; wrongly |
@@ -177,7 +177,7 @@ An item marked `in-flight-upstream` has been handed to upstream. An item marked
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `phase0` | 3 |  |  |  |  |  |  | 18 |  | 1 |  |  |  | **22** |
 | `release-train` | 8 | 2 | 1 |  |  |  | 22 | 15 | 2 | 1 |  |  | 4 | **55** |
-| `register-open` | 29 | 4 | 2 | 1 | 3 |  | 73 | 58 | 5 | 1 |  | 5 |  | **181** |
+| `register-open` | 29 | 4 | 1 | 1 | 3 |  | 74 | 58 | 5 | 1 |  | 5 |  | **181** |
 | `tenancy` | 35 | 35 |  |  | 8 | 23 | 6 |  |  | 10 | 1 | 17 | 7 | **142** |
 | `docs-truth` | 7 |  | 1 |  |  |  |  |  |  | 11 |  |  |  | **19** |
 | `backfix2` |  |  |  |  |  |  |  | 2 |  |  |  |  |  | **2** |

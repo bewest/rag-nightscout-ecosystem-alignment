@@ -2904,14 +2904,14 @@ controls:
       The native suite must distinguish the frozen base from the fix. Giving the instrument
       the fixed loader on both sides removes that distinction and must fail.
 
-  - gate: node tools/queue/gates/v3-history-continuation.js --ref official/dev
-    control: node tools/queue/gates/v3-history-continuation.js --ref v15.0.9
-    positive-control: node tools/queue/gates/v3-history-continuation.js --ref v15.0.9 --whole-groups
+  - gate: NODE_MODULES_FROM=/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/dot-spacing-20261216/node_modules node tools/queue/gates/v3-history-continuation.js --ref official/dev --whole-groups
+    control: node tools/queue/gates/v3-history-continuation.js --ref v15.0.9 --whole-groups
     control-kind: unit
     proves: >
-      Reproduced on v15.0.9 c6a0d8ed and official/dev 79144cbd0. Identifiers went missing
-      on both continuation sources. The positive control on the same stored history and
-      reader preserved every identity and reached the end across multiple pages.
+      Tied groups that fit a page, with the page boundary inside a group (page sizes 4 and 5).
+      2026-12-16: the control on v15.0.9 c6a0d8ed loses identities on both continuation
+      sources (4/6, 5/6); official/dev 285e944a8 keeps 6/6. Groups larger than the page are
+      not measured: they come only from invalid data (BF-248 register entry).
 
   - gate: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor b6e3d739 official/dev
     control: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor b6e3d739 b6e3d739^

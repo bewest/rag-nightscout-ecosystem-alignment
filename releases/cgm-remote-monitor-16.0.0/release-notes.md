@@ -267,11 +267,12 @@ follow-up, not claimed fixed.
 The BF-72 and BF-161 fixes are merged on `dev`; the final combined-tree checks
 and the coordinated release-time disclosure remain pending. BF-248 (an
 incremental API v3 history reader can miss records at a page boundary) is fixed
-for records that share a time and fit on one page. A group with the same time
-larger than the requested page is still returned in part, flagged with the
-`Nightscout-History-Incomplete` header; an app that does not read the header
-can skip the rest of that group. AAPSClient 4.0.0 asks for 500 treatments at a
-time: when such a page is incomplete, Nightscout shows an admin notice.
+for records that share a time. Nightscout gives each record it saves its own
+time, so a larger group (500 or more records with the same time, more than
+AAPSClient 4.0.0 asks for at once) comes only from data written some other way,
+such as an import. If one is found, Nightscout shows an admin notice and flags
+the page with the `Nightscout-History-Incomplete` header; an app that does not
+read the header can skip the rest of that group.
 `node scripts/treatment-history.js` reports affected records and can reissue
 them so the app downloads them again. Take a backup and stop Nightscout first;
 other connected apps also see the reissued treatments as updates. The upgrade
