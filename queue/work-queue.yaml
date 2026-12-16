@@ -3922,9 +3922,9 @@ items:
     state: in-progress
     pr: [8824]
     blast_radius: >
-      Single-tenant candidate on official/dev 04b9e2cf4 (#8981, 2026-12-16).
-      Reproduced from official/master c6a0d8ed (v15.0.9) to 04b9e2cf4: 1,393
-      commits (840 non-merge), 95 first-parent, 1,115 files, +184299/-21005
+      Single-tenant candidate on official/dev 897934347 (#8983, 2026-12-16).
+      Reproduced from official/master c6a0d8ed (v15.0.9) to 897934347: 1,398
+      commits (842 non-merge), 97 first-parent, 1,116 files, +184444/-21009
       (git rev-list --count and git diff --shortstat on the pinned range).
       Staging PR #8824 is open from dev to master. Full candidate evidence:
       releases/cgm-remote-monitor-16.0.0/contents.md.
@@ -3958,6 +3958,8 @@ items:
       Later 2026-12-16: the candidate moved to 04b9e2cf4 (maintainer) after npm test on it:
       6815/2/0, lint 0 errors (R26, reproduced, MongoDB 8.0.34, Node 24.24.0). CodeQL passed;
       the CI workflow was still running when recorded. #8824 follows dev.
+      Then the candidate moved to 897934347 (#8982, #8983 after it): npm test 6822/2/0 (R27).
+      Remaining pre-tag work: releases/cgm-remote-monitor-16.0.0/path-to-tag.md.
 
       Historical 2026-11-24 (read-derived): #8907 made Modern the default where
       the site and browser have no theme set and updated reports. On 79144cbd0

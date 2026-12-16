@@ -1,7 +1,7 @@
 # Nightscout 16.0.0 — testing notes for the release candidate
 
 **Working cohort guide, 2026-12-16.** The single-tenant candidate is
-`official/dev` at `04b9e2cf478a556f74889567bacd80d0a0ae2075`. Record the
+`official/dev` at `8979343476cd337773caf41f7c3c262db125d86a`. Record the
 exact build each tester ran. The November 2 maintainer report described
 24–48 hours or more of informal testing across earlier builds.
 [Candidate and acceptance status](contents.md#candidate)

@@ -1,7 +1,7 @@
 # Nightscout 16.0.0 - release notes (DRAFT)
 
 **Draft for maintainer review, 2026-12-16.** The single-tenant 16.0.0
-candidate is `04b9e2cf4` on `dev`. The published release is **v15.0.9**.
+candidate is `897934347` on `dev`. The published release is **v15.0.9**.
 The security fixes are merged on `dev`; final acceptance and staging review remain open.
 [Candidate and what merged into it](contents.md#candidate)
 
@@ -69,7 +69,9 @@ Snoozing a high alarm no longer silences a low alarm, and the other way round,
 on the dashboard, the server and push notifications. A snooze cannot be longer
 than the time configured for that alarm. A dashboard that can only snooze
 itself says so, because other devices may still sound. After upgrading,
-snooze a high, then check a low still sounds, and the reverse. Sites that run
+snooze a high, then check a low still sounds, and the reverse. A pump suspension or
+an urgent stale-data alert is now sent even when the pump reports no battery
+or reservoir level; before, that notification could be dropped. Sites that run
 more than one Nightscout process can share snoozes between them with
 `ALARM_SNOOZE_SHARING=on` on every process; it is off unless you turn it on.
 
@@ -135,8 +137,8 @@ restores every 15.0.9 behavior.
 - **Live updates come only from the site's own address.** A browser page
   served from another address, such as a separate viewer site, no longer gets
   live updates unless that exact address is listed in `SOCKET_ALLOWED_ORIGINS`.
-  Behind a reverse proxy, the proxy must pass the original host name. Phone
-  apps are not affected. **A viewer that stops updating also stops alarming:**
+  The site's own dashboard keeps its live updates behind an HTTPS proxy that
+  changes the host name, in current browsers. Phone apps are not affected. **A viewer that stops updating also stops alarming:**
   open each external viewer after upgrading and confirm a new reading arrives.
 - **Less is sent where it is not needed.** The live status no longer includes
   settings marked secret, matching `/api/v1/status`. `/api/v2/ddata/at` returns

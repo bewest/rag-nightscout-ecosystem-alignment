@@ -5,26 +5,30 @@
 ## Candidate, 2026-12-16
 
 The single-tenant 16.0.0 candidate is `official/dev` at
-`04b9e2cf478a556f74889567bacd80d0a0ae2075` ([#8981](https://github.com/nightscout/cgm-remote-monitor/pull/8981), maintainer, 2026-12-16). It is
-the [November 24 candidate](#closing-candidate-2026-11-24) `79144cbd0` plus the 23 first-parent
-merges below; the interim candidate `168837929` (#8969) is one of them. Operators on the latest published release are on **v15.0.9**; no 16.0.0 tag exists.
-[Candidate diff](https://github.com/nightscout/cgm-remote-monitor/compare/c6a0d8ed...04b9e2cf478a556f74889567bacd80d0a0ae2075)
+`8979343476cd337773caf41f7c3c262db125d86a` ([#8983](https://github.com/nightscout/cgm-remote-monitor/pull/8983), maintainer, 2026-12-16). It is
+the [November 24 candidate](#closing-candidate-2026-11-24) `79144cbd0` plus the 25 first-parent
+merges below; the interim candidates `168837929` (#8969) and `04b9e2cf4` (#8981) are among them.
+Operators on the latest published release are on **v15.0.9**; no 16.0.0 tag exists.
+[Candidate diff](https://github.com/nightscout/cgm-remote-monitor/compare/c6a0d8ed...8979343476cd337773caf41f7c3c262db125d86a) · [Path to the tag](path-to-tag.md)
 
 | Evidence | Finding |
 |---|---|
-| Size (reproduced) | `c6a0d8ed..04b9e2cf4`: 1,393 commits (840 non-merge), 95 first-parent, 1,115 files, +184,299/−21,005 (`git rev-list --count`, `--no-merges`, `--first-parent`; `git diff --shortstat`). `79144cbd0..04b9e2cf4`: 23 first-parent merges |
-| Tests (reproduced) | `npm test` on `04b9e2cf4`: 6815 passing, 2 pending, 0 failing; `npm run lint` 0 errors, 20 warnings (MongoDB 8.0.34, Node 24.24.0; [R26](../../docs/30-design/remedial/rc-16.0.0-integration-record.md#r26---candidate-04b9e2cf4-2026-12-16)). Earlier: 6685/2/0 on `168837929`'s tree ([R25](../../docs/30-design/remedial/rc-16.0.0-integration-record.md#r25---v16-review-batch-8969-2026-12-16)) |
-| CI (read-derived) | On `04b9e2cf4` CodeQL passed on the push and pull-request runs (49881700677, 49881719386); *CI test and publish Docker image* (49881700678, 49881719465) was still running when this was written. On `66df81dc4` and `168837929` both workflows passed on both events (`gh run list --commit`) |
-| Staging (read-derived) | [#8824](https://github.com/nightscout/cgm-remote-monitor/pull/8824) is open from `dev` to `master` and follows `dev` (`BLOCKED`, `REVIEW_REQUIRED`); at `66df81dc4`, 33 checks passed and 6 were skipped |
-| Pre-tag acceptance (reproduced queue verdicts) | `make queue-status ID="RT-16-RELEASE RT-16-LIVE-ALARMS RT-16-RIG-SOAK BFQ-72 BFQ-161"`: PASS for BFQ-72 and BFQ-161 (merged in #8955); UNMEASURED for the release, live alarms and real-rig soak. Still needed: live Pushover delivery, acknowledgement and cancellation and APNs phone delivery; build-pinned cohort, upgrade and rollback outcomes over the final quiet period; the coordinated disclosure of the merged security fixes |
-| Known open defect | BF-248 is fixed for tied records that fit a page; a larger tied group is still returned in part ([register](../../docs/30-design/remedial/nightscout-backfix-register.md)) |
+| Size (reproduced) | `c6a0d8ed..897934347`: 1,398 commits (842 non-merge), 97 first-parent, 1,116 files, +184,444/−21,009 (`git rev-list --count`, `--no-merges`, `--first-parent`; `git diff --shortstat`). `79144cbd0..897934347`: 25 first-parent merges |
+| Tests (reproduced) | `npm test` on `897934347`: 6822 passing, 2 pending, 0 failing; `npm run lint` 0 errors, 20 warnings (MongoDB 8.0.34, Node 24.24.0; [R27](../../docs/30-design/remedial/rc-16.0.0-integration-record.md#r27---candidate-897934347-2026-12-16)). Earlier: 6817/2/0 on `913c12f2b`, 6815/2/0 on `04b9e2cf4` (R26), 6685/2/0 on `168837929`'s tree (R25) |
+| CI (read-derived) | On `897934347` CodeQL passed on the push and pull-request runs (49888791019, 49888807742); *CI test and publish Docker image* (49888790859, 49888808040) was running when recorded. On `04b9e2cf4` both workflows passed on both events (49881700678, 49881719465, 49881700677, 49881719386) (`gh run list --commit`) |
+| Image (read-derived) | `nightscout/cgm-remote-monitor:dev_04b9e2cf478a556f74889567bacd80d0a0ae2075`: amd64 `sha256:5cf5cf13689f22d646c691e5c45712e5501912b1faa32aa46d8095fc70cfe9e7`, arm64 `sha256:11946ecc5fd028c2a73c41f945230abbcd74efd3d705a94da1ae50e73011dd36` (`docker manifest inspect -v`). The candidate's image was not yet published when read |
+| Staging (read-derived) | [#8824](https://github.com/nightscout/cgm-remote-monitor/pull/8824) is open from `dev` to `master` and follows `dev` (`BLOCKED`, `REVIEW_REQUIRED`); on `897934347`, 26 checks passed, 2 pending, 2 skipped when read |
+| Pre-tag acceptance (reproduced queue verdicts) | `make queue-status ID="RT-16-RELEASE RT-16-LIVE-ALARMS RT-16-RIG-SOAK BFQ-72 BFQ-161"`: PASS for BFQ-72 and BFQ-161 (merged in #8955); UNMEASURED for the release, live alarms and real-rig soak. The full list is in [path to the tag](path-to-tag.md#critical-path-required-before-the-tag) |
+| Known open defect | BF-248 is fixed for tied records that fit a page; a larger tied group is still returned in part, with #8978's notice and offline repair ([register](../../docs/30-design/remedial/nightscout-backfix-register.md)) |
 
 ### Merged after `168837929`, 2026-12-16
 
-Eleven first-parent merges after the interim candidate `168837929`, all in the candidate. CI and CodeQL passed on the push and pull-request runs of `66df81dc4` (49874698336, 49874706929; 49874698141, 49874707084; read-derived); the full suite ran on `04b9e2cf4` (R26). Each head is an ancestor of `66df81dc4` (`git merge-base --is-ancestor`). What each does is read from its PR; the four defaults marked below were read in the code on `66df81dc4`.
+Thirteen first-parent merges after the interim candidate `168837929`, all in the candidate. CI and CodeQL passed on the push and pull-request runs of `66df81dc4` (49874698336, 49874706929; 49874698141, 49874707084; read-derived); the full suite ran on `04b9e2cf4` (R26). Each head is an ancestor of `66df81dc4` (`git merge-base --is-ancestor`). What each does is read from its PR; the four defaults marked below were read in the code on `66df81dc4`.
 
 | PR | merged (UTC) | merge | head | queue | what |
 |---|---|---|---|---|---|
+| [#8983](https://github.com/nightscout/cgm-remote-monitor/pull/8983) | 12-16 19:47:37 | `897934347` | `2a21f0299` | `RT-16-LIVE-ALARMS` | a pump suspension, or an urgent stale-data alert, with no battery or reservoir reading keeps its notification: the alert title becomes the message instead of an empty body the notification service rejected |
+| [#8982](https://github.com/nightscout/cgm-remote-monitor/pull/8982) | 12-16 19:35:26 | `913c12f2b` | `9ca63f860` | — | repairs #8977 behind an HTTPS edge that rewrites the host: a polling POST on a session opened by an originless polling GET is accepted when browser Fetch Metadata says same-origin and the forwarded HTTPS authority is consistent; no new setting; cannot open a connection or a WebSocket upgrade |
 | [#8981](https://github.com/nightscout/cgm-remote-monitor/pull/8981) | 12-16 19:13:42 | `04b9e2cf4` | `b10047b07` | — | docs only: upgrade guide and CHANGELOG for #8976 snoozes and #8977 browser origins |
 | [#8501](https://github.com/nightscout/cgm-remote-monitor/pull/8501) | 12-16 18:40:20 | `66df81dc4` | `3e91598d3` | `RT-16-LIVE-ALARMS` | alarm snoozes shared across processes through MongoDB, **off by default** (`ALARM_SNOOZE_SHARING=on` on every process; `MONGO_ALARMSNOOZE_COLLECTION` per site); by quarktwain and zauberflote620, with AndyLow91's v16 adaptation from #8980 (closed); refs issue #8194 |
 | [#8978](https://github.com/nightscout/cgm-remote-monitor/pull/8978) | 12-16 17:36:19 | `0f0375f33` | `2bfc8158d` | `BFQ-248` | a treatment history page of 500 or more that is incomplete raises a grouped admin notice; `node scripts/treatment-history.js` reports affected records and offers an offline repair that reissues their `srvModified` (backup and shutdown first; other clients see them as updates); no automatic rewrite |
@@ -39,7 +43,7 @@ Eleven first-parent merges after the interim candidate `168837929`, all in the c
 
 Defaults read in the code on `66df81dc4`: `QUERY_REGEX_REFUSE_UNSAFE` screens unless `false` or `off` (`lib/server/safe-regex.js`); `API3_SETTINGS_STRICT_READ_ENABLED` is `true` (`lib/api3/const.json`); `SOCKET_ALLOWED_ORIGINS` is empty, so only the site's own origin, taken from `X-Forwarded-Host` behind a trusted proxy, is accepted (`lib/server/socket-origin.js`); `ALARM_SNOOZE_SHARING` is off (`lib/server/env.js:207`).
 
-Open: [#8979](https://github.com/nightscout/cgm-remote-monitor/pull/8979) (Svelte report templating, outside 16.0.0 review). Closed as superseded: [#8911](https://github.com/nightscout/cgm-remote-monitor/pull/8911) by #8970, [#8914](https://github.com/nightscout/cgm-remote-monitor/pull/8914) by #8973, [#8980](https://github.com/nightscout/cgm-remote-monitor/pull/8980) by #8501.
+Open: [#8984](https://github.com/nightscout/cgm-remote-monitor/pull/8984) (removes deprecated `url.parse()` calls; one CI job failed, cause not read; stretch, see [path to the tag](path-to-tag.md)) and [#8979](https://github.com/nightscout/cgm-remote-monitor/pull/8979) (Svelte report templating, outside 16.0.0 review). Closed as superseded: [#8911](https://github.com/nightscout/cgm-remote-monitor/pull/8911) by #8970, [#8914](https://github.com/nightscout/cgm-remote-monitor/pull/8914) by #8973, [#8980](https://github.com/nightscout/cgm-remote-monitor/pull/8980) by #8501.
 
 ### Merged after the November 24 candidate, 2026-12-15 and 2026-12-16
 
@@ -205,8 +209,8 @@ a formal named-RC announcement is not yet issued.
 | Tag to be cut | `v16.0.0` and `16.0.0`, both forms, as for `15.0.7` to `15.0.9` |
 | Merged part | `official/master..official/dev` |
 | Base (shipping) | `c6a0d8ed` = `v15.0.9` (released 2026-10-21) |
-| Candidate head | `04b9e2cf478a556f74889567bacd80d0a0ae2075` (#8981). See [candidate](#candidate) for staging and checks. |
-| Size of `c6a0d8ed..04b9e2cf4` (reproduced) | 1,393 commits (840 non-merge), 95 first-parent, 1,115 files changed, +184,299/−21,005; see [candidate](#candidate) for the commands. |
+| Candidate head | `8979343476cd337773caf41f7c3c262db125d86a` (#8983). See [candidate](#candidate) for staging and checks. |
+| Size of `c6a0d8ed..897934347` (reproduced) | 1,398 commits (842 non-merge), 97 first-parent, 1,116 files changed, +184,444/−21,009; see [candidate](#candidate) for the commands. |
 | `dev` head on 2026-11-01 | `61eb37335954ae42c91345a0823bd67331025165` (#8896, 2026-11-01 17:52:18Z), after #8895 `bb85d10f` (17:45:01Z) and #8894 `497d08c9` (16:28:25Z). Earlier measured history remains in the dated rows below. |
 | CI on the November 1 head | Both CI runs 41333672054 / 41333677576 and CodeQL runs 41333672065 / 41333677478 passed on `61eb3733`. The push run published amd64/arm64 development images to `dev_61eb37335954ae42c91345a0823bd67331025165` and `latest_dev`; release-image publication was skipped. No named RC or live acceptance is implied. |
 | `dev` head on 2026-10-27 | `eed31dca` (merge of #8856, 2026-10-27 20:09:35Z, by bewest), tree `584623cf`; the merges before it that day: #8868 `88676086` (20:01:50Z), #8859 `94899828` (19:52:21Z), #8866 `b84871d7` (19:42:55Z), #8864 `2dc0c1bc` (16:55:01Z, AndyLow91) and #8860 `8dbb60c2` (00:07:13Z, AndyLow91) |
