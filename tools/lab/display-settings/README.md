@@ -1,0 +1,95 @@
+# display-settings — screenshots of Nightscout's display settings
+
+*Contributor-facing.* Shows what each display setting looks like on the same synthetic day, for
+the [display settings proposal](../../../docs/30-design/modernization/display-settings-proposal.md):
+today's `THEME` values, the Modern line before and after the fix that draws it through every
+reading (§3), and, from the feature branch, the split settings `COLOR_USE`, `PALETTE`, `READINGS`
+and `LAYOUT` (§2). Synthetic data only.
+
+**Question.** For each combination of display settings, what do the main page (desktop and phone)
+and the Day to day report show for the same readings, and does the line pass through them?
+
+## Command
+
+```bash
+# today's THEME values on the fix branch, and Modern on official/dev before the line fix
+tools/lab/display-settings/lab.sh \
+  --tree fix=/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/modern-trace-20261215 \
+  --tree base=/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/display-lab-base-20261215
+
+# the split settings, once feat/display-settings exists
+tools/lab/display-settings/lab.sh --matrix tools/lab/display-settings/matrix-settings.json \
+  --tree feature=/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/display-settings-20261215
+
+# one live instance to click through (settings drawer switches the theme in the browser)
+tools/lab/display-settings/lab.sh --serve fix-modern --tree fix=<tree>
+```
+
+Each tree needs `npm ci` (its own `node_modules`, so its own client bundle) and a Node in its
+`engines` range: `NODE_BIN` defaults to the workspace's Node 24.24.0. Screenshots use the
+`playwright-core` installed in the first tree and its cached Chromium headless shell
+(`PLAYWRIGHT_FROM` points elsewhere). Docker must be able to start `mongo:7` (`MONGO_IMAGE`).
+
+## What it does
+
+- `lab.sh` starts a MongoDB container of its own (`--ulimit nofile=64000:64000`, a free loopback
+  port, database `display_settings_lab_test`), prints the server version, runs `lab.js`, and on
+  exit, including Ctrl-C, stops the servers and removes the container and its volumes.
+- `lab.js` boots a tree once to seed the data over REST with a generated `API_SECRET` (held in
+  memory, never written), then, for each combination in the matrix whose tree was given, starts that
+  tree's server with the combination's environment, captures the main page at 1440×900 and at
+  390×844 (phone, touch, 2× pixels) and the Day to day report for the last two days at desktop
+  width, and stops the server. Every page's clock is fixed two minutes after the last reading, so
+  all combinations show the same chart.
+- The matrix is a JSON file: `env` for all combinations, then `combos` of `{id, tree, env, note}`.
+  `matrix-current.json` holds `THEME` = `default`, `colors`, `colorblindfriendly`, `modern` on the
+  fix branch and `modern` on the base. `matrix-settings.json` holds reserved/immersive ×
+  standard/colorblind × dots/line/both on the responsive layout, reserved and immersive on classic,
+  each legacy `THEME` value as an alias, and no display setting at all (the defaults). A
+  combination whose tree is not given is skipped and listed in `run.json`.
+- Both matrices set `DISABLE=ar2` and `SHOW_FORECAST=none`: no forecast cone on the chart.
+
+**Data**, 24 h of 5-minute readings ending at the run's start: a high near 280 mg/dL about 14 h
+before, an urgent low near 45 about 6 h before, one reading at 62 (non-urgent low) 100 minutes
+before with 82 either side (a basis spline draws it near 68), a 20-minute gap from 60 to 40 minutes
+before, in range since. A profile, two meal boluses, a correction bolus, a carb correction, a BG
+check and a note. Default thresholds 55/80/180/260 mg/dL, UTC.
+
+## Output
+
+`/mnt/data/nightscout-workspace/artifacts/display-settings-lab/<run-id>/` (`LAB_OUT` moves it):
+`<combo>-{desktop,phone,report}.png`, `index.html` (contact sheet, labelled with each
+combination's settings and tree), `run.json` (trees and heads, MongoDB, Node and Playwright
+versions, and per shot what the page drew: reading dot fill colours over all readings, line
+segments, the line's label, the page's theme class) and each server's log. Outputs stay out of Git.
+
+## Limits
+
+- Screenshots, not assertions: the lab shows the settings; whether a palette passes WCAG contrast
+  or colour-vision simulation (proposal §4) is a separate measurement. The per-shot `seen` record is
+  a diagnostic, not a gate.
+- One data set, one moment: no active alarm, stale data, or loop/pump pills, so Reserved and
+  Immersive differ here only in reading colours, not in alarm display.
+- Chromium only, one desktop and one phone size, mg/dL, the dark dashboard and the light report.
+- The report is captured at desktop width only.
+
+- The live instance (`--serve`) gets no new readings: after 15 and 30 minutes the page shows the
+  stale-data warning and urgent alarm, which is Nightscout's normal behaviour, not a lab fault.
+
+## Results, run `current-20261215` (2026-12-15)
+
+Trees: fix branch `fix/modern-trace-through-readings` `370b61a70`, base `official/dev`
+`f3a36584d`. MongoDB 7.0.48 (`mongo:7`), Node 24.24.0, playwright-core 1.63.0 (Chromium headless
+shell 1243). All 15 shots taken. Drawn reading dots by fill colour, from `run.json` (286 readings):
+
+| combination | drawn dots by fill | line |
+|---|---|---|
+| `THEME=default` | 284 grey `rgb(128,128,128)` | none |
+| `THEME=colors` | 258 green `rgb(76,255,0)`, 17 yellow, 9 red | none |
+| `THEME=colorblindfriendly` | 258 grey, 17 yellow, 9 red | none |
+| `THEME=modern`, fix | 9 red (urgent), 1 green (latest); others hidden | labelled "Sensor readings" |
+| `THEME=modern`, base | the same | labelled "Smoothed trend" |
+
+`colorblindfriendly` only greys the in-range readings and keeps yellow against red, as the proposal
+(§1) read from the code. In the screenshots the fix branch's line reaches the 62 mg/dL reading; the
+base's basis line turns above it (`fix-modern-*.png` against `base-modern-*.png`).

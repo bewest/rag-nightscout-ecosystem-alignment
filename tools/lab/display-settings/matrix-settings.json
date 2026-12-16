@@ -1,0 +1,187 @@
+{
+ "name": "display settings split (feat/display-settings)",
+ "env": {
+  "DISABLE": "ar2",
+  "SHOW_FORECAST": "none"
+ },
+ "combos": [
+  {
+   "id": "reserved-standard-dots-responsive",
+   "tree": "feature",
+   "env": {
+    "COLOR_USE": "reserved",
+    "PALETTE": "standard",
+    "READINGS": "dots",
+    "LAYOUT": "responsive"
+   }
+  },
+  {
+   "id": "reserved-standard-line-responsive",
+   "tree": "feature",
+   "env": {
+    "COLOR_USE": "reserved",
+    "PALETTE": "standard",
+    "READINGS": "line",
+    "LAYOUT": "responsive"
+   }
+  },
+  {
+   "id": "reserved-standard-both-responsive",
+   "tree": "feature",
+   "env": {
+    "COLOR_USE": "reserved",
+    "PALETTE": "standard",
+    "READINGS": "both",
+    "LAYOUT": "responsive"
+   }
+  },
+  {
+   "id": "reserved-colorblind-dots-responsive",
+   "tree": "feature",
+   "env": {
+    "COLOR_USE": "reserved",
+    "PALETTE": "colorblind",
+    "READINGS": "dots",
+    "LAYOUT": "responsive"
+   }
+  },
+  {
+   "id": "reserved-colorblind-line-responsive",
+   "tree": "feature",
+   "env": {
+    "COLOR_USE": "reserved",
+    "PALETTE": "colorblind",
+    "READINGS": "line",
+    "LAYOUT": "responsive"
+   }
+  },
+  {
+   "id": "reserved-colorblind-both-responsive",
+   "tree": "feature",
+   "env": {
+    "COLOR_USE": "reserved",
+    "PALETTE": "colorblind",
+    "READINGS": "both",
+    "LAYOUT": "responsive"
+   }
+  },
+  {
+   "id": "immersive-standard-dots-responsive",
+   "tree": "feature",
+   "env": {
+    "COLOR_USE": "immersive",
+    "PALETTE": "standard",
+    "READINGS": "dots",
+    "LAYOUT": "responsive"
+   }
+  },
+  {
+   "id": "immersive-standard-line-responsive",
+   "tree": "feature",
+   "env": {
+    "COLOR_USE": "immersive",
+    "PALETTE": "standard",
+    "READINGS": "line",
+    "LAYOUT": "responsive"
+   }
+  },
+  {
+   "id": "immersive-standard-both-responsive",
+   "tree": "feature",
+   "env": {
+    "COLOR_USE": "immersive",
+    "PALETTE": "standard",
+    "READINGS": "both",
+    "LAYOUT": "responsive"
+   }
+  },
+  {
+   "id": "immersive-colorblind-dots-responsive",
+   "tree": "feature",
+   "env": {
+    "COLOR_USE": "immersive",
+    "PALETTE": "colorblind",
+    "READINGS": "dots",
+    "LAYOUT": "responsive"
+   }
+  },
+  {
+   "id": "immersive-colorblind-line-responsive",
+   "tree": "feature",
+   "env": {
+    "COLOR_USE": "immersive",
+    "PALETTE": "colorblind",
+    "READINGS": "line",
+    "LAYOUT": "responsive"
+   }
+  },
+  {
+   "id": "immersive-colorblind-both-responsive",
+   "tree": "feature",
+   "env": {
+    "COLOR_USE": "immersive",
+    "PALETTE": "colorblind",
+    "READINGS": "both",
+    "LAYOUT": "responsive"
+   }
+  },
+  {
+   "id": "reserved-standard-dots-classic",
+   "tree": "feature",
+   "env": {
+    "COLOR_USE": "reserved",
+    "PALETTE": "standard",
+    "READINGS": "dots",
+    "LAYOUT": "classic"
+   }
+  },
+  {
+   "id": "immersive-standard-dots-classic",
+   "tree": "feature",
+   "env": {
+    "COLOR_USE": "immersive",
+    "PALETTE": "standard",
+    "READINGS": "dots",
+    "LAYOUT": "classic"
+   }
+  },
+  {
+   "id": "alias-default",
+   "tree": "feature",
+   "env": {
+    "THEME": "default"
+   },
+   "note": "legacy THEME alias"
+  },
+  {
+   "id": "alias-colors",
+   "tree": "feature",
+   "env": {
+    "THEME": "colors"
+   },
+   "note": "legacy THEME alias"
+  },
+  {
+   "id": "alias-colorblindfriendly",
+   "tree": "feature",
+   "env": {
+    "THEME": "colorblindfriendly"
+   },
+   "note": "legacy THEME alias"
+  },
+  {
+   "id": "alias-modern",
+   "tree": "feature",
+   "env": {
+    "THEME": "modern"
+   },
+   "note": "legacy THEME alias"
+  },
+  {
+   "id": "defaults",
+   "tree": "feature",
+   "env": {},
+   "note": "no display setting given: expect immersive, standard, dots, responsive"
+  }
+ ]
+}
