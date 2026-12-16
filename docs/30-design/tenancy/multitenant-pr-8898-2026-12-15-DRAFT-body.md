@@ -3,9 +3,8 @@
      contracts.md at 9fa3605050. Replace the whole description with this. -->
 
 **Draft PR: multitenant Nightscout on PostgreSQL, working code and evidence. Not for merge.** This branch is the
-working pile at `79a96ca3a`, built on `official/dev` `79144cbd0`. `official/dev` has since moved with the 16.0.0
-release work; it is being merged into this branch (see [What happens next](#what-happens-next)), so GitHub may show
-conflicts until then. It will be replaced by a series of reviewable PRs
+working pile at `321f9dcb6`: the qualified candidate `79a96ca3a` with `official/dev` `277835e75` merged in (see
+[What happens next](#what-happens-next)). It will be replaced by a series of reviewable PRs
 (below), and closed with links once that series reaches the same tree. A single-site MongoDB install does not run the
 multitenant code; the changes a single site notices are listed in [Single-site changes](#single-site-changes).
 
@@ -42,6 +41,8 @@ The maintainer ratified C1–C8 as the frozen design on 2026-12-15; each open it
 the deferrals are the [limits](#limits) below.
 
 ## Exit evidence
+
+On the candidate `79a96ca3a`, before the `dev` merge; the merge's own checks are in step 1 of [What happens next](#what-happens-next).
 
 The design and implementation phase closes when E1–E6 hold (C7(11)).
 
@@ -114,6 +115,8 @@ provisional until the classification described in [What happens next](#what-happ
     write is replied and not announced to sockets (BF-256); a device-status write failure stays an error for the route
     to classify (BF-257); a failed treatments or device-status delete answers 500 "Storage Error" [PR-H].
 14. Boot builds one storage port with a MongoDB adapter; no response changes [PR-E].
+15. An entry `type` or treatment `eventType` sent as an object is refused with 400 by the field contract, with its
+    message (`record: type must be a scalar value`) rather than `dev`'s (`Entry type must be a string`) [PR-D].
 
 Kept as is on a single site: the v3 search order when no sort is given (multitenant orders by the date field first).
 
@@ -147,10 +150,11 @@ claimed.
 
 ## What happens next
 
-1. **`official/dev` is merged into this branch.** The 16.0.0 work changed 117 files on `dev` since `79144cbd0`
-   (upload limits, socket and sign-in checks, query limits, translation path, AAPS meal retries). Where `dev` and this
-   branch fixed the same thing differently, `dev`'s version is kept and the multitenant code is fitted to it. Then the
-   full suite, the single-site differential and a kind run are repeated; the paid confirm waits for the series.
+1. **`official/dev` is merged into this branch at checkpoints.** Done at `277835e75` (upload limits, socket and
+   sign-in checks, query limits, translation path, AAPS meal retries, request shapes): where `dev` and this branch fixed
+   the same thing differently, `dev`'s version is kept and the multitenant code fitted to it; the full suite, the
+   single-site differential and a 20-tenant kind run passed on `321f9dcb6`. The next merges come before slicing and
+   before equivalence; the paid confirm waits for the series.
 2. **Single-site pieces go through the 16.0.0 work while it is open.** Each single-site piece of this branch is
    classified as already on `dev`, in an open PR, or remaining. Only the remaining ones become new PRs, small and one
    theme each, like the 16.0.0 PRs. Pieces already in an open PR stay there; any difference from this branch is
