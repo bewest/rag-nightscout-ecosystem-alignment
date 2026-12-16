@@ -826,8 +826,12 @@ restore and node loss leave the capacity run").*
 
 12. **Cut method** *(new, approved 2026-12-05, maintainer)*. After the exit (C7(11)), the work reaches `official/dev`
     as a series of PRs. Each PR is rebuilt from the pile's final state, not by replaying its history.
-    - **#8898 is the pile:** working code and its evidence, not merged. It is updated at the exit and after the
-      cross-cutting refactors. It is closed with links when the series reaches equivalence.
+    - **#8898 is the pile:** working code and its evidence, not merged. It is updated at the exit, after the
+      cross-cutting refactors, and when `official/dev` moves under it: `official/dev` is merged into the pile (each
+      conflict resolved and listed with its reason, the behaviour already on `official/dev` kept), then E3 and E4 run
+      again and a kind shake-out confirms C5(1); the paid confirm waits for equivalence (maintainer, 2026-12-15).
+      Pieces the release train already carries to `official/dev` leave the series. It is closed with links when the
+      series reaches equivalence.
     - **Order:** the PRs that add nothing multitenant come first. These are single-tenant fixes and backfixes, features
       and enhancements, security, test infrastructure, and the architecture a single site runs. **One multitenant
       PR** follows and adds the tenancy pieces on that base, changing single-site behaviour little or not at all. A
