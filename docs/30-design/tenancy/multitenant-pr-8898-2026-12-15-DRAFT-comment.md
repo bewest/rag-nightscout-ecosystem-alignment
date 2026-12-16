@@ -25,7 +25,18 @@ This PR stays as the reference and is closed with links when the series reaches 
 
 ### Comment 2 (after the dev merge is pushed)
 
-Merged `dev` (`[dev head]`) into this branch: `[n]` conflicts, resolved in favour of `dev`'s version wherever both had
-changed the same behaviour, with the multitenant code fitted to it. Upload limits, socket permission checks and
-query limits now use `dev`'s implementation. Repeated on `[merge head]`: full suite `[counts]`, 0 failing; single-site
-differential `[result]`; kind run `[result]`. The 3,000-tenant confirm runs once, on the final series.
+Merged `dev` into this branch twice (`f3a36584d`, then `277835e75`), now at `321f9dcb6`: 21 conflicts in all. Where `dev`
+and this branch fixed the same thing (upload limits, query limits, socket permission checks), `dev`'s version is kept
+and the multitenant code fitted to it. Three small fits follow from that:
+
+- the read-only refusal from #8954 reads one record with an explicit sort, so the PostgreSQL storage accepts it; the
+  same two-line change will be proposed for `dev`;
+- multitenant `/api/v2/ddata/at` withholds the same collections a single site does;
+- the request-shape test from #8968 checks the refusal (400, the field named, nothing stored) rather than its wording,
+  because this branch's field contract answers first with its own message. That message change is listed with the other
+  single-site changes in the description.
+
+Repeated on `321f9dcb6`: single-site suite 0 failing, multitenant corpus 1,131 passing and 0 failing, single-site
+differential against `dev` 111 of 114 identical (the known profile `mills` conversion), and a 20-tenant kind run
+passing every capacity gate. Multitenant images now need Node 24.24.0 or later, the floor `dev` enforces since #8934. The
+3,000-tenant confirm runs once, on the final series.
