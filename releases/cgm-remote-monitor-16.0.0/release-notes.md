@@ -117,6 +117,10 @@ restores every 15.0.9 behavior.
 - **Sign-in.** A password or token sent in an unexpected form is refused as a
   failed sign-in. A request that repeats the token in its address, or sends
   several, is refused.
+- **Malformed requests.** Some requests that caused a server error (HTTP 500)
+  now answer HTTP 400 with the reason, for example an unsupported sort order, a
+  record field whose name starts with `$`, or several records sent where one is
+  expected. Apps that send ordinary uploads and searches see no change.
 
 ### AAPS meals and other fixes
 

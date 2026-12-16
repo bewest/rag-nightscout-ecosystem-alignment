@@ -29102,6 +29102,46 @@ items:
     notes: >
       2026-12-16: merged in #8954 as 6e01cc50c. Reported privately 2026-12-10. Not released.
 
+  - id: BFQ-260
+    title: "BF-260 - reserved object names in request input never reach a property assignment; wrongly shaped input answers 400"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: fix/16-request-shapes
+    base: official/dev@f3a36584d
+    state: merged-upstream
+    pr: [8968]
+    ships_to_operators_today: true
+    blast_radius: >
+      Commit 4bb9d8be7: lib/middleware/{configure-request,reserved-names}.js (every request),
+      lib/server/storage-reads.js (v1 sort), lib/api/shared/write-payload.js, the entries,
+      treatments, profile and authorization handlers, API v3 search input and fields.
+    review: maintainer, plus one reviewer who has not merged their own work here
+    operator_visible: >
+      Some requests that answered a server error now answer 400 naming the problem. Ordinary
+      clients see no change; no setting is added. Not in a release yet.
+    semver: patch
+    semver_reason: >
+      Refusals replace server errors for input no documented client sends; no route or setting is
+      added.
+    register: [BF-260]
+    gates:
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 4bb9d8be7 official/dev
+        kind: static
+        describe: >
+          official/dev contains 4bb9d8be7 (merged 2026-12-16 as 277835e75 in #8968)
+      - no-gate: >
+          The instruments are tests/request-shapes.test.js and tests/api.request-shapes.test.js
+          (17 passing; the 8 integration cases fail on f3a36584d) and a private lab probe whose
+          outputs stay outside Git.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+      - docs/30-design/remedial/rc-16.0.0-integration-record.md
+    notes: >
+      2026-12-16: merged in #8968 as 277835e75. Found by CodeQL alert #190; open #8965 rewrites the
+      filter merge itself, after which the alert can be closed. Not released: 15.0.9 is the
+      shipping release; described by mechanism only until a release ships the fix.
+
   - id: CONVERGE-RULES
     title: "Storage backend rules converge: failed activity DELETE answered, only stored writes announced, device-status errors kept (BF-255, BF-256, BF-257)"
     parcel: register-open

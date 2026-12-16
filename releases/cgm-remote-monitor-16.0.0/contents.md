@@ -2,8 +2,8 @@
 
 ## Merged after the closing candidate, 2026-12-15 and 2026-12-16
 
-`official/dev` is `f3a36584d7d1519582bf552ab1c56ed8cd7ddf31` (2026-12-16 01:53:40Z, [#8943](https://github.com/nightscout/cgm-remote-monitor/pull/8943)).
-Seven pull requests merged after `79144cbd0`; none is released, and v15.0.9 remains the published
+`official/dev` is `277835e7582c854e1a861d021e30c752877279c0` (2026-12-16 03:15:09Z, [#8968](https://github.com/nightscout/cgm-remote-monitor/pull/8968)).
+Eight pull requests merged after `79144cbd0`; none is released, and v15.0.9 remains the published
 release. Merge times are `gh pr view <n> --json mergedAt`; ancestry is
 `git merge-base --is-ancestor <head> official/dev` (exit 0 for each head below, exit 1 against
 `583aedb8c` for the 2026-12-16 heads).
@@ -17,6 +17,7 @@ release. Merge times are `gh pr view <n> --json mergedAt`; ancestry is
 | [#8955](https://github.com/nightscout/cgm-remote-monitor/pull/8955) | 12-16 01:25:39 | `12b8c9737` | `37055d5dc` | bewest (two commits by Ruben Sutton) | BF-72, BF-161 | `BFQ-72`, `BFQ-161` | query limits: 512-character cap on every regular-expression pattern; `maxTimeMS` 5 s on reads holding one (`MONGO_USER_REGEX_MAX_TIME_MS`), 400 for a refused pattern and 503 at the limit; the backtracking heuristic only with `QUERY_REGEX_REFUSE_UNSAFE=true`; `/times` and `/slice` brace patterns nested more than 10 deep answer 400. Deletes with a regular-expression filter get no time limit |
 | [#8960](https://github.com/nightscout/cgm-remote-monitor/pull/8960) | 12-16 01:39:57 | `6ef55f6dc` | `41d994e5f` | AndyLow91 (commit by bewest) | — | — | translations resolve from `lib/language.js`, whatever the working directory; duplicate [#8961](https://github.com/nightscout/cgm-remote-monitor/pull/8961) closed |
 | [#8943](https://github.com/nightscout/cgm-remote-monitor/pull/8943) | 12-16 01:53:40 | `f3a36584d` | `b454d1c34` | AndyLow91 | BF-241, BF-242, BF-243, BF-245 | `BFQ-241`, `BFQ-242`, `BFQ-243`, `BFQ-245` | `UPLOAD_BODY_LIMIT` (default 50mb) for v1 entries, treatments, device status, profile and food JSON; the CSP report and Pushover callback parsers scoped to their routes; carries [#8962](https://github.com/nightscout/cgm-remote-monitor/pull/8962) (BF-245, merged into its branch at 01:40:36Z as `7289e39d3`) |
+| [#8968](https://github.com/nightscout/cgm-remote-monitor/pull/8968) | 12-16 03:15:09 | `277835e75` | `4bb9d8be7` | bewest | BF-260 | `BFQ-260` | reserved object names dropped from parsed bodies and queries and refused (400) as path segments; 400 instead of 500 for a v1 sort that is not fields and directions, a record field starting with `$`, a non-string entry `type` or treatment `eventType`, an array PUT body on treatments or profile, an unknown `/echo` storage, an authorization update without a usable `_id`, and a `$`-named v3 filter field |
 
 **Measured** (reproduced, MongoDB 8.0.34 in a dedicated container, Node 24.24.0; logs outside Git,
 `/mnt/data/nightscout-workspace/artifacts/sec16/`): `npm test` on `cand/sec16` `0f58bc958`
@@ -24,7 +25,7 @@ release. Merge times are `gh pr view <n> --json mergedAt`; ancestry is
 `e2abf4019` (#8943's `058664be7` plus BF-245) 6454 passing, 3 pending, 0 failing. Neither tree is
 `f3a36584d`: #8938, the dev merges and AndyLow91's per-fix ports came after. Each PR's GitHub checks
 passed before merge (read-derived, `gh pr checks`); no merged-head run is asserted here.
-[Integration record R23](../../docs/30-design/remedial/rc-16.0.0-integration-record.md).
+[Integration record R23](../../docs/30-design/remedial/rc-16.0.0-integration-record.md). `npm test` on `4bb9d8be7`, whose tree is `277835e75`'s: 6628 passing, 3 pending, 0 failing; #8968's 17 checks passed and 3 were skipped ([R24](../../docs/30-design/remedial/rc-16.0.0-integration-record.md#r24---request-shapes-and-query-injection-probes-2026-12-16)).
 
 **Superseded bundles.** [#8956](https://github.com/nightscout/cgm-remote-monitor/pull/8956), [#8957](https://github.com/nightscout/cgm-remote-monitor/pull/8957) and [#8958](https://github.com/nightscout/cgm-remote-monitor/pull/8958) carried the same multitenant backfixes as
 AndyLow91's per-fix ports and were closed for them; [#8943](https://github.com/nightscout/cgm-remote-monitor/pull/8943) merged, and the rest are open below.
@@ -32,9 +33,9 @@ AndyLow91's per-fix ports and were closed for them; [#8943](https://github.com/n
 **Open for 16.0.0 review** (read 2026-12-16 with `gh pr list`): [#8940](https://github.com/nightscout/cgm-remote-monitor/pull/8940) BF-246, [#8945](https://github.com/nightscout/cgm-remote-monitor/pull/8945) BF-247,
 [#8946](https://github.com/nightscout/cgm-remote-monitor/pull/8946) treatment glucose fit, [#8941](https://github.com/nightscout/cgm-remote-monitor/pull/8941) BF-256, [#8942](https://github.com/nightscout/cgm-remote-monitor/pull/8942) BF-255 and BF-257 with the food and
 profile 500s, [#8944](https://github.com/nightscout/cgm-remote-monitor/pull/8944) BF-244, [#8951](https://github.com/nightscout/cgm-remote-monitor/pull/8951) BF-248, and [#8939](https://github.com/nightscout/cgm-remote-monitor/pull/8939), [#8947](https://github.com/nightscout/cgm-remote-monitor/pull/8947), [#8948](https://github.com/nightscout/cgm-remote-monitor/pull/8948), [#8949](https://github.com/nightscout/cgm-remote-monitor/pull/8949),
-[#8950](https://github.com/nightscout/cgm-remote-monitor/pull/8950), [#8952](https://github.com/nightscout/cgm-remote-monitor/pull/8952), [#8953](https://github.com/nightscout/cgm-remote-monitor/pull/8953), [#8959](https://github.com/nightscout/cgm-remote-monitor/pull/8959). Staging [#8824](https://github.com/nightscout/cgm-remote-monitor/pull/8824) still targets `master`.
+[#8950](https://github.com/nightscout/cgm-remote-monitor/pull/8950), [#8952](https://github.com/nightscout/cgm-remote-monitor/pull/8952), [#8953](https://github.com/nightscout/cgm-remote-monitor/pull/8953), [#8959](https://github.com/nightscout/cgm-remote-monitor/pull/8959), and from 12-16 [#8963](https://github.com/nightscout/cgm-remote-monitor/pull/8963) to [#8967](https://github.com/nightscout/cgm-remote-monitor/pull/8967) ([#8965](https://github.com/nightscout/cgm-remote-monitor/pull/8965) rewrites the filter merge BF-260 reached). Staging [#8824](https://github.com/nightscout/cgm-remote-monitor/pull/8824) still targets `master`.
 
-**Disclosure.** The advisories behind BF-250 to BF-254, BF-258, BF-259, BF-72 and BF-161 stay
+**Disclosure.** The advisories behind BF-250 to BF-254, BF-258, BF-259, BF-260, BF-72 and BF-161 stay
 unpublished until a release ships the fixes; these records describe mechanism only.
 
 ## Closing candidate, 2026-11-24
