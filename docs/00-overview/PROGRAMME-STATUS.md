@@ -18,8 +18,8 @@ this page come from the [work queue](../../queue/README.md).*
 |---|---|---:|---:|---:|
 | **Remedial** | `phase0`, `register-open`, `docs-truth` | 221 | 40 | 7 |
 | **Modernization** | `release-train` | 55 | 8 | 2 |
-| **Multitenant** | `tenancy`, `platform` | 180 | 44 | 25 |
-| | **total** | **458** | **92** | **34** |
+| **Multitenant** | `tenancy`, `platform` | 180 | 43 | 25 |
+| | **total** | **458** | **91** | **34** |
 
 <!-- END GENERATED: horizons -->
 
@@ -177,7 +177,7 @@ An item marked `in-flight-upstream` has been handed to upstream. An item marked
 | `phase0` | 3 |  |  |  |  |  |  | 18 |  | 1 |  |  |  | **22** |
 | `release-train` | 8 | 2 | 1 |  |  |  | 22 | 15 | 2 | 1 |  |  | 4 | **55** |
 | `register-open` | 30 | 5 | 2 | 2 | 3 |  | 69 | 58 | 5 | 1 |  | 5 |  | **180** |
-| `tenancy` | 36 | 35 |  |  | 8 | 23 | 6 |  |  | 10 | 1 | 16 | 7 | **142** |
+| `tenancy` | 35 | 35 |  |  | 8 | 23 | 6 |  |  | 10 | 1 | 17 | 7 | **142** |
 | `docs-truth` | 7 |  | 1 |  |  |  |  |  |  | 11 |  |  |  | **19** |
 | `backfix2` |  |  |  |  |  |  |  | 2 |  |  |  |  |  | **2** |
 | `platform` | 8 | 2 |  |  |  | 1 | 2 |  |  | 25 |  |  |  | **38** |

@@ -28253,7 +28253,7 @@ items:
     repo: cgm-remote-monitor
     branch: claude/round4-devicestatus-history
     base: claude/round3-phase2-20261128@38be3da67e4ab9294c3813b9a13b876c3cf5685a
-    state: not-started
+    state: closed
     blast_radius: >
       lib/storage/devicestatus-days.js candidates (history sorts by srvModified, so timed is false and every reachable
       sealed day is decoded, lines 184-250) and, if measured necessary, a srvModified-ordered b-tree key over sealed
@@ -28276,6 +28276,9 @@ items:
       per page at 6 years, paging roughly quadratic); after a bulk restore every day's max_srv_modified is the restore
       time, so even history/now-1h decodes the whole sealed history. AAPS incremental sync uses this route. Entries and
       treatments history are bounded. Not covered by v3-default-sort-date-field (history always sorts by srvModified).
+      Closed 2026-12-15 by E6 ratification (exit-ratification-2026-12-14.md C1.1): built in core commit 23a5c5299, an
+      ancestor of 79a96ca3a; tests/devicestatus-sealing.integration.test.js:670 and :709 are in the multitenant corpus
+      that passed under E3 (read-derived from the packet; the state is a claim, the corpus run is the measurement).
 
   - id: MT-R4-EV-FRAME
     title: "Round 4 (C1): the evaluator keeps only the output frame's hash after the durable commit"
