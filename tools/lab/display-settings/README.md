@@ -106,8 +106,9 @@ shell 1243). All 15 shots taken. Drawn reading dots by fill colour, from `run.js
 | `THEME=modern`, base | the same | labelled "Smoothed trend" |
 
 `colorblindfriendly` only greys the in-range readings and keeps yellow against red, as the proposal
-(§1) read from the code. In the screenshots the fix branch's line reaches the 62 mg/dL reading; the
-base's basis line turns above it (`fix-modern-*.png` against `base-modern-*.png`).
+(§1) read from the code. This run's only shaped low (62 mg/dL) is where the reading colour changes,
+which is a run end point, so both trees draw the same nadir there; the run below measures extremes
+inside one colour run.
 
 ## Results, run `current-20261215-extremes` (2026-12-15)
 
