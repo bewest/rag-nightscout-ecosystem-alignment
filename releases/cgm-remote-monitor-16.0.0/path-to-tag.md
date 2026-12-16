@@ -32,7 +32,7 @@ Current state: [candidate](contents.md#candidate) · [release notes](release-not
 | Reports and dashboard | Distribution totals; IOB/COB zero and staleness; missing basal profile notice; duplicate unit | #8948, #8964, #8950, #8967 |
 | Access | API v3 scoped permissions in status; strict settings reads; token renewal without false failed logins; socket origin policy and its proxy fix | #8970, #8974, #8973, #8977, #8982 |
 | Alarms | Independent high and low snoozes bounded by configured times; opt-in shared snoozes; pump-suspension and stale-data alerts no longer dropped when readings are missing | #8976, #8501, #8983 |
-| History sync | Tied records kept together when they fit a page (BF-248, partial); admin notice and offline repair for AAPSClient's 500-record pages | #8951, #8978 |
+| History sync | Tied records kept together on a page (BF-248, closed for legitimate traffic); admin notice and offline repair for invalid oversized groups | #8951, #8978 |
 | Documentation | Upgrade guide, changelog, alarm and browser-origin guidance | #8952, #8972, #8981 |
 | Tests on the candidate | Full suite and lint on each candidate (R25, R26, R27) | integration record |
 
