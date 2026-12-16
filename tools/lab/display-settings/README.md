@@ -3,8 +3,8 @@
 *Contributor-facing.* Shows what each display setting looks like on the same synthetic day, for
 the [display settings proposal](../../../docs/30-design/modernization/display-settings-proposal.md):
 today's `THEME` values, the Modern line before and after the fix that draws it through every
-reading (§3), and, from the feature branch, the split settings `COLOR_USE`, `PALETTE`, `READINGS`
-and `LAYOUT` (§2). Synthetic data only.
+reading (§3), and, from the feature branch, the settings `THEME` (immersive, reserved, 2014),
+`PALETTE` (standard, blue-orange) and `READINGS` (dots, line, both) (§2). Synthetic data only.
 
 **Question.** For each combination of display settings, what do the main page (desktop and phone)
 and the Day to day report show for the same readings, and does the line pass through them?
@@ -17,7 +17,7 @@ tools/lab/display-settings/lab.sh \
   --tree fix=/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/modern-trace-20261215 \
   --tree base=/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/display-lab-base-20261215
 
-# the split settings: a tree of feat/display-settings with its own npm ci (see below)
+# THEME/PALETTE/READINGS: a tree of feat/display-settings with its own npm ci (see below)
 tools/lab/display-settings/lab.sh --matrix tools/lab/display-settings/matrix-settings.json \
   --tree feature=/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/display-lab-feature-20261215
 
@@ -49,9 +49,10 @@ time to check against) and a Node in its
   all combinations show the same chart.
 - The matrix is a JSON file: `env` for all combinations, then `combos` of `{id, tree, env, note}`.
   `matrix-current.json` holds `THEME` = `default`, `colors`, `colorblindfriendly`, `modern` on the
-  fix branch and `modern` on the base. `matrix-settings.json` holds reserved/immersive ×
-  standard/colorblind × dots/line/both on the responsive layout, reserved and immersive on classic,
-  each legacy `THEME` value as an alias, and no display setting at all (the defaults). A
+  fix branch and `modern` on the base. `matrix-settings.json` holds immersive/reserved ×
+  standard/blue-orange × dots/line/both, `THEME=2014` with each palette and with `READINGS=line`
+  (ignored), each `THEME` alias (`default`, `colors`, `modern`, `colorblindfriendly`, `classic`),
+  and no display setting at all (the defaults). A
   combination whose tree is not given is skipped and listed in `run.json`.
 - Both matrices set `DISABLE=ar2` and `SHOW_FORECAST=none`: no forecast cone on the chart.
   `matrix-settings.json` also sets `ALARM_TYPES=simple` (without AR2, the default alarm type
@@ -59,7 +60,7 @@ time to check against) and a Node in its
   (`ALARM_TIMEAGO_WARN`, `ALARM_TIMEAGO_URGENT` = `false`) so a long run's later shots carry no
   stale-data alarm.
 - A combination may list `shots`. `drawer` opens the settings drawer on the desktop page and scrolls
-  to the display-setting groups (Colour use, Palette, Readings, Layout), recording which are checked.
+  to the display-setting groups (Theme, Palette, Show readings as), recording which are checked.
   `"scenario": "alarm"` combinations run last: before the first, one 48 mg/dL reading is uploaded at
   the real time (the server alarms only on a reading under 10 minutes old by its clock), their page
   clocks sit one minute after it, and the shot waits for the page's urgent alarm state. So their chart
@@ -93,7 +94,7 @@ reading's x. (c) is the control: 0 on any curve.
 `<combo>-{desktop,phone,report}.png`, `index.html` (contact sheet, labelled with each
 combination's settings and tree), `run.json` (trees and heads, MongoDB, Node and Playwright
 versions, and per shot what the page drew: reading dot fill colours over all readings, line
-segments, the line's label, the page's theme class) and each server's log. Outputs stay out of Git.
+segments, the line's label, the page's theme class, the urgent-reading rings `circle.urgent-cue` by stroke colour) and each server's log. Outputs stay out of Git.
 
 ## Limits
 
@@ -142,3 +143,30 @@ distance in screen pixels between each extreme reading and the drawn line at its
 On the base tree the line makes the in-range dip look shallower and the high lower than the
 readings; on the fix branch it passes through both. The run above, `current-20261215`, had only
 the colour-changing low (c), so its before and after looked the same at the nadir.
+
+## Results, run `settings-20261216-b8e617c` (2026-12-16)
+
+Tree: `feat/display-settings` `b8e617c35` (own `npm ci` and bundle). MongoDB 7.0.48 (`mongo:7`),
+Node 24.24.0, playwright-core 1.63.0. All 27 combinations, every shot taken; `measurements.json`
+beside `run.json`. 286 readings, 284 drawn (as on 15.0.9's pages); 11 urgent readings are bound to
+dots, 9 of them drawn, and each drawn urgent reading has a ring. Desktop and phone agree.
+
+| combination | drawn dots by fill | rings (urgent) | lineFit (a)/(b)/(c), px |
+|---|---|---|---|
+| defaults; immersive standard dots; aliases `default`, `colors`, `modern` | 253 green, 22 yellow, 9 red | 9 red | no line |
+| immersive standard line | 9 red, 1 green (latest) | 9 red | 0 / 0 / 0 |
+| immersive standard both | 253 green, 22 yellow, 9 red | 9 red | 0 / 0 / 0 |
+| immersive blue-orange dots; alias `colorblindfriendly` | 253 sky blue, 22 orange, 9 vermilion | 9 vermilion | no line |
+| immersive blue-orange line | 9 vermilion, 1 sky blue | 9 vermilion | 0 / 0 / 0 |
+| immersive blue-orange both | 253 sky blue, 22 orange, 9 vermilion | 9 vermilion | 0 / 0 / 0 |
+| reserved, either palette, dots or both | 284 grey | 9 grey | both: 0 / 0 / 0 (phone (a) 0.01) |
+| reserved, either palette, line | 10 grey | 9 grey | 0 / 0 / 0 (phone (a) 0.01) |
+| 2014, either palette; 2014 + `READINGS=line`; alias `classic` | 284 grey, Classic page | 9 grey | no line |
+| alarm (48 mg/dL), immersive standard / blue-orange | as immersive | 10 red / 10 vermilion | n/a |
+| alarm, reserved standard / blue-orange | 284 grey | 10 grey | n/a; value box red / vermilion |
+
+Aliases: `classic` is byte-identical to 2014, `colors` and `modern` to immersive standard dots;
+`default`, `colorblindfriendly` and the defaults differ from their targets only by 4 to 18
+anti-aliased pixels in the delta pill. The drawer shows Theme, Palette and Show readings as, with the
+server's values checked. Observed beyond the spec: the finger-stick BG check (a treatment, not a
+sensor reading) is drawn red under every theme and palette, reserved and blue-orange included.

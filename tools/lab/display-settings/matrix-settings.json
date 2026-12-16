@@ -1,5 +1,5 @@
 {
- "name": "display settings split (feat/display-settings)",
+ "name": "display settings THEME/PALETTE/READINGS (feat/display-settings)",
  "env": {
   "DISABLE": "ar2",
   "SHOW_FORECAST": "none",
@@ -9,144 +9,145 @@
  },
  "combos": [
   {
-   "id": "reserved-standard-dots-responsive",
+   "id": "defaults",
+   "tree": "feature",
+   "env": {},
+   "note": "no display setting given: expect immersive, standard, dots"
+  },
+  {
+   "id": "immersive-standard-dots",
    "tree": "feature",
    "env": {
-    "COLOR_USE": "reserved",
+    "THEME": "immersive",
     "PALETTE": "standard",
-    "READINGS": "dots",
-    "LAYOUT": "responsive"
+    "READINGS": "dots"
    }
   },
   {
-   "id": "reserved-standard-line-responsive",
+   "id": "immersive-standard-line",
    "tree": "feature",
    "env": {
-    "COLOR_USE": "reserved",
+    "THEME": "immersive",
     "PALETTE": "standard",
-    "READINGS": "line",
-    "LAYOUT": "responsive"
+    "READINGS": "line"
    }
   },
   {
-   "id": "reserved-standard-both-responsive",
+   "id": "immersive-standard-both",
    "tree": "feature",
    "env": {
-    "COLOR_USE": "reserved",
+    "THEME": "immersive",
     "PALETTE": "standard",
-    "READINGS": "both",
-    "LAYOUT": "responsive"
+    "READINGS": "both"
    }
   },
   {
-   "id": "reserved-colorblind-dots-responsive",
+   "id": "immersive-blue-orange-dots",
    "tree": "feature",
    "env": {
-    "COLOR_USE": "reserved",
-    "PALETTE": "colorblind",
-    "READINGS": "dots",
-    "LAYOUT": "responsive"
+    "THEME": "immersive",
+    "PALETTE": "blue-orange",
+    "READINGS": "dots"
    }
   },
   {
-   "id": "reserved-colorblind-line-responsive",
+   "id": "immersive-blue-orange-line",
    "tree": "feature",
    "env": {
-    "COLOR_USE": "reserved",
-    "PALETTE": "colorblind",
-    "READINGS": "line",
-    "LAYOUT": "responsive"
+    "THEME": "immersive",
+    "PALETTE": "blue-orange",
+    "READINGS": "line"
    }
   },
   {
-   "id": "reserved-colorblind-both-responsive",
+   "id": "immersive-blue-orange-both",
    "tree": "feature",
    "env": {
-    "COLOR_USE": "reserved",
-    "PALETTE": "colorblind",
-    "READINGS": "both",
-    "LAYOUT": "responsive"
+    "THEME": "immersive",
+    "PALETTE": "blue-orange",
+    "READINGS": "both"
    }
   },
   {
-   "id": "immersive-standard-dots-responsive",
+   "id": "reserved-standard-dots",
    "tree": "feature",
    "env": {
-    "COLOR_USE": "immersive",
+    "THEME": "reserved",
     "PALETTE": "standard",
-    "READINGS": "dots",
-    "LAYOUT": "responsive"
+    "READINGS": "dots"
    }
   },
   {
-   "id": "immersive-standard-line-responsive",
+   "id": "reserved-standard-line",
    "tree": "feature",
    "env": {
-    "COLOR_USE": "immersive",
+    "THEME": "reserved",
     "PALETTE": "standard",
-    "READINGS": "line",
-    "LAYOUT": "responsive"
+    "READINGS": "line"
    }
   },
   {
-   "id": "immersive-standard-both-responsive",
+   "id": "reserved-standard-both",
    "tree": "feature",
    "env": {
-    "COLOR_USE": "immersive",
+    "THEME": "reserved",
     "PALETTE": "standard",
-    "READINGS": "both",
-    "LAYOUT": "responsive"
+    "READINGS": "both"
    }
   },
   {
-   "id": "immersive-colorblind-dots-responsive",
+   "id": "reserved-blue-orange-dots",
    "tree": "feature",
    "env": {
-    "COLOR_USE": "immersive",
-    "PALETTE": "colorblind",
-    "READINGS": "dots",
-    "LAYOUT": "responsive"
+    "THEME": "reserved",
+    "PALETTE": "blue-orange",
+    "READINGS": "dots"
    }
   },
   {
-   "id": "immersive-colorblind-line-responsive",
+   "id": "reserved-blue-orange-line",
    "tree": "feature",
    "env": {
-    "COLOR_USE": "immersive",
-    "PALETTE": "colorblind",
-    "READINGS": "line",
-    "LAYOUT": "responsive"
+    "THEME": "reserved",
+    "PALETTE": "blue-orange",
+    "READINGS": "line"
    }
   },
   {
-   "id": "immersive-colorblind-both-responsive",
+   "id": "reserved-blue-orange-both",
    "tree": "feature",
    "env": {
-    "COLOR_USE": "immersive",
-    "PALETTE": "colorblind",
-    "READINGS": "both",
-    "LAYOUT": "responsive"
+    "THEME": "reserved",
+    "PALETTE": "blue-orange",
+    "READINGS": "both"
    }
   },
   {
-   "id": "reserved-standard-dots-classic",
+   "id": "2014-standard",
    "tree": "feature",
    "env": {
-    "COLOR_USE": "reserved",
-    "PALETTE": "standard",
-    "READINGS": "dots",
-    "LAYOUT": "classic"
-   }
+    "THEME": "2014",
+    "PALETTE": "standard"
+   },
+   "note": "original Classic page: grey dots"
   },
   {
-   "id": "immersive-standard-dots-classic",
+   "id": "2014-blue-orange",
    "tree": "feature",
    "env": {
-    "COLOR_USE": "immersive",
-    "PALETTE": "standard",
-    "READINGS": "dots",
-    "LAYOUT": "classic"
-   }
+    "THEME": "2014",
+    "PALETTE": "blue-orange"
+   },
+   "note": "original Classic page: grey dots; palette for alarm/status colours only"
+  },
+  {
+   "id": "2014-line-ignored",
+   "tree": "feature",
+   "env": {
+    "THEME": "2014",
+    "READINGS": "line"
+   },
+   "note": "READINGS does not apply under 2014: expect dots, no line"
   },
   {
    "id": "alias-default",
@@ -154,7 +155,7 @@
    "env": {
     "THEME": "default"
    },
-   "note": "legacy THEME alias"
+   "note": "THEME alias: expect immersive"
   },
   {
    "id": "alias-colors",
@@ -162,15 +163,7 @@
    "env": {
     "THEME": "colors"
    },
-   "note": "legacy THEME alias"
-  },
-  {
-   "id": "alias-colorblindfriendly",
-   "tree": "feature",
-   "env": {
-    "THEME": "colorblindfriendly"
-   },
-   "note": "legacy THEME alias"
+   "note": "THEME alias: expect immersive"
   },
   {
    "id": "alias-modern",
@@ -178,101 +171,105 @@
    "env": {
     "THEME": "modern"
    },
-   "note": "legacy THEME alias"
+   "note": "THEME alias: expect immersive"
   },
   {
-   "id": "defaults",
+   "id": "alias-colorblindfriendly",
    "tree": "feature",
-   "env": {},
-   "note": "no display setting given: expect immersive, standard, dots, responsive"
+   "env": {
+    "THEME": "colorblindfriendly"
+   },
+   "note": "THEME alias: expect immersive + blue-orange"
+  },
+  {
+   "id": "alias-classic",
+   "tree": "feature",
+   "env": {
+    "THEME": "classic"
+   },
+   "note": "THEME alias: expect 2014"
   },
   {
    "id": "drawer-standard",
    "tree": "feature",
    "env": {
-    "PALETTE": "standard",
-    "LAYOUT": "responsive"
+    "PALETTE": "standard"
    },
+   "note": "settings drawer, display-setting groups",
    "shots": [
     "drawer"
-   ],
-   "note": "settings drawer, display-setting groups"
+   ]
   },
   {
-   "id": "drawer-colorblind",
+   "id": "drawer-blue-orange",
    "tree": "feature",
    "env": {
-    "PALETTE": "colorblind",
-    "LAYOUT": "responsive"
+    "PALETTE": "blue-orange"
    },
+   "note": "settings drawer, display-setting groups",
    "shots": [
     "drawer"
-   ],
-   "note": "settings drawer, display-setting groups"
-  },
-  {
-   "id": "alarm-reserved-standard",
-   "tree": "feature",
-   "scenario": "alarm",
-   "shots": [
-    "desktop",
-    "phone"
-   ],
-   "env": {
-    "COLOR_USE": "reserved",
-    "PALETTE": "standard",
-    "READINGS": "dots",
-    "LAYOUT": "responsive"
-   },
-   "note": "urgent low alarm active (latest reading 48 mg/dL)"
-  },
-  {
-   "id": "alarm-reserved-colorblind",
-   "tree": "feature",
-   "scenario": "alarm",
-   "shots": [
-    "desktop",
-    "phone"
-   ],
-   "env": {
-    "COLOR_USE": "reserved",
-    "PALETTE": "colorblind",
-    "READINGS": "dots",
-    "LAYOUT": "responsive"
-   },
-   "note": "urgent low alarm active (latest reading 48 mg/dL)"
+   ]
   },
   {
    "id": "alarm-immersive-standard",
    "tree": "feature",
+   "env": {
+    "THEME": "immersive",
+    "PALETTE": "standard",
+    "READINGS": "dots"
+   },
+   "note": "urgent low alarm active (latest reading 48 mg/dL)",
    "scenario": "alarm",
    "shots": [
     "desktop",
     "phone"
-   ],
-   "env": {
-    "COLOR_USE": "immersive",
-    "PALETTE": "standard",
-    "READINGS": "dots",
-    "LAYOUT": "responsive"
-   },
-   "note": "urgent low alarm active (latest reading 48 mg/dL)"
+   ]
   },
   {
-   "id": "alarm-immersive-colorblind",
+   "id": "alarm-immersive-blue-orange",
    "tree": "feature",
+   "env": {
+    "THEME": "immersive",
+    "PALETTE": "blue-orange",
+    "READINGS": "dots"
+   },
+   "note": "urgent low alarm active (latest reading 48 mg/dL)",
    "scenario": "alarm",
    "shots": [
     "desktop",
     "phone"
-   ],
+   ]
+  },
+  {
+   "id": "alarm-reserved-standard",
+   "tree": "feature",
    "env": {
-    "COLOR_USE": "immersive",
-    "PALETTE": "colorblind",
-    "READINGS": "dots",
-    "LAYOUT": "responsive"
+    "THEME": "reserved",
+    "PALETTE": "standard",
+    "READINGS": "dots"
    },
-   "note": "urgent low alarm active (latest reading 48 mg/dL)"
+   "note": "urgent low alarm active (latest reading 48 mg/dL)",
+   "scenario": "alarm",
+   "shots": [
+    "desktop",
+    "phone"
+   ]
+  },
+  {
+   "id": "alarm-reserved-blue-orange",
+   "tree": "feature",
+   "env": {
+    "THEME": "reserved",
+    "PALETTE": "blue-orange",
+    "READINGS": "dots"
+   },
+   "note": "urgent low alarm active (latest reading 48 mg/dL)",
+   "scenario": "alarm",
+   "shots": [
+    "desktop",
+    "phone"
+   ]
   }
  ]
 }

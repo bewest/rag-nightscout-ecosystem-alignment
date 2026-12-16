@@ -195,6 +195,13 @@ async function shotMain (browser, base, vp, file) {
         if (Number(st.opacity) * Number(st.fillOpacity) === 0 || Number(c.getAttribute('r')) === 0 || st.display === 'none' || st.fill === 'none' || st.fill === 'rgba(0, 0, 0, 0)') return acc;
         acc[st.fill] = (acc[st.fill] || 0) + 1; return acc;
       }, {}),
+      // urgent readings drawn as dots, and the rings (circle.urgent-cue) drawn around urgent readings: {stroke: count}
+      urgentReadings: Array.from(document.querySelectorAll('circle.entry-dot')).filter((c) => c.__data__ && c.__data__.type === 'sgv' && c.__data__.range === 'urgent').length,
+      rings: Array.from(document.querySelectorAll('circle.urgent-cue')).reduce((acc, c) => {
+        const st = getComputedStyle(c);
+        if (Number(st.opacity) === 0 || st.display === 'none' || st.stroke === 'none' || Number(c.getAttribute('r')) === 0) return acc;
+        acc[st.stroke] = (acc[st.stroke] || 0) + 1; return acc;
+      }, {}),
       traces: document.querySelectorAll('path.modern-trace').length,
       traceLabel: (document.querySelector('.modern-trace-label') || {}).textContent || null,
       htmlClass: document.documentElement.className,
@@ -236,14 +243,14 @@ function measureLine (markers) {
       distancePx: best && best.dx <= 1 ? r(Math.abs(best.y - y)) : null };
   });
 }
-// The settings drawer, scrolled to the display-setting groups (Colour use, Palette, Readings, Layout).
+// The settings drawer, scrolled to the display-setting groups (Theme, Palette, Show readings as).
 async function shotDrawer (browser, base, file) {
   return withPage(browser, 'desktop', async (page) => {
     await page.goto(base + '/', { waitUntil: 'load' });
     await page.waitForFunction(() => document.querySelectorAll('circle.entry-dot, path.modern-trace').length > 0, null, { timeout: 60000 });
     await page.locator('#drawerToggle').click();
     await page.locator('#drawer').waitFor({ state: 'visible', timeout: 15000 });
-    const group = page.locator('#drawer dt', { hasText: 'Colour use' });
+    const group = page.locator('#drawer dt', { hasText: /^Theme$/ });
     await group.waitFor({ timeout: 15000 });
     await page.waitForTimeout(800);
     // scroll the group to the top of the drawer's scrolling area, leaving room under its sticky title
@@ -254,7 +261,7 @@ async function shotDrawer (browser, base, file) {
     });
     await page.waitForTimeout(500);
     const seen = await page.evaluate(() => ({ checked: Array.from(document.querySelectorAll('#drawer input[type=radio]:checked'))
-      .filter((i) => /^(colorUse|palette|readings|layout)-browser$/.test(i.name)).map((i) => i.name.replace('-browser', '') + '=' + i.value) }));
+      .filter((i) => /^(theme|palette|readings)-browser$/.test(i.name)).map((i) => i.name.replace('-browser', '') + '=' + i.value) }));
     await page.screenshot({ path: file });
     return { seen };
   });
@@ -279,7 +286,8 @@ async function shotAlarm (browser, base, vp, file) {
     await page.waitForTimeout(2500);
     const seen = await page.evaluate(() => {
       const bg = document.querySelector('.currentBG'); const cs = bg && getComputedStyle(bg);
-      return { currentBG: bg && bg.textContent, currentBGColor: cs && cs.color, alarmClass: (document.querySelector('.alarming') || {}).className || null, htmlClass: document.documentElement.className };
+      const rings = Array.from(document.querySelectorAll('circle.urgent-cue')).reduce((acc, c) => { const s = getComputedStyle(c); acc[s.stroke] = (acc[s.stroke] || 0) + 1; return acc; }, {});
+      return { currentBG: bg && bg.textContent, currentBGColor: cs && cs.color, alarmClass: (document.querySelector('.alarming') || {}).className || null, htmlClass: document.documentElement.className, rings };
     });
     await page.screenshot({ path: file });
     return { seen };
