@@ -166,6 +166,20 @@ Decided 2026-12-16:
   `colorblindfriendly` to `immersive` with `blue-orange`; `classic` is an alias for `2014`.
 - **`2014`** is the original Classic page, as 15.0.9's built-in theme draws it.
 - **The urgent ring applies under every palette.**
+- **Two more palettes in the same PR:** `high-contrast` (low vision: every dashboard colour at least
+  7:1, states apart by lightness) and `teal-violet` (blue-yellow colour blindness: outside target and
+  urgent apart by hue, where `blue-orange` separates them mostly by lightness). Palette list:
+  standard, blue-orange, high-contrast, teal-violet.
+- **Blue-orange report shades are changed** so outside target and urgent are apart under red-green
+  colour blindness on the white report (the first shades measured ΔE00 0.8 apart under protanopia).
+- **The finger-stick BG check marker follows the theme and palette:** grey under Reserved and 2014,
+  range-coloured under Immersive, keeping its larger white-ringed shape.
+- **Reading dots are sized by the spacing between readings** (responsive themes; 2014 keeps its
+  sizes). Calibration by the maintainer, scaling today's dots in a live browser: 1.5× "looks nice",
+  1.68× "reads easily", 2–3× "slightly too chunky". Rule: diameter = clamp(6.5 + 0.3 × (pitch − 10),
+  6.5, 13) px while readings are separate, tapering to 4.5 px as readings merge (pitch 4.5 → 2.5 px).
+  Desktop 3 h ≈ 13 px (≈ 18–20 arcminutes at 60 cm); phone 3 h 6.5 px (≈ 10–11 arcminutes at 35 cm,
+  below the usual 16-arcminute symbol minimum: a candidate for a formative usability check).
 
 Open:
 
@@ -187,10 +201,12 @@ Open:
 
 ### Future work
 
-- **`PALETTE=high-contrast`**, for low vision: the strongest contrast against the background for
-  every mark, line and text, with alarm states carried by shape and label as well as colour. It is
-  a new value of the same setting, so nothing else changes shape. Measured against WCAG 2.2 1.4.3
-  enhanced contrast (1.4.6, 7:1) where text is coloured.
-- A tritanopia-oriented palette, if users ask; `blue-orange` relies mostly on lightness there, and
-  the ring covers urgent readings.
+- **Formative usability evaluation of dot size and palettes** (IEC 62366 style): a few participants,
+  including people with low vision and colour-vision differences, phone and desktop at realistic
+  glance distance, tasks such as "find the last low" and "which range is this reading", timed and
+  scored across candidate sizes. The phone floor is the first question.
 - Translations for the drawer labels.
+- Other treatment markers (beyond the finger-stick check) following the palette.
+
+`PALETTE=high-contrast` and a blue-yellow (tritan) palette, listed here on 2026-12-16, moved into the
+PR the same day (§5).
