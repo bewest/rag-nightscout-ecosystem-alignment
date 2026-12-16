@@ -157,8 +157,13 @@ clause says otherwise; single-site MongoDB behaviour is unchanged. Each contract
    the heartbeat. There is no per-process socket cap; each disconnect carries a cause code and a counter, sockets have
    an authorization deadline, and flood control belongs at the edge.
 8. **Alarms** are idempotent by content (digest, input checkpoint, identity) and repeat on the single-site heartbeat
-   clock. An ack or snooze suppresses tenant-wide and keeps the original absolute expiry: repeats are ignored, not used
-   to extend it. Notification requests are durable and retried.
+   clock. Acks and snoozes follow the single-site alarm model (`lib/notifications.js` from `official/dev` #8976): a
+   snooze covers its level, group and direction, so a high never snoozes a low; an ack must match the active alarm and
+   is bounded by that alarm's configured snooze choices; an urgent ack extends the same direction's warning snooze to
+   its own expiry, never shortening it; plugin and treatment snoozes keep their own timer. An ack suppresses
+   tenant-wide through the persisted producer state; a repeated ack of a snoozed alarm is ignored, not used to extend
+   it. The single-site shared MongoDB snoozes (`ALARM_SNOOZE_SHARING`) do not apply. Producer state in an earlier
+   shape is reset (maintainer, 2026-12-16). Notification requests are durable and retried.
 9. **Restore:** a change of restore generation empties the realtime cell and forces a full window re-read (current
    code kept, read-derived: `lib/server/realtime/runtime.js:248-252` on core `38be3da67e`).
 10. **Clinical deadline:** an accepted input has durable evaluator output within 120 s of acceptance (C5(1)).
