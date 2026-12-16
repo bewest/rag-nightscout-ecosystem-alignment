@@ -1,8 +1,7 @@
 # Nightscout 16.0.0 - release notes (DRAFT)
 
 **Draft for maintainer review, 2026-12-16.** The single-tenant 16.0.0
-candidate is `168837929` on `dev`; these notes also cover the ten changes
-merged after it (`dev` `66df81dc4`). The published release is **v15.0.9**.
+candidate is `04b9e2cf4` on `dev`. The published release is **v15.0.9**.
 The security fixes are merged on `dev`; final acceptance and staging review remain open.
 [Candidate and what merged into it](contents.md#candidate)
 
