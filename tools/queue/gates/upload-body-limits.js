@@ -39,14 +39,20 @@ function source (file) {
 
 const USES_LIMITS = /bodyParser\.json\(\{\s*limit:\s*require\('\.\.\/\.\.\/middleware\/body-limits'\)\(env\)\.upload\s*\}\)/;
 
+// The shared form (#8943): lib/middleware/index.js builds uploadJsonParser
+// from body-limits and the route uses wares.uploadJsonParser.
+const SHARED_PARSER = /uploadJsonParser:\s*wares\.bodyParser\.json\(\{\s*limit:\s*require\('\.\/body-limits'\)\(env\)\.upload\s*\}\)/;
+const USES_SHARED = /api\.use\(wares\.uploadJsonParser\)/;
+
 function routesUseLimits (routes) {
   const limits = source('lib/middleware/body-limits.js');
+  const shared = SHARED_PARSER.test(source('lib/middleware/index.js') || '');
   check(limits && /DEFAULT_UPLOAD = 50 \* 1024 \* 1024/.test(limits) && /UPLOAD_BODY_LIMIT/.test(limits),
     'lib/middleware/body-limits.js exists, reads UPLOAD_BODY_LIMIT, default 50mb');
   for (const route of routes) {
     const file = `lib/api/${route}/index.js`;
     const text = source(file) || '';
-    check(USES_LIMITS.test(text), `${file} JSON parser limit comes from body-limits`);
+    check(USES_LIMITS.test(text) || (shared && USES_SHARED.test(text)), `${file} JSON parser limit comes from body-limits`);
     check(!/api\.use\(wares\.jsonParser\)/.test(text), `${file} does not use the 1 MB shared jsonParser`);
   }
 }

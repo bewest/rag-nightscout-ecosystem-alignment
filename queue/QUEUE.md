@@ -31,23 +31,23 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 
 | | count |
 |---|---|
-| items | 456 |
-| runnable gates | 462 |
-| explicit `no-gate:` markers | 451 |
+| items | 458 |
+| runnable gates | 474 |
+| explicit `no-gate:` markers | 453 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 451 of the 913 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 453 of the 927 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 94 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, BFQ-242, BFQ-243, BFQ-244, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-DS-HISTORY, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, MT-R6-D1, MT-R6-D2, MT-R6-SCALING, MT-R6-MEASUREMENT-FOLLOWUP |
+| `not-started` | 92 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, BFQ-244, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-DS-HISTORY, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, MT-R6-D1, MT-R6-D2, MT-R6-SCALING, MT-R6-MEASUREMENT-FOLLOWUP |
 | `in-progress` | 44 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, ARCH-SEAM-CONTRACT, ARCH-SEAM-COMPOSE, ARCH-SEAM-CONSOLIDATE, ST-VIEWS-PROFILE, ARCH-DERIVED-FRAME, MT-ENDPOINT-TRANSPORT, MT-API-FIXED-ROSTER, DEPLOY-TREE-HOME, DEPLOY-VAULT-AGENT, MT-BENCH-BASELINE, MT-REALTIME-SHARDING, MT-SCALE-UNBOUND, MT-EVALUATOR-PARTITION, DEPLOY-K8S-BINDING, MT-CAPACITY-FIXES, MT-TENANT-REGISTRY, MT-TENANT-LIVE-ADD, MT-REALTIME-SOCKET-CAP, MT-AUTHZ-COST, MT-D6-SLOT-READER, BFQ-247, LMOVE-CRED-IMPORT, LMOVE-CONTROLLER, LMOVE-COMPARATOR, LMOVE-EDGE-REF, LMOVE-SETTINGS, LMOVE-VENDOR-SOURCES, MT-R4-EV-FRAME, MT-R4-EV-DS-COPY, MT-R4-EV-SWITCHES, MT-R5-DELTA, MT-R5-K5-HARNESS |
 | `gate-not-met` | 4 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR, BFQ-248 |
-| `ready-to-push` | 8 | WS-LAB, BFQ-241, BFQ-246, ADV-SOCKET-READONLY, ADV-STATUS-SECRETS, ADV-SOCKET-AUTHORITY, ADV-DDATA-SCOPE, ADV-PUSHOVER-LOGS |
-| `blocked` | 14 | T31-REM, T33-REM, A7A-GATE, ID-VALIDATE, ID-V1-LOOKUP, BFQ-72, BFQ-52, BFQ-66, BFQ-154, BFQ-161, BFQ-164, BFQ-245, MT-R5-K5, MT-R5-PAID-3K |
+| `ready-to-push` | 2 | WS-LAB, BFQ-246 |
+| `blocked` | 11 | T31-REM, T33-REM, A7A-GATE, ID-VALIDATE, ID-V1-LOOKUP, BFQ-52, BFQ-66, BFQ-154, BFQ-164, MT-R5-K5, MT-R5-PAID-3K |
 | `in-flight-upstream` | 24 | LOOP-UPSTREAM-CARB-EDIT, MT-OIDC-NATIVE, MT-M6A-JOIN, MT-M6B-JOIN, MT-OIDC-SINGLE-PROVISION, MT-OWNERSHIP-OPS, MT-ADMIN-ROLE-OWNERSHIP, MT-ROOT-ADMIN-PARITY, MT-INTERNAL-LISTENER, MT-ACTIVITY-ELIGIBILITY, MT-EXPORT-EXPIRY, MT-ADMIN-LIFECYCLE-FIT, MT-CONSUMER-STALE-RESELECT, MT-TENANT-EXTENDED-SETTINGS, MT-BATCH-JOIN-1110, MT-OWNER-LAST-GUARD, MT-KEY-RETENTION, MT-VAULT-TOKEN-FILE, MT-POOL-PRIMITIVE, MT-CONNECTOR-REVERSE, MT-PERF-DB, MT-PERF-REALTIME, MT-PERF-EVALUATOR, MT-EVAL-COST |
-| `merged-upstream` | 86 | BFQ-177, RT-D3-SUITE, RT-REBASE, RT-TEST-TIERS, RT-CI-DIAGONAL, RT-CI-WEBKIT-REPORTS, RT-CI-FLAKES-8DBB60C2, RT-BOOT-INDEX-AWAIT, RT-CONNECT-TEARDOWN, RT-1, RT-2, RT-3, RT-5, ID-SIMPLE-MATCH, BFQ-09, WRITE-CONTRACT, ARCH-8854, WC-STEP-PATCH, ID-FIRST-MATCH, BFQ-46, BFQ-92, BFQ-93, BFQ-158, RT-CONNECT-PIN-CUTS, RT-NODE-FLOOR-TESTED, BFQ-137, BFQ-145, RT-PR-8730, BFQ-152, BFQ-156, BFQ-157, BFQ-159, BFQ-160, BFQ-163, BFQ-165, BFQ-166, BFQ-167, BFQ-169, BFQ-170, BFQ-172, BFQ-173, BFQ-174, BFQ-176, BFQ-179, BFQ-180, BFQ-182, BFQ-183, BFQ-185, BFQ-186, BFQ-190, BFQ-201, BFQ-202, BFQ-203, BFQ-204, BFQ-205, BFQ-206, BFQ-207, BFQ-209, BFQ-211, BFQ-213, BFQ-214, BFQ-217, BFQ-223, BFQ-224, BFQ-225, BFQ-226, BFQ-219, BFQ-220, BFQ-221, BFQ-222, BFQ-192, BFQ-193, BFQ-194, BFQ-200, BFQ-195, MOD-WRITE-VALIDATION, ST-FILTER-READS, ST-WRITES, ST-COUNT-ONEPATH, PLAT-ENTRY, PLAT-SERVE, DEV-LINT-OVERLAY-REGEX, UI-DRAWER-RESIZE, UI-STALE-SECRET-HASH, BFQ-227, RT-CI-FIXTURES-8896 |
+| `merged-upstream` | 99 | BFQ-177, RT-D3-SUITE, RT-REBASE, RT-TEST-TIERS, RT-CI-DIAGONAL, RT-CI-WEBKIT-REPORTS, RT-CI-FLAKES-8DBB60C2, RT-BOOT-INDEX-AWAIT, RT-CONNECT-TEARDOWN, RT-1, RT-2, RT-3, RT-5, ID-SIMPLE-MATCH, BFQ-09, WRITE-CONTRACT, ARCH-8854, WC-STEP-PATCH, ID-FIRST-MATCH, BFQ-72, BFQ-46, BFQ-92, BFQ-93, BFQ-158, RT-CONNECT-PIN-CUTS, RT-NODE-FLOOR-TESTED, BFQ-137, BFQ-145, RT-PR-8730, BFQ-152, BFQ-156, BFQ-157, BFQ-159, BFQ-160, BFQ-161, BFQ-163, BFQ-165, BFQ-166, BFQ-167, BFQ-169, BFQ-170, BFQ-172, BFQ-173, BFQ-174, BFQ-176, BFQ-179, BFQ-180, BFQ-182, BFQ-183, BFQ-185, BFQ-186, BFQ-190, BFQ-201, BFQ-202, BFQ-203, BFQ-204, BFQ-205, BFQ-206, BFQ-207, BFQ-209, BFQ-211, BFQ-213, BFQ-214, BFQ-217, BFQ-223, BFQ-224, BFQ-225, BFQ-226, BFQ-219, BFQ-220, BFQ-221, BFQ-222, BFQ-192, BFQ-193, BFQ-194, BFQ-200, BFQ-195, MOD-WRITE-VALIDATION, ST-FILTER-READS, ST-WRITES, ST-COUNT-ONEPATH, PLAT-ENTRY, PLAT-SERVE, DEV-LINT-OVERLAY-REGEX, UI-DRAWER-RESIZE, UI-STALE-SECRET-HASH, BFQ-227, RT-CI-FIXTURES-8896, BFQ-241, BFQ-242, BFQ-243, BFQ-245, ADV-SOCKET-READONLY, ADV-STATUS-SECRETS, ADV-SOCKET-AUTHORITY, ADV-DDATA-SCOPE, ADV-PUSHOVER-LOGS, BFQ-258, BFQ-259 |
 | `released` | 93 | P0-A, P0-B, P0-C, P0-J, P0-C-REMEDIATE, P0-D, P0-E, P0-F, P0-G, P0-H, P0-I, P0-K, P0-CONNECT-ROLE, BFQ-91, P0-PIN, P0-LOCK, P0-PUBLISH, P0-T01, RT-COUNT0, RT-MONGO-FLOOR, RT-COUNT-COMPAT, RT-TRUST-ONE-SOURCE, RT-LOOP-REMOTE-ADDRESS, RT-0, RT-4, BFQ-10, BFQ-04, BFQ-69, BFQ-40, BFQ-87, BFQ-47, BFQ-90, BFQ-94, FU-RESIDUALS, ADV-RETRO, ADV-ALARM, BF2-AUTH, BF2-BACKPORT, BF2-OPS, BFQ-103, BFQ-106, BFQ-107, BFQ-108, BFQ-97, BFQ-98, BFQ-99, BFQ-100, BFQ-101, BFQ-102, BFQ-109, BFQ-110, BFQ-111, BFQ-112, BFQ-113, BFQ-115, BFQ-116, BFQ-117, BFQ-114, RT-PR-8419, RT-PR-8530, BFQ-118, BFQ-119, BFQ-120, BFQ-121, BFQ-122, BFQ-123, BFQ-124, BFQ-125, BFQ-126, BFQ-127, BFQ-128, BFQ-136, BFQ-80, BFQ-147, RT-PR-8778, RT-PR-8788, RT-PR-8790, BFQ-151, BFQ-73, BFQ-153, BFQ-155, BFQ-CONFIG-DOCS, BFQ-162, BFQ-168, RT-PR-8815, RT-PR-8781, BFQ-134, BFQ-129, BFQ-130, BFQ-131, BFQ-133, BFQ-142, BFQ-146 |
 | `needs-decision` | 7 | BFQ-ENV, BFQ-95, ADV-XSS-META, ADV-CONFIG, DEPENDABOT-CONFIG, MOD-WRITE-VALIDATION-READ, MOD-UNITS-CANONICAL |
 | `done` | 49 | TEN-LAB, P0-TAG, T30-SCHEMA-CRED, MIG-VV, T30-ORY-PROOF, ID-DUP-MEASURE, DOC-VIEWS, DOC-LINKS, RT-SOAK, DOCS-TESTFLIGHT-APPLE, DOCS-REMOTE-PATHS, DOCS-DATA-RIGHTS-LAW, DOCS-VENDOR-FACTS, DOCS-REMOTE-FOLLOWUP, DOCS-INTEROP-MATRIX, DOCS-G7-SLOTS, DOCS-RECORD-IDENTITY, LOOP-ID-RECORDS, SCHEMA-REG-EXT, SPEC-REG-NEGOTIATE, SPEC-REG-DECISIONS, SPEC-REG-INSTANCE, SPEC-REG-QUIRKS, SPEC-REG-AMEND, SPEC-REG-AMEND-2, SPEC-REG-COMMANDS, SPEC-STPA-PLATFORM, SPEC-PLANS, SPEC-COMPAT-APPS, SPEC-DEV-GUIDES, SPEC-CMD-DELIVERY, LAB-HUB-ACTIVE-STATE, LOOP-ID-REPLY, LOOP-ID-V3-IMMUTABLE, SPEC-ID, SPEC-REGISTRATION, SPEC-STATE-INTENT, SPEC-SYNC-TRANSPORT, SPEC-AUTHORITY, SPEC-RECORDS, SPEC-ACTIVE-STATE, SCHEMA-INTENT-GAPS, QC-MATRIX-WIRE-ATTRIBUTION, M4-CLIENT-LAB, MT-DOC-DEPLOY, MT-DOC-REALTIME, MT-DOC-SQL, MT-CONNECTOR-SYNC, CONVERGE-RULES |
@@ -180,6 +180,8 @@ The register's `§1` vs `§1b` distinction, carried as `ships_to_operators_today
 - **ADV-SOCKET-AUTHORITY** adv/l2-1600 - sockets act on current permission; close at exp and on revocation (BF-252, GHSA-5hph, GHSA-2v64)
 - **ADV-DDATA-SCOPE** adv/ddata-1600 - /api/v2/ddata withholds collections the caller cannot read (BF-253, GHSA-pr23)
 - **ADV-PUSHOVER-LOGS** adv/l5-1600 - Pushover receipts and recipient keys kept out of server logs (BF-254, GHSA-qf7p)
+- **BFQ-258** BF-258 - a secret or token that is not text is a failed sign-in, not a thrown exception
+- **BFQ-259** BF-259 - authorization.resolve without a client address calls back only when given a callback
 - **CONVERGE-RULES** Storage backend rules converge: failed activity DELETE answered, only stored writes announced, device-status errors kept (BF-255, BF-256, BF-257)
 
 ---
@@ -2859,7 +2861,7 @@ that costs.
 
 ## Open backfix-register entries
 
-`parcel: register-open` &mdash; 178 items
+`parcel: register-open` &mdash; 180 items
 
 The §1 / §1b distinction is preserved in `ships_to_operators_today`. That
 distinction is the only thing that makes the register mean anything - widening
@@ -2886,7 +2888,7 @@ distinction is the only thing that makes the register mean anything - widening
 | `BFQ-CAP01` | CAP-01 - Nightscout cannot be served from a sub-path | `not-started` | `-` | minor | 0 run + 1 no-gate |
 | `BFQ-69` | BF-69 - the Bolus Wizard quick-pick chooser is built once, from nothing | `released` | `bf3/quickpick-rebuild` | patch | 3 run + 1 no-gate |
 | `BFQ-71` | BF-71 - any dateString key drops the default date window, and the window is not a control | `closed` | `-` | patch | 2 run + 2 no-gate |
-| `BFQ-72` | BF-72 - an unauthenticated $regex can spend minutes of database CPU | `blocked` | `adv/r3gv-1600-dev` | minor | 1 run + 3 no-gate |
+| `BFQ-72` | BF-72 - an unauthenticated $regex can spend minutes of database CPU | `merged-upstream` | `fix/16-query-limits` | minor | 2 run + 3 no-gate |
 | `BFQ-40` | BF-40 - $exists is not read as a boolean on dev; fixed by bf/coercion | `released` | `-` | minor | 1 run |
 | `BFQ-41` | BF-41 - a reading dated ahead of the clock silences the stale-data alarm (closed, does not reproduce) | `closed` | `-` | n/a | 1 run + 1 no-gate |
 | `BFQ-87` | BF-87 - the root qs override holds the connector below its range and pins the server's query parser | `released` | `bf/qs-6.16` | patch | 3 run + 1 no-gate |
@@ -2956,7 +2958,7 @@ distinction is the only thing that makes the register mean anything - widening
 | `BFQ-157` | BF-157 - a treatment's glucose bubble is placed as mg/dL when its units are spelled mmol/L | `merged-upstream` | `bf/treatment-bubble-units` | patch | 1 run + 1 no-gate |
 | `BFQ-159` | BF-159 - the main page sometimes leaves for the Profile Editor while a profile exists, without the token | `merged-upstream` | `bf/16.0.0-client-alarms` | patch | 1 run + 1 no-gate |
 | `BFQ-160` | BF-160 - the clock designer's link target is written with curly quotes | `merged-upstream` | `bf/16.0.0-client-alarms` | patch | 1 run + 1 no-gate |
-| `BFQ-161` | BF-161 - braces 3.0.3 (direct dependency) is inside a stack-exhaustion advisory with no fixed release, reachable from the entries pattern routes | `blocked` | `adv/phrf-1600-dev` | patch | 1 run + 1 no-gate |
+| `BFQ-161` | BF-161 - braces 3.0.3 (direct dependency) is inside a stack-exhaustion advisory with no fixed release, reachable from the entries pattern routes | `merged-upstream` | `fix/16-query-limits` | patch | 1 run + 1 no-gate |
 | `BFQ-162` | BF-162 - an explicit TRUST_PROXY address list reaches proxy-addr 2.0.7, inside a critical advisory fixed in 2.0.8 | `released` | `bf/proxy-addr-2.0.8` | patch | 0 run + 1 no-gate |
 | `BFQ-163` | BF-163 - compression 1.8.1 (every response) is inside a high memory-leak advisory fixed in 1.8.2 | `merged-upstream` | `deps/16.0.0-security-refresh` | patch | 1 run + 1 no-gate |
 | `BFQ-164` | BF-164 - writes outside API v3 never reach the v3 storage socket | `blocked` | `-` | minor | 0 run + 1 no-gate |
@@ -3031,19 +3033,21 @@ distinction is the only thing that makes the register mean anything - widening
 | `BFQ-142` | BF-142 - API v3 DELETE answers 404 for a record whose stored identifier is 0 or an array, which v3 GET returns under its _id | `released` | `bf/api3-delete-nonstring-identifier` | patch | 1 run + 1 no-gate |
 | `BFQ-146` | BF-146 - API v3 treatments are held in the server's memory without mills: a late or edited v3 record is left out of IOB and COB, and the treatments fall out of time order (merged for 15.0.9, #8784) | `released` | `bf/api3-cache-derived-fields` | patch | 1 run + 2 no-gate |
 | `BFQ-227` | BF-227 - a late or repeated Pushover receipt callback answers 500 | `merged-upstream` | `official/dev` | patch | 1 run + 1 no-gate |
-| `BFQ-241` | BF-241 - one upload limit, UPLOAD_BODY_LIMIT, for entries, treatments and device status | `ready-to-push` | `claude/upload-body-limit-20261121` | minor | 1 run + 1 no-gate |
-| `BFQ-242` | BF-242 - notifications router parsers cap activity and food uploads at 100 KB | `not-started` | `none` | patch | 1 run |
-| `BFQ-243` | BF-243 - with SECURE_CSP=true the CSP report parser refuses API uploads over 100 KB | `not-started` | `none` | patch | 1 run |
+| `BFQ-241` | BF-241 - one upload limit, UPLOAD_BODY_LIMIT, for entries, treatments and device status | `merged-upstream` | `codex/v16-upload-limits` | minor | 2 run + 1 no-gate |
+| `BFQ-242` | BF-242 - notifications router parsers cap activity and food uploads at 100 KB | `merged-upstream` | `codex/v16-upload-limits` | patch | 2 run |
+| `BFQ-243` | BF-243 - with SECURE_CSP=true the CSP report parser refuses API uploads over 100 KB | `merged-upstream` | `codex/v16-upload-limits` | patch | 2 run |
 | `BFQ-244` | BF-244 - API v3 answers 500 for oversized or malformed request bodies | `not-started` | `none` | patch | 1 run |
-| `BFQ-245` | BF-245 - profile and food uploads capped at 1 MB; bring them under UPLOAD_BODY_LIMIT | `blocked` | `none` | minor | 1 run |
+| `BFQ-245` | BF-245 - profile and food uploads capped at 1 MB; bring them under UPLOAD_BODY_LIMIT | `merged-upstream` | `fix/16-profile-food-upload-limit` | minor | 2 run |
 | `BFQ-246` | BF-246 - linear mergeProcessSort in the shared dataloader (16.0.0) | `ready-to-push` | `claude/bf-246-dataloader-merge-linear` | patch | 1 run |
 | `BFQ-248` | BF-248 - API v3 history continuation keeps records that share the page boundary's stamp | `gate-not-met` | `codex/v3-history-continuation-20261124` | patch | 1 run |
 | `BFQ-247` | BF-247 - preserve treatment history across parallel read orders | `in-progress` | `codex/shared-loader-order-20261123` | patch | 1 run |
-| `ADV-SOCKET-READONLY` | adv/qc7h-1600 - socket update, unset and remove honour the read-only flag (BF-250, GHSA-qc7h) | `ready-to-push` | `adv/qc7h-1600` | patch | 0 run + 1 no-gate |
-| `ADV-STATUS-SECRETS` | adv/secrets-1600 - websocket status filters settings as REST does (BF-251, GHSA-9f89, GHSA-2cmq) | `ready-to-push` | `adv/secrets-1600` | patch | 0 run + 1 no-gate |
-| `ADV-SOCKET-AUTHORITY` | adv/l2-1600 - sockets act on current permission; close at exp and on revocation (BF-252, GHSA-5hph, GHSA-2v64) | `ready-to-push` | `adv/l2-1600` | minor | 0 run + 1 no-gate |
-| `ADV-DDATA-SCOPE` | adv/ddata-1600 - /api/v2/ddata withholds collections the caller cannot read (BF-253, GHSA-pr23) | `ready-to-push` | `adv/ddata-1600` | patch | 0 run + 1 no-gate |
-| `ADV-PUSHOVER-LOGS` | adv/l5-1600 - Pushover receipts and recipient keys kept out of server logs (BF-254, GHSA-qf7p) | `ready-to-push` | `adv/l5-1600` | patch | 0 run + 1 no-gate |
+| `ADV-SOCKET-READONLY` | adv/qc7h-1600 - socket update, unset and remove honour the read-only flag (BF-250, GHSA-qc7h) | `merged-upstream` | `fix/16-socket-auth` | patch | 1 run + 1 no-gate |
+| `ADV-STATUS-SECRETS` | adv/secrets-1600 - websocket status filters settings as REST does (BF-251, GHSA-9f89, GHSA-2cmq) | `merged-upstream` | `fix/16-socket-auth` | patch | 1 run + 1 no-gate |
+| `ADV-SOCKET-AUTHORITY` | adv/l2-1600 - sockets act on current permission; close at exp and on revocation (BF-252, GHSA-5hph, GHSA-2v64) | `merged-upstream` | `fix/16-socket-auth` | minor | 1 run + 1 no-gate |
+| `ADV-DDATA-SCOPE` | adv/ddata-1600 - /api/v2/ddata withholds collections the caller cannot read (BF-253, GHSA-pr23) | `merged-upstream` | `fix/16-socket-auth` | patch | 1 run + 1 no-gate |
+| `ADV-PUSHOVER-LOGS` | adv/l5-1600 - Pushover receipts and recipient keys kept out of server logs (BF-254, GHSA-qf7p) | `merged-upstream` | `fix/16-socket-auth` | patch | 1 run + 1 no-gate |
+| `BFQ-258` | BF-258 - a secret or token that is not text is a failed sign-in, not a thrown exception | `merged-upstream` | `fix/16-socket-auth` | patch | 1 run + 1 no-gate |
+| `BFQ-259` | BF-259 - authorization.resolve without a client address calls back only when given a callback | `merged-upstream` | `fix/16-socket-auth` | patch | 1 run + 1 no-gate |
 | `CONVERGE-RULES` | Storage backend rules converge: failed activity DELETE answered, only stored writes announced, device-status errors kept (BF-255, BF-256, BF-257) | `done` | `claude/converge-rules-20261207` | patch | 0 run + 1 no-gate |
 
 ### `BFQ-91` &mdash; BF-91 - connector capture mode cannot find trace-axios for two sources
@@ -3654,9 +3658,9 @@ distinction is the only thing that makes the register mean anything - widening
 
 | | |
 |---|---|
-| state (claimed) | `blocked` |
+| state (claimed) | `merged-upstream` |
 | repo | `cgm-remote-monitor` |
-| branch | `adv/r3gv-1600-dev` |
+| branch | `fix/16-query-limits` |
 | base | `official/dev@7abe1cf6` |
 | worktree | `externals/work/crm-ghsa-r3gv-dev` |
 | semver | `minor` |
@@ -3672,6 +3676,8 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
+- `[static]` `git -C externals/cgm-remote-monitor-official merge-base --is-ancestor eb7188dc4d4dab456ac78d0c454f613a83a1184b official/dev`
+  - official/dev contains the BF-72 query-limits series (head eb7188dc4, merged 2026-12-16 as 12b8c9737 in #8955)
 - `[static]` `node tools/queue/gates/bf72-regex-operand-bounded.js`
   - Asserts that some bound on the $regex operand exists on the v1 read path - a length cap, a required literal prefix, a complexity rejection or a linear-time engine - without prescribing which. FAILS today, by design. Its first finding is the control: $regex must be reachable for the finding to exist, so a future change that refused the operator outright flips the control rather than passing silently. Non-vacuity proven both directions on 2026-09-21 against the scratch ref tmp/bf72-vacuity-probe. The detector is line-scoped and name-based, because the natural site for a fix is over a thousand characters from the accept-set literal and a proximity-based detector did not flip under the same ablation.
 - **NO GATE** &mdash; The timing measurement is deliberately not in this repository; the static gate above is the cheaper half of the evidence, not the finding. Recording the timing measurement here would mean recording the patterns, and this repository is public while the defect is live on the shipping release (the same constraint as BF-70). Held outside version control at externals/work/crm-advisory/tmp/bf72-regex-cpu.js with its README. Reproduced 2026-09-21 on dev 59430336, 20 000 seeded entries, mongod 7.0.43: control 22 ms, benign anchored prefix 29 ms, three adversarial patterns 60 s / 65 s / 71 s, stable across two runs.
@@ -3682,7 +3688,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** Current 2026-11-01: BLOCKED, private. The retained private fix contains public dev 61eb3733; combined focused validation with BF-161 passed 402 tests, lint and tier checks. Full-suite MongoDB validation is inconclusive and private PR creation was rejected for an invalid base. No security merge or publication. Older branch/gate evidence below is historical, not current readiness. See docs/10-domain/nightscout-rc-readiness-2026-11-01.md. 2026-10-27, later: pushed by the maintainer to the private fork as bf/regex-limits a9da33ff (a fast-forward from f64f78c4). No fork PR opened yet. 2026-10-27, after #8861, #8863 and #8870 merged: dev merged into the fork branch (f64f78c4, already on the fork) as adv/r3gv-1600-dev a9da33ff (externals/work/crm-ghsa-r3gv-dev), local, a fast-forward of the fork's bf/regex-limits. First dev 9668b179 (9ab6c705): the seven conflicts resolved as on the candidate; the merge equals the tested candidate merge plus dev's later changes. Then dev 7abe1cf6 (#8870, one count path): the fix's read time limit carried onto the single count path. Node 22.23.4, MongoDB 8.0.34 at a9da33ff: npm test 4776 passing, 0 failing, 3 pending; test:all 5104 passing, 0 failing, 3 pending; removing the limit from the count path fails the count test; the gate passes on the branch and fails on official/dev. 2026-10-27, later: for the 16.0.0 entry bar (maintainer, 2026-10-27), the fix is also merged onto the candidate cand/with d6ba8e18 (dev 2dc0c1bc + #8859, #8861, #8863 and the count commit) as adv/r3gv-1600-cand 87335351 (externals/work/crm-ghsa-r3gv-cand), local only. Seven files conflicted where the slices move the v1 reads onto the storage interface; the fix's read time limit now travels through that interface, including the slices' new count path, which had none. One slice test needed the fix's refusal expected. Node 22.23.4, MongoDB 8.0.34: npm test 4765 passing, 0 failing, 3 pending; test:all 5093 passing, 0 failing, 3 pending; the gate passes on the merge and fails on cand/with. Removing the limit from either path fails the matching test. The recorded slices re-merge onto dev 94899828 has the same non-CI tree, so this merge stands; adv/r3gv-1600 stays the push to the fork until the slices land. 2026-10-27: dev 8dbb60c2 merged into the fork head 532d7d7a as f64f78c4 on adv/r3gv-1600 (externals/work/crm- ghsa-r3gv-1600), eight conflicting files resolved; a fast-forward of the fork branch, not pushed. Node 22.23.4, MongoDB 5.0.33: npm test 4558 passing, 0 failing, 3 pending; test:all 4886 passing, 0 failing, 3 pending (integration record R17). The gate passes on the branch (BF72_REF=adv/r3gv-1600). 2026-10-25: rebased onto dev b29f1bf7; head 532d7d7a on a branch of the advisory's private fork. Decision (maintainer): 16.0.0 only, no 15.0.x backport. Mechanism only in this repository. 2026-10-21, later still: pushed by the maintainer to the private fork of GHSA-r3gv as bf/regex-limits 1833ab00. No pull request is open inside the fork yet; opening it is the next step, and the fix is published with the release that carries it. Not in the public repository, so pr is empty. The static gate below reads official/dev and stays red until the fix is merged there. 2026-10-21, later (maintainer): both decisions made. Fix shape (c), chosen by the rule that every intended use must keep working (the uses in the maintainer's public gist dbe590ab "Get one day data out of Nightscout": /times and /slice brace globs, created_at bounds, /echo/): a 512-character length cap on every pattern and a 5 s time limit on every query whose filter holds a regex, generated ones included; the refusal heuristic only for caller-written $regex, /x/ and v3 re, and only with QUERY_REGEX_REFUSE_UNSAFE=true (default off; the name may be revisited as the release candidate matures). Shape (a) was ruled out: it refuses patterns the /times and /slice generator builds. Head 1833ab00 (9cbf6615 plus the shape commit), full suite 3646/0/4 against dev 3569/0/4, semver minor. Route: the private fork of the advisory this item answers (GHSA-r3gv), pushed now; the original author of the regex-limit commits is asked to rebuild the tests' hostile inputs in code before anything is published. 2026-10-21: bf/regex- limits 9cbf6615 = merge of dev 04d435eb into d359f00b; full suite 3599/0/4; not pushed; semver minor. 15.0.9 is released and RT-0 is removed from blocks_on; what it waits on now is two maintainer decisions, not an item. (1) The fix shape: keep the pattern-refusal heuristic, or a length cap plus the time limit only, or the heuristic behind a flag; the 503 status at the time limit; the 5 s / 30 s defaults. (2) Disclosure: the branch's tracked tests contain literal costly inputs, so it cannot go to a public PR as it stands; the private advisory-fork route is recommended, and the choice is the maintainer's. 2026-10-02 (maintainer): DEFERRED until after 15.0.9; not in RT-0's blocks_on. Branch bf/regex-limits d359f00b (on dev 25fc41d9, not pushed): the private candidate fix, followed by /times and /slice, 400 for a refused pattern, 503 at the time limit, v1 and v3, no driver text) and d359f00b (/count). Full suite 3562/0/4 against dev 3532/0/4; the new tests fail on dev's files and on the initial patch alone. No known client sends $regex or v3 re; the patterns Nightscout's Reports page and oref0 send pass the check. Adds safe-regex 2.1.1 (MIT). Time limit checked on MongoDB 4.4.24 and 7.0.43. Not covered: deletes with a regex filter. PR body draft held privately. 2026-10-02 (maintainer): start the adoption branch for after 15.0.9. bf/regex-limits off dev 25fc41d9 in externals/work/crm-bf72, being prepared from the private candidate fix with adjustments (time-limit errors answered without driver text; server-built regexes not refused), after a check of which clients send regex filters. Not pushed. Covers GHSA-47gq (API v3 re) as well. 2026-10-02: a candidate fix exists in the private fork of GHSA-r3gv (private candidate from 2026-09-23 and 2026-10-02, on v15.0.8 92d08342, not on dev): a pattern check through the safe-regex package (length 512, two nested- quantifier heuristics) on v1 $regex, v1 regex shorthand and v3 re, answered 400, plus maxTimeMS on cursors whose query has a regex (5 s for caller filters, 30 s for server ones; settable by environment). It needs a rebase onto dev (query.js changed under it: operator allowlist, BF-108) and a check of which clients send regex filters, since the heuristic refuses patterns rather than bounding them. 2026-10-01: API v3's re filter operator is the same class (reported privately 2026-09-28); measured directly on mongod 7.0.43, one count over 20 000 documents of backtracking-prone text took 49.6 s, 9 ms on short text. Any fix here (for example a server-side time limit on find queries) should cover both APIs. After 15.0.9. Open on 15.0.8 and on dev (bf72-regex-operand-bounded.js fails on origin/dev 153e5658, 2026-09-24); no fix branch. The disclosure disposition was decided by the maintainer on 2026-09-23 and its details are held outside version control. What remains open is the fix shape: which bound on the $regex operand (see the no-gates), a decision about the search affordance's contract. Found 2026-09-21 while re- measuring the security advisory's third proof of concept, which the advisory frames as $regex data extraction. On the shipped `readable` default that is close to vacuous - entries, treatments and devicestatus are the three collections prep_storage admits, all three are already readable, and the API returns whole documents, so a regex oracle reveals nothing a plain read does not. What the same operator does do is cost the database, which the advisory does not describe. #8743 (P0-K, merged 2026-09-18) did not narrow $regex, because the client census found real clients sending it, so this is not a regression from that branch and is not fixed by it.
+**Notes.** Current 2026-11-01: BLOCKED, private. The retained private fix contains public dev 61eb3733; combined focused validation with BF-161 passed 402 tests, lint and tier checks. Full-suite MongoDB validation is inconclusive and private PR creation was rejected for an invalid base. No security merge or publication. Older branch/gate evidence below is historical, not current readiness. See docs/10-domain/nightscout-rc-readiness-2026-11-01.md. 2026-10-27, later: pushed by the maintainer to the private fork as bf/regex-limits a9da33ff (a fast-forward from f64f78c4). No fork PR opened yet. 2026-10-27, after #8861, #8863 and #8870 merged: dev merged into the fork branch (f64f78c4, already on the fork) as adv/r3gv-1600-dev a9da33ff (externals/work/crm-ghsa-r3gv-dev), local, a fast-forward of the fork's bf/regex-limits. First dev 9668b179 (9ab6c705): the seven conflicts resolved as on the candidate; the merge equals the tested candidate merge plus dev's later changes. Then dev 7abe1cf6 (#8870, one count path): the fix's read time limit carried onto the single count path. Node 22.23.4, MongoDB 8.0.34 at a9da33ff: npm test 4776 passing, 0 failing, 3 pending; test:all 5104 passing, 0 failing, 3 pending; removing the limit from the count path fails the count test; the gate passes on the branch and fails on official/dev. 2026-10-27, later: for the 16.0.0 entry bar (maintainer, 2026-10-27), the fix is also merged onto the candidate cand/with d6ba8e18 (dev 2dc0c1bc + #8859, #8861, #8863 and the count commit) as adv/r3gv-1600-cand 87335351 (externals/work/crm-ghsa-r3gv-cand), local only. Seven files conflicted where the slices move the v1 reads onto the storage interface; the fix's read time limit now travels through that interface, including the slices' new count path, which had none. One slice test needed the fix's refusal expected. Node 22.23.4, MongoDB 8.0.34: npm test 4765 passing, 0 failing, 3 pending; test:all 5093 passing, 0 failing, 3 pending; the gate passes on the merge and fails on cand/with. Removing the limit from either path fails the matching test. The recorded slices re-merge onto dev 94899828 has the same non-CI tree, so this merge stands; adv/r3gv-1600 stays the push to the fork until the slices land. 2026-10-27: dev 8dbb60c2 merged into the fork head 532d7d7a as f64f78c4 on adv/r3gv-1600 (externals/work/crm- ghsa-r3gv-1600), eight conflicting files resolved; a fast-forward of the fork branch, not pushed. Node 22.23.4, MongoDB 5.0.33: npm test 4558 passing, 0 failing, 3 pending; test:all 4886 passing, 0 failing, 3 pending (integration record R17). The gate passes on the branch (BF72_REF=adv/r3gv-1600). 2026-10-25: rebased onto dev b29f1bf7; head 532d7d7a on a branch of the advisory's private fork. Decision (maintainer): 16.0.0 only, no 15.0.x backport. Mechanism only in this repository. 2026-10-21, later still: pushed by the maintainer to the private fork of GHSA-r3gv as bf/regex-limits 1833ab00. No pull request is open inside the fork yet; opening it is the next step, and the fix is published with the release that carries it. Not in the public repository, so pr is empty. The static gate below reads official/dev and stays red until the fix is merged there. 2026-10-21, later (maintainer): both decisions made. Fix shape (c), chosen by the rule that every intended use must keep working (the uses in the maintainer's public gist dbe590ab "Get one day data out of Nightscout": /times and /slice brace globs, created_at bounds, /echo/): a 512-character length cap on every pattern and a 5 s time limit on every query whose filter holds a regex, generated ones included; the refusal heuristic only for caller-written $regex, /x/ and v3 re, and only with QUERY_REGEX_REFUSE_UNSAFE=true (default off; the name may be revisited as the release candidate matures). Shape (a) was ruled out: it refuses patterns the /times and /slice generator builds. Head 1833ab00 (9cbf6615 plus the shape commit), full suite 3646/0/4 against dev 3569/0/4, semver minor. Route: the private fork of the advisory this item answers (GHSA-r3gv), pushed now; the original author of the regex-limit commits is asked to rebuild the tests' hostile inputs in code before anything is published. 2026-10-21: bf/regex- limits 9cbf6615 = merge of dev 04d435eb into d359f00b; full suite 3599/0/4; not pushed; semver minor. 15.0.9 is released and RT-0 is removed from blocks_on; what it waits on now is two maintainer decisions, not an item. (1) The fix shape: keep the pattern-refusal heuristic, or a length cap plus the time limit only, or the heuristic behind a flag; the 503 status at the time limit; the 5 s / 30 s defaults. (2) Disclosure: the branch's tracked tests contain literal costly inputs, so it cannot go to a public PR as it stands; the private advisory-fork route is recommended, and the choice is the maintainer's. 2026-10-02 (maintainer): DEFERRED until after 15.0.9; not in RT-0's blocks_on. Branch bf/regex-limits d359f00b (on dev 25fc41d9, not pushed): the private candidate fix, followed by /times and /slice, 400 for a refused pattern, 503 at the time limit, v1 and v3, no driver text) and d359f00b (/count). Full suite 3562/0/4 against dev 3532/0/4; the new tests fail on dev's files and on the initial patch alone. No known client sends $regex or v3 re; the patterns Nightscout's Reports page and oref0 send pass the check. Adds safe-regex 2.1.1 (MIT). Time limit checked on MongoDB 4.4.24 and 7.0.43. Not covered: deletes with a regex filter. PR body draft held privately. 2026-10-02 (maintainer): start the adoption branch for after 15.0.9. bf/regex-limits off dev 25fc41d9 in externals/work/crm-bf72, being prepared from the private candidate fix with adjustments (time-limit errors answered without driver text; server-built regexes not refused), after a check of which clients send regex filters. Not pushed. Covers GHSA-47gq (API v3 re) as well. 2026-10-02: a candidate fix exists in the private fork of GHSA-r3gv (private candidate from 2026-09-23 and 2026-10-02, on v15.0.8 92d08342, not on dev): a pattern check through the safe-regex package (length 512, two nested- quantifier heuristics) on v1 $regex, v1 regex shorthand and v3 re, answered 400, plus maxTimeMS on cursors whose query has a regex (5 s for caller filters, 30 s for server ones; settable by environment). It needs a rebase onto dev (query.js changed under it: operator allowlist, BF-108) and a check of which clients send regex filters, since the heuristic refuses patterns rather than bounding them. 2026-10-01: API v3's re filter operator is the same class (reported privately 2026-09-28); measured directly on mongod 7.0.43, one count over 20 000 documents of backtracking-prone text took 49.6 s, 9 ms on short text. Any fix here (for example a server-side time limit on find queries) should cover both APIs. After 15.0.9. Open on 15.0.8 and on dev (bf72-regex-operand-bounded.js fails on origin/dev 153e5658, 2026-09-24); no fix branch. The disclosure disposition was decided by the maintainer on 2026-09-23 and its details are held outside version control. What remains open is the fix shape: which bound on the $regex operand (see the no-gates), a decision about the search affordance's contract. Found 2026-09-21 while re- measuring the security advisory's third proof of concept, which the advisory frames as $regex data extraction. On the shipped `readable` default that is close to vacuous - entries, treatments and devicestatus are the three collections prep_storage admits, all three are already readable, and the API returns whole documents, so a regex oracle reveals nothing a plain read does not. What the same operator does do is cost the database, which the advisory does not describe. #8743 (P0-K, merged 2026-09-18) did not narrow $regex, because the client census found real clients sending it, so this is not a regression from that branch and is not fixed by it. 2026-12-16: merged. #8955 merged as 12b8c9737 (head 37055d5dc after a merge of dev). Series of nine commits ending eb7188dc4, two by Ruben Sutton with authorship kept. Full suite on the combined candidate cand/sec16 0f58bc958 (dev b629f29da + five branches): 6606 passing / 3 pending / 0 failing, MongoDB 8.0.34, Node 24.24.0. Deletes with a regular-expression filter get no time limit. Not released: 15.0.9 is the shipping release.
 
 ### `BFQ-40` &mdash; BF-40 - $exists is not read as a boolean on dev; fixed by bf/coercion
 
@@ -5991,9 +5997,9 @@ distinction is the only thing that makes the register mean anything - widening
 
 | | |
 |---|---|
-| state (claimed) | `blocked` |
+| state (claimed) | `merged-upstream` |
 | repo | `cgm-remote-monitor` |
-| branch | `adv/phrf-1600-dev` |
+| branch | `fix/16-query-limits` |
 | base | `official/dev@7abe1cf6` |
 | worktree | `externals/work/crm-ghsa-phrf-dev` |
 | semver | `patch` |
@@ -6009,15 +6015,15 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
-- `[static]` `git -C externals/cgm-remote-monitor-official merge-base --is-ancestor official/dev adv/phrf-1600-dev`
-  - the branch (pushed as bf/entries-pattern-limit on the advisory's private fork) contains official/dev (8dbb60c2 on 2026-10-27), so it can be pushed without a further merge; goes red when dev moves ahead
+- `[static]` `git -C externals/cgm-remote-monitor-official merge-base --is-ancestor c594516fe official/dev`
+  - official/dev contains the BF-161 nesting limit c594516fe (merged 2026-12-16 as 12b8c9737 in #8955)
 - **NO GATE** &mdash; Read, not run: GHSA-vfj7-8cjw-p6xm (braces <= 3.0.3, no patched version); the routes call braces.parse and expand synchronously in Express middleware, so the RangeError is caught and answered 500. A gate would send a nested pattern within the count limit and assert a 400 before parsing, and that the server still answers afterwards.
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** Current 2026-11-01: BLOCKED, private. The retained private fix contains public dev 61eb3733; combined focused validation with BF-72 passed 402 tests, lint and tier checks. Full-suite MongoDB validation is inconclusive and private PR creation was rejected for an invalid base. No security merge or publication. Older branch/gate evidence below is historical, not current readiness. See docs/10-domain/nightscout-rc-readiness-2026-11-01.md. 2026-10-27, later: pushed by the maintainer to the private fork as bf/entries-pattern-limit 1dce7722 (a fast-forward from 8dcf1537). No fork PR opened yet. Decided 2026-10-27 (maintainer): extend the draft advisory to cover BF-161 as well as BF-151, and publish it once, with 16.0.0. 2026-10-27, after #8861, #8863 and #8870 merged: dev 9668b179 and then 7abe1cf6 merged into the fork branch (8dcf1537, already on the fork) as adv/phrf-1600-dev 1dce7722 (externals/work/crm-ghsa-phrf- dev), local, no conflicts, a fast-forward of the fork's bf/entries- pattern-limit. npm test 4714 passing, 0 failing, 3 pending; test:all 5042 passing, 0 failing, 3 pending; the fix's test file 48 passing. Gate re-pointed to adv/phrf-1600-dev. 2026-10-27, later: for the 16.0.0 entry bar, also merged onto the candidate cand/with d6ba8e18 as adv/phrf-1600-cand baf14858 (externals/work/crm-ghsa-phrf-cand), local only, no conflicts; the fix's check still runs before the pattern is expanded. Node 22.23.4, MongoDB 8.0.34: npm test 4703 passing, 0 failing, 3 pending; test:all 5031 passing, 0 failing, 3 pending; the fix's test file 48 passing, and 5 failing with cand/with's lib/api/entries/index.js swapped in. adv/phrf-1600 stays the push to the fork until the slices land. 2026-10-27: dev 8dbb60c2 merged into the fork head 0e06a36b as 8dcf1537 on adv/phrf-1600 (externals/work/crm-ghsa-phrf-1600), no conflicts; a fast-forward of the fork branch, not pushed. npm test 4496 passing, 0 failing, 3 pending; test:all 4824 passing, 0 failing, 3 pending (integration record R17). The gate now reads adv/phrf-1600. 2026-10-25: over HTTP on dev b29f1bf7, Node 22.23.4 and 24.22.1, stack exhaustion did not reproduce; other limits are reached first; the change is hardening. Rebased onto b29f1bf7 as head 0e06a36b on the private fork; 16.0.0 only, no 15.0.x backport (maintainer). An over-long pattern segment answering 500 is filed separately as BF-187 (BFQ-187), mechanism only. 2026-10-21, later still: pushed by the maintainer to the draft advisory's private fork as bf/entries-pattern-limit d2c4df9f. No pull request is open inside the fork yet; opening it is the next step. Open decision, the maintainer's: publish the draft advisory now for BF-151 (fixed in 15.0.9) with BF-161 as a follow-up, or extend it to include BF-161 and publish with the release that carries this fix. The gate below asks only whether the branch contains official/dev, read in this checkout's local branch. 2026-10-21, later: head d2c4df9f adds 9 intended-use tests from the maintainer's public gist dbe590ab (/times echo forms and /times JSON and CSV); the deepest real use nests 1 level, so the limit of 10 keeps a wide margin; full suite 3585/0/4. Route decided by the maintainer: a draft security advisory covers this defect, so the fix goes through that advisory's private fork and is published with the release that carries it, not as a public PR. 2026-10-21: bf/entries-pattern-limit fe1f6220 on dev 04d435eb: a nesting-depth limit of 10, answered 400 before braces parses or expands the pattern; full suite 3576/0/4; break-it ok; patch; not pushed. The limit value 10 awaits the maintainer's confirmation. Filed 2026-10-06 from run 021 npm audit on dev 1ad03e29 (15 findings, 7 high, against 10 and 2 on 2026-10-02: new advisories for braces, @parse/node-apn and eslint-webpack-plugin). Graded low from the code, same class as BF-154. 2026-10-06 (maintainer): a known issue in 15.0.9, named in the release notes; the nesting-depth limit is after 15.0.9. Mechanism only in public records (live on 15.0.8).
+**Notes.** Current 2026-11-01: BLOCKED, private. The retained private fix contains public dev 61eb3733; combined focused validation with BF-72 passed 402 tests, lint and tier checks. Full-suite MongoDB validation is inconclusive and private PR creation was rejected for an invalid base. No security merge or publication. Older branch/gate evidence below is historical, not current readiness. See docs/10-domain/nightscout-rc-readiness-2026-11-01.md. 2026-10-27, later: pushed by the maintainer to the private fork as bf/entries-pattern-limit 1dce7722 (a fast-forward from 8dcf1537). No fork PR opened yet. Decided 2026-10-27 (maintainer): extend the draft advisory to cover BF-161 as well as BF-151, and publish it once, with 16.0.0. 2026-10-27, after #8861, #8863 and #8870 merged: dev 9668b179 and then 7abe1cf6 merged into the fork branch (8dcf1537, already on the fork) as adv/phrf-1600-dev 1dce7722 (externals/work/crm-ghsa-phrf- dev), local, no conflicts, a fast-forward of the fork's bf/entries- pattern-limit. npm test 4714 passing, 0 failing, 3 pending; test:all 5042 passing, 0 failing, 3 pending; the fix's test file 48 passing. Gate re-pointed to adv/phrf-1600-dev. 2026-10-27, later: for the 16.0.0 entry bar, also merged onto the candidate cand/with d6ba8e18 as adv/phrf-1600-cand baf14858 (externals/work/crm-ghsa-phrf-cand), local only, no conflicts; the fix's check still runs before the pattern is expanded. Node 22.23.4, MongoDB 8.0.34: npm test 4703 passing, 0 failing, 3 pending; test:all 5031 passing, 0 failing, 3 pending; the fix's test file 48 passing, and 5 failing with cand/with's lib/api/entries/index.js swapped in. adv/phrf-1600 stays the push to the fork until the slices land. 2026-10-27: dev 8dbb60c2 merged into the fork head 0e06a36b as 8dcf1537 on adv/phrf-1600 (externals/work/crm-ghsa-phrf-1600), no conflicts; a fast-forward of the fork branch, not pushed. npm test 4496 passing, 0 failing, 3 pending; test:all 4824 passing, 0 failing, 3 pending (integration record R17). The gate now reads adv/phrf-1600. 2026-10-25: over HTTP on dev b29f1bf7, Node 22.23.4 and 24.22.1, stack exhaustion did not reproduce; other limits are reached first; the change is hardening. Rebased onto b29f1bf7 as head 0e06a36b on the private fork; 16.0.0 only, no 15.0.x backport (maintainer). An over-long pattern segment answering 500 is filed separately as BF-187 (BFQ-187), mechanism only. 2026-10-21, later still: pushed by the maintainer to the draft advisory's private fork as bf/entries-pattern-limit d2c4df9f. No pull request is open inside the fork yet; opening it is the next step. Open decision, the maintainer's: publish the draft advisory now for BF-151 (fixed in 15.0.9) with BF-161 as a follow-up, or extend it to include BF-161 and publish with the release that carries this fix. The gate below asks only whether the branch contains official/dev, read in this checkout's local branch. 2026-10-21, later: head d2c4df9f adds 9 intended-use tests from the maintainer's public gist dbe590ab (/times echo forms and /times JSON and CSV); the deepest real use nests 1 level, so the limit of 10 keeps a wide margin; full suite 3585/0/4. Route decided by the maintainer: a draft security advisory covers this defect, so the fix goes through that advisory's private fork and is published with the release that carries it, not as a public PR. 2026-10-21: bf/entries-pattern-limit fe1f6220 on dev 04d435eb: a nesting-depth limit of 10, answered 400 before braces parses or expands the pattern; full suite 3576/0/4; break-it ok; patch; not pushed. The limit value 10 awaits the maintainer's confirmation. Filed 2026-10-06 from run 021 npm audit on dev 1ad03e29 (15 findings, 7 high, against 10 and 2 on 2026-10-02: new advisories for braces, @parse/node-apn and eslint-webpack-plugin). Graded low from the code, same class as BF-154. 2026-10-06 (maintainer): a known issue in 15.0.9, named in the release notes; the nesting-depth limit is after 15.0.9. Mechanism only in public records (live on 15.0.8). 2026-12-16: merged. #8955 merged as 12b8c9737; the depth limit is c594516fe (10 levels, 400 before braces parses). Not released: 15.0.9 is the shipping release.
 
 ### `BFQ-162` &mdash; BF-162 - an explicit TRUST_PROXY address list reaches proxy-addr 2.0.7, inside a critical advisory fixed in 2.0.8
 
@@ -8399,9 +8405,9 @@ distinction is the only thing that makes the register mean anything - widening
 
 | | |
 |---|---|
-| state (claimed) | `ready-to-push` |
+| state (claimed) | `merged-upstream` |
 | repo | `cgm-remote-monitor` |
-| branch | `claude/upload-body-limit-20261121` |
+| branch | `codex/v16-upload-limits` |
 | base | `official/dev@79144cbd0` |
 | worktree | `/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/upload-body-limit` |
 | semver | `minor` |
@@ -8417,7 +8423,9 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
-- `[static]` `node tools/queue/gates/upload-body-limits.js --bf 241 --ref claude/upload-body-limit-20261121`
+- `[static]` `git -C externals/cgm-remote-monitor-official merge-base --is-ancestor d957cffff537f1d32cfcc4e894d0a58e7b914025 official/dev`
+  - official/dev contains AndyLow91's port of BF-241 d957cffff (merged 2026-12-16 as f3a36584d in #8943)
+- `[static]` `node tools/queue/gates/upload-body-limits.js --bf 241`
   - The three bulk-upload routes take their JSON limit from body-limits (default 50mb) and device status no longer uses the 1 MB shared parser, on the fix branch.
 - **NO GATE** &mdash; HTTP behaviour is measured by tests/api.body-limits.test.js (needs MongoDB): 5 of 11 fail on dev 79144cbd0 (2 MB device status refused with 413; a 256kb setting not enforced), 11 of 11 pass on 1820bae16. Not a queue gate because it needs a database.
 
@@ -8425,15 +8433,15 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-11-21: affected suites 342 passing / 1 pending / 0 failing on 1820bae16 (27 files, MongoDB 8.0 container, Node 22.23.4). Before the PR: merge official/dev, full suite, tools/review/prcheck/prcheck.sh. Multitenant: the tenant app reuses these route factories and its tenant env has no uploadBodyLimit, so the process environment applies (read, not run on the multitenant branch). The multitenant API v3 parser (lib/api3/shared/jsonParser.js on official/workspace/multitenant-20261102) stays at a hard-coded 50 MB.
+**Notes.** 2026-11-21: affected suites 342 passing / 1 pending / 0 failing on 1820bae16 (27 files, MongoDB 8.0 container, Node 22.23.4). Before the PR: merge official/dev, full suite, tools/review/prcheck/prcheck.sh. Multitenant: the tenant app reuses these route factories and its tenant env has no uploadBodyLimit, so the process environment applies (read, not run on the multitenant branch). The multitenant API v3 parser (lib/api3/shared/jsonParser.js on official/workspace/multitenant-20261102) stays at a hard-coded 50 MB. 2026-12-16: merged. #8943 (AndyLow91, a port of 1820bae16 with BF-242 and BF-243) merged as f3a36584d. Its wiring differs from 1820bae16: routes use wares.uploadJsonParser, built in lib/middleware/index.js from body-limits; tools/queue/gates/upload-body-limits.js accepts both forms (red on 583aedb8c, green on f3a36584d). Our bundle #8957 was closed in its favour. Not released: 15.0.9 is the shipping release.
 
 ### `BFQ-242` &mdash; BF-242 - notifications router parsers cap activity and food uploads at 100 KB
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `merged-upstream` |
 | repo | `cgm-remote-monitor` |
-| branch | `none` |
+| branch | `codex/v16-upload-limits` |
 | base | `official/dev@79144cbd0` |
 | worktree | `-` |
 | semver | `patch` |
@@ -8449,6 +8457,8 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
+- `[static]` `git -C externals/cgm-remote-monitor-official merge-base --is-ancestor d957cffff537f1d32cfcc4e894d0a58e7b914025 official/dev`
+  - official/dev contains d957cffff (merged 2026-12-16 as f3a36584d in #8943)
 - `[static]` `node tools/queue/gates/upload-body-limits.js --bf 242`
   - official/dev's notifications router registers no parser on the shared v1 app
 
@@ -8456,15 +8466,15 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** Reproduced 2026-11-21 on dev 79144cbd0 (160 KB refused on activity and food). The scoped fix was measured by ablation on a local tree and discarded to keep BF-241 narrow; the activity, food and Pushover-callback suites passed with it. Pairs naturally with BFQ-243 in one PR.
+**Notes.** Reproduced 2026-11-21 on dev 79144cbd0 (160 KB refused on activity and food). The scoped fix was measured by ablation on a local tree and discarded to keep BF-241 narrow; the activity, food and Pushover-callback suites passed with it. Pairs naturally with BFQ-243 in one PR. 2026-12-16: merged. #8943 merged as f3a36584d: the notification parsers sit on the Pushover callback route only. Not released: 15.0.9 is the shipping release.
 
 ### `BFQ-243` &mdash; BF-243 - with SECURE_CSP=true the CSP report parser refuses API uploads over 100 KB
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `merged-upstream` |
 | repo | `cgm-remote-monitor` |
-| branch | `none` |
+| branch | `codex/v16-upload-limits` |
 | base | `official/dev@79144cbd0` |
 | worktree | `-` |
 | semver | `patch` |
@@ -8480,6 +8490,8 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
+- `[static]` `git -C externals/cgm-remote-monitor-official merge-base --is-ancestor d957cffff537f1d32cfcc4e894d0a58e7b914025 official/dev`
+  - official/dev contains d957cffff (merged 2026-12-16 as f3a36584d in #8943)
 - `[static]` `node tools/queue/gates/upload-body-limits.js --bf 243`
   - official/dev's app.js registers no app-wide JSON parser
 
@@ -8487,7 +8499,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** Reproduced 2026-11-21 on dev 79144cbd0 for six v1 routes at 512 KB. The scoped fix was measured by ablation on a local tree (all six cleared, CSP reports still answer 204).
+**Notes.** Reproduced 2026-11-21 on dev 79144cbd0 for six v1 routes at 512 KB. The scoped fix was measured by ablation on a local tree (all six cleared, CSP reports still answer 204). 2026-12-16: merged. #8943 merged as f3a36584d: the CSP report parser sits on /report-violation only. Not released: 15.0.9 is the shipping release.
 
 ### `BFQ-244` &mdash; BF-244 - API v3 answers 500 for oversized or malformed request bodies
 
@@ -8525,16 +8537,15 @@ distinction is the only thing that makes the register mean anything - widening
 
 | | |
 |---|---|
-| state (claimed) | `blocked` |
+| state (claimed) | `merged-upstream` |
 | repo | `cgm-remote-monitor` |
-| branch | `none` |
+| branch | `fix/16-profile-food-upload-limit` |
 | base | `official/dev@79144cbd0` |
 | worktree | `-` |
 | semver | `minor` |
 | review | maintainer |
 | ships to operators today | **yes** |
 | register | `BF-245` |
-| blocks on | `BFQ-241` |
 
 **Blast radius.** Expected: lib/api/profile/index.js and lib/api/food/index.js use the BF-241 body-limits parser; tests/api.body-limits.test.js gains both routes.
 
@@ -8544,6 +8555,8 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
+- `[static]` `git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 9effc38f9858c1de2d0b26240008bcc2873f349e official/dev`
+  - official/dev contains the BF-245 fix 9effc38f9 (#8962 into #8943, merged 2026-12-16 as f3a36584d)
 - `[static]` `node tools/queue/gates/upload-body-limits.js --bf 245`
   - official/dev's profile and food JSON parsers take their limit from body-limits
 
@@ -8551,7 +8564,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** Reproduced 2026-11-21 on dev 79144cbd0 (2 MB refused with 413 on both). Kept out of BF-241 by the maintainer's scope (three routes only). Loop sends up to 400 settings per request sized to about 1 MB.
+**Notes.** Reproduced 2026-11-21 on dev 79144cbd0 (2 MB refused with 413 on both). Kept out of BF-241 by the maintainer's scope (three routes only). Loop sends up to 400 settings per request sized to about 1 MB. 2026-12-16: merged. #8962 merged into codex/v16-upload-limits (7289e39d3), which merged to dev as f3a36584d (#8943). Profile and food JSON take UPLOAD_BODY_LIMIT; test e2abf4019 supplies the upload parser to the hand-built profile router in tests/mongo-query- javascript.http.test.js. Full suite on e2abf4019: 6454 passing / 3 pending / 0 failing (MongoDB 8.0.34, Node 24.24.0); red control 5 failing with profile and food on the 1 MB parser. Not released: 15.0.9 is the shipping release.
 
 ### `BFQ-246` &mdash; BF-246 - linear mergeProcessSort in the shared dataloader (16.0.0)
 
@@ -8651,9 +8664,9 @@ distinction is the only thing that makes the register mean anything - widening
 
 | | |
 |---|---|
-| state (claimed) | `ready-to-push` |
+| state (claimed) | `merged-upstream` |
 | repo | `cgm-remote-monitor` |
-| branch | `adv/qc7h-1600` |
+| branch | `fix/16-socket-auth` |
 | base | `official/dev@79144cbd0` |
 | worktree | `/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/crm-adv-qc7h-1600` |
 | semver | `patch` |
@@ -8669,21 +8682,23 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
+- `[static]` `git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 59818f32e official/dev`
+  - official/dev contains 59818f32e (merged 2026-12-16 as 6e01cc50c in #8954)
 - **NO GATE** &mdash; The instrument is the branch's tests/websocket.read-only.test.js (red control: 7 passing / 9 failing with the guards removed, 16 passing restored). A static gate reading the branch head adds nothing until the branch reaches official/dev; then a gate reads official/dev for the readOnly refuse rule.
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** Candidate 2026-12-05: cand/adv-1600 8c3bf91ba (official/dev 79144cbd0 + the five ADV branches, no conflicts), full npm test 6396 passing / 3 pending / 0 failing on MongoDB 8.0.34, Node 22.23.4; the two new socket test files together 22 passing. Brief: /mnt/data/nightscout- workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md (local). Disclosure: live on 15.0.9, so mechanism only in this repository until a release with the fix ships and the advisory is published.
+**Notes.** Candidate 2026-12-05: cand/adv-1600 8c3bf91ba (official/dev 79144cbd0 + the five ADV branches, no conflicts), full npm test 6396 passing / 3 pending / 0 failing on MongoDB 8.0.34, Node 22.23.4; the two new socket test files together 22 passing. Brief: /mnt/data/nightscout- workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md (local). Disclosure: live on 15.0.9, so mechanism only in this repository until a release with the fix ships and the advisory is published. 2026-12-16: merged. #8954 merged as 6e01cc50c (head f3611d684), carrying the five fixes with advisory ids removed from code and messages, plus BF-258 and BF-259. Full suite on the combined candidate cand/sec16 0f58bc958: 6606 passing / 3 pending / 0 failing. Not released: 15.0.9 is the shipping release. Advisory stays unpublished until a release ships the fix.
 
 ### `ADV-STATUS-SECRETS` &mdash; adv/secrets-1600 - websocket status filters settings as REST does (BF-251, GHSA-9f89, GHSA-2cmq)
 
 | | |
 |---|---|
-| state (claimed) | `ready-to-push` |
+| state (claimed) | `merged-upstream` |
 | repo | `cgm-remote-monitor` |
-| branch | `adv/secrets-1600` |
+| branch | `fix/16-socket-auth` |
 | base | `official/dev@79144cbd0` |
 | worktree | `/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/crm-adv-secrets-1600` |
 | semver | `patch` |
@@ -8699,21 +8714,23 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
+- `[static]` `git -C externals/cgm-remote-monitor-official merge-base --is-ancestor b2ade2843 official/dev`
+  - official/dev contains b2ade2843 (merged 2026-12-16 as 6e01cc50c in #8954)
 - **NO GATE** &mdash; The instrument is tests/websocket.status-secrets.test.js on the branch (0/2 with a pass-through helper, 2/2 restored). A gate reading official/dev is added when the branch merges.
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** Candidate 2026-12-05: cand/adv-1600 8c3bf91ba (official/dev 79144cbd0 + the five ADV branches, no conflicts), full npm test 6396 passing / 3 pending / 0 failing on MongoDB 8.0.34, Node 22.23.4; the two new socket test files together 22 passing. Brief and lane record: /mnt/data/nightscout- workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md and HANDOFF- ADV-1600-20261205.md (local). The advisory has no private fork yet; the maintainer creates one before pushing. Mechanism only until a release with the fix ships and the advisory is published.
+**Notes.** Candidate 2026-12-05: cand/adv-1600 8c3bf91ba (official/dev 79144cbd0 + the five ADV branches, no conflicts), full npm test 6396 passing / 3 pending / 0 failing on MongoDB 8.0.34, Node 22.23.4; the two new socket test files together 22 passing. Brief and lane record: /mnt/data/nightscout- workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md and HANDOFF- ADV-1600-20261205.md (local). The advisory has no private fork yet; the maintainer creates one before pushing. Mechanism only until a release with the fix ships and the advisory is published. 2026-12-16: merged. #8954 merged as 6e01cc50c (head f3611d684), carrying the five fixes with advisory ids removed from code and messages, plus BF-258 and BF-259. Full suite on the combined candidate cand/sec16 0f58bc958: 6606 passing / 3 pending / 0 failing. Not released: 15.0.9 is the shipping release. Advisory stays unpublished until a release ships the fix.
 
 ### `ADV-SOCKET-AUTHORITY` &mdash; adv/l2-1600 - sockets act on current permission; close at exp and on revocation (BF-252, GHSA-5hph, GHSA-2v64)
 
 | | |
 |---|---|
-| state (claimed) | `ready-to-push` |
+| state (claimed) | `merged-upstream` |
 | repo | `cgm-remote-monitor` |
-| branch | `adv/l2-1600` |
+| branch | `fix/16-socket-auth` |
 | base | `official/dev@79144cbd0` |
 | worktree | `/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/crm-adv-l2-1600` |
 | semver | `minor` |
@@ -8729,21 +8746,23 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
+- `[static]` `git -C externals/cgm-remote-monitor-official merge-base --is-ancestor a1257c753 official/dev`
+  - official/dev contains a1257c753 (merged 2026-12-16 as 6e01cc50c in #8954)
 - **NO GATE** &mdash; The instrument is tests/socket-authority.revocation.test.js on the branch: six red controls each fail; 6 passing restored. A gate reading official/dev is added when the branch merges.
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** Candidate 2026-12-05: cand/adv-1600 8c3bf91ba (official/dev 79144cbd0 + the five ADV branches, no conflicts), full npm test 6396 passing / 3 pending / 0 failing on MongoDB 8.0.34, Node 22.23.4; the two new socket test files together 22 passing. Brief and lane record: /mnt/data/nightscout- workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md and HANDOFF- ADV-1600-20261205.md (local). The advisory has no private fork yet; the maintainer creates one before pushing. Mechanism only until a release with the fix ships and the advisory is published.
+**Notes.** Candidate 2026-12-05: cand/adv-1600 8c3bf91ba (official/dev 79144cbd0 + the five ADV branches, no conflicts), full npm test 6396 passing / 3 pending / 0 failing on MongoDB 8.0.34, Node 22.23.4; the two new socket test files together 22 passing. Brief and lane record: /mnt/data/nightscout- workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md and HANDOFF- ADV-1600-20261205.md (local). The advisory has no private fork yet; the maintainer creates one before pushing. Mechanism only until a release with the fix ships and the advisory is published. 2026-12-16: merged. #8954 merged as 6e01cc50c (head f3611d684), carrying the five fixes with advisory ids removed from code and messages, plus BF-258 and BF-259. Full suite on the combined candidate cand/sec16 0f58bc958: 6606 passing / 3 pending / 0 failing. Not released: 15.0.9 is the shipping release. Advisory stays unpublished until a release ships the fix.
 
 ### `ADV-DDATA-SCOPE` &mdash; adv/ddata-1600 - /api/v2/ddata withholds collections the caller cannot read (BF-253, GHSA-pr23)
 
 | | |
 |---|---|
-| state (claimed) | `ready-to-push` |
+| state (claimed) | `merged-upstream` |
 | repo | `cgm-remote-monitor` |
-| branch | `adv/ddata-1600` |
+| branch | `fix/16-socket-auth` |
 | base | `official/dev@79144cbd0` |
 | worktree | `/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/crm-adv-ddata-1600` |
 | semver | `patch` |
@@ -8759,21 +8778,23 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
+- `[static]` `git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 8be934c25 official/dev`
+  - official/dev contains 8be934c25 (merged 2026-12-16 as 6e01cc50c in #8954)
 - **NO GATE** &mdash; The instrument is tests/data.ddata-at.test.js on the branch (2 failing with the step removed, 10 passing restored). A gate reading official/dev is added when the branch merges.
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** Candidate 2026-12-05: cand/adv-1600 8c3bf91ba (official/dev 79144cbd0 + the five ADV branches, no conflicts), full npm test 6396 passing / 3 pending / 0 failing on MongoDB 8.0.34, Node 22.23.4; the two new socket test files together 22 passing. Brief and lane record: /mnt/data/nightscout- workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md and HANDOFF- ADV-1600-20261205.md (local). The advisory has no private fork yet; the maintainer creates one before pushing. Mechanism only until a release with the fix ships and the advisory is published.
+**Notes.** Candidate 2026-12-05: cand/adv-1600 8c3bf91ba (official/dev 79144cbd0 + the five ADV branches, no conflicts), full npm test 6396 passing / 3 pending / 0 failing on MongoDB 8.0.34, Node 22.23.4; the two new socket test files together 22 passing. Brief and lane record: /mnt/data/nightscout- workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md and HANDOFF- ADV-1600-20261205.md (local). The advisory has no private fork yet; the maintainer creates one before pushing. Mechanism only until a release with the fix ships and the advisory is published. 2026-12-16: merged. #8954 merged as 6e01cc50c (head f3611d684), carrying the five fixes with advisory ids removed from code and messages, plus BF-258 and BF-259. Full suite on the combined candidate cand/sec16 0f58bc958: 6606 passing / 3 pending / 0 failing. Not released: 15.0.9 is the shipping release. Advisory stays unpublished until a release ships the fix.
 
 ### `ADV-PUSHOVER-LOGS` &mdash; adv/l5-1600 - Pushover receipts and recipient keys kept out of server logs (BF-254, GHSA-qf7p)
 
 | | |
 |---|---|
-| state (claimed) | `ready-to-push` |
+| state (claimed) | `merged-upstream` |
 | repo | `cgm-remote-monitor` |
-| branch | `adv/l5-1600` |
+| branch | `fix/16-socket-auth` |
 | base | `official/dev@79144cbd0` |
 | worktree | `/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/crm-adv-l5-1600` |
 | semver | `patch` |
@@ -8789,13 +8810,79 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
+- `[static]` `git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 5ce94666b official/dev`
+  - official/dev contains 5ce94666b (merged 2026-12-16 as 6e01cc50c in #8954)
 - **NO GATE** &mdash; The instrument is tests/pushover-log-redaction.test.js on the branch (0/2 with lib at base, 2/2 restored). A gate reading official/dev is added when the branch merges.
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** Candidate 2026-12-05: cand/adv-1600 8c3bf91ba (official/dev 79144cbd0 + the five ADV branches, no conflicts), full npm test 6396 passing / 3 pending / 0 failing on MongoDB 8.0.34, Node 22.23.4; the two new socket test files together 22 passing. Brief and lane record: /mnt/data/nightscout- workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md and HANDOFF- ADV-1600-20261205.md (local). The advisory has no private fork yet; the maintainer creates one before pushing. Mechanism only until a release with the fix ships and the advisory is published.
+**Notes.** Candidate 2026-12-05: cand/adv-1600 8c3bf91ba (official/dev 79144cbd0 + the five ADV branches, no conflicts), full npm test 6396 passing / 3 pending / 0 failing on MongoDB 8.0.34, Node 22.23.4; the two new socket test files together 22 passing. Brief and lane record: /mnt/data/nightscout- workspace/artifacts/handoffs/BRIEF-ADV-1600-20261205.md and HANDOFF- ADV-1600-20261205.md (local). The advisory has no private fork yet; the maintainer creates one before pushing. Mechanism only until a release with the fix ships and the advisory is published. 2026-12-16: merged. #8954 merged as 6e01cc50c (head f3611d684), carrying the five fixes with advisory ids removed from code and messages, plus BF-258 and BF-259. Full suite on the combined candidate cand/sec16 0f58bc958: 6606 passing / 3 pending / 0 failing. Not released: 15.0.9 is the shipping release. Advisory stays unpublished until a release ships the fix.
+
+### `BFQ-258` &mdash; BF-258 - a secret or token that is not text is a failed sign-in, not a thrown exception
+
+| | |
+|---|---|
+| state (claimed) | `merged-upstream` |
+| repo | `cgm-remote-monitor` |
+| branch | `fix/16-socket-auth` |
+| base | `official/dev@b629f29da` |
+| worktree | `-` |
+| semver | `patch` |
+| review | maintainer, plus one reviewer who has not merged their own work here |
+| ships to operators today | **yes** |
+| register | `BF-258` |
+
+**Blast radius.** Commit b5861d6c2: lib/authorization/{index,storage,delaylist}.js, lib/server/enclave.js, tests/authorization.non-string-credential.test.js. Every credential entry point over HTTP and the socket.
+
+**What an operator sees.** A request or live connection that sends a password or token in an unexpected form is refused as a failed sign-in instead of causing a server error. A request that repeats the token in its address, or sends several tokens at once, is now refused. Not in a release yet.
+
+**Why `patch`.** A malformed credential is refused instead of failing; no setting or route is added. The repeated-token refusal is a behaviour change for a request no documented client sends.
+
+**Gates.**
+
+- `[static]` `git -C externals/cgm-remote-monitor-official merge-base --is-ancestor b5861d6c2 official/dev`
+  - official/dev contains b5861d6c2 (merged 2026-12-16 as 6e01cc50c in #8954)
+- **NO GATE** &mdash; The instrument is tests/authorization.non-string-credential.test.js (29 passing; with no lib/ change it stops early, 1 passing / 3 failing; each guard removed alone fails its case).
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-16: merged in #8954 as 6e01cc50c. Reported privately 2026-12-06; the subject-lookup guard was first written on the multitenant branch (0fc5abf99). Not released: 15.0.9 is the shipping release; the advisory stays unpublished until a release ships the fix.
+
+### `BFQ-259` &mdash; BF-259 - authorization.resolve without a client address calls back only when given a callback
+
+| | |
+|---|---|
+| state (claimed) | `merged-upstream` |
+| repo | `cgm-remote-monitor` |
+| branch | `fix/16-socket-auth` |
+| base | `official/dev@b629f29da` |
+| worktree | `-` |
+| semver | `patch` |
+| review | maintainer |
+| ships to operators today | **yes** |
+| register | `BF-259` |
+
+**Blast radius.** Commit 23f9183c0: one branch of resolve in lib/authorization/index.js and tests/authorization.resolve-no-address.test.js.
+
+**What an operator sees.** _Nothing. No operator-visible change._
+
+**Why `patch`.** a direct caller stops getting a TypeError; no HTTP route reaches the branch
+
+**Gates.**
+
+- `[static]` `git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 23f9183c0 official/dev`
+  - official/dev contains 23f9183c0 (merged 2026-12-16 as 6e01cc50c in #8954)
+- **NO GATE** &mdash; The instrument is tests/authorization.resolve-no-address.test.js (2 passing; 2 failing with the branch as on b629f29da).
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-16: merged in #8954 as 6e01cc50c. Reported privately 2026-12-10. Not released.
 
 ### `CONVERGE-RULES` &mdash; Storage backend rules converge: failed activity DELETE answered, only stored writes announced, device-status errors kept (BF-255, BF-256, BF-257)
 

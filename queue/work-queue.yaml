@@ -9903,11 +9903,11 @@ items:
     title: BF-72 - an unauthenticated $regex can spend minutes of database CPU
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: adv/r3gv-1600-dev
+    branch: fix/16-query-limits
     base: official/dev@7abe1cf6
     worktree: externals/work/crm-ghsa-r3gv-dev
-    state: blocked
-    pr: []
+    state: merged-upstream
+    pr: [8955]
     ships_to_operators_today: true
     blast_radius: >
       No line is wrong, which is why this is needs-decision and not not-started. $regex and
@@ -9950,6 +9950,11 @@ items:
       runtime traffic before choosing.
     register: [BF-72]
     gates:
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor eb7188dc4d4dab456ac78d0c454f613a83a1184b official/dev
+        kind: static
+        describe: >
+          official/dev contains the BF-72 query-limits series (head eb7188dc4,
+          merged 2026-12-16 as 12b8c9737 in #8955)
       - run: node tools/queue/gates/bf72-regex-operand-bounded.js
         kind: static
         describe: >
@@ -10119,6 +10124,12 @@ items:
       (P0-K, merged 2026-09-18) did not narrow $regex, because the
       client census found real clients sending it, so this is not a
       regression from that branch and is not fixed by it.
+
+      2026-12-16: merged. #8955 merged as 12b8c9737 (head 37055d5dc after a merge of dev). Series
+      of nine commits ending eb7188dc4, two by Ruben Sutton with authorship kept. Full suite on
+      the combined candidate cand/sec16 0f58bc958 (dev b629f29da + five branches): 6606 passing /
+      3 pending / 0 failing, MongoDB 8.0.34, Node 24.24.0. Deletes with a regular-expression
+      filter get no time limit. Not released: 15.0.9 is the shipping release.
   - id: BFQ-40
     title: BF-40 - $exists is not read as a boolean on dev; fixed by bf/coercion
     parcel: register-open
@@ -16754,11 +16765,11 @@ items:
     title: "BF-161 - braces 3.0.3 (direct dependency) is inside a stack-exhaustion advisory with no fixed release, reachable from the entries pattern routes"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: adv/phrf-1600-dev
+    branch: fix/16-query-limits
     worktree: externals/work/crm-ghsa-phrf-dev
     base: official/dev@7abe1cf6
-    state: blocked
-    pr: []
+    state: merged-upstream
+    pr: [8955]
     ships_to_operators_today: true
     blast_radius: >
       lib/api/entries/index.js prep_patterns / count_patterns: a nesting-depth
@@ -16771,12 +16782,11 @@ items:
     semver_reason: an input limit on three read routes
     register: [BF-161]
     gates:
-      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor official/dev adv/phrf-1600-dev
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor c594516fe official/dev
         kind: static
         describe: >
-          the branch (pushed as bf/entries-pattern-limit on the advisory's
-          private fork) contains official/dev (8dbb60c2 on 2026-10-27), so it
-          can be pushed without a further merge; goes red when dev moves ahead
+          official/dev contains the BF-161 nesting limit c594516fe (merged
+          2026-12-16 as 12b8c9737 in #8955)
       - no-gate: >
           Read, not run: GHSA-vfj7-8cjw-p6xm (braces <= 3.0.3, no patched
           version); the routes call braces.parse and expand synchronously in
@@ -16860,6 +16870,9 @@ items:
       known issue in 15.0.9, named in the release notes; the nesting-depth
       limit is after 15.0.9. Mechanism only in public records (live on
       15.0.8).
+
+      2026-12-16: merged. #8955 merged as 12b8c9737; the depth limit is c594516fe (10 levels, 400
+      before braces parses). Not released: 15.0.9 is the shipping release.
   - id: BFQ-162
     title: "BF-162 - an explicit TRUST_PROXY address list reaches proxy-addr 2.0.7, inside a critical advisory fixed in 2.0.8"
     parcel: register-open
@@ -27634,10 +27647,11 @@ items:
     title: "BF-241 - one upload limit, UPLOAD_BODY_LIMIT, for entries, treatments and device status"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: claude/upload-body-limit-20261121
+    branch: codex/v16-upload-limits
     base: official/dev@79144cbd0
     worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/upload-body-limit
-    state: ready-to-push
+    state: merged-upstream
+    pr: [8943]
     ships_to_operators_today: true
     blast_radius: >
       1 commit (1820bae16), 7 files, +193/-7: lib/middleware/body-limits.js (new),
@@ -27655,7 +27669,12 @@ items:
       response or default changes for entries or treatments.
     register: [BF-241]
     gates:
-      - run: node tools/queue/gates/upload-body-limits.js --bf 241 --ref claude/upload-body-limit-20261121
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor d957cffff537f1d32cfcc4e894d0a58e7b914025 official/dev
+        kind: static
+        describe: >
+          official/dev contains AndyLow91's port of BF-241 d957cffff (merged
+          2026-12-16 as f3a36584d in #8943)
+      - run: node tools/queue/gates/upload-body-limits.js --bf 241
         kind: static
         describe: >
           The three bulk-upload routes take their JSON limit from body-limits (default 50mb) and
@@ -27675,13 +27694,20 @@ items:
       on the multitenant branch). The multitenant API v3 parser (lib/api3/shared/jsonParser.js on
       official/workspace/multitenant-20261102) stays at a hard-coded 50 MB.
 
+      2026-12-16: merged. #8943 (AndyLow91, a port of 1820bae16 with BF-242 and BF-243) merged as
+      f3a36584d. Its wiring differs from 1820bae16: routes use wares.uploadJsonParser, built in
+      lib/middleware/index.js from body-limits; tools/queue/gates/upload-body-limits.js accepts
+      both forms (red on 583aedb8c, green on f3a36584d). Our bundle #8957 was closed in its
+      favour. Not released: 15.0.9 is the shipping release.
+
   - id: BFQ-242
     title: "BF-242 - notifications router parsers cap activity and food uploads at 100 KB"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: none
+    branch: codex/v16-upload-limits
     base: official/dev@79144cbd0
-    state: not-started
+    state: merged-upstream
+    pr: [8943]
     ships_to_operators_today: true
     blast_radius: >
       Expected: lib/api/notifications-api.js, parsers moved onto the Pushover callback route; a test.
@@ -27692,6 +27718,10 @@ items:
     semver_reason: restores the configured limits; no new setting or route
     register: [BF-242]
     gates:
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor d957cffff537f1d32cfcc4e894d0a58e7b914025 official/dev
+        kind: static
+        describe: >
+          official/dev contains d957cffff (merged 2026-12-16 as f3a36584d in #8943)
       - run: node tools/queue/gates/upload-body-limits.js --bf 242
         kind: static
         describe: official/dev's notifications router registers no parser on the shared v1 app
@@ -27703,13 +27733,17 @@ items:
       was measured by ablation on a local tree and discarded to keep BF-241 narrow; the activity,
       food and Pushover-callback suites passed with it. Pairs naturally with BFQ-243 in one PR.
 
+      2026-12-16: merged. #8943 merged as f3a36584d: the notification parsers sit on the Pushover
+      callback route only. Not released: 15.0.9 is the shipping release.
+
   - id: BFQ-243
     title: "BF-243 - with SECURE_CSP=true the CSP report parser refuses API uploads over 100 KB"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: none
+    branch: codex/v16-upload-limits
     base: official/dev@79144cbd0
-    state: not-started
+    state: merged-upstream
+    pr: [8943]
     ships_to_operators_today: true
     blast_radius: >
       Expected: lib/server/app.js, the CSP JSON parser moved onto the /report-violation route; a test.
@@ -27721,6 +27755,10 @@ items:
     semver_reason: restores the route limits under SECURE_CSP; no new setting
     register: [BF-243]
     gates:
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor d957cffff537f1d32cfcc4e894d0a58e7b914025 official/dev
+        kind: static
+        describe: >
+          official/dev contains d957cffff (merged 2026-12-16 as f3a36584d in #8943)
       - run: node tools/queue/gates/upload-body-limits.js --bf 243
         kind: static
         describe: official/dev's app.js registers no app-wide JSON parser
@@ -27730,6 +27768,9 @@ items:
     notes: >
       Reproduced 2026-11-21 on dev 79144cbd0 for six v1 routes at 512 KB. The scoped fix was
       measured by ablation on a local tree (all six cleared, CSP reports still answer 204).
+
+      2026-12-16: merged. #8943 merged as f3a36584d: the CSP report parser sits on
+      /report-violation only. Not released: 15.0.9 is the shipping release.
 
   - id: BFQ-244
     title: "BF-244 - API v3 answers 500 for oversized or malformed request bodies"
@@ -27763,9 +27804,10 @@ items:
     title: "BF-245 - profile and food uploads capped at 1 MB; bring them under UPLOAD_BODY_LIMIT"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: none
+    branch: fix/16-profile-food-upload-limit
     base: official/dev@79144cbd0
-    state: blocked
+    state: merged-upstream
+    pr: [8962]
     ships_to_operators_today: true
     blast_radius: >
       Expected: lib/api/profile/index.js and lib/api/food/index.js use the BF-241 body-limits
@@ -27778,16 +27820,28 @@ items:
     semver_reason: widens the routes covered by UPLOAD_BODY_LIMIT
     register: [BF-245]
     gates:
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 9effc38f9858c1de2d0b26240008bcc2873f349e official/dev
+        kind: static
+        describe: >
+          official/dev contains the BF-245 fix 9effc38f9 (#8962 into #8943,
+          merged 2026-12-16 as f3a36584d)
       - run: node tools/queue/gates/upload-body-limits.js --bf 245
         kind: static
         describe: official/dev's profile and food JSON parsers take their limit from body-limits
-    blocks_on: [BFQ-241]
+    blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
       Reproduced 2026-11-21 on dev 79144cbd0 (2 MB refused with 413 on both). Kept out of BF-241
       by the maintainer's scope (three routes only). Loop sends up to 400 settings per request
       sized to about 1 MB.
+
+      2026-12-16: merged. #8962 merged into codex/v16-upload-limits (7289e39d3), which merged to
+      dev as f3a36584d (#8943). Profile and food JSON take UPLOAD_BODY_LIMIT; test e2abf4019
+      supplies the upload parser to the hand-built profile router in
+      tests/mongo-query-javascript.http.test.js. Full suite on e2abf4019: 6454 passing / 3 pending
+      / 0 failing (MongoDB 8.0.34, Node 24.24.0); red control 5 failing with profile and food on
+      the 1 MB parser. Not released: 15.0.9 is the shipping release.
 
   - id: BFQ-246
     title: "BF-246 - linear mergeProcessSort in the shared dataloader (16.0.0)"
@@ -28756,10 +28810,11 @@ items:
     title: "adv/qc7h-1600 - socket update, unset and remove honour the read-only flag (BF-250, GHSA-qc7h)"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: adv/qc7h-1600
+    branch: fix/16-socket-auth
     base: official/dev@79144cbd0
     worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/crm-adv-qc7h-1600
-    state: ready-to-push
+    state: merged-upstream
+    pr: [8954]
     blast_radius: >
       1 commit e98f31c35 on official/dev 79144cbd0, 11 files, +408/-16:
       lib/server/record-read-only.js (new, one predicate), lib/storage/write-intent.js
@@ -28781,6 +28836,10 @@ items:
     ships_to_operators_today: true
     register: [BF-250]
     gates:
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 59818f32e official/dev
+        kind: static
+        describe: >
+          official/dev contains 59818f32e (merged 2026-12-16 as 6e01cc50c in #8954)
       - no-gate: >
           The instrument is the branch's tests/websocket.read-only.test.js
           (red control: 7 passing / 9 failing with the guards removed, 16
@@ -28798,14 +28857,20 @@ items:
       (local). Disclosure: live on 15.0.9, so mechanism only in this
       repository until a release with the fix ships and the advisory is
       published.
+
+      2026-12-16: merged. #8954 merged as 6e01cc50c (head f3611d684), carrying the five fixes with
+      advisory ids removed from code and messages, plus BF-258 and BF-259. Full suite on the
+      combined candidate cand/sec16 0f58bc958: 6606 passing / 3 pending / 0 failing. Not released:
+      15.0.9 is the shipping release. Advisory stays unpublished until a release ships the fix.
   - id: ADV-STATUS-SECRETS
     title: "adv/secrets-1600 - websocket status filters settings as REST does (BF-251, GHSA-9f89, GHSA-2cmq)"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: adv/secrets-1600
+    branch: fix/16-socket-auth
     base: official/dev@79144cbd0
     worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/crm-adv-secrets-1600
-    state: ready-to-push
+    state: merged-upstream
+    pr: [8954]
     blast_radius: >
       1 commit 6ce8f3248, 4 files, +138/-5: lib/server/client-settings.js (new), lib/server/websocket.js, lib/api/status.js, one test file. REST output unchanged.
     review: maintainer, plus one reviewer who has not merged their own work here
@@ -28817,6 +28882,10 @@ items:
     ships_to_operators_today: true
     register: [BF-251]
     gates:
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor b2ade2843 official/dev
+        kind: static
+        describe: >
+          official/dev contains b2ade2843 (merged 2026-12-16 as 6e01cc50c in #8954)
       - no-gate: >
           The instrument is tests/websocket.status-secrets.test.js on the branch (0/2 with a pass-through helper, 2/2 restored). A gate reading official/dev is added when the branch merges.
     blocks_on: []
@@ -28830,14 +28899,20 @@ items:
       and HANDOFF-ADV-1600-20261205.md (local). The advisory has no private fork yet;
       the maintainer creates one before pushing. Mechanism only until a release with
       the fix ships and the advisory is published.
+
+      2026-12-16: merged. #8954 merged as 6e01cc50c (head f3611d684), carrying the five fixes with
+      advisory ids removed from code and messages, plus BF-258 and BF-259. Full suite on the
+      combined candidate cand/sec16 0f58bc958: 6606 passing / 3 pending / 0 failing. Not released:
+      15.0.9 is the shipping release. Advisory stays unpublished until a release ships the fix.
   - id: ADV-SOCKET-AUTHORITY
     title: "adv/l2-1600 - sockets act on current permission; close at exp and on revocation (BF-252, GHSA-5hph, GHSA-2v64)"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: adv/l2-1600
+    branch: fix/16-socket-auth
     base: official/dev@79144cbd0
     worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/crm-adv-l2-1600
-    state: ready-to-push
+    state: merged-upstream
+    pr: [8954]
     blast_radius: >
       1 commit a29b3c546, 11 files, +617/-95: lib/server/socket-authority.js (new), lib/authorization/index.js (recheck shares resolve's credential decision), lib/server/websocket.js, lib/api3/alarmSocket.js, lib/api3/storageSocket.js, tests. Auto-merges with adv/qc7h-1600 (trial merge); combination untested until the candidate.
     review: maintainer, plus one reviewer who has not merged their own work here
@@ -28849,6 +28924,10 @@ items:
     ships_to_operators_today: true
     register: [BF-252]
     gates:
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor a1257c753 official/dev
+        kind: static
+        describe: >
+          official/dev contains a1257c753 (merged 2026-12-16 as 6e01cc50c in #8954)
       - no-gate: >
           The instrument is tests/socket-authority.revocation.test.js on the branch: six red controls each fail; 6 passing restored. A gate reading official/dev is added when the branch merges.
     blocks_on: []
@@ -28862,14 +28941,20 @@ items:
       and HANDOFF-ADV-1600-20261205.md (local). The advisory has no private fork yet;
       the maintainer creates one before pushing. Mechanism only until a release with
       the fix ships and the advisory is published.
+
+      2026-12-16: merged. #8954 merged as 6e01cc50c (head f3611d684), carrying the five fixes with
+      advisory ids removed from code and messages, plus BF-258 and BF-259. Full suite on the
+      combined candidate cand/sec16 0f58bc958: 6606 passing / 3 pending / 0 failing. Not released:
+      15.0.9 is the shipping release. Advisory stays unpublished until a release ships the fix.
   - id: ADV-DDATA-SCOPE
     title: "adv/ddata-1600 - /api/v2/ddata withholds collections the caller cannot read (BF-253, GHSA-pr23)"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: adv/ddata-1600
+    branch: fix/16-socket-auth
     base: official/dev@79144cbd0
     worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/crm-adv-ddata-1600
-    state: ready-to-push
+    state: merged-upstream
+    pr: [8954]
     blast_radius: >
       1 commit abb66d8c6, 2 files, +92/-2: lib/data/endpoints.js, tests/data.ddata-at.test.js. dbstats stays in the bundle (maintainer question).
     review: maintainer, plus one reviewer who has not merged their own work here
@@ -28880,6 +28965,10 @@ items:
     ships_to_operators_today: true
     register: [BF-253]
     gates:
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 8be934c25 official/dev
+        kind: static
+        describe: >
+          official/dev contains 8be934c25 (merged 2026-12-16 as 6e01cc50c in #8954)
       - no-gate: >
           The instrument is tests/data.ddata-at.test.js on the branch (2 failing with the step removed, 10 passing restored). A gate reading official/dev is added when the branch merges.
     blocks_on: []
@@ -28893,14 +28982,20 @@ items:
       and HANDOFF-ADV-1600-20261205.md (local). The advisory has no private fork yet;
       the maintainer creates one before pushing. Mechanism only until a release with
       the fix ships and the advisory is published.
+
+      2026-12-16: merged. #8954 merged as 6e01cc50c (head f3611d684), carrying the five fixes with
+      advisory ids removed from code and messages, plus BF-258 and BF-259. Full suite on the
+      combined candidate cand/sec16 0f58bc958: 6606 passing / 3 pending / 0 failing. Not released:
+      15.0.9 is the shipping release. Advisory stays unpublished until a release ships the fix.
   - id: ADV-PUSHOVER-LOGS
     title: "adv/l5-1600 - Pushover receipts and recipient keys kept out of server logs (BF-254, GHSA-qf7p)"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: adv/l5-1600
+    branch: fix/16-socket-auth
     base: official/dev@79144cbd0
     worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/crm-adv-l5-1600
-    state: ready-to-push
+    state: merged-upstream
+    pr: [8954]
     blast_radius: >
       1 commit 856caf1b0, 3 files, +95/-7: lib/server/pushnotify.js, lib/plugins/pushover.js, tests/pushover-log-redaction.test.js. Ack matching unchanged.
     review: maintainer, plus one reviewer who has not merged their own work here
@@ -28911,6 +29006,10 @@ items:
     ships_to_operators_today: true
     register: [BF-254]
     gates:
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 5ce94666b official/dev
+        kind: static
+        describe: >
+          official/dev contains 5ce94666b (merged 2026-12-16 as 6e01cc50c in #8954)
       - no-gate: >
           The instrument is tests/pushover-log-redaction.test.js on the branch (0/2 with lib at base, 2/2 restored). A gate reading official/dev is added when the branch merges.
     blocks_on: []
@@ -28924,6 +29023,81 @@ items:
       and HANDOFF-ADV-1600-20261205.md (local). The advisory has no private fork yet;
       the maintainer creates one before pushing. Mechanism only until a release with
       the fix ships and the advisory is published.
+
+      2026-12-16: merged. #8954 merged as 6e01cc50c (head f3611d684), carrying the five fixes with
+      advisory ids removed from code and messages, plus BF-258 and BF-259. Full suite on the
+      combined candidate cand/sec16 0f58bc958: 6606 passing / 3 pending / 0 failing. Not released:
+      15.0.9 is the shipping release. Advisory stays unpublished until a release ships the fix.
+
+  - id: BFQ-258
+    title: "BF-258 - a secret or token that is not text is a failed sign-in, not a thrown exception"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: fix/16-socket-auth
+    base: official/dev@b629f29da
+    state: merged-upstream
+    pr: [8954]
+    ships_to_operators_today: true
+    blast_radius: >
+      Commit b5861d6c2: lib/authorization/{index,storage,delaylist}.js, lib/server/enclave.js,
+      tests/authorization.non-string-credential.test.js. Every credential entry point over HTTP
+      and the socket.
+    review: maintainer, plus one reviewer who has not merged their own work here
+    operator_visible: >
+      A request or live connection that sends a password or token in an unexpected form is
+      refused as a failed sign-in instead of causing a server error. A request that repeats the
+      token in its address, or sends several tokens at once, is now refused. Not in a release yet.
+    semver: patch
+    semver_reason: >
+      A malformed credential is refused instead of failing; no setting or route is added. The
+      repeated-token refusal is a behaviour change for a request no documented client sends.
+    register: [BF-258]
+    gates:
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor b5861d6c2 official/dev
+        kind: static
+        describe: >
+          official/dev contains b5861d6c2 (merged 2026-12-16 as 6e01cc50c in #8954)
+      - no-gate: >
+          The instrument is tests/authorization.non-string-credential.test.js (29 passing; with no
+          lib/ change it stops early, 1 passing / 3 failing; each guard removed alone fails its case).
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-16: merged in #8954 as 6e01cc50c. Reported privately 2026-12-06; the subject-lookup
+      guard was first written on the multitenant branch (0fc5abf99). Not released: 15.0.9 is the
+      shipping release; the advisory stays unpublished until a release ships the fix.
+
+  - id: BFQ-259
+    title: "BF-259 - authorization.resolve without a client address calls back only when given a callback"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: fix/16-socket-auth
+    base: official/dev@b629f29da
+    state: merged-upstream
+    pr: [8954]
+    ships_to_operators_today: true
+    blast_radius: >
+      Commit 23f9183c0: one branch of resolve in lib/authorization/index.js and
+      tests/authorization.resolve-no-address.test.js.
+    review: maintainer
+    operator_visible: ""
+    semver: patch
+    semver_reason: a direct caller stops getting a TypeError; no HTTP route reaches the branch
+    register: [BF-259]
+    gates:
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 23f9183c0 official/dev
+        kind: static
+        describe: >
+          official/dev contains 23f9183c0 (merged 2026-12-16 as 6e01cc50c in #8954)
+      - no-gate: >
+          The instrument is tests/authorization.resolve-no-address.test.js (2 passing; 2 failing
+          with the branch as on b629f29da).
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-16: merged in #8954 as 6e01cc50c. Reported privately 2026-12-10. Not released.
 
   - id: CONVERGE-RULES
     title: "Storage backend rules converge: failed activity DELETE answered, only stored writes announced, device-status errors kept (BF-255, BF-256, BF-257)"

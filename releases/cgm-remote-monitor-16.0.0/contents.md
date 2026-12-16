@@ -1,5 +1,42 @@
 # cgm-remote-monitor 16.0.0 — contents
 
+## Merged after the closing candidate, 2026-12-15 and 2026-12-16
+
+`official/dev` is `f3a36584d7d1519582bf552ab1c56ed8cd7ddf31` (2026-12-16 01:53:40Z, [#8943](https://github.com/nightscout/cgm-remote-monitor/pull/8943)).
+Seven pull requests merged after `79144cbd0`; none is released, and v15.0.9 remains the published
+release. Merge times are `gh pr view <n> --json mergedAt`; ancestry is
+`git merge-base --is-ancestor <head> official/dev` (exit 0 for each head below, exit 1 against
+`583aedb8c` for the 2026-12-16 heads).
+
+| PR | merged (UTC) | merge | head | author | register | queue | what |
+|---|---|---|---|---|---|---|---|
+| [#8934](https://github.com/nightscout/cgm-remote-monitor/pull/8934) | 12-15 20:53:59 | `d89b3733b` | — | AndyLow91 | — | — | Node floor raised to `^22.24.0 \|\| ^24.24.0 \|\| >=26.15.0` after the December Node.js security releases; Docker stages and `.nvmrc` on 24.24.0; MongoDB driver 7.10.0 and dependency refreshes (read from the PR body) |
+| [#8935](https://github.com/nightscout/cgm-remote-monitor/pull/8935) | 12-15 21:20:26 | `b629f29da` | — | AndyLow91 | — | — | new `identifier_unique` indexes are built descending, so MongoDB 4.4 no longer reports an index-options conflict with API v3's ascending index; conflicting definitions are left in place and reported (read from the PR body) |
+| [#8938](https://github.com/nightscout/cgm-remote-monitor/pull/8938) | 12-15 23:41:06 | `583aedb8c` | `60f663fd1` | AndyLow91 | — | — | AAPS insulin and carbs uploaded for the same millisecond without client ids stay separate records; an ambiguous v1 meal match is refused with 400 and an admin notice; includes sabumaru's commit from [#8902](https://github.com/nightscout/cgm-remote-monitor/pull/8902) (read from the PR body) |
+| [#8954](https://github.com/nightscout/cgm-remote-monitor/pull/8954) | 12-16 01:10:01 | `6e01cc50c` | `f3611d684` | bewest | BF-250, BF-251, BF-252, BF-253, BF-254, BF-258, BF-259 | `ADV-SOCKET-READONLY`, `ADV-STATUS-SECRETS`, `ADV-SOCKET-AUTHORITY`, `ADV-DDATA-SCOPE`, `ADV-PUSHOVER-LOGS`, `BFQ-258`, `BFQ-259` | socket and sign-in checks: the websocket status sends the filtered settings REST sends; socket writes, retro loads and alarm acks re-check the credential at each event, and delivery sockets close at JWT expiry or within 30 s of revocation; socket update, unset and remove refuse read-only records (422); `/api/v2/ddata/at` withholds collections the caller cannot read; Pushover receipts and recipient keys stay out of logs; a secret or token that is not text is a failed sign-in; `resolve` without an address calls back only when given a callback |
+| [#8955](https://github.com/nightscout/cgm-remote-monitor/pull/8955) | 12-16 01:25:39 | `12b8c9737` | `37055d5dc` | bewest (two commits by Ruben Sutton) | BF-72, BF-161 | `BFQ-72`, `BFQ-161` | query limits: 512-character cap on every regular-expression pattern; `maxTimeMS` 5 s on reads holding one (`MONGO_USER_REGEX_MAX_TIME_MS`), 400 for a refused pattern and 503 at the limit; the backtracking heuristic only with `QUERY_REGEX_REFUSE_UNSAFE=true`; `/times` and `/slice` brace patterns nested more than 10 deep answer 400. Deletes with a regular-expression filter get no time limit |
+| [#8960](https://github.com/nightscout/cgm-remote-monitor/pull/8960) | 12-16 01:39:57 | `6ef55f6dc` | `41d994e5f` | AndyLow91 (commit by bewest) | — | — | translations resolve from `lib/language.js`, whatever the working directory; duplicate [#8961](https://github.com/nightscout/cgm-remote-monitor/pull/8961) closed |
+| [#8943](https://github.com/nightscout/cgm-remote-monitor/pull/8943) | 12-16 01:53:40 | `f3a36584d` | `b454d1c34` | AndyLow91 | BF-241, BF-242, BF-243, BF-245 | `BFQ-241`, `BFQ-242`, `BFQ-243`, `BFQ-245` | `UPLOAD_BODY_LIMIT` (default 50mb) for v1 entries, treatments, device status, profile and food JSON; the CSP report and Pushover callback parsers scoped to their routes; carries [#8962](https://github.com/nightscout/cgm-remote-monitor/pull/8962) (BF-245, merged into its branch at 01:40:36Z as `7289e39d3`) |
+
+**Measured** (reproduced, MongoDB 8.0.34 in a dedicated container, Node 24.24.0; logs outside Git,
+`/mnt/data/nightscout-workspace/artifacts/sec16/`): `npm test` on `cand/sec16` `0f58bc958`
+(`dev` `b629f29da` plus the five bundles as first pushed) 6606 passing, 3 pending, 0 failing; `npm test` on
+`e2abf4019` (#8943's `058664be7` plus BF-245) 6454 passing, 3 pending, 0 failing. Neither tree is
+`f3a36584d`: #8938, the dev merges and AndyLow91's per-fix ports came after. Each PR's GitHub checks
+passed before merge (read-derived, `gh pr checks`); no merged-head run is asserted here.
+[Integration record R23](../../docs/30-design/remedial/rc-16.0.0-integration-record.md).
+
+**Superseded bundles.** [#8956](https://github.com/nightscout/cgm-remote-monitor/pull/8956), [#8957](https://github.com/nightscout/cgm-remote-monitor/pull/8957) and [#8958](https://github.com/nightscout/cgm-remote-monitor/pull/8958) carried the same multitenant backfixes as
+AndyLow91's per-fix ports and were closed for them; [#8943](https://github.com/nightscout/cgm-remote-monitor/pull/8943) merged, and the rest are open below.
+
+**Open for 16.0.0 review** (read 2026-12-16 with `gh pr list`): [#8940](https://github.com/nightscout/cgm-remote-monitor/pull/8940) BF-246, [#8945](https://github.com/nightscout/cgm-remote-monitor/pull/8945) BF-247,
+[#8946](https://github.com/nightscout/cgm-remote-monitor/pull/8946) treatment glucose fit, [#8941](https://github.com/nightscout/cgm-remote-monitor/pull/8941) BF-256, [#8942](https://github.com/nightscout/cgm-remote-monitor/pull/8942) BF-255 and BF-257 with the food and
+profile 500s, [#8944](https://github.com/nightscout/cgm-remote-monitor/pull/8944) BF-244, [#8951](https://github.com/nightscout/cgm-remote-monitor/pull/8951) BF-248, and [#8939](https://github.com/nightscout/cgm-remote-monitor/pull/8939), [#8947](https://github.com/nightscout/cgm-remote-monitor/pull/8947), [#8948](https://github.com/nightscout/cgm-remote-monitor/pull/8948), [#8949](https://github.com/nightscout/cgm-remote-monitor/pull/8949),
+[#8950](https://github.com/nightscout/cgm-remote-monitor/pull/8950), [#8952](https://github.com/nightscout/cgm-remote-monitor/pull/8952), [#8953](https://github.com/nightscout/cgm-remote-monitor/pull/8953), [#8959](https://github.com/nightscout/cgm-remote-monitor/pull/8959). Staging [#8824](https://github.com/nightscout/cgm-remote-monitor/pull/8824) still targets `master`.
+
+**Disclosure.** The advisories behind BF-250 to BF-254, BF-258, BF-259, BF-72 and BF-161 stay
+unpublished until a release ships the fixes; these records describe mechanism only.
+
 ## Closing candidate, 2026-11-24
 
 The single-tenant 16.0.0 candidate is `official/dev` at

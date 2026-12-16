@@ -16,10 +16,10 @@ this page come from the [work queue](../../queue/README.md).*
 
 | horizon | parcels | items | claimed `not-started` | claimed waiting on a person |
 |---|---|---:|---:|---:|
-| **Remedial** | `phase0`, `register-open`, `docs-truth` | 219 | 42 | 13 |
+| **Remedial** | `phase0`, `register-open`, `docs-truth` | 221 | 40 | 7 |
 | **Modernization** | `release-train` | 55 | 8 | 2 |
 | **Multitenant** | `tenancy`, `platform` | 180 | 44 | 25 |
-| | **total** | **456** | **94** | **40** |
+| | **total** | **458** | **92** | **34** |
 
 <!-- END GENERATED: horizons -->
 
@@ -39,12 +39,12 @@ cover several defect IDs. The affected versions and evidence are in the
 |---|---|---|
 | `ADV-ALARM` | `released` | GHSA-8849 - /alarm broadcasts to the whole namespace (BF-75, BF-76) |
 | `ADV-CONFIG` | `needs-decision` | The readable-by-world warning, the careportal role, and the two settings behind both (BF-7 |
-| `ADV-DDATA-SCOPE` | `ready-to-push` | adv/ddata-1600 - /api/v2/ddata withholds collections the caller cannot read (BF-253, GHSA- |
-| `ADV-PUSHOVER-LOGS` | `ready-to-push` | adv/l5-1600 - Pushover receipts and recipient keys kept out of server logs (BF-254, GHSA-q |
+| `ADV-DDATA-SCOPE` | `merged-upstream` | adv/ddata-1600 - /api/v2/ddata withholds collections the caller cannot read (BF-253, GHSA- |
+| `ADV-PUSHOVER-LOGS` | `merged-upstream` | adv/l5-1600 - Pushover receipts and recipient keys kept out of server logs (BF-254, GHSA-q |
 | `ADV-RETRO` | `released` | GHSA-gjhc - loadRetro serves devicestatus to any socket (BF-79) |
-| `ADV-SOCKET-AUTHORITY` | `ready-to-push` | adv/l2-1600 - sockets act on current permission; close at exp and on revocation (BF-252, G |
-| `ADV-SOCKET-READONLY` | `ready-to-push` | adv/qc7h-1600 - socket update, unset and remove honour the read-only flag (BF-250, GHSA-qc |
-| `ADV-STATUS-SECRETS` | `ready-to-push` | adv/secrets-1600 - websocket status filters settings as REST does (BF-251, GHSA-9f89, GHSA |
+| `ADV-SOCKET-AUTHORITY` | `merged-upstream` | adv/l2-1600 - sockets act on current permission; close at exp and on revocation (BF-252, G |
+| `ADV-SOCKET-READONLY` | `merged-upstream` | adv/qc7h-1600 - socket update, unset and remove honour the read-only flag (BF-250, GHSA-qc |
+| `ADV-STATUS-SECRETS` | `merged-upstream` | adv/secrets-1600 - websocket status filters settings as REST does (BF-251, GHSA-9f89, GHSA |
 | `ADV-XSS-META` | `needs-decision` | GHSA-5mrq + GHSA-mjp4 - both closed in 15.0.8; metadata is wrong (BF-73, BF-74) |
 | `BFQ-04` | `released` | BF-04 - the v1 operator allowlist - superseded by P0-K |
 | `BFQ-09` | `merged-upstream` | BF-09 - socket dedup truthiness skips a falsy value |
@@ -85,7 +85,7 @@ cover several defect IDs. The affected versions and evidence are in the
 | `BFQ-157` | `merged-upstream` | BF-157 - a treatment's glucose bubble is placed as mg/dL when its units are spelled mmol/L |
 | `BFQ-159` | `merged-upstream` | BF-159 - the main page sometimes leaves for the Profile Editor while a profile exists, wit |
 | `BFQ-160` | `merged-upstream` | BF-160 - the clock designer's link target is written with curly quotes |
-| `BFQ-161` | `blocked` | BF-161 - braces 3.0.3 (direct dependency) is inside a stack-exhaustion advisory with no fi |
+| `BFQ-161` | `merged-upstream` | BF-161 - braces 3.0.3 (direct dependency) is inside a stack-exhaustion advisory with no fi |
 | `BFQ-163` | `merged-upstream` | BF-163 - compression 1.8.1 (every response) is inside a high memory-leak advisory fixed in |
 | `BFQ-164` | `blocked` | BF-164 - writes outside API v3 never reach the v3 storage socket |
 | `BFQ-165` | `merged-upstream` | BF-165 - a treatment re-send matched by its fallback key is answered without _id |
@@ -129,14 +129,16 @@ cover several defect IDs. The affected versions and evidence are in the
 | `BFQ-224` | `merged-upstream` | BF-224 - a v1 filter with a plain value under the date field (find[created_at]=<ISO>) answ |
 | `BFQ-226` | `merged-upstream` | BF-226 - an API v3 autoPrune of more than one record empties the type's cache with no relo |
 | `BFQ-227` | `merged-upstream` | BF-227 - a late or repeated Pushover receipt callback answers 500 |
-| `BFQ-241` | `ready-to-push` | BF-241 - one upload limit, UPLOAD_BODY_LIMIT, for entries, treatments and device status |
-| `BFQ-242` | `not-started` | BF-242 - notifications router parsers cap activity and food uploads at 100 KB |
-| `BFQ-243` | `not-started` | BF-243 - with SECURE_CSP=true the CSP report parser refuses API uploads over 100 KB |
+| `BFQ-241` | `merged-upstream` | BF-241 - one upload limit, UPLOAD_BODY_LIMIT, for entries, treatments and device status |
+| `BFQ-242` | `merged-upstream` | BF-242 - notifications router parsers cap activity and food uploads at 100 KB |
+| `BFQ-243` | `merged-upstream` | BF-243 - with SECURE_CSP=true the CSP report parser refuses API uploads over 100 KB |
 | `BFQ-244` | `not-started` | BF-244 - API v3 answers 500 for oversized or malformed request bodies |
-| `BFQ-245` | `blocked` | BF-245 - profile and food uploads capped at 1 MB; bring them under UPLOAD_BODY_LIMIT |
+| `BFQ-245` | `merged-upstream` | BF-245 - profile and food uploads capped at 1 MB; bring them under UPLOAD_BODY_LIMIT |
 | `BFQ-246` | `ready-to-push` | BF-246 - linear mergeProcessSort in the shared dataloader (16.0.0) |
 | `BFQ-247` | `in-progress` | BF-247 - preserve treatment history across parallel read orders |
 | `BFQ-248` | `gate-not-met` | BF-248 - API v3 history continuation keeps records that share the page boundary's stamp |
+| `BFQ-258` | `merged-upstream` | BF-258 - a secret or token that is not text is a failed sign-in, not a thrown exception |
+| `BFQ-259` | `merged-upstream` | BF-259 - authorization.resolve without a client address calls back only when given a callb |
 | `BFQ-40` | `released` | BF-40 - $exists is not read as a boolean on dev; fixed by bf/coercion |
 | `BFQ-46` | `merged-upstream` | BF-46 - eleven API v3 variables bypass env.js, one family deletes data |
 | `BFQ-47` | `released` | BF-47 - an ordinary subject edit destroys stored fields, on today's release |
@@ -144,7 +146,7 @@ cover several defect IDs. The affected versions and evidence are in the
 | `BFQ-67` | `not-started` | BF-67, BF-86 - alarm thresholds quietly changed, or quietly kept when they cannot work |
 | `BFQ-69` | `released` | BF-69 - the Bolus Wizard quick-pick chooser is built once, from nothing |
 | `BFQ-71` | `closed` | BF-71 - any dateString key drops the default date window, and the window is not a control |
-| `BFQ-72` | `blocked` | BF-72 - an unauthenticated $regex can spend minutes of database CPU |
+| `BFQ-72` | `merged-upstream` | BF-72 - an unauthenticated $regex can spend minutes of database CPU |
 | `BFQ-87` | `released` | BF-87 - the root qs override holds the connector below its range and pins the server's que |
 | `BFQ-90` | `released` | BF-90 - an alarm at a page with no reading throws in the client |
 | `BFQ-91` | `released` | BF-91 - connector capture mode cannot find trace-axios for two sources |
@@ -174,7 +176,7 @@ An item marked `in-flight-upstream` has been handed to upstream. An item marked
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `phase0` | 3 |  |  |  |  |  |  | 18 |  | 1 |  |  |  | **22** |
 | `release-train` | 8 | 2 | 1 |  |  |  | 22 | 15 | 2 | 1 |  |  | 4 | **55** |
-| `register-open` | 32 | 5 | 2 | 8 | 6 |  | 56 | 58 | 5 | 1 |  | 5 |  | **178** |
+| `register-open` | 30 | 5 | 2 | 2 | 3 |  | 69 | 58 | 5 | 1 |  | 5 |  | **180** |
 | `tenancy` | 36 | 35 |  |  | 8 | 23 | 6 |  |  | 10 | 1 | 16 | 7 | **142** |
 | `docs-truth` | 7 |  | 1 |  |  |  |  |  |  | 11 |  |  |  | **19** |
 | `backfix2` |  |  |  |  |  |  |  | 2 |  |  |  |  |  | **2** |
@@ -194,14 +196,14 @@ or release image. The release record identifies the tag available to operators.
 
 | the item is waiting for | items | share |
 |---|---:|---:|
-| Maintainer | 409 | 90% |
+| Maintainer | 410 | 90% |
+| Maintainer + a second human | 17 | 4% |
 | SECURITY reviewer | 17 | 4% |
-| Maintainer + a second human | 16 | 4% |
 | SAFETY reviewer | 6 | 1% |
 | Unassigned | 3 | 1% |
 | Whoever edits it next | 3 | 1% |
 | Upstream reviewers | 2 | 0% |
-| **total** | **456** | |
+| **total** | **458** | |
 
 <!-- END GENERATED: reviewer-load -->
 

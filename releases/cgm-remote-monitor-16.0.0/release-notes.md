@@ -1,9 +1,9 @@
 # Nightscout 16.0.0 - release notes (DRAFT)
 
-**Draft for maintainer review, 2026-11-24.** The single-tenant 16.0.0
-candidate is `79144cbd0` on `dev`. The published release is **v15.0.9**.
-Private security integration, final acceptance and staging review remain open.
-[Candidate and staging evidence](contents.md#closing-candidate-2026-11-24)
+**Draft for maintainer review, 2026-12-16.** The single-tenant 16.0.0
+candidate is `f3a36584d` on `dev`. The published release is **v15.0.9**.
+The security fixes are merged on `dev`; final acceptance and staging review remain open.
+[Merged since the closing candidate](contents.md#merged-after-the-closing-candidate-2026-12-15-and-2026-12-16)
 
 Nightscout 16 modernizes both the backend and frontend: shared storage and write
 contracts, more consistent record identity and re-send handling, refreshed
@@ -27,12 +27,15 @@ assumed complete from this draft.
 
 ### Runtime and installation changes can stop your site starting
 
-Node must satisfy `^22.23.4 || ^24.22.1 || >=26.12.1`. This does not mean every
-version newer than 22.23.4 is accepted: Node 23, 25 and earlier 26 versions are
-outside that range. The image uses Node 24.22.1.
+Node must satisfy `^22.24.0 || ^24.24.0 || >=26.15.0`, raised for the December
+Node.js security releases. This does not mean every version newer than 22.24.0 is
+accepted: Node 23, 25 and earlier 26 versions are outside that range. The image
+uses Node 24.24.0; a Docker site needs the rebuilt image, and a source install
+needs a supported Node before upgrading.
 
 MongoDB 5.0 through 8.0 is the supported/tested range. Driver 7 can start on
-4.4, but 4.4 is unsupported and untested. MongoDB 3.6, 4.0 and 4.2 no longer
+4.4, but 4.4 is unsupported and untested; the identifier index is built so it
+no longer conflicts with API v3's index there. MongoDB 3.6, 4.0 and 4.2 no longer
 serve data; the boot error page names the version and minimum.
 Compose changes its default from MongoDB 5.0.32 to 6.0.27: follow the upstream
 [runtime upgrade guide](https://github.com/nightscout/cgm-remote-monitor/blob/79144cbd006e1137bd776ffd56560debdf880e81/docs/runtime-upgrade.md),
@@ -84,6 +87,45 @@ Operators and app authors should read the
 [compatibility boundaries](../../docs/10-domain/nightscout-v16-ecosystem-deep-dive.md#compatibility-without-synchronized-client-releases)
 before choosing non-default write settings. There is no single setting that
 restores every 15.0.9 behavior.
+
+### Uploads, searches and live connections have new limits
+
+- **Upload size.** One setting, `UPLOAD_BODY_LIMIT` (default `50mb`, at most
+  `1gb`), now sets the largest glucose, treatment, device-status, profile and
+  food upload. Device status, profile and food were limited to 1 MB, so a large
+  Loop batch could be refused. Activity and food uploads over 100 KB, and any
+  upload over 100 KB on a site with `SECURE_CSP=true`, are accepted again. A
+  value Nightscout cannot read logs a warning and keeps `50mb`. Do not set it
+  below what your uploaders send. A reverse proxy or host may have its own limit.
+- **Searches.** A search pattern over 512 characters is refused (HTTP 400). A
+  search that takes longer than 5 seconds is stopped and answers HTTP 503
+  "Query took too long" (`MONGO_USER_REGEX_MAX_TIME_MS` changes the time). A
+  `/times` or `/slice` pattern nested more than 10 levels is refused. Ordinary
+  searches, including the documented one-day queries, are unaffected. An extra
+  check for slow patterns is off unless `QUERY_REGEX_REFUSE_UNSAFE=true`.
+- **Live connections follow the current token.** When a token or role is
+  removed, or a token expires, a live connection loses access within 30 seconds.
+  The web page reconnects by itself with its renewed token. **If you revoke or
+  rotate a token, any follower app or display using it stops updating:** check
+  that everyone who relies on alarms or a follower view has a working token
+  after you change one.
+- **Less is sent where it is not needed.** The live status no longer includes
+  settings marked secret, matching `/api/v1/status`. `/api/v2/ddata/at` returns
+  only the data the token may read. Pushover log lines no longer show receipts or
+  recipient keys. Records an app marked read-only cannot be changed or removed
+  over a live connection.
+- **Sign-in.** A password or token sent in an unexpected form is refused as a
+  failed sign-in. A request that repeats the token in its address, or sends
+  several, is refused.
+
+### AAPS meals and other fixes
+
+Separate insulin and carbohydrate entries that AAPS uploads for the same moment
+without client IDs stay separate records. An upload Nightscout cannot match to
+one record is refused with HTTP 400 and an admin notice ("Meal upload needs
+review") instead of overwriting a record; check the notice if AAPS reports an
+upload error after upgrading. [AAPS meal changes](https://github.com/nightscout/cgm-remote-monitor/pull/8938)
+Nightscout finds its translation files whatever folder it is started from.
 
 ## Fixes and optional improvements
 
@@ -154,8 +196,10 @@ neither maintainer reproduced it, and the maintainer reports working DIY and
 production/service environments. It remains open for environment-specific
 follow-up, not claimed fixed.
 
-BF-72/BF-161 private fixes, their final combined-tree checks and coordinated
-release-time disclosure remain pending. Live Pushover/APNs, cohort outcomes,
+The BF-72 and BF-161 fixes are merged on `dev`; the final combined-tree checks
+and the coordinated release-time disclosure remain pending. BF-248 (an
+incremental API v3 history reader can miss records at a page boundary) is open,
+with a fix under review. Live Pushover/APNs, cohort outcomes,
 upgrade/rollback and final-candidate quiet-period acceptance are not closed by
 24-48 hours of informal use alone.
 
