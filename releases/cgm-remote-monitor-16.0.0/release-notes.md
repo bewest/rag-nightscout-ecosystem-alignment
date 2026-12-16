@@ -1,7 +1,8 @@
 # Nightscout 16.0.0 - release notes (DRAFT)
 
 **Draft for maintainer review, 2026-12-16.** The single-tenant 16.0.0
-candidate is `168837929` on `dev`. The published release is **v15.0.9**.
+candidate is `168837929` on `dev`; these notes also cover the ten changes
+merged after it (`dev` `66df81dc4`). The published release is **v15.0.9**.
 The security fixes are merged on `dev`; final acceptance and staging review remain open.
 [Candidate and what merged into it](contents.md#candidate)
 
@@ -65,6 +66,14 @@ which they never did. Warn people receiving notifications before upgrading;
 verify delivery, acknowledgement, cancellation and alarm settings on your setup.
 Do not infer phone delivery from a passing automated test.
 
+Snoozing a high alarm no longer silences a low alarm, and the other way round,
+on the dashboard, the server and push notifications. A snooze cannot be longer
+than the time configured for that alarm. A dashboard that can only snooze
+itself says so, because other devices may still sound. After upgrading,
+snooze a high, then check a low still sounds, and the reverse. Sites that run
+more than one Nightscout process can share snoozes between them with
+`ALARM_SNOOZE_SHARING=on` on every process; it is off unless you turn it on.
+
 The Bolus Wizard Preview and Careportal Bolus Wizard correct mixed display/profile
 unit handling, and the calculator uses the profile selected by its caller.
 Zero temporary basals, cancels and zero amounts are retained by the corrected
@@ -112,14 +121,24 @@ restores every 15.0.9 behavior.
   search that takes longer than 5 seconds is stopped and answers HTTP 503
   "Query took too long" (`MONGO_USER_REGEX_MAX_TIME_MS` changes the time). A
   `/times` or `/slice` pattern nested more than 10 levels is refused. Ordinary
-  searches, including the documented one-day queries, are unaffected. An extra
-  check for slow patterns is off unless `QUERY_REGEX_REFUSE_UNSAFE=true`.
+  searches, including the documented one-day queries, are unaffected. Search
+  patterns that could run slowly are now refused by default (HTTP 400);
+  `QUERY_REGEX_REFUSE_UNSAFE=false` turns that check off for the whole site. For a
+  case-insensitive API v1 filter, write a character class such as `[SM]+`
+  rather than `(S|M)+`. API v3 pattern searches work only on the documented text
+  fields of each collection; `API3_REGEX_EXTRA_FIELDS` adds your own fields.
 - **Live connections follow the current token.** When a token or role is
   removed, or a token expires, a live connection loses access within 30 seconds.
   The web page reconnects by itself with its renewed token. **If you revoke or
   rotate a token, any follower app or display using it stops updating:** check
   that everyone who relies on alarms or a follower view has a working token
   after you change one.
+- **Live updates come only from the site's own address.** A browser page
+  served from another address, such as a separate viewer site, no longer gets
+  live updates unless that exact address is listed in `SOCKET_ALLOWED_ORIGINS`.
+  Behind a reverse proxy, the proxy must pass the original host name. Phone
+  apps are not affected. **A viewer that stops updating also stops alarming:**
+  open each external viewer after upgrading and confirm a new reading arrives.
 - **Less is sent where it is not needed.** The live status no longer includes
   settings marked secret, matching `/api/v1/status`. `/api/v2/ddata/at` returns
   only the data the token may read. Pushover log lines no longer show receipts or
@@ -212,9 +231,18 @@ under `reject` are experimental; test uploader retries before enabling rejection
 Unset `WRITE_IDENTIFIER` is not identical to explicit `lenient`; `strict` is
 opt-in. API v3 refuses a client body `_id` with 400.
 
-`API3_SETTINGS_STRICT_READ_ENABLED` is optional: an AAPS 4.0 follower using a
-read-only token not supplied by AAPS is refused when it is on. Do not enable it
-as a prerequisite for upgrading ordinary clients.
+API v3 settings documents can now be read only with `api:settings:admin`, or
+by the AAPS 4.0.0 paired role; other readers get 404, and `/api/v3/status`
+reports the settings permission by the same rule. A follower that refreshes
+settings with an ordinary read token stops receiving them. Give settings admin
+only to clients trusted with every settings record;
+`API3_SETTINGS_STRICT_READ_ENABLED=false` restores the previous reads for the
+whole site while you change tokens. `/api/v3/status` now lists permissions
+granted for one collection, for example `{"entries":"r","treatments":"cr"}`.
+
+An expired token still gets HTTP 401, but renewing it no longer records a
+failed sign-in or adds a delay, so AAPS and other clients no longer cause false
+failed-login notices.
 
 `DEBUG_LOGGING=true` includes uploaded records in logs, which can contain health
 data. Normal write logs use summaries. Do not publish raw diagnostic logs or tokens.
@@ -241,7 +269,12 @@ incremental API v3 history reader can miss records at a page boundary) is fixed
 for records that share a time and fit on one page. A group with the same time
 larger than the requested page is still returned in part, flagged with the
 `Nightscout-History-Incomplete` header; an app that does not read the header
-can skip the rest of that group. Live Pushover/APNs, cohort outcomes,
+can skip the rest of that group. AAPSClient 4.0.0 asks for 500 treatments at a
+time: when such a page is incomplete, Nightscout shows an admin notice.
+`node scripts/treatment-history.js` reports affected records and can reissue
+them so the app downloads them again. Take a backup and stop Nightscout first;
+other connected apps also see the reissued treatments as updates. The upgrade
+guide gives the steps. Live Pushover/APNs, cohort outcomes,
 upgrade/rollback and final-candidate quiet-period acceptance are not closed by
 24-48 hours of informal use alone.
 

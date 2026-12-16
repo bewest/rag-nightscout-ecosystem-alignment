@@ -3955,6 +3955,8 @@ items:
       (read-derived). #8824 is OPEN at 168837929, BLOCKED and REVIEW_REQUIRED.
       BFQ-72 and BFQ-161 pass (merged in #8955); live alarms and rig soak are
       UNMEASURED. See the candidate record in contents.md.
+      Later 2026-12-16: dev is 66df81dc4, ten merges after the candidate (#8970-#8978,
+      #8501); CI and CodeQL passed on it (read-derived); no local suite run. #8824 follows dev.
 
       Historical 2026-11-24 (read-derived): #8907 made Modern the default where
       the site and browser have no theme set and updated reports. On 79144cbd0
@@ -4086,6 +4088,12 @@ items:
       2026-11-02: informal cohort testing has started, but separate live
       Pushover/APNs send/acknowledgement/cancel outcomes are not recorded
       here. Do not mark this gate complete from elapsed cohort time.
+
+      2026-12-16: #8976 (5e3b5bf3b) makes high and low snoozes independent and bounds each
+      acknowledgement by the configured duration; #8501 (66df81dc4) adds opt-in snooze sharing
+      across processes (ALARM_SNOOZE_SHARING, off by default). The live check covers both
+      directions, escalation, expiry and reconnect on the build under test, and a two-process
+      site with sharing on if that setup is offered.
 
   - id: RT-CI-WEBKIT-REPORTS
     title: "WebKit's cached-bundle startup test still fails on dev after bdd569a3: report requests cancelled 'due to access control checks'"
@@ -10137,6 +10145,11 @@ items:
       the combined candidate cand/sec16 0f58bc958 (dev b629f29da + five branches): 6606 passing /
       3 pending / 0 failing, MongoDB 8.0.34, Node 24.24.0. Deletes with a regular-expression
       filter get no time limit. Not released: 15.0.9 is the shipping release.
+
+      2026-12-16: #8975 merged as 84577ecca: pattern screening is on by default for API v1 and v3
+      (QUERY_REGEX_REFUSE_UNSAFE=false turns it off; read in lib/server/safe-regex.js on 66df81dc4),
+      and API v3 $re is limited to documented text fields (API3_REGEX_EXTRA_FIELDS adds fields).
+
   - id: BFQ-40
     title: BF-40 - $exists is not read as a boolean on dev; fixed by bf/coercion
     parcel: register-open
@@ -27943,6 +27956,12 @@ items:
       and flagged; a client that advances by ETag skips the rest. The gate measures that case
       (page size 2, three records per stamp): 4/6 identities on official/dev 168837929, the
       page-size-3 cases pass. Not released: 15.0.9 is the shipping release.
+
+      2026-12-16: #8978 merged as 0f0375f33, a mitigation for AAPSClient's 500-record pages:
+      an admin notice for an incomplete treatment page of 500 or more and the offline repair
+      script scripts/treatment-history.js (read from the PR). The gate still measures the
+      contract case and stays red.
+
   - id: BFQ-247
     title: "BF-247 - preserve treatment history across parallel read orders"
     parcel: register-open
