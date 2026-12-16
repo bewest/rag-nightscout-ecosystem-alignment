@@ -2,7 +2,10 @@
  "name": "display settings split (feat/display-settings)",
  "env": {
   "DISABLE": "ar2",
-  "SHOW_FORECAST": "none"
+  "SHOW_FORECAST": "none",
+  "ALARM_TIMEAGO_WARN": "false",
+  "ALARM_TIMEAGO_URGENT": "false",
+  "ALARM_TYPES": "simple"
  },
  "combos": [
   {
@@ -182,6 +185,94 @@
    "tree": "feature",
    "env": {},
    "note": "no display setting given: expect immersive, standard, dots, responsive"
+  },
+  {
+   "id": "drawer-standard",
+   "tree": "feature",
+   "env": {
+    "PALETTE": "standard",
+    "LAYOUT": "responsive"
+   },
+   "shots": [
+    "drawer"
+   ],
+   "note": "settings drawer, display-setting groups"
+  },
+  {
+   "id": "drawer-colorblind",
+   "tree": "feature",
+   "env": {
+    "PALETTE": "colorblind",
+    "LAYOUT": "responsive"
+   },
+   "shots": [
+    "drawer"
+   ],
+   "note": "settings drawer, display-setting groups"
+  },
+  {
+   "id": "alarm-reserved-standard",
+   "tree": "feature",
+   "scenario": "alarm",
+   "shots": [
+    "desktop",
+    "phone"
+   ],
+   "env": {
+    "COLOR_USE": "reserved",
+    "PALETTE": "standard",
+    "READINGS": "dots",
+    "LAYOUT": "responsive"
+   },
+   "note": "urgent low alarm active (latest reading 48 mg/dL)"
+  },
+  {
+   "id": "alarm-reserved-colorblind",
+   "tree": "feature",
+   "scenario": "alarm",
+   "shots": [
+    "desktop",
+    "phone"
+   ],
+   "env": {
+    "COLOR_USE": "reserved",
+    "PALETTE": "colorblind",
+    "READINGS": "dots",
+    "LAYOUT": "responsive"
+   },
+   "note": "urgent low alarm active (latest reading 48 mg/dL)"
+  },
+  {
+   "id": "alarm-immersive-standard",
+   "tree": "feature",
+   "scenario": "alarm",
+   "shots": [
+    "desktop",
+    "phone"
+   ],
+   "env": {
+    "COLOR_USE": "immersive",
+    "PALETTE": "standard",
+    "READINGS": "dots",
+    "LAYOUT": "responsive"
+   },
+   "note": "urgent low alarm active (latest reading 48 mg/dL)"
+  },
+  {
+   "id": "alarm-immersive-colorblind",
+   "tree": "feature",
+   "scenario": "alarm",
+   "shots": [
+    "desktop",
+    "phone"
+   ],
+   "env": {
+    "COLOR_USE": "immersive",
+    "PALETTE": "colorblind",
+    "READINGS": "dots",
+    "LAYOUT": "responsive"
+   },
+   "note": "urgent low alarm active (latest reading 48 mg/dL)"
   }
  ]
 }

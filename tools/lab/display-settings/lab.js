@@ -44,6 +44,7 @@ fs.mkdirSync(OUT, { recursive: true });
 // Fixed anchor: the run's start rounded down to 5 minutes. Readings end here; pages' clocks sit 2 min after.
 const T0 = Math.floor(Date.now() / (5 * MIN)) * 5 * MIN;
 const PAGE_NOW = T0 + 2 * MIN;
+let pageNow = PAGE_NOW;   // moved only for alarm shots (see ALARM below)
 
 function freePort () {
   return new Promise((res, rej) => { const s = net.createServer().listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); s.on('error', rej); });
@@ -173,7 +174,7 @@ async function withPage (browser, vp, fn) {
   const ctx = await browser.newContext({ ...VIEWPORTS[vp], timezoneId: 'UTC', locale: 'en-US', serviceWorkers: 'block' });
   const page = await ctx.newPage();
   const errors = []; page.on('pageerror', (e) => errors.push(String(e).slice(0, 300)));
-  await page.clock.setFixedTime(new Date(PAGE_NOW));
+  await page.clock.setFixedTime(new Date(pageNow));
   try { return { ...(await fn(page)), errors }; } finally { await ctx.close(); }
 }
 async function shotMain (browser, base, vp, file) {
@@ -235,6 +236,56 @@ function measureLine (markers) {
       distancePx: best && best.dx <= 1 ? r(Math.abs(best.y - y)) : null };
   });
 }
+// The settings drawer, scrolled to the display-setting groups (Colour use, Palette, Readings, Layout).
+async function shotDrawer (browser, base, file) {
+  return withPage(browser, 'desktop', async (page) => {
+    await page.goto(base + '/', { waitUntil: 'load' });
+    await page.waitForFunction(() => document.querySelectorAll('circle.entry-dot, path.modern-trace').length > 0, null, { timeout: 60000 });
+    await page.locator('#drawerToggle').click();
+    await page.locator('#drawer').waitFor({ state: 'visible', timeout: 15000 });
+    const group = page.locator('#drawer dt', { hasText: 'Colour use' });
+    await group.waitFor({ timeout: 15000 });
+    await page.waitForTimeout(800);
+    // scroll the group to the top of the drawer's scrolling area, leaving room under its sticky title
+    await group.evaluate((el) => {
+      el.scrollIntoView({ block: 'start' });
+      let p = el.parentElement; while (p && !(p.scrollHeight > p.clientHeight && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement;
+      if (p) p.scrollTop = Math.max(0, p.scrollTop - 90);
+    });
+    await page.waitForTimeout(500);
+    const seen = await page.evaluate(() => ({ checked: Array.from(document.querySelectorAll('#drawer input[type=radio]:checked'))
+      .filter((i) => /^(colorUse|palette|readings|layout)-browser$/.test(i.name)).map((i) => i.name.replace('-browser', '') + '=' + i.value) }));
+    await page.screenshot({ path: file });
+    return { seen };
+  });
+}
+
+// ALARM: the alarm shots need the latest reading to be urgent and fresh to the server (simplealarms
+// only alarms on a reading less than 10 minutes old by server time), so one urgent-low reading is
+// uploaded at the real time once, before the first alarm combination, and those pages' clocks sit
+// one minute after it. The alarm combinations run last; their chart is shifted by the run's length.
+const ALARM_MGDL = 48;
+let alarmMills = null;
+async function addAlarmReading (base) {
+  if (alarmMills) return;
+  alarmMills = Math.floor((Date.now() - 30000) / 1000) * 1000;
+  await api(base, 'POST', '/api/v1/entries', [{ type: 'sgv', sgv: ALARM_MGDL, direction: 'SingleDown', date: alarmMills, dateString: iso(alarmMills), device: 'synthetic://display-settings-lab' }]);
+  pageNow = alarmMills + MIN;
+}
+async function shotAlarm (browser, base, vp, file) {
+  return withPage(browser, vp, async (page) => {
+    await page.goto(base + '/', { waitUntil: 'load' });
+    await page.waitForFunction(() => document.querySelector('.alarming.urgent'), null, { timeout: 90000 });
+    await page.waitForTimeout(2500);
+    const seen = await page.evaluate(() => {
+      const bg = document.querySelector('.currentBG'); const cs = bg && getComputedStyle(bg);
+      return { currentBG: bg && bg.textContent, currentBGColor: cs && cs.color, alarmClass: (document.querySelector('.alarming') || {}).className || null, htmlClass: document.documentElement.className };
+    });
+    await page.screenshot({ path: file });
+    return { seen };
+  });
+}
+
 async function shotReport (browser, base, file) {
   return withPage(browser, 'desktop', async (page) => {
     await page.goto(base + '/report/', { waitUntil: 'load' });
@@ -261,7 +312,7 @@ function contactSheet (run) {
     const cell = (s) => s && s.file ? `<a href="${esc(s.file)}"><img src="${esc(s.file)}" loading="lazy"></a>${s.error ? '<div class="err">' + esc(s.error) + '</div>' : ''}${s.lineFit ? '<div class="fit">line to reading, px: ' + s.lineFit.map((f) => esc(f.id) + ' (' + f.mgdl + ') <b>' + (f.distancePx === null ? esc(f.error || 'no line at x') : f.distancePx) + '</b>').join('; ') + '</div>' : ''}${s.seen ? '<div class="seen">' + esc(JSON.stringify(s.seen)) + '</div>' : ''}`
       : `<div class="err">${esc((s && s.error) || 'not run')}</div>`;
     return `<tr><th><div class="id">${esc(c.id)}</div><div class="env">${esc(env)}</div><div class="tree">${esc(c.tree)}: ${esc(t.branch || '')} ${esc(t.head || '')}</div>${c.note ? '<div class="note">' + esc(c.note) + '</div>' : ''}</th>
-<td>${cell(c.shots.desktop)}</td><td>${cell(c.shots.phone)}</td><td>${cell(c.shots.report)}</td></tr>`;
+<td>${cell(c.shots.desktop || c.shots.drawer)}</td><td>${c.shots.phone ? cell(c.shots.phone) : ''}</td><td>${c.shots.report ? cell(c.shots.report) : ''}</td></tr>`;
   }).join('\n');
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Display settings lab ${esc(run.runId)}</title>
 <style>body{font:14px system-ui,sans-serif;margin:16px;background:#f4f4f4}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:6px;vertical-align:top;background:#fff}
@@ -269,7 +320,7 @@ th{text-align:left;width:220px}.id{font-weight:700}.env{font-family:monospace;ma
 .fit{font:12px monospace;margin:4px 0;max-width:420px}.err{color:#b00020;font-weight:700}img{max-width:420px;max-height:420px;display:block}</style></head><body>
 <h1>Display settings lab — ${esc(run.matrix)}</h1>
 <p>Run <code>${esc(run.runId)}</code>. Synthetic data, 24 h of 5-minute readings ending ${esc(iso(run.t0))}; every page's clock fixed at ${esc(iso(run.pageNow))} (UTC).
-MongoDB ${esc(run.mongoVersion || '?')}, Node ${esc(run.node)}, Playwright ${esc(run.playwright)}. Columns: main page at 1440×900, main page at 390×844 (phone), Day to day report (desktop, full page).</p>
+${run.alarmMills ? 'Alarm rows: one ' + ALARM_MGDL + ' mg/dL reading uploaded at ' + esc(iso(run.alarmMills)) + ', those pages\' clocks one minute later. ' : ''}Drawer rows: the settings drawer (desktop column). MongoDB ${esc(run.mongoVersion || '?')}, Node ${esc(run.node)}, Playwright ${esc(run.playwright)}. Columns: main page at 1440×900, main page at 390×844 (phone), Day to day report (desktop, full page).</p>
 <p>Data: high near 14 h ago, urgent low near 6 h ago; in the 3 h window (a) an in-range dip to 85 mg/dL at 160 min ago, (b) a high to 235 at 125 min ago, both inside one colour run, (c) a low to 62 at 100 min ago where the colour changes; a 20-minute gap from 60 to 40 min ago, in range since. "line to reading" is the vertical distance in screen pixels between each extreme reading and the drawn line at its x. Thresholds are the defaults (55/80/180/260).</p>
 <table><tr><th>combination</th><th>desktop</th><th>phone</th><th>Day to day</th></tr>
 ${rows}</table></body></html>`;
@@ -277,7 +328,9 @@ ${rows}</table></body></html>`;
 
 async function main () {
   const trees = Object.fromEntries(Object.entries(TREES).map(([k, d]) => [k, treeInfo(d)]));
-  const combos = (matrix.combos || []).filter((c) => TREES[c.tree]);
+  const only = process.env.LAB_ONLY ? process.env.LAB_ONLY.split(',') : null;   // run a subset by id
+  const combos = (matrix.combos || []).filter((c) => TREES[c.tree] && (!only || only.includes(c.id)))
+    .sort((a, b) => (a.scenario === 'alarm') - (b.scenario === 'alarm'));   // alarm combinations last
   const skipped = (matrix.combos || []).filter((c) => !TREES[c.tree]).map((c) => c.id);
   const pwFrom = process.env.PLAYWRIGHT_FROM || TREES[combos[0] ? combos[0].tree : Object.keys(TREES)[0]];
   const pw = require(require.resolve('playwright-core', { paths: [pwFrom] }));
@@ -304,13 +357,17 @@ async function main () {
   const browser = await pw.chromium.launch();
   try {
     for (const combo of combos) {
-      const rec = { ...combo, shots: {} }; run.combos.push(rec);
+      const rec = { ...combo, shotKinds: combo.shots || null, shots: {} }; run.combos.push(rec);
       console.log('==', combo.id, JSON.stringify(combo.env || {}));
       let srv = null;
       try {
         srv = await startServer(combo, await freePort(), path.join(OUT, combo.id + '.server.log'));
-        for (const [k, fn] of [['desktop', (f) => shotMain(browser, srv.base, 'desktop', f)], ['phone', (f) => shotMain(browser, srv.base, 'phone', f)],
-          ['report', (f) => shotReport(browser, srv.base, f)]]) {
+        if (combo.scenario === 'alarm') await addAlarmReading(srv.base);
+        const kinds = combo.scenario === 'alarm'
+          ? { desktop: (f) => shotAlarm(browser, srv.base, 'desktop', f), phone: (f) => shotAlarm(browser, srv.base, 'phone', f) }
+          : { desktop: (f) => shotMain(browser, srv.base, 'desktop', f), phone: (f) => shotMain(browser, srv.base, 'phone', f),
+            report: (f) => shotReport(browser, srv.base, f), drawer: (f) => shotDrawer(browser, srv.base, f) };
+        for (const [k, fn] of Object.entries(kinds).filter(([k]) => (combo.shots || Object.keys(kinds)).includes(k) && (combo.shots || k !== 'drawer'))) {
           const file = combo.id + '-' + k + '.png';
           try { rec.shots[k] = { file, ...(await fn(path.join(OUT, file))) }; console.log('  ', k, 'ok', JSON.stringify(rec.shots[k].seen)); } catch (e) {
             rec.shots[k] = { error: String(e.message || e).split('\n')[0].slice(0, 300) }; console.log('  ', k, 'FAILED', rec.shots[k].error);
@@ -318,11 +375,12 @@ async function main () {
         }
       } catch (e) {
         rec.error = String(e.message || e); console.log('  could not run:', rec.error);
-        for (const k of ['desktop', 'phone', 'report']) rec.shots[k] = rec.shots[k] || { error: rec.error };
+        for (const k of combo.shots || ['desktop', 'phone', 'report']) rec.shots[k] = rec.shots[k] || { error: rec.error };
       } finally { if (srv) await stopServer(srv.p); }
       for (const k of ['desktop', 'phone']) { const f = rec.shots[k] && rec.shots[k].lineFit; if (f) console.log('  ', k, 'line to reading px:', f.map((x) => x.id + '=' + x.distancePx).join(' ')); }
     }
   } finally { await browser.close(); }
+  run.alarmMills = alarmMills;
   fs.writeFileSync(path.join(OUT, 'run.json'), JSON.stringify(run, null, 2));
   fs.writeFileSync(path.join(OUT, 'index.html'), contactSheet(run));
   const failed = run.combos.flatMap((c) => Object.entries(c.shots).filter(([, s]) => s.error).map(([k]) => c.id + ':' + k));

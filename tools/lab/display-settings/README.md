@@ -17,15 +17,21 @@ tools/lab/display-settings/lab.sh \
   --tree fix=/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/modern-trace-20261215 \
   --tree base=/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/display-lab-base-20261215
 
-# the split settings, once feat/display-settings exists
+# the split settings: a tree of feat/display-settings with its own npm ci (see below)
 tools/lab/display-settings/lab.sh --matrix tools/lab/display-settings/matrix-settings.json \
-  --tree feature=/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/display-settings-20261215
+  --tree feature=/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/display-lab-feature-20261215
+
+# a subset of a matrix by id
+LAB_ONLY=drawer-standard,alarm-reserved-standard tools/lab/display-settings/lab.sh --matrix ... --tree ...
 
 # one live instance to click through (settings drawer switches the theme in the browser)
 tools/lab/display-settings/lab.sh --serve fix-modern --tree fix=<tree>
 ```
 
-Each tree needs `npm ci` (its own `node_modules`, so its own client bundle) and a Node in its
+Each tree needs `npm ci` (its own `node_modules`, so its own client bundle: the page loads
+`node_modules/.cache/_ns_cache/public/js/bundle.*.js`, built at install, not the tree's source; a
+copied or stale `node_modules` serves another tree's client, and `run.json` records each tree's bundle
+time to check against) and a Node in its
 `engines` range: `NODE_BIN` defaults to the workspace's Node 24.24.0. Screenshots use the
 `playwright-core` installed in the first tree and its cached Chromium headless shell
 (`PLAYWRIGHT_FROM` points elsewhere). Docker must be able to start `mongo:7` (`MONGO_IMAGE`).
@@ -48,6 +54,17 @@ Each tree needs `npm ci` (its own `node_modules`, so its own client bundle) and 
   each legacy `THEME` value as an alias, and no display setting at all (the defaults). A
   combination whose tree is not given is skipped and listed in `run.json`.
 - Both matrices set `DISABLE=ar2` and `SHOW_FORECAST=none`: no forecast cone on the chart.
+  `matrix-settings.json` also sets `ALARM_TYPES=simple` (without AR2, the default alarm type
+  `predict` would leave no glucose alarms) and turns off the server's stale-data alarms
+  (`ALARM_TIMEAGO_WARN`, `ALARM_TIMEAGO_URGENT` = `false`) so a long run's later shots carry no
+  stale-data alarm.
+- A combination may list `shots`. `drawer` opens the settings drawer on the desktop page and scrolls
+  to the display-setting groups (Colour use, Palette, Readings, Layout), recording which are checked.
+  `"scenario": "alarm"` combinations run last: before the first, one 48 mg/dL reading is uploaded at
+  the real time (the server alarms only on a reading under 10 minutes old by its clock), their page
+  clocks sit one minute after it, and the shot waits for the page's urgent alarm state. So their chart
+  is shifted by the run's length against the other rows. No notification service is configured, so
+  no alarm leaves the machine.
 
 **Data**, 24 h of 5-minute readings ending at the run's start: a high near 280 mg/dL about 14 h
 before and an urgent low near 45 about 6 h before. Inside the default 3 h window, each extreme is
@@ -83,8 +100,8 @@ segments, the line's label, the page's theme class) and each server's log. Outpu
 - Screenshots plus one measurement (`lineFit`), no assertions: the lab shows the settings; whether a palette passes WCAG contrast
   or colour-vision simulation (proposal §4) is a separate measurement. The per-shot `seen` record is
   a diagnostic, not a gate.
-- One data set, one moment: no active alarm, stale data, or loop/pump pills, so Reserved and
-  Immersive differ here only in reading colours, not in alarm display.
+- One data set, one moment: one alarm (urgent low, in the alarm rows of `matrix-settings.json`); no
+  warning alarm, stale data, or loop/pump pills.
 - Chromium only, one desktop and one phone size, mg/dL, the dark dashboard and the light report.
 - The report is captured at desktop width only.
 
