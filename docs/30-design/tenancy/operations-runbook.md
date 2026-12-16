@@ -1,6 +1,6 @@
 # Multitenant operations runbook, warm-up plan and migration-rule transition
 
-*Living contributor- and operator-facing draft. Procedures are read-derived from the [component contracts](contracts.md). The November 23 synthetic recovery drill retains its original scope. The alert names below come from deploy `2d1fa41`, `observability/alerts/multitenant.rules.yml`. [Programme status](../../00-overview/PROGRAMME-STATUS.md) links the accepted deployment evidence.*
+*Living contributor- and operator-facing draft. Procedures are read-derived from the [component contracts](contracts.md). The November 23 synthetic recovery drill retains its original scope. The alert names below come from deploy `claude/deploy-readiness-20261215` (`observability/alerts/multitenant.rules.yml`, checked against core `79a96ca3a`). [Programme status](../../00-overview/PROGRAMME-STATUS.md) links the accepted deployment evidence.*
 
 Operator-facing safety note: Nightscout is a secondary display. Operators must tell people who rely on
 alarms that during any restart, failover or restore on this page alarms and displayed values can be late
@@ -16,14 +16,15 @@ an individual's treatment.
 | Is the evaluator warm? | `nightscout_evaluator_resident_tenants` against `nightscout_evaluator_tenants` (warm when resident reaches the owned count, or `NS_EVALUATOR_RESIDENT_MAX` when that bounds it) |
 | Is realtime keeping up? | `nightscout_realtime_frame_lag_seconds`, `nightscout_realtime_pending_oldest_age_seconds` |
 | Is the api refusing? | `nightscout_storage_refusals_total` by `code` (`STORAGE_BUSY`, `STORAGE_TIMEOUT`, `STORAGE_UNAVAILABLE`) |
-| Is a process saturated? | `nodejs_eventloop_utilization_histogram` |
+| Is a process saturated? | `nodejs_eventloop_utilization_histogram`; live heap against the C5(3) two-thirds margin (`NightscoutHeapAboveSizingMargin`, `nodejs_heap_size_used_bytes`) |
+| Does the PostgreSQL node still hold its tenants? | PostgreSQL CPU against 0.8 of the node's vCPU (`PostgresCpuAbovePlanningMargin`, cAdvisor) |
 | Are process clocks trustworthy? | `nightscout_db_clock_offset_seconds`, `nightscout_stage_lag_negative_total` |
 
 Health endpoints on each role's private listener: `/healthz/live`, `/healthz/ready`, plus
 `/healthz/datastore`, `/healthz/schema` and `/healthz/isolation`. A role is ready when its own
-dependencies are up and tenants warm afterwards ([readiness-serve-then-warm](multitenancy-decisions.md#readiness-serve-then-warm),
-narrowed for the api by [api-tenant-cache-bounded-lru](multitenancy-decisions.md#api-tenant-cache-bounded-lru)).
-"Ready" therefore does not mean "every tenant is warm".
+dependencies are up and tenants warm afterwards ([readiness-serve-then-warm](multitenancy-decisions.md#readiness-serve-then-warm)).
+"Ready" therefore does not mean "every tenant is warm" for the evaluator and realtime. The api holds no per-tenant
+state (C7(12) X-1 removed its tenant cache), so a ready api serves every tenant alike.
 
 ## Planned restart and K change
 
@@ -41,25 +42,41 @@ once were Ready 9.2 s later, nothing completed over 120 s, the largest window la
 backlog returned to baseline about 228 s after the delete; about 1.3% of completions were lost against
 an unrestarted control. That run establishes recovery behavior on its recorded inputs. Size a different workload from its own restart evidence.
 
+## Realtime rolling restart
+
+Operator-facing caveat: during a realtime rolling restart the followers of the slice that is restarting get no new
+readings and no alarms from Nightscout until their connection is back, for a minute or more per slice; tell people to
+rely on their own device's display and alarms while it runs. HTTP reads and uploads stay current.
+
+A StatefulSet rolling update replaces one slice at a time and moves on when the new pod is ready (settle 10 s after
+listening once every reconnecting tenant holds a first read, or the 90 s priming bound). Expected length is about
+realtime K × 65–90 s. **Measured:** 850.7 s at 3k with K 13 (E2 run, core `79a96ca3a`, 2026-12-14; frame max 48.1 s,
+606 probes, 0 late); 2,852.5 s at 10k with K 42 (2026-12-04; step median 67.9 s, max 86.6 s; frame p99 about 8.3 s).
+Neither run delivered a frame past 120 s. Procedure: deploy `operator/runbooks/realtime-rolling-restart.md`. Never
+restart all slices at once (all six at 3k failed C5(1) at 204 s, R6-RTREADY). [C5(3,6)](contracts.md#c5-capacity-latency)
+
 ## Node loss
 
-Read-derived. A node hosting an api or realtime pod: Kubernetes reschedules; the api's cache is a
-bounded optimization, so a replacement serves cold tenants inline. An evaluator ordinal (StatefulSet pod)
-returns with the same ordinal and so the same tenants; its tenants have no evaluator until it is Ready
-and then warm lazily. The alert is `NightscoutRoleDown`.
+Node loss is the platform's concern and is reported, not gated ([C5(6)](contracts.md#c5-capacity-latency)).
+A node hosting an api or realtime pod: Kubernetes reschedules; the api holds no tenant state, so a replacement
+serves every tenant at once. An evaluator ordinal (StatefulSet pod) returns with the same ordinal and so the same
+tenants; its tenants have no evaluator until it is Ready and then warm lazily. Measured platform timeline (one-node
+pool, n = 1, C5(6)): NotReady 51 s, Node deleted 61 s, replacement Ready 114 s after the droplet was deleted, plus
+the slice's priming. The alert is `NightscoutRoleDown`.
 
 1. Identify the lost role from the alert (`workload`, `pod`). Check whether the node also hosted PostgreSQL;
    if so, go to [PostgreSQL restart and failover](#postgresql-restart-and-failover) first.
-2. Do not delete the evaluator's PersistentVolume or force-delete the pod to "speed it up" unless the node
-   is confirmed gone; two pods claiming one ordinal would give two evaluators for the same tenants.
+2. Do not force-delete an evaluator or realtime pod to "speed it up" while its Node object exists: a
+   StatefulSet pod is not recreated while its Node exists, which is what keeps one evaluator writer per slice
+   (C5(6)). Delete the Node object only once the machine is confirmed gone.
 3. Wait for Ready, then follow the warm-up steps. If the node will not return, cordon it, and let the
    StatefulSet reschedule.
 4. Record the incident window: `increase(nightscout_evaluator_completion_unobserved_total[...])` should
    be 0 afterwards. A non-zero value means a completion's commit was uncertain and needs a look at that
    slice before it is called recovered.
 
-Node loss of a role is a restart of that role from a clinical point of view; it has no recovery-time bound
-today ([production-critical-path](production-critical-path.md), failure and recovery section).
+Node loss of a role is a restart of that role from a clinical point of view; its recovery is reported as the
+platform timeline above plus priming, not bounded.
 
 ## PostgreSQL restart and failover
 
@@ -69,8 +86,10 @@ automatic failover in the supported shape. Alerts: `PostgresDown`, `PostgresExpo
 
 **Planned restart (configuration change, minor upgrade).**
 1. Confirm a recent backup exists and was test-restored (see [Restore](#restore)).
-2. Restart PostgreSQL. Roles keep running; the api answers `STORAGE_UNAVAILABLE` / `STORAGE_TIMEOUT`
-   (503) and writers retry. Evaluators lose their database connections and recover through their pools.
+2. Restart PostgreSQL. Roles keep running and reconnect in place; the api answers `STORAGE_UNAVAILABLE` /
+   `STORAGE_TIMEOUT` (503) and writers retry. Each evaluator loses the session lock that makes it its slice's one
+   writer, exits once and is restarted by the platform (decision `datastore-loss-recover-in-place`, amended
+   2026-12-02).
 3. When `pg_up` returns, watch the refusal rate fall to zero, then the pending age. Expect the warm-up
    pattern in the next section even though no application pod restarted, because caches reload from a
    cold PostgreSQL buffer cache.
@@ -105,9 +124,16 @@ read-derived procedure below follows the [platform backup decision](multitenancy
 5. Check isolation, the tenant census and client readback across the rollback point. History-forward correction applies to same-ID logical tenant restore. Physical rollback has no demonstrated guarantee for clients whose saved cursors are ahead of the backup.
 6. Follow [Warm-up after restart](#warm-up-after-restart). Verify accepted writes, durable evaluator output and the configured follower paths on the recovered deployment, and report any gap since the backup.
 
-Vault and platform secrets are backed up separately; a database restore without its key material cannot
-serve tenants whose secrets are encrypted ([upgrade precondition](#migration-rule-transition) also requires a
-Vault backup).
+Vault and platform secrets are backed up with the database as one unit; a database restore without its key
+material cannot serve tenants whose secrets are encrypted ([upgrade precondition](#migration-rule-transition) also
+requires a Vault backup). The Kubernetes binding's cold backup takes the PostgreSQL, Vault and provision-state claims
+and the deployment Secrets together (deploy `bindings/kubernetes/scripts/cold-backup.js`); the drill is deploy
+`operator/drills/k8s-backup-restore.sh` (rehearsed on kind on core `79a96ca3a`, 2026-12-15; a provider run is
+proposed) and the Vault steps are deploy `operator/runbooks/vault.md`.
+
+A confirmed tenant deletion is not restored by either operation: its rows are erased and its Vault key destroyed
+([tenant-deletion-irreversible](multitenancy-decisions.md#tenant-deletion-irreversible)). A whole-installation
+rollback to a backup taken before the deletion brings the tenant back with everyone else's state at that instant.
 
 ### Drill, 2026-11-23 (measured, local, synthetic)
 
@@ -134,7 +160,7 @@ database before an operator relies on a recovery-time figure.
 
 ## Warm-up after restart
 
-A replacement role can be ready while its tenants are warming. The API admits a cold tenant inline, the evaluator reloads its owned windows with bounded concurrency, and realtime loads watched tenants. After a database restart, a cold database cache can slow those reads. [C2(7)](contracts.md#c2-evaluator-realtime) · [C8(1–4)](contracts.md#c8-evaluator-memory)
+A replacement role can be ready while its tenants are warming. The API has no tenant state to warm, the evaluator reloads its owned windows with bounded concurrency, and realtime loads watched tenants. After a database restart, a cold database cache can slow those reads. [C2(7)](contracts.md#c2-evaluator-realtime) · [C8(1–4)](contracts.md#c8-evaluator-memory)
 
 1. Watch resident count per evaluator slice, pending age, datastore health and storage refusals.
 2. Observe accepted inputs during recovery. Trace any approaching or missed deadline through durable evaluation and each enabled follower path. A percentile or a ready pod can hide an individual late input. [C5(1–2)](contracts.md#c5-capacity-latency)
