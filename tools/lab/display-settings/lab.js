@@ -95,6 +95,13 @@ function readings () {
   }
   return out;
 }
+// A meter (finger-stick) reading uploaded as an entry of type mbg, as a CGM uploader sends a
+// calibration check: the dashboard draws it as the finger-stick marker (client.entries type 'mbg').
+// The BG Check treatment below is a different object, drawn as a treatment marker.
+function meterReadings () {
+  const t = T0 - 80 * MIN;
+  return [{ type: 'mbg', mbg: 118, date: t, dateString: iso(t), device: 'synthetic://display-settings-lab' }];
+}
 function treatments () {
   const at = (m) => iso(T0 - m * MIN);
   return [
@@ -122,9 +129,9 @@ async function seed (base) {
   if (Array.isArray(have) && have.length) return { seeded: false };
   const r = readings();
   await api(base, 'POST', '/api/v1/profile', profile());
-  await api(base, 'POST', '/api/v1/entries', r);
+  await api(base, 'POST', '/api/v1/entries', r.concat(meterReadings()));
   await api(base, 'POST', '/api/v1/treatments', treatments());
-  return { seeded: true, readings: r.length, treatments: treatments().length };
+  return { seeded: true, readings: r.length, meterReadings: meterReadings().length, treatments: treatments().length };
 }
 
 // ---- one server per combination
@@ -177,7 +184,7 @@ async function withPage (browser, vp, fn) {
   await page.clock.setFixedTime(new Date(pageNow));
   try { return { ...(await fn(page)), errors }; } finally { await ctx.close(); }
 }
-async function shotMain (browser, base, vp, file) {
+async function shotMain (browser, base, vp, file, rangeHours) {
   return withPage(browser, vp, async (page) => {
     await page.goto(base + '/', { waitUntil: 'load' });
     await page.waitForFunction(() => {
@@ -185,12 +192,20 @@ async function shotMain (browser, base, vp, file) {
       const bg = document.querySelector('.bgStatus .currentBG, .currentBG');
       return (dots + trace) > 0 && bg && /\d/.test(bg.textContent);
     }, null, { timeout: 60000 });
+    let rangeHow = null;
+    if (rangeHours) {
+      // as a user would: click the page's own "Hours" control (ul.focus-range li[data-hours=N])
+      const li = page.locator('.focus-range li[data-hours="' + rangeHours + '"]').first();
+      await li.click();
+      rangeHow = 'clicked .focus-range li[data-hours=' + rangeHours + ']';
+    }
     await page.waitForTimeout(2500);  // transitions settle
     const seen = await page.evaluate(() => ({
       dots: document.querySelectorAll('circle.entry-dot').length,
-      // fill colours of every reading dot that is drawn (non-zero opacity and radius, not transparent),
+      selectedRange: (document.querySelector('.focus-range li.selected') || {}).textContent || null,
+      // fill colours of every sensor-reading dot that is drawn (non-zero opacity and radius, not transparent),
       // over all readings, not only those inside the visible window: {colour: count}
-      dotFills: Array.from(document.querySelectorAll('.focus circle.entry-dot, circle.entry-dot')).filter((c, i, a) => a.indexOf(c) === i).reduce((acc, c) => {
+      dotFills: Array.from(document.querySelectorAll('circle.entry-dot')).filter((c) => c.__data__ && c.__data__.type === 'sgv').reduce((acc, c) => {
         const st = getComputedStyle(c);
         if (Number(st.opacity) * Number(st.fillOpacity) === 0 || Number(c.getAttribute('r')) === 0 || st.display === 'none' || st.fill === 'none' || st.fill === 'rgba(0, 0, 0, 0)') return acc;
         acc[st.fill] = (acc[st.fill] || 0) + 1; return acc;
@@ -202,14 +217,24 @@ async function shotMain (browser, base, vp, file) {
         if (Number(st.opacity) === 0 || st.display === 'none' || st.stroke === 'none' || Number(c.getAttribute('r')) === 0) return acc;
         acc[st.stroke] = (acc[st.stroke] || 0) + 1; return acc;
       }, {}),
+      // the finger-stick BG check marker(s): fill, stroke, radius
+      mbg: Array.from(document.querySelectorAll('circle.entry-dot')).filter((c) => c.__data__ && c.__data__.type === 'mbg')
+        .map((c) => { const st = getComputedStyle(c); return { fill: st.fill, stroke: st.stroke, r: Number(c.getAttribute('r')) }; }),
+      // the BG Check treatment marker(s) (circle.treatment-dot with glucose): fill, stroke
+      bgCheckTreatment: Array.from(document.querySelectorAll('circle.treatment-dot')).filter((c) => c.__data__ && c.__data__.glucose)
+        .map((c) => { const st = getComputedStyle(c); return { fill: st.fill, stroke: st.stroke, r: Number(c.getAttribute('r')) }; }),
       traces: document.querySelectorAll('path.modern-trace').length,
       traceLabel: (document.querySelector('.modern-trace-label') || {}).textContent || null,
       htmlClass: document.documentElement.className,
       currentBG: (document.querySelector('.currentBG') || {}).textContent || null
     }));
     const lineFit = await page.evaluate(measureLine, MARKERS.map((k) => ({ ...k, mills: T0 - k.m * MIN })));
+    const dotSize = await page.evaluate(measureDots);
+    dotSize.rangeHow = rangeHow;
+    Object.assign(dotSize, expectedDots(dotSize));
     await page.screenshot({ path: file });
-    return { seen, lineFit };
+    const warnPill = await page.evaluate(measureWarnPill);   // after the shot: it may add a class
+    return { seen, lineFit, dotSize, warnPill };
   });
 }
 
@@ -242,6 +267,58 @@ function measureLine (markers) {
     return { id: k.id, mgdl: k.mgdl, readingY: r(y), lineY: best ? r(best.y) : null, xOffsetPx: best ? r(best.dx) : null,
       distancePx: best && best.dx <= 1 ? r(Math.abs(best.y - y)) : null };
   });
+}
+// Rendered reading-dot sizes. The chart width is #chartContainer's width less 24 px on the
+// responsive page (lib/client/chart.js), the focus range is the selected range, and the screen
+// diameter is 2 r times the dot's screen scale (getScreenCTM). Ordinary readings exclude the
+// latest one, which is drawn larger.
+function measureDots () {
+  const html = document.documentElement.classList;
+  const responsive = !html.contains('theme-2014');
+  const cont = document.getElementById('chartContainer');
+  const chartWidth = cont ? Math.max(0, cont.getBoundingClientRect().width - (responsive ? 24 : 0)) : null;
+  const sel = document.querySelector('.focus-range li.selected');
+  const rangeHours = sel ? Number(sel.getAttribute('data-hours')) : null;
+  const sgv = Array.from(document.querySelectorAll('circle.entry-dot')).filter((c) => c.__data__ && c.__data__.type === 'sgv' && c.__data__.color !== 'transparent');
+  const latestMills = Math.max(...sgv.map((c) => c.__data__.mills));
+  const r2 = (v) => Math.round(v * 100) / 100;
+  const diam = (c) => r2(2 * Number(c.getAttribute('r')) * c.getScreenCTM().a);
+  const hist = {};
+  for (const c of sgv) if (c.__data__.mills !== latestMills) { const d = diam(c); hist[d] = (hist[d] || 0) + 1; }
+  const latest = sgv.find((c) => c.__data__.mills === latestMills);
+  const readings = html.contains('readings-line') ? 'line' : html.contains('readings-both') ? 'both' : 'dots';
+  return { responsive, readings, chartWidth: chartWidth === null ? null : r2(chartWidth), rangeHours, diametersPx: hist, latestDiameterPx: latest ? diam(latest) : null };
+}
+// The rule as specified (lib/client/reading-dots.js header), computed here independently:
+// pitch = chartWidth x 5 min / range; diameter = clamp(6.5 + 0.3 (pitch - 10), 6.5, 13), tapering
+// linearly to 4.5 at pitch 2.5 from 6.5 at 4.5; both = 0.6x; latest = full + 3 px (radius + 1.5).
+function expectedDots (m) {
+  if (!m.responsive || !m.chartWidth || !m.rangeHours) return { pitchPx: null, expectedDiameterPx: null, expectedLatestPx: null };
+  const pitch = m.chartWidth * 5 / (m.rangeHours * 60);
+  let d;
+  if (pitch <= 2.5) d = 4.5;
+  else if (pitch < 4.5) d = 4.5 + (pitch - 2.5) / 2 * 2;
+  else d = Math.min(13, Math.max(6.5, 6.5 + 0.3 * (pitch - 10)));
+  const ord = m.readings === 'line' ? 2.6 : m.readings === 'both' ? 0.6 * d : d;
+  const r2 = (v) => Math.round(v * 100) / 100;
+  const measured = Object.keys(m.diametersPx).map(Number);
+  return { pitchPx: r2(pitch), fullDiameterPx: r2(d), expectedDiameterPx: r2(ord), expectedLatestPx: r2(Math.max(9, d + 3)),
+    diameterMatches: measured.length === 1 && Math.abs(measured[0] - ord) < 0.02 && Math.abs(m.latestDiameterPx - Math.max(9, d + 3)) < 0.02 };
+}
+// Warning pill border on the responsive page. A real .pill.warn if the page has one; otherwise
+// the class is added to the first ordinary pill (not direction or rawbg) to read what the CSS
+// gives it. Expected: the palette's warning colour under high-contrast, #5b4c20 otherwise.
+function measureWarnPill () {
+  const sel = '.modern-dashboard .pill.warn:not(.direction):not(.rawbg)';
+  const real = Array.from(document.querySelectorAll(sel));
+  if (real.length) return { source: 'page', count: real.length, borderColor: getComputedStyle(real[0]).borderTopColor };
+  const p = document.querySelector('.modern-dashboard .pill:not(.direction):not(.rawbg)');
+  if (!p) return { source: 'none' };
+  const before = getComputedStyle(p).borderTopColor;
+  p.classList.add('warn');
+  const after = getComputedStyle(p).borderTopColor;
+  p.classList.remove('warn');
+  return { source: 'class added to one pill after the shot', pill: (p.className || '').replace(/\s+/g, ' '), borderBefore: before, borderColor: after };
 }
 // The settings drawer, scrolled to the display-setting groups (Theme, Palette, Show readings as).
 async function shotDrawer (browser, base, file) {
@@ -312,12 +389,27 @@ async function shotReport (browser, base, file) {
   });
 }
 
+// Per combination and shot, the measured values only (run.json keeps everything).
+function measurements (run) {
+  const pick = (sh) => {
+    if (!sh || sh.error) return sh ? { error: sh.error } : undefined;
+    const s = sh.seen || {}; const out = {};
+    for (const k of ['dotFills', 'urgentReadings', 'rings', 'mbg', 'bgCheckTreatment', 'traces', 'htmlClass', 'currentBG', 'currentBGColor', 'alarmClass', 'checked', 'selectedRange']) if (s[k] !== undefined) out[k] = s[k];
+    if (sh.lineFit !== undefined) out.lineFit = sh.lineFit && Object.fromEntries(sh.lineFit.map((f) => [f.id, f.distancePx]));
+    if (sh.dotSize) out.dotSize = sh.dotSize;
+    if (sh.warnPill) out.warnPill = sh.warnPill;
+    return out;
+  };
+  return { runId: run.runId, trees: run.trees, mongo: run.mongoVersion, node: run.node, playwright: run.playwright,
+    combos: run.combos.map((c) => ({ id: c.id, env: c.env, rangeHours: c.rangeHours, ...Object.fromEntries(Object.entries(c.shots).map(([k, sh]) => [k, pick(sh)])) })) };
+}
+
 function contactSheet (run) {
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const rows = run.combos.map((c) => {
     const env = Object.entries(c.env || {}).map(([k, v]) => k + '=' + v).join(' ') || '(defaults)';
     const t = run.trees[c.tree] || {};
-    const cell = (s) => s && s.file ? `<a href="${esc(s.file)}"><img src="${esc(s.file)}" loading="lazy"></a>${s.error ? '<div class="err">' + esc(s.error) + '</div>' : ''}${s.lineFit ? '<div class="fit">line to reading, px: ' + s.lineFit.map((f) => esc(f.id) + ' (' + f.mgdl + ') <b>' + (f.distancePx === null ? esc(f.error || 'no line at x') : f.distancePx) + '</b>').join('; ') + '</div>' : ''}${s.seen ? '<div class="seen">' + esc(JSON.stringify(s.seen)) + '</div>' : ''}`
+    const cell = (s) => s && s.file ? `<a href="${esc(s.file)}"><img src="${esc(s.file)}" loading="lazy"></a>${s.error ? '<div class="err">' + esc(s.error) + '</div>' : ''}${s.lineFit ? '<div class="fit">line to reading, px: ' + s.lineFit.map((f) => esc(f.id) + ' (' + f.mgdl + ') <b>' + (f.distancePx === null ? esc(f.error || 'no line at x') : f.distancePx) + '</b>').join('; ') + '</div>' : ''}${s.dotSize && s.dotSize.expectedDiameterPx !== null ? '<div class="fit">dot Ø px: measured ' + esc(Object.keys(s.dotSize.diametersPx).join('/')) + ' (latest ' + s.dotSize.latestDiameterPx + '), expected ' + s.dotSize.expectedDiameterPx + ' (latest ' + s.dotSize.expectedLatestPx + '); width ' + s.dotSize.chartWidth + ', ' + s.dotSize.rangeHours + ' h, pitch ' + s.dotSize.pitchPx + '</div>' : ''}${s.seen ? '<div class="seen">' + esc(JSON.stringify(s.seen)) + '</div>' : ''}`
       : `<div class="err">${esc((s && s.error) || 'not run')}</div>`;
     return `<tr><th><div class="id">${esc(c.id)}</div><div class="env">${esc(env)}</div><div class="tree">${esc(c.tree)}: ${esc(t.branch || '')} ${esc(t.head || '')}</div>${c.note ? '<div class="note">' + esc(c.note) + '</div>' : ''}</th>
 <td>${cell(c.shots.desktop || c.shots.drawer)}</td><td>${c.shots.phone ? cell(c.shots.phone) : ''}</td><td>${c.shots.report ? cell(c.shots.report) : ''}</td></tr>`;
@@ -373,7 +465,7 @@ async function main () {
         if (combo.scenario === 'alarm') await addAlarmReading(srv.base);
         const kinds = combo.scenario === 'alarm'
           ? { desktop: (f) => shotAlarm(browser, srv.base, 'desktop', f), phone: (f) => shotAlarm(browser, srv.base, 'phone', f) }
-          : { desktop: (f) => shotMain(browser, srv.base, 'desktop', f), phone: (f) => shotMain(browser, srv.base, 'phone', f),
+          : { desktop: (f) => shotMain(browser, srv.base, 'desktop', f, combo.rangeHours), phone: (f) => shotMain(browser, srv.base, 'phone', f, combo.rangeHours),
             report: (f) => shotReport(browser, srv.base, f), drawer: (f) => shotDrawer(browser, srv.base, f) };
         for (const [k, fn] of Object.entries(kinds).filter(([k]) => (combo.shots || Object.keys(kinds)).includes(k) && (combo.shots || k !== 'drawer'))) {
           const file = combo.id + '-' + k + '.png';
@@ -391,6 +483,16 @@ async function main () {
   run.alarmMills = alarmMills;
   fs.writeFileSync(path.join(OUT, 'run.json'), JSON.stringify(run, null, 2));
   fs.writeFileSync(path.join(OUT, 'index.html'), contactSheet(run));
+  fs.writeFileSync(path.join(OUT, 'measurements.json'), JSON.stringify(measurements(run), null, 1));
+  // the numbered set named in the matrix ("numbered": [[name, combo id, shot kind], ...]) into OUT/numbered/
+  if (matrix.numbered) {
+    const dir = path.join(OUT, 'numbered'); fs.mkdirSync(dir, { recursive: true });
+    for (const [name, id, kind] of matrix.numbered) {
+      const c = run.combos.find((x) => x.id === id); const sh = c && c.shots[kind];
+      if (sh && sh.file && !sh.error) fs.copyFileSync(path.join(OUT, sh.file), path.join(dir, name + '.png'));
+      else console.log('numbered: missing', name, id, kind);
+    }
+  }
   const failed = run.combos.flatMap((c) => Object.entries(c.shots).filter(([, s]) => s.error).map(([k]) => c.id + ':' + k));
   console.log('contact sheet', path.join(OUT, 'index.html'), failed.length ? 'FAILED: ' + failed.join(' ') : 'all shots taken');
 }
