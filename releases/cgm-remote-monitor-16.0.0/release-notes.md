@@ -40,7 +40,10 @@ serve data; the boot error page names the version and minimum.
 Compose changes its default from MongoDB 5.0.32 to 6.0.27: follow the upstream
 [runtime upgrade guide](https://github.com/nightscout/cgm-remote-monitor/blob/79144cbd006e1137bd776ffd56560debdf880e81/docs/runtime-upgrade.md),
 including database upgrade steps and backup/restore, rather than treating it
-as an ordinary image-only update.
+as an ordinary image-only update. The v16 upgrade checklist
+(`docs/upgrade-to-v16.md` in the release) separates an app-only upgrade, which
+keeps your current database image, from the database step, and describes
+rollback.
 
 The legacy built-in Dexcom Share and MiniMed CareLink bridges are removed.
 Leftover bridge settings stop the site with a page naming replacements.
@@ -70,6 +73,14 @@ including targets uploaded with mmol/L labels. These fixes can change stored
 or displayed results; review the [testing guide](testing-notes.md) for your
 units and connected apps. This is not advice about insulin dosing; discuss
 questions about therapy with your care team.
+
+The IOB and COB pills change how they treat missing and old values. A pump
+that reports zero insulin on board now shows 0, where 15.0.9 could show the
+bolus estimate or nothing. A value measured more than 30 minutes ago is no
+longer shown as current, even inside a fresh upload, and a COB pill with no
+current value is hidden instead of keeping its last number. Each tooltip shows
+how old the value is. After upgrading, compare the pills with the looping app
+during a gap in uploads.
 
 ### Record identity is clearer, but not identical to 15.0.9
 
@@ -128,8 +139,13 @@ restores every 15.0.9 behavior.
 - **Malformed requests.** Some requests that caused a server error (HTTP 500)
   now answer HTTP 400 with the reason, for example an unsupported sort order, a
   record field whose name starts with `$`, several records sent where one is
-  expected, or an invalid field in a `/times` or `/slice` search. Apps that
-  send ordinary uploads and searches see no change.
+  expected, or an invalid field in a `/times` or `/slice` search. API v3
+  answers HTTP 400 for malformed JSON and 413 for an upload over the size
+  limit. Apps that send ordinary uploads and searches see no change.
+- **Storage failures are reported.** When the database fails, food, profile
+  and activity reads and deletes answer HTTP 500 instead of an empty success,
+  and the cause is written to the server log. A treatment write that failed is
+  no longer shown on open pages and follower displays as if it were saved.
 
 ### AAPS meals and other fixes
 
@@ -160,6 +176,16 @@ choices still apply. Choose **Classic** in Settings for the previous default
 appearance, or set `THEME=default` for the site. Resetting browser preferences
 returns to the site's configured theme. `SHOW_SECONDS` remains optional.
 
+- Distribution shows Below, In Range and Above totals for the selected range,
+  counted before rounding so they add up. The default 70–180 mg/dL range now
+  counts 180 as in range; a custom range still puts its upper limit in High.
+- Editing a treatment from a report, or in Classic or Modern, keeps its
+  glucose units and its full time; a converted glucose value is only written
+  back when you change it.
+- A site without a basal profile keeps showing live readings with a notice;
+  the Profile Editor link appears only for users who can change the profile.
+  Settings list treatment add, edit and delete permissions separately. Modern
+  no longer shows the glucose unit twice before the first delta.
 - Distribution and Daily Stats start with bar charts. Each report remembers
   its own Bar or Pie choice and prints the selected style.
 - Hourly Stats shows **Hourly basal adjustments (U)** from historical profiles
@@ -211,8 +237,11 @@ follow-up, not claimed fixed.
 
 The BF-72 and BF-161 fixes are merged on `dev`; the final combined-tree checks
 and the coordinated release-time disclosure remain pending. BF-248 (an
-incremental API v3 history reader can miss records at a page boundary) is open,
-with a fix under review. Live Pushover/APNs, cohort outcomes,
+incremental API v3 history reader can miss records at a page boundary) is fixed
+for records that share a time and fit on one page. A group with the same time
+larger than the requested page is still returned in part, flagged with the
+`Nightscout-History-Incomplete` header; an app that does not read the header
+can skip the rest of that group. Live Pushover/APNs, cohort outcomes,
 upgrade/rollback and final-candidate quiet-period acceptance are not closed by
 24-48 hours of informal use alone.
 

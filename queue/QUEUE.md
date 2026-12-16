@@ -32,22 +32,22 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 | | count |
 |---|---|
 | items | 459 |
-| runnable gates | 475 |
-| explicit `no-gate:` markers | 454 |
+| runnable gates | 479 |
+| explicit `no-gate:` markers | 453 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 454 of the 929 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 453 of the 932 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 91 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, BFQ-244, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, MT-R6-D1, MT-R6-D2, MT-R6-SCALING, MT-R6-MEASUREMENT-FOLLOWUP |
-| `in-progress` | 44 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, ARCH-SEAM-CONTRACT, ARCH-SEAM-COMPOSE, ARCH-SEAM-CONSOLIDATE, ST-VIEWS-PROFILE, ARCH-DERIVED-FRAME, MT-ENDPOINT-TRANSPORT, MT-API-FIXED-ROSTER, DEPLOY-TREE-HOME, DEPLOY-VAULT-AGENT, MT-BENCH-BASELINE, MT-REALTIME-SHARDING, MT-SCALE-UNBOUND, MT-EVALUATOR-PARTITION, DEPLOY-K8S-BINDING, MT-CAPACITY-FIXES, MT-TENANT-REGISTRY, MT-TENANT-LIVE-ADD, MT-REALTIME-SOCKET-CAP, MT-AUTHZ-COST, MT-D6-SLOT-READER, BFQ-247, LMOVE-CRED-IMPORT, LMOVE-CONTROLLER, LMOVE-COMPARATOR, LMOVE-EDGE-REF, LMOVE-SETTINGS, LMOVE-VENDOR-SOURCES, MT-R4-EV-FRAME, MT-R4-EV-DS-COPY, MT-R4-EV-SWITCHES, MT-R5-DELTA, MT-R5-K5-HARNESS |
+| `not-started` | 90 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, MT-R6-D1, MT-R6-D2, MT-R6-SCALING, MT-R6-MEASUREMENT-FOLLOWUP |
+| `in-progress` | 43 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, ARCH-SEAM-CONTRACT, ARCH-SEAM-COMPOSE, ARCH-SEAM-CONSOLIDATE, ST-VIEWS-PROFILE, ARCH-DERIVED-FRAME, MT-ENDPOINT-TRANSPORT, MT-API-FIXED-ROSTER, DEPLOY-TREE-HOME, DEPLOY-VAULT-AGENT, MT-BENCH-BASELINE, MT-REALTIME-SHARDING, MT-SCALE-UNBOUND, MT-EVALUATOR-PARTITION, DEPLOY-K8S-BINDING, MT-CAPACITY-FIXES, MT-TENANT-REGISTRY, MT-TENANT-LIVE-ADD, MT-REALTIME-SOCKET-CAP, MT-AUTHZ-COST, MT-D6-SLOT-READER, LMOVE-CRED-IMPORT, LMOVE-CONTROLLER, LMOVE-COMPARATOR, LMOVE-EDGE-REF, LMOVE-SETTINGS, LMOVE-VENDOR-SOURCES, MT-R4-EV-FRAME, MT-R4-EV-DS-COPY, MT-R4-EV-SWITCHES, MT-R5-DELTA, MT-R5-K5-HARNESS |
 | `gate-not-met` | 4 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR, BFQ-248 |
-| `ready-to-push` | 2 | WS-LAB, BFQ-246 |
+| `ready-to-push` | 1 | WS-LAB |
 | `blocked` | 11 | T31-REM, T33-REM, A7A-GATE, ID-VALIDATE, ID-V1-LOOKUP, BFQ-52, BFQ-66, BFQ-154, BFQ-164, MT-R5-K5, MT-R5-PAID-3K |
 | `in-flight-upstream` | 24 | LOOP-UPSTREAM-CARB-EDIT, MT-OIDC-NATIVE, MT-M6A-JOIN, MT-M6B-JOIN, MT-OIDC-SINGLE-PROVISION, MT-OWNERSHIP-OPS, MT-ADMIN-ROLE-OWNERSHIP, MT-ROOT-ADMIN-PARITY, MT-INTERNAL-LISTENER, MT-ACTIVITY-ELIGIBILITY, MT-EXPORT-EXPIRY, MT-ADMIN-LIFECYCLE-FIT, MT-CONSUMER-STALE-RESELECT, MT-TENANT-EXTENDED-SETTINGS, MT-BATCH-JOIN-1110, MT-OWNER-LAST-GUARD, MT-KEY-RETENTION, MT-VAULT-TOKEN-FILE, MT-POOL-PRIMITIVE, MT-CONNECTOR-REVERSE, MT-PERF-DB, MT-PERF-REALTIME, MT-PERF-EVALUATOR, MT-EVAL-COST |
-| `merged-upstream` | 100 | BFQ-177, RT-D3-SUITE, RT-REBASE, RT-TEST-TIERS, RT-CI-DIAGONAL, RT-CI-WEBKIT-REPORTS, RT-CI-FLAKES-8DBB60C2, RT-BOOT-INDEX-AWAIT, RT-CONNECT-TEARDOWN, RT-1, RT-2, RT-3, RT-5, ID-SIMPLE-MATCH, BFQ-09, WRITE-CONTRACT, ARCH-8854, WC-STEP-PATCH, ID-FIRST-MATCH, BFQ-72, BFQ-46, BFQ-92, BFQ-93, BFQ-158, RT-CONNECT-PIN-CUTS, RT-NODE-FLOOR-TESTED, BFQ-137, BFQ-145, RT-PR-8730, BFQ-152, BFQ-156, BFQ-157, BFQ-159, BFQ-160, BFQ-161, BFQ-163, BFQ-165, BFQ-166, BFQ-167, BFQ-169, BFQ-170, BFQ-172, BFQ-173, BFQ-174, BFQ-176, BFQ-179, BFQ-180, BFQ-182, BFQ-183, BFQ-185, BFQ-186, BFQ-190, BFQ-201, BFQ-202, BFQ-203, BFQ-204, BFQ-205, BFQ-206, BFQ-207, BFQ-209, BFQ-211, BFQ-213, BFQ-214, BFQ-217, BFQ-223, BFQ-224, BFQ-225, BFQ-226, BFQ-219, BFQ-220, BFQ-221, BFQ-222, BFQ-192, BFQ-193, BFQ-194, BFQ-200, BFQ-195, MOD-WRITE-VALIDATION, ST-FILTER-READS, ST-WRITES, ST-COUNT-ONEPATH, PLAT-ENTRY, PLAT-SERVE, DEV-LINT-OVERLAY-REGEX, UI-DRAWER-RESIZE, UI-STALE-SECRET-HASH, BFQ-227, RT-CI-FIXTURES-8896, BFQ-241, BFQ-242, BFQ-243, BFQ-245, ADV-SOCKET-READONLY, ADV-STATUS-SECRETS, ADV-SOCKET-AUTHORITY, ADV-DDATA-SCOPE, ADV-PUSHOVER-LOGS, BFQ-258, BFQ-259, BFQ-260 |
+| `merged-upstream` | 103 | BFQ-177, RT-D3-SUITE, RT-REBASE, RT-TEST-TIERS, RT-CI-DIAGONAL, RT-CI-WEBKIT-REPORTS, RT-CI-FLAKES-8DBB60C2, RT-BOOT-INDEX-AWAIT, RT-CONNECT-TEARDOWN, RT-1, RT-2, RT-3, RT-5, ID-SIMPLE-MATCH, BFQ-09, WRITE-CONTRACT, ARCH-8854, WC-STEP-PATCH, ID-FIRST-MATCH, BFQ-72, BFQ-46, BFQ-92, BFQ-93, BFQ-158, RT-CONNECT-PIN-CUTS, RT-NODE-FLOOR-TESTED, BFQ-137, BFQ-145, RT-PR-8730, BFQ-152, BFQ-156, BFQ-157, BFQ-159, BFQ-160, BFQ-161, BFQ-163, BFQ-165, BFQ-166, BFQ-167, BFQ-169, BFQ-170, BFQ-172, BFQ-173, BFQ-174, BFQ-176, BFQ-179, BFQ-180, BFQ-182, BFQ-183, BFQ-185, BFQ-186, BFQ-190, BFQ-201, BFQ-202, BFQ-203, BFQ-204, BFQ-205, BFQ-206, BFQ-207, BFQ-209, BFQ-211, BFQ-213, BFQ-214, BFQ-217, BFQ-223, BFQ-224, BFQ-225, BFQ-226, BFQ-219, BFQ-220, BFQ-221, BFQ-222, BFQ-192, BFQ-193, BFQ-194, BFQ-200, BFQ-195, MOD-WRITE-VALIDATION, ST-FILTER-READS, ST-WRITES, ST-COUNT-ONEPATH, PLAT-ENTRY, PLAT-SERVE, DEV-LINT-OVERLAY-REGEX, UI-DRAWER-RESIZE, UI-STALE-SECRET-HASH, BFQ-227, RT-CI-FIXTURES-8896, BFQ-241, BFQ-242, BFQ-243, BFQ-244, BFQ-245, BFQ-246, BFQ-247, ADV-SOCKET-READONLY, ADV-STATUS-SECRETS, ADV-SOCKET-AUTHORITY, ADV-DDATA-SCOPE, ADV-PUSHOVER-LOGS, BFQ-258, BFQ-259, BFQ-260 |
 | `released` | 93 | P0-A, P0-B, P0-C, P0-J, P0-C-REMEDIATE, P0-D, P0-E, P0-F, P0-G, P0-H, P0-I, P0-K, P0-CONNECT-ROLE, BFQ-91, P0-PIN, P0-LOCK, P0-PUBLISH, P0-T01, RT-COUNT0, RT-MONGO-FLOOR, RT-COUNT-COMPAT, RT-TRUST-ONE-SOURCE, RT-LOOP-REMOTE-ADDRESS, RT-0, RT-4, BFQ-10, BFQ-04, BFQ-69, BFQ-40, BFQ-87, BFQ-47, BFQ-90, BFQ-94, FU-RESIDUALS, ADV-RETRO, ADV-ALARM, BF2-AUTH, BF2-BACKPORT, BF2-OPS, BFQ-103, BFQ-106, BFQ-107, BFQ-108, BFQ-97, BFQ-98, BFQ-99, BFQ-100, BFQ-101, BFQ-102, BFQ-109, BFQ-110, BFQ-111, BFQ-112, BFQ-113, BFQ-115, BFQ-116, BFQ-117, BFQ-114, RT-PR-8419, RT-PR-8530, BFQ-118, BFQ-119, BFQ-120, BFQ-121, BFQ-122, BFQ-123, BFQ-124, BFQ-125, BFQ-126, BFQ-127, BFQ-128, BFQ-136, BFQ-80, BFQ-147, RT-PR-8778, RT-PR-8788, RT-PR-8790, BFQ-151, BFQ-73, BFQ-153, BFQ-155, BFQ-CONFIG-DOCS, BFQ-162, BFQ-168, RT-PR-8815, RT-PR-8781, BFQ-134, BFQ-129, BFQ-130, BFQ-131, BFQ-133, BFQ-142, BFQ-146 |
 | `needs-decision` | 7 | BFQ-ENV, BFQ-95, ADV-XSS-META, ADV-CONFIG, DEPENDABOT-CONFIG, MOD-WRITE-VALIDATION-READ, MOD-UNITS-CANONICAL |
 | `done` | 49 | TEN-LAB, P0-TAG, T30-SCHEMA-CRED, MIG-VV, T30-ORY-PROOF, ID-DUP-MEASURE, DOC-VIEWS, DOC-LINKS, RT-SOAK, DOCS-TESTFLIGHT-APPLE, DOCS-REMOTE-PATHS, DOCS-DATA-RIGHTS-LAW, DOCS-VENDOR-FACTS, DOCS-REMOTE-FOLLOWUP, DOCS-INTEROP-MATRIX, DOCS-G7-SLOTS, DOCS-RECORD-IDENTITY, LOOP-ID-RECORDS, SCHEMA-REG-EXT, SPEC-REG-NEGOTIATE, SPEC-REG-DECISIONS, SPEC-REG-INSTANCE, SPEC-REG-QUIRKS, SPEC-REG-AMEND, SPEC-REG-AMEND-2, SPEC-REG-COMMANDS, SPEC-STPA-PLATFORM, SPEC-PLANS, SPEC-COMPAT-APPS, SPEC-DEV-GUIDES, SPEC-CMD-DELIVERY, LAB-HUB-ACTIVE-STATE, LOOP-ID-REPLY, LOOP-ID-V3-IMMUTABLE, SPEC-ID, SPEC-REGISTRATION, SPEC-STATE-INTENT, SPEC-SYNC-TRANSPORT, SPEC-AUTHORITY, SPEC-RECORDS, SPEC-ACTIVE-STATE, SCHEMA-INTENT-GAPS, QC-MATRIX-WIRE-ATTRIBUTION, M4-CLIENT-LAB, MT-DOC-DEPLOY, MT-DOC-REALTIME, MT-DOC-SQL, MT-CONNECTOR-SYNC, CONVERGE-RULES |
@@ -3037,11 +3037,11 @@ distinction is the only thing that makes the register mean anything - widening
 | `BFQ-241` | BF-241 - one upload limit, UPLOAD_BODY_LIMIT, for entries, treatments and device status | `merged-upstream` | `codex/v16-upload-limits` | minor | 2 run + 1 no-gate |
 | `BFQ-242` | BF-242 - notifications router parsers cap activity and food uploads at 100 KB | `merged-upstream` | `codex/v16-upload-limits` | patch | 2 run |
 | `BFQ-243` | BF-243 - with SECURE_CSP=true the CSP report parser refuses API uploads over 100 KB | `merged-upstream` | `codex/v16-upload-limits` | patch | 2 run |
-| `BFQ-244` | BF-244 - API v3 answers 500 for oversized or malformed request bodies | `not-started` | `none` | patch | 1 run |
+| `BFQ-244` | BF-244 - API v3 answers 500 for oversized or malformed request bodies | `merged-upstream` | `codex/v16-api3-json-errors` | patch | 1 run |
 | `BFQ-245` | BF-245 - profile and food uploads capped at 1 MB; bring them under UPLOAD_BODY_LIMIT | `merged-upstream` | `fix/16-profile-food-upload-limit` | minor | 2 run |
-| `BFQ-246` | BF-246 - linear mergeProcessSort in the shared dataloader (16.0.0) | `ready-to-push` | `claude/bf-246-dataloader-merge-linear` | patch | 1 run |
-| `BFQ-248` | BF-248 - API v3 history continuation keeps records that share the page boundary's stamp | `gate-not-met` | `codex/v3-history-continuation-20261124` | patch | 1 run |
-| `BFQ-247` | BF-247 - preserve treatment history across parallel read orders | `in-progress` | `codex/shared-loader-order-20261123` | patch | 1 run |
+| `BFQ-246` | BF-246 - linear mergeProcessSort in the shared dataloader (16.0.0) | `merged-upstream` | `claude/bf-246-dataloader-merge-linear` | patch | 2 run |
+| `BFQ-248` | BF-248 - API v3 history continuation keeps records that share the page boundary's stamp | `gate-not-met` | `codex/v16-history-ties` | patch | 2 run |
+| `BFQ-247` | BF-247 - preserve treatment history across parallel read orders | `merged-upstream` | `codex/v16-loader-order` | patch | 1 run |
 | `ADV-SOCKET-READONLY` | adv/qc7h-1600 - socket update, unset and remove honour the read-only flag (BF-250, GHSA-qc7h) | `merged-upstream` | `fix/16-socket-auth` | patch | 1 run + 1 no-gate |
 | `ADV-STATUS-SECRETS` | adv/secrets-1600 - websocket status filters settings as REST does (BF-251, GHSA-9f89, GHSA-2cmq) | `merged-upstream` | `fix/16-socket-auth` | patch | 1 run + 1 no-gate |
 | `ADV-SOCKET-AUTHORITY` | adv/l2-1600 - sockets act on current permission; close at exp and on revocation (BF-252, GHSA-5hph, GHSA-2v64) | `merged-upstream` | `fix/16-socket-auth` | minor | 1 run + 1 no-gate |
@@ -3050,7 +3050,7 @@ distinction is the only thing that makes the register mean anything - widening
 | `BFQ-258` | BF-258 - a secret or token that is not text is a failed sign-in, not a thrown exception | `merged-upstream` | `fix/16-socket-auth` | patch | 1 run + 1 no-gate |
 | `BFQ-259` | BF-259 - authorization.resolve without a client address calls back only when given a callback | `merged-upstream` | `fix/16-socket-auth` | patch | 1 run + 1 no-gate |
 | `BFQ-260` | BF-260 - reserved object names in request input never reach a property assignment; wrongly shaped input answers 400 | `merged-upstream` | `fix/16-request-shapes` | patch | 1 run + 1 no-gate |
-| `CONVERGE-RULES` | Storage backend rules converge: failed activity DELETE answered, only stored writes announced, device-status errors kept (BF-255, BF-256, BF-257) | `done` | `claude/converge-rules-20261207` | patch | 0 run + 1 no-gate |
+| `CONVERGE-RULES` | Storage backend rules converge: failed activity DELETE answered, only stored writes announced, device-status errors kept (BF-255, BF-256, BF-257) | `done` | `claude/converge-rules-20261207` | patch | 2 run |
 
 ### `BFQ-91` &mdash; BF-91 - connector capture mode cannot find trace-axios for two sources
 
@@ -8507,9 +8507,9 @@ distinction is the only thing that makes the register mean anything - widening
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `merged-upstream` |
 | repo | `cgm-remote-monitor` |
-| branch | `none` |
+| branch | `codex/v16-api3-json-errors` |
 | base | `official/dev@79144cbd0` |
 | worktree | `-` |
 | semver | `patch` |
@@ -8525,15 +8525,15 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
-- `[static]` `node tools/queue/gates/upload-body-limits.js --bf 244`
-  - official/dev's API v3 parser error handler reads the parser's status
+- `[static]` `git -C externals/cgm-remote-monitor-official merge-base --is-ancestor c565501dda76c4e9e57c1bf2afe18fae51c0e9a4 official/dev`
+  - official/dev contains #8944's head c565501dd (merged 2026-12-16 as e4debc4c8)
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 - `docs/30-design/tenancy/multitenant-rest-api-delivery-plan-2026-11-04.md`
 
-**Notes.** Read-derived 2026-11-21; not reproduced over HTTP.
+**Notes.** Read-derived 2026-11-21; not reproduced over HTTP. 2026-12-16: merged. #8944 merged as e4debc4c8: API v3 answers 400 for malformed JSON and 413 for an oversized body (read from the PR). The handler moved to lib/api3/shared/jsonError.js, so the static gate that read lib/api3/index.js was retired for the ancestry gate; tests/api3.create.test.js covers 400 and 413. Not released: 15.0.9 is the shipping release.
 
 ### `BFQ-245` &mdash; BF-245 - profile and food uploads capped at 1 MB; bring them under UPLOAD_BODY_LIMIT
 
@@ -8572,11 +8572,11 @@ distinction is the only thing that makes the register mean anything - widening
 
 | | |
 |---|---|
-| state (claimed) | `ready-to-push` |
+| state (claimed) | `merged-upstream` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/bf-246-dataloader-merge-linear` |
 | base | `official/dev@79144cbd0` |
-| worktree | `/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/bf-246-dataloader-merge-linear` |
+| worktree | `-` |
 | semver | `patch` |
 | review | maintainer, plus one reviewer who has not merged their own work here |
 | ships to operators today | **yes** |
@@ -8590,14 +8590,16 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
-- `[unit]` `node tools/queue/gates/dataloader-merge-linear.js --ref claude/bf-246-dataloader-merge-linear`
+- `[static]` `git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 46c47932395ad057111bbb6d3a815da3f9605689 official/dev`
+  - official/dev contains #8940's head 46c479323 (merged 2026-12-16 through #8969, 168837929)
+- `[unit]` `node tools/queue/gates/dataloader-merge-linear.js --ref official/dev`
   - The branch's mergeProcessSort keeps the loop's records, order and errors over 2,000 seeded cases and reads an old _id at most 3 times per record (dev's loop: about n^2/2).
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** Approved by the maintainer for 16.0.0 on 2026-11-22 (file, queue, fix). Found in the #8898 evaluator round (INC-E2, multitenant fix 76e2ec0df on claude/inc-e2-hotspots-20261122); this branch is the single-tenant port from official/dev. 2026-11-22 on f97df2c1c (Node 22.23.4, MongoDB 8.0.34 container): test:affected 3133/3/0, npm test 6369/3/0, prcheck OK. When it merges, switch the gate's --ref to official/dev and the control's to v15.0.9 (exits 1 there, measured 2026-11-22).
+**Notes.** Approved by the maintainer for 16.0.0 on 2026-11-22 (file, queue, fix). Found in the #8898 evaluator round (INC-E2, multitenant fix 76e2ec0df on claude/inc-e2-hotspots-20261122); this branch is the single-tenant port from official/dev. 2026-11-22 on f97df2c1c (Node 22.23.4, MongoDB 8.0.34 container): test:affected 3133/3/0, npm test 6369/3/0, prcheck OK. When it merges, switch the gate's --ref to official/dev and the control's to v15.0.9 (exits 1 there, measured 2026-11-22). 2026-12-16: merged. #8940 merged through batch #8969 as 168837929. Not released: 15.0.9 is the shipping release.
 
 ### `BFQ-248` &mdash; BF-248 - API v3 history continuation keeps records that share the page boundary's stamp
 
@@ -8605,7 +8607,7 @@ distinction is the only thing that makes the register mean anything - widening
 |---|---|
 | state (claimed) | `gate-not-met` |
 | repo | `cgm-remote-monitor` |
-| branch | `codex/v3-history-continuation-20261124` |
+| branch | `codex/v16-history-ties` |
 | base | `official/dev@79144cbd0` |
 | worktree | `-` |
 | semver | `patch` |
@@ -8621,6 +8623,8 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
+- `[static]` `git -C externals/cgm-remote-monitor-official merge-base --is-ancestor e45106306fb489af7135b07b6fd47980ddb4a697 official/dev`
+  - official/dev contains #8951's head e45106306 (merged 2026-12-16 through #8969, 168837929)
 - `[unit]` `node tools/queue/gates/v3-history-continuation.js --ref official/dev`
   - The URL history reader delivers every stored identity and finishes when a client continues from either the returned ETag or the last record's modification stamp. The gate runs the selected ref's Mongo read adapter with an in-memory query engine.
 
@@ -8628,17 +8632,17 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** Reproduced on v15.0.9 c6a0d8ed and official/dev 79144cbd0 in the unit gate and on native MongoDB 8.0.34 (U8). U5 reproduced the same omission on both multitenant PostgreSQL layouts. Read-derived on AndroidAPS, incremental treatment sync saves the numeric ETag for its next URL. The history contract decision is open.
+**Notes.** Reproduced on v15.0.9 c6a0d8ed and official/dev 79144cbd0 in the unit gate and on native MongoDB 8.0.34 (U8). U5 reproduced the same omission on both multitenant PostgreSQL layouts. Read-derived on AndroidAPS, incremental treatment sync saves the numeric ETag for its next URL. 2026-12-16: merged. #8951 merged through batch #8969 as 168837929: the millisecond route defers a tied group split by the page limit and flags a group larger than the limit with Nightscout-History-Incomplete. AAPS continues on a short page (read from LoadTreatmentsRunner). Still open: a tied group larger than the requested limit is returned in part and flagged; a client that advances by ETag skips the rest. The gate measures that case (page size 2, three records per stamp): 4/6 identities on official/dev 168837929, the page-size-3 cases pass. Not released: 15.0.9 is the shipping release.
 
 ### `BFQ-247` &mdash; BF-247 - preserve treatment history across parallel read orders
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `merged-upstream` |
 | repo | `cgm-remote-monitor` |
-| branch | `codex/shared-loader-order-20261123` |
-| base | `claude/nominal-join-20261123@d0aa44d2e` |
-| worktree | `/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/shared-loader-order-20261123` |
+| branch | `codex/v16-loader-order` |
+| base | `official/dev@79144cbd0` |
+| worktree | `-` |
 | semver | `patch` |
 | review | maintainer, plus one independent reviewer |
 | ships to operators today | **yes** |
@@ -8652,15 +8656,15 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
-- `[unit]` `NODE_MODULES_FROM="$(realpath --relative-to=. /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/shared-loader-order-20261123)" sh tools/queue/gates/bf204-207-views-data.sh tests/dataloader.test.js 43f9ae804 d0aa44d2e`
-  - The loader suite passes on the fix. Its recent-switch comparison fails on the frozen base. The older switch remains available in both completion orders.
+- `[static]` `git -C externals/cgm-remote-monitor-official merge-base --is-ancestor a957374757c8a8412494476a0046b631da7527e6 official/dev`
+  - official/dev contains #8945's head a95737475 (merged 2026-12-16 through #8969, 168837929), including the retry-fallback fix
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 - `docs/30-design/tenancy/execution-log.md`
 
-**Notes.** Fixed at 43f9ae804. Next integration is by the join owner. The active capacity campaign uses its own frozen image. Single-site publication remains with the maintainer.
+**Notes.** 2026-12-16: merged. #8945 merged through batch #8969 as 168837929. Review fix a95737475: after three delete-invalidated loads the window comes from the cache and the last attempt's Profile Switch and device changes are kept; its test fails on the previous fallback (reproduced; full suite on d6f11efd0 6685/2/0, MongoDB 8.0.34, Node 24.24.0). The pre-port unit gate on 43f9ae804 was retired for the ancestry gate. Not released: 15.0.9 is the shipping release.
 
 ### `ADV-SOCKET-READONLY` &mdash; adv/qc7h-1600 - socket update, unset and remove honour the read-only flag (BF-250, GHSA-qc7h)
 
@@ -8941,14 +8945,17 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
-- **NO GATE** &mdash; Instrument: the lane's targeted tests on the pile (red with the old rules, green converged). Ships in prep PR-H rebuilt from the pile's final state (C7(12)); a gate reading official/dev is added when PR-H merges.
+- `[static]` `git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 1032b4a64d961cc1596b95b96212e36411d07260 official/dev`
+  - official/dev contains #8941's head 1032b4a64 (BF-256, merged 2026-12-16 through #8969)
+- `[static]` `git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 15975d9ddc795de0e37466f0b2adc19b3b1db06f official/dev`
+  - official/dev contains #8942's head 15975d9dd (BF-255, BF-257, merged 2026-12-16 through #8969)
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 - `docs/30-design/tenancy/execution-log.md`
 
-**Notes.** Maintainer ruling 2026-12-07 (execution log row "Rulings: schema reduction accepted; the four backend rules converge"). Brief and lane record: /mnt/data/nightscout-workspace/artifacts/handoffs/BRIEF-CONVERGE- RULES-20261207.md and its handoff (local).
+**Notes.** Maintainer ruling 2026-12-07 (execution log row "Rulings: schema reduction accepted; the four backend rules converge"). Brief and lane record: /mnt/data/nightscout-workspace/artifacts/handoffs/BRIEF-CONVERGE- RULES-20261207.md and its handoff (local). 2026-12-16: the single-site fixes merged to dev through #8941 (BF-256) and #8942 (BF-255, BF-257), ports of this lane's commits, in batch #8969 as 168837929. #8942's head adds a server log line behind each generic Storage Error reply. Not released: 15.0.9 is the shipping release. The multitenant rules stay with the pile.
 
 ---
 

@@ -16,10 +16,10 @@ this page come from the [work queue](../../queue/README.md).*
 
 | horizon | parcels | items | claimed `not-started` | claimed waiting on a person |
 |---|---|---:|---:|---:|
-| **Remedial** | `phase0`, `register-open`, `docs-truth` | 222 | 40 | 7 |
+| **Remedial** | `phase0`, `register-open`, `docs-truth` | 222 | 39 | 6 |
 | **Modernization** | `release-train` | 55 | 8 | 2 |
 | **Multitenant** | `tenancy`, `platform` | 180 | 43 | 25 |
-| | **total** | **459** | **91** | **34** |
+| | **total** | **459** | **90** | **33** |
 
 <!-- END GENERATED: horizons -->
 
@@ -132,10 +132,10 @@ cover several defect IDs. The affected versions and evidence are in the
 | `BFQ-241` | `merged-upstream` | BF-241 - one upload limit, UPLOAD_BODY_LIMIT, for entries, treatments and device status |
 | `BFQ-242` | `merged-upstream` | BF-242 - notifications router parsers cap activity and food uploads at 100 KB |
 | `BFQ-243` | `merged-upstream` | BF-243 - with SECURE_CSP=true the CSP report parser refuses API uploads over 100 KB |
-| `BFQ-244` | `not-started` | BF-244 - API v3 answers 500 for oversized or malformed request bodies |
+| `BFQ-244` | `merged-upstream` | BF-244 - API v3 answers 500 for oversized or malformed request bodies |
 | `BFQ-245` | `merged-upstream` | BF-245 - profile and food uploads capped at 1 MB; bring them under UPLOAD_BODY_LIMIT |
-| `BFQ-246` | `ready-to-push` | BF-246 - linear mergeProcessSort in the shared dataloader (16.0.0) |
-| `BFQ-247` | `in-progress` | BF-247 - preserve treatment history across parallel read orders |
+| `BFQ-246` | `merged-upstream` | BF-246 - linear mergeProcessSort in the shared dataloader (16.0.0) |
+| `BFQ-247` | `merged-upstream` | BF-247 - preserve treatment history across parallel read orders |
 | `BFQ-248` | `gate-not-met` | BF-248 - API v3 history continuation keeps records that share the page boundary's stamp |
 | `BFQ-258` | `merged-upstream` | BF-258 - a secret or token that is not text is a failed sign-in, not a thrown exception |
 | `BFQ-259` | `merged-upstream` | BF-259 - authorization.resolve without a client address calls back only when given a callb |
@@ -177,7 +177,7 @@ An item marked `in-flight-upstream` has been handed to upstream. An item marked
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `phase0` | 3 |  |  |  |  |  |  | 18 |  | 1 |  |  |  | **22** |
 | `release-train` | 8 | 2 | 1 |  |  |  | 22 | 15 | 2 | 1 |  |  | 4 | **55** |
-| `register-open` | 30 | 5 | 2 | 2 | 3 |  | 70 | 58 | 5 | 1 |  | 5 |  | **181** |
+| `register-open` | 29 | 4 | 2 | 1 | 3 |  | 73 | 58 | 5 | 1 |  | 5 |  | **181** |
 | `tenancy` | 35 | 35 |  |  | 8 | 23 | 6 |  |  | 10 | 1 | 17 | 7 | **142** |
 | `docs-truth` | 7 |  | 1 |  |  |  |  |  |  | 11 |  |  |  | **19** |
 | `backfix2` |  |  |  |  |  |  |  | 2 |  |  |  |  |  | **2** |

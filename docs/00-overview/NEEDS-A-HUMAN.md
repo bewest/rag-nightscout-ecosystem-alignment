@@ -58,12 +58,6 @@ source head and gates before acting.*
 |---|---|---|---|
 | `A7A-7` | `unsettled` | §7a item 7 - the clock question | &mdash; |
 
-### Maintainer + a second human &mdash; 1 item
-
-| id | claimed state | what it is | PR |
-|---|---|---|---|
-| `BFQ-246` | `ready-to-push` | BF-246 - linear mergeProcessSort in the shared dataloader (16.0.0) | &mdash; |
-
 <!-- END GENERATED: needs-a-human -->
 
 <a id="the-open-pull-requests"></a>

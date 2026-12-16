@@ -27776,9 +27776,10 @@ items:
     title: "BF-244 - API v3 answers 500 for oversized or malformed request bodies"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: none
+    branch: codex/v16-api3-json-errors
     base: official/dev@79144cbd0
-    state: not-started
+    state: merged-upstream
+    pr: [8944]
     ships_to_operators_today: true
     blast_radius: >
       Expected: lib/api3/index.js (and lib/api3/shared/jsonParser.js on the multitenant branch)
@@ -27791,14 +27792,20 @@ items:
       so characterize before changing.
     register: [BF-244]
     gates:
-      - run: node tools/queue/gates/upload-body-limits.js --bf 244
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor c565501dda76c4e9e57c1bf2afe18fae51c0e9a4 official/dev
         kind: static
-        describe: official/dev's API v3 parser error handler reads the parser's status
+        describe: "official/dev contains #8944's head c565501dd (merged 2026-12-16 as e4debc4c8)"
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
       - docs/30-design/tenancy/multitenant-rest-api-delivery-plan-2026-11-04.md
-    notes: Read-derived 2026-11-21; not reproduced over HTTP.
+    notes: >
+      Read-derived 2026-11-21; not reproduced over HTTP. 2026-12-16: merged. #8944 merged as
+      e4debc4c8: API v3 answers 400 for malformed JSON and 413 for an oversized body (read from
+      the PR). The handler moved to
+      lib/api3/shared/jsonError.js, so the static gate that read lib/api3/index.js was retired
+      for the ancestry gate; tests/api3.create.test.js covers 400 and 413. Not released: 15.0.9 is
+      the shipping release.
 
   - id: BFQ-245
     title: "BF-245 - profile and food uploads capped at 1 MB; bring them under UPLOAD_BODY_LIMIT"
@@ -27849,8 +27856,8 @@ items:
     repo: cgm-remote-monitor
     branch: claude/bf-246-dataloader-merge-linear
     base: official/dev@79144cbd0
-    worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/bf-246-dataloader-merge-linear
-    state: ready-to-push
+    state: merged-upstream
+    pr: [8940, 8969]
     ships_to_operators_today: true
     blast_radius: >
       1 commit (f97df2c1c), 2 files: lib/data/dataloader.js (+33/-1: stringIds helper, the
@@ -27865,7 +27872,10 @@ items:
       Performance only; the same records in the same order. No surface moves.
     register: [BF-246]
     gates:
-      - run: node tools/queue/gates/dataloader-merge-linear.js --ref claude/bf-246-dataloader-merge-linear
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 46c47932395ad057111bbb6d3a815da3f9605689 official/dev
+        kind: static
+        describe: "official/dev contains #8940's head 46c479323 (merged 2026-12-16 through #8969, 168837929)"
+      - run: node tools/queue/gates/dataloader-merge-linear.js --ref official/dev
         kind: unit
         describe: >
           The branch's mergeProcessSort keeps the loop's records, order and errors over 2,000 seeded
@@ -27880,13 +27890,17 @@ items:
       MongoDB 8.0.34 container): test:affected 3133/3/0, npm test 6369/3/0, prcheck OK. When it merges, switch the gate's --ref to
       official/dev and the control's to v15.0.9 (exits 1 there, measured 2026-11-22).
 
+      2026-12-16: merged. #8940 merged through batch #8969 as 168837929. Not released: 15.0.9 is
+      the shipping release.
+
   - id: BFQ-248
     title: "BF-248 - API v3 history continuation keeps records that share the page boundary's stamp"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: codex/v3-history-continuation-20261124
+    branch: codex/v16-history-ties
     base: official/dev@79144cbd0
     state: gate-not-met
+    pr: [8951, 8969]
     ships_to_operators_today: true
     blast_radius: >
       API v3 history reads in single-site and multitenant modes. Clients that continue paging
@@ -27899,6 +27913,9 @@ items:
     semver_reason: Restores complete history continuation without removing any accepted request form.
     register: [BF-248]
     gates:
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor e45106306fb489af7135b07b6fd47980ddb4a697 official/dev
+        kind: static
+        describe: "official/dev contains #8951's head e45106306 (merged 2026-12-16 through #8969, 168837929)"
       - run: node tools/queue/gates/v3-history-continuation.js --ref official/dev
         kind: unit
         describe: >
@@ -27912,15 +27929,21 @@ items:
       Reproduced on v15.0.9 c6a0d8ed and official/dev 79144cbd0 in the unit gate and
       on native MongoDB 8.0.34 (U8). U5 reproduced the same omission on both multitenant
       PostgreSQL layouts. Read-derived on AndroidAPS, incremental treatment sync saves the
-      numeric ETag for its next URL. The history contract decision is open.
+      numeric ETag for its next URL. 2026-12-16: merged. #8951 merged through batch #8969
+      as 168837929: the millisecond route defers a tied group split by the page limit and flags
+      a group larger than the limit with Nightscout-History-Incomplete. AAPS continues on a
+      short page (read from LoadTreatmentsRunner). Still open: a tied group larger than the requested limit is returned in part
+      and flagged; a client that advances by ETag skips the rest. The gate measures that case
+      (page size 2, three records per stamp): 4/6 identities on official/dev 168837929, the
+      page-size-3 cases pass. Not released: 15.0.9 is the shipping release.
   - id: BFQ-247
     title: "BF-247 - preserve treatment history across parallel read orders"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: codex/shared-loader-order-20261123
-    base: claude/nominal-join-20261123@d0aa44d2e
-    worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/shared-loader-order-20261123
-    state: in-progress
+    branch: codex/v16-loader-order
+    base: official/dev@79144cbd0
+    state: merged-upstream
+    pr: [8945, 8969]
     ships_to_operators_today: true
     blast_radius: >
       The single-site and multitenant loaders assemble their treatment results in a fixed order.
@@ -27933,19 +27956,22 @@ items:
     semver_reason: Restores repeatable derived treatment data without changing the stored records or queries.
     register: [BF-247]
     gates:
-      - run: >-
-          NODE_MODULES_FROM="$(realpath --relative-to=. /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/shared-loader-order-20261123)" sh tools/queue/gates/bf204-207-views-data.sh tests/dataloader.test.js 43f9ae804 d0aa44d2e
-        kind: unit
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor a957374757c8a8412494476a0046b631da7527e6 official/dev
+        kind: static
         describe: >
-          The loader suite passes on the fix. Its recent-switch comparison fails on the
-          frozen base. The older switch remains available in both completion orders.
+          official/dev contains #8945's head a95737475 (merged 2026-12-16 through #8969,
+          168837929), including the retry-fallback fix
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
       - docs/30-design/tenancy/execution-log.md
     notes: >
-      Fixed at 43f9ae804. Next integration is by the join owner. The active capacity
-      campaign uses its own frozen image. Single-site publication remains with the maintainer.
+      2026-12-16: merged. #8945 merged through batch #8969 as 168837929. Review fix a95737475:
+      after three delete-invalidated loads the window comes from the cache and the last
+      attempt's Profile Switch and device changes are kept; its test fails on the previous
+      fallback (reproduced; full suite on d6f11efd0 6685/2/0, MongoDB 8.0.34, Node 24.24.0).
+      The pre-port unit gate on 43f9ae804 was retired for the ancestry gate. Not released: 15.0.9
+      is the shipping release.
 
   - id: LMOVE-CRED-IMPORT
     title: "Legacy move: import a site's root secret, subjects with their original _id, and roles unchanged"
@@ -29160,8 +29186,12 @@ items:
     ships_to_operators_today: true
     register: [BF-255, BF-256, BF-257]
     gates:
-      - no-gate: >
-          Instrument: the lane's targeted tests on the pile (red with the old rules, green converged). Ships in prep PR-H rebuilt from the pile's final state (C7(12)); a gate reading official/dev is added when PR-H merges.
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 1032b4a64d961cc1596b95b96212e36411d07260 official/dev
+        kind: static
+        describe: "official/dev contains #8941's head 1032b4a64 (BF-256, merged 2026-12-16 through #8969)"
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 15975d9ddc795de0e37466f0b2adc19b3b1db06f official/dev
+        kind: static
+        describe: "official/dev contains #8942's head 15975d9dd (BF-255, BF-257, merged 2026-12-16 through #8969)"
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
@@ -29169,3 +29199,7 @@ items:
     notes: >
       Maintainer ruling 2026-12-07 (execution log row "Rulings: schema reduction accepted; the four backend rules converge").
       Brief and lane record: /mnt/data/nightscout-workspace/artifacts/handoffs/BRIEF-CONVERGE-RULES-20261207.md and its handoff (local).
+      2026-12-16: the single-site fixes merged to dev through #8941 (BF-256) and #8942 (BF-255,
+      BF-257), ports of this lane's commits, in batch #8969 as 168837929. #8942's head adds a
+      server log line behind each generic Storage Error reply. Not released: 15.0.9 is the
+      shipping release. The multitenant rules stay with the pile.

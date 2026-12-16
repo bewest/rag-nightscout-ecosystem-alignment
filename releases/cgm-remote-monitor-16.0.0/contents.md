@@ -2,14 +2,16 @@
 
 ## Merged after the closing candidate, 2026-12-15 and 2026-12-16
 
-`official/dev` is `77fdcf7b127f66692951dddcdd743fc73ae49f3e` (2026-12-16 04:31:55Z, [#8966](https://github.com/nightscout/cgm-remote-monitor/pull/8966)).
-Ten pull requests merged after `79144cbd0`; none is released, and v15.0.9 remains the published
+`official/dev` is `1688379296467d0a4f7551e4ccaf1c9c4020b518` (2026-12-16 06:20:27Z, [#8969](https://github.com/nightscout/cgm-remote-monitor/pull/8969)).
+The pull requests below merged after `79144cbd0`; none is released, and v15.0.9 remains the published
 release. Merge times are `gh pr view <n> --json mergedAt`; ancestry is
 `git merge-base --is-ancestor <head> official/dev` (exit 0 for each head below, exit 1 against
 `583aedb8c` for the 2026-12-16 heads).
 
 | PR | merged (UTC) | merge | head | author | register | queue | what |
 |---|---|---|---|---|---|---|---|
+| [#8969](https://github.com/nightscout/cgm-remote-monitor/pull/8969) | 12-16 06:20:27 | `168837929` | `d6f11efd0` | bewest | — | — | review batch: the 17 pull requests in the next table, each head merged unchanged so GitHub marks each merged; review fixes added to #8945 and #8942 before merge |
+| [#8944](https://github.com/nightscout/cgm-remote-monitor/pull/8944) | 12-16 05:24:32 | `e4debc4c8` | `c565501dd` | AndyLow91 | BF-244 | `BFQ-244` | API v3 answers 400 for malformed JSON and 413 for an oversized body instead of 500 (read from the PR) |
 | [#8934](https://github.com/nightscout/cgm-remote-monitor/pull/8934) | 12-15 20:53:59 | `d89b3733b` | — | AndyLow91 | — | — | Node floor raised to `^22.24.0 \|\| ^24.24.0 \|\| >=26.15.0` after the December Node.js security releases; Docker stages and `.nvmrc` on 24.24.0; MongoDB driver 7.10.0 and dependency refreshes (read from the PR body) |
 | [#8935](https://github.com/nightscout/cgm-remote-monitor/pull/8935) | 12-15 21:20:26 | `b629f29da` | — | AndyLow91 | — | — | new `identifier_unique` indexes are built descending, so MongoDB 4.4 no longer reports an index-options conflict with API v3's ascending index; conflicting definitions are left in place and reported (read from the PR body) |
 | [#8938](https://github.com/nightscout/cgm-remote-monitor/pull/8938) | 12-15 23:41:06 | `583aedb8c` | `60f663fd1` | AndyLow91 | — | — | AAPS insulin and carbs uploaded for the same millisecond without client ids stay separate records; an ambiguous v1 meal match is refused with 400 and an admin notice; includes sabumaru's commit from [#8902](https://github.com/nightscout/cgm-remote-monitor/pull/8902) (read from the PR body) |
@@ -21,21 +23,40 @@ release. Merge times are `gh pr view <n> --json mergedAt`; ancestry is
 | [#8965](https://github.com/nightscout/cgm-remote-monitor/pull/8965) | 12-16 04:11:45 | `549c7e359` | `9427aaa64` | AndyLow91 | BF-260 | — | each `/times` and `/slice` pattern predicate is built before it joins the filter, keeping existing field operators and dotted field names; an invalid field path or conflicting scalar input answers 400 instead of being dropped or answering 500; CodeQL's analysis of `549c7e359` marked alert #190 fixed (read from the PR body and the alert) |
 | [#8966](https://github.com/nightscout/cgm-remote-monitor/pull/8966) | 12-16 04:31:55 | `77fdcf7b1` | `d6bf86378` | AndyLow91 | — | — | API v1 status formats share a request budget, `STATUS_REQUEST_LIMIT` (default 600 a minute per client address, IPv6 /56, per process), checked before permissions; over it, HTTP 429 with `Retry-After`; uploads, sockets and other routes unchanged; express-rate-limit 8.7.6. Expected to clear CodeQL alert #191 (`js/missing-rate-limiting`), not yet re-analysed on `77fdcf7b1` (read from the PR body) |
 
+**Carried by #8969** (all merged 2026-12-16 06:20Z; merge commits are #8969's per-PR merges):
+
+| PR | head | author | register | queue | what |
+|---|---|---|---|---|---|
+| [#8939](https://github.com/nightscout/cgm-remote-monitor/pull/8939) | `666acdeb6` | AndyLow91 (with Jörg Schömer) | — | — | report and treatment edits in Classic and Modern keep glucose units and full timestamps (offset, milliseconds); converted glucose is written back only when changed; fixes #8919 |
+| [#8940](https://github.com/nightscout/cgm-remote-monitor/pull/8940) | `46c479323` | AndyLow91 (commit by bewest) | BF-246 | `BFQ-246` | linear merge of old and new records in the data loader where every id is a string |
+| [#8941](https://github.com/nightscout/cgm-remote-monitor/pull/8941) | `1032b4a64` | AndyLow91 (co-author bewest) | BF-256 | `CONVERGE-RULES` | only stored treatment writes are announced to open pages and followers; a failed ordered bulk write reloads the committed prefix |
+| [#8942](https://github.com/nightscout/cgm-remote-monitor/pull/8942) | `15975d9dd` | AndyLow91 (co-author bewest; review fix by bewest) | BF-255, BF-257 | `CONVERGE-RULES` | failed v1 food, profile and activity reads and deletes answer a generic 500 instead of success; device status keeps the storage error; review fix `15975d9dd` logs each cause on the server |
+| [#8945](https://github.com/nightscout/cgm-remote-monitor/pull/8945) | `a95737475` | AndyLow91 (co-author bewest; review fix by bewest) | BF-247 | `BFQ-247` | treatment and Profile Switch reads give the same result in any completion order; a load invalidated by a delete is retried; review fix `a95737475` keeps the switch and device changes after the third retry |
+| [#8946](https://github.com/nightscout/cgm-remote-monitor/pull/8946) | `3d36945d1` | AndyLow91 (first commit by bewest) | — | — | treatment glucose fit builds the usable curve once and binary-searches it; output unchanged (PR body: 122 ms to 0.32 ms for 1,000 treatments on 10,000 readings) |
+| [#8947](https://github.com/nightscout/cgm-remote-monitor/pull/8947) | `7d9e1a776` | AndyLow91 | — | — | treatment notifications for date-only API v3 records are keyed by identity, so distinct meals at the same date each notify |
+| [#8948](https://github.com/nightscout/cgm-remote-monitor/pull/8948) | `35f463388` | AndyLow91 | — | — | Distribution report shows Below, In Range and Above totals counted before rounding; the default 70–180 mg/dL range includes 180; fixes #8913 |
+| [#8949](https://github.com/nightscout/cgm-remote-monitor/pull/8949) | `c46ce4937` | AndyLow91 | — | — | settings show treatment create, edit and delete permissions beside general write; permission checks are rebuilt on token renewal |
+| [#8950](https://github.com/nightscout/cgm-remote-monitor/pull/8950) | `c23cbd137` | AndyLow91 | — | — | a missing basal profile shows an inline notice instead of an alert and redirect; the Profile Editor link only for users who can load and save a profile |
+| [#8951](https://github.com/nightscout/cgm-remote-monitor/pull/8951) | `e45106306` | AndyLow91 | BF-248 (partial) | `BFQ-248` | API v3 millisecond history defers a tied group split by the page limit; a group larger than the limit is flagged `Nightscout-History-Incomplete` and still partial |
+| [#8952](https://github.com/nightscout/cgm-remote-monitor/pull/8952) | `19d60d55a` | AndyLow91 | — | — | `docs/upgrade-to-v16.md` upgrade checklist, the Compose MongoDB 5.0.32 to 6.0.27 step and rollback; CHANGELOG and README links |
+| [#8953](https://github.com/nightscout/cgm-remote-monitor/pull/8953) | `6ff17ab7e` | AndyLow91 | — | — | semver 7.8.6 and 6.3.2 (GHSA-rfgr-cjwv-66j6) |
+| [#8959](https://github.com/nightscout/cgm-remote-monitor/pull/8959) | `470f34080` | AndyLow91 | — | — | test only: v1 mixed-validity glucose batch order and stored isValid flags |
+| [#8963](https://github.com/nightscout/cgm-remote-monitor/pull/8963) | `9119479d6` | AndyLow91 | — | — | `@parse/node-apn` 8.2.0, whose engines include Node 26 (strict installs) |
+| [#8964](https://github.com/nightscout/cgm-remote-monitor/pull/8964) | `f3c99f164` | AndyLow91 | — | — | IOB and COB are checked against their own measurement times; a pump-reported zero IOB is shown as zero; an expired COB pill is cleared; tooltips show the age |
+| [#8967](https://github.com/nightscout/cgm-remote-monitor/pull/8967) | `39a01a2ac` | AndyLow91 | — | — | Modern hides the duplicate glucose unit before a delta exists |
+
 **Measured** (reproduced, MongoDB 8.0.34 in a dedicated container, Node 24.24.0; logs outside Git,
 `/mnt/data/nightscout-workspace/artifacts/sec16/`): `npm test` on `cand/sec16` `0f58bc958`
 (`dev` `b629f29da` plus the five bundles as first pushed) 6606 passing, 3 pending, 0 failing; `npm test` on
 `e2abf4019` (#8943's `058664be7` plus BF-245) 6454 passing, 3 pending, 0 failing. Neither tree is
 `f3a36584d`: #8938, the dev merges and AndyLow91's per-fix ports came after. Each PR's GitHub checks
 passed before merge (read-derived, `gh pr checks`); no merged-head run is asserted here.
-[Integration record R23](../../docs/30-design/remedial/rc-16.0.0-integration-record.md). `npm test` on `4bb9d8be7`, whose tree is `277835e75`'s: 6628 passing, 3 pending, 0 failing; #8968's 17 checks passed and 3 were skipped ([R24](../../docs/30-design/remedial/rc-16.0.0-integration-record.md#r24---request-shapes-and-query-injection-probes-2026-12-16)). #8965 and #8966 each passed 17 checks with 3 skipped (read-derived, `gh pr checks`); no local run of `77fdcf7b1` is recorded.
+[Integration record R23](../../docs/30-design/remedial/rc-16.0.0-integration-record.md). `npm test` on `4bb9d8be7`, whose tree is `277835e75`'s: 6628 passing, 3 pending, 0 failing; #8968's 17 checks passed and 3 were skipped ([R24](../../docs/30-design/remedial/rc-16.0.0-integration-record.md#r24---request-shapes-and-query-injection-probes-2026-12-16)). #8965 and #8966 each passed 17 checks with 3 skipped (read-derived, `gh pr checks`); no local run of `77fdcf7b1` is recorded. `npm test` on #8969's head `d6f11efd0`, whose tree is the merge `168837929`'s (it includes #8944): 6685 passing, 2 pending, 0 failing; #8969, #8945 and #8942 each passed 17 checks with 3 skipped before merge ([R25](../../docs/30-design/remedial/rc-16.0.0-integration-record.md#r25---v16-review-batch-8969-2026-12-16)).
 
 **Superseded bundles.** [#8956](https://github.com/nightscout/cgm-remote-monitor/pull/8956), [#8957](https://github.com/nightscout/cgm-remote-monitor/pull/8957) and [#8958](https://github.com/nightscout/cgm-remote-monitor/pull/8958) carried the same multitenant backfixes as
 AndyLow91's per-fix ports and were closed for them; [#8943](https://github.com/nightscout/cgm-remote-monitor/pull/8943) merged, and the rest are open below.
 
-**Open for 16.0.0 review** (read 2026-12-16 with `gh pr list`): [#8940](https://github.com/nightscout/cgm-remote-monitor/pull/8940) BF-246, [#8945](https://github.com/nightscout/cgm-remote-monitor/pull/8945) BF-247,
-[#8946](https://github.com/nightscout/cgm-remote-monitor/pull/8946) treatment glucose fit, [#8941](https://github.com/nightscout/cgm-remote-monitor/pull/8941) BF-256, [#8942](https://github.com/nightscout/cgm-remote-monitor/pull/8942) BF-255 and BF-257 with the food and
-profile 500s, [#8944](https://github.com/nightscout/cgm-remote-monitor/pull/8944) BF-244, [#8951](https://github.com/nightscout/cgm-remote-monitor/pull/8951) BF-248, and [#8939](https://github.com/nightscout/cgm-remote-monitor/pull/8939), [#8947](https://github.com/nightscout/cgm-remote-monitor/pull/8947), [#8948](https://github.com/nightscout/cgm-remote-monitor/pull/8948), [#8949](https://github.com/nightscout/cgm-remote-monitor/pull/8949),
-[#8950](https://github.com/nightscout/cgm-remote-monitor/pull/8950), [#8952](https://github.com/nightscout/cgm-remote-monitor/pull/8952), [#8953](https://github.com/nightscout/cgm-remote-monitor/pull/8953), [#8959](https://github.com/nightscout/cgm-remote-monitor/pull/8959), and from 12-16 [#8963](https://github.com/nightscout/cgm-remote-monitor/pull/8963), [#8964](https://github.com/nightscout/cgm-remote-monitor/pull/8964) and [#8967](https://github.com/nightscout/cgm-remote-monitor/pull/8967). Staging [#8824](https://github.com/nightscout/cgm-remote-monitor/pull/8824) still targets `master`.
+**Open for 16.0.0 review:** none of the pull requests listed for 16.0.0 remain open (read 2026-12-16 with `gh pr list`). Staging [#8824](https://github.com/nightscout/cgm-remote-monitor/pull/8824) still targets `master`. Follow-ups from the #8969 review, not filed as PRs: the #8947 comment overstates retry stability; #8939 should fall back to `mills` when `created_at` is missing; #8940's loop for ids that are not strings is probably unused; #8941 does not announce rows committed before an identifier-race retry; BF-248's group larger than a page.
 
 **Disclosure.** The advisories behind BF-250 to BF-254, BF-258, BF-259, BF-260, BF-72 and BF-161 stay
 unpublished until a release ships the fixes; these records describe mechanism only.
