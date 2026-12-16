@@ -1,6 +1,25 @@
 # cgm-remote-monitor 16.0.0 — contents
 
-## Merged after the closing candidate, 2026-12-15 and 2026-12-16
+<a id="candidate"></a>
+
+## Candidate, 2026-12-16
+
+The single-tenant 16.0.0 candidate is `official/dev` at
+`1688379296467d0a4f7551e4ccaf1c9c4020b518` ([#8969](https://github.com/nightscout/cgm-remote-monitor/pull/8969), maintainer, 2026-12-16). It is
+the [November 24 candidate](#closing-candidate-2026-11-24) `79144cbd0` plus the twelve first-parent
+merges below. Operators on the latest published release are on **v15.0.9**; no 16.0.0 tag exists.
+[Candidate diff](https://github.com/nightscout/cgm-remote-monitor/compare/c6a0d8ed...1688379296467d0a4f7551e4ccaf1c9c4020b518)
+
+| Evidence | Finding |
+|---|---|
+| Size (reproduced) | `c6a0d8ed..168837929`: 1,313 commits (785 non-merge), 84 first-parent, 1,091 files, +180,864/−20,860 (`git rev-list --count`, `--no-merges`, `--first-parent`; `git diff --shortstat`). `79144cbd0..168837929`: 12 first-parent merges |
+| Tests (reproduced) | `npm test` on `d6f11efd0`, whose tree is `168837929`'s: 6685 passing, 2 pending, 0 failing (MongoDB 8.0.34, Node 24.24.0; [R25](../../docs/30-design/remedial/rc-16.0.0-integration-record.md#r25---v16-review-batch-8969-2026-12-16)) |
+| CI (read-derived) | On `168837929` the push and pull-request runs of *CI test and publish Docker image* (49733992553, 49734002311) and CodeQL (49733992563, 49734002432) passed; the push run published the `dev` image; release-image publication was skipped (`gh run list --commit`, `gh run view`) |
+| Staging (read-derived) | [#8824](https://github.com/nightscout/cgm-remote-monitor/pull/8824) is open from `dev` to `master` at `168837929`: `BLOCKED`, `REVIEW_REQUIRED` |
+| Pre-tag acceptance (reproduced queue verdicts) | `make queue-status ID="RT-16-RELEASE RT-16-LIVE-ALARMS RT-16-RIG-SOAK BFQ-72 BFQ-161"`: PASS for BFQ-72 and BFQ-161 (merged in #8955); UNMEASURED for the release, live alarms and real-rig soak. Still needed: live Pushover delivery, acknowledgement and cancellation and APNs phone delivery; build-pinned cohort, upgrade and rollback outcomes over the final quiet period; the coordinated disclosure of the merged security fixes |
+| Known open defect | BF-248 is fixed for tied records that fit a page; a larger tied group is still returned in part ([register](../../docs/30-design/remedial/nightscout-backfix-register.md)) |
+
+### Merged after the November 24 candidate, 2026-12-15 and 2026-12-16
 
 `official/dev` is `1688379296467d0a4f7551e4ccaf1c9c4020b518` (2026-12-16 06:20:27Z, [#8969](https://github.com/nightscout/cgm-remote-monitor/pull/8969)).
 The pull requests below merged after `79144cbd0`; none is released, and v15.0.9 remains the published
@@ -61,10 +80,12 @@ AndyLow91's per-fix ports and were closed for them; [#8943](https://github.com/n
 **Disclosure.** The advisories behind BF-250 to BF-254, BF-258, BF-259, BF-260, BF-72 and BF-161 stay
 unpublished until a release ships the fixes; these records describe mechanism only.
 
-## Closing candidate, 2026-11-24
+<a id="closing-candidate-2026-11-24"></a>
 
-The single-tenant 16.0.0 candidate is `official/dev` at
-`79144cbd006e1137bd776ffd56560debdf880e81`. Operators on the latest
+## November 24 candidate
+
+The November 24 single-tenant candidate was `official/dev` at
+`79144cbd006e1137bd776ffd56560debdf880e81`; the [candidate](#candidate) record replaces it. Operators on the latest
 published release are on **v15.0.9**. GitHub returned no tag matching
 `v16.0.0` or `16.0.0`. [Published release](https://github.com/nightscout/cgm-remote-monitor/releases/tag/v15.0.9) · [Candidate diff](https://github.com/nightscout/cgm-remote-monitor/compare/c6a0d8ed...79144cbd006e1137bd776ffd56560debdf880e81)
 
@@ -162,8 +183,8 @@ a formal named-RC announcement is not yet issued.
 | Tag to be cut | `v16.0.0` and `16.0.0`, both forms, as for `15.0.7` to `15.0.9` |
 | Merged part | `official/master..official/dev` |
 | Base (shipping) | `c6a0d8ed` = `v15.0.9` (released 2026-10-21) |
-| Candidate head | `79144cbd006e1137bd776ffd56560debdf880e81` (#8907). See [closing candidate](#closing-candidate-2026-11-24) for staging and checks. |
-| Size of `c6a0d8ed..79144cbd0` (reproduced) | 1,200 commits (714 non-merge), 72 first-parent commits (71 merges), 1,052 files changed, +174,505/−20,308. Measured with `git rev-list --count` (also `--no-merges`, `--first-parent`, and `--first-parent --merges`) and `git diff --shortstat` between the two pinned commits. |
+| Candidate head | `1688379296467d0a4f7551e4ccaf1c9c4020b518` (#8969). See [candidate](#candidate) for staging and checks. |
+| Size of `c6a0d8ed..168837929` (reproduced) | 1,313 commits (785 non-merge), 84 first-parent, 1,091 files changed, +180,864/−20,860; see [candidate](#candidate) for the commands. |
 | `dev` head on 2026-11-01 | `61eb37335954ae42c91345a0823bd67331025165` (#8896, 2026-11-01 17:52:18Z), after #8895 `bb85d10f` (17:45:01Z) and #8894 `497d08c9` (16:28:25Z). Earlier measured history remains in the dated rows below. |
 | CI on the November 1 head | Both CI runs 41333672054 / 41333677576 and CodeQL runs 41333672065 / 41333677478 passed on `61eb3733`. The push run published amd64/arm64 development images to `dev_61eb37335954ae42c91345a0823bd67331025165` and `latest_dev`; release-image publication was skipped. No named RC or live acceptance is implied. |
 | `dev` head on 2026-10-27 | `eed31dca` (merge of #8856, 2026-10-27 20:09:35Z, by bewest), tree `584623cf`; the merges before it that day: #8868 `88676086` (20:01:50Z), #8859 `94899828` (19:52:21Z), #8866 `b84871d7` (19:42:55Z), #8864 `2dc0c1bc` (16:55:01Z, AndyLow91) and #8860 `8dbb60c2` (00:07:13Z, AndyLow91) |
@@ -557,7 +578,7 @@ the entry and pre-tag checks.
 
 **Update, 2026-11-22, BF-246 candidate fix** (maintainer approval 2026-11-22: file, queue for 16.0.0, fix): the data loader's `mergeProcessSort` is quadratic in the records it holds ([register](../../docs/30-design/remedial/nightscout-backfix-register.md), queue `BFQ-246`). Local branch `claude/bf-246-dataloader-merge-linear` `f97df2c1c` on `official/dev` `79144cbd0`, not pushed: a set of ids where every id is a string, the loop otherwise; no operator-visible change besides CPU. Suites on `f97df2c1c` (Node 22.23.4, disposable MongoDB 8.0.34 container with a raised open-file limit): `npm run test:affected` 3,133 passing / 3 pending / 0 failing; `npm test` 6,369 passing / 3 pending / 0 failing; ESLint on the changed files clean; `prcheck.sh` OK (already contains `official/dev` `79144cbd0`).
 
-The following dated handoffs retain their original merge order and findings. The [closing candidate](#closing-candidate-2026-11-24) records current placement.
+The following dated handoffs retain their original merge order and findings. The [candidate](#candidate) records current placement.
 
 **Handoff, 2026-10-31 (read with `git ls-remote` and `gh pr list` at about 03:00Z; plan owner session -49).**
 `dev` is `368e6c23` (#8874 merged 2026-10-31 02:02Z). Merge order on `dev` from here: #8883, then #8879 once

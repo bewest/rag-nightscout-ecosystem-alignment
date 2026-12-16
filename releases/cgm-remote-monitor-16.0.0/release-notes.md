@@ -1,9 +1,9 @@
 # Nightscout 16.0.0 - release notes (DRAFT)
 
 **Draft for maintainer review, 2026-12-16.** The single-tenant 16.0.0
-candidate is `f3a36584d` on `dev`. The published release is **v15.0.9**.
+candidate is `168837929` on `dev`. The published release is **v15.0.9**.
 The security fixes are merged on `dev`; final acceptance and staging review remain open.
-[Merged since the closing candidate](contents.md#merged-after-the-closing-candidate-2026-12-15-and-2026-12-16)
+[Candidate and what merged into it](contents.md#candidate)
 
 Nightscout 16 modernizes both the backend and frontend: shared storage and write
 contracts, more consistent record identity and re-send handling, refreshed

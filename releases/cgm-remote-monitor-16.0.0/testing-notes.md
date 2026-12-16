@@ -1,10 +1,10 @@
 # Nightscout 16.0.0 — testing notes for the release candidate
 
-**Working cohort guide, 2026-11-24.** The closing single-tenant candidate is
-`official/dev` at `79144cbd006e1137bd776ffd56560debdf880e81`. Record the
+**Working cohort guide, 2026-12-16.** The single-tenant candidate is
+`official/dev` at `1688379296467d0a4f7551e4ccaf1c9c4020b518`. Record the
 exact build each tester ran. The November 2 maintainer report described
 24–48 hours or more of informal testing across earlier builds.
-[Candidate and acceptance status](contents.md#closing-candidate-2026-11-24)
+[Candidate and acceptance status](contents.md#candidate)
 
 The measured automated runs remain in the
 [integration record](../../docs/30-design/remedial/rc-16.0.0-integration-record.md);

@@ -2,10 +2,11 @@
 
 *Contributor-facing record of maintainer decisions. Dates and tested trees in the
 tables identify the evidence available when each decision was taken. Current candidate
-scope, staging and remaining acceptance are in [contents](contents.md#closing-candidate-2026-11-24).
+scope, staging and remaining acceptance are in [contents](contents.md#candidate).
 Past runs are in the [integration record](../../docs/30-design/remedial/rc-16.0.0-integration-record.md).*
 
-**Release placement, 2026-11-24.** The closing candidate on `official/dev` is single-tenant.
+**Release placement, 2026-12-16 (maintainer).** The single-tenant candidate is `official/dev`
+`168837929` (#8969), replacing the November 24 candidate `79144cbd0` and the interim `f3a36584d`.
 The [staging PR](https://github.com/nightscout/cgm-remote-monitor/pull/8824) still requires review.
 
 **Maintainer decision, November 2: #8829 is not a release blocker**; it works
