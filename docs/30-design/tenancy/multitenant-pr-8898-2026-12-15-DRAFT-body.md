@@ -3,7 +3,7 @@
      contracts.md at 9fa3605050. Replace the whole description with this. -->
 
 **Draft PR: multitenant Nightscout on PostgreSQL, working code and evidence. Not for merge.** This branch is the
-working pile at `88fb008da`: the qualified candidate `79a96ca3a` with `official/dev` `04b9e2cf4` merged in (see
+working pile at `d523441da`: the qualified candidate `79a96ca3a` with `official/dev` `04b9e2cf4` merged in (see
 [What happens next](#what-happens-next)). It will be replaced by a series of reviewable PRs
 (below), and closed with links once that series reaches the same tree. A single-site MongoDB install does not run the
 multitenant code; the changes a single site notices are listed in [Single-site changes](#single-site-changes).
@@ -155,7 +155,7 @@ claimed.
    per-direction alarm snoozes and acks, bulk DELETE errors, settings read permission): where `dev` and this branch
    fixed the same thing differently, `dev`'s version is kept and the multitenant code fitted to it. Multitenant alarms
    and acks now follow the single-site model of #8976. The full suite, the single-site differential and a 20-tenant
-   kind run passed on `88fb008da`. The next merges come before slicing and before equivalence; the paid confirm waits
+   kind run passed on `88fb008da`; the alarm fixes after it (`d523441da`) touch only multitenant files, and the multitenant corpus passed again on them. The next merges come before slicing and before equivalence; the paid confirm waits
    for the series.
 2. **Single-site pieces go through the 16.0.0 work while it is open.** Each single-site piece of this branch is
    classified as already on `dev`, in an open PR, or remaining. Only the remaining ones become new PRs, small and one

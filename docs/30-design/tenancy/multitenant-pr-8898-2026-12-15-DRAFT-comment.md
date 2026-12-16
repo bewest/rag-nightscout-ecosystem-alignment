@@ -43,12 +43,13 @@ passing every capacity gate. Multitenant images now need Node 24.24.0 or later, 
 
 ### Comment 3 (after the second dev merge is pushed)
 
-Merged `dev` again (`04b9e2cf4`), now at `88fb008da`. As before, `dev`'s behaviour is kept wherever both sides touched
+Merged `dev` again (`04b9e2cf4`), now at `d523441da`. As before, `dev`'s behaviour is kept wherever both sides touched
 the same thing, and the multitenant code is fitted to it:
 
 - **Alarms and acks follow #8976 in multitenant too.** A snooze covers its level, group and direction, so acking a high
   no longer silences a low. An ack must match the active alarm and stays within that alarm's snooze choices. An urgent
-  ack extends the same direction's warning snooze. Multitenant stores the direction with each snooze, and alarm state
+  ack extends the same direction's warning snooze. A refused ack answers the sender, so the dashboard shows its
+  "Snoozed on this device only" warning, and a replaced alarm is cleared before the new one sounds. Multitenant stores the direction with each snooze, and alarm state
   saved in the earlier shape is reset once on upgrade. The shared MongoDB snoozes of `ALARM_SNOOZE_SHARING` do not
   apply to multitenant, which already shares acks across a tenant's processes through PostgreSQL.
 - **The data loader from #8945 is used unchanged.** The multitenant evaluator now gives it copies of the few records it
@@ -58,4 +59,6 @@ the same thing, and the multitenant code is fitted to it:
 
 Repeated on `88fb008da`: single-site suite 0 failing, multitenant corpus 1,131 passing and 0 failing, single-site
 differential against `dev` 111 of 114 identical (the known profile `mills` conversion), and the 20-tenant kind run
-passing every capacity gate.
+passing every capacity gate. An independent review of the alarm port then found four differences from the single-site
+behaviour; they are fixed in `6c3dedc20..d523441da` (multitenant files only, each with a test that failed first), and
+the multitenant corpus passed again: 1,131 passing, 0 failing.
