@@ -1,9 +1,10 @@
-# Display settings: colour use, palette, readings and layout — proposal
+# Display settings: theme, palette and readings — proposal
 
 *What this is: a proposal (contributor- and maintainer-facing) for cgm-remote-monitor's dashboard
-display settings. **PROPOSAL; maintainer decisions of 2026-12-15 recorded in §5.** Written
-2026-12-15 against cgm-remote-monitor `official/dev` at `f3a36584d`. Statements about current
-behaviour are read-derived from that commit, except §3, whose fix was tested (§3).*
+display settings. **PROPOSAL; maintainer decisions of 2026-12-15 and 2026-12-16 recorded in §5.**
+Written 2026-12-15 against cgm-remote-monitor `official/dev` at `f3a36584d`; revised 2026-12-16 to
+the three-setting design. Statements about current behaviour are read-derived from that commit,
+except §3, whose fix was tested (§3).*
 
 ## 1. The problem
 
@@ -31,57 +32,60 @@ a red/green pair, and cannot have dots on the responsive layout. The value named
 separates warning from urgent by yellow against red. "Modern" and "Classic" name an age, not what
 the layout does.
 
-## 2. Proposal: four settings, each with one job
+## 2. Proposal: three settings
 
-| setting | choices | meaning |
+Decided 2026-12-16 (§5). The responsive dashboard ("Modern") has never shipped in a release, so its
+name need not survive; what must be restored are two human-factors properties: a sensor reading is
+a measurement at one moment, and colour is spent either on context (every reading) or reserved for
+what needs attention.
+
+| variable | values (default first) | meaning |
 |---|---|---|
-| **Colour use** | **Reserved** · **Immersive** | *Reserved*: readings on the chart and the current value are greyscale, as in Classic today; colour appears only when something needs attention (an active alarm, a warning or urgent pill, a stale-data warning). Colour is kept for what needs action, which makes the display faster to read and reduces fatigue. *Immersive*: every reading is coloured by its range (in range, outside target, urgent), as `colors` and `modern` do today. Many people prefer it. |
-| **Palette** | **Standard** · **Colour-blind safe** | Which colours are used, under either colour use. *Standard*: today's colours. *Colour-blind safe*: a palette that people with the common forms of colour-vision deficiency can tell apart, meeting WCAG 2.2 contrast (§4). Under Reserved it changes the alarm colours; under Immersive it also changes the range colours. |
-| **Readings** | **Dots** · **Line** · **Dots and line** | How sensor readings are drawn. A sensor reading is a measurement at one moment, not a continuous signal, so dots show what was measured. A line, when drawn, passes through every reading (§3). |
-| **Layout** | **Responsive** · **Classic** | Page arrangement only. *Responsive* is today's Modern: it adapts to phone, tablet and desktop. *Classic* is the original fixed layout. |
+| `THEME` | `immersive`, `reserved`, `2014` | *immersive*: the responsive dashboard, every reading coloured by its range (in range, outside target, urgent). *reserved*: the same dashboard; readings and the current value are grey, and colour appears only when something needs attention (an active alarm, a warning or urgent value, a stale-data warning). Keeping colour for what needs action makes the display faster to read and reduces operator fatigue. *2014*: the original Classic page, as 15.0.9's built-in theme draws it (grey readings, dots only). |
+| `PALETTE` | `standard`, `blue-orange` | Which colours, under every theme and in reports. *standard*: green, yellow, red. *blue-orange*: Okabe–Ito sky blue, orange and vermilion (§4), easier to tell apart with red-green colour blindness. Named for its colours, not a condition: no one palette suits every kind of colour-vision difference. |
+| `READINGS` | `dots`, `line`, `both` | How readings are drawn on the responsive dashboard. Dots show what was measured; a line, when drawn, passes through every reading (§3). `2014` always draws dots. |
 
-None of the four changes thresholds, units, alarms, alarm sounds, calculations, plugins or
-permissions. Reserved is not a weaker alarm mode: alarms, pills and their colours behave exactly
-as they do in Classic today.
+Urgent readings carry a non-colour cue (a ring) under every palette and theme, so urgent never
+depends on colour alone (WCAG 2.2 1.4.1).
 
-### Names for the settings
+None of the three changes thresholds, units, alarms, alarm sounds, calculations, plugins or
+permissions. Reserved is not a weaker alarm mode: alarms, pills and their colours behave as they do
+under the other themes.
 
-Proposed environment variables and their browser-setting counterparts, following the existing
-pattern (server default, saved browser choice takes precedence, as `THEME` does):
+Each is set on the server or in the browser's Settings drawer; a saved browser choice takes
+precedence, as `THEME` always has. Values are case-insensitive; unknown values are ignored.
 
-| variable | values | default (proposed, §5 Q1) |
-|---|---|---|
-| `COLOR_USE` | `reserved`, `immersive` | `immersive` (decided) |
-| `PALETTE` | `standard`, `colorblind` | `standard` |
-| `READINGS` | `dots`, `line`, `both` | `dots` on both layouts (decided); Responsive offers all three |
-| `LAYOUT` | `responsive`, `classic` | `responsive` |
+### Shipped and development `THEME` values
 
-The variable names are proposals; the maintainer chooses.
+| `THEME` | becomes |
+|---|---|
+| `default` (15.x built-in) | `immersive` |
+| `colors` (15.x Heroku template) | `immersive` |
+| `colorblindfriendly` | `immersive` with `PALETTE=blue-orange` (an explicit `PALETTE` wins) |
+| `modern` (dev only, never released) | `immersive` |
+| `classic` | `2014` |
 
-### Compatibility: `THEME` becomes an alias
+Visible changes for existing sites, for the release notes: `default` and `colors` sites move to the
+responsive dashboard with coloured readings, and `THEME=2014` restores the old page;
+`colorblindfriendly` sites see blue, orange and vermilion, with in-range readings (grey before) now
+blue; sites that liked the Modern line set `READINGS=line` or `both`. No stored data, database
+migration or API reply changes.
 
-`THEME` keeps working on the server and in saved browser preferences. Each old value sets all four
-settings, and a new setting given explicitly overrides the alias for that setting:
+*Superseded:* the first version of this proposal (commit `3b53034151`) split `THEME` into four
+settings (`COLOR_USE`, `PALETTE`, `READINGS`, `LAYOUT`). The maintainer chose fewer settings: colour
+use and layout combine into the three `THEME` values, since a full matrix is not needed.
 
-| old `THEME` | colour use | palette | readings | layout |
-|---|---|---|---|---|
-| `default` | reserved | standard | dots | classic |
-| `colors` | immersive | standard | dots | classic |
-| `colorblindfriendly` | site default (immersive) ¹ | colorblind | dots | classic |
-| `modern` | immersive | standard | dots ² | responsive |
+### Comparable practice (read-derived, from general knowledge, not re-checked)
 
-¹ Decided: colour-blind is a palette, not a colour use, and applies under both Reserved and
-Immersive. `colorblindfriendly` therefore sets only the palette, a palette that is actually
-colour-blind friendly (§4) in place of today's yellow and red; colour use follows `COLOR_USE` or
-the site default, Immersive. Visible change for these sites: in-range readings, grey today, take
-the palette's in-range colour; `COLOR_USE=reserved` turns all readings grey, with colour only in
-the alarm display. The release notes say so.
-
-² Responsive defaults to dots (decided). Sites that liked the line choose `READINGS=line` or
-`both`. Until the settings ship, Modern keeps drawing the line, now through every reading (§3).
-
-No stored data, database migration or API reply changes. The `THEME` description in
-`lib/server/swagger.{json,yaml}` and `docs/modern-dashboard.md` are updated with the new settings.
+- *Reserved* follows the high-performance HMI guidance of ISA-101 and ISA-18.2 (greyscale in
+  normal operation, colour for abnormal states) and aviation's dark cockpit. IEC 60601-1-8 ties
+  red and yellow to alarm priority, which Reserved keeps for alarms only.
+- *Immersive* matches most CGM and AID apps (xDrip+, AAPS, Loop, Trio colour readings by range).
+- Dots by default, a line through the points when chosen, and breaks at gaps follow ordinary
+  practice for sampled data; smoothed curves belong to aggregate views such as the AGP.
+- GitHub's protanopia & deuteranopia theme replaces red and green with orange and blue; it ships
+  tritanopia separately. Apple adds a separate "Differentiate Without Color" switch; the always-on
+  ring covers the same need without a switch.
 
 ## 3. The line passes through the readings
 
@@ -97,8 +101,8 @@ which pass through every reading. The gap rule stays: a gap longer than 1.5 time
 interval, at most 7.5 minutes, breaks the line. The legend label changes from "Smoothed trend" to
 "Readings" or "Sensor readings".
 
-**Decided 2026-12-15: into `dev` now, for 16.0.0.** Branch `fix/modern-trace-through-readings`,
-commit `370b61a70` over `official/dev` `f3a36584d`, not pushed. It uses `d3.curveMonotoneX` (in
+**Decided 2026-12-15: into `dev` now, for 16.0.0;** since 2026-12-16 it is the first commit of the
+single settings PR (§5). First tested as commit `370b61a70` over `official/dev` `f3a36584d`, not pushed. It uses `d3.curveMonotoneX` (in
 Nightscout's d3 bundle; `curveLinear` is not) for the Modern dashboard trace and the Day to day
 report's line and fill, relabels both "Sensor readings", and updates `docs/modern-dashboard.md`.
 Measured on Node 22.23.4 in a private install, no database:
@@ -112,13 +116,13 @@ Measured on Node 22.23.4 in a private install, no database:
   `official/dev` too (`moment.tz is not a function`, a load-order dependency), unrelated;
 - eslint clean on the changed files; the browser (Playwright) tier was not run.
 
-## 4. Colour-blind safe palette and WCAG
+## 4. The blue-orange palette and WCAG
 
 Candidate palette: the Okabe–Ito set, designed to stay distinguishable under protanopia,
 deuteranopia and tritanopia. A starting assignment, to be measured on both the dark dashboard and
 the light report canvas:
 
-| role | standard | colour-blind safe candidate |
+| role | standard | `blue-orange` |
 |---|---|---|
 | in range (Immersive only) | `#4cff00` green | `#56B4E9` sky blue |
 | outside target / warning | `yellow` | `#E69F00` orange |
@@ -146,12 +150,22 @@ Checks before the palette ships:
 Decided by the maintainer, 2026-12-15:
 
 - **Reserved** is the greyscale of Classic: readings grey, colour only in the alarm display.
-- **Default colour use is Immersive.**
+- **The default is Immersive.**
 - **`colorblindfriendly` gets an actually colour-blind-friendly palette** (§4).
 - **Responsive offers dots and line; the default is dots.**
-- **The line fix (§3) goes into `dev` now, for 16.0.0.** The settings split is for a 16.x minor.
+- **The line fix (§3) goes into `dev` now, for 16.0.0.**
 - **The colour-blind palette applies under both Reserved and Immersive**; the
   `colorblindfriendly` alias sets the palette only.
+
+Decided 2026-12-16:
+
+- **One pull request** for the line fix and the settings, not two.
+- **Three settings:** `THEME=immersive|reserved|2014`, `PALETTE=standard|blue-orange`,
+  `READINGS=dots|line|both` (§2). `COLOR_USE` and `LAYOUT` are dropped; they never shipped.
+- **Shipped values map to the new dashboard:** `default`, `colors` and `modern` to `immersive`,
+  `colorblindfriendly` to `immersive` with `blue-orange`; `classic` is an alias for `2014`.
+- **`2014`** is the original Classic page, as 15.0.9's built-in theme draws it.
+- **The urgent ring applies under every palette.**
 
 Open:
 
@@ -160,13 +174,23 @@ Open:
    #8967) touches the trace curve, the palette or the theme settings, and no open PR touches
    `lib/client/modern-chart.js`.
 
-## 6. Work, when accepted
+## 6. Work
 
-1. One shared colour function taking colour use and palette, used by the dashboard and reports;
-   CSS custom properties for the alarm colours so the palette is set in one place.
-2. The four settings, their browser controls, and the `THEME` alias table, with a test per alias
+1. One shared colour function taking theme and palette, used by the dashboard and reports; CSS
+   custom properties for the alarm colours so the palette is set in one place.
+2. The three settings, their drawer controls, and the `THEME` alias table, with a test per alias
    row and per override.
 3. The line through the readings (§3) and its label.
 4. The WCAG and simulation checks (§4), recorded with their measured contrast ratios.
 5. Operator text for the release notes: what each setting does in plain language, and what changes
-   for sites using `THEME=colorblindfriendly`.
+   for existing `THEME` values.
+
+### Future work
+
+- **`PALETTE=high-contrast`**, for low vision: the strongest contrast against the background for
+  every mark, line and text, with alarm states carried by shape and label as well as colour. It is
+  a new value of the same setting, so nothing else changes shape. Measured against WCAG 2.2 1.4.3
+  enhanced contrast (1.4.6, 7:1) where text is coloured.
+- A tritanopia-oriented palette, if users ask; `blue-orange` relies mostly on lightness there, and
+  the ring covers urgent readings.
+- Translations for the drawer labels.
