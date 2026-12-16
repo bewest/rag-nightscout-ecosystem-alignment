@@ -8917,7 +8917,7 @@ distinction is the only thing that makes the register mean anything - widening
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 - `docs/30-design/remedial/rc-16.0.0-integration-record.md`
 
-**Notes.** 2026-12-16: merged in #8968 as 277835e75. Found by CodeQL alert #190; open #8965 rewrites the filter merge itself, after which the alert can be closed. Not released: 15.0.9 is the shipping release; described by mechanism only until a release ships the fix.
+**Notes.** 2026-12-16: merged in #8968 as 277835e75. Found by CodeQL alert #190. #8965 (merged as 549c7e359) rewrites the filter merge itself; CodeQL marked the alert fixed on 549c7e359. Not released: 15.0.9 is the shipping release; described by mechanism only until a release ships the fix.
 
 ### `CONVERGE-RULES` &mdash; Storage backend rules converge: failed activity DELETE answered, only stored writes announced, device-status errors kept (BF-255, BF-256, BF-257)
 

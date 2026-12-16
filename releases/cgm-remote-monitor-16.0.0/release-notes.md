@@ -117,10 +117,19 @@ restores every 15.0.9 behavior.
 - **Sign-in.** A password or token sent in an unexpected form is refused as a
   failed sign-in. A request that repeats the token in its address, or sends
   several, is refused.
+- **Status requests are limited.** `/api/v1/status` (in every format) now
+  answers at most 600 requests a minute from one address, per Nightscout
+  process; beyond that it answers HTTP 429 and says when to retry. Uploads,
+  live updates and other API calls are not limited. `STATUS_REQUEST_LIMIT`
+  changes the number. **If your site is behind a proxy, check `TRUST_PROXY`
+  first:** if Nightscout sees every visitor as the proxy's address, they all
+  share one limit, and displays or follower apps that check status may stop
+  updating for up to a minute.
 - **Malformed requests.** Some requests that caused a server error (HTTP 500)
   now answer HTTP 400 with the reason, for example an unsupported sort order, a
-  record field whose name starts with `$`, or several records sent where one is
-  expected. Apps that send ordinary uploads and searches see no change.
+  record field whose name starts with `$`, several records sent where one is
+  expected, or an invalid field in a `/times` or `/slice` search. Apps that
+  send ordinary uploads and searches see no change.
 
 ### AAPS meals and other fixes
 
