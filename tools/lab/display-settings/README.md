@@ -237,3 +237,29 @@ matched to 0.01 px, ordinary and latest dot (`diameterMatches` in `measurements.
 | either, 3 h | `READINGS=both` / `line` | | 7.8 desktop, 3.9 phone / 0.6 × full; line 2.6 / 2.6 | as dots |
 
 2014 keeps its width-step sizes: 8 px desktop, 6 px phone, latest the same.
+
+## Results, run `settings-20261216-5393c3d` (2026-12-16)
+
+Tree: `feat/display-settings` `5393c3dd6` (8 commits on `official/dev` `285e944a8`; the last,
+amended from `8321ed047`, also colours the BG Check treatment marker; bundle checked for the
+change). MongoDB 7.0.48, Node 24.24.0, playwright-core 1.63.0. All 37 combinations, every shot
+taken; `numbered/` holds the 34-image PR set.
+
+The BG Check treatment (114 mg/dL, in range) now follows THEME and PALETTE like the meter reading,
+desktop and phone alike, grey outline unchanged:
+
+| combination | BG Check treatment fill |
+|---|---|
+| immersive standard (dots, line, both); defaults; aliases `default`, `colors`, `modern`; sizing rows | `#4cff00` |
+| immersive blue-orange (dots, line, both); alias `colorblindfriendly` | `#56B4E9` |
+| immersive high-contrast | `#77DD99` |
+| immersive teal-violet | `#40E0D0` |
+| reserved standard, blue-orange, teal-violet; 2014 standard, blue-orange, teal-violet; `READINGS=line` ignored; alias `classic` | grey `#808080` |
+| reserved high-contrast; 2014 high-contrast | `#B0B0B0` |
+
+Against `settings-20261216-8321ed0`, every other measured value is the same in all 37 combinations
+(sensor dot fills, urgent readings and rings, `mbg` marker, lineFit, dot diameters, warning-pill
+border, current value), except one class string: the first alarm shot (immersive standard, desktop)
+read `container inrange alarming urgent` where the earlier run read `container alarming urgent`. Its
+screenshot shows the same red urgent value box; the class was read while the page was updating to
+the alarm reading.
