@@ -1,7 +1,10 @@
 # Display settings: theme, palette and readings — proposal
 
 *What this is: a proposal (contributor- and maintainer-facing) for cgm-remote-monitor's dashboard
-display settings. **PROPOSAL; maintainer decisions of 2026-12-15 and 2026-12-16 recorded in §5.**
+display settings. **Merged: the three-setting design (§5) is in cgm-remote-monitor `dev` as
+[#8986](https://github.com/nightscout/cgm-remote-monitor/pull/8986), merge `859492980` (head `d3136a283`),
+2026-12-16; not yet released (16.0.0 records). Maintainer decisions of 2026-12-15 and 2026-12-16 recorded in §5;
+the lab is `tools/lab/display-settings/`.**
 Written 2026-12-15 against cgm-remote-monitor `official/dev` at `f3a36584d`; revised 2026-12-16 to
 the three-setting design. Statements about current behaviour are read-derived from that commit,
 except §3, whose fix was tested (§3).*
