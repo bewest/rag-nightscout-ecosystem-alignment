@@ -111,6 +111,6 @@ Measured on the head: `test:multitenant` 1,139 passing, 0 failing; `test:unit` 0
 terminator, hostname lookup, the deployment's edge) passes REST, polling and websocket on every route, with a red
 control when the roles do not trust the edge.
 
-**The multitenant PR** is open as #&lt;PR-MT&gt; on top of #8993 (it also carries #8990 as a merge that empties once
+**The multitenant PR** is open as #8994 on top of #8993 (it also carries #8990 as a merge that empties once
 #8990 lands). Seven commits, each with a "read first" list. Against this branch it differs in 91 files, every one
 explained: planned deletions of retired code, local cleanups, and the slice text it keeps.
