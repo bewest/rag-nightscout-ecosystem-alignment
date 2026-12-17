@@ -1,4 +1,4 @@
-<!-- DRAFT, not sent. Three #8898 comments, prepared 2026-12-15 and 2026-12-16 by the pile coordinator. Post comment 1 with the refreshed
+<!-- DRAFT, not sent. Four #8898 comments, prepared 2026-12-15 to 2026-12-17 by the pile coordinator. Post comment 1 with the refreshed
      description (multitenant-pr-8898-2026-12-15-DRAFT-body.md). Comment 2 is posted when the dev merge is pushed; its
      bracketed figures come from the PILE-DEV-MERGE handoff. Supersedes the 2026-12-14 comment draft. -->
 
@@ -62,3 +62,27 @@ differential against `dev` 111 of 114 identical (the known profile `mills` conve
 passing every capacity gate. An independent review of the alarm port then found four differences from the single-site
 behaviour; they are fixed in `6c3dedc20..d523441da` (multitenant files only, each with a test that failed first), and
 the multitenant corpus passed again: 1,131 passing, 0 failing.
+
+### Comment 4: the single-site series is open
+
+The single-site parts of this branch are now open as stacked draft PRs, all based on `dev` at `7c1ba8c08`. Review and
+merge from the bottom; each PR passes the full suite on its own head.
+
+| PR | what | base | what a single site notices |
+|---|---|---|---|
+| #8989 | Move the socket write handlers and settings parsing into their own modules | `dev` | nothing |
+| #8990 | Test runner: per-file isolated MongoDB databases, `--grep`, stdin file lists, committed site shapes | `dev` | nothing (tests only) |
+| #8991 | One clinical field contract for writes on API v1, API v3 and the socket | #8989 | the write changes listed in its description |
+| #8992 | Storage through one port interface, with the MongoDB adapter chosen at boot | #8991 | nothing |
+| #8993 | Optional OIDC sign-in for a single site (`ENABLE=oidc`) | #8992 | nothing with OIDC off; sign-in with a provider when on |
+
+#8989 and #8990 are independent and small, so they are the place to start. Against `dev`, the single-site differential
+is identical for #8989 and #8990 (114 of 114 requests); #8991, #8992 and #8993 differ only in the profile `mills`
+conversion #8991 describes. The OIDC sign-in client loads as its own chunk only on sites that enable it, and the page
+bundle stays inside `dev`'s budget with OIDC off.
+
+Pieces that `dev` already carries left the series: the data loader and treatment glucose fit (#8940, #8945, #8946), the upload body limit and
+JSON parser (#8943, #8944), and the small v1 fixes and backend rules (#8941, #8942, #8954, #8960). What remains here and
+in no PR above is the multitenant code itself. It follows as one PR on top of #8993, reviewed commit by commit; its
+files are new and run only under a multitenant `serve` role. This PR stays open as the reference until that PR and the
+series reach the same tree.
