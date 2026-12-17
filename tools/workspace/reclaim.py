@@ -43,12 +43,13 @@ def git(d, *args):
 
 
 def du_mb(p, exclude=None):
-    cmd = ['du', '-sm', str(p)] + ([f'--exclude={exclude}'] if exclude else [])
+    """MB that deleting p frees: allocated blocks of files with no other hard link. du alone
+    over-reports trees whose files are hard-linked from elsewhere (2026-12-16: /home freed
+    about 5 GB of a listed 17 GB)."""
+    cmd = ['find', str(p), '-xdev'] + (['-name', exclude, '-prune', '-o'] if exclude else []) + \
+          ['-type', 'f', '-links', '1', '-printf', '%b\n']
     r = subprocess.run(cmd, capture_output=True, text=True)
-    try:
-        return int(r.stdout.split()[0])
-    except (IndexError, ValueError):
-        return 0
+    return sum(int(x) for x in r.stdout.split() if x.isdigit()) * 512 // (1024 * 1024)
 
 
 def open_paths():
