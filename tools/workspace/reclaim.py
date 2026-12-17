@@ -111,6 +111,8 @@ def candidates():
 def citations():
     texts = {}
     for f in HANDOFFS.glob('*.md'):
+        if f.is_symlink():  # a link left for records after its handoff moved to archive/
+            continue
         try:
             texts['handoff:' + f.name] = f.read_text(errors='replace')
         except OSError:
