@@ -8625,7 +8625,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `[static]` `git -C externals/cgm-remote-monitor-official merge-base --is-ancestor e45106306fb489af7135b07b6fd47980ddb4a697 official/dev`
   - official/dev contains #8951's head e45106306 (merged 2026-12-16 through #8969, 168837929)
-- `[unit]` `NODE_MODULES_FROM=/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/dot-spacing-20261216/node_modules node tools/queue/gates/v3-history-continuation.js --ref official/dev --whole-groups`
+- `[unit]` `node tools/queue/gates/v3-history-continuation.js --ref official/dev --whole-groups`
   - The URL history reader delivers every stored identity and finishes when tied groups fit a page and the page boundary falls inside a group (page sizes 3, 4, 5; groups of three), continuing from either the returned ETag or the last record's modification stamp. The gate runs the selected ref's Mongo read adapter with an in-memory query engine; the module tree must match the ref's package.json.
 
 **Evidence.**

@@ -27943,7 +27943,7 @@ items:
       - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor e45106306fb489af7135b07b6fd47980ddb4a697 official/dev
         kind: static
         describe: "official/dev contains #8951's head e45106306 (merged 2026-12-16 through #8969, 168837929)"
-      - run: NODE_MODULES_FROM=/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/dot-spacing-20261216/node_modules node tools/queue/gates/v3-history-continuation.js --ref official/dev --whole-groups
+      - run: node tools/queue/gates/v3-history-continuation.js --ref official/dev --whole-groups
         kind: unit
         describe: >
           The URL history reader delivers every stored identity and finishes when tied groups fit

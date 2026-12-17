@@ -9,6 +9,7 @@ const os = require('node:os');
 const { execFileSync } = require('node:child_process');
 const { isDeepStrictEqual, parseArgs } = require('node:util');
 const { CRM, git, report } = require('./_gate');
+const { modulesFor } = require('./_modules');
 
 const start = Date.UTC(2020, 0, 1);
 const records = Array.from({ length: 6 }, (_, i) => ({
@@ -97,10 +98,7 @@ async function main() {
     const archive = execFileSync('git', ['-C', CRM, 'archive', rev, 'lib', 'package.json'],
       { maxBuffer: 64 * 1024 * 1024 });
     execFileSync('tar', ['-xf', '-', '-C', scratch], { input: archive });
-    // NODE_MODULES_FROM: a module tree installed for the ref's package.json, when
-    // the product checkout's own tree predates a dependency the ref needs.
-    fs.symlinkSync(path.resolve(process.env.NODE_MODULES_FROM || path.join(CRM, 'node_modules')),
-      path.join(scratch, 'node_modules'));
+    fs.symlinkSync(modulesFor(rev), path.join(scratch, 'node_modules'));
     const { find } = require(require.resolve('mingo', { paths: [path.resolve(__dirname, '../../qc')] }));
     const page = historyReader(scratch, find);
     const results = [];

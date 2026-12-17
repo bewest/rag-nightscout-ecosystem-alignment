@@ -2897,14 +2897,14 @@ controls:
       2,000 cases equal to the loop). An empty QUEUE_GATE_ROOT exits 1.
 
   - gate: >-
-      NODE_MODULES_FROM="$(realpath --relative-to=. /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/shared-loader-order-20261123)" sh tools/queue/gates/bf204-207-views-data.sh tests/dataloader.test.js 43f9ae804 d0aa44d2e
+      sh tools/queue/gates/bf204-207-views-data.sh tests/dataloader.test.js 43f9ae804 d0aa44d2e
     control: >-
-      NODE_MODULES_FROM="$(realpath --relative-to=. /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/shared-loader-order-20261123)" sh tools/queue/gates/bf204-207-views-data.sh tests/dataloader.test.js 43f9ae804 43f9ae804
+      sh tools/queue/gates/bf204-207-views-data.sh tests/dataloader.test.js 43f9ae804 43f9ae804
     proves: >
       The native suite must distinguish the frozen base from the fix. Giving the instrument
       the fixed loader on both sides removes that distinction and must fail.
 
-  - gate: NODE_MODULES_FROM=/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/dot-spacing-20261216/node_modules node tools/queue/gates/v3-history-continuation.js --ref official/dev --whole-groups
+  - gate: node tools/queue/gates/v3-history-continuation.js --ref official/dev --whole-groups
     control: node tools/queue/gates/v3-history-continuation.js --ref v15.0.9 --whole-groups
     control-kind: unit
     proves: >

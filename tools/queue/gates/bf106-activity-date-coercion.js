@@ -27,6 +27,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { CRM, report } = require('./_gate');
+const { modulesFor } = require('./_modules');
 
 const REF = process.argv.includes('--ref')
   ? process.argv[process.argv.indexOf('--ref') + 1] : 'official/dev';
@@ -38,7 +39,7 @@ function boundTypes (ref) {
   try {
     execFileSync('bash', ['-c',
       `git -C ${JSON.stringify(CRM)} archive ${ref} lib | tar -x -C ${JSON.stringify(dir)}`]);
-    fs.symlinkSync(path.join(CRM, 'node_modules'), path.join(dir, 'node_modules'));
+    fs.symlinkSync(modulesFor(ref), path.join(dir, 'node_modules'));
     const script = `
       const find_options = require('./lib/server/query');
       const storage = require('./lib/server/activity');

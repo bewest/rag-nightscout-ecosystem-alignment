@@ -1,7 +1,7 @@
 # Nightscout Alignment Workspace Makefile
 # Convenience wrapper for common operations
 
-.PHONY: site serve site-check site-clean site-venv site-publish queue queue-status queue-validate queue-fidelity queue-check bootstrap refresh status freeze clean help validate conformance conformance-algorithms conformance-ci coverage inventory ci check submodules verify verify-refs verify-coverage verify-terminology verify-assertions verify-images sdqctl-verify-refs sdqctl-verify-all query trace traceability validate-json validate-telemetry openapi-lint workflow cli venv sdqctl-verify sdqctl-verify-parallel sdqctl-gen sdqctl-analysis sdqctl-cycle sdqctl-cycle-multi conversions hygiene-tests hygiene-unit hygiene-all verify-unit unit-tests mock-nightscout extract-vectors conformance-oref0 cgmencode-tests ns2parquet-tests terrarium terrarium-info terrarium-tiny terrarium-tiny-smoke mlflow-ui mlflow-server
+.PHONY: gate-modules site serve site-check site-clean site-venv site-publish queue queue-status queue-validate queue-fidelity queue-check bootstrap refresh status freeze clean help validate conformance conformance-algorithms conformance-ci coverage inventory ci check submodules verify verify-refs verify-coverage verify-terminology verify-assertions verify-images sdqctl-verify-refs sdqctl-verify-all query trace traceability validate-json validate-telemetry openapi-lint workflow cli venv sdqctl-verify sdqctl-verify-parallel sdqctl-gen sdqctl-analysis sdqctl-cycle sdqctl-cycle-multi conversions hygiene-tests hygiene-unit hygiene-all verify-unit unit-tests mock-nightscout extract-vectors conformance-oref0 cgmencode-tests ns2parquet-tests terrarium terrarium-info terrarium-tiny terrarium-tiny-smoke mlflow-ui mlflow-server
 
 # Default target
 help:
@@ -1006,6 +1006,14 @@ queue-validate:
 ## author. That sentence was being deleted from QUEUE.md on every regeneration.
 queue-fidelity:
 	@$(QUEUE)/fidelity.py
+
+## gate-modules: fill the shared node_modules cache that gates load a ref's lib/ against, one
+## entry per package-lock.json (tools/queue/gates/_modules.js; GATE_MODULES_ROOT, default
+## /mnt/data/nightscout-workspace/cache/node_modules). Gates read it and never install.
+REFS ?= official/dev official/master v15.0.9
+gate-modules:
+	@node tools/queue/gates/_modules.js fill $(REFS)
+	@node tools/queue/gates/_modules.js list
 
 ## queue-status: run the gates and report per-item pass/fail. Selects a subset
 ## with ID=, PARCEL= or STATE=; add INTEGRATION=1 for gates that need MongoDB

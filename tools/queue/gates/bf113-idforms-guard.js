@@ -25,7 +25,8 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { CRM, show, report } = require('./_gate');
+const { show, report } = require('./_gate');
+const { modulesFor } = require('./_modules');
 
 const REF = process.argv.includes('--ref')
   ? process.argv[process.argv.indexOf('--ref') + 1] : 'official/bf/object-id-crud';
@@ -42,7 +43,7 @@ let forms;
 try {
   fs.mkdirSync(path.join(dir, 'lib', 'server'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'lib', 'server', 'object-id-forms.js'), src);
-  fs.symlinkSync(path.join(CRM, 'node_modules'), path.join(dir, 'node_modules'));
+  fs.symlinkSync(modulesFor(REF), path.join(dir, 'node_modules'));
   forms = require(path.join(dir, 'lib', 'server', 'object-id-forms.js'));
 } catch (e) {
   fs.rmSync(dir, { recursive: true, force: true });
