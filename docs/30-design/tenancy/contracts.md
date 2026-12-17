@@ -163,7 +163,8 @@ clause says otherwise; single-site MongoDB behaviour is unchanged. Each contract
    its own expiry, never shortening it; plugin and treatment snoozes keep their own timer. An ack suppresses
    tenant-wide through the persisted producer state; a repeated ack of a snoozed alarm is ignored, not used to extend
    it. The single-site shared MongoDB snoozes (`ALARM_SNOOZE_SHARING`) do not apply. Producer state in an earlier
-   shape is reset (maintainer, 2026-12-16). Notification requests are durable and retried.
+   shape is reset (maintainer, 2026-12-16). Notification requests are durable and retried, and a retry delivers one
+   evaluation's requests in the order they were emitted (maintainer, 2026-12-16).
 9. **Restore:** a change of restore generation empties the realtime cell and forces a full window re-read (current
    code kept, read-derived: `lib/server/realtime/runtime.js:248-252` on core `38be3da67e`).
 10. **Clinical deadline:** an accepted input has durable evaluator output within 120 s of acceptance (C5(1)).
@@ -244,9 +245,9 @@ clause says otherwise; single-site MongoDB behaviour is unchanged. Each contract
    maintainer first. Retired machinery is not restored to make a test pass.
    *Amended 2026-12-07 (maintainer, SCHEMA-REDUCE rulings; lands with its phase B):* The database enforces keys, relations and NOT NULL. Value validation lives in the API (C4(4)) and is not repeated as CHECK constraints; structural CHECKs stay (key shape such as `octet_length(object_id)=12`, generation > 0, seal-day invariants). Tables, views, functions and indexes with no behaviour found are removed: the lifecycle operations and clearance tables, `subject_policy` and its audit, the entries and treatments SQL views, `window_time_text`, and 13 unreached indexes (list in local `HANDOFF-SCHEMA-REDUCE-20261207.md` §5). The pushnotify outbox columns and the connector source history table go if phase B confirms no reader.
 7. **One catalogue owner per round** (S4a in round 4); the catalogue freezes once per round, after which only a
-   measured correctness or bounded-work defect changes it. Schema changes are made in place until the first production
-   tenant (staff wave); from then on every change ships as a forward-only migration tested from the previously released
-   catalogue, on a baseline squashed once.
+   measured correctness or bounded-work defect changes it. Schema changes are made in place until PR-MT is opened
+   upstream, or until an operator keeps a database, whichever comes first (maintainer, 2026-12-16); from then on every
+   change ships as a forward-only migration tested from the previous catalogue, on a baseline squashed once.
    *Amended 2026-12-07 (maintainer, SCHEMA-REDUCE rulings; lands with its phase B):* The squashed baseline is one schema and one ledger: numbered plain SQL files, one transaction each, including group roles and grants. No per-domain namespaces, catalogue digest pins or JS-rendered migrations.
 8. **Fixtures** are rebuilt per catalogue, not migrated.
 9. **Per-write work (new, approved 2026-11-30, maintainer):** a serving role's work for one write (pages read, rows
