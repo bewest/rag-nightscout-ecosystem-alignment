@@ -1,7 +1,7 @@
 # Nightscout 16.0.0 — testing notes for the release candidate
 
 **Working cohort guide, 2026-12-16.** The single-tenant candidate is
-`official/dev` at `285e944a88fd929d3e267e7569d1bb128f32e405`. Record the
+`official/dev` at `7c1ba8c08b2c15621cf2a0f4b7e0bf4f503d06dd`. Record the
 exact build each tester ran. The November 2 maintainer report described
 24–48 hours or more of informal testing across earlier builds.
 [Candidate and acceptance status](contents.md#candidate)
@@ -104,7 +104,9 @@ immutable build. Do not close #8829 from green CI alone.
   - the Careportal Bolus Wizard and the Bolus Wizard Preview on a site whose profile is in the
     other units from the display (BF-172, BF-173), and choosing a profile other than the active one
     in the Bolus Wizard (BF-174);
-  - the opt-in THEME=modern dashboard (#8831), on a phone and a desktop;
+  - the display settings (#8986): THEME immersive, reserved and 2014, each PALETTE, READINGS dots,
+    line and both, on a phone and a desktop, including a site that had THEME=colorblindfriendly or
+    classic;
   - a snooze chosen on a page that is not signed in (#8816);
   - the glucose distribution report and the Loopalyzer (#8812, #8808).
 

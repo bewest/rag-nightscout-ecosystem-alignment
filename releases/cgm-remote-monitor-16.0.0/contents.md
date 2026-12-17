@@ -5,21 +5,34 @@
 ## Candidate, 2026-12-16
 
 The single-tenant 16.0.0 candidate is `official/dev` at
-`285e944a88fd929d3e267e7569d1bb128f32e405` ([#8984](https://github.com/nightscout/cgm-remote-monitor/pull/8984), maintainer, 2026-12-16). It is
-the [November 24 candidate](#closing-candidate-2026-11-24) `79144cbd0` plus the 26 first-parent
-merges below; the interim candidates `168837929` (#8969), `04b9e2cf4` (#8981) and `897934347`
-(#8983) are among them. Operators on the latest published release are on **v15.0.9**; no 16.0.0
-tag exists. [Candidate diff](https://github.com/nightscout/cgm-remote-monitor/compare/c6a0d8ed...285e944a88fd929d3e267e7569d1bb128f32e405) · [Path to the tag](path-to-tag.md)
+`7c1ba8c08b2c15621cf2a0f4b7e0bf4f503d06dd` ([#8988](https://github.com/nightscout/cgm-remote-monitor/pull/8988), maintainer, 2026-12-16). It is
+the [November 24 candidate](#closing-candidate-2026-11-24) `79144cbd0` plus 30 first-parent
+merges, listed below; the interim candidates `168837929` (#8969), `04b9e2cf4` (#8981), `897934347`
+(#8983) and `285e944a8` (#8984) are among them. Operators on the latest published release are on **v15.0.9**; no 16.0.0
+tag exists. [Candidate diff](https://github.com/nightscout/cgm-remote-monitor/compare/c6a0d8ed...7c1ba8c08b2c15621cf2a0f4b7e0bf4f503d06dd) · [Path to the tag](path-to-tag.md)
 
 | Evidence | Finding |
 |---|---|
-| Size (reproduced) | `c6a0d8ed..285e944a8`: 1,401 commits (843 non-merge), 98 first-parent, 1,117 files, +184,537/−21,046 (`git rev-list --count`, `--no-merges`, `--first-parent`; `git diff --shortstat`). `79144cbd0..285e944a8`: 26 first-parent merges |
-| Tests (reproduced) | `npm test` on `285e944a8`: 6826 passing, 2 pending, 0 failing; `npm run lint` 0 errors, 20 warnings (MongoDB 8.0.34, Node 24.24.0; [R28](../../docs/30-design/remedial/rc-16.0.0-integration-record.md#r28---candidate-285e944a8-2026-12-16)). Earlier: 6822/2/0 on `897934347` (R27), 6815/2/0 on `04b9e2cf4` (R26), 6685/2/0 on `168837929`'s tree (R25) |
-| CI (read-derived) | On `285e944a8` CodeQL passed on both events (49897592450, 49897614833). *CI test and publish Docker image* failed on both events and on each re-run (49897592430, attempt 3; 49897614819, attempt 4) before any test ran: every database job stopped building `supercharge/mongodb-github-action` with Docker Hub `429 Too Many Requests: too many failed login attempts`, and both image validations stopped in *Set up Docker Buildx* on the same refusal. The test jobs pull anonymously; the workflow logs in only in its publish jobs, which last published the `897934347` image. #8984's own head `b0baca471` passed 17 checks, 3 skipped. On `897934347` both workflows passed on both events (49888790859, 49888808040, 49888791019, 49888807742) |
-| Image (read-derived) | `nightscout/cgm-remote-monitor:dev_8979343476cd337773caf41f7c3c262db125d86a`: index `sha256:6f0308bfe269fd77aedc8a9b118e7f478eee1a8711945f336a3deee1d7913ce0`, amd64 `sha256:c17fb11a69d301dc0e81418b19da921ae51028668f2fb06cc21a54f9f63b69c2`, arm64 `sha256:2cccc9f75d484f4a813cb277bb110e7948d05350da0b3c4a96f6f3f90db31f73` (`docker manifest inspect -v`, `docker buildx imagetools inspect`). No image for `285e944a8` while its push run fails |
-| Staging (read-derived) | [#8824](https://github.com/nightscout/cgm-remote-monitor/pull/8824), titled "Release 16.0.0: merge dev into master (15.0.9 → 16.0.0)", follows `dev` (`BLOCKED`); its checks on `285e944a8` carry the same Docker Hub failures. Required checks read from branch protection: `dev` `Run Tests (24, 6)`; `master` `Run Tests (22, 6)` and `Run Tests (24, 6)`; both strict |
+| Size (reproduced) | `c6a0d8ed..7c1ba8c08`: 1,420 commits (856 non-merge), 102 first-parent, 1,126 files, +186,199/−21,113 (`git rev-list --count`, `--no-merges`, `--first-parent`; `git diff --shortstat`). `79144cbd0..7c1ba8c08`: 30 first-parent merges |
+| Tests (reproduced) | `npm test` on `7c1ba8c08`: 7013 passing, 2 pending, 0 failing; `npm run lint` 0 errors, 20 warnings (MongoDB 8.0.34, Node 24.24.0; [R29](../../docs/30-design/remedial/rc-16.0.0-integration-record.md#r29---candidate-7c1ba8c08-2026-12-16)). Earlier: 6826/2/0 on `285e944a8` (R28), 6822/2/0 on `897934347` (R27), 6815/2/0 on `04b9e2cf4` (R26) |
+| CI (read-derived) | On `7c1ba8c08` *CI test and publish Docker image* and CodeQL passed on the push and pull-request runs (49930099095, 49930114772; 49930098921, 49930114937). The Docker Hub failures on `285e944a8` and the ECR Public rate limit on `859492980` are gone with #8985 and #8988 ([below](#merged-after-285e944a8-2026-12-16)) |
+| Image (read-derived) | `nightscout/cgm-remote-monitor:dev_7c1ba8c08b2c15621cf2a0f4b7e0bf4f503d06dd`: index `sha256:2d6a2184b39d3070cf905de9bea5afa8dc30d68284ac2074b79e0b3114aed595`, amd64 `sha256:8fc3a27a0ff68990302f46a21764dbf16846b7849ea34429c6af41d67316bbea`, arm64 `sha256:b2071ed18d58f537d06c039243ac6ecc83a070e158e04c586a2fdb0e3ce90244` (`docker buildx imagetools inspect`) |
+| Staging (read-derived) | [#8824](https://github.com/nightscout/cgm-remote-monitor/pull/8824), titled "Release 16.0.0: merge dev into master (15.0.9 → 16.0.0)", follows `dev` at `7c1ba8c08` (`MERGEABLE`); its checks passed. Required checks read from branch protection: `dev` `Run Tests (24, 6)`; `master` `Run Tests (22, 6)` and `Run Tests (24, 6)`; both strict |
 | Pre-tag acceptance (reproduced queue verdicts) | `make queue-status ID="RT-16-RELEASE RT-16-LIVE-ALARMS RT-16-RIG-SOAK BFQ-72 BFQ-161"`: PASS for BFQ-72 and BFQ-161 (merged in #8955); UNMEASURED for the release, live alarms and real-rig soak. The full list is in [path to the tag](path-to-tag.md#critical-path-required-before-the-tag) |
 | History sync | BF-248 is closed for legitimate traffic ([decision](decisions.md), [register](../../docs/30-design/remedial/nightscout-backfix-register.md)) |
+
+### Merged after `285e944a8`, 2026-12-16
+
+Four first-parent merges after the interim candidate `285e944a8`, all in the candidate and all by the maintainer (read-derived from each PR). Two change only CI; #8986 is the display settings feature, merged in the freeze; #8987 replaces #8982's proxy fallback.
+
+| PR | merged (UTC) | merge | head | queue | what |
+|---|---|---|---|---|---|
+| [#8988](https://github.com/nightscout/cgm-remote-monitor/pull/8988) | 12-16 23:18:24 | `7c1ba8c08` | `05b16d5e9` | — | CI only: the MongoDB upgrade rehearsal and the M27 date-library probes leave the per-push and per-PR runs; the tools stay and run by hand ([decision](decisions.md)) |
+| [#8986](https://github.com/nightscout/cgm-remote-monitor/pull/8986) | 12-16 22:55:54 | `859492980` | `d3136a283` | — | display settings: `THEME` `immersive` (default), `reserved`, `2014`; new `PALETTE` `standard` (default), `blue-orange`, `high-contrast`, `teal-violet`; new `READINGS` `dots` (default), `line`, `both`; earlier `THEME` values map onto them (`default`, `colors`, `modern` to `immersive`; `colorblindfriendly` adds `blue-orange`; `classic` to `2014`); urgent readings carry a ring; no change to thresholds, alarms, calculations or the API; defaults read in `lib/display-settings.js` on `7c1ba8c08`; [proposal](../../docs/30-design/modernization/display-settings-proposal.md) |
+| [#8987](https://github.com/nightscout/cgm-remote-monitor/pull/8987) | 12-16 22:00:17 | `49ebed25f` | `5bfa4f405` | — | a live connection whose Origin does not match the derived site address is accepted when the browser reports `Sec-Fetch-Site: same-origin`, so a dashboard behind an HTTPS proxy that rewrites `Host` and sends no `X-Forwarded-Host` keeps its live updates; other Fetch Metadata values and malformed Origins stay refused; replaces #8982's polling-only fallback; no setting; plain-HTTP sites get no Fetch Metadata and still need the proxy to forward the host |
+| [#8985](https://github.com/nightscout/cgm-remote-monitor/pull/8985) | 12-16 21:31:00 | `5ed8b8332` | `f772771d5` | — | CI only: MongoDB starts as a `services:` container from ECR Public's copy of the official image; BuildKit and the PR image check's base image come through `mirror.gcr.io`; Docker Hub login stays in the publish jobs only |
+
+CI on `7c1ba8c08` (read-derived): *CI test and publish Docker image* and CodeQL passed on the push and pull-request runs (49930099095, 49930114772; 49930098921, 49930114937), and the push run published `nightscout/cgm-remote-monitor:dev_7c1ba8c08b2c15621cf2a0f4b7e0bf4f503d06dd`: index `sha256:2d6a2184b39d3070cf905de9bea5afa8dc30d68284ac2074b79e0b3114aed595`, amd64 `sha256:8fc3a27a0ff68990302f46a21764dbf16846b7849ea34429c6af41d67316bbea`, arm64 `sha256:b2071ed18d58f537d06c039243ac6ecc83a070e158e04c586a2fdb0e3ce90244` (`docker buildx imagetools inspect`). The `859492980` push run (49926069078) failed only at the rehearsal's image pull (ECR Public `toomanyrequests: Rate exceeded`), which #8988 removed; #8824's run on the same commit (49926083297) passed. The `dev` README and `lib/display-settings.js` describe the three settings; `docs/upgrade-to-v16.md:151` and `CHANGELOG.md:34-37` still describe the earlier Modern/Classic default (`THEME=default` selects Classic), which #8986 changed ([path to the tag](path-to-tag.md)).
 
 ### Merged after `168837929`, 2026-12-16
 
@@ -44,7 +57,7 @@ Fourteen first-parent merges after the interim candidate `168837929`, all in the
 
 Defaults read in the code on `66df81dc4`: `QUERY_REGEX_REFUSE_UNSAFE` screens unless `false` or `off` (`lib/server/safe-regex.js`); `API3_SETTINGS_STRICT_READ_ENABLED` is `true` (`lib/api3/const.json`); `SOCKET_ALLOWED_ORIGINS` is empty, so only the site's own origin, taken from `X-Forwarded-Host` behind a trusted proxy, is accepted (`lib/server/socket-origin.js`); `ALARM_SNOOZE_SHARING` is off (`lib/server/env.js:207`).
 
-Open: [#8984](https://github.com/nightscout/cgm-remote-monitor/pull/8984) (removes deprecated `url.parse()` calls; one CI job failed, cause not read; stretch, see [path to the tag](path-to-tag.md)) and [#8979](https://github.com/nightscout/cgm-remote-monitor/pull/8979) (Svelte report templating, outside 16.0.0 review). Closed as superseded: [#8911](https://github.com/nightscout/cgm-remote-monitor/pull/8911) by #8970, [#8914](https://github.com/nightscout/cgm-remote-monitor/pull/8914) by #8973, [#8980](https://github.com/nightscout/cgm-remote-monitor/pull/8980) by #8501.
+Open: [#8979](https://github.com/nightscout/cgm-remote-monitor/pull/8979) (Svelte report templating, outside 16.0.0 review). Closed as superseded: [#8911](https://github.com/nightscout/cgm-remote-monitor/pull/8911) by #8970, [#8914](https://github.com/nightscout/cgm-remote-monitor/pull/8914) by #8973, [#8980](https://github.com/nightscout/cgm-remote-monitor/pull/8980) by #8501.
 
 ### Merged after the November 24 candidate, 2026-12-15 and 2026-12-16
 
@@ -210,8 +223,8 @@ a formal named-RC announcement is not yet issued.
 | Tag to be cut | `v16.0.0` and `16.0.0`, both forms, as for `15.0.7` to `15.0.9` |
 | Merged part | `official/master..official/dev` |
 | Base (shipping) | `c6a0d8ed` = `v15.0.9` (released 2026-10-21) |
-| Candidate head | `285e944a88fd929d3e267e7569d1bb128f32e405` (#8984). See [candidate](#candidate) for staging and checks. |
-| Size of `c6a0d8ed..285e944a8` (reproduced) | 1,401 commits (843 non-merge), 98 first-parent, 1,117 files changed, +184,537/−21,046; see [candidate](#candidate) for the commands. |
+| Candidate head | `7c1ba8c08b2c15621cf2a0f4b7e0bf4f503d06dd` (#8988). See [candidate](#candidate) for staging and checks. |
+| Size of `c6a0d8ed..7c1ba8c08` (reproduced) | 1,420 commits (856 non-merge), 102 first-parent, 1,126 files changed, +186,199/−21,113; see [candidate](#candidate) for the commands. |
 | `dev` head on 2026-11-01 | `61eb37335954ae42c91345a0823bd67331025165` (#8896, 2026-11-01 17:52:18Z), after #8895 `bb85d10f` (17:45:01Z) and #8894 `497d08c9` (16:28:25Z). Earlier measured history remains in the dated rows below. |
 | CI on the November 1 head | Both CI runs 41333672054 / 41333677576 and CodeQL runs 41333672065 / 41333677478 passed on `61eb3733`. The push run published amd64/arm64 development images to `dev_61eb37335954ae42c91345a0823bd67331025165` and `latest_dev`; release-image publication was skipped. No named RC or live acceptance is implied. |
 | `dev` head on 2026-10-27 | `eed31dca` (merge of #8856, 2026-10-27 20:09:35Z, by bewest), tree `584623cf`; the merges before it that day: #8868 `88676086` (20:01:50Z), #8859 `94899828` (19:52:21Z), #8866 `b84871d7` (19:42:55Z), #8864 `2dc0c1bc` (16:55:01Z, AndyLow91) and #8860 `8dbb60c2` (00:07:13Z, AndyLow91) |

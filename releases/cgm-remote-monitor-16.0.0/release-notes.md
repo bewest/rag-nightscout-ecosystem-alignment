@@ -1,7 +1,7 @@
 # Nightscout 16.0.0 - release notes (DRAFT)
 
 **Draft for maintainer review, 2026-12-16.** The single-tenant 16.0.0
-candidate is `285e944a8` on `dev`. The published release is **v15.0.9**.
+candidate is `7c1ba8c08` on `dev`. The published release is **v15.0.9**.
 The security fixes are merged on `dev`; final acceptance and staging review remain open.
 [Candidate and what merged into it](contents.md#candidate)
 
@@ -138,7 +138,9 @@ restores every 15.0.9 behavior.
   served from another address, such as a separate viewer site, no longer gets
   live updates unless that exact address is listed in `SOCKET_ALLOWED_ORIGINS`.
   The site's own dashboard keeps its live updates behind an HTTPS proxy that
-  changes the host name, in current browsers. Phone apps are not affected. **A viewer that stops updating also stops alarming:**
+  changes the host name, in current browsers, even when the proxy does not
+  forward the public host name. A plain-HTTP site behind such a proxy still
+  needs the proxy to forward it. Phone apps are not affected. **A viewer that stops updating also stops alarming:**
   open each external viewer after upgrading and confirm a new reading arrives.
 - **Less is sent where it is not needed.** The live status no longer includes
   settings marked secret, matching `/api/v1/status`. `/api/v2/ddata/at` returns
@@ -190,11 +192,29 @@ figure, not a treatment recommendation; talk to the care team before acting on i
 
 ### Dashboard and reports
 
-Modern is the default dashboard when the site has no configured theme and
-the browser has no saved choice. Existing server settings and saved browser
-choices still apply. Choose **Classic** in Settings for the previous default
-appearance, or set `THEME=default` for the site. Resetting browser preferences
-returns to the site's configured theme. `SHOW_SECONDS` remains optional.
+Three display settings choose how the dashboard looks. None of them changes
+thresholds, units, alarms, alarm sounds, calculations or permissions.
+
+- **`THEME`** (default `immersive`): **Immersive** is the responsive dashboard
+  with every reading coloured by its range. **Reserved** is the same dashboard
+  with grey readings; colour appears only when something needs attention (an
+  alarm, a warning or urgent value, stale data). Reserved is not a quieter alarm
+  mode. **2014** is the original Classic page as 15.0.9 drew it.
+- **`PALETTE`** (new, default `standard`): `standard` (green, yellow, red),
+  `blue-orange` (easier to tell apart with red-green colour blindness),
+  `high-contrast` (for low vision) or `teal-violet` (easier to tell apart with
+  blue-yellow colour blindness). It applies under every theme and in reports.
+  Urgent readings also carry a ring, so urgent never depends on colour alone.
+- **`READINGS`** (new, default `dots`): readings drawn as `dots`, a `line`
+  through every reading, or `both`. The 2014 page always draws dots.
+
+**What existing sites notice:** `THEME=default`, `colors` or no theme shows the
+immersive dashboard; set `THEME=2014` (or `classic`) for the original page.
+`THEME=colorblindfriendly` becomes immersive with the blue-orange palette, so
+in-range readings that were grey are blue. The finger-stick check marker is no
+longer always red: grey under Reserved and 2014, coloured by its range under
+Immersive. A choice saved in the browser still takes precedence; **Reset, and
+use defaults** returns to the site's settings. `SHOW_SECONDS` remains optional.
 
 - Distribution shows Below, In Range and Above totals for the selected range,
   counted before rounding so they add up. The default 70–180 mg/dL range now

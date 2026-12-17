@@ -17,7 +17,7 @@ Current state: [candidate](contents.md#candidate) · [release notes](release-not
 | Published release | v15.0.9 (`c6a0d8ed`); no 16.0.0 tag exists |
 | Candidate | `official/dev`; see [contents](contents.md#candidate) for the exact commit, size and suite run |
 | Staging | [#8824](https://github.com/nightscout/cgm-remote-monitor/pull/8824), `dev` to `master`, follows `dev`; body names 16.0.0; `BLOCKED`, `REVIEW_REQUIRED` |
-| Freeze | Feature freeze in force (plan). Only fixes for regressions, safety or the release checks below enter |
+| Freeze | Feature freeze in force (plan). Only fixes for regressions, safety or the release checks below enter; the maintainer admitted the display settings (#8986, [decision](decisions.md)) |
 
 ## Complete
 
@@ -30,12 +30,14 @@ Current state: [candidate](contents.md#candidate) · [release notes](release-not
 | Uploads | One `UPLOAD_BODY_LIMIT` for v1 JSON (BF-241 to BF-245); API v3 400/413 (BF-244); status request limit | #8943, #8944, #8966 |
 | Treatments | AAPS meal identity and retries; treatment edits keep units and exact time; date-only meal pushes | #8938, #8939, #8947 |
 | Reports and dashboard | Distribution totals; IOB/COB zero and staleness; missing basal profile notice; duplicate unit | #8948, #8964, #8950, #8967 |
-| Access | API v3 scoped permissions in status; strict settings reads; token renewal without false failed logins; socket origin policy and its proxy fix | #8970, #8974, #8973, #8977, #8982 |
+| Display settings | `THEME` immersive, reserved, 2014; `PALETTE` (four palettes); `READINGS` dots, line, both; earlier theme values mapped; merged in the freeze by the maintainer | #8986 |
+| Access | API v3 scoped permissions in status; strict settings reads; token renewal without false failed logins; socket origin policy and its proxy fix, replaced by the browser's same-origin report | #8970, #8974, #8973, #8977, #8982, #8987 |
 | Alarms | Independent high and low snoozes bounded by configured times; opt-in shared snoozes; pump-suspension and stale-data alerts no longer dropped when readings are missing | #8976, #8501, #8983 |
 | History sync | Tied records kept together on a page (BF-248, closed for legitimate traffic); admin notice and offline repair for invalid oversized groups | #8951, #8978 |
 | Documentation | Upgrade guide, changelog, alarm and browser-origin guidance | #8952, #8972, #8981 |
 | Runtime warnings | Deprecated `url.parse()` removed from API routing, settings import and webhooks (DEP0169) | #8984 |
-| Tests on the candidate | Full suite and lint on each candidate (R25, R26, R27) | integration record |
+| CI | MongoDB from a service container and registry mirrors; the upgrade rehearsal and date-library probes run by hand, not on every push and PR | #8985, #8988 |
+| Tests on the candidate | Full suite and lint on each candidate (R25 to R29) | integration record |
 
 ## Critical path: required before the tag
 
@@ -44,11 +46,12 @@ record (plan §12). None is met by elapsed time on `dev`.
 
 | # | Item | State 2026-12-16 | Plan § |
 |---|---|---|---|
-| 1 | **Freeze the candidate tree.** Re-run the full suite after any change; the staging merge's checks green | full suite on the candidate (R27); #8824 checks were re-running on the new head when read | 12 |
+| 1 | **Freeze the candidate tree.** Re-run the full suite after any change; the staging merge's checks green | full suite on the candidate (R29); #8824 checks passed on it | 12 |
 | 2 | **Extended CI** on the candidate: all Node and MongoDB pairs, browsers on three engines, both images, Windows, npm 12 | `dev`'s `main.yml` accepts `workflow_dispatch` with `extended`; no dispatched run found. A maintainer starts it (`gh workflow run main.yml --ref dev -f extended=true`) | 8 |
 | 3 | **Security sign-off**: disposition, affected and fixed versions, credits, operator guidance (including 15.0.9 sites) and coordinated disclosure | code and tests in `dev`; sign-off pending, private | 1–2 |
-| 4 | **Image**: the candidate's `dev` image and both platform digests recorded; the pruned image starts and serves an authenticated report | digests recorded for `04b9e2cf4` in contents; the final candidate's image still to record | 8, 12 |
-| 5 | **Database upgrade and rollback rehearsal** on disposable copies: empty install, existing 5.0 and 6.0 data, app-only upgrade, the Compose 5.0 to 6.0 step; application rollback separate from database recovery | open | 10 |
+| 4 | **Image**: the candidate's `dev` image and both platform digests recorded; the pruned image starts and serves an authenticated report | the candidate `7c1ba8c08`'s image and both platform digests recorded in contents; startup and authenticated report still to check | 8, 12 |
+| 5 | **Database upgrade and rollback rehearsal** on disposable copies: empty install, existing 5.0 and 6.0 data, app-only upgrade, the Compose 5.0 to 6.0 step; application rollback separate from database recovery | open; `tools/rehearse-database-upgrade.py` covers the standalone 5.0 to 8.0 path with synthetic data and runs by hand (no longer in CI, #8988) | 10 |
+| 5a | **Upgrade guide and changelog match #8986**: `docs/upgrade-to-v16.md:151` says `THEME=default` selects Classic and `CHANGELOG.md:34-37` describes the Modern/Classic default; since #8986, `default` maps to `immersive` and `2014` is the original page | open (read-derived on `7c1ba8c08`) | 12 |
 | 6 | **Live alarms on physical devices**: Pushover and APNs send, acknowledge, cancel; high and low snoozes in both orders; escalation, expiry, reconnect; pump suspension alert (`RT-16-LIVE-ALARMS`) | open | 7 |
 | 7 | **Uploaders end to end**: AAPS on a phone (offline queue, retries, meals, renewal, the #8978 recovery), Loop and Trio upload freshness and retries; Dexcom Share and CareLink through Connect | open | 4, 5, 11 |
 | 8 | **Access**: restricted and readable sites, followers after reconnect (strict settings reads), external viewers and dashboards behind TLS proxies, token links and renewal | open | 7 |
@@ -67,7 +70,6 @@ Small changes that fix a regression or a user-visible defect without widening sc
 | Two-process sites with `ALARM_SNOOZE_SHARING=on`: hosted latency and live alarms | opt-in, off by default | if unchecked, the notes call it experimental |
 | Follow-ups from the #8969 review | narrow edge cases | #8947 comment wording; #8939 `mills` fallback; #8940 unused loop; #8941 announce after an identifier-race retry |
 | Weekly extended workflow | runs only from the default branch | first run after #8824 merges |
-| CI pulls from Docker Hub | each database job builds the MongoDB action's image and pulls `mongo`, on both the push and the release PR's run; 429 throttling stopped CI on `285e944a8` | start MongoDB as a `services:` container from a mirror; fix or scope the Docker Hub login |
 | Required checks | `dev` requires `Run Tests (24, 6)`, `master` `Run Tests (22, 6)` and `Run Tests (24, 6)`, both strict; the two cells exist only for these names | require `Tests pass` (it aggregates every test job), strict off on `dev`; then drop the two cells |
 
 ## Next release or out of scope
@@ -90,10 +92,10 @@ Where the plan and these records differ, and which is current. Read 2026-12-16 a
 |---|---|---|
 | Current `dev` `66df81dc4`; #8824 test merge `9035e60ed` | `dev` gained #8981, #8982 and #8983 after it; see [contents](contents.md#candidate) | plan §12 baseline to refresh |
 | Next work 2: correct #8824's version, complete alarm and socket-origin guidance | #8824's body names 16.0.0 (its title still reads "new dev branch post 15.0.9 release"); #8981 merged the guidance | done, title optional |
-| Next work 1: retry Node 24 / MongoDB 6 after a Docker Hub 429 | #8824's checks re-run on each `dev` merge; all pending when read | read again when complete |
+| Next work 1: retry Node 24 / MongoDB 6 after a Docker Hub 429 | the test jobs no longer pull from Docker Hub (#8985); #8824's checks passed on `7c1ba8c08` | done |
 | Dev image pending verification | `dev_04b9e2cf4…` amd64 `sha256:5cf5cf13…`, arm64 `sha256:11946ecc…` (`docker manifest inspect`) | record the final candidate's |
 | #8977 guidance: list external origins | #8982 lets a dashboard behind an HTTPS edge that rewrites the host keep polling without listing its own origin | the plan's §7 proxy check covers both |
-| Not in the plan | #8982, #8983, #8984 merged | added above |
+| Not in the plan | #8982, #8983, #8984, #8985, #8986, #8987, #8988 merged | added above |
 | BF-244 check includes 415 for unsupported encodings | the register records 400 and 413 (read from #8944) | verify 415 on the candidate |
 | Local counts of 7,038 to 7,095 tests | these records count `npm test` (6,815 on `04b9e2cf4`); the plan counts the seven CI tiers | different selections, no conflict |
 | Candidate | these records name a candidate commit; the plan holds #8824 for sign-off at `dev` | same intent; the candidate is the `dev` commit tested |
