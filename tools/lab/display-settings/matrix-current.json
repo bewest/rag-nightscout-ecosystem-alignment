@@ -1,0 +1,47 @@
+{
+ "name": "current THEME values (before the settings split)",
+ "env": {
+  "DISABLE": "ar2",
+  "SHOW_FORECAST": "none"
+ },
+ "combos": [
+  {
+   "id": "fix-default",
+   "tree": "fix",
+   "env": {
+    "THEME": "default"
+   },
+   "note": "Classic"
+  },
+  {
+   "id": "fix-colors",
+   "tree": "fix",
+   "env": {
+    "THEME": "colors"
+   }
+  },
+  {
+   "id": "fix-colorblindfriendly",
+   "tree": "fix",
+   "env": {
+    "THEME": "colorblindfriendly"
+   }
+  },
+  {
+   "id": "fix-modern",
+   "tree": "fix",
+   "env": {
+    "THEME": "modern"
+   },
+   "note": "line through every reading (fix)"
+  },
+  {
+   "id": "base-modern",
+   "tree": "base",
+   "env": {
+    "THEME": "modern"
+   },
+   "note": "before the line fix: d3.curveBasis"
+  }
+ ]
+}

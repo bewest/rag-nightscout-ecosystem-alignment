@@ -1,0 +1,549 @@
+{
+ "name": "display settings THEME/PALETTE/READINGS (feat/display-settings)",
+ "env": {
+  "DISABLE": "ar2",
+  "SHOW_FORECAST": "none",
+  "ALARM_TIMEAGO_WARN": "false",
+  "ALARM_TIMEAGO_URGENT": "false",
+  "ALARM_TYPES": "simple"
+ },
+ "combos": [
+  {
+   "id": "defaults",
+   "tree": "feature",
+   "env": {},
+   "note": "no display setting given: expect immersive, standard, dots"
+  },
+  {
+   "id": "immersive-standard-dots",
+   "tree": "feature",
+   "env": {
+    "THEME": "immersive",
+    "PALETTE": "standard",
+    "READINGS": "dots"
+   }
+  },
+  {
+   "id": "immersive-standard-line",
+   "tree": "feature",
+   "env": {
+    "THEME": "immersive",
+    "PALETTE": "standard",
+    "READINGS": "line"
+   }
+  },
+  {
+   "id": "immersive-standard-both",
+   "tree": "feature",
+   "env": {
+    "THEME": "immersive",
+    "PALETTE": "standard",
+    "READINGS": "both"
+   }
+  },
+  {
+   "id": "immersive-blue-orange-dots",
+   "tree": "feature",
+   "env": {
+    "THEME": "immersive",
+    "PALETTE": "blue-orange",
+    "READINGS": "dots"
+   }
+  },
+  {
+   "id": "immersive-blue-orange-line",
+   "tree": "feature",
+   "env": {
+    "THEME": "immersive",
+    "PALETTE": "blue-orange",
+    "READINGS": "line"
+   }
+  },
+  {
+   "id": "immersive-blue-orange-both",
+   "tree": "feature",
+   "env": {
+    "THEME": "immersive",
+    "PALETTE": "blue-orange",
+    "READINGS": "both"
+   }
+  },
+  {
+   "id": "immersive-high-contrast-dots",
+   "tree": "feature",
+   "env": {
+    "THEME": "immersive",
+    "PALETTE": "high-contrast",
+    "READINGS": "dots"
+   }
+  },
+  {
+   "id": "immersive-teal-violet-dots",
+   "tree": "feature",
+   "env": {
+    "THEME": "immersive",
+    "PALETTE": "teal-violet",
+    "READINGS": "dots"
+   }
+  },
+  {
+   "id": "reserved-standard-dots",
+   "tree": "feature",
+   "env": {
+    "THEME": "reserved",
+    "PALETTE": "standard",
+    "READINGS": "dots"
+   }
+  },
+  {
+   "id": "reserved-standard-line",
+   "tree": "feature",
+   "env": {
+    "THEME": "reserved",
+    "PALETTE": "standard",
+    "READINGS": "line"
+   }
+  },
+  {
+   "id": "reserved-standard-both",
+   "tree": "feature",
+   "env": {
+    "THEME": "reserved",
+    "PALETTE": "standard",
+    "READINGS": "both"
+   }
+  },
+  {
+   "id": "reserved-blue-orange-dots",
+   "tree": "feature",
+   "env": {
+    "THEME": "reserved",
+    "PALETTE": "blue-orange",
+    "READINGS": "dots"
+   }
+  },
+  {
+   "id": "reserved-blue-orange-line",
+   "tree": "feature",
+   "env": {
+    "THEME": "reserved",
+    "PALETTE": "blue-orange",
+    "READINGS": "line"
+   }
+  },
+  {
+   "id": "reserved-blue-orange-both",
+   "tree": "feature",
+   "env": {
+    "THEME": "reserved",
+    "PALETTE": "blue-orange",
+    "READINGS": "both"
+   }
+  },
+  {
+   "id": "reserved-high-contrast-dots",
+   "tree": "feature",
+   "env": {
+    "THEME": "reserved",
+    "PALETTE": "high-contrast",
+    "READINGS": "dots"
+   }
+  },
+  {
+   "id": "reserved-teal-violet-dots",
+   "tree": "feature",
+   "env": {
+    "THEME": "reserved",
+    "PALETTE": "teal-violet",
+    "READINGS": "dots"
+   }
+  },
+  {
+   "id": "2014-standard",
+   "tree": "feature",
+   "env": {
+    "THEME": "2014",
+    "PALETTE": "standard"
+   },
+   "note": "original Classic page: grey dots"
+  },
+  {
+   "id": "2014-blue-orange",
+   "tree": "feature",
+   "env": {
+    "THEME": "2014",
+    "PALETTE": "blue-orange"
+   },
+   "note": "original Classic page: grey dots; palette for alarm/status colours only"
+  },
+  {
+   "id": "2014-high-contrast",
+   "tree": "feature",
+   "env": {
+    "THEME": "2014",
+    "PALETTE": "high-contrast"
+   },
+   "note": "original Classic page: grey dots; palette for alarm/status colours only"
+  },
+  {
+   "id": "2014-teal-violet",
+   "tree": "feature",
+   "env": {
+    "THEME": "2014",
+    "PALETTE": "teal-violet"
+   },
+   "note": "original Classic page: grey dots; palette for alarm/status colours only"
+  },
+  {
+   "id": "2014-line-ignored",
+   "tree": "feature",
+   "env": {
+    "THEME": "2014",
+    "READINGS": "line"
+   },
+   "note": "READINGS does not apply under 2014: expect dots, no line"
+  },
+  {
+   "id": "alias-default",
+   "tree": "feature",
+   "env": {
+    "THEME": "default"
+   },
+   "note": "THEME alias: expect immersive"
+  },
+  {
+   "id": "alias-colors",
+   "tree": "feature",
+   "env": {
+    "THEME": "colors"
+   },
+   "note": "THEME alias: expect immersive"
+  },
+  {
+   "id": "alias-modern",
+   "tree": "feature",
+   "env": {
+    "THEME": "modern"
+   },
+   "note": "THEME alias: expect immersive"
+  },
+  {
+   "id": "alias-colorblindfriendly",
+   "tree": "feature",
+   "env": {
+    "THEME": "colorblindfriendly"
+   },
+   "note": "THEME alias: expect immersive + blue-orange"
+  },
+  {
+   "id": "alias-classic",
+   "tree": "feature",
+   "env": {
+    "THEME": "classic"
+   },
+   "note": "THEME alias: expect 2014"
+  },
+  {
+   "id": "drawer-standard",
+   "tree": "feature",
+   "env": {
+    "PALETTE": "standard"
+   },
+   "note": "settings drawer, display-setting groups",
+   "shots": [
+    "drawer"
+   ]
+  },
+  {
+   "id": "sizing-3h",
+   "tree": "feature",
+   "env": {},
+   "note": "defaults; focus range 3 h set with the page's Hours control",
+   "rangeHours": 3,
+   "shots": [
+    "desktop",
+    "phone"
+   ]
+  },
+  {
+   "id": "sizing-6h",
+   "tree": "feature",
+   "env": {},
+   "note": "defaults; focus range 6 h set with the page's Hours control",
+   "rangeHours": 6,
+   "shots": [
+    "desktop",
+    "phone"
+   ]
+  },
+  {
+   "id": "sizing-12h",
+   "tree": "feature",
+   "env": {},
+   "note": "defaults; focus range 12 h set with the page's Hours control",
+   "rangeHours": 12,
+   "shots": [
+    "desktop",
+    "phone"
+   ]
+  },
+  {
+   "id": "sizing-24h",
+   "tree": "feature",
+   "env": {},
+   "note": "defaults; focus range 24 h set with the page's Hours control",
+   "rangeHours": 24,
+   "shots": [
+    "desktop",
+    "phone"
+   ]
+  },
+  {
+   "id": "alarm-immersive-standard",
+   "tree": "feature",
+   "env": {
+    "THEME": "immersive",
+    "PALETTE": "standard",
+    "READINGS": "dots"
+   },
+   "note": "urgent low alarm active (latest reading 48 mg/dL)",
+   "scenario": "alarm",
+   "shots": [
+    "desktop",
+    "phone"
+   ]
+  },
+  {
+   "id": "alarm-reserved-standard",
+   "tree": "feature",
+   "env": {
+    "THEME": "reserved",
+    "PALETTE": "standard",
+    "READINGS": "dots"
+   },
+   "note": "urgent low alarm active (latest reading 48 mg/dL)",
+   "scenario": "alarm",
+   "shots": [
+    "desktop",
+    "phone"
+   ]
+  },
+  {
+   "id": "alarm-immersive-high-contrast",
+   "tree": "feature",
+   "env": {
+    "THEME": "immersive",
+    "PALETTE": "high-contrast",
+    "READINGS": "dots"
+   },
+   "note": "urgent low alarm active (latest reading 48 mg/dL)",
+   "scenario": "alarm",
+   "shots": [
+    "desktop",
+    "phone"
+   ]
+  },
+  {
+   "id": "alarm-reserved-teal-violet",
+   "tree": "feature",
+   "env": {
+    "THEME": "reserved",
+    "PALETTE": "teal-violet",
+    "READINGS": "dots"
+   },
+   "note": "urgent low alarm active (latest reading 48 mg/dL)",
+   "scenario": "alarm",
+   "shots": [
+    "desktop",
+    "phone"
+   ]
+  },
+  {
+   "id": "alarm-reserved-blue-orange",
+   "tree": "feature",
+   "env": {
+    "THEME": "reserved",
+    "PALETTE": "blue-orange",
+    "READINGS": "dots"
+   },
+   "note": "urgent low alarm active (latest reading 48 mg/dL)",
+   "scenario": "alarm",
+   "shots": [
+    "desktop",
+    "phone"
+   ]
+  }
+ ],
+ "numbered": [
+  [
+   "01-defaults-desktop",
+   "defaults",
+   "desktop"
+  ],
+  [
+   "02-defaults-phone",
+   "defaults",
+   "phone"
+  ],
+  [
+   "03-immersive-standard-desktop",
+   "immersive-standard-dots",
+   "desktop"
+  ],
+  [
+   "04-immersive-blue-orange-desktop",
+   "immersive-blue-orange-dots",
+   "desktop"
+  ],
+  [
+   "05-immersive-high-contrast-desktop",
+   "immersive-high-contrast-dots",
+   "desktop"
+  ],
+  [
+   "06-immersive-teal-violet-desktop",
+   "immersive-teal-violet-dots",
+   "desktop"
+  ],
+  [
+   "07-reserved-standard-desktop",
+   "reserved-standard-dots",
+   "desktop"
+  ],
+  [
+   "08-reserved-blue-orange-desktop",
+   "reserved-blue-orange-dots",
+   "desktop"
+  ],
+  [
+   "09-reserved-high-contrast-desktop",
+   "reserved-high-contrast-dots",
+   "desktop"
+  ],
+  [
+   "10-reserved-teal-violet-desktop",
+   "reserved-teal-violet-dots",
+   "desktop"
+  ],
+  [
+   "11-immersive-line-desktop",
+   "immersive-standard-line",
+   "desktop"
+  ],
+  [
+   "12-reserved-line-desktop",
+   "reserved-standard-line",
+   "desktop"
+  ],
+  [
+   "13-immersive-blue-orange-both-desktop",
+   "immersive-blue-orange-both",
+   "desktop"
+  ],
+  [
+   "14-2014-desktop",
+   "2014-standard",
+   "desktop"
+  ],
+  [
+   "15-2014-high-contrast-desktop",
+   "2014-high-contrast",
+   "desktop"
+  ],
+  [
+   "16-alarm-immersive-standard-desktop",
+   "alarm-immersive-standard",
+   "desktop"
+  ],
+  [
+   "17-alarm-reserved-standard-desktop",
+   "alarm-reserved-standard",
+   "desktop"
+  ],
+  [
+   "18-alarm-immersive-high-contrast-desktop",
+   "alarm-immersive-high-contrast",
+   "desktop"
+  ],
+  [
+   "19-alarm-reserved-teal-violet-desktop",
+   "alarm-reserved-teal-violet",
+   "desktop"
+  ],
+  [
+   "20-alarm-reserved-blue-orange-phone",
+   "alarm-reserved-blue-orange",
+   "phone"
+  ],
+  [
+   "21-drawer-desktop",
+   "drawer-standard",
+   "drawer"
+  ],
+  [
+   "22-alias-colorblindfriendly-desktop",
+   "alias-colorblindfriendly",
+   "desktop"
+  ],
+  [
+   "23-alias-classic-desktop",
+   "alias-classic",
+   "desktop"
+  ],
+  [
+   "24-alias-colors-desktop",
+   "alias-colors",
+   "desktop"
+  ],
+  [
+   "25-report-standard-desktop",
+   "immersive-standard-dots",
+   "report"
+  ],
+  [
+   "26-report-blue-orange-desktop",
+   "immersive-blue-orange-dots",
+   "report"
+  ],
+  [
+   "27-report-high-contrast-desktop",
+   "immersive-high-contrast-dots",
+   "report"
+  ],
+  [
+   "28-report-teal-violet-desktop",
+   "immersive-teal-violet-dots",
+   "report"
+  ],
+  [
+   "29-dots-3h-phone",
+   "sizing-3h",
+   "phone"
+  ],
+  [
+   "30-dots-6h-phone",
+   "sizing-6h",
+   "phone"
+  ],
+  [
+   "31-dots-12h-phone",
+   "sizing-12h",
+   "phone"
+  ],
+  [
+   "32-dots-24h-phone",
+   "sizing-24h",
+   "phone"
+  ],
+  [
+   "33-dots-3h-desktop",
+   "sizing-3h",
+   "desktop"
+  ],
+  [
+   "34-dots-24h-desktop",
+   "sizing-24h",
+   "desktop"
+  ]
+ ]
+}
