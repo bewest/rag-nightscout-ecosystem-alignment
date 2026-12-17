@@ -4,7 +4,7 @@
  "notes": "REQUAL-SERIES (2026-12-17): kind shake-out of the series tree, core 420f91b11 (PR-MT #8994), deploy ff2e460, harness c56ad98289, app rqs-app-420f91b11-ff2e460, controller rqs-controller-420f91b11-ff2e460-c56ad98289. The base renders edge.rolePeers [10.244.0.0/16] (kind's pod network). 20 tenants, 18 served, 2 followers, K 2/2; cohort of 3 sites at +120 s; fixture20 (forward fixture, receipt in pins.builder). Steady load, then a planned rolling restart with vault-0 deleted by the workstation; T4 reported. Images side-loaded. Not a capacity figure. Synthetic data only.",
  "campaign": "r6ckb",
  "caseName": "ladder",
- "base": "/mnt/data/nightscout-workspace/worktrees/alignment/requal-series-20261217/tools/mt-bench/kubernetes/rehearsal-cases/r6-candidate-kind-base/campaign.json",
+ "base": "/home/bewest/src/rag-nightscout-ecosystem-alignment/tools/mt-bench/kubernetes/rehearsal-cases/r6-candidate-kind-base/campaign.json",
  "pins": {
   "core": {
    "commit": "420f91b11cb1ca4bc937e152657dd1bb86ea4935"
