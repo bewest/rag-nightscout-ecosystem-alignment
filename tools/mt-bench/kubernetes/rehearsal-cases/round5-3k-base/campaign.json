@@ -39,6 +39,9 @@
     "apiReplicas": 6,
     "edge": {
      "port": 8080,
+     "rolePeers": [
+      "10.244.0.0/16"
+     ],
      "serviceType": "ClusterIP",
      "workerConnections": 16384,
      "workerProcesses": 8
@@ -67,8 +70,7 @@
     "resources": {
      "api": {
       "requests": {
-       "cpu": "1000m",
-       "memory": "1408Mi"
+       "cpu": "1000m"
       }
      },
      "k6": {

@@ -1,30 +1,30 @@
 {
  "version": 1,
  "name": "r6-candidate-kind-20",
- "notes": "R6-CANDIDATE-KIND-B (lane of -b5, 2026-12-05): kind shake-out of the round-6 candidate core 35224e7c0 (DS-PRUNE, 0104), deploy b2c8b88, app @260cf60b. MIGRATION-SCALE migk shape (20 tenants, 18 served, 2 followers, K 2/2; cohort of 3 sites 365/30/365 days lcoh-v1 at +120 s, deadline 1,350 s; 1,500 s window), fixture20 rebuilt at the candidate key (devicestatus 175309ea6f80, encoder c43dab2c7f3e7b10) with the restore that copies devices. Day-2 smoke after the window as a planned rolling restart: realtime (2 slices, one at a time, under viewers), then api (2 pods, one at a time), then 900 s of load; T4, reported. Images side-loaded. Not a capacity figure. Synthetic data only.",
+ "notes": "REQUAL-SERIES (2026-12-17): kind shake-out of the series tree, core 420f91b11 (PR-MT #8994), deploy ff2e460, harness c56ad98289, app rqs-app-420f91b11-ff2e460, controller rqs-controller-420f91b11-ff2e460-c56ad98289. The base renders edge.rolePeers [10.244.0.0/16] (kind's pod network). 20 tenants, 18 served, 2 followers, K 2/2; cohort of 3 sites at +120 s; fixture20 (forward fixture, receipt in pins.builder). Steady load, then a planned rolling restart with vault-0 deleted by the workstation; T4 reported. Images side-loaded. Not a capacity figure. Synthetic data only.",
  "campaign": "r6ckb",
  "caseName": "ladder",
  "base": "/home/bewest/src/rag-nightscout-ecosystem-alignment/tools/mt-bench/kubernetes/rehearsal-cases/r6-candidate-kind-base/campaign.json",
  "pins": {
   "core": {
-   "commit": "79a96ca3a849212e3018a6a29f72bf67e2690706"
+   "commit": "420f91b11cb1ca4bc937e152657dd1bb86ea4935"
   },
   "deploy": {
-   "commit": "d6428e4b93902fd304e60c27a079e3d82bef44f1"
+   "commit": "ff2e460ba37ed5844633cbc8545b6917604375e2"
   },
-  "harness": "44d30c9451bd3b2050a4288a4bee583418dc8136",
+  "harness": "c56ad982895d3c39cf304be71c90a821572fcabd",
   "builder": {
    "receipt": "/mnt/data/nightscout-workspace/artifacts/requal-cut-20261208/fixture20.receipt.json"
   },
   "appImage": {
-   "reference": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:ae40fde3d1278ba3ff9e7d8d4758cd6b4abb9427c5c0a6d1f0cdba944424cd4e",
-   "imageId": "sha256:b15b129bd5694d3f5d71962c6674fdf3ea11b56118eb56cfe355c2e9a8c8abcb"
+   "reference": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:9634cfd8f41915a81e2dc652b626d28b5c1c3ae3fba24e9e911b70b4ace99fe5",
+   "imageId": "sha256:ea374137f6cc0a626d22681e3bce388e986f1709c3955eb6d5f45c13886954b6"
   },
   "postgresImage": {
    "reference": "registry.digitalocean.com/staget1pal0/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15",
    "imageId": "sha256:21e7e1665c3dd2fdd80ebd9ce6d36fb160d6a4129683b315b6492a71d87bfda7"
   },
-  "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:ea9dd21409749996728ef3b66d14b16385d002a622207b8b89a8a24a85d82d34"
+  "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:552babdf48e5a6f53e98b8552985bde1c55637dd7041f6d9df704c76ddb5fd02"
  },
  "tenants": 20,
  "slices": {
