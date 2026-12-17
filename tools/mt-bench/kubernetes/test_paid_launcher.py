@@ -19,9 +19,9 @@ CASES = HERE / 'rehearsal-cases'
 # left out, so the stand-in controller below is the one supplied at render.
 KEPT = json.loads((CASES / 'requal-3k-20261206.json').read_text())
 KEPT['pins']['controllerImage'] = None
-# Stand-in pins: the one-schema pair whose derived checkouts are on this machine (core efc6b883b, deploy d6428e4).
-KEPT['pins']['core']['commit'] = 'efc6b883bd9f0531de5dba00597d405522f9300e'
-KEPT['pins']['deploy']['commit'] = 'd6428e4b93902fd304e60c27a079e3d82bef44f1'
+# Stand-in pins: the series pair whose derived checkouts are on this machine (core 420f91b11, deploy 8bfd04e); the bases render edge.rolePeers, which deploy since ff2e460 requires.
+KEPT['pins']['core']['commit'] = '420f91b11cb1ca4bc937e152657dd1bb86ea4935'
+KEPT['pins']['deploy']['commit'] = '8bfd04e488e1fb751b8a545d9d48c9c01e82039d'
 A2 = Path(tempfile.mkdtemp()) / 'requal-3k-20261206.json'
 A2.write_text(json.dumps(KEPT))
 CTRL4 = 'sha256:4dad79c4e55cc36125a95651245b405ffa51e804e964161906e9e1515005dcfc'
