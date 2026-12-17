@@ -19,10 +19,11 @@ export BR=/mnt/data/nightscout-workspace/worktrees/alignment/pg-scale-2a-2026120
 export T=$BR/tools/mt-bench/pg-replay
 export RUN=/mnt/data/nightscout-workspace/artifacts/pg-scale-2b-20261203            # new; raw outputs, never in Git
 export A2=/mnt/data/nightscout-workspace/artifacts/pg-scale-2a-20261203             # 2A outputs (templates.json)
-export REG=registry.digitalocean.com/staget1pal0/nightscout-mt-qualification
+# NS_QUAL_REGISTRY (registry host and namespace) is set in the operator's environment, outside Git; see kubernetes/README.md
+export REG=${NS_QUAL_REGISTRY}/nightscout-mt-qualification
 export APP=$REG@sha256:60798e78687fb068025c81b5afb76ebb303dce69b33f01f2b21a7c6a96ce1790     # run d app (core 366fc1b83)
 export TOOL=$REG@sha256:bea71471bb1c9f5d65b5de0b560945907ccaa378294c4a2660222cc8dc1b676d    # run d fixture tool (366fc1b83, harness 7658315157)
-export PGIMG=registry.digitalocean.com/staget1pal0/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15  # run d PostgreSQL 16.16
+export PGIMG=${NS_QUAL_REGISTRY}/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15  # run d PostgreSQL 16.16
 export CTX=do-sfo2-do-helloworld CLUSTER=do-helloworld
 export K="kubectl --context $CTX"
 ```

@@ -17,14 +17,14 @@
       "receipt": "/mnt/data/nightscout-workspace/artifacts/r6-confirm-20261202/fixture200.r4.receipt.json"
     },
     "appImage": {
-      "reference": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:60798e78687fb068025c81b5afb76ebb303dce69b33f01f2b21a7c6a96ce1790",
+      "reference": "${NS_QUAL_REGISTRY}/nightscout-mt-qualification@sha256:60798e78687fb068025c81b5afb76ebb303dce69b33f01f2b21a7c6a96ce1790",
       "imageId": "sha256:123f400f9b87b4060c8bf2a82d3e29ecaa7d73cb7ff808bef8465172c727965c"
     },
     "postgresImage": {
-      "reference": "registry.digitalocean.com/staget1pal0/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15",
+      "reference": "${NS_QUAL_REGISTRY}/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15",
       "imageId": "sha256:21e7e1665c3dd2fdd80ebd9ce6d36fb160d6a4129683b315b6492a71d87bfda7"
     },
-    "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:d35bd9f0f89bf8bb8d8179f486d718e3e7b61ec6897fbbe6da329b102d8d8c8b"
+    "controllerImage": "${NS_QUAL_REGISTRY}/nightscout-mt-qualification@sha256:d35bd9f0f89bf8bb8d8179f486d718e3e7b61ec6897fbbe6da329b102d8d8c8b"
   },
   "tenants": 200,
   "slices": {
@@ -103,7 +103,7 @@
     "storeNamespace": "r6shk-store",
     "pullSecretSource": {
       "namespace": "default",
-      "name": "registry-staget1pal0"
+      "name": "registry-${NS_QUAL_REGISTRY_NAMESPACE}"
     }
   },
   "store": {

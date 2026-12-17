@@ -24,11 +24,12 @@ PY = [sys.executable, '-B']
 from case_checks import check_timers
 import close_resources
 import paid_launcher
+import registry_env
 import rehearse
 import rerun_snapshot
 
 # The controller image inside prepull-template.json, replaced by this case's controller.
-PREPULL_TEMPLATE_CONTROLLER = 'registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:74f297291dd67a08370d239da5d8a9246cc809a6db857d6754fad22429958cb1'
+PREPULL_TEMPLATE_CONTROLLER = registry_env.TOKEN + '/nightscout-mt-qualification@sha256:74f297291dd67a08370d239da5d8a9246cc809a6db857d6754fad22429958cb1'
 PICKUP_SECONDS = 1200
 RESCUE_SECONDS = 120
 
@@ -92,10 +93,10 @@ def port_in_use():
 
 def prewarm(out, m):
     want = m['standard']['freshCopy']['image']
-    prepull = json.loads((D / 'prepull-template.json').read_text().replace('b5nov25', RUN))
+    prepull = json.loads(registry_env.expand((D / 'prepull-template.json').read_text().replace('b5nov25', RUN)))
     pod = prepull['spec']['template']['spec']
     for row in pod['initContainers']:
-        if row['image'] == PREPULL_TEMPLATE_CONTROLLER:
+        if row['image'] == registry_env.expand(PREPULL_TEMPLATE_CONTROLLER):
             row['image'] = m['controllerImage']
     builder = dict(pod['initContainers'][-1], name='fresh-builder', image=want)
     pod['initContainers'].append(builder)

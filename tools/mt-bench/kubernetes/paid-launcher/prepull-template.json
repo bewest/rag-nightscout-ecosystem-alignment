@@ -47,7 +47,7 @@
               "sleep",
               "infinity"
             ],
-            "image": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:74f297291dd67a08370d239da5d8a9246cc809a6db857d6754fad22429958cb1",
+            "image": "${NS_QUAL_REGISTRY}/nightscout-mt-qualification@sha256:74f297291dd67a08370d239da5d8a9246cc809a6db857d6754fad22429958cb1",
             "imagePullPolicy": "IfNotPresent",
             "name": "held",
             "resources": {
@@ -150,7 +150,7 @@
               "-c",
               "exit 0"
             ],
-            "image": "registry.digitalocean.com/staget1pal0/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15",
+            "image": "${NS_QUAL_REGISTRY}/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15",
             "imagePullPolicy": "IfNotPresent",
             "name": "image-5",
             "resources": {
@@ -166,7 +166,7 @@
               "-c",
               "exit 0"
             ],
-            "image": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:255a97ac92338a752b477219bf4e3d03e46bcdedcfa25ad44feb3d2fd9da15eb",
+            "image": "${NS_QUAL_REGISTRY}/nightscout-mt-qualification@sha256:255a97ac92338a752b477219bf4e3d03e46bcdedcfa25ad44feb3d2fd9da15eb",
             "imagePullPolicy": "IfNotPresent",
             "name": "image-6",
             "resources": {
@@ -182,7 +182,7 @@
               "-c",
               "exit 0"
             ],
-            "image": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:74f297291dd67a08370d239da5d8a9246cc809a6db857d6754fad22429958cb1",
+            "image": "${NS_QUAL_REGISTRY}/nightscout-mt-qualification@sha256:74f297291dd67a08370d239da5d8a9246cc809a6db857d6754fad22429958cb1",
             "imagePullPolicy": "IfNotPresent",
             "name": "image-7",
             "resources": {

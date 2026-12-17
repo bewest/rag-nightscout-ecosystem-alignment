@@ -1039,6 +1039,14 @@ allocation. Smaller finite limits can be supplied in `controllerResources.limits
 without the template needs explicit CPU and memory limits. The controller checks them against its
 copy before load. The standard controller image runs `tini` as PID 1 to reap subprocesses after a timeout.
 
+The private image registry (host and namespace) is `NS_QUAL_REGISTRY`, for example
+`registry.digitalocean.com/<namespace>`, set in the launching shell beside the evidence keys; the workstation's value lives
+outside Git, in the operator's own environment (this repository reads the process environment and has no env file for it).
+Case files, campaign bases and `paid-launcher/prepull-template.json` write `${NS_QUAL_REGISTRY}/nightscout-mt-qualification@sha256:...`
+(digests stay pinned) and `registry-${NS_QUAL_REGISTRY_NAMESPACE}` for the pull secret (the last path segment). `registry_env.py` expands
+them where a file is read (`case_file.read`, the launcher's prepull template). A case that names the variable with it unset or
+malformed refuses with `NS_QUAL_REGISTRY_UNSET` before any provider or cluster action. Tests use a synthetic value (`conftest.py`).
+
 ```sh
 export NS_EVIDENCE_ACCESS_KEY=... NS_EVIDENCE_SECRET_KEY=...    # bucket-scoped key; never in the manifest
 python3 -B campaign.py apply MANIFEST --context CONTEXT         # store Secret, RBAC, admission policy, Job

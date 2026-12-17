@@ -36,8 +36,8 @@ sys.path[:0] = [str(HERE), str(HERE.parent / 'm7-joined'), str(HERE / 'paid-laun
 
 import case_file
 import evidence_bucket
+import registry_env
 
-REGISTRY = 'registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@'
 SCRIPTS = ('fleet.py', 'launch_case.py', 'run.py', 'close_resources.py', 'fit.py', 'observe-case.py', 'verify-close.py',
            'case_checks.py', 'prepull-template.json', 'store.yaml')
 
@@ -53,9 +53,13 @@ def refuse(ok, code):
 
 def controller_reference(value):
     """A full registry reference, or a bare sha256 digest of the controller image in the lab registry."""
+    try:
+        registry = registry_env.controller_prefix()
+    except registry_env.RegistryUnset as error:
+        raise Refused(str(error))
     if value and value.startswith('sha256:'):
-        value = REGISTRY + value
-    refuse(value and value.startswith(REGISTRY) and case_file.DIGEST.fullmatch(value.split('@', 1)[1]), 'CONTROLLER_IMAGE_REFERENCE')
+        value = registry + value
+    refuse(value and value.startswith(registry) and case_file.DIGEST.fullmatch(value.split('@', 1)[1]), 'CONTROLLER_IMAGE_REFERENCE')
     return value
 
 

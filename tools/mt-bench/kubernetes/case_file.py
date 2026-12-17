@@ -27,6 +27,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / 'm7-joined'), str(HERE / 'connectors')]
 import evidence_bucket
+import registry_env
 import stage_bounds
 import tenant_sets
 import rolling_restart
@@ -99,7 +100,11 @@ def pin_checkout(part, commit):
 
 
 def read(path):
-    return json.loads(Path(path).read_bytes())
+    """A case, base or receipt file. ${NS_QUAL_REGISTRY} is expanded; a file naming it with the variable unset is refused."""
+    try:
+        return json.loads(registry_env.expand(Path(path).read_bytes().decode()))
+    except registry_env.RegistryUnset as error:
+        raise CaseError(str(error))
 
 
 def validate(case):

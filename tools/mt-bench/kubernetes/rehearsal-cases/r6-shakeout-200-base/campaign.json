@@ -6,7 +6,7 @@
    "name": "ladder"
   }
  ],
- "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:74f297291dd67a08370d239da5d8a9246cc809a6db857d6754fad22429958cb1",
+ "controllerImage": "${NS_QUAL_REGISTRY}/nightscout-mt-qualification@sha256:74f297291dd67a08370d239da5d8a9246cc809a6db857d6754fad22429958cb1",
  "controllerNodeSelector": {
   "doks.digitalocean.com/node-pool": "b10nov25-app"
  },
@@ -98,11 +98,11 @@
     "core": "ea2ea0a52e46e53fcf1beadf30c37680a4548f2e",
     "deploy": "2467d3a986385eda8634f4a5e8486e9226c42816",
     "imageId": "sha256:3d97167a5eac8bcbba6d5c418d1fc1dfbfe2e687c1eae9a77cdb7db13f6b7628",
-    "reference": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:255a97ac92338a752b477219bf4e3d03e46bcdedcfa25ad44feb3d2fd9da15eb"
+    "reference": "${NS_QUAL_REGISTRY}/nightscout-mt-qualification@sha256:255a97ac92338a752b477219bf4e3d03e46bcdedcfa25ad44feb3d2fd9da15eb"
    },
    "postgres": {
     "imageId": "sha256:21e7e1665c3dd2fdd80ebd9ce6d36fb160d6a4129683b315b6492a71d87bfda7",
-    "reference": "registry.digitalocean.com/staget1pal0/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15"
+    "reference": "${NS_QUAL_REGISTRY}/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15"
    }
   },
   "namespacePrefix": "nominal-",
