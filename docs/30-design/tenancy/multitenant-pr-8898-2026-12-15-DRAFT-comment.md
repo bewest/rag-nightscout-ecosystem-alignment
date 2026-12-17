@@ -86,3 +86,31 @@ JSON parser (#8943, #8944), and the small v1 fixes and backend rules (#8941, #89
 in no PR above is the multitenant code itself. It follows as one PR on top of #8993, reviewed commit by commit; its
 files are new and run only under a multitenant `serve` role. This PR stays open as the reference until that PR and the
 series reach the same tree.
+
+---
+
+## Comment 5 (DRAFT, not sent): pile head `5ecaf4c61` and the multitenant PR
+
+This branch moved from `d523441da` to `5ecaf4c61`. What changed, all multitenant unless it says otherwise:
+
+- **One tenant-resolution rule in every role.** The request's `Host` selects the tenant among every name it registered;
+  forwarded or selector headers never select. From a peer listed in `TRUST_PROXY` a forwarded host may only confirm the
+  same tenant (another tenant is refused); from any other peer they are refused. The two resolution modes and their
+  switch are gone, and a tenant may register any number of names.
+- **`TRUST_PROXY` is the one peer list and is required.** It uses the single-site rules (`lib/server/client-ip.js`,
+  unchanged); api, realtime and tenant-admin refuse to start without it (`false` means nothing sits in front).
+- **Realtime origin check is `dev`'s own** `lib/server/socket-origin.js`, called with `TRUST_PROXY`, so a browser behind
+  a TLS-terminating proxy connects exactly as on a single site.
+- **Alarms** follow `dev`'s per-direction model; one evaluation's notifications are retried in the order they were
+  emitted.
+- **OIDC:** one document per session, the sign-in client as its own chunk, fixes from review.
+- **Single site:** none in behaviour. The page bundle is 424,663 gzip bytes against the 426,000 budget; isolated test
+  mode needs only MongoDB.
+
+Measured on the head: `test:multitenant` 1,139 passing, 0 failing; `test:unit` 0 failing; a two-hop proxy lab (TLS
+terminator, hostname lookup, the deployment's edge) passes REST, polling and websocket on every route, with a red
+control when the roles do not trust the edge.
+
+**The multitenant PR** is open as #&lt;PR-MT&gt; on top of #8993 (it also carries #8990 as a merge that empties once
+#8990 lands). Seven commits, each with a "read first" list. Against this branch it differs in 91 files, every one
+explained: planned deletions of retired code, local cleanups, and the slice text it keeps.
