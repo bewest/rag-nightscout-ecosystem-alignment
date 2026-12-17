@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "requal-cut-c-20261209",
-  "notes": "REQUAL-SERIES (2026-12-17): the 3k confirm on the series tree (C7(12) requalification). Pins: core 420f91b11 (PR-MT #8994, claude/cut-pr-mt-20261217), deploy ff2e460 (origin/main: TRUST_PROXY on roles from edge.rolePeers, Node 24.24.0, Vault Agent sidecars, api request 288 MiB by default), harness c56ad98289, app rqs-app-420f91b11-ff2e460, controller rqs-controller-420f91b11-ff2e460-c56ad98289, fixture3k built 2026-12-09 (receipt in pins.builder; forward fixture). The base renders edge.rolePeers [10.244.0.0/16] (the DOKS Cilium pod pool) and no api memory override. A fresh restore of that fixture; the run captures its own LOADED snapshot. Evaluator request 4,426 Mi, heap 5,577 (full windows, about 500 tenants per slice). Shape as c3kup: steady load, then a rolling restart; vault-0 is deleted by the workstation watcher during the restart segment. Campaign rqc3k, ownerLabel requal-cut-c-20261209, port 18434. One launch.",
+  "notes": "REQUAL-SERIES (2026-12-17): the 3k confirm on the series tree (C7(12) requalification). Pins: core 420f91b11 (PR-MT #8994, claude/cut-pr-mt-20261217), deploy 8bfd04e (origin/main ff2e460 + the plain-Jsonnet address check; TRUST_PROXY on roles from edge.rolePeers, Node 24.24.0, Vault Agent sidecars, api request 288 MiB by default), harness 7a0c8c8607, app rqs-app-420f91b11-8bfd04e, controller rqs-controller-420f91b11-8bfd04e-7a0c8c8607, fixture3k built 2026-12-09 (receipt in pins.builder; forward fixture). The base renders edge.rolePeers [10.244.0.0/16] (the DOKS Cilium pod pool) and no api memory override. A fresh restore of that fixture; the run captures its own LOADED snapshot. Evaluator request 4,426 Mi, heap 5,577 (full windows, about 500 tenants per slice). Shape as c3kup: steady load, then a rolling restart; vault-0 is deleted by the workstation watcher during the restart segment. Campaign rqc3k, ownerLabel requal-cut-c-20261209, port 18434. One launch.",
   "campaign": "rqc3k",
   "caseName": "ladder",
   "base": "/home/bewest/src/rag-nightscout-ecosystem-alignment/tools/mt-bench/kubernetes/rehearsal-cases/round5-3k-base/campaign.json",
@@ -10,21 +10,21 @@
       "commit": "420f91b11cb1ca4bc937e152657dd1bb86ea4935"
     },
     "deploy": {
-      "commit": "ff2e460ba37ed5844633cbc8545b6917604375e2"
+      "commit": "8bfd04e488e1fb751b8a545d9d48c9c01e82039d"
     },
-    "harness": "c56ad982895d3c39cf304be71c90a821572fcabd",
+    "harness": "7a0c8c86071ed0a25b372359c379ed876e8963b5",
     "builder": {
       "receipt": "/mnt/data/nightscout-workspace/artifacts/requal-cut-c-20261209/fixture3k.receipt.json"
     },
     "appImage": {
-      "reference": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:9634cfd8f41915a81e2dc652b626d28b5c1c3ae3fba24e9e911b70b4ace99fe5",
-      "imageId": "sha256:ea374137f6cc0a626d22681e3bce388e986f1709c3955eb6d5f45c13886954b6"
+      "reference": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:aca487d27b666f7078b86320ae68f66e31c32d2afb39c64e37f53d4ff946724a",
+      "imageId": "sha256:4f34370b846b50c37fc1db24cef5f8de6442897fa6fed10517df9cb1275ffe1a"
     },
     "postgresImage": {
       "reference": "registry.digitalocean.com/staget1pal0/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15",
       "imageId": "sha256:21e7e1665c3dd2fdd80ebd9ce6d36fb160d6a4129683b315b6492a71d87bfda7"
     },
-    "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:552babdf48e5a6f53e98b8552985bde1c55637dd7041f6d9df704c76ddb5fd02"
+    "controllerImage": "registry.digitalocean.com/staget1pal0/nightscout-mt-qualification@sha256:ad6a71074784b2a3ff4911b48331623f42e8faa1e810c061f7f0553ea6eb6e66"
   },
   "tenants": 3000,
   "slices": {
