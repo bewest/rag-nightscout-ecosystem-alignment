@@ -124,10 +124,10 @@ def active_timer(suffix):
     return cmd(['systemctl', '--user', 'is-active', UNIT + '-' + suffix + '.timer']).strip() == 'active'
 
 
-# The longest armed window: 8 h (5 h 30 min until 2026-12-04; raised for the 5k -> 10k ladder, whose case deadline is
-# 23,122 s, under the maintainer's ruling that limits on nominal runs may be raised for it). The case's ceilingUsd
-# still bounds the armed fleet's cost below.
-MAX_ARMED = timedelta(hours=8)
+# The longest armed window: 30 h (8 h until 2026-12-17, 5 h 30 min until 2026-12-04). Raised for the 24 h soak on the
+# series tree (REQUAL-SERIES phase C: case deadline 98,696 s), under the maintainer's ruling that limits on nominal runs
+# may be raised for them. The case's ceilingUsd still bounds the armed fleet's cost below.
+MAX_ARMED = timedelta(hours=30)
 
 
 def arm(cutoff):

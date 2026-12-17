@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "requal-cut-c-20261209",
-  "notes": "REQUAL-SERIES (2026-12-17): the 3k confirm on the series tree (C7(12) requalification). Pins: core 420f91b11 (PR-MT #8994, claude/cut-pr-mt-20261217), deploy 8bfd04e (origin/main ff2e460 + the plain-Jsonnet address check; TRUST_PROXY on roles from edge.rolePeers, Node 24.24.0, Vault Agent sidecars, api request 288 MiB by default), harness 7a0c8c8607, app rqs-app-420f91b11-8bfd04e, controller rqs-controller-420f91b11-8bfd04e-7a0c8c8607, fixture3k built 2026-12-09 (receipt in pins.builder; forward fixture). The base renders edge.rolePeers [10.244.0.0/16] (the DOKS Cilium pod pool) and no api memory override. A fresh restore of that fixture; the run captures its own LOADED snapshot. Evaluator request 4,426 Mi, heap 5,577 (full windows, about 500 tenants per slice). Shape as c3kup: steady load, then a rolling restart; vault-0 is deleted by the workstation watcher during the restart segment. Campaign rqc3k, ownerLabel requal-cut-c-20261209, port 18434. One launch.",
+  "notes": "REQUAL-SERIES (2026-12-17): the 3k confirm on the series tree (C7(12) requalification). Pins: core 420f91b11 (PR-MT #8994, claude/cut-pr-mt-20261217), deploy 8bfd04e (origin/main ff2e460 + the plain-Jsonnet address check; TRUST_PROXY on roles from edge.rolePeers, Node 24.24.0, Vault Agent sidecars, api request 288 MiB by default), harness 7a0c8c8607, app rqs-app-420f91b11-8bfd04e, controller rqs-controller-420f91b11-8bfd04e-7a0c8c8607, fixture3k built 2026-12-09 (receipt in pins.builder; forward fixture). The base renders edge.rolePeers [10.244.0.0/16] (the DOKS Cilium pod pool) and no api memory override. A fresh restore of that fixture; the run captures its own LOADED snapshot. Evaluator request 4,426 Mi, heap 5,577 (full windows, about 500 tenants per slice). Soak variant: steady load for 24 h (loadSeconds 86,400; the C5(1) steady window is those 24 h), then the rolling restart; vault-0 is deleted by the workstation watcher during the restart segment. Campaign rqc3k, ownerLabel requal-cut-c-20261209, port 18434. One launch.",
   "campaign": "rqc3k",
   "caseName": "ladder",
   "base": "/home/bewest/src/rag-nightscout-ecosystem-alignment/tools/mt-bench/kubernetes/rehearsal-cases/round5-3k-base/campaign.json",
@@ -51,7 +51,7 @@
     "kind": "paid"
   },
   "workload": {
-    "loadSeconds": 600,
+    "loadSeconds": 86400,
     "clientMix": "client-mix-v1"
   },
   "runProfile": "service-envelope",
@@ -111,7 +111,7 @@
     "pgCount": 1,
     "appShape": "g-8vcpu-32gb",
     "pgShape": "g-8vcpu-32gb",
-    "ceilingUsd": 15,
+    "ceilingUsd": 60,
     "port": 18434,
     "storeCapacityGiB": 64,
     "pgTaint": "nominal-pg=only:NoSchedule"

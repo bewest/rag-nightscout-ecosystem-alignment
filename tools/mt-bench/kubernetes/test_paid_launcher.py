@@ -574,9 +574,9 @@ out['retire'] = (hard - datetime.fromisoformat(armed['retireAt'])).total_seconds
 out['backup'] = (hard - datetime.fromisoformat(armed['backupAt'])).total_seconds()
 out['actions'] = [t[-1] for t in timers]
 out['cost'] = round(armed['maxFleetUsdWithReserve'], 4)
-fleet.C['ceilingUsd'] = 100   # so only the armed-window cap (8 h) can refuse 8 h 10 min
-out['too_long'] = arm(timedelta(hours=8, minutes=10))
-out['longest'] = arm(timedelta(hours=7, minutes=55))
+fleet.C['ceilingUsd'] = 200   # so only the armed-window cap (30 h) can refuse 30 h 10 min
+out['too_long'] = arm(timedelta(hours=30, minutes=10))
+out['longest'] = arm(timedelta(hours=29, minutes=55))
 out['too_short'] = arm(timedelta(minutes=110))
 fleet.C['ceilingUsd'] = 15
 out['over_budget'] = arm(timedelta(hours=5))

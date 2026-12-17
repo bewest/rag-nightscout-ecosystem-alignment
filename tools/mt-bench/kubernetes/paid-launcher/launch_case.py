@@ -8,6 +8,7 @@ import secrets
 import subprocess
 import sys
 import yaml
+import fleet
 from fleet import C, D, DO, K, RUN, cmd, read, save
 
 # The harness this lane was prepared from (paid_launcher.prepare writes it into admission.json).
@@ -45,7 +46,8 @@ def pull_secret(ns):
     if current:
         assert current == RUN
         return
-    cred = cmd(DO + ['registry', 'docker-config', '--read-write=false', '--expiry-seconds', '21600'])
+    # Read-only and valid for the longest armed window (fleet.MAX_ARMED): a pull late in a soak needs it.
+    cred = cmd(DO + ['registry', 'docker-config', '--read-write=false', '--expiry-seconds', str(int(fleet.MAX_ARMED.total_seconds()))])
     assert 'registry.digitalocean.com' in json.loads(cred)['auths']
     apply_object({'apiVersion': 'v1', 'kind': 'Secret', 'type': 'kubernetes.io/dockerconfigjson',
                   'metadata': {'name': name, 'namespace': ns, 'labels': {CAMPAIGN_LABEL: RUN}},
