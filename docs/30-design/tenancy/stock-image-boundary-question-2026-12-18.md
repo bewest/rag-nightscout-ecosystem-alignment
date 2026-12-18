@@ -25,6 +25,23 @@ went unseen for that reason.
 | provisioning: Vault init, PostgreSQL logins and grants, `migrate up` | deploy `bootstrap.js` | `nightscout.libsonnet:854` | operator tooling |
 | lab primer, connector entry, env-file loader, nginx config, image provenance file | deploy `prime.js`, `connector-entry.js`, `load-env.js`/`service-environment.js`, `nginx.conf`, `.image-source.json` | jobs and wrappers | operator or lab tooling |
 
+## Measured (lane STOCK-IMAGE-ROLES, 2026-12-17)
+
+**Reproduced** on the stock image at `000ff674e` against PostgreSQL 16 and a dev-mode Vault (local handoff
+`HANDOFF-STOCK-IMAGE-ROLES-20261218.md`, evidence `artifacts/stock-image-roles-20261218/`):
+
+- **All eight processes start and answer one tenant request each.** That is the six core roles plus the deploy `ui.js` and `socket-edge.js` mounted read-only.
+  - ui serves `/` and the real bundle from the stock image.
+  - socket-edge routes a polling handshake to realtime.
+  - Not run: WebSocket upgrade, dynamic placement, and evaluator or realtime fan-out driven by CGM data.
+- **No role opens a file that only the overlay image has** (traced with strace). Each refusal seen was configuration, not image content.
+- **A tenant was provisioned without the deploy bootstrap,** through the admin role.
+- **Two more gaps:**
+  - `scripts/seal-devicestatus.js` is not in the stock image, but both bindings run it by path (the partition and seal job).
+  - The stock builder ignores `.browserslistrc` (core `.dockerignore` excludes it). The stock browser bundle therefore differs from the overlay's: `bundle.app.js` is 1,069,086 B against 1,132,420 B. This affects single-site images as well. Which browsers it affects is not measured.
+
+  Both are added to lane STOCK-SERVING-CORE.
+
 ## Options
 
 - **A (recommended; decided): serving in core, tooling in deploy.** Add `ui` and `socket-edge` as core roles
