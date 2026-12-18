@@ -29211,6 +29211,48 @@ items:
       549c7e359) rewrites the filter merge itself; CodeQL marked the alert fixed on 549c7e359. Not released: 15.0.9 is the
       shipping release; described by mechanism only until a release ships the fix.
 
+  - id: BFQ-261
+    title: "BF-261 - the Docker image's browser bundle is built for the supported-browser list"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: fix/16-docker-browserslist
+    base: official/dev@85ae1bf4d
+    state: ready-to-push
+    pr: []
+    ships_to_operators_today: true
+    blast_radius: >
+      Dockerfile builder COPY and .dockerignore only (commit 507f513fa). Changes the compiled browser
+      bundles in the Docker image; installs that build outside Docker already use the list.
+    review: maintainer, plus someone who can open a site on an older iPhone or iPad
+    operator_visible: >
+      Sites run from the Docker image serve browser code that older supported iPhones and iPads can
+      run again (read-derived; no device run). Bundles grow by about 6% (bundle.app.js 1,025,470 to
+      1,086,755 B on dev). No setting changes.
+    semver: patch
+    semver_reason: >
+      Packaging fix; the image now matches the supported-browser list the repository already declares.
+    register: [BF-261]
+    gates:
+      - run: >
+          git -C externals/cgm-remote-monitor-official show 507f513fa:Dockerfile | grep -q 'COPY .*\.browserslistrc' &&
+          ! git -C externals/cgm-remote-monitor-official show 507f513fa:.dockerignore | grep -qx '\.browserslistrc'
+        kind: static
+        describe: >
+          the fix commit copies .browserslistrc into the builder and does not ignore it (red on
+          official/dev 85ae1bf4d, which ignores it and never copies it)
+      - no-gate: >
+          The instrument is a parse-level check of every bundle in the built image (acorn, lowest
+          ECMAScript version that parses): dev 85ae1bf4d app/clock ES2022, admin/profile/reports ES2020;
+          with the fix all ES2015. Lab outputs stay outside Git.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-17: filed and fixed on a local branch; not pushed. Reproduced on the published 15.0.9 image
+      (rebuild is byte-identical; bundle.app.js needs ES2020). Ships as its own small PR to dev so 16.0.0
+      carries it; the multitenant stack inherits it through dev (its stock image drops the .dockerignore
+      line already but still lacks the COPY; lane STOCK-SERVING-CORE adds it).
+
   - id: CONVERGE-RULES
     title: "Storage backend rules converge: failed activity DELETE answered, only stored writes announced, device-status errors kept (BF-255, BF-256, BF-257)"
     parcel: register-open
