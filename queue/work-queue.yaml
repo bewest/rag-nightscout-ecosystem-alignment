@@ -29257,9 +29257,9 @@ items:
     title: "BF-262 - the multitenant page server renders each tenant's pages with that tenant's display settings, as a single site does"
     parcel: tenancy
     repo: cgm-remote-monitor
-    branch: claude/stock-serving-pr-mt-20261218
+    branch: claude/ui-display-settings-20261218
     base: claude/stock-serving-pr-mt-20261218@3f66c984d
-    state: not-started
+    state: in-progress
     pr: []
     ships_to_operators_today: false
     blast_radius: >
@@ -29287,6 +29287,8 @@ items:
       reproduced at the template level. Open question for the fix lane: where the ui reads a tenant's
       THEME, PALETTE and READINGS (the api's status settings path or the tenant settings store), without
       giving the ui more database access than it has.
+      2026-12-17: maintainer asked for the fix now; lane UI-DISPLAY-SETTINGS dispatched (local brief
+      BRIEF-UI-DISPLAY-SETTINGS-20261218.md); the prepaid shake-out folds it in if complete before its build.
 
   - id: CONVERGE-RULES
     title: "Storage backend rules converge: failed activity DELETE answered, only stored writes announced, device-status errors kept (BF-255, BF-256, BF-257)"
