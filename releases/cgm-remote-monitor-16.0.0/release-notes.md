@@ -177,8 +177,9 @@ error at all.**
 or earlier) stored or accepted may be refused when they are copied into a 16
 site through the API, for example a time with no offset, a number in `created_at`,
 an empty `created_at`, or a value such as `6,8` in a glucose field. This matters
-for any tool that reads an old site and re-sends its records, and for the
-connector source that passes records through unchanged. A refused record in a
+for any tool that reads an old site and re-sends its records over the API, including the
+nightscout-connect `nightscout` source when it runs as a separate program. The same source running inside
+Nightscout (as a plugin) is not refused. A refused record in a
 mixed batch can be dropped without an error showing in the app. To move a whole
 site, restore a database dump (`mongodump` and `mongorestore`) instead of
 sending the records through the API; that route does not apply this rule. If you
@@ -479,7 +480,13 @@ listeners have no sign-in of their own (BF-268, BF-269); database safeguards for
 some background roles and device-status partitions are missing (BF-270);
 API-secret fingerprints stored in the database can be guessed offline by anyone
 who obtains a backup (BF-271); `TRUST_PROXY=true` is accepted (BF-272); minor
-hardening notes (BF-273).
+hardening notes (BF-273). From the check of client apps' source code (see
+[client impact](client-impact-8921ebaa2.md)): xDrip+ treatments from phones whose language writes
+non-Latin digits (for example Persian or Arabic) may be refused, so insulin and carbs from those phones would be
+missing on Nightscout and insulin and carbs on board would read low (BF-275; refusal reproduced, the phone's
+output not yet confirmed on Android); about 1 DiaBLE reading in 2,000 is refused at a time-rounding boundary
+(BF-276); records stored by the connector running inside Nightscout are not normalised the way API writes are
+(BF-274).
 
 The [backfix register](../../docs/30-design/remedial/nightscout-backfix-register.md) records outstanding defects. Draft proposals
 for controller registration, nonresident profiles, APNs background pushes and

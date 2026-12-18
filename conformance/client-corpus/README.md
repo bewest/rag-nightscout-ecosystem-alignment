@@ -100,7 +100,7 @@ the corpus adds it here with file and line, then matches it.
 
 <!-- BEGIN GENERATED SUMMARY -->
 
-18 clients (5 census-only), 96 use records.
+25 clients (4 census-only), 120 use records.
 
 ### Filtered fields and operators, by collection
 
@@ -182,12 +182,15 @@ the corpus adds it here with file and line, then matches it.
 |---|---|---|
 | devicestatus | androidaps | `openaps`, `pump`, `uploader` |
 | devicestatus | nightscoutkit | `loop`, `override`, `pump`, `radioAdapter`, `uploader` |
+| devicestatus | oref0 | `(openaps, pump, uploader)` |
 | devicestatus | trio | `openaps`, `pump`, `uploader` |
+| profile | androidaps | `(store)` |
 | profile | nightscoutkit | `basal`, `carbratio`, `loopSettings`, `sens`, `store`, `target_high`, `target_low` |
 | profile | oref0 | `store` |
 | profile | trio | `overridePresets`, `store` |
 | settings | androidaps | `(settings document)` |
 | treatments | androidaps | `icfg` |
+| treatments | cgmsim-lib | `(isf)` |
 | treatments | trio | `bolus`, `raw_duration`, `raw_rate` |
 
 <!-- END GENERATED SUMMARY -->

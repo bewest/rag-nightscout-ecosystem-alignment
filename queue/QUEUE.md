@@ -31,17 +31,17 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 
 | | count |
 |---|---|
-| items | 473 |
+| items | 476 |
 | runnable gates | 485 |
-| explicit `no-gate:` markers | 464 |
+| explicit `no-gate:` markers | 467 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 464 of the 949 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 467 of the 952 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 93 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-265, BFQ-266, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273 |
+| `not-started` | 96 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-274, BFQ-275, BFQ-276, BFQ-265, BFQ-266, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273 |
 | `in-progress` | 13 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263 |
 | `gate-not-met` | 3 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR |
 | `ready-to-push` | 1 | WS-LAB |
@@ -1044,7 +1044,7 @@ with 15.0.9. None of these needs a tenancy decision.
 
 ## Modernization release train
 
-`parcel: release-train` &mdash; 59 items
+`parcel: release-train` &mdash; 62 items
 
 The adopted order (maintainer, 2026-09-15): 15.0.9, then cut 1, then cut 2,
 then cuts 3+5 combined, then a deprecation release, then cut 4. The premise of
@@ -1109,6 +1109,9 @@ that costs.
 | `UI-STALE-SECRET-HASH` | A stale API secret hash stored in the browser blocks a valid ?token= link, and the dialog says only "Wrong API secret" | `merged-upstream` | `bf/16.0.0-stale-secret-hash` | patch | 1 run |
 | `RT-CI-FIXTURES-8896` | 16.0.0 CI hygiene - entries fixture identity and ready index comparison | `merged-upstream` | `official/dev` | n/a | 1 run + 1 no-gate |
 | `BFQ-264` | BF-264 - records 15.0.9 accepted are refused by 16.0.0: decide the migration path for copying data from an older site | `needs-decision` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-274` | BF-274 - Nightscout's own connector writes bypass the clinical-field rule | `not-started` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-275` | BF-275 - xDrip+ treatments with non-Latin digit times are refused | `not-started` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-276` | BF-276 - DiaBLE entries at a .9995 s fraction are refused | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-265` | BF-265 - the treatments partial-refusal warning names WRITE_VALIDATION for a clinical-field refusal | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-266` | BF-266 - OIDC_FALLBACK_ROLES accepts admin-level roles with no refusal or warning | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-267` | BF-267 - single-site OIDC hardening: secrets copied into extended settings, no rate limit on login and callback, one key for two uses, README lifetime text | `not-started` | `-` | patch | 0 run + 1 no-gate |
@@ -2892,6 +2895,96 @@ that costs.
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
 **Notes.** 2026-12-18: filed from the RC 16.0.0 single-site review (handoff REVIEW- RC16-SINGLESITE-20261218, local), reproduced side by side with v15.0.9. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+
+### `BFQ-274` &mdash; BF-274 - Nightscout's own connector writes bypass the clinical-field rule
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `official/dev@8921ebaa2` |
+| worktree | `externals/cgm-remote-monitor-official` |
+| semver | `patch` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| register | `BF-274` |
+
+**Blast radius.** internal create paths used by the built-in connector (ctx.*.create) or a recorded exemption.
+
+**What an operator sees.** Records the built-in connector stores get the same time and number handling as records sent through the APIs.
+
+**Why `patch`.** Stored shape of connector-written records only; no API reply changes.
+
+**Gates.**
+
+- **NO GATE** &mdash; A replay through the built-in nightscout source asserting normalised times is the gate to write with the fix (red on 8921ebaa2); none exists yet.
+
+**Evidence.**
+
+- `releases/cgm-remote-monitor-16.0.0/client-impact-8921ebaa2.md`
+
+**Notes.** 2026-12-18: filed from the RC 16.0.0 client cross-reference. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+
+### `BFQ-275` &mdash; BF-275 - xDrip+ treatments with non-Latin digit times are refused
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `official/dev@8921ebaa2` |
+| worktree | `externals/cgm-remote-monitor-official` |
+| semver | `patch` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| register | `BF-275` |
+
+**Blast radius.** lib/server/clinical-fields.js time parsing (digit normalisation) or an upstream xDrip+ change.
+
+**What an operator sees.** xDrip+ treatments from phones in some languages are stored instead of refused.
+
+**Why `patch`.** Accepts a time form that is now refused; nothing accepted today changes.
+
+**Gates.**
+
+- **NO GATE** &mdash; A v1 treatments PUT with Persian-digit time text is the gate to write with the fix (red on 8921ebaa2); none exists yet, and the Android output is unconfirmed.
+
+**Evidence.**
+
+- `releases/cgm-remote-monitor-16.0.0/client-impact-8921ebaa2.md`
+
+**Notes.** 2026-12-18: filed from the RC 16.0.0 client cross-reference. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+
+### `BFQ-276` &mdash; BF-276 - DiaBLE entries at a .9995 s fraction are refused
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `official/dev@8921ebaa2` |
+| worktree | `externals/cgm-remote-monitor-official` |
+| semver | `patch` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| register | `BF-276` |
+
+**Blast radius.** lib/server/clinical-fields.js date/dateString agreement check.
+
+**What an operator sees.** An occasional DiaBLE glucose reading is stored instead of refused.
+
+**Why `patch`.** Widens one comparison at the boundary; nothing accepted today changes.
+
+**Gates.**
+
+- **NO GATE** &mdash; An entry with date and dateString 1000 ms apart from sub-second rounding is the gate to write with the fix (red on 8921ebaa2); none exists yet.
+
+**Evidence.**
+
+- `releases/cgm-remote-monitor-16.0.0/client-impact-8921ebaa2.md`
+
+**Notes.** 2026-12-18: filed from the RC 16.0.0 client cross-reference. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
 
 ### `BFQ-265` &mdash; BF-265 - the treatments partial-refusal warning names WRITE_VALIDATION for a clinical-field refusal
 

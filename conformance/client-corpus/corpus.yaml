@@ -107,10 +107,11 @@ clients:
   census_only: true
 - id: cgmsim-lib
   name: cgmsim-lib
-  role: reader/analysis (census only)
+  role: simulator uploader; reader/analysis
   repo: externals/cgmsim-lib
-  pins: {}
-  census_only: true
+  pins:
+    primary: c09f9c039007a80a431baec6dbf852c52e3669db
+  consumer_report: reports/consumer-impact-15.0.9/clients/uploaders/cgmsim-lib.md
 - id: oref-digital-twin
   name: oref-digital-twin
   role: reader/analysis (census only)
@@ -123,6 +124,55 @@ clients:
   repo: externals/nightscout-cgm-skill
   pins: {}
   census_only: true
+- id: diable
+  name: DiaBLE
+  role: CGM app (iOS)
+  repo: externals/DiaBLE
+  pins:
+    primary: e6a909c88faeada49f461d30834174cd95db4042
+  consumer_report: reports/consumer-impact-15.0.9/clients/ios/DiaBLE.md
+- id: minimed-connect
+  name: minimed-connect-to-nightscout (deprecated)
+  role: uploader/bridge
+  repo: externals/minimed-connect-to-nightscout
+  pins:
+    primary: 57bb042c4342834129ae49bded42cb354ca3bf45
+  consumer_report: reports/consumer-impact-15.0.9/clients/uploaders/minimed-connect-to-nightscout.md
+- id: share2nightscout-bridge
+  name: share2nightscout-bridge (deprecated)
+  role: uploader/bridge
+  repo: externals/share2nightscout-bridge
+  pins:
+    primary: 518c85c4e5685e0164e21bd150fd0b3c477975ca
+  consumer_report: reports/consumer-impact-15.0.9/clients/uploaders/share2nightscout-bridge.md
+- id: nightscout-librelink-up
+  name: nightscout-librelink-up
+  role: uploader/bridge
+  repo: externals/nightscout-librelink-up
+  pins:
+    primary: bff2317f5cc0db4a1a40971bbf601c87ab0e856d
+  consumer_report: reports/consumer-impact-15.0.9/clients/uploaders/nightscout-librelink-up.md
+- id: glooko-nightscout-eu
+  name: glooko-nightscout-eu
+  role: uploader/bridge
+  repo: externals/glooko-nightscout-eu
+  pins:
+    primary: 2b7fbc45b8e6f90f9633738318c4c56ccdbe3552
+  consumer_report: reports/consumer-impact-15.0.9/clients/uploaders/glooko-nightscout-eu.md
+- id: openaps
+  name: openaps (report chain feeding oref0 uploads)
+  role: uploader/rig
+  repo: externals/openaps
+  pins:
+    primary: bd9a831887ec779f39620b9d6c720e6d3bef3835
+  consumer_report: reports/consumer-impact-15.0.9/clients/uploaders/openaps.md
+- id: nocturne
+  name: Nocturne (Nightscout write-back connector)
+  role: server with an upstream write-back connector
+  repo: externals/nocturne
+  pins:
+    primary: ce9d55e314c9d86356e60e47fa7a7a6e2dab1158
+  consumer_report: reports/consumer-impact-15.0.9/clients/readers/nocturne.md
 uses:
 - id: trio-entries-sgv-follow
   client: trio
@@ -3276,4 +3326,609 @@ uses:
     path: reports/v1-query-census/sites.tsv
     lines: '82'
     match: "nightscout-cgm-skill\tscripts/cgm.py\t6627\t\teventType\teq"
+  basis: read-derived
+- id: xdrip-treatments-time-forms
+  client: xdrip
+  collection: treatments
+  transport: v1
+  operations:
+  - write
+  - edit
+  endpoint: PUT /api/v1/treatments (one object per request)
+  write_fields:
+    created_at: string-iso8601-Z-seconds (UTC, literal Z, no ms; SimpleDateFormat without a Locale)
+    sysTime: string-iso8601-offset-+HHMM-ms (device zone, Locale.US)
+    timestamp: integer-ms
+  notes: created_at digits follow the device default locale (no Locale argument), so a locale whose default numbering is not Latin can emit non-ASCII digits (read-derived; device output not measured). 8921ebaa2 refuses such a created_at with 400 on PUT, 15.0.9 stamped the receive time (reproduced, rc16-clients-20261218 replay-xdrip-put.txt). ASCII forms pass on both.
+  evidence:
+  - repo: xDrip
+    commit: 1ed760048a0a1b3ddb78a4e717c84a7a7997af1b
+    path: app/src/main/java/com/eveningoutpost/dexdrip/models/DateUtil.java
+    lines: '22'
+    match: private static final String FORMAT_DATE_ISO = "yyyy-MM-dd'T'HH:mm:ss'Z'";
+  - repo: xDrip
+    commit: 1ed760048a0a1b3ddb78a4e717c84a7a7997af1b
+    path: app/src/main/java/com/eveningoutpost/dexdrip/models/DateUtil.java
+    lines: '56'
+    match: DateFormat f = new SimpleDateFormat(format);
+  - repo: xDrip
+    commit: 1ed760048a0a1b3ddb78a4e717c84a7a7997af1b
+    path: app/src/main/java/com/eveningoutpost/dexdrip/utilitymodels/NightscoutUploader.java
+    lines: '790'
+    match: record.put("created_at", treatment.created_at);
+  - repo: xDrip
+    commit: 1ed760048a0a1b3ddb78a4e717c84a7a7997af1b
+    path: app/src/main/java/com/eveningoutpost/dexdrip/utilitymodels/NightscoutUploader.java
+    lines: '148'
+    match: '@PUT("treatments")'
+  basis: read-derived
+- id: xdrip-entries-time-forms
+  client: xdrip
+  collection: entries
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/entries
+  write_fields:
+    dateString: string-iso8601-offset-+HHMM-ms (device zone, never Z; Locale.US)
+    sysTime: string-iso8601-offset-+HHMM-ms
+    date: integer-ms (same instant as dateString)
+  notes: Passes on 8921ebaa2; stored as UTC Z with utcOffset from the offset, same as 15.0.9 (reproduced, replay-android.txt).
+  evidence:
+  - repo: xDrip
+    commit: 1ed760048a0a1b3ddb78a4e717c84a7a7997af1b
+    path: app/src/main/java/com/eveningoutpost/dexdrip/utilitymodels/NightscoutUploader.java
+    lines: '664'
+    match: SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ", Locale.US);
+  - repo: xDrip
+    commit: 1ed760048a0a1b3ddb78a4e717c84a7a7997af1b
+    path: app/src/main/java/com/eveningoutpost/dexdrip/utilitymodels/NightscoutUploader.java
+    lines: '669'
+    match: json.put("dateString", format.format(record.timestamp));
+  basis: read-derived
+- id: xdrip-activity-write
+  client: xdrip
+  collection: activity
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/activity
+  write_fields:
+    type: string (hr-bpm, steps-total, motion-class)
+    timeStamp: integer-ms
+    created_at: string-iso8601-Z-seconds (same formatter as treatments, default-locale digits)
+    bpm: integer
+    accuracy: integer
+  notes: Gated on Pebble health and engineering mode. 8921ebaa2 stores created_at as ...000Z where 15.0.9 stored the text verbatim (reproduced).
+  evidence:
+  - repo: xDrip
+    commit: 1ed760048a0a1b3ddb78a4e717c84a7a7997af1b
+    path: app/src/main/java/com/eveningoutpost/dexdrip/utilitymodels/NightscoutUploader.java
+    lines: '939'
+    match: json.put("created_at", DateUtil.toISOString(reading.timestamp));
+  - repo: xDrip
+    commit: 1ed760048a0a1b3ddb78a4e717c84a7a7997af1b
+    path: app/src/main/java/com/eveningoutpost/dexdrip/utilitymodels/NightscoutUploader.java
+    lines: '161'
+    match: '@POST("activity")'
+  basis: read-derived
+- id: aaps-v1-socket-time-forms
+  client: androidaps
+  collection: treatments
+  transport: socket
+  operations:
+  - write
+  endpoint: socket.io dbAdd {collection, data} (AAPS 3.x line up to 3.4.2.6; removed in 4.0.0-beta1)
+  write_fields:
+    created_at: string-iso8601-Z-ms (UTC; 3.4.x DateTimeFormatter, ASCII digits; up to 3.3.2.1 SimpleDateFormat with Locale.getDefault)
+    date: integer-ms
+    insulin: number
+    carbs: number
+    duration: integer (minutes; carbs duration in ms)
+  notes: Evidence is the parent of 30fe4591a7 (Eliminate NSCv1). Shapes pass unchanged on 8921ebaa2 and 15.0.9 (reproduced, replay-android.txt). A non-ASCII-digit created_at is refused by both servers on the socket.
+  evidence:
+  - repo: AndroidAPS
+    commit: 315ce49ed078604c7b996395df5ddcbb4db82b8d
+    path: plugins/sync/src/main/kotlin/app/aaps/plugins/sync/nsclient/services/NSClientService.kt
+    lines: '576'
+    match: socket?.emit("dbAdd", message
+  - repo: AndroidAPS
+    commit: 315ce49ed078604c7b996395df5ddcbb4db82b8d
+    path: plugins/sync/src/main/kotlin/app/aaps/plugins/sync/nsclient/extensions/BolusExtension.kt
+    lines: '19'
+    match: .put("created_at", dateUtil.toISOString(timestamp))
+  - repo: AndroidAPS
+    commit: 315ce49ed078604c7b996395df5ddcbb4db82b8d
+    path: shared/impl/src/main/kotlin/app/aaps/shared/impl/utils/DateUtilImpl.kt
+    lines: '66'
+    match: DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").withZone(ZoneId.of("UTC"))
+  basis: read-derived
+- id: aaps-v1-socket-entries
+  client: androidaps
+  collection: entries
+  transport: socket
+  operations:
+  - write
+  endpoint: socket.io dbAdd (AAPS up to 3.4.2.6)
+  write_fields:
+    date: integer-ms
+    dateString: string-iso8601-Z-ms (same instant as date)
+    sgv: number
+  evidence:
+  - repo: AndroidAPS
+    commit: 315ce49ed078604c7b996395df5ddcbb4db82b8d
+    path: core/objects/src/main/kotlin/app/aaps/core/objects/extensions/GlucoseValueExtension.kt
+    lines: '24'
+    match: .put("dateString", dateUtil.toISOString(timestamp))
+  basis: read-derived
+- id: aaps-profile-time-forms
+  client: androidaps
+  collection: profile
+  transport: v3
+  operations:
+  - write
+  endpoint: POST /api/v3/profile (and v1 socket in 3.x)
+  write_fields:
+    date: integer-ms
+    created_at: string-iso8601-Z with 7 fractional digits (...SSS0000Z)
+    startDate: string-iso8601-Z with 7 fractional digits
+  nonscalar_writes:
+  - (store)
+  notes: Accepted by 8921ebaa2; created_at is rewritten to ms precision, startDate kept (reproduced, replay-android.txt).
+  evidence:
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: shared/impl/src/commonMain/kotlin/app/aaps/shared/impl/utils/DateUtilImpl.kt
+    lines: '83'
+    match: '0000Z"'
+  - repo: AndroidAPS
+    commit: 7e1d537d49ab14430fa3821484fb1be9af628b03
+    path: implementation/src/commonMain/kotlin/app/aaps/implementation/profile/ProfileRepositoryImpl.kt
+    lines: '649-650'
+    match: put("created_at", dateUtil.toISOAsUTC(startDate))
+  basis: read-derived
+- id: trio-time-forms
+  client: trio
+  collection: treatments
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/treatments.json, /entries.json
+  write_fields:
+    created_at: string-iso8601-Z-ms (ISO8601DateFormatter, fractional seconds, GMT)
+    dateString: string-iso8601-Z-ms (entries)
+    date: integer-ms (entries; fractional before d7430219f, 2026-09-07)
+  notes: Every Date field goes through one encoder. Passes on 8921ebaa2 and 15.0.9 (reproduced, replay-ios-js.txt); fractional entry date is admitted.
+  evidence:
+  - repo: Trio
+    commit: 0b29cd53415e7f0e668677749cad8daf81c68c2f
+    path: Trio/Sources/Helpers/Formatters.swift
+    lines: '21'
+    match: formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+  - repo: Trio
+    commit: 0b29cd53415e7f0e668677749cad8daf81c68c2f
+    path: Trio/Sources/Helpers/JSON.swift
+    lines: '87'
+    match: encoder.dateEncodingStrategy = .customISO8601
+  - repo: Trio
+    commit: 0b29cd53415e7f0e668677749cad8daf81c68c2f
+    path: Trio/Sources/APS/Storage/GlucoseStorage.swift
+    lines: '564'
+    match: let dateMilliseconds = Decimal(dateString.timeIntervalSince1970 * 1000).rounded()
+  basis: read-derived
+- id: nightscoutkit-time-forms
+  client: nightscoutkit
+  collection: treatments
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/treatments, /entries, /devicestatus, /profile
+  write_fields:
+    created_at: string-iso8601-Z-seconds (ISO8601DateFormatter .withInternetDateTime, GMT, no fraction)
+    timestamp: string-iso8601-Z-seconds
+    dateString: string-iso8601-Z-seconds (entries; date is the unrounded instant, 0-999 ms later)
+    mills: string (profile; decimal-integer text, %.0f)
+  notes: Passes on 8921ebaa2; profile mills is stored as a number (15.0.9 stored text) (reproduced, replay-ios-js.txt).
+  evidence:
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/Extensions/ISO8601DateFormatter.swift
+    lines: '16'
+    match: formatter.formatOptions = .withInternetDateTime
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/Models/Treatments/NightscoutTreatment.swift
+    lines: '107'
+    match: '"created_at": TimeFormat.timestampStrFromDate(timestamp),'
+  - repo: NightscoutKit
+    commit: 4ec9fd12a16b5d6c2de4f11870511361d42e1b7f
+    path: Sources/NightscoutKit/Models/ProfileSet.swift
+    lines: '145'
+    match: 'let mills = String(format: "%.0f", startDate.timeIntervalSince1970.milliseconds)'
+  basis: read-derived
+- id: xdripswift-time-forms
+  client: xdripswift
+  collection: entries
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/entries, /treatments
+  write_fields:
+    dateString: string-iso8601-Z-ms (en_US_POSIX, GMT, literal Z)
+    sysTime: string-iso8601-Z-ms
+    eventTime: string-iso8601-Z-ms (treatments; most types send no created_at)
+  notes: Before 3f98a5c3 (2019-08-13, tag 2.6.1) the formatter had no POSIX locale and a local +HHMM offset (still accepted). eventTime-only treatments get created_at from eventTime on both servers (reproduced).
+  evidence:
+  - repo: xdripswift
+    commit: c268542e64626c564e626658fa9a6b90a059ada4
+    path: xDrip/Extensions/Date.swift
+    lines: '49'
+    match: dateFormatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"
+  - repo: xdripswift
+    commit: c268542e64626c564e626658fa9a6b90a059ada4
+    path: xDrip/Managers/Nightscout/BgReading+Nightscout.swift
+    lines: '12'
+    match: '"dateString": timeStamp.ISOStringFromDate(reuseDateFormatter: reuseDateFormatter),'
+  - repo: xdripswift
+    commit: c268542e64626c564e626658fa9a6b90a059ada4
+    path: xDrip/Core Data/classes/TreatmentEntry+CoreDataClass.swift
+    lines: '179'
+    match: '"eventTime": self.date.ISOStringFromDate(reuseDateFormatter: reuseDateFormatter),'
+  basis: read-derived
+- id: diable-entries-write
+  client: diable
+  collection: entries
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/entries
+  write_fields:
+    type: string sgv
+    dateString: string-iso8601-Z-seconds (ISO8601DateFormatter default options)
+    date: integer-ms (rounded; can be exactly 1000 ms after dateString)
+    sgv: integer
+    device: string
+  notes: When the reading's fractional second is >= .9995, date - dateString = 1000 ms and 8921ebaa2 refuses the entry; 15.0.9 stored it (server side reproduced, replay-ios-js.txt; how often DiaBLE readings carry such fractions is not measured).
+  evidence:
+  - repo: DiaBLE
+    commit: e6a909c88faeada49f461d30834174cd95db4042
+    path: DiaBLE/Nightscout.swift
+    lines: '159'
+    match: '"dateString": ISO8601DateFormatter().string(from: $0.date),'
+  - repo: DiaBLE
+    commit: e6a909c88faeada49f461d30834174cd95db4042
+    path: DiaBLE/Nightscout.swift
+    lines: '160'
+    match: '"date": Int64(($0.date.timeIntervalSince1970 * 1000.0).rounded()),'
+  basis: read-derived
+- id: nightguard-time-forms
+  client: nightguard
+  collection: treatments
+  transport: v3
+  operations:
+  - write
+  endpoint: POST /api/v3/treatments (same body on the v1 fallback)
+  write_fields:
+    date: string (decimal-integer text)
+    mills: string (decimal-integer text)
+    created_at: string-iso8601-Z-seconds (ISO8601DateFormatter)
+    carbs: null (site, sensor, battery changes)
+    insulin: null
+  notes: 8921ebaa2 stores date and mills as numbers and drops the nulls; 15.0.9 stored text and nulls (reproduced on v3 and v1, replay-ios-js.txt).
+  evidence:
+  - repo: nightguard
+    commit: 75404bd204e01c49bb73cf19f9ee54ab62a193df
+    path: nightguard/extensions/DateExtension.swift
+    lines: '58'
+    match: return String(Int64((self.timeIntervalSince1970 * 1000.0).rounded()))
+  - repo: nightguard
+    commit: 75404bd204e01c49bb73cf19f9ee54ab62a193df
+    path: nightguard/external/NightscoutService.swift
+    lines: '1941'
+    match: document["created_at"] = eventDate.convertToIsoDateTime()
+  basis: read-derived
+- id: tconnectsync-time-forms
+  client: tconnectsync
+  collection: entries
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/entries, /treatments, /profile
+  write_fields:
+    dateString: string-iso8601-offset-+HHMM-seconds (strftime %z)
+    created_at: string-iso8601-space-separator-offset-+HH:MM (arrow format() default; treatments)
+    startDate: string-iso8601-microseconds-offset-+HH:MM (profile, arrow isoformat)
+    glucose: string (decimal-integer text, str(bg))
+  notes: All pass on 8921ebaa2 (reproduced, replay-ios-js.txt). Profile created_at is now stored as UTC Z with utcOffset; 15.0.9 stored the text verbatim.
+  evidence:
+  - repo: tconnectsync
+    commit: 7c4b2f4ddb560835c227aa75edd7dc3b57740d37
+    path: tconnectsync/parser/nightscout.py
+    lines: '90'
+    match: "\"dateString\": arrow.get(created_at).strftime('%Y-%m-%dT%H:%M:%S%z'),"
+  - repo: tconnectsync
+    commit: 7c4b2f4ddb560835c227aa75edd7dc3b57740d37
+    path: tconnectsync/sync/tandemsource/process_bolus.py
+    lines: '115'
+    match: created_at = bolusCompleted.eventTimestamp.format(),
+  - repo: tconnectsync
+    commit: 7c4b2f4ddb560835c227aa75edd7dc3b57740d37
+    path: tconnectsync/sync/tandemsource/update_profiles.py
+    lines: '213'
+    match: now = arrow.now().isoformat()
+  - repo: tconnectsync
+    commit: 7c4b2f4ddb560835c227aa75edd7dc3b57740d37
+    path: tconnectsync/parser/nightscout.py
+    lines: '66'
+    match: '"glucose": str(bg),'
+  basis: read-derived
+- id: oref0-mdt-entries-write
+  client: oref0
+  collection: entries
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/entries.json (ns-upload of mm-format-ns-glucose output)
+  write_fields:
+    dateString: string (as produced by the openaps report chain; only ...SS.mmm or ...SS.mmmZ survive the jq)
+    date: integer-ms (wall-clock digits of dateString read as UTC, since 5cb8f922, 2019-02-27)
+    type: string sgv
+  notes: A naive dateString (...SS.mmm) is refused by 8921ebaa2; 15.0.9 stored it as UTC, wrong by the rig's offset (reproduced, replay-ios-js.txt). The shape reaching this step needs decocare/glucosetools, not in the clones. Not on the default oref0-setup path (bin/oref0-setup.sh:1065 commented).
+  evidence:
+  - repo: oref0
+    commit: d219baf9559d62a8bb0bd42014192a2d7c0839ef
+    path: bin/mm-format-ns-glucose.sh
+    lines: '30'
+    match: '| .date = ( ( [ $time, "Z" ] | join("") ) | fromdateiso8601 ) * 1000 + $msec'
+  basis: read-derived
+- id: oref0-treatments-write
+  client: oref0
+  collection: treatments
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/treatments.json (ns-upload of mm-format-ns-treatments output)
+  write_fields:
+    created_at: string-iso8601-offset-+HH:MM (pump-history-zoned timestamp)
+    carbs: string (numeric text, toString)
+    insulin: string (numeric text)
+    duration: string (numeric text)
+    absolute: string (numeric text)
+  notes: Numeric text is stored as numbers on both servers; a value printed in exponent form (e.g. "1e-7") is refused by 8921ebaa2 and stored by 15.0.9 (reproduced, replay-ios-js.txt).
+  evidence:
+  - repo: oref0
+    commit: d219baf9559d62a8bb0bd42014192a2d7c0839ef
+    path: bin/mm-format-ns-treatments.sh
+    lines: '30'
+    match: .created_at = if .created_at then .created_at else .timestamp end
+  - repo: oref0
+    commit: d219baf9559d62a8bb0bd42014192a2d7c0839ef
+    path: lib/bolus.js
+    lines: '33'
+    match: state.carbs = ev.carb_input.toString( );
+  - repo: oref0
+    commit: d219baf9559d62a8bb0bd42014192a2d7c0839ef
+    path: lib/temps.js
+    lines: '16'
+    match: state[ev.temp] = ev.rate.toString( );
+  basis: read-derived
+- id: oref0-devicestatus-write
+  client: oref0
+  collection: devicestatus
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/devicestatus.json (ns-status)
+  write_fields:
+    created_at: string-iso8601-Z-ms (new Date() serialised by JSON)
+    device: string
+  nonscalar_writes:
+  - (openaps, pump, uploader)
+  evidence:
+  - repo: oref0
+    commit: d219baf9559d62a8bb0bd42014192a2d7c0839ef
+    path: bin/ns-status.js
+    lines: '168'
+    match: 'created_at: new Date()'
+  basis: read-derived
+- id: openaps-dexcom-entries
+  client: openaps
+  collection: entries
+  transport: v1
+  operations:
+  - write
+  endpoint: report output uploaded by oref0 ns-upload
+  write_fields:
+    dateString: string-iso8601 without offset (display_time isoformat of a naive datetime)
+    date: number-ms (float, time.mktime on host local time)
+  notes: Refused by 8921ebaa2 (no offset); 15.0.9 stored the text as UTC (reproduced, replay-ios-js.txt). Repository last commit 2020-02-25.
+  evidence:
+  - repo: openaps
+    commit: bd9a831887ec779f39620b9d6c720e6d3bef3835
+    path: openaps/vendors/dexcom.py
+    lines: '450'
+    match: item.update(dateString=item['display_time'], date=date)
+  basis: read-derived
+- id: minimed-connect-entries-write
+  client: minimed-connect
+  collection: entries
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/entries.json
+  write_fields:
+    date: integer-ms
+    dateString: string-iso8601-Z-ms (toISOString of the same instant)
+    sgv: number
+  notes: Deprecated; Nightscout 16 bundles nightscout-connect instead.
+  evidence:
+  - repo: minimed-connect-to-nightscout
+    commit: 57bb042c4342834129ae49bded42cb354ca3bf45
+    path: transform.js
+    lines: '50'
+    match: return new Date(timestamp).toISOString();
+  - repo: minimed-connect-to-nightscout
+    commit: 57bb042c4342834129ae49bded42cb354ca3bf45
+    path: transform.js
+    lines: '155'
+    match: "'dateString': timestampAsString(timestamp),"
+  basis: read-derived
+- id: share2-entries-write
+  client: share2nightscout-bridge
+  collection: entries
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/entries.json
+  write_fields:
+    date: integer-ms (Dexcom WT)
+    dateString: string-iso8601-Z-ms (toISOString of the same value)
+    sgv: number
+  notes: Deprecated; the same code lives on as nightscout-connect's dexcomshare source.
+  evidence:
+  - repo: share2nightscout-bridge
+    commit: 518c85c4e5685e0164e21bd150fd0b3c477975ca
+    path: index.js
+    lines: '248-249'
+    match: ', dateString: date.toISOString( )'
+  basis: read-derived
+- id: librelink-up-entries-write
+  client: nightscout-librelink-up
+  collection: entries
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/entries (v1) or POST /api/v3/entries (v3, no dateString)
+  write_fields:
+    date: integer-ms
+    dateString: string-iso8601-Z-ms (v1 only)
+    sgv: number
+  evidence:
+  - repo: nightscout-librelink-up
+    commit: bff2317f5cc0db4a1a40971bbf601c87ab0e856d
+    path: src/nightscout/apiv1.ts
+    lines: '45'
+    match: 'dateString: e.date.toISOString(),'
+  - repo: nightscout-librelink-up
+    commit: bff2317f5cc0db4a1a40971bbf601c87ab0e856d
+    path: src/nightscout/apiv3.ts
+    lines: '94'
+    match: 'date: entry.date.getTime(),'
+  basis: read-derived
+- id: glooko-eu-treatments-write
+  client: glooko-nightscout-eu
+  collection: treatments
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/treatments (one-element array)
+  write_fields:
+    created_at: string-iso8601-Z (.000Z), or null / the raw source text when the Glooko time is missing or unparsable
+    insulin: number
+    carbs: number
+  notes: created_at null or unparsable text is refused by 8921ebaa2; 15.0.9 stamped the receive time (reproduced, replay-ios-js.txt).
+  evidence:
+  - repo: glooko-nightscout-eu
+    commit: 2b7fbc45b8e6f90f9633738318c4c56ccdbe3552
+    path: glooko_uploader.py
+    lines: '39'
+    match: return utc.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+  - repo: glooko-nightscout-eu
+    commit: 2b7fbc45b8e6f90f9633738318c4c56ccdbe3552
+    path: glooko_uploader.py
+    lines: '92'
+    match: 't = {"created_at": to_utc(b.get("pumpTimestamp"))'
+  basis: read-derived
+- id: connect-carelink-treatments-write
+  client: nightscout-connect
+  collection: treatments
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/treatments.json (sidecar output) or in-process create (plugin)
+  write_fields:
+    created_at: string (CareLink dateTime as received; offset rewritten only when one is present)
+    glucose: number
+    insulin: number
+    carbs: number
+  notes: A CareLink dateTime without an offset is refused through the sidecar (v1) on 8921ebaa2 and stored by 15.0.9 (reproduced). The in-process plugin output calls ctx.treatments.create and does not apply the rule (reproduced with the nightscout source).
+  evidence:
+  - repo: nightscout-connect
+    commit: 04102f9d260f0d21f6b6ff66d4afe27680bef37c
+    path: lib/sources/minimedcarelink/index.js
+    lines: '99'
+    match: ', created_at: item.dateTime'
+  basis: read-derived
+- id: connect-source-passthrough-shapes
+  client: nightscout-connect
+  collection: treatments
+  transport: v1
+  operations:
+  - write
+  endpoint: nightscout source -> nightscout output (sidecar) or internal output (plugin)
+  write_fields:
+    created_at: as stored on the source site (verbatim)
+    dateString: as stored on the source site (verbatim)
+  notes: Through the sidecar, records 15.0.9 stored verbatim (socket dbAdd without offset) are refused by 8921ebaa2, a devicestatus batch of only such records fails every poll with 400; through the in-process plugin the same records are stored (reproduced, sidecar-connect-to-rc-result.txt, inprocess-connect-nightscout-source-result.txt).
+  evidence:
+  - repo: nightscout-connect
+    commit: 04102f9d260f0d21f6b6ff66d4afe27680bef37c
+    path: lib/sources/nightscout.js
+    lines: '265'
+    match: 'treatments: Array.isArray(data.treatments) ? data.treatments : [ ],'
+  basis: read-derived
+- id: cgmsim-lib-writes
+  client: cgmsim-lib
+  collection: treatments
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/entries/, /treatments/, /devicestatus/, /activity/
+  write_fields:
+    dateString: string-iso8601-Z-ms (entries and log treatments)
+    date: integer-ms
+    mills: integer-ms (treatments)
+    utcOffset: integer 0
+    carbs: null (dropped)
+    created_at: caller-supplied string (typed YYYY-MM-DDTHH:mm:ss.SSSZ at compile time only)
+  nonscalar_writes:
+  - (isf)
+  evidence:
+  - repo: cgmsim-lib
+    commit: c09f9c039007a80a431baec6dbf852c52e3669db
+    path: src/upload.ts
+    lines: '70'
+    match: 'dateString: now.toISOString(),'
+  - repo: cgmsim-lib
+    commit: c09f9c039007a80a431baec6dbf852c52e3669db
+    path: src/upload.ts
+    lines: '247'
+    match: 'utcOffset: 0,'
+  basis: read-derived
+- id: nocturne-writeback-entries
+  client: nocturne
+  collection: entries
+  transport: v1
+  operations:
+  - write
+  endpoint: POST /api/v1/entries (Nightscout write-back sink)
+  write_fields:
+    dateString: stored client string verbatim, or derived yyyy-MM-ddTHH:mm:ss.fffZ
+    sysTime: string or null (System.Text.Json web defaults write nulls)
+    created_at: string or null
+    sgv: number
+    date: integer-ms
+    mills: integer-ms
+  notes: A null sysTime or created_at is refused by 8921ebaa2; 15.0.9 stored the entry (reproduced, replay-ios-js.txt). Whether a written-back entry has those fields empty depends on its source (not measured).
+  evidence:
+  - repo: nocturne
+    commit: ce9d55e314c9d86356e60e47fa7a7a6e2dab1158
+    path: src/Core/Nocturne.Core.Models/Entry.cs
+    lines: '223'
+    match: public string? SysTime { get; set; }
+  - repo: nocturne
+    commit: ce9d55e314c9d86356e60e47fa7a7a6e2dab1158
+    path: src/Connectors/Nocturne.Connectors.Nightscout/Services/WriteBack/UpstreamIdentityJson.cs
+    lines: '23'
+    match: new(JsonSerializerDefaults.Web)
   basis: read-derived

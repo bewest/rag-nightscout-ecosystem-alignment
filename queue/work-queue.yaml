@@ -29666,6 +29666,90 @@ items:
     notes: >
       2026-12-18: filed from the RC 16.0.0 single-site review (handoff REVIEW-RC16-SINGLESITE-20261218, local), reproduced side by side with v15.0.9. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
 
+  - id: BFQ-274
+    title: "BF-274 - Nightscout's own connector writes bypass the clinical-field rule"
+    parcel: release-train
+    repo: cgm-remote-monitor
+    branch: ""
+    base: official/dev@8921ebaa2
+    worktree: externals/cgm-remote-monitor-official
+    state: not-started
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      internal create paths used by the built-in connector (ctx.*.create) or a recorded exemption.
+    review: maintainer
+    operator_visible: >
+      Records the built-in connector stores get the same time and number handling as records sent through the APIs.
+    semver: patch
+    semver_reason: >
+      Stored shape of connector-written records only; no API reply changes.
+    register: [BF-274]
+    gates:
+      - no-gate: >
+          A replay through the built-in nightscout source asserting normalised times is the gate to write with the fix (red on 8921ebaa2); none exists yet.
+    blocks_on: []
+    evidence:
+      - releases/cgm-remote-monitor-16.0.0/client-impact-8921ebaa2.md
+    notes: >
+      2026-12-18: filed from the RC 16.0.0 client cross-reference. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+
+  - id: BFQ-275
+    title: "BF-275 - xDrip+ treatments with non-Latin digit times are refused"
+    parcel: release-train
+    repo: cgm-remote-monitor
+    branch: ""
+    base: official/dev@8921ebaa2
+    worktree: externals/cgm-remote-monitor-official
+    state: not-started
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      lib/server/clinical-fields.js time parsing (digit normalisation) or an upstream xDrip+ change.
+    review: maintainer
+    operator_visible: >
+      xDrip+ treatments from phones in some languages are stored instead of refused.
+    semver: patch
+    semver_reason: >
+      Accepts a time form that is now refused; nothing accepted today changes.
+    register: [BF-275]
+    gates:
+      - no-gate: >
+          A v1 treatments PUT with Persian-digit time text is the gate to write with the fix (red on 8921ebaa2); none exists yet, and the Android output is unconfirmed.
+    blocks_on: []
+    evidence:
+      - releases/cgm-remote-monitor-16.0.0/client-impact-8921ebaa2.md
+    notes: >
+      2026-12-18: filed from the RC 16.0.0 client cross-reference. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+
+  - id: BFQ-276
+    title: "BF-276 - DiaBLE entries at a .9995 s fraction are refused"
+    parcel: release-train
+    repo: cgm-remote-monitor
+    branch: ""
+    base: official/dev@8921ebaa2
+    worktree: externals/cgm-remote-monitor-official
+    state: not-started
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      lib/server/clinical-fields.js date/dateString agreement check.
+    review: maintainer
+    operator_visible: >
+      An occasional DiaBLE glucose reading is stored instead of refused.
+    semver: patch
+    semver_reason: >
+      Widens one comparison at the boundary; nothing accepted today changes.
+    register: [BF-276]
+    gates:
+      - no-gate: >
+          An entry with date and dateString 1000 ms apart from sub-second rounding is the gate to write with the fix (red on 8921ebaa2); none exists yet.
+    blocks_on: []
+    evidence:
+      - releases/cgm-remote-monitor-16.0.0/client-impact-8921ebaa2.md
+    notes: >
+      2026-12-18: filed from the RC 16.0.0 client cross-reference. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+
   - id: BFQ-265
     title: "BF-265 - the treatments partial-refusal warning names WRITE_VALIDATION for a clinical-field refusal"
     parcel: release-train
