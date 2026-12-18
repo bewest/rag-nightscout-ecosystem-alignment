@@ -2087,6 +2087,18 @@ programme** — `delaylist.js` and the `TRUST_PROXY` default both predate it.
 `req.headers.host` directly and refusing to honour a configured alternative header unless
 `TRUST_PROXY` is set. That is the pattern the fix above generalises.
 
+**2026-12-18 (maintainer): the transport-peer wait is interim.** On `dev`, #9010 adds a third key
+for unset `TRUST_PROXY`: the TCP peer, with a shared wait of at most 250 ms
+(`lib/authorization/delaylist.js` `MAX_PEER_WAIT_MS`). It refuses nothing and holds no state across
+processes. Measured (lab, one run per cell): with headers that vary per request, 15.0.9
+evaluates about 1000 failed sign-ins per second. `dev` evaluates about 4 per second one request
+at a time and about 79 per second with 20 in flight. #9013's MongoDB-shared quota and 429s on
+top of it are removed on PR #9016 (open, one process per site). **Kept for 16.0.0; remove the
+peer wait** once deployments declare their trust boundary: a `TRUST_PROXY` mode such as
+`private` (loopback and private ranges) is the default, the deployment templates set the value,
+and per-client and site-wide limits are enforced at the ingress. It is an application heuristic
+for a platform concern.
+
 ### BF-31 · One request re-languages the whole process (alarm text is not affected)
 
 Found while fixing a blind spot in `tools/qc/tenant-shared-state.js` (see
