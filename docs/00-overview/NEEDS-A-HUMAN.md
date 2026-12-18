@@ -1,6 +1,6 @@
 # Work waiting on a person
 
-*Contributor and maintainer guide, updated 2026-11-24. The tables route work
+*Contributor and maintainer guide, updated 2026-12-18. The tables route work
 according to the [queue](../../queue/README.md). Verify the named upstream PR,
 source head and gates before acting.*
 
@@ -15,7 +15,7 @@ source head and gates before acting.*
 
 <!-- BEGIN GENERATED: needs-a-human -->
 
-### Maintainer &mdash; 33 items
+### Maintainer &mdash; 34 items
 
 | id | claimed state | what it is | PR |
 |---|---|---|---|
@@ -51,6 +51,7 @@ source head and gates before acting.*
 | `MOD-UNITS-CANONICAL` | `needs-decision` | Canonical units at write: spelling only (N1) or mg/dL plus the original (N2), an | &mdash; |
 | `MOD-WRITE-VALIDATION-READ` | `needs-decision` | Flag stored records that break a write-validation rule on API v3 reads (read-sid | &mdash; |
 | `BFQ-261` | `ready-to-push` | BF-261 - the Docker image's browser bundle is built for the supported-browser li | &mdash; |
+| `BFQ-262` | `ready-to-push` | BF-262 - the multitenant page server renders each tenant's pages with that tenan | &mdash; |
 | `WS-LAB` | `ready-to-push` | tools/lab/proxy-trust - socket.io (WebSocket) cells on the AR chain (W0-W3) | &mdash; |
 
 ### SAFETY reviewer &mdash; 1 item
@@ -80,10 +81,12 @@ partial fix can merge while the item remains open. Use the
 
 For the closing single-tenant release, use the [16.0.0 decisions](../../releases/cgm-remote-monitor-16.0.0/decisions.md)
 and [testing notes](../../releases/cgm-remote-monitor-16.0.0/testing-notes.md). Record live
-alarm delivery, real-rig/cohort and rollback observations against the exact candidate.
+alarm delivery, real-rig/cohort and rollback observations against the exact candidate;
+`official/dev` has moved past the named candidate `7c1ba8c08`, and the records say which commit is
+measured.
 The maintainer coordinates private pre-tag work and staging.
 
-For the multitenant preview, check the candidate and remaining evidence in the
+For the multitenant series (#8995), check the measured head and remaining evidence in the
 [execution log](../30-design/tenancy/execution-log.md) before requesting review
 or proposing publication. Adopted choices are indexed in the
 [decisions in force](../30-design/tenancy/decisions-in-force.md).
@@ -97,6 +100,6 @@ make views-check
 
 <!-- BEGIN GENERATED: provenance -->
 
-*Generated from `queue/work-queue.yaml` by `tools/queue/emit_views.py`. Manifest `measured_at` **2026-09-27**, against cgm-remote-monitor-official `7000eb18` and this repository at `18cdcce0`. Every state above is a **claim** about what the gates will say &mdash; `make queue-status` is the measurement.*
+*Generated from `queue/work-queue.yaml` by `tools/queue/emit_views.py`. Manifest `measured_at` **2026-12-18**, against cgm-remote-monitor-official `85ae1bf4d` and this repository at `0e45ffe0`. Every state above is a **claim** about what the gates will say &mdash; `make queue-status` is the measurement.*
 
 <!-- END GENERATED: provenance -->

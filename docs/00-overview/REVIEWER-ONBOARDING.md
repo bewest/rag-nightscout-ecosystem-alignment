@@ -1,6 +1,6 @@
 # Reviewing the cgm-remote-monitor programme
 
-*Contributor guide, updated 2026-11-24. This workspace holds the queue, release
+*Contributor guide, updated 2026-12-18. This workspace holds the queue, release
 records, source comparisons and test harnesses. The application lives in
 `externals/cgm-remote-monitor-official`.*
 
@@ -8,7 +8,7 @@ records, source comparisons and test harnesses. The application lives in
 
 | If you are reviewing | Start with | What to establish |
 |---|---|---|
-| The closing single-tenant 16.0.0 candidate | [Release contents](../../releases/cgm-remote-monitor-16.0.0/contents.md) and [testing notes](../../releases/cgm-remote-monitor-16.0.0/testing-notes.md) | Which commit and image were tested, which clients and upgrade paths were exercised, and which observations the releaser still needs. |
+| The single-tenant 16.0.0 candidate (`7c1ba8c08` and the merges since) | [Release contents](../../releases/cgm-remote-monitor-16.0.0/contents.md) and [testing notes](../../releases/cgm-remote-monitor-16.0.0/testing-notes.md) | Which commit and image were tested, which clients and upgrade paths were exercised, and which observations the releaser still needs. |
 | A defect or fix | [Backfix register](../30-design/remedial/nightscout-backfix-register.md) and [reviewer packets](../../reports/reviewer-packets/README.md) | Which versions exhibit the defect, how it was established, where the fix landed and whether it reached a shipping tag. |
 | Multitenant support | [Tenancy reading guide](../30-design/tenancy/README.md), [decisions in force](../30-design/tenancy/decisions-in-force.md) and [execution log](../30-design/tenancy/execution-log.md) | Which candidate implements the behaviour and which deployment, workload and failure conditions its evidence covers. This work has its own acceptance criteria. |
 
@@ -47,6 +47,6 @@ records. The maintainer owns pushes, tags and release publication.
 
 <!-- BEGIN GENERATED: provenance -->
 
-*Generated from `queue/work-queue.yaml` by `tools/queue/emit_views.py`. Manifest `measured_at` **2026-09-27**, against cgm-remote-monitor-official `7000eb18` and this repository at `18cdcce0`. Every state above is a **claim** about what the gates will say &mdash; `make queue-status` is the measurement.*
+*Generated from `queue/work-queue.yaml` by `tools/queue/emit_views.py`. Manifest `measured_at` **2026-12-18**, against cgm-remote-monitor-official `85ae1bf4d` and this repository at `0e45ffe0`. Every state above is a **claim** about what the gates will say &mdash; `make queue-status` is the measurement.*
 
 <!-- END GENERATED: provenance -->

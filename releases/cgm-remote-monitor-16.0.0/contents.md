@@ -21,6 +21,28 @@ tag exists. [Candidate diff](https://github.com/nightscout/cgm-remote-monitor/co
 | Pre-tag acceptance (reproduced queue verdicts) | `make queue-status ID="RT-16-RELEASE RT-16-LIVE-ALARMS RT-16-RIG-SOAK BFQ-72 BFQ-161"`: PASS for BFQ-72 and BFQ-161 (merged in #8955); UNMEASURED for the release, live alarms and real-rig soak. The full list is in [path to the tag](path-to-tag.md#critical-path-required-before-the-tag) |
 | History sync | BF-248 is closed for legitimate traffic ([decision](decisions.md), [register](../../docs/30-design/remedial/nightscout-backfix-register.md)) |
 
+### Merged after `7c1ba8c08`, not yet measured (2026-12-18)
+
+`official/dev` is `85ae1bf4d` (`git ls-remote official dev`, 2026-12-18). `git log --first-parent 7c1ba8c08..official/dev` lists 13 merges, oldest first. Every figure above is a `7c1ba8c08` figure; none of these has a full-suite run, CI record or image digest here, and which commit is the candidate is the maintainer's decision ([path to the tag](path-to-tag.md)).
+
+| PR | merge | what (the merge's own subject) |
+|---|---|---|
+| #8996 | `d3b96f551` | Keep glucose readings and alarm text visible after a cached dashboard upgrade |
+| #8997 | `9813a1d93` | Show historical Loop IOB and COB in the Day to Day tooltip |
+| #8916 | `be6451795` | Move the context chart window with a horizontal gesture or Shift+wheel |
+| #8999 | `d1ca91327` | Reports: show scheduled profile targets and add profile-local date shortcuts |
+| #9000 | `2ade5575c` | Reports: filter days and notes, show Loop settings and restore missing IOB and COB curves |
+| #8990 | `7134dadf6` | Test runner: per-file isolated MongoDB databases, --grep, stdin file lists, committed site shapes |
+| #8917 | `a7dda1b79` | fix(logging): write the socket log prefixes plain when stdout has no colour |
+| #9001 | `4692a96e2` | Add a minimal MongoDB readiness endpoint for hosted sites (#8368) |
+| #9004 | `2dede47bf` | Isolate MongoDB error tests and start view fixtures at scenario time |
+| #9002 | `c71544c0c` | Use the latest clock reading, handle missing pod data and add optional dashboard details |
+| #8897 | `eb2d71b72` | Week-to-week usage distribution report |
+| #9006 | `5d5ccb3e3` | Tests: two integration files leave nothing behind for files shuffled after them |
+| #9007 | `85ae1bf4d` | Tests: alarmStorage.mongo no longer re-runs the entry-count safety check mid-suite |
+
+[BF-261](../../docs/30-design/remedial/nightscout-backfix-register.md) (the Docker image's browser bundle ignores `.browserslistrc`) is fixed on `fix/16-docker-browserslist` `507f513fa`, not pushed; it is in no merge above.
+
 ### Merged after `285e944a8`, 2026-12-16
 
 Four first-parent merges after the interim candidate `285e944a8`, all in the candidate and all by the maintainer (read-derived from each PR). Two change only CI; #8986 is the display settings feature, merged in the freeze; #8987 replaces #8982's proxy fallback.

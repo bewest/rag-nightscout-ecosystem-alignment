@@ -1,6 +1,6 @@
 # Programme status — cgm-remote-monitor
 
-*Contributor guide, updated 2026-12-16. The release contents identify the single-tenant candidate on
+*Contributor guide, updated 2026-12-18. The release contents identify the single-tenant candidate on
 `official/dev`. The tenancy execution log records the separate multitenant candidates. Tables on
 this page come from the [work queue](../../queue/README.md).*
 
@@ -8,9 +8,9 @@ this page come from the [work queue](../../queue/README.md).*
 
 | Work | Where it stands | Where to review it |
 |---|---|---|
-| Single-tenant release | The 16.0.0 candidate is `official/dev` `7c1ba8c08` (2026-12-16), feature freeze in force; the maintainer admitted the display settings (#8986). Full suite on it 7013/2/0 (R29); CI and the `dev` image passed. The upgrade guide and changelog still describe the theme default before #8986 (path item 5a). The [path to the tag](../../releases/cgm-remote-monitor-16.0.0/path-to-tag.md) lists the twelve critical-path checks (extended CI, security sign-off, image digests, database and rollback rehearsal, live alarms, uploaders, access, reports, hosting, canary, merge and publish), the stretch items and what waits for 16.1.0. | [16.0.0 contents](../../releases/cgm-remote-monitor-16.0.0/contents.md) · [testing notes](../../releases/cgm-remote-monitor-16.0.0/testing-notes.md) |
+| Single-tenant release | The 16.0.0 candidate named in the release records is `official/dev` `7c1ba8c08` (2026-12-16), feature freeze in force; the maintainer admitted the display settings (#8986). Full suite on `7c1ba8c08` 7013/2/0 (R29; a `7c1ba8c08` figure only); CI and the `dev` image passed there. `official/dev` has since moved to `85ae1bf4d` (2026-12-18) with 13 first-parent merges (#8996, #8997, #8916, #8999, #9000, #8990, #8917, #9001, #9004, #9002, #8897, #9006, #9007), not yet measured; the [contents](../../releases/cgm-remote-monitor-16.0.0/contents.md) lists them. The upgrade guide and changelog still describe the theme default before #8986 (path item 5a). The [path to the tag](../../releases/cgm-remote-monitor-16.0.0/path-to-tag.md) lists the twelve critical-path checks (extended CI, security sign-off, image digests, database and rollback rehearsal, live alarms, uploaders, access, reports, hosting, canary, merge and publish), the stretch items and what waits for 16.1.0. | [16.0.0 contents](../../releases/cgm-remote-monitor-16.0.0/contents.md) · [testing notes](../../releases/cgm-remote-monitor-16.0.0/testing-notes.md) |
 | Remedial | `v15.0.9` is the shipping tag. Check the affected version and the fix location on each defect before describing operator exposure. | [Backfix register](../30-design/remedial/nightscout-backfix-register.md) · [15.0.9 contents](../../releases/cgm-remote-monitor-15.0.9/contents.md) |
-| Multitenant development | The round-6 freeze is the readiness candidate: core `6c3856a75`, deploy `ef6359a` (R6-D1 slicing, R6-D2 sealing, realtime restart readiness, the round-5 fixes, per-deployment restore authority, boot checks to C6(1)). The full suite and one realtime restart lab are running on it. Next: round-6 fixture and sealer qualification, then the paid 3k readiness run on that freeze; the 5k → 10k benchmark follows. Multitenant roles are outside the 16.0.0 release. | [Component contracts](../30-design/tenancy/contracts.md) · [decisions in force](../30-design/tenancy/decisions-in-force.md) · [execution log](../30-design/tenancy/execution-log.md) · [delivery dashboard](../30-design/tenancy/multitenant-delivery-dashboard.md) |
+| Multitenant development | The work is a stack of GitHub PRs, #8995: #8824 → #8989 → #8991 → #8992 → #8993 → #8994 (#8990 merged to `dev`). #8994 was measured at `fca0d0f1a`: full suite exit 0, kind C5(1) PASS, Gate 1 111/114 with the 3 profile `mills` differences dispositioned. Its head `5e4019ebf` is 30 commits later and not yet measured. A paid 24 h soak is running on `420f91b11` with deploy `8bfd04e`. The decision of 2026-12-17 (option A, `b69536e018`) is that the stock core image runs every serving process; the order is STOCK-SERVING-DEPLOY, then the prepaid 200-tenant shake-out, then the paid 3k confirm. Multitenant roles are outside the 16.0.0 release. | [Component contracts](../30-design/tenancy/contracts.md) · [decisions in force](../30-design/tenancy/decisions-in-force.md) · [execution log](../30-design/tenancy/execution-log.md) · [delivery dashboard](../30-design/tenancy/multitenant-delivery-dashboard.md) |
 
 <!-- BEGIN GENERATED: horizons -->
 
@@ -18,8 +18,8 @@ this page come from the [work queue](../../queue/README.md).*
 |---|---|---:|---:|---:|
 | **Remedial** | `phase0`, `register-open`, `docs-truth` | 223 | 39 | 7 |
 | **Modernization** | `release-train` | 55 | 8 | 2 |
-| **Multitenant** | `tenancy`, `platform` | 181 | 43 | 25 |
-| | **total** | **461** | **90** | **34** |
+| **Multitenant** | `tenancy`, `platform` | 181 | 43 | 26 |
+| | **total** | **461** | **90** | **35** |
 
 <!-- END GENERATED: horizons -->
 
@@ -179,7 +179,7 @@ An item marked `in-flight-upstream` has been handed to upstream. An item marked
 | `phase0` | 3 |  |  |  |  |  |  | 18 |  | 1 |  |  |  | **22** |
 | `release-train` | 8 | 2 | 1 |  |  |  | 22 | 15 | 2 | 1 |  |  | 4 | **55** |
 | `register-open` | 29 | 4 | 1 | 2 | 3 |  | 74 | 58 | 5 | 1 |  | 5 |  | **182** |
-| `tenancy` | 35 | 36 |  |  | 8 | 23 | 6 |  |  | 10 | 1 | 17 | 7 | **143** |
+| `tenancy` | 35 | 35 |  | 1 | 8 | 23 | 6 |  |  | 10 | 1 | 17 | 7 | **143** |
 | `docs-truth` | 7 |  | 1 |  |  |  |  |  |  | 11 |  |  |  | **19** |
 | `backfix2` |  |  |  |  |  |  |  | 2 |  |  |  |  |  | **2** |
 | `platform` | 8 | 2 |  |  |  | 1 | 2 |  |  | 25 |  |  |  | **38** |
@@ -227,6 +227,6 @@ describe how evidence is retained.
 
 <!-- BEGIN GENERATED: provenance -->
 
-*Generated from `queue/work-queue.yaml` by `tools/queue/emit_views.py`. Manifest `measured_at` **2026-09-27**, against cgm-remote-monitor-official `7000eb18` and this repository at `18cdcce0`. Every state above is a **claim** about what the gates will say &mdash; `make queue-status` is the measurement.*
+*Generated from `queue/work-queue.yaml` by `tools/queue/emit_views.py`. Manifest `measured_at` **2026-12-18**, against cgm-remote-monitor-official `85ae1bf4d` and this repository at `0e45ffe0`. Every state above is a **claim** about what the gates will say &mdash; `make queue-status` is the measurement.*
 
 <!-- END GENERATED: provenance -->

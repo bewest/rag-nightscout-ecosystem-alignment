@@ -22,14 +22,14 @@ meta:
   schema_version: 1
   generated_view: queue/QUEUE.md
   repo_root: /home/bewest/src/rag-nightscout-ecosystem-alignment
-  measured_at: "2026-09-27"
+  measured_at: "2026-12-18"
   measured_against:
-    cgm-remote-monitor-official: "7000eb18"        # official/dev, 2026-09-27, after #8786; make queue-status run then (PASS 84, FAIL 34, UNMEASURED 54)
+    cgm-remote-monitor-official: "85ae1bf4d"       # official/dev, 2026-12-18 (git ls-remote official dev), after #9007
     nightscout-connect: "04102f9"                  # official/dev, unchanged since 2026-09-25 (0.1.1 line; v0.1.0 is main 4dde1ec)
     # The alignment repo's own HEAD when this manifest was measured. It can never
     # be the CURRENT head - recording it is itself a commit - so it names the tree
     # the measurements were taken against, one commit back.
-    main_repo_head: 18cdcce0
+    main_repo_head: 0e45ffe0
   # Gate kinds. `static` and `unit` run by default. The other two never run
   # unless asked for, and the runner says so rather than silently passing them.
   gate_kinds:
@@ -29259,7 +29259,7 @@ items:
     repo: cgm-remote-monitor
     branch: claude/ui-display-settings-20261218
     base: claude/stock-serving-pr-mt-20261218@3f66c984d
-    state: in-progress
+    state: ready-to-push
     pr: []
     ships_to_operators_today: false
     blast_radius: >
@@ -29275,10 +29275,16 @@ items:
       Multitenant-only role, not released; restores single-site behaviour.
     register: [BF-262]
     gates:
+      - run: >
+          git -C externals/cgm-remote-monitor-official cat-file -e 296c71218:migrations/postgres/0009_ui_display_settings.sql
+        kind: static
+        describe: >
+          the fix commit carries the forward migration 0009 (red on 3f66c984d, which has no 0009)
       - no-gate: >
-          Not started. The instrument is a ui role test rendering `/` for tenants whose THEME is
-          immersive, reserved and 2014 and whose PALETTE is high-contrast, comparing the <html> class
-          and viewport with a single site's render of the same settings (red on 3f66c984d).
+          The instrument is the ui role test rendering `/` for tenants whose THEME is immersive, reserved
+          and 2014 and whose PALETTE is high-contrast, comparing the <html> class and viewport with a
+          single site's render (tests/serve-ui.test.js "BF-262"; red on 3f66c984d, 19 passing on the
+          fix). Run in the lane's own containers; outputs stay outside Git.
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md

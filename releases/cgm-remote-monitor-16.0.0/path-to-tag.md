@@ -96,6 +96,7 @@ Where the plan and these records differ, and which is current. Read 2026-12-16 a
 | Dev image pending verification | `dev_04b9e2cf4…` amd64 `sha256:5cf5cf13…`, arm64 `sha256:11946ecc…` (`docker manifest inspect`) | record the final candidate's |
 | #8977 guidance: list external origins | #8982 lets a dashboard behind an HTTPS edge that rewrites the host keep polling without listing its own origin | the plan's §7 proxy check covers both |
 | Not in the plan | #8982, #8983, #8984, #8985, #8986, #8987, #8988 merged | added above |
+| Items outside the freeze (`:82`: #8897 week-to-week report, #8916 chart gestures) | #8897 and #8916 are merged to `dev` with #9000, #9001, #9002, #8917 and #8999 (13 first-parent merges after `7c1ba8c08`, listed in [contents](contents.md)) | whether the freeze admits them and which commit is the candidate is a maintainer decision |
 | BF-244 check includes 415 for unsupported encodings | the register records 400 and 413 (read from #8944) | verify 415 on the candidate |
 | Local counts of 7,038 to 7,095 tests | these records count `npm test` (6,815 on `04b9e2cf4`); the plan counts the seven CI tiers | different selections, no conflict |
 | Candidate | these records name a candidate commit; the plan holds #8824 for sign-off at `dev` | same intent; the candidate is the `dev` commit tested |

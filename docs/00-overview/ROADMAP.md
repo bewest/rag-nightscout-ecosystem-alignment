@@ -1,6 +1,6 @@
 # Roadmap for cgm-remote-monitor
 
-*Contributor guide, updated 2026-11-24. Use this page for work order,
+*Contributor guide, updated 2026-12-18. Use this page for work order,
 [programme status](PROGRAMME-STATUS.md) for the current state and
 [review routing](NEEDS-A-HUMAN.md) for decisions.*
 
@@ -61,9 +61,10 @@ Multitenant development proceeds independently of the 16.0.0 release. Use the
 [component contracts](../30-design/tenancy/contracts.md) for current rules and the
 [decisions in force](../30-design/tenancy/decisions-in-force.md) for role ownership,
 writer-driven updates, storage and restore policy. The [execution log](../30-design/tenancy/execution-log.md)
-identifies which changes joined each candidate and what its tests measured. Round 5 leads to
-K5 and the paid readiness decision. The round-6 catalogue cut carries D1/D5, D2 and D3, with the
-5k to 10k benchmark and its K doubling tracked separately.
+identifies which changes joined each candidate and what its tests measured. The work is now the
+PR series #8995 (#8824 to #8994), with the stock core image running every serving process
+(decision option A, 2026-12-17). The path is STOCK-SERVING-DEPLOY, a prepaid 200-tenant shake-out
+and a paid 3k confirm; the 5k to 10k benchmark is tracked separately.
 
 For a capacity claim, match the application, deployment and harness to the run,
 then read its workload, completed interval, connector results and recovery evidence.
@@ -77,7 +78,7 @@ remaining admission criteria.
 |---:|---|---|---|---|
 | 1 | `A7A-7` | §7a item 7 - the clock question | `unsettled` | &mdash; |
 | 1 | `ARCH-SEAM-CONTRACT` | First: portable storage and commit contract characterization | `in-progress` | &mdash; |
-| 1 | `BFQ-262` | BF-262 - the multitenant page server renders each tenant's pages with that tenan | `in-progress` | &mdash; |
+| 1 | `BFQ-262` | BF-262 - the multitenant page server renders each tenant's pages with that tenan | `ready-to-push` | &mdash; |
 | 1 | `BFQ-CAP02` | CAP-02 - no importer, and no Mongo to PostgreSQL loader | `in-progress` | &mdash; |
 | 1 | `DISPLAY-MEAL-GROUP` | Show a bolus and its carbs as one meal in the display layer; storage de-duplicat | `not-started` | &mdash; |
 | 1 | `ID-BATCH-RESULTS` | Release 2 (minor): per-item results in v1 batch replies; one bad item no longer  | `in-progress` | &mdash; |
@@ -232,6 +233,6 @@ The [reviewer guide](REVIEWER-ONBOARDING.md) identifies the evidence a reviewer 
 
 <!-- BEGIN GENERATED: provenance -->
 
-*Generated from `queue/work-queue.yaml` by `tools/queue/emit_views.py`. Manifest `measured_at` **2026-09-27**, against cgm-remote-monitor-official `7000eb18` and this repository at `18cdcce0`. Every state above is a **claim** about what the gates will say &mdash; `make queue-status` is the measurement.*
+*Generated from `queue/work-queue.yaml` by `tools/queue/emit_views.py`. Manifest `measured_at` **2026-12-18**, against cgm-remote-monitor-official `85ae1bf4d` and this repository at `0e45ffe0`. Every state above is a **claim** about what the gates will say &mdash; `make queue-status` is the measurement.*
 
 <!-- END GENERATED: provenance -->
