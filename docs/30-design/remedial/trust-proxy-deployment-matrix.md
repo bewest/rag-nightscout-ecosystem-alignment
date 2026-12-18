@@ -270,6 +270,44 @@ per-vendor code.
 Each needs the matrix's one-request check on the platforms it is recommended for before a row moves from
 "verify" to a stated value.
 
+**What `private` would guarantee, and where it fails (read-derived, 2026-12-18; lab pending).**
+
+- *Holds:* a caller on the public internet can never choose its address. Nightscout believes a
+  forwarded chain only from a private peer, and the right-to-left walk stops at the first public entry.
+  That entry is the one the last trusted proxy wrote. Unset (legacy) believes any caller's chain. No hop
+  count is needed: one, two or three private hops resolve the same way.
+- *Fails safe, costs availability:* if the proxy connects from a public address (Cloudflare to a public
+  origin, possibly some managed routers), nothing is trusted. Every client then resolves to the proxy's
+  address, and one guesser's failed-login delay is shared by every client. That is the bystander effect
+  `false` has today. Fix with an address list, or with the client header if the platform sets one.
+- *Weaker than a stated boundary:* every host on the private network is trusted. A co-tenant pod in a
+  shared Kubernetes cluster, or a dyno on a shared PaaS network, if it can reach the site directly, can
+  forge its chain. On a home LAN the caller's own private address is skipped and the leftmost,
+  caller-written entry is used: a LAN caller can pick an address. Both are inside the network's trust
+  zone, but neither is a property Nightscout can verify.
+- *Not caught:* a platform whose router sits at a private address but writes `X-Forwarded-For` with its
+  own address rather than the client's (DO App Platform, per its support doc). The result is the same
+  collapse; the client header is the fix.
+- *Open choices for the lab:* whether link-local (169.254/16, fe80::/10) and carrier-grade NAT
+  (100.64/10, used by Tailscale and some clusters) count as private.
+
+**As a default.** Against the legacy default, `private` removes spoofing from the internet. Its regressions
+are availability ones (collapse behind a public proxy or a self-writing router), not exposure ones. The
+release policy still applies: defaults keep working. So `private` ships opt-in in 16.0.x, with a notice,
+logged once per process, when unset would resolve an address that `private` would not. It becomes the
+default in 17 with `legacy` as the escape hatch, once the notices from real sites say how many would
+collapse.
+
+**The client header's own condition.** `TRUST_PROXY_CLIENT_HEADER` is safe only where the platform
+*overwrites* the header on every request. A platform that passes a caller's copy through lets callers
+choose their address. It is refused at startup with `TRUST_PROXY` unset, because the legacy mode trusts
+every peer. Each platform row names the header only after a one-request check: send a forged header and
+see that it is replaced.
+
+Lanes (2026-12-18): platform facts (header overwrite, router address range) and an opt-in prototype with
+the proxy-trust lab rerun; briefs and results under
+`/mnt/data/nightscout-workspace/artifacts/handoffs/` (local).
+
 ## 7. Lab coverage
 
 Measured 2026-09-24 ([lab README](../../../tools/lab/proxy-trust/README.md), results in
