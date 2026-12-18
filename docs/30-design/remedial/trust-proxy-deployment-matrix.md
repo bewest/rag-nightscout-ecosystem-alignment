@@ -132,6 +132,39 @@ Where sources conflict the table says so and does not choose.
 | **Kubernetes ingress-nginx** | Default `use-forwarded-headers: false`: replaces a caller's `X-Forwarded-For` with the request information it sees; `compute-full-forwarded-for: true` appends instead | 1 (ingress pod is the peer) | Sets `X-Forwarded-Proto` | pod addresses, not stable; do not infer a CIDR from a pod list | none | `1`. Meaningful only if the ingress sees real clients (PROXY protocol, or a source-preserving load balancer). **Project retired March 2026** (no further security fixes) | high | [ingress-nginx ConfigMap](https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/configmap/); [retirement](https://www.kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/) |
 | **T1Pal, NS10BE, other managed Nightscout** | the provider's | the provider's | the provider's | — | — | **Ask the provider.** The site owner does not control the proxy | — | — |
 
+### 3a. Under the 16.0.x proposal (`private`, client header), research 2026-12-18
+
+Vendor pages read on 2026-12-18; nothing was run against a live platform. Labels: **doc** = the vendor's own
+page, **comm** = forum or third-party report, **inf** = inferred, **unk** = unknown. "Overwrite" is the
+client header's safety condition: the platform replaces a copy the caller sent.
+
+| Platform | Router connects from | Client header, overwrite | Under the proposal |
+|---|---|---|---|
+| Heroku (Common Runtime, Private Spaces) | unk | none | `1` (append is doc); `private` unk until measured |
+| Render | unk | none | `3` verify, or a list; `private` alone fails (inf: a public Cloudflare entry precedes Render's) |
+| Railway | 100.64/10 (comm); not stable | `X-Real-IP`, overwritten at the edge (comm, 2026-09-29) | `private` + `X-Real-IP` after the check; services in the same project can reach the port directly and send their own headers (comm) |
+| Fly.io | unk (6PN ULA, comm) | `Fly-Client-IP`; overwrite not doc | `2` (doc: the rightmost entry is the app's own public Fly address), or `private` + `Fly-Client-IP` after the check; `private` alone collapses |
+| Koyeb | unk | none | `1` (doc) |
+| Northflank | unk | `X-Envoy-External-Address`, **overwrite doc** for public requests only | `private` + that header once the router address is known; else `1` verify |
+| DO App Platform | unk | `do-connecting-ip`; overwrite not doc | `private` + `do-connecting-ip` after the check; no reliable value without the header |
+| DO Load Balancer / DOKS | VPC address, **or the Droplet's public address when its private interface is disabled** (doc) | none | §4; `private` only with the private interface on |
+| Azure App Service | 169.254/16 (comm) | `X-Client-IP` reported; overwrite unk | `1`, or `private` (link-local is included) |
+| Azure Container Apps | unk | none; XFF appended, "only the rightmost IP is provided" (doc) | `1` |
+| Cloud Run (run.app) | unk ("internal", comm) | none | `1` |
+| AWS ALB | private (doc) | none | `private` or `1` with the default `append` mode; neither with `preserve` |
+| AWS App Runner | unk | none | `1` verify |
+| Cloudflare proxy, public origin | **public**, published ranges (doc) | `CF-Connecting-IP`; overwrite not stated | Cloudflare's published ranges as the list + `CF-Connecting-IP` after the check; `private` alone collapses, and the header is never read from an untrusted peer |
+| Cloudflare Tunnel | local (inf) | `CF-Connecting-IP` | `private` (inf) |
+| Tailscale Funnel / Serve | local (doc: backend on 127.0.0.1) | none | verify; the tailnet (100.64/10) is inside `private` |
+| Kubernetes ingress behind a cloud LB | pod address, private (inf) | none | `private` if the ingress sees real clients; every pod in the cluster is then trusted |
+
+**Corrections to the §3 table** (not yet applied row by row): Railway's latest report is *overwrite*, not
+append; Fly's two hops are now vendor-documented (the rightmost entry is the app's address); the Heroku
+Private Spaces "stable router IPs" wording is about outbound traffic; Cloud Run's append is community, not
+documented; DO App Platform's header is not yet known to be overwritten; the DO LB row omits the
+public-address case; Azure Container Apps, AWS ALB, App Runner and Tailscale have no rows, and Northflank's
+header is missing.
+
 ## 4. DigitalOcean Load Balancer and DOKS
 
 Sources: [DOKS load balancer settings](https://docs.digitalocean.com/products/kubernetes/how-to/configure-load-balancers/),
@@ -288,8 +321,9 @@ Each needs the matrix's one-request check on the platforms it is recommended for
 - *Not caught:* a platform whose router sits at a private address but writes `X-Forwarded-For` with its
   own address rather than the client's (DO App Platform, per its support doc). The result is the same
   collapse; the client header is the fix.
-- *Open choices for the lab:* whether link-local (169.254/16, fe80::/10) and carrier-grade NAT
-  (100.64/10, used by Tailscale and some clusters) count as private.
+- *Ranges (maintainer, 2026-12-18):* link-local (169.254/16, fe80::/10) and carrier-grade NAT (100.64/10)
+  count as private: the internet does not route to them, and Azure App Service and Railway connect from
+  them. A Tailscale caller is then inside the trust zone, as a LAN caller is.
 
 **As a default.** Against the legacy default, `private` removes spoofing from the internet. Its regressions
 are availability ones (collapse behind a public proxy or a self-writing router), not exposure ones. The
@@ -304,9 +338,24 @@ choose their address. It is refused at startup with `TRUST_PROXY` unset, because
 every peer. Each platform row names the header only after a one-request check: send a forged header and
 see that it is replaced.
 
-Lanes (2026-12-18): platform facts (header overwrite, router address range) and an opt-in prototype with
-the proxy-trust lab rerun; briefs and results under
-`/mnt/data/nightscout-workspace/artifacts/handoffs/` (local).
+**Decisions (maintainer, 2026-12-18).** One keyword, `private`; no `internal` synonym. Multitenant roles
+accept `private` and carry `TRUST_PROXY_CLIENT_HEADER` to tenants, as they carry `TRUST_PROXY` (behind several
+proxies the edge sets the header and the inner proxies pass it on). A port on the header's value is stripped,
+as on `X-Forwarded-For` entries. `false` stays the setting for a process nothing sits in front of.
+
+**Prototype (fixed, on a branch).** `claude/trust-proxy-private-20261218` on dev `8921ebaa2`
+(`f9c75025d`, `cae061222`; not pushed). The proxy-trust lab, with clients on 203.0.113.0/24 standing in
+for the internet (HTTP only), **reproduced** every prediction above:
+
+- A forged chain was not believed through nginx append and replace, two hops, Caddy, Traefik, HAProxy or the
+  PROXY-protocol chain, nor from a direct public caller.
+- A public proxy collapsed every client to its address, and `private,<proxy>` fixed it. A router writing its
+  own private address collapsed too, and the client header fixed it.
+- A LAN caller and a sibling container chose their own address. So did a client header the proxy passed
+  through, and one a sibling sent directly.
+
+Results and the handoff are local, under `/mnt/data/nightscout-workspace/artifacts/`
+(`trust-proxy-private-20261218/`, `handoffs/HANDOFF-trust-proxy-private-20261218.md`).
 
 ## 7. Lab coverage
 
