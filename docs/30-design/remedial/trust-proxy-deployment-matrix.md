@@ -243,6 +243,32 @@ The test itself puts one `AUTH_FAIL_DELAY` on the phone's address and on the wro
 1. **Platform client headers are not readable** in explicit modes (DO App Platform's `do-connecting-ip`,
    Fly's `Fly-Client-IP`, Cloudflare's `CF-Connecting-IP`). On DO App Platform, if the support doc is right, no
    value gives a per-client address.
+2. **No keyword for "the proxy is on a private network".** Express's subnet aliases (`loopback`, `linklocal`,
+   `uniquelocal`) are refused at startup; accepting them was deferred to a later release (maintainer,
+   2026-09-23, recorded with #8754 and in the 15.0.9 contents). Self-hosted Docker behind a local proxy and
+   Cloudflare Tunnel would work without counting hops if peers on loopback and private ranges were trusted. A
+   public proxy straight to origin would not, and for hosted platforms it is unknown until measured: none
+   documents the address its router connects from.
+
+**Follow-up for 16.0.x (proposed, 2026-12-18; opt-in, outside the 16.0.0 freeze).** Both stay generic: no
+per-vendor code.
+
+- **`TRUST_PROXY=private`** (gap 2): trust peers on loopback and private ranges (IPv4 RFC 1918, IPv6 ULA) and
+  walk `X-Forwarded-For` right to left, as the address-list mode does. The friendly name for the deferred
+  `loopback,uniquelocal`; it can be listed with addresses. It is the candidate default for a later major
+  release, with `legacy` as the escape hatch, once its observation notice shows what it would resolve on
+  real sites.
+- **One configurable client header** (gap 1), e.g. `TRUST_PROXY_CLIENT_HEADER=do-connecting-ip`: the operator
+  names the single-value header the platform sets, and Nightscout reads it only when the request's
+  immediate peer is trusted under `TRUST_PROXY`. Otherwise it is ignored. A missing, repeated or invalid
+  value falls back to the normal resolution and never to a caller-chosen address. This is the same shape as
+  nginx `real_ip_header` with `set_real_ip_from`, Caddy `client_ip_headers` with `trusted_proxies`, and
+  Envoy's custom-header original-IP detection. The platform table then gives the header name for each
+  platform (DO App Platform `do-connecting-ip`, Fly `Fly-Client-IP`, Cloudflare `CF-Connecting-IP`); the
+  code holds no vendor list.
+
+Each needs the matrix's one-request check on the platforms it is recommended for before a row moves from
+"verify" to a stated value.
 
 ## 7. Lab coverage
 
