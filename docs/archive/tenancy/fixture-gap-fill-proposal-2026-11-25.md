@@ -3,8 +3,8 @@
 *Draft for the maintainer, 2026-11-25. Capacity harness only; no product change. Builds on the Codex
 continuation work (`codex/c5-fixture-continuation-20261124`, pickup `e76f2b27d7`) and the fixture-clock
 finding (no clock shifting; the catch-up after restore is the honest model of a restarted deployment).
-Decisions it relies on: [fixture-attestation-witness](multitenancy-decisions.md#fixture-attestation-witness),
-[nominal-clinical-write-age](multitenancy-decisions.md#nominal-clinical-write-age).*
+Decisions it relies on: [fixture-attestation-witness](../../30-design/tenancy/multitenancy-decisions.md#fixture-attestation-witness),
+[nominal-clinical-write-age](../../30-design/tenancy/multitenancy-decisions.md#nominal-clinical-write-age).*
 
 ## Problem
 

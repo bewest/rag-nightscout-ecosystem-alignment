@@ -115,10 +115,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // Reconnect flood: restart realtime; every socket reconnects at once.
   let recovery = null;
-  if (project && process.env.SKIP_RECONNECT !== '1') {
+  // RESTART_CMD (contrast harness): a shell command that restarts the processes holding the sockets,
+  // in place of `docker compose restart realtime`.
+  if ((project || process.env.RESTART_CMD) && process.env.SKIP_RECONNECT !== '1') {
     const compose = ['compose', '-p', project, '--env-file', envFile, ...composeFiles.flatMap(f => ['-f', f])];
     const r0 = Date.now();
-    execFileSync('docker', [...compose, 'restart', 'realtime'], { stdio: 'ignore' });
+    if (process.env.RESTART_CMD) execFileSync('sh', ['-c', process.env.RESTART_CMD], { stdio: 'ignore' });
+    else execFileSync('docker', [...compose, 'restart', 'realtime'], { stdio: 'ignore' });
     const restartedMs = Date.now() - r0;
     // Phase 1, stock behaviour: socket.io-client reconnects by itself only after a transport loss, not
     // after a server-initiated disconnect (the stock browser adds no handler). Wait STOCK_WINDOW_MS.

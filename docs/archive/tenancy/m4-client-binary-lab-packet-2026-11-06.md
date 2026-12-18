@@ -39,7 +39,7 @@ Today's client evidence is **source-pinned synthetic replay**, not client execut
   (`:98`, `bin/nightscout.js multitenant api`) with two tenants in `direct-alias` resolution
   (`:45-47`) and selects the tenant with an explicit `Host` header (`:136-142`).
 - The November 2 draft PR body in this directory
-  (`../../30-design/tenancy/multitenant-draft-pr-body-2026-11-02.md`, a peer's file) carries only the M1–M3
+  (`multitenant-draft-pr-body-2026-11-02.md`, a peer's file, now in this directory) carries only the M1–M3
   "remains open" statements; the client-binary wording lives in R40/R41 and in the CRM
   READMEs, and in the live #8898 body the maintainer refreshed from R54, which is not in
   this repository.
