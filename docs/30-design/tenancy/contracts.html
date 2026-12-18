@@ -2391,6 +2391,8 @@
       
         
       
+        
+      
     
     
     
@@ -2523,8 +2525,6 @@
       
         
           
-        
-      
         
       
         
@@ -3235,34 +3235,6 @@
     
   
     From tenant-per-pod to multitenant: the adoption roadmap
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="multitenant-pr-mt-2026-12-17-DRAFT-body.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    multitenant pr mt 2026 12 17 DRAFT body
   
 
     
@@ -5562,15 +5534,19 @@
 
 
 <h1 id="multitenant-component-contracts">Multitenant component contracts<a class="headerlink" href="#multitenant-component-contracts" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-17 at <code>f7d74304a</code>.</em></p>
+<p><em>Living document, last changed 2026-12-18 at <code>63a70e3e5</code>.</em></p>
 <p><em>Under <a href="multitenancy-decisions.html#component-contracts">component-contracts</a> (maintainer, 2026-11-29). Each contract
 restates the rulings in force for one component as numbered clauses. Cite a contract and clause, for example </em><em>C2(5)</em><em>.
 Do not cite the rows it consolidates; they are kept in <a href="multitenancy-decisions.html">multitenancy-decisions.md</a> as
 history. A finding that the contract does not cover goes to the contracts owner, named in the round coordinator's
 handoff, and becomes an amendment to a clause. A lane never edits this file.</em></p>
 <p><em>Status: </em><em>C1–C8 ratified 2026-12-15 as the frozen design</em><em> (maintainer, <a href="exit-ratification-2026-12-14.html">E6 packet</a>, as
-recommended). A clause that misstates the code is a defect: report it to the contracts owner. Multitenant only unless a
-clause says otherwise; single-site MongoDB behaviour is unchanged. Each contract's </em><em>Limits</em><em> are stated limits of the PR.</em></p>
+recommended). The code they describe is </em><em>merged</em><em>: <code>official/dev</code> <code>8921ebaa2</code> (2026-12-18, #8989 and #8991–#8994),
+not yet released. 16.0.0 ships the multitenant roles as alpha/beta
+(<a href="../../../releases/cgm-remote-monitor-16.0.0/decisions.html">release decision</a>). A clause that misstates the code is a defect: report it to the contracts owner. Multitenant only unless a
+clause says otherwise; single-site MongoDB behaviour is unchanged except for the listed
+<a href="cut-plan.html#6-changes-a-single-site-notices">changes a single site notices</a>. Each contract's </em><em>Limits</em><em> are stated limits of the merged code.
+Open questions after the merge are listed in <a href="decisions-in-force.html#open-design-questions-2026-12-18">decisions in force</a>.</em></p>
 <p><em>Labels: </em><em>measured</em><em> or </em><em>reproduced</em><em> means a run; </em><em>read-derived</em><em> means from code or records.</em></p>
 <table>
 <thead>
@@ -5800,7 +5776,7 @@ clause says otherwise; single-site MongoDB behaviour is unchanged. Each contract
   <code>static-hash-ownership</code>, <code>tenant-live-add</code>, <code>api-tenant-cache-bounded-lru</code>, <code>boot-independent-of-tenants</code>; item (2) of
   <code>storage-machinery-removal</code>; <code>d6</code> (its transport is superseded).</li>
 <li><strong>Limits:</strong></li>
-<li>A revoked credential's open socket is closed at the next authorization recheck, within 45 s (recheck every 30 s, authorization valid for 1.5 times that: <code>protocol.js:28,144</code>). HTTP requests see a revocation at once. A single site never rechecks an open socket.</li>
+<li>A revoked credential's open socket is closed at the next authorization recheck, within 45 s (recheck every 30 s, authorization valid for 1.5 times that: <code>lib/server/realtime/protocol.js:28,155</code> at <code>official/dev</code> <code>8921ebaa2</code>). HTTP requests see a revocation at once. A single site never rechecks an open socket.</li>
 <li>Every HTTP request reads its credential's authority from PostgreSQL; there is no cache.</li>
 </ol>
 <h2 id="c3--storage-catalogue-invariants"><a id="c3-storage-catalogue"></a>C3 — Storage catalogue invariants<a class="headerlink" href="#c3--storage-catalogue-invariants" title="Permanent link">&para;</a></h2>
@@ -5849,12 +5825,16 @@ clause says otherwise; single-site MongoDB behaviour is unchanged. Each contract
    or parameter names the client or operator behaviour it serves; an addition of more than a few lines is put to the
    maintainer first. Retired machinery is not restored to make a test pass.
    <em>Amended 2026-12-07 (maintainer, SCHEMA-REDUCE rulings):</em> The database enforces keys, relations and NOT NULL. Value validation lives in the API (C4(4)) and is not repeated as CHECK constraints; structural CHECKs stay (key shape such as <code>octet_length(object_id)=12</code>, generation &gt; 0, seal-day invariants). Tables, views, functions and indexes with no behaviour found are removed: the lifecycle operations and clearance tables, <code>subject_policy</code> and its audit, the entries and treatments SQL views, <code>window_time_text</code>, and 13 unreached indexes (list in local <code>HANDOFF-SCHEMA-REDUCE-20261207.md</code> §5). Phase B found no reader for the pushnotify outbox columns (<code>receipt</code>, <code>cleared_at</code>, the heads' <code>blocked_until</code>) or the connector source history table (<code>tenant_connector_source_history</code>), and removed them.</li>
-<li><strong>Catalogue and migrations</strong> <em>(amended 2026-12-18, contracts owner; the maintainer's 2026-12-16 trigger fired when
-   PR-MT opened upstream as #8994 on 2026-12-17; baseline form from the 2026-12-07 SCHEMA-REDUCE rulings)</em>: the
-   baseline is squashed once, as <code>migrations/postgres/0001</code>–<code>0008</code>: one schema and one ledger, numbered plain SQL
-   files, one transaction each, including group roles and grants; no per-domain namespaces, catalogue digest pins or
-   JS-rendered migrations. Every schema change after it ships as a forward-only migration, numbered next and tested
-   from the previous catalogue; nothing is changed in place.</li>
+<li><strong>Catalogue and migrations</strong> <em>(amended 2026-12-18, contracts owner, applying the maintainer's ruling of 2026-12-16
+   (<a href="execution-log.html">execution log</a> row "Rulings 2026-12-16", item 2: in-place schema edits stop when PR-MT opens
+   upstream or an operator keeps a database). The trigger fired when #8994 opened on 2026-12-17, and #8994 merged to
+   <code>official/dev</code> as <code>8921ebaa2</code> on 2026-12-18. The baseline form comes from the 2026-12-07 SCHEMA-REDUCE rulings.)</em>
+   The baseline was squashed once, as <code>migrations/postgres/0001</code>–<code>0008</code>: one schema and one ledger, numbered plain SQL
+   files, one transaction each, including group roles and grants. It has no per-domain namespaces, catalogue digest
+   pins or JS-rendered migrations. Every later schema change ships as a forward-only migration, numbered next and
+   tested from the previous catalogue. Nothing is changed in place. From <code>8921ebaa2</code>, every file in <code>official/dev</code>'s
+   <code>migrations/postgres/</code> is fixed history: <code>0001</code>–<code>0010</code>, where <code>0009</code> is BF-262 and <code>0010</code> makes the migration role's
+   access to tenant activity read-only. The next change is <code>0011</code>, and no merged file is ever edited.</li>
 <li><strong>Fixtures</strong> are rebuilt per catalogue, not migrated.</li>
 <li>
 <p><strong>Per-write work (new, approved 2026-11-30, maintainer):</strong> a serving role's work for one write (pages read, rows

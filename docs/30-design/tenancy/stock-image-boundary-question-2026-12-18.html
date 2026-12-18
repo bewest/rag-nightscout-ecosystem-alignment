@@ -2391,6 +2391,8 @@
       
         
       
+        
+      
     
     
     
@@ -2523,8 +2525,6 @@
       
         
           
-        
-      
         
       
         
@@ -3100,34 +3100,6 @@
     
   
     From tenant-per-pod to multitenant: the adoption roadmap
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="multitenant-pr-mt-2026-12-17-DRAFT-body.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    multitenant pr mt 2026 12 17 DRAFT body
   
 
     
@@ -5566,7 +5538,7 @@
 <p class="admonition-title">Record</p>
 <p>Record as of 2026-12-18. A point-in-time document; it is not kept up to date.</p>
 </div>
-<p><em>Contributor-facing. Status: </em><em>decided 2026-12-17 (maintainer): option A.</em><em> Lanes STOCK-SERVING-CORE, STOCK-SERVING-DEPLOY and STOCK-SERVING-SHAKEOUT carry it out (local briefs under <code>artifacts/handoffs/</code>). One topic: the boundary between core
+<p><em>Contributor-facing. Status: </em><em>decided 2026-12-17 (maintainer): option A.</em><em> Lanes STOCK-SERVING-CORE, STOCK-SERVING-DEPLOY and STOCK-SERVING-SHAKEOUT carried it out (local briefs under <code>artifacts/handoffs/</code>); the core part merged with #8994 (<code>official/dev</code> <code>8921ebaa2</code>, 2026-12-18). One topic: the boundary between core
 (cgm-remote-monitor, its stock image) and nightscout-deploy for multitenant serving processes.</em></p>
 <h2 id="question">Question<a class="headerlink" href="#question" title="Permanent link">&para;</a></h2>
 <p>Should the stock image built from core's <code>Dockerfile</code> run every multitenant <strong>serving</strong> process, with
@@ -5575,7 +5547,7 @@ core before #8994 merges?</p>
 <h2 id="mechanism-read-derived-lane-stock-image-roles-is-reproducing-it">Mechanism (read-derived; lane STOCK-IMAGE-ROLES is reproducing it)<a class="headerlink" href="#mechanism-read-derived-lane-stock-image-roles-is-reproducing-it" title="Permanent link">&para;</a></h2>
 <p>Every kind, prepaid and paid run so far used the deploy overlay image
 (nightscout-deploy <code>bindings/compose/multitenant/Dockerfile</code>), never the stock image. The missing
-<code>migrations/</code> in the stock image (fixed on <code>claude/stock-image-migrations-20261218</code> @ <code>000ff674e</code>, not pushed)
+<code>migrations/</code> in the stock image (<code>claude/stock-image-migrations-20261218</code> @ <code>000ff674e</code>; merged, an ancestor of <code>official/dev</code> <code>8921ebaa2</code>)
 went unseen for that reason.</p>
 <table>
 <thead>

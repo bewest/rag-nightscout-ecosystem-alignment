@@ -990,7 +990,7 @@
   <span class="md-ellipsis">
     
   
-    How cgm-remote-monitor 16.0.0 was evaluated
+    How cgm-remote-monitor 16.0.0 was made and evaluated
   
 
     
@@ -1186,6 +1186,17 @@
     <span class="md-ellipsis">
       
         Reconciliation with the plan, 2026-12-16
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#maintainer-actions-after-the-series-merge-2026-12-18" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Maintainer actions after the series merge, 2026-12-18
       
     </span>
   </a>
@@ -2377,6 +2388,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#maintainer-actions-after-the-series-merge-2026-12-18" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Maintainer actions after the series merge, 2026-12-18
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2395,8 +2417,8 @@
 
 
 <h1 id="cgm-remote-monitor-1600--path-to-the-tag">cgm-remote-monitor 16.0.0 — path to the tag<a class="headerlink" href="#cgm-remote-monitor-1600--path-to-the-tag" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-17 at <code>206deffd7</code>.</em></p>
-<p><em>Contributor-facing, 2026-12-16. Reconciles the maintainers' v16 release plan (the README of the
+<p><em>Living document, last changed 2026-12-18 at <code>63a70e3e5</code>.</em></p>
+<p><em>Contributor-facing, 2026-12-16; candidate and items 1, 4, 5 updated 2026-12-18. Reconciles the maintainers' v16 release plan (the README of the
 private Nightscout release project, edited 2026-12-16) with these records, at Andy Low's request.
 The plan stays the working list; this page records what is done, what blocks the tag, what may
 join if it is ready, and what waits. Advisory identifiers, reports and disclosure stay in the
@@ -2419,7 +2441,7 @@ used here.</em></p>
 </tr>
 <tr>
 <td>Candidate</td>
-<td><code>official/dev</code>; see <a href="contents.html#candidate">contents</a> for the exact commit, size and suite run</td>
+<td><code>official/dev</code> <code>8921ebaa2</code> (2026-12-18), the merge of the multitenant series' last PR #8994; its tree equals the tested #8994 head <code>bfbe811da</code>. Items 1, 4 and 5 below run again on it; the <code>7c1ba8c08</code> figures in <a href="contents.html#candidate">contents</a> are not figures of this tree</td>
 </tr>
 <tr>
 <td>Staging</td>
@@ -2534,7 +2556,7 @@ record (plan §12). None is met by elapsed time on <code>dev</code>.</p>
 <tr>
 <td>1</td>
 <td><strong>Freeze the candidate tree.</strong> Re-run the full suite after any change; the staging merge's checks green</td>
-<td>full suite on the candidate (R29); #8824 checks passed on it</td>
+<td><strong>re-run on <code>8921ebaa2</code> (2026-12-18):</strong> the series merged after R29 (<code>7c1ba8c08</code>); #8994's head <code>fca0d0f1a</code> passed <code>test:all</code> and the series was rolled onto later <code>dev</code> heads, but no full suite, CI record or #8824 check is recorded for <code>8921ebaa2</code></td>
 <td>12</td>
 </tr>
 <tr>
@@ -2552,13 +2574,13 @@ record (plan §12). None is met by elapsed time on <code>dev</code>.</p>
 <tr>
 <td>4</td>
 <td><strong>Image</strong>: the candidate's <code>dev</code> image and both platform digests recorded; the pruned image starts and serves an authenticated report</td>
-<td>met on <code>7c1ba8c08</code>: digests recorded in contents; the image starts, reports 16.0.0, refuses unauthenticated reads under <code>denied</code> and serves an authenticated report's data (<a href="../../docs/30-design/remedial/rc-16.0.0-integration-record.html#r30---image-and-database-rehearsal-on-7c1ba8c08-2026-12-17">R30</a>); re-check on the final candidate if it moves</td>
+<td><strong>re-run on <code>8921ebaa2</code> (2026-12-18):</strong> the series changes the image's start path (the stock image now runs the multitenant roles too); met earlier on <code>7c1ba8c08</code>: digests recorded in contents; the image starts, reports 16.0.0, refuses unauthenticated reads under <code>denied</code> and serves an authenticated report's data (<a href="../../docs/30-design/remedial/rc-16.0.0-integration-record.html#r30---image-and-database-rehearsal-on-7c1ba8c08-2026-12-17">R30</a>); re-check on the final candidate if it moves</td>
 <td>8, 12</td>
 </tr>
 <tr>
 <td>5</td>
 <td><strong>Database upgrade and rollback rehearsal</strong> on disposable copies: empty install, existing 5.0 and 6.0 data, app-only upgrade, the Compose 5.0 to 6.0 step; application rollback separate from database recovery</td>
-<td>partial: <code>tools/rehearse-database-upgrade.py</code> passed by hand on <code>7c1ba8c08</code> (standalone 5.0.32 to 8.0.29, backup restore on 5.0 and 8.0, synthetic data; <a href="../../docs/30-design/remedial/rc-16.0.0-integration-record.html#r30---image-and-database-rehearsal-on-7c1ba8c08-2026-12-17">R30</a>). Open: empty install, app-only upgrade from the v15.0.9 image, application rollback to v15.0.9 on upgraded data, the Compose 5.0 to 6.0 step</td>
+<td><strong>re-run on <code>8921ebaa2</code> (2026-12-18)</strong>; partial on <code>7c1ba8c08</code>: <code>tools/rehearse-database-upgrade.py</code> passed by hand on <code>7c1ba8c08</code> (standalone 5.0.32 to 8.0.29, backup restore on 5.0 and 8.0, synthetic data; <a href="../../docs/30-design/remedial/rc-16.0.0-integration-record.html#r30---image-and-database-rehearsal-on-7c1ba8c08-2026-12-17">R30</a>). Open: empty install, app-only upgrade from the v15.0.9 image, application rollback to v15.0.9 on upgraded data, the Compose 5.0 to 6.0 step</td>
 <td>10</td>
 </tr>
 <tr>
@@ -2660,11 +2682,11 @@ record (plan §12). None is met by elapsed time on <code>dev</code>.</p>
 <tbody>
 <tr>
 <td>PR-D, one write contract for API v1, v3 and sockets</td>
-<td>16.1.0 (plan §4), after migration guidance with real client formats</td>
+<td><em>Superseded 2026-12-18 (<a href="decisions.html">decision</a>): joins 16.0.0 with the stack.</em> Was 16.1.0 (plan §4), after migration guidance with real client formats</td>
 </tr>
 <tr>
 <td>Multitenant roles (#8898)</td>
-<td>outside 16.0.0 (plan §3); tracked in <code>docs/30-design/tenancy/</code></td>
+<td><em>Superseded 2026-12-18 (<a href="decisions.html">decision</a>): the series A → D → E → F → PR-MT joins 16.0.0, multitenant roles described as alpha/beta; BF-263 after the release. Merged 2026-12-18 as #8989, #8991, #8992, #8993 and #8994 (<code>8921ebaa2</code>); #8898 (the pile) is still open, to be closed with links by the maintainer.</em> Was outside 16.0.0 (plan §3); tracked in <code>docs/30-design/tenancy/</code></td>
 </tr>
 <tr>
 <td>BF-248 for a tied group larger than the requested page</td>
@@ -2748,6 +2770,33 @@ record (plan §12). None is met by elapsed time on <code>dev</code>.</p>
 <td>Candidate</td>
 <td>these records name a candidate commit; the plan holds #8824 for sign-off at <code>dev</code></td>
 <td>same intent; the candidate is the <code>dev</code> commit tested</td>
+</tr>
+</tbody>
+</table>
+<h2 id="maintainer-actions-after-the-series-merge-2026-12-18">Maintainer actions after the series merge, 2026-12-18<a class="headerlink" href="#maintainer-actions-after-the-series-merge-2026-12-18" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Re-run items 1, 4 and 5 on <code>official/dev</code> <code>8921ebaa2</code>: full suite, image and both digests, the database upgrade and rollback rehearsal</td>
+<td>this page; record in the <a href="../../docs/30-design/remedial/rc-16.0.0-integration-record.html">integration record</a></td>
+</tr>
+<tr>
+<td>Update the private release plan §3 and §4, which still place PR-D and multitenant later</td>
+<td>the private release project README</td>
+</tr>
+<tr>
+<td>Rebase the item 5a docs branch (<code>docs/v16-theme-guidance</code>) on <code>8921ebaa2</code>; merging it moves the candidate again</td>
+<td>item 5a</td>
+</tr>
+<tr>
+<td>Close #8898 (the pile) with links to the five PRs and the equivalence record (<a href="../../docs/30-design/tenancy/contracts.html#c7-round-process">C7(12)</a>)</td>
+<td>a draft comment is in the local handoffs, <code>PR-COMMENT-8898-close-DRAFT-20261218.md</code>; it is not posted</td>
 </tr>
 </tbody>
 </table>

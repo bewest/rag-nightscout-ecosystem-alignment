@@ -2391,6 +2391,8 @@
       
         
       
+        
+      
     
     
     
@@ -2523,8 +2525,6 @@
       
         
           
-        
-      
         
       
         
@@ -3252,34 +3252,6 @@
     
   
     From tenant-per-pod to multitenant: the adoption roadmap
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="multitenant-pr-mt-2026-12-17-DRAFT-body.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    multitenant pr mt 2026 12 17 DRAFT body
   
 
     
@@ -5596,11 +5568,11 @@
 
 
 <h1 id="sql-migrations-and-tenant-recovery-architecture">SQL, migrations and tenant recovery architecture<a class="headerlink" href="#sql-migrations-and-tenant-recovery-architecture" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-17 at <code>69f424ae7</code>.</em></p>
-<p><em>Living contributor reference. The storage design is read-derived from the <a href="contracts.html">component contracts</a> at alignment <code>ffaaf008c6</code> (2026-11-30). The table names below were checked against <code>migrations/postgres/</code> on PR-MT #8994 (<code>claude/cut-pr-mt-20261217</code> @ <code>5e4019ebf</code>). <a href="../../00-overview/PROGRAMME-STATUS.html">Programme status</a> owns qualification.</em></p>
+<p><em>Living document, last changed 2026-12-18 at <code>63a70e3e5</code>.</em></p>
+<p><em>Living contributor reference. The storage design is read-derived from the <a href="contracts.html">component contracts</a> at alignment <code>ffaaf008c6</code> (2026-11-30). The table names below were checked against <code>migrations/postgres/</code> on PR-MT #8994 (<code>claude/cut-pr-mt-20261217</code> @ <code>5e4019ebf</code>), merged to <code>official/dev</code> as <code>8921ebaa2</code> (2026-12-18). <a href="../../00-overview/PROGRAMME-STATUS.html">Programme status</a> owns qualification.</em></p>
 <p>Start with <a href="runtime-topology.html">How multitenant Nightscout works</a> for the path from an upload to a follower. This reference covers the PostgreSQL rows each component can read or write, which state survives a tenant restore, and when a catalogue change takes effect. The <a href="../../../site/pages/multitenant-database-design.html">database and component ownership page</a> renders the ownership tables and diagrams.</p>
 <h2 id="supported-database-ownership-contract">Supported database ownership contract<a class="headerlink" href="#supported-database-ownership-contract" title="Permanent link">&para;</a></h2>
-<p>Nightscout owns one PostgreSQL schema, <code>nightscout</code>, created by numbered plain SQL migrations (<code>migrations/postgres/0001</code>–<code>0008</code> is the baseline). Several trusted application processes share it. Each clinical writer goes through the tenant-aware API. Provisioning, migration and lifecycle tools use separate contracts and scoped credentials. External direct SQL writes are unsupported. Single-site Nightscout keeps its MongoDB store. <a href="contracts.html#c2-evaluator-realtime">C2(1,4)</a> · <a href="contracts.html#c6-isolation">C6(1–7)</a></p>
+<p>Nightscout owns one PostgreSQL schema, <code>nightscout</code>, created by numbered plain SQL migrations (<code>migrations/postgres/0001</code>–<code>0008</code> is the baseline; <code>official/dev</code> <code>8921ebaa2</code> adds the forward migrations <code>0009</code> and <code>0010</code>, and no merged file is edited, <a href="contracts.html#c3-storage-catalogue">C3(7)</a>). Several trusted application processes share it. Each clinical writer goes through the tenant-aware API. Provisioning, migration and lifecycle tools use separate contracts and scoped credentials. External direct SQL writes are unsupported. Single-site Nightscout keeps its MongoDB store. <a href="contracts.html#c2-evaluator-realtime">C2(1,4)</a> · <a href="contracts.html#c6-isolation">C6(1–7)</a></p>
 <h2 id="logical-api-workers-and-admission">Logical API, workers and admission<a class="headerlink" href="#logical-api-workers-and-admission" title="Permanent link">&para;</a></h2>
 <p>The public API handles REST and forwarded socket writes, applying the caller's authority to the tenant resolved from the request. A write commits clinical rows, the history clock and pending evaluator work together. After commit the API wakes the evaluator and sends a clock-changed hint to the tenant's realtime owner. A lost hint leaves the committed state available to the evaluator's recovery sweep and realtime's periodic clock check. <a href="contracts.html#c2-evaluator-realtime">C2(1–5)</a> · <a href="contracts.html#c4-record-identity-writes">C4(5–6)</a></p>
 <p>A clinical transaction binds one tenant. Forced row-level security (RLS) limits which rows its login can see or change. An unbound clinical read returns no tenant data. Serving roles use non-owner logins without RLS bypass. Realtime inherits a read-only window role, which can read the tenant's clinical data, profile and settings. Realtime builds a frame from that window as soon as it reads the committed change. The evaluator records completion separately and delivers eligible alarms through its notification handoff. <a href="contracts.html#c6-isolation">C6(1–3)</a> · <a href="contracts.html#c2-evaluator-realtime">C2(5–8)</a></p>

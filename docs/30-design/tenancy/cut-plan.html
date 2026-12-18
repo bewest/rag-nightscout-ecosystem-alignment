@@ -2391,6 +2391,8 @@
       
         
       
+        
+      
     
     
     
@@ -2523,8 +2525,6 @@
       
         
           
-        
-      
         
       
         
@@ -3068,10 +3068,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#the-series-as-opened" class="md-nav__link">
+  <a href="#the-series-as-opened-and-merged" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The series as opened
+        The series as opened and merged
       
     </span>
   </a>
@@ -3374,34 +3374,6 @@
     
   
     From tenant-per-pod to multitenant: the adoption roadmap
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="multitenant-pr-mt-2026-12-17-DRAFT-body.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    multitenant pr mt 2026 12 17 DRAFT body
   
 
     
@@ -5596,10 +5568,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#the-series-as-opened" class="md-nav__link">
+  <a href="#the-series-as-opened-and-merged" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The series as opened
+        The series as opened and merged
       
     </span>
   </a>
@@ -5840,12 +5812,12 @@
 
 
 <h1 id="cut-plan-the-pr-series-from-the-multitenant-pile-to-officialdev">Cut plan: the PR series from the multitenant pile to <code>official/dev</code><a class="headerlink" href="#cut-plan-the-pr-series-from-the-multitenant-pile-to-officialdev" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-17 at <code>9e9b7145a</code>.</em></p>
+<p><em>Living document, last changed 2026-12-18 at <code>59d20cad6</code>.</em></p>
 <p><em>Contributor-facing plan, 2026-12-05. Lane CUT-PLAN (session -a8), under
 <a href="contracts.html#c7-round-process">C7(12)</a> and the execution-log row "Ruling, cut method and PR series shape (2026-12-05)"
 (alignment <code>22caf3b680</code>). Replaces the UPSTREAM-PLAN-H notes (stood down 2026-12-02). A plan for the maintainer, not a
 ruling: every recommendation below waits for the decisions in <a href="#8-decisions-for-the-maintainer">section 8</a>.</em></p>
-<p><em>Status: </em><em>executed; the series is open upstream.</em><em> The plan below is the record of how it was cut.</em></p>
+<p><em>Status: </em><em>executed; the series is merged to <code>official/dev</code> (2026-12-18, <code>8921ebaa2</code>), not released.</em><em> The plan below is the record of how it was cut.</em></p>
 <p><em>Sources: pile core <code>claude/freeze-20261205</code> @ <code>0918c35bc</code> (FREEZE-EXIT has not moved it), <code>official/dev</code> @ <code>79144cbd0</code>
 (<code>git ls-remote official refs/heads/dev</code>), deploy <code>b2c8b88</code> (not read: nothing in the cut changes it). Labels:
 </em><em>measured</em><em> (a run of mine, named), </em><em>reproduced</em><em>, </em><em>read-derived</em><em> (from code at <code>0918c35bc</code>). Inventory sub-tables
@@ -5854,10 +5826,15 @@ were produced by two Sonnet helpers from <code>git diff</code> and <code>require
 still <code>79144cbd0</code>): section 1 re-measured; X-1, X-2, the schema reduction and M-1..M-9 recorded as done or decided;
 section 6 re-read against the candidate. Sections 2 and 3 keep their <code>0918c35bc</code> measurements, with notes where X-2
 moved them; the S0 projection re-measures section 2.</em></p>
-<h2 id="the-series-as-opened">The series as opened<a class="headerlink" href="#the-series-as-opened" title="Permanent link">&para;</a></h2>
+<h2 id="the-series-as-opened-and-merged">The series as opened and merged<a class="headerlink" href="#the-series-as-opened-and-merged" title="Permanent link">&para;</a></h2>
 <p>Matched by branch with <code>gh pr view &lt;n&gt; --json headRefName,baseRefName,state</code>; heads from <code>git ls-remote official</code>
-(2026-12-18). GitHub stack 8995 places the 16.0.0 release PR #8824 (<code>dev</code> → <code>master</code>) beneath slice A; it is not a
-slice. The series' final tree is PR-MT's.</p>
+(2026-12-18). GitHub stack 8998 held exactly the five slices, A at position 1 to PR-MT at 5, with base <code>dev</code> at
+<code>87128c87e</code> (<code>gh api repos/nightscout/cgm-remote-monitor/pulls/&lt;n&gt;</code> <code>.stack</code>, 2026-12-18); the release PR #8824
+(<code>dev</code> → <code>master</code>) is in no stack (the earlier stack 8995 had it beneath slice A). The series' final tree is PR-MT's.</p>
+<p><strong>Merged 2026-12-18 as one GitHub stack, 19:02:37Z to 19:02:41Z</strong> (<code>gh pr view &lt;n&gt; --json state,mergedAt,mergeCommit</code>,
+2026-12-18). The merges are one first-parent chain on <code>dev</code>, in stack order. <code>official/dev</code> is <code>8921ebaa2</code>
+(<code>git rev-parse --short=9 official/dev</code>); its tree <code>252f01a32</code> equals the tree of the tested PR-MT head <code>bfbe811da</code>
+(<code>git rev-parse &lt;commit&gt;^{tree}</code>). The columns "base" and "head" below are as opened, then the head at merge.</p>
 <table>
 <thead>
 <tr>
@@ -5866,7 +5843,8 @@ slice. The series' final tree is PR-MT's.</p>
 <th>official branch</th>
 <th>base</th>
 <th>state</th>
-<th>head</th>
+<th>head at merge</th>
+<th>merge commit</th>
 </tr>
 </thead>
 <tbody>
@@ -5875,48 +5853,54 @@ slice. The series' final tree is PR-MT's.</p>
 <td>#8989</td>
 <td><code>claude/cut-a-20261217</code></td>
 <td><code>dev</code></td>
-<td>open</td>
-<td><code>da2e3919c</code></td>
+<td>merged</td>
+<td><code>3d145834e</code></td>
+<td><code>ef3e6a7a4</code></td>
 </tr>
 <tr>
 <td>PR-D one clinical write contract</td>
 <td>#8991</td>
 <td><code>claude/cut-d-20261217</code></td>
 <td>A</td>
-<td>open</td>
-<td><code>c09aa9ecf</code></td>
+<td>merged</td>
+<td><code>c781392eb</code></td>
+<td><code>e294caf48</code></td>
 </tr>
 <tr>
 <td>PR-E storage port seam</td>
 <td>#8992</td>
 <td><code>claude/cut-e-20261217</code></td>
 <td>D</td>
-<td>open</td>
-<td><code>5938971c4</code></td>
+<td>merged</td>
+<td><code>0a934327b</code></td>
+<td><code>351af752d</code></td>
 </tr>
 <tr>
 <td>PR-F optional single-site OIDC</td>
 <td>#8993</td>
 <td><code>claude/cut-f-20261217</code></td>
 <td>E</td>
-<td>open</td>
-<td><code>c6f91c9ba</code></td>
+<td>merged</td>
+<td><code>e24686391</code></td>
+<td><code>17738c545</code></td>
 </tr>
 <tr>
 <td>PR-G test tiers</td>
 <td>#8990</td>
 <td><code>claude/cut-g-20261217</code></td>
 <td><code>dev</code></td>
-<td>merged</td>
+<td>merged (earlier, with the 16.0.0 train)</td>
 <td><code>6a207f207</code></td>
+<td><code>7134dadf6</code></td>
 </tr>
 <tr>
 <td>PR-MT multitenant roles on PostgreSQL</td>
 <td>#8994</td>
 <td><code>claude/cut-pr-mt-20261217</code></td>
 <td>F</td>
-<td>open</td>
-<td><code>5e4019ebf</code></td>
+<td>merged</td>
+<td><code>bfbe811da</code></td>
+<td><code>8921ebaa2</code></td>
 </tr>
 <tr>
 <td>PR-B, PR-C, PR-H</td>
@@ -5925,12 +5909,16 @@ slice. The series' final tree is PR-MT's.</p>
 <td>—</td>
 <td>left the series: their pieces reached <code>dev</code> through the 16.0.0 train</td>
 <td>—</td>
+<td>—</td>
 </tr>
 </tbody>
 </table>
+<p>Heads as first opened (2026-12-18 morning, before the two merge-forwards of <code>dev</code>): A <code>da2e3919c</code>, D <code>c09aa9ecf</code>, E
+<code>5938971c4</code>, F <code>c6f91c9ba</code>, PR-MT <code>5e4019ebf</code>. Merged is not released: no 16.0.0 tag exists; the series reaches
+operators with that release (decision in <a href="../../../releases/cgm-remote-monitor-16.0.0/decisions.html">16.0.0 decisions</a>).
+Item <code>PR-MT-DELIVERY</code> in the queue holds the series' state.</p>
 <p>PR-MT also carries the core change of the <a href="contracts.html#c7-12-serving-image">serving image</a> rule (option A: <code>ui</code> and
-<code>socket-edge</code> as core roles, the migration loader's default). #8898 remains the pile, closed with links once the series
-reaches equivalence (<a href="contracts.html#c7-round-process">C7(12)</a>).</p>
+<code>socket-edge</code> as core roles, the migration loader's default). #8898 remains the pile, to be closed with links to the five merged PRs and the equivalence record (<code>HANDOFF-EQUIVALENCE-20261217.md</code>, local; <a href="contracts.html#c7-round-process">C7(12)</a>); the closing comment is a draft until the maintainer posts it.</p>
 <h2 id="1-scale-of-the-pile-measured-git-diff---numstat-79144cbd0-79a96ca3a-2026-12-14">1. Scale of the pile (measured, <code>git diff --numstat 79144cbd0 79a96ca3a</code>, 2026-12-14)<a class="headerlink" href="#1-scale-of-the-pile-measured-git-diff---numstat-79144cbd0-79a96ca3a-2026-12-14" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

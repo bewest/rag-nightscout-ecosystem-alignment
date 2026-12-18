@@ -2414,7 +2414,7 @@
 
 
 <h1 id="roadmap-for-cgm-remote-monitor">Roadmap for cgm-remote-monitor<a class="headerlink" href="#roadmap-for-cgm-remote-monitor" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-18 at <code>3c8a28f8d</code>.</em></p>
+<p><em>Living document, last changed 2026-12-18 at <code>7949d9c0e</code>.</em></p>
 <p><em>Contributor guide, updated 2026-12-18. Use this page for work order,
 <a href="PROGRAMME-STATUS.html">programme status</a> for the current state and
 <a href="NEEDS-A-HUMAN.html">review routing</a> for decisions.</em></p>
@@ -2473,6 +2473,34 @@ predecessor. Higher waves follow their latest open predecessor.</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>BFQ-264</code></td>
+<td>BF-264 - records 15.0.9 accepted are refused by 16.0.0: decide the migration pat</td>
+<td><code>needs-decision</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>BFQ-265</code></td>
+<td>BF-265 - the treatments partial-refusal warning names WRITE_VALIDATION for a cli</td>
+<td><code>not-started</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>BFQ-266</code></td>
+<td>BF-266 - OIDC_FALLBACK_ROLES accepts admin-level roles with no refusal or warnin</td>
+<td><code>not-started</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>BFQ-267</code></td>
+<td>BF-267 - single-site OIDC hardening: secrets copied into extended settings, no r</td>
+<td><code>not-started</code></td>
+<td>&mdash;</td>
+</tr>
 <tr>
 <td style="text-align: right;">1</td>
 <td><code>MOD-UNITS-CANONICAL</code></td>
@@ -2569,14 +2597,13 @@ predecessor. Higher waves follow their latest open predecessor.</p>
 <!-- END GENERATED: road-release-train -->
 
 <h2 id="3-multitenant">3. Multitenant<a class="headerlink" href="#3-multitenant" title="Permanent link">&para;</a></h2>
-<p>Multitenant development proceeds independently of the 16.0.0 release. Use the
+<p>Multitenant roles ship in 16.0.0 as alpha/beta (maintainer, 2026-12-18). Use the
 <a href="../30-design/tenancy/contracts.html">component contracts</a> for current rules and the
 <a href="../30-design/tenancy/decisions-in-force.html">decisions in force</a> for role ownership,
 writer-driven updates, storage and restore policy. The <a href="../30-design/tenancy/execution-log.html">execution log</a>
 identifies which changes joined each candidate and what its tests measured. The work is now the
-PR series #8995 (#8824 to #8994), with the stock core image running every serving process
-(decision option A, 2026-12-17). The path is STOCK-SERVING-DEPLOY, a prepaid 200-tenant shake-out
-and a paid 3k confirm; the 5k to 10k benchmark is tracked separately.</p>
+PR series #8989, #8991, #8992, #8993 and #8994, merged to <code>dev</code> on 2026-12-18 (<code>8921ebaa2</code>, not released), with the stock core image
+running every serving process (decision option A, 2026-12-17). Next: BF-263 after the release; the 5k to 10k benchmark is tracked separately.</p>
 <p>For a capacity claim, match the application, deployment and harness to the run,
 then read its workload, completed interval, connector results and recovery evidence.
 A passing point applies to that configuration. The <a href="../30-design/tenancy/execution-log.html">multitenant execution log</a>
@@ -2611,15 +2638,50 @@ remaining admission criteria.</p>
 </tr>
 <tr>
 <td style="text-align: right;">1</td>
-<td><code>BFQ-262</code></td>
-<td>BF-262 - the multitenant page server renders each tenant's pages with that tenan</td>
-<td><code>ready-to-push</code></td>
+<td><code>BFQ-263</code></td>
+<td>BF-263 - the multitenant API delays the next sign-in after a failed one, as a si</td>
+<td><code>in-progress</code></td>
 <td>&mdash;</td>
 </tr>
 <tr>
 <td style="text-align: right;">1</td>
-<td><code>BFQ-263</code></td>
-<td>BF-263 - the multitenant API delays the next sign-in after a failed one, as a si</td>
+<td><code>BFQ-268</code></td>
+<td>BF-268 - the multitenant admin plane has no credential and no Host check</td>
+<td><code>needs-decision</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>BFQ-269</code></td>
+<td>BF-269 - the multitenant internal listener is unauthenticated in HTTP mode and t</td>
+<td><code>needs-decision</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>BFQ-270</code></td>
+<td>BF-270 - database backstops missing for evaluator and realtime policies and for</td>
+<td><code>not-started</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>BFQ-271</code></td>
+<td>BF-271 - API-secret verifiers are unsalted fast hashes</td>
+<td><code>not-started</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>BFQ-272</code></td>
+<td>BF-272 - TRUST_PROXY=true and hop counts are accepted in a multitenant role</td>
+<td><code>not-started</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>BFQ-273</code></td>
+<td>BF-273 - multitenant hardening notes, low and informational (status limit key, r</td>
 <td><code>not-started</code></td>
 <td>&mdash;</td>
 </tr>
@@ -2761,13 +2823,6 @@ remaining admission criteria.</p>
 <td><code>PERF-IMAGE-DIGEST-CACHE</code></td>
 <td>Remote and capacity run bundles reference image exports by digest instead of sav</td>
 <td><code>not-started</code></td>
-<td>&mdash;</td>
-</tr>
-<tr>
-<td style="text-align: right;">1</td>
-<td><code>PR-MT-DELIVERY</code></td>
-<td>PR-MT delivery - the multitenant pull request #8994 from stock-image serving to</td>
-<td><code>in-progress</code></td>
 <td>&mdash;</td>
 </tr>
 <tr>

@@ -2391,6 +2391,8 @@
       
         
       
+        
+      
     
     
     
@@ -2774,8 +2776,6 @@
       
         
           
-        
-      
         
       
         
@@ -4753,7 +4753,7 @@
 
 
 <h1 id="trust_proxy-deployment-matrix"><code>TRUST_PROXY</code> deployment matrix<a class="headerlink" href="#trust_proxy-deployment-matrix" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-10-02 at <code>79cbc140c</code>.</em></p>
+<p><em>Living document, last changed 2026-12-18 at <code>40704f6f5</code>.</em></p>
 <p><em>Contributor-facing. Living document; status dated 2026-10-02. Code anchors: §1 and the self-hosted rows
 were reproduced on <code>bf2/auth-delay-dev-order</code> at <code>f6f361b1</code> (<code>lib/server/client-ip.js</code>,
 <code>lib/authorization/delaylist.js</code>, <code>lib/authorization/index.js</code> <code>resolve()</code>), the fix branch for
@@ -5578,7 +5578,32 @@ The test itself puts one <code>AUTH_FAIL_DELAY</code> on the phone's address and
 <li><strong>Platform client headers are not readable</strong> in explicit modes (DO App Platform's <code>do-connecting-ip</code>,
    Fly's <code>Fly-Client-IP</code>, Cloudflare's <code>CF-Connecting-IP</code>). On DO App Platform, if the support doc is right, no
    value gives a per-client address.</li>
+<li><strong>No keyword for "the proxy is on a private network".</strong> Express's subnet aliases (<code>loopback</code>, <code>linklocal</code>,
+   <code>uniquelocal</code>) are refused at startup; accepting them was deferred to a later release (maintainer,
+   2026-09-23, recorded with #8754 and in the 15.0.9 contents). Self-hosted Docker behind a local proxy and
+   Cloudflare Tunnel would work without counting hops if peers on loopback and private ranges were trusted. A
+   public proxy straight to origin would not, and for hosted platforms it is unknown until measured: none
+   documents the address its router connects from.</li>
 </ol>
+<p><strong>Follow-up for 16.0.x (proposed, 2026-12-18; opt-in, outside the 16.0.0 freeze).</strong> Both stay generic: no
+per-vendor code.</p>
+<ul>
+<li><strong><code>TRUST_PROXY=private</code></strong> (gap 2): trust peers on loopback and private ranges (IPv4 RFC 1918, IPv6 ULA) and
+  walk <code>X-Forwarded-For</code> right to left, as the address-list mode does. The friendly name for the deferred
+  <code>loopback,uniquelocal</code>; it can be listed with addresses. It is the candidate default for a later major
+  release, with <code>legacy</code> as the escape hatch, once its observation notice shows what it would resolve on
+  real sites.</li>
+<li><strong>One configurable client header</strong> (gap 1), e.g. <code>TRUST_PROXY_CLIENT_HEADER=do-connecting-ip</code>: the operator
+  names the single-value header the platform sets, and Nightscout reads it only when the request's
+  immediate peer is trusted under <code>TRUST_PROXY</code>. Otherwise it is ignored. A missing, repeated or invalid
+  value falls back to the normal resolution and never to a caller-chosen address. This is the same shape as
+  nginx <code>real_ip_header</code> with <code>set_real_ip_from</code>, Caddy <code>client_ip_headers</code> with <code>trusted_proxies</code>, and
+  Envoy's custom-header original-IP detection. The platform table then gives the header name for each
+  platform (DO App Platform <code>do-connecting-ip</code>, Fly <code>Fly-Client-IP</code>, Cloudflare <code>CF-Connecting-IP</code>); the
+  code holds no vendor list.</li>
+</ul>
+<p>Each needs the matrix's one-request check on the platforms it is recommended for before a row moves from
+"verify" to a stated value.</p>
 <h2 id="7-lab-coverage">7. Lab coverage<a class="headerlink" href="#7-lab-coverage" title="Permanent link">&para;</a></h2>
 <p>Measured 2026-09-24 (<a href="../../../tools/lab/proxy-trust/index.html">lab README</a>, results in
 <code>tools/lab/proxy-trust/results/</code>):</p>

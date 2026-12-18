@@ -2393,6 +2393,8 @@
       
         
       
+        
+      
     
     
     
@@ -3418,6 +3420,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../single-site-replicas-proposal-2026-12-18.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running one single-tenant site as parallel replicas: census of per-process state
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../v4-surface-and-nocturne-2026-10-26.html" class="md-nav__link">
         
   
@@ -3539,7 +3569,7 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_24_13_34" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_24_13_35" checked>
         
           
           <div class="md-nav__link md-nav__container">
@@ -3561,14 +3591,14 @@
             </a>
             
               
-              <label class="md-nav__link " for="__nav_5_24_13_34" id="__nav_5_24_13_34_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_5_24_13_35" id="__nav_5_24_13_35_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_5_24_13_34_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_5_24_13_34">
+        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_5_24_13_35_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_24_13_35">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4027,8 +4057,6 @@
       
         
           
-        
-      
         
       
         
@@ -6025,14 +6053,14 @@
 
 
 <h1 id="draft-out-of-scope-for-the-osaid-review-cgm-remote-monitor-project">DRAFT: out of scope for the osaid-review cgm-remote-monitor project<a class="headerlink" href="#draft-out-of-scope-for-the-osaid-review-cgm-remote-monitor-project" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-08 at <code>75873ec9c</code>.</em></p>
+<p><em>Living document, last changed 2026-12-18 at <code>c4e52baa7</code>.</em></p>
 <p><em>Contributor-facing, 2026-12-08, revision 2, read-derived unless marked verified.</em></p>
 <h2 id="multitenant-harnesses-not-now">Multitenant harnesses: not now<a class="headerlink" href="#multitenant-harnesses-not-now" title="Permanent link">&para;</a></h2>
 <p><code>tools/mt-bench/*</code>, <code>tools/lab/multitenant-rest-preview/</code> and <code>tools/review/freeze-suite.sh</code> stay out.</p>
 <ul>
-<li>The upstream plan is deferred until the multitenant requirements are evidenced (alignment
+<li><em>(Superseded 2026-12-18: the multitenant series merged to <code>dev</code> for 16.0.0 as alpha/beta roles, <a href="../../../../releases/cgm-remote-monitor-16.0.0/decisions.html">decision</a>; the harnesses below stay out for the reason given in the next bullet.)</em> The upstream plan was deferred until the multitenant requirements are evidenced (alignment
   <code>b1a3d51a24</code>, 2026-12-02).</li>
-<li>Multitenant work stays out of releases until a release ships a multitenant role (AGENTS.md §2).
+<li><em>(Superseded 2026-12-18: 16.0.0 ships the multitenant roles as alpha/beta; release-facing items now go in <code>releases/cgm-remote-monitor-16.0.0/</code>, AGENTS.md §2.)</em> Multitenant work stayed out of releases until a release shipped a multitenant role.
   A PR-testing service for <code>nightscout/cgm-remote-monitor</code> tests what operators install.</li>
 <li>Whole-system multitenant runs belong on the Kubernetes test venue, not GitHub-hosted runners
   (tenancy contract C7(4)).</li>

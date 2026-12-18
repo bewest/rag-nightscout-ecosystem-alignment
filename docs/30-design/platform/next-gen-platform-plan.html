@@ -2393,6 +2393,8 @@
       
         
       
+        
+      
     
     
     
@@ -3444,6 +3446,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#1b-after-the-series-merge-2026-12-18" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1b. After the series merge (2026-12-18)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#1a-priority-and-merge-order-2026-10-29" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3517,6 +3530,34 @@
     
   
     Release allocation: what goes in 16.0.0, what follows, and in what order
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="single-site-replicas-proposal-2026-12-18.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running one single-tenant site as parallel replicas: census of per-process state
   
 
     
@@ -3845,8 +3886,6 @@
       
         
           
-        
-      
         
       
         
@@ -5865,6 +5904,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#1b-after-the-series-merge-2026-12-18" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1b. After the series merge (2026-12-18)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#1a-priority-and-merge-order-2026-10-29" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5904,7 +5954,7 @@
 
 
 <h1 id="next-gen-platform-one-write-path-four-tracks">Next-gen platform: one write path, four tracks<a class="headerlink" href="#next-gen-platform-one-write-path-four-tracks" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-17 at <code>69f424ae7</code>.</em></p>
+<p><em>Living document, last changed 2026-12-18 at <code>28585573c</code>.</em></p>
 <p><em>Contributor-facing living plan. The multitenant architecture is read-derived from the November 30 <a href="../tenancy/contracts.html">component contracts</a>. <a href="../../00-overview/PROGRAMME-STATUS.html">Programme status</a> owns current qualification and the <a href="../../../releases/cgm-remote-monitor-16.0.0/contents.html">16.0.0 release record</a> owns that release’s scope. Each measurement below retains its recorded source and workload.</em></p>
 <p>The interactive version, with the dependency map, is the site page <a href="../../../site/pages/nightscout-next-gen-platform.html">nightscout-next-gen-platform.html</a>.</p>
 <p>The platform tracks span the 16.0.0 single-tenant release and subsequent development:</p>
@@ -6046,10 +6096,47 @@ miss rolls to 16.1.0, or to 17.0.0 if it changes a default.
   - The write rule (ID-Q5) still refuses to create a second record with a stored identifier.
   - <code>require</code> refuses to start until the index exists. <code>off</code> skips building it but leaves any existing index enforced; <code>drop</code> removes the index at boot, then runs as <code>off</code>.
   - An operator-run tool reports duplicate groups and resolves them by the P4 pick.
-- <strong>The closing 16.0.0 candidate is single-tenant.</strong> It includes the reserved CLI namespace. Multitenant roles follow their own qualification and release decisions.</p>
+- <em>Superseded 2026-12-18 (<a href="../../../releases/cgm-remote-monitor-16.0.0/decisions.html">decision</a>): the multitenant series joins 16.0.0 and the roles ship as alpha/beta; see §1b.</em> <strong>The closing 16.0.0 candidate is single-tenant.</strong> It includes the reserved CLI namespace. Multitenant roles follow their own qualification and release decisions.</p>
 <p>Feasibility, from the 7 days to 2026-10-30: 53 PRs merged into <code>dev</code>, and 14 of this plan's 36 items went
 to done. Build speed is not the limit. Time on <code>dev</code>, cohort checks and review are, so items land in
 priority order and early, and the tag is gated by the bar, not by a date.</p>
+<h2 id="1b-after-the-series-merge-2026-12-18">1b. After the series merge (2026-12-18)<a class="headerlink" href="#1b-after-the-series-merge-2026-12-18" title="Permanent link">&para;</a></h2>
+<p>The maintainer merged the series #8989 (PR-A), #8991 (PR-D), #8992 (PR-E), #8993 (PR-F) and #8994 (PR-MT) into <code>dev</code>
+on 2026-12-18; <code>official/dev</code> is <code>8921ebaa2</code>, the 16.0.0 candidate. Merged, not released. What each track now has
+on <code>dev</code>, and what stays ahead:</p>
+<table>
+<thead>
+<tr>
+<th>track</th>
+<th>on <code>dev</code> with the series</th>
+<th>ahead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Storage</td>
+<td>PR-D's one clinical write contract on v1, v3 and the socket; PR-E's storage port seam (MongoDB adapter chosen at boot); PR-MT's PostgreSQL adapter for multitenant roles</td>
+<td>forward-only PostgreSQL migrations after the <code>0001</code>–<code>0008</code> baseline (<a href="../tenancy/contracts.html#c3-storage-catalogue">C3(7)</a>)</td>
+</tr>
+<tr>
+<td>Identity</td>
+<td>identifier-first matching and the unique identifier index (November); PR-F's optional single-site OIDC sign-in</td>
+<td></td>
+</tr>
+<tr>
+<td>Registration</td>
+<td>unchanged: controller registration (#8857) is a draft; API v4 is <a href="../../../site/pages/api-nightscout-v4-proposed.html">proposed</a></td>
+<td>REG-S0 to REG-S5</td>
+</tr>
+<tr>
+<td>Tenancy</td>
+<td><code>nightscout multitenant &lt;role&gt;</code> on the stock image, alpha/beta</td>
+<td>BF-263; the boundaries in the <a href="../tenancy/production-critical-path.html">production critical path</a></td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="../../../releases/cgm-remote-monitor-16.0.0/colophon.html">16.0.0 colophon</a> gives the series' sizes, the evidence
+ladder and the forward-compatibility table; the <a href="../tenancy/cut-plan.html">cut plan</a> records how the series was cut.</p>
 <h2 id="1a-priority-and-merge-order-2026-10-29">1a. Priority and merge order (2026-10-29)<a class="headerlink" href="#1a-priority-and-merge-order-2026-10-29" title="Permanent link">&para;</a></h2>
 <p>The <a href="release-allocation-2026-10-27.html">October allocation</a> records the original release ordering,
 the <a href="../../../releases/cgm-remote-monitor-16.0.0/contents.html">release contents</a>
@@ -6398,7 +6485,7 @@ contains later tenancy policies; this map does not create a second decision log.
 <li><strong>Red controls.</strong> Every new test is shown failing against the code it guards before the change, with the original symptom.</li>
 <li><strong>Conformance.</strong> The registration and identity cases in <code>specs/sync/conformance/</code> run against a booted server by a harness in this repository (D12), reported case by case as passed, mapped or not applicable.</li>
 <li><strong>Agents.</strong> Agents build slices in their own worktrees, run the checks and hand back a branch, a PR body and the push commands. They never push. Maintainers push, open, review and merge.</li>
-<li><strong>Releases.</strong> #8865 (one executable, the image's start and stop, the boot split; <code>multitenant</code> is the current namespace after #8899; the explicitly configured separate-process Compose preview is implemented in #8898) merged into 16.0.0 on 2026-10-30. Since 2026-10-30 every single-tenant item of this plan targets 16.0.0 through the entry bar (§1); a miss merges after the tag, one theme per minor; the 16.0.0 quiet period starts when its merge list is closed, not on a date. The closing candidate ships only the single-tenant role.</li>
+<li><strong>Releases.</strong> #8865 (one executable, the image's start and stop, the boot split; <code>multitenant</code> is the current namespace after #8899; the explicitly configured separate-process Compose preview is implemented in #8898) merged into 16.0.0 on 2026-10-30. Since 2026-10-30 every single-tenant item of this plan targets 16.0.0 through the entry bar (§1); a miss merges after the tag, one theme per minor; the 16.0.0 quiet period starts when its merge list is closed, not on a date. The closing candidate shipped only the single-tenant role until 2026-12-18, when the multitenant series joined 16.0.0 (§1b).</li>
 <li><strong>Records.</strong> Each landed slice updates its queue item (<code>queue/work-queue.yaml</code>) and this plan's data file, and the page is re-rendered.</li>
 </ul>
 <h2 id="7-sources">7. Sources<a class="headerlink" href="#7-sources" title="Permanent link">&para;</a></h2>

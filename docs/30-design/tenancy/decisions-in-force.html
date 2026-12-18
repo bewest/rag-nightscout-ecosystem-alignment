@@ -2391,6 +2391,8 @@
       
         
       
+        
+      
     
     
     
@@ -2523,8 +2525,6 @@
       
         
           
-        
-      
         
       
         
@@ -2899,6 +2899,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#open-design-questions-after-the-1600-merge-2026-12-18" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Open design questions after the 16.0.0 merge (2026-12-18)
+      
+    </span>
+  </a>
   
 </li>
       
@@ -3340,34 +3351,6 @@
     
   
     From tenant-per-pod to multitenant: the adoption roadmap
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="multitenant-pr-mt-2026-12-17-DRAFT-body.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    multitenant pr mt 2026 12 17 DRAFT body
   
 
     
@@ -5733,6 +5716,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#open-design-questions-after-the-1600-merge-2026-12-18" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Open design questions after the 16.0.0 merge (2026-12-18)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#superseded-or-retired" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5772,7 +5766,7 @@
 
 
 <h1 id="multitenant-decisions-in-force">Multitenant decisions in force<a class="headerlink" href="#multitenant-decisions-in-force" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-18 at <code>cfa051115</code>.</em></p>
+<p><em>Living document, last changed 2026-12-18 at <code>63a70e3e5</code>.</em></p>
 <p><em>Contributor-facing living index, read-derived. The <a href="contracts.html">component contracts</a> hold consolidated rulings. The remaining <a href="multitenancy-decisions.html">decision rows</a> hold their policy and evidence. <a href="../../00-overview/PROGRAMME-STATUS.html">Programme status</a> links current execution and qualification.</em></p>
 <h2 id="component-contracts-read-these-first">Component contracts (read these first)<a class="headerlink" href="#component-contracts-read-these-first" title="Permanent link">&para;</a></h2>
 <p>Since 2026-11-29 the decisions are held as eight <a href="contracts.html">component contracts</a>. A row consolidated into a contract is cited through the contract; it is listed here only through that contract, and the row keeps its history and evidence.</p>
@@ -5791,7 +5785,8 @@
 <h3 id="programme">Programme<a class="headerlink" href="#programme" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Design exit, 2026-12-15:</strong> the maintainer ratified C1–C8 as the frozen design (E6); the design and implementation phase is closed and the cut began. <a href="contracts.html#c7-round-process">C7(11)</a> · <a href="exit-ratification-2026-12-14.html">exit ratification</a> · <a href="execution-log.html">execution log</a> row "E6 ratified; the design and implementation phase is closed (2026-12-15)".</li>
-<li><strong>Rulings, 2026-12-16:</strong> admin, tenant-admin and vcpool run the api's Vault Agent sidecar, no core change; the series goes upstream as stacked PRs A → D → E → F plus G, merged from the bottom, and PR-MT is one PR reviewed by commit (<a href="contracts.html#c7-round-process">C7(12)</a>, <a href="cut-plan.html">cut plan</a>); migrations are forward-only from PR-MT's opening (<a href="contracts.html#c3-storage-catalogue">C3(7)</a>); multitenant alarms and acks follow the single-site model, retried notifications keep emission order (<a href="contracts.html#c2-evaluator-realtime">C2(8)</a>). <a href="execution-log.html">Execution log</a> rows dated 2026-12-16.</li>
+<li><strong>Series merged, 2026-12-18 (maintainer):</strong> #8989, #8991, #8992, #8993 and #8994 merged to <code>official/dev</code> as one stack; <code>8921ebaa2</code>'s tree equals the tested PR-MT head <code>bfbe811da</code>. Status: <strong>merged</strong>, not released. 16.0.0 ships the multitenant roles as alpha/beta; single-site behaviour changes only as <a href="cut-plan.html#6-changes-a-single-site-notices">cut plan §6</a> lists; BF-263 (no failed sign-in delay on the multitenant API) is fixed after the release (<a href="../../../releases/cgm-remote-monitor-16.0.0/decisions.html">release decision</a>). #8898, the pile, stays open until the maintainer closes it with links (<a href="contracts.html#c7-round-process">C7(12)</a>). <a href="execution-log.html">Execution log</a> row "The series is merged to <code>official/dev</code>".</li>
+<li><strong>Rulings, 2026-12-16:</strong> admin, tenant-admin and vcpool run the api's Vault Agent sidecar, no core change; the series goes upstream as stacked PRs A → D → E → F plus G, merged from the bottom, and PR-MT is one PR reviewed by commit (<a href="contracts.html#c7-round-process">C7(12)</a>, <a href="cut-plan.html">cut plan</a>); migrations are forward-only from PR-MT's opening (#8994, 2026-12-17), and since the merge every file in <code>official/dev</code> <code>8921ebaa2</code>'s <code>migrations/postgres/</code> is fixed history (<a href="contracts.html#c3-storage-catalogue">C3(7)</a>); multitenant alarms and acks follow the single-site model, retried notifications keep emission order (<a href="contracts.html#c2-evaluator-realtime">C2(8)</a>). <a href="execution-log.html">Execution log</a> rows dated 2026-12-16.</li>
 <li><a id="per-tenant-environment"></a><strong>per-tenant-environment, 2026-12-18</strong> (maintainer; stands from the 2026-11-27 ruling, <a href="legacy-migration-roadmap-2026-11-27.html#48-settings-cohorts-and-signals-maintainer-2026-11-27">roadmap section 4.8</a>): each tenant stores what its legacy environment held, minus deployment-level names, with secrets in the secrets component. The api and the evaluator run the single-site settings parser on that document per tenant, and provisioning validates it at enroll. <strong>Alarm parity:</strong> a default tenant raises the same alarms as a default single site (<code>ALARM_TYPES</code> gives <code>ar2</code> or <code>simplealarms</code> as on a single site). <strong>Precedence:</strong> an owner value or an operator pin always applies; an operator default applies only where the tenant document is silent for that setting; a code default never overrides either (the parse already holds the single-site default). <strong>Reads with</strong> <a href="multitenancy-decisions.html#d22">d22</a> (code floors, operator defaults, bounds and pins, owner values) and <a href="multitenancy-decisions.html#owner-settings-projected-catalogue">owner-settings-projected-catalogue</a>: the document is the tenant's own baseline, so it outranks an operator default; the owner still writes only the catalogue names, and the floors still bound anonymous access. Mechanism, read-derived on #8994 (<code>official/claude/cut-pr-mt-20261217</code> at <code>5a57584e41</code>): <code>lib/server/tenant-app/environment.js:152-159</code> (the parse and the layering), <code>lib/tenant-environment/names.js:33-40</code> (deployment, root, access, delivery and secret classes), <code>lib/tenant-registry/provision.js:114-136</code> (enroll validation). Parity is reproduced by <code>tests/tenant-alarm-parity.test.js</code> (seven environments, alarm configuration and the alarms raised over synthetic histories; red when <code>ALARM_TYPES</code> is dropped from the tenant parse), on #8994 at <code>a3a130d11</code> (from <code>6ffd34946</code>), not merged.</li>
 <li><a id="switchover-duplicate-not-missing"></a><strong>switchover-duplicate-not-missing, 2026-12-18</strong> (maintainer; basis <a href="legacy-migration-roadmap-2026-11-27.html">roadmap sections 4.6, 4.7, 4.10 and questions 6 and 7</a>, which stand): during a switchover both sides may alarm for minutes; a duplicate alarm is accepted and a missing alarm never is. So the flip makes the new side active before it routes to it and deactivates the old side last; rollback mirrors it. The current operator procedure is <a href="operations-runbook.html#switching-a-site-from-a-legacy-deployment">Switching a site from a legacy deployment</a>; the three independent controls (activity, legacy worker, route) and independent idempotent steps composed by the platform stand. <em>Amended 2026-12-18 (maintainer):</em> the clean period before a switch is a few hours of clean comparisons, an operator step rather than a setting (the switch's own final comparison is the check); <code>enroll</code> takes no activity state, every tenant starts active, and the operator suspends a stopped site through the admin API before routing to it (<code>POST /v1/tenants/{id}/activity/{suspend|unsuspend|pause|unpause}</code>, <code>nightscout admin suspend</code>; no verb lifts the suspension of a confirmed deletion, per tenant-deletion-irreversible). Fixed on #8994 at <code>a3a130d11</code>, not merged.</li>
 <li><strong>Serving image, 2026-12-17:</strong> <a href="#stock-image-serves-every-role">stock-image-serves-every-role</a> (<a href="contracts.html#c7-12-serving-image">C7(12)</a>).</li>
@@ -5804,7 +5799,7 @@
 <p><a href="multitenancy-decisions.html#batch-partial-commit">batch-partial-commit</a> (partly in C1, C4) — <strong>2026-11-28</strong>: entries and treatments arrays chunk; device status stays one transaction; partial commit answers <code>STORAGE_COMMIT_UNKNOWN</code>.</p>
 </li>
 <li><a href="multitenancy-decisions.html#legacy-move-identity-rules">legacy-move-identity-rules</a> — <strong>2026-11-28</strong>: derived stable ObjectIds, merge in staging, refuse missing clinical collections, list missing others.</li>
-<li><a href="multitenancy-decisions.html#connector-nightscout-source-single-site-parity">connector-nightscout-source-single-site-parity</a> — <strong>2026-11-28</strong>: a Nightscout source in a tenant's settings runs in the connector pool as on a single site, its API secret in the tenant's Vault (not started).</li>
+<li><a href="multitenancy-decisions.html#connector-nightscout-source-single-site-parity">connector-nightscout-source-single-site-parity</a> — <strong>2026-11-28</strong>: a Nightscout source in a tenant's settings runs in the connector pool as on a single site, its API secret in the tenant's Vault (merged, <code>official/dev</code> <code>8921ebaa2</code>: <code>lib/tenant-connector/environment-source.js:13</code>).</li>
 <li><a href="multitenancy-decisions.html#devicestatus-stream-contract">devicestatus-stream-contract</a> — <strong>2026-11-29, ratified</strong>: device status is a two-tier per-tenant stream: hot rows (edits in place), immutable sealed tenant-days (whole-day rewrite), identity per day, time- or cursor-bounded reads, hinted by-id access with a counted fallback; consolidates five device-status rows.</li>
 </ul>
 <h3 id="data-model-storage-and-isolation">Data model, storage and isolation<a class="headerlink" href="#data-model-storage-and-isolation" title="Permanent link">&para;</a></h3>
@@ -5991,6 +5986,126 @@
 <li><a href="multitenancy-decisions.html#simple-run-cleanup">simple-run-cleanup</a> — Cleanup is one owned delete plus one absence check.</li>
 <li><a href="multitenancy-decisions.html#three-lane-coordination">three-lane-coordination</a> — One coordinator and three lanes: source, gate/instrument, operations; optional capabilities paused.</li>
 </ul>
+<p><a id="open-design-questions-2026-12-18"></a></p>
+<h2 id="open-design-questions-after-the-1600-merge-2026-12-18">Open design questions after the 16.0.0 merge (2026-12-18)<a class="headerlink" href="#open-design-questions-after-the-1600-merge-2026-12-18" title="Permanent link">&para;</a></h2>
+<p><em>Collected 2026-12-18 from the contracts, this index, the decision rows, the
+<a href="legacy-migration-roadmap-2026-11-27.html">legacy move roadmap</a>,
+<a href="../../00-overview/NEEDS-A-HUMAN.html">NEEDS-A-HUMAN</a> and the newest local lane handoffs. Code citations are at
+<code>official/dev</code> <code>8921ebaa2</code> and are read-derived unless marked. A question that a ruling settles moves to that ruling's
+home and leaves this list.</em></p>
+<p><strong>Settled elsewhere.</strong> Each item is marked resolved where it was asked.</p>
+<table>
+<thead>
+<tr>
+<th>question</th>
+<th>settled by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Roadmap §7 Q2: where the legacy move loads history from</td>
+<td><a href="multitenancy-decisions.html#legacy-move-archive-contract">legacy-move-archive-contract</a> (maintainer, 2026-11-27), a portable per-tenant archive. The REST loader adapter is retired (roadmap header).</td>
+</tr>
+<tr>
+<td>Roadmap §7 Q3: how a legacy move rolls back</td>
+<td>Roadmap §4.6 (maintainer, 2026-11-27): one catch-up, then the route goes back, with no continuous reverse follow. The order comes from <a href="#switchover-duplicate-not-missing">switchover-duplicate-not-missing</a> (2026-12-18), and the procedure is in the <a href="operations-runbook.html#switching-a-site-from-a-legacy-deployment">runbook</a>.</td>
+</tr>
+<tr>
+<td>Roadmap §4.8: a default tenant raised no BG alarm</td>
+<td><a href="#per-tenant-environment">per-tenant-environment</a> (2026-12-18): with alarm parity, a default tenant raises the same alarms as a default single site.</td>
+</tr>
+<tr>
+<td>Stock image boundary</td>
+<td><a href="contracts.html#c7-12-serving-image">C7(12) serving image</a> (option A, 2026-12-17). The work merged with #8994.</td>
+</tr>
+<tr>
+<td>Cut plan M-8: the MongoDB <code>migrate</code> backend</td>
+<td>Dropped (maintainer, 2026-12-08; <a href="cut-plan.html#8-decisions-for-the-maintainer">cut plan §8</a>).</td>
+</tr>
+<tr>
+<td>Schema edits in place after the merge</td>
+<td>No. <a href="contracts.html#c3-storage-catalogue">C3(7)</a>: every file in <code>migrations/postgres/</code> is fixed history from <code>8921ebaa2</code>, and the next change is <code>0011</code>.</td>
+</tr>
+<tr>
+<td>The stack roll's storage point: #9013's MongoDB-only shared sign-in delay (<code>lib/authorization/shared-peer-delay.js</code>) beside the storage ports</td>
+<td>The maintainer removed #9013's shared quota on PR #9016 on 2026-12-18 (backfix register BF-30). Multitenant never builds that file.</td>
+</tr>
+<tr>
+<td>The multitenant API's failed sign-in delay</td>
+<td><a href="multitenancy-decisions.html#failed-login-delay-core">failed-login-delay-core</a> stands. It is not built in 16.0.0 and will be fixed after the release (BF-263, <a href="../../../releases/cgm-remote-monitor-16.0.0/decisions.html">release decision</a>). Until then, operators limit sign-in attempts at the proxy.</td>
+</tr>
+<tr>
+<td>A Nightscout source in a tenant's settings</td>
+<td><a href="multitenancy-decisions.html#connector-nightscout-source-single-site-parity">connector-nightscout-source-single-site-parity</a> is merged (<code>lib/tenant-connector/environment-source.js:13</code>).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Resolvable from evidence.</strong> Each is a proposal and is not ratified.</p>
+<ol>
+<li><strong>C3(1) form 2, the definer lookup for serving reads.</strong> C3(1) says form 2 "has no current user and stays proposed".
+   Every serving lookup in C3(5) is form 1. The <code>SECURITY DEFINER</code> functions in <code>0005</code>–<code>0007</code> are covered by C6(4)
+   (registry, identity and acknowledgement functions), not by C3(1). <em>Proposal:</em> strike form 2 from C3(1) under
+   C3(6), since no client behaviour needs it, and keep C6(4) as written. This affects multitenant only.</li>
+<li><strong>Alarm delivery beyond the browser is not in the release notes.</strong>
+   <a href="multitenancy-decisions.html#first-preview-no-push-provider">first-preview-no-push-provider</a> stands, so a tenant's
+   alarms reach only connected viewers over the socket. The tenant environment drops the Pushover, Maker and Loop APNs
+   credentials (<code>lib/server/tenant-app/environment.js:24-26</code>). No tenant route serves <code>/api/v2/notifications/loop</code>.
+   The roadmap decision that Loop APNs becomes an api action with per-tenant secrets (§4.8, 2026-11-27) is not built.
+   <em>Proposal:</em> the 16.0.0 notes' multitenant paragraph gains one plain sentence: multitenant sites send no Pushover,
+   IFTTT or Loop push alarms, and alarms show only in an open Nightscout page or app. That sentence goes in the
+   release records, not here. This affects multitenant only.</li>
+<li><strong>Deferred schema follow-ups are now forward migrations.</strong> The 2026-12-07 schema ruling deferred two items to
+   follow-up PRs: restore claims on session advisory locks, and a registry revision column in place of the
+   trigger-maintained change log (<a href="exit-ratification-2026-12-14.html">E6 packet §4</a>, item 11; C6(5)). Under C3(7), each
+   would ship as <code>0011</code> or later and would be tested from <code>0010</code>. <em>Proposal:</em> keep both deferred until a measured need
+   (C3(6)). The merge needs no new decision for them.</li>
+</ol>
+<p><strong>Needs the maintainer.</strong> Each is one topic and is also listed in <a href="../../00-overview/NEEDS-A-HUMAN.html">NEEDS-A-HUMAN</a>.</p>
+<p><a id="q-single-site-v3-default-order"></a>
+- <strong>Q-DI-1. Should a single site's API v3 search with no sort order by date first, as multitenant does?</strong>
+  - <em>Mechanism:</em> <code>parseSort</code> in <code>lib/api3/generic/search/input.js:196-235</code> orders a no-sort search by <code>identifier</code>,
+    <code>created_at</code>, <code>date</code>, <code>_id</code> on a single site. A multitenant collection declares date, <code>identifier</code>, <code>_id</code>
+    (<code>:205-206</code>; <code>lib/server/tenant-app/domain-catalogue.js</code>). E6 deferred the single-site half "to its own proposal
+    after the series" (E6 packet Q4; C4 Limits). The series has now merged.
+  - <em>Trade-off:</em> one order in both modes, against changing the order of a released single-site API.
+  - <em>What people notice:</em> a v3 client that searches without a sort, and pages with <code>skip</code>, would get records in a
+    different order on a single site.
+  - <em>Measured or read:</em> the multitenant half is reproduced (<code>tests/api3-default-sort.test.js</code>). The single-site
+    effect and which corpus clients send a no-sort search are read-derived and not surveyed.
+  - <em>Mode:</em> single site only.
+  - <em>Recommendation:</em> survey the <a href="../../../conformance/client-corpus/index.html">client corpus</a> for no-sort v3
+    searches first. Propose a change only if a client relies on date order, and not for 16.0.0.</p>
+<p><a id="q-legacy-route-contract"></a>
+- <strong>Q-DI-2. Ratify the legacy-move route contract (roadmap §4.5), or keep it proposed?</strong>
+  - <em>Mechanism:</em> the controller writes the desired side per hostname as a route generation
+    (<code>lib/legacy-move/controller.js:33,268</code>, verbs <code>route-multitenant</code> and <code>route-legacy</code>). An edge adapter applies
+    it. The adapter's properties are still <em>proposed</em>: per-hostname and atomic, open sockets closed at the flip, the
+    same public name and TLS, a lookup answered from memory, the tenant taken from <code>Host</code> or a trusted header, and
+    socket stickiness with several replicas.
+  - <em>Trade-off:</em> ratifying them gives every provider adapter a fixed test. Leaving them proposed lets the first
+    operator's adapter set the bar case by case.
+  - <em>What people notice:</em> at a flip, open pages and apps reconnect once. Nothing else is visible if the adapter keeps
+    the properties.
+  - <em>Measured or read:</em> the controller's route step is merged. The adapter properties are read-derived from one
+    provider survey, and no gate holds them.
+  - <em>Mode:</em> multitenant only.
+  - <em>Recommendation:</em> ratify them as written, as the contract a provider adapter is tested against.</p>
+<p><a id="q-soak-verdict"></a>
+- <strong>Q-DI-3. A 24 h C5(1) verdict on the merged tree: rerun the paid soak, or carry the limit?</strong>
+  - <em>Mechanism:</em> REQUAL-SERIES phase C ran the full 24 h 3k load on <code>420f91b11</code> (an ancestor of <code>8921ebaa2</code>). The
+    campaign controller then ran out of memory after the drain, so C5(1) is <code>UNMEASURED</code>
+    (<a href="execution-log.html">execution log</a> row "phase C"). The C7 limit "no multi-day soak has passed on this candidate
+    line" stands. A controller fix is briefed locally (<code>BRIEF-CONTROLLER-POSTDRAIN-MEMORY-20261218.md</code>).
+  - <em>Trade-off:</em> about $52–55 and a day of run time, against shipping alpha/beta roles with the limit stated.
+  - <em>What people notice:</em> nothing on a single site. Operators read the stated limit.
+  - <em>Measured or read:</em> the load, restarts and hourly signals were measured. The verdict is missing.
+  - <em>Mode:</em> multitenant only.
+  - <em>Recommendation:</em> carry the limit for 16.0.0, since the roles are alpha/beta. Rerun once the controller fix
+    merges and before a first operator goes to production.</p>
+<p><strong>Deferred at E6, not questions.</strong> These are stated limits that close from measurement or from the first operator,
+with no ruling needed: C1 (the fallback scan of sealed days), C2 (socket revocation within 45 s, no authority cache),
+C5 (realtime K at 10k, slice density above 1,000, the follower census, the volume-rule inputs, PostgreSQL memory at
+production age) and C7 (the multi-day soak, Q-DI-3).</p>
 <h2 id="superseded-or-retired">Superseded or retired<a class="headerlink" href="#superseded-or-retired" title="Permanent link">&para;</a></h2>
 <p>The <a href="../../archive/tenancy/multitenancy-decisions-superseded-2026-11-18.html">November 18 archive</a> holds rows retired in the original review. Later amendments are recorded on their decision rows.</p>
 <table>
@@ -6060,7 +6175,7 @@
 <tr>
 <td><a href="multitenancy-decisions.html#8898-continue-adding">8898-continue-adding</a></td>
 <td><a href="contracts.html#c7-round-process">C7(12)</a></td>
-<td>#8898 is the pile, not merged; the work reaches <code>official/dev</code> as the stacked series and PR-MT #8994; <a href="execution-log.html">execution log</a> rows of 2026-12-15 and 2026-12-16</td>
+<td>#8898 is the pile and was never merged; the work reached <code>official/dev</code> as the stacked series, merged 2026-12-18 at <code>8921ebaa2</code> (#8989, #8991–#8994); <a href="execution-log.html">execution log</a> rows of 2026-12-15, 2026-12-16 and 2026-12-18</td>
 </tr>
 <tr>
 <td><a href="multitenancy-decisions.html#d9">d9</a></td>

@@ -10,13 +10,13 @@
       
       
       
-        <link rel="canonical" href="https://bewest.github.io/rag-nightscout-ecosystem-alignment/reports/reviewer-packets/bfq-262-claude-ui-display-settings-fold-20261218.html">
+        <link rel="canonical" href="https://bewest.github.io/rag-nightscout-ecosystem-alignment/reports/reviewer-packets/bfq-268.html">
       
       
-        <link rel="prev" href="index.html">
+        <link rel="prev" href="bfq-264.html">
       
       
-        <link rel="next" href="bfq-95.html">
+        <link rel="next" href="bfq-269.html">
       
       
         
@@ -27,7 +27,7 @@
     
     
       
-        <title>Bfq 262 claude ui display settings fold 20261218 - Nightscout ecosystem alignment</title>
+        <title>Bfq 268 - Nightscout ecosystem alignment</title>
       
     
     
@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#review-packet--bfq-262" class="md-skip">
+        <a href="#review-packet--bfq-268" class="md-skip">
           Skip to content
         </a>
       
@@ -114,7 +114,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Bfq 262 claude ui display settings fold 20261218
+              Bfq 268
             
           </span>
         </div>
@@ -2020,6 +2020,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -2078,6 +2082,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="bfq-264.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bfq 264
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -2097,7 +2129,7 @@
   <span class="md-ellipsis">
     
   
-    Bfq 262 claude ui display settings fold 20261218
+    Bfq 268
   
 
     
@@ -2108,14 +2140,14 @@
           <span class="md-nav__icon md-icon"></span>
         </label>
       
-      <a href="bfq-262-claude-ui-display-settings-fold-20261218.html" class="md-nav__link md-nav__link--active">
+      <a href="bfq-268.html" class="md-nav__link md-nav__link--active">
         
   
   
   <span class="md-ellipsis">
     
   
-    Bfq 262 claude ui display settings fold 20261218
+    Bfq 268
   
 
     
@@ -2243,6 +2275,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="bfq-269.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bfq 269
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -3668,7 +3728,7 @@
 
 
 
-<p><em>Living document, last changed 2026-12-17 at <code>938c881c8</code>.</em></p>
+<p><em>Living document, last changed 2026-12-18 at <code>7949d9c0e</code>.</em></p>
 <!--
   ============================================================================
   GENERATED FILE - MUST NOT BE HAND-EDITED.
@@ -3682,9 +3742,8 @@
   ============================================================================
 -->
 
-<h1 id="review-packet--bfq-262">Review packet — BFQ-262<a class="headerlink" href="#review-packet--bfq-262" title="Permanent link">&para;</a></h1>
-<p><strong>BF-262 - the multitenant page server renders each tenant's pages with that
-tenant's display settings, as a single site does</strong></p>
+<h1 id="review-packet--bfq-268">Review packet — BFQ-268<a class="headerlink" href="#review-packet--bfq-268" title="Permanent link">&para;</a></h1>
+<p><strong>BF-268 - the multitenant admin plane has no credential and no Host check</strong></p>
 <table>
 <thead>
 <tr>
@@ -3699,83 +3758,60 @@ tenant's display settings, as a single site does</strong></p>
 </tr>
 <tr>
 <td>branch</td>
-<td><code>claude/ui-display-settings-fold-20261218</code></td>
+<td>``</td>
 </tr>
 <tr>
 <td>base</td>
-<td><code>claude/stock-serving-pr-mt-fold-20261218@7b080310d</code></td>
+<td><code>official/dev@8921ebaa2</code></td>
 </tr>
 <tr>
 <td>claimed state</td>
-<td><code>ready-to-push</code> — a claim; <code>make queue-status ID=BFQ-262</code> is the measurement</td>
+<td><code>needs-decision</code> — a claim; <code>make queue-status ID=BFQ-268</code> is the measurement</td>
 </tr>
 <tr>
 <td>semver</td>
-<td><code>patch</code></td>
+<td><code>n/a</code></td>
 </tr>
 <tr>
 <td>register entries</td>
-<td><code>BF-262</code></td>
+<td><code>BF-268</code></td>
 </tr>
 </tbody>
 </table>
 <h2 id="what-this-changes">What this changes<a class="headerlink" href="#what-this-changes" title="Permanent link">&para;</a></h2>
-<p>lib/server/serve/ui.js render settings and ui-registry.js config parsing (the
-deployment <code>theme</code> field); the ui role's tests; the deploy binding's
-UI_PUBLIC_CONFIG rendering drops <code>theme</code>.</p>
+<p>lib/server/serve admin listener and the operator REST handlers; multitenant
+roles only.</p>
 <h2 id="why-that-semver">Why that semver<a class="headerlink" href="#why-that-semver" title="Permanent link">&para;</a></h2>
-<p>Multitenant-only role, not released; restores single-site behaviour.</p>
+<p>Multitenant role, not released; any credential or Unix-socket option is a
+design decision.</p>
 <h2 id="what-an-operator-would-notice">What an operator would notice<a class="headerlink" href="#what-an-operator-would-notice" title="Permanent link">&para;</a></h2>
 <blockquote>
-<p>A multitenant tenant's pages open with the tenant's own theme, colour
-palette and reading style from the first paint, including the Classic
-(2014) page's layout, as on a single site. The ui config loses its <code>theme</code>
-field.</p>
+<p>Operators of multitenant roles must keep the admin listener off any
+network that other programs or people can reach.</p>
 </blockquote>
 <h2 id="who-should-review-this-and-why">Who should review this, and why<a class="headerlink" href="#who-should-review-this-and-why" title="Permanent link">&para;</a></h2>
 <p>maintainer</p>
 <h2 id="what-was-measured">What was measured<a class="headerlink" href="#what-was-measured" title="Permanent link">&para;</a></h2>
-<p><strong><code>tools/queue/gates/bfq262-serve-ui.sh 5a57584e4</code></strong> &nbsp;·&nbsp; kind: <code>unit</code></p>
-<p><code>npx mocha tests/serve-ui.test.js -g "BF-262"</code> on a git archive of the fix
-commit, own npm ci, dead Mongo port: the four BF-262 tests (THEME
-immersive/reserved/2014 and PALETTE high-contrast render as a single site
-does, settings read afresh per page, 503 when unreadable, retired <code>theme</code>
-refused) pass</p>
-<p><strong><code>git -C externals/cgm-remote-monitor-official cat-file -e 5a57584e4:migrations/postgres/0009_ui_display_setting</code></strong> &nbsp;·&nbsp; kind: <code>static</code></p>
-<p>the fix commit carries the forward migration 0009 (red on the folded base
-7b080310d, which has no 0009)</p>
+<p><strong>Nothing runnable.</strong> Every gate on this item is an explicit <code>no-gate:</code> marker. Read the next section as the whole evidence picture, not as a caveat on it.</p>
 <h2 id="what-these-gates-do-not-prove">What these gates do NOT prove<a class="headerlink" href="#what-these-gates-do-not-prove" title="Permanent link">&para;</a></h2>
-<p><em>No <code>no-gate:</code> markers on this item — every declared property has a runnable measurement. That is rare in this manifest and worth confirming rather than assuming.</em></p>
+<p><em>Each of these is the author recording, at the time, a property they could not measure. This is the reviewer's worklist.</em></p>
+<ul>
+<li>Needs a maintainer choice among a Unix-socket option, a bearer or mTLS
+  option, a Host allow-list, or documenting reachability as the boundary.</li>
+</ul>
 <h2 id="evidence">Evidence<a class="headerlink" href="#evidence" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../docs/30-design/remedial/nightscout-backfix-register.html"><code>docs/30-design/remedial/nightscout-backfix-register.md</code></a></li>
 </ul>
 <h2 id="notes-carried-on-the-item">Notes carried on the item<a class="headerlink" href="#notes-carried-on-the-item" title="Permanent link">&para;</a></h2>
-<p>2026-12-17: filed from lane STOCK-SERVING-CORE's reading (ui moved into core
-at f68a48aff); reproduced at the template level. Open question for the fix
-lane: where the ui reads a tenant's THEME, PALETTE and READINGS (the api's
-status settings path or the tenant settings store), without giving the ui more
-database access than it has. 2026-12-17: maintainer asked for the fix now;
-lane UI-DISPLAY-SETTINGS dispatched (local brief BRIEF-UI-DISPLAY-
-SETTINGS-20261218.md); the prepaid shake-out folds it in if complete before
-its build. 2026-12-17: fixed on claude/ui-display-settings-20261218 296c71218
-(local HANDOFF-UI-DISPLAY-SETTINGS-20261218.md). Migration 0009 (two column
-grants to nightscout_ui) is the forward-only migration C3(7) requires for a
-measured correctness defect after the freeze. Remaining: merge into the stack
-and the prepaid shake-out. 2026-12-18: the unpushed stack was folded so
-version 1 of the ui config never enters core (local HANDOFF-
-UI-V1-FOLD-20261218.md): BF-262 is now 5a57584e4 on claude/ui-display-
-settings-fold-20261218, on the folded merge 7b080310d; 296c71218 and the
-retire branch d1de2c2ce are superseded, not to be pushed. 2026-12-18
-(maintainer ruling B3): the instrument is now a runnable gate,
-tools/queue/gates/bfq262-serve-ui.sh; control = the fix's test file on base
-code 7b080310d (4 failing); the existence check is kept as the second gate.</p>
+<p>2026-12-18: filed from the RC 16.0.0 security review, read-derived. Not in any
+release; 15.0.9 is not affected. Nothing fixed, nothing pushed.</p>
 <hr />
 <h2 id="before-you-approve">Before you approve<a class="headerlink" href="#before-you-approve" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Re-read <strong>what these gates do NOT prove</strong>. A gate can pass for the wrong reason; two in this project did, and both were green.</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> If the diff changes what an existing test expects, confirm the reason is stated <strong>in the diff</strong>, where a reviewer sees it.</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>make queue-status ID=BFQ-262</code> — do the gates still agree with the claimed state?</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>make queue-status ID=BFQ-268</code> — do the gates still agree with the claimed state?</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Do not merge, push or tag.</strong> Publication is a separate, deliberate human act; pushing <code>dev</code> or <code>master</code> builds and publishes a Docker image.</li>
 </ul>
 <p><em>Generated from <code>queue/work-queue.yaml</code>, <code>measured_at</code> 2026-12-18, against cgm-remote-monitor-official <code>85ae1bf4d</code>.</em></p>

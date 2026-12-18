@@ -3067,6 +3067,8 @@
       
         
       
+        
+      
     
     
     
@@ -4060,6 +4062,34 @@
     
   
     DRAFT: #8898 description update, evaluator round of 2026-11-22
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="multitenant-pr-mt-2026-12-17-DRAFT-body.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    multitenant pr mt 2026 12 17 DRAFT body
   
 
     
@@ -5949,7 +5979,7 @@
 
 
 <h1 id="tenancy-execution-archive">Tenancy execution archive<a class="headerlink" href="#tenancy-execution-archive" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-17 at <code>f0be16d7b</code>.</em></p>
+<p><em>Living document, last changed 2026-12-18 at <code>c4e52baa7</code>.</em></p>
 <p><em>Contributor-facing retained records. The original consolidation captured
 alignment <code>072ef9e37b6643d66d00248308fa6979d75f559b</code> on 2026-11-06; the batching
 journal was captured from <code>8792fc7a3d62f59629ed94bac168dcad5d9aa3c7</code> on 2026-11-08;
@@ -6079,7 +6109,7 @@ source-scoped measurements. They are not current plans or lane assignments.</em>
 | <a href="per-tenant-construction-census-2026-12-05.html">Per-tenant construction census</a> | Read-only census at core <code>0918c35bc</code> that fed the cut plan's cross-cutting list. | <a href="../../30-design/tenancy/cut-plan.html">Cut plan</a> |
 | <a href="multitenant-rest-api-delivery-plan-2026-11-04.html">REST v1-v3 delivery plan</a>, <a href="m4-client-binary-lab-packet-2026-11-06.html">M4 client-binary lab packet</a> | November 4-6 REST implementation plan and the M4 client lab dispatch packet. | <a href="../../30-design/tenancy/execution-log.html">Execution log</a>; <a href="../../../reports/m4-client-binaries/2026-11-06/index.html">M4 report</a> |
 | PR #8898 drafts of <a href="multitenant-pr-8898-2026-12-14-DRAFT-body.html">2026-12-14</a> (<a href="multitenant-pr-8898-2026-12-14-DRAFT-comment.html">comment</a>) and <a href="multitenant-pr-8898-2026-12-15-DRAFT-body.html">2026-12-15</a> (<a href="multitenant-pr-8898-2026-12-15-DRAFT-comment.html">comment</a>) | Drafts for the pile PR, replaced by the cut series. | <a href="../../30-design/tenancy/cut-plan.html#the-series-as-opened">Cut plan, the series as opened</a> |
-| <a href="multitenant-delivery-dashboard-2026-11-10.html">Delivery dashboard</a> and its <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/2eece369cb6b83f58b4b596f2fe82a2815601329/docs/archive/tenancy/multitenant-delivery-status-2026-11-10.json">status data</a> | Generated milestone and lane snapshot of 2026-11-10 (integration tip <code>16a1fc2d45</code>, draft #8898). The generator <code>tools/queue/multitenant_dashboard.py</code> is retired from <code>make queue</code> and <code>make queue-check</code>. | <a href="../../30-design/tenancy/execution-log.html">Execution log</a>; <a href="../../30-design/tenancy/cut-plan.html#the-series-as-opened">cut plan</a> |
+| <a href="multitenant-delivery-dashboard-2026-11-10.html">Delivery dashboard</a> and its <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/40704f6f5a668b9b0aac5a3067f2abc664beb7a4/docs/archive/tenancy/multitenant-delivery-status-2026-11-10.json">status data</a> | Generated milestone and lane snapshot of 2026-11-10 (integration tip <code>16a1fc2d45</code>, draft #8898). The generator <code>tools/queue/multitenant_dashboard.py</code> is retired from <code>make queue</code> and <code>make queue-check</code>. | <a href="../../30-design/tenancy/execution-log.html">Execution log</a>; <a href="../../30-design/tenancy/cut-plan.html#the-series-as-opened">cut plan</a> |
 | <a href="multitenant-integration-batching-plan-2026-11-06.html">Integration batching plan</a> | November 6 A/B/C batch boundaries and the completion schedule adopted that day. | <a href="../../30-design/tenancy/cut-plan.html">Cut plan</a> |
 | <a href="diagrams/index.html">Topology plates</a> | Four historical drawings (one-host, internal API, fixed roster, pgstream runtime) with their source pins; <code>tools/site/render_tenancy_topologies.py</code> re-renders them here but is no longer part of <code>make queue-check</code>. | <a href="../../30-design/tenancy/runtime-topology.html">Runtime topology</a> |
 | <a href="multitenant-delivery-roadmap-2026-12-18.html">Delivery roadmap</a> | The living roadmap as it stood on 2026-12-18: owner journeys, M0–M7 promotion criteria, the November reference campaigns, the M5/M6 acceptance families and the compatibility comparisons. Its current design statements moved to the living documents named in its notice; the milestone ladder was replaced by the design exit and the cut series. | <a href="../../30-design/tenancy/contracts.html#c7-round-process">C7(11), C7(12)</a>; <a href="../../30-design/tenancy/owner-authority.html#owner-surface-and-configuration">owner authority</a>; <a href="../../30-design/tenancy/single-and-multitenant-architecture.html#how-compatibility-is-compared">compatibility comparisons</a>; <a href="../../30-design/tenancy/execution-log.html">execution log</a> |
@@ -6092,6 +6122,7 @@ source-scoped measurements. They are not current plans or lane assignments.</em>
 | <a href="fixture-gap-fill-proposal-2026-11-25.html">Fixture gap-fill proposal</a> | November 25 draft to fill a capacity fixture's time gap at restore instead of snapshotting continuations. Not adopted; C5's capture-after-LOADED and rerun-within-24-h rules stand. | <a href="../../30-design/tenancy/contracts.html#c5-capacity-latency">C5(4)</a> |
 | November 2 PR drafts: <a href="multitenant-draft-pr-body-2026-11-02.html">body</a>, <a href="multitenant-draft-pr-handoff-2026-11-02.html">handoff</a> | Draft PR body and push/open commands for the first dormant-slice PR. Drafts, not sent. | <a href="../../30-design/tenancy/cut-plan.html#the-series-as-opened">Cut plan</a> |
 | PR #8898 drafts of <a href="multitenant-pr-8898-round-2026-11-22-DRAFT.html">2026-11-22</a> and <a href="multitenant-pr-8898-2026-12-03-DRAFT-body.html">2026-12-03</a> (<a href="multitenant-pr-8898-2026-12-03-DRAFT-comment.html">comment</a>) | Round summary and pile-PR body and comment drafts. Drafts, not sent; replaced by the cut series. | <a href="../../30-design/tenancy/cut-plan.html#the-series-as-opened">Cut plan</a> |
+| <a href="multitenant-pr-mt-2026-12-17-DRAFT-body.html">PR-MT draft body, 2026-12-17</a> | Draft body for #8994, the multitenant PR of the series; the PR merged to <code>dev</code> 2026-12-18 (<code>8921ebaa2</code>), so the posted body on GitHub is the record. Archived 2026-12-18. | <a href="../../30-design/tenancy/cut-plan.html#the-series-as-opened">Cut plan</a> |
 | <a href="tenant-config-schema-2026-10-27.html">Tenant config schema</a> | October 27 configuration-schema candidate (per-setting tables, <code>cfg_*</code> functions, its own roles and migrations) and its lab, never built, archived 2026-12-18. | <a href="../../30-design/tenancy/multitenancy-decisions.html#d22">d22</a>, <a href="../../30-design/tenancy/owner-authority.html">owner authority</a>, <a href="../../30-design/tenancy/contracts.html#c3-storage-catalogue">C3(6,7)</a> |</p>
 <p>Rows from the candidate 5 run plan down were moved in the 2026-12-18 grooming; each document is captured at alignment <code>7ade4ac851</code> unchanged apart from rewritten links. The delivery roadmap and the ed2 runbook rows were added the same day by a later lane, captured at alignment <code>9627828b8c</code>.</p>
 <p>Use the <a href="../../30-design/tenancy/index.html">tenancy reading guide</a> for current
@@ -6100,7 +6131,7 @@ work. The <a href="../../30-design/tenancy/contracts.html">contracts</a> own the
 <h2 id="retention-and-use">Retention and use<a class="headerlink" href="#retention-and-use" title="Permanent link">&para;</a></h2>
 <p>All source headings remain available for evidence citations. Relocation rewrites
 links and adds the archive notice; it does not reinterpret the recorded results
-or remove unique content. The <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/2eece369cb6b83f58b4b596f2fe82a2815601329/reports/tenancy/tenancy-journal-consolidation-2026-11-06.json">consolidation record</a>
+or remove unique content. The <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/40704f6f5a668b9b0aac5a3067f2abc664beb7a4/reports/tenancy/tenancy-journal-consolidation-2026-11-06.json">consolidation record</a>
 records source identity and the link-only preservation check.</p>
 <p>Do not append new progress here. Correct current rules in their decision/contract
 home and put multitenant acceptance in the tenancy execution log or a dated report.

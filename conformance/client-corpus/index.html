@@ -2539,7 +2539,7 @@
 
 
 <h1 id="client-corpus">Client corpus<a class="headerlink" href="#client-corpus" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-17 at <code>9e9b7145a</code>.</em></p>
+<p><em>Living document, last changed 2026-12-18 at <code>7949d9c0e</code>.</em></p>
 <p>What Nightscout clients send and rely on, one record per client, collection and use, each with
 source <code>file:line</code> at a pinned commit. It is the reference named by the
 <a href="../../docs/30-design/tenancy/multitenancy-decisions.html#client-corpus-reference">client-corpus-reference</a>
@@ -2633,6 +2633,12 @@ the corpus adds it here with file and line, then matches it.</p>
   treatments, 372 days (31 x 12) of Profile Switch (<code>lib/data/dataloader.js</code>); xdripswift import
   goes to 365 days (<code>NightscoutImportService.swift:23</code>). The loader also reads 62 days for the
   latest single event of a type, which the brief does not mention.</li>
+<li><strong>Corpus gap (read-derived, 2026-12-18).</strong> oref0's <code>bin/mm-format-ns-glucose.sh</code> (<code>d219baf9</code>) builds a
+  Medtronic CGM entry's <code>date</code> from the wall-clock part of <code>dateString</code> plus <code>Z</code>; where <code>dateString</code> carries a
+  non-zero offset the two differ by that offset, and 16.0.0's clinical-field rule refuses an entry whose <code>date</code>
+  and <code>dateString</code> are one second or more apart (15.0.9 stored it). The <code>dateString</code> shape the openaps report chain
+  gives at that point was not determined, and oref0 has only a profile write record here. Add an oref0
+  Medtronic-CGM entries record, or confirm the shape on a rig fixture. Not a register item until it reproduces.</li>
 <li><strong>Open, not run:</strong> whether Trio's <code>find[$or][0][id][$eq]</code> on entries matches anything (census
   section 3.3). nightscout-connect's consumer report cites lines of a server candidate
   (<code>ddd9b600</code>), not of the connector; this corpus pins the connector at its own commit.</li>

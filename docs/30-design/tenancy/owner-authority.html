@@ -2391,6 +2391,8 @@
       
         
       
+        
+      
     
     
     
@@ -2523,8 +2525,6 @@
       
         
           
-        
-      
         
       
         
@@ -3235,34 +3235,6 @@
     
   
     From tenant-per-pod to multitenant: the adoption roadmap
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="multitenant-pr-mt-2026-12-17-DRAFT-body.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    multitenant pr mt 2026 12 17 DRAFT body
   
 
     
@@ -5562,12 +5534,12 @@
 
 
 <h1 id="tenant-owner-authority-and-token-verification">Tenant owner authority and token verification<a class="headerlink" href="#tenant-owner-authority-and-token-verification" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-18 at <code>cfa051115</code>.</em></p>
+<p><em>Living document, last changed 2026-12-18 at <code>63a70e3e5</code>.</em></p>
 <p><em>Contributor-facing living contract. Adopted by the maintainer in the owner-authority
 chat, 2026-11-05; current with the release decisions of 2026-11-10. Supplement to execution-plan D17/D22; this is the home of the owner
 authority and local-verification amendment. Implementation acceptance is separate.
-Delivery: optional single-site OIDC is PR #8993 (slice F); the multitenant owner and operator planes and multitenant
-OIDC are in PR-MT #8994 (<a href="cut-plan.html#the-series-as-opened">cut plan</a>).</em></p>
+Delivery: optional single-site OIDC (#8993, slice F) and the multitenant owner and operator planes and multitenant
+OIDC (PR-MT #8994) are merged to <code>official/dev</code> <code>8921ebaa2</code> (2026-12-18), not yet released (<a href="cut-plan.html#the-series-as-opened">cut plan</a>).</em></p>
 <h2 id="authority-and-storage-boundaries">Authority and storage boundaries<a class="headerlink" href="#authority-and-storage-boundaries" title="Permanent link">&para;</a></h2>
 <p>PostgreSQL is authoritative for tenant status, identities/access grants, subject and
 role assignments, sessions, credential status/generations, operator ceilings and
@@ -5665,9 +5637,9 @@ deployment values stay in the environment, and credentials are not settings. A c
 setting's effective value, its source (code default, operator default, bound or pin, or owner value), the stored owner
 value and why it is ignored or refused, and never a raw secret. A change is typed, validated, conditional on the
 version the owner read, attributed in the audit record, and reaches running roles without a restart.</p>
-<p>Limit: <code>DISPLAY_UNITS</code> and <code>SHOW_SECONDS</code> are exercised end to end (R72); every other owner-writable name shares the typed validation path (<code>resolveEffectiveSettings</code>) and is covered by a catalogue-wide validation test (<code>tests/owner-settings-catalogue.test.js</code>, reproduced; on #8994 at <code>a3a130d11</code> (from <code>6ffd34946</code>), not merged). The catalogue checks strings and numbers by type only, as a single site accepts any value from its environment.</p>
+<p>Limit: <code>DISPLAY_UNITS</code> and <code>SHOW_SECONDS</code> are exercised end to end (R72); every other owner-writable name shares the typed validation path (<code>resolveEffectiveSettings</code>) and is covered by a catalogue-wide validation test (<code>tests/owner-settings-catalogue.test.js</code>, reproduced; merged, <code>a3a130d11</code> (from <code>6ffd34946</code>) is in <code>official/dev</code> <code>8921ebaa2</code>). The catalogue checks strings and numbers by type only, as a single site accepts any value from its environment.</p>
 <h2 id="proposed-grant-enforcement">Proposed-grant enforcement<a class="headerlink" href="#proposed-grant-enforcement" title="Permanent link">&para;</a></h2>
-<p>The owner policy (<code>lib/subject-admin/owner-policy.js</code> on PR-MT #8994) checks every proposed role and grant against
+<p>The owner policy (<code>lib/subject-admin/owner-policy.js</code> at <code>official/dev</code> <code>8921ebaa2</code>) checks every proposed role and grant against
 the project catalogue, the operator's tenant ceiling and the acting owner's current delegation, inside the mutation
 transaction, after share-locking the tenant's authorization config, owner policy and actor rows. Permissions are Shiro
 strings, wildcards included, and containment is by Shiro implication; the fixed list of terminal operations in that
@@ -5803,7 +5775,7 @@ operation across workers; unavailable current authority refuses even with an
 unexpired token. No grace extension or Nightscout-owned refresh system is added.
 Provider logout propagation, qualifying idle activity, concurrent renewal and
 browser transport have adopted contracts. Upstream logout cannot take immediate
-local effect until it is known locally. Human login and sessions ship as optional single-site OIDC in #8993 and as multitenant OIDC in PR-MT #8994; the
+local effect until it is known locally. Human login and sessions ship as optional single-site OIDC (#8993) and as multitenant OIDC (PR-MT #8994), both merged 2026-12-18; the
 November joined acceptance records are
 (<a href="../../../reports/tenancy/m6a-join-2026-11-09/index.html">M6a</a>,
 <a href="../../../reports/tenancy/m6b-join-2026-11-10/b70ad83f-acceptance/index.html">M6b</a>);

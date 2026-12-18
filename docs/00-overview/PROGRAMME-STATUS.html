@@ -2392,8 +2392,8 @@
 
 
 <h1 id="programme-status--cgm-remote-monitor">Programme status — cgm-remote-monitor<a class="headerlink" href="#programme-status--cgm-remote-monitor" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-18 at <code>3c8a28f8d</code>.</em></p>
-<p><em>Contributor guide, updated 2026-12-18. The release contents identify the single-tenant candidate on
+<p><em>Living document, last changed 2026-12-18 at <code>7949d9c0e</code>.</em></p>
+<p><em>Contributor guide, updated 2026-12-18. The release contents identify the 16.0.0 candidate on
 <code>official/dev</code>. The tenancy execution log records the separate multitenant candidates. Tables on
 this page come from the <a href="../../queue/index.html">work queue</a>.</em></p>
 <h2 id="the-three-horizons">The three horizons<a class="headerlink" href="#the-three-horizons" title="Permanent link">&para;</a></h2>
@@ -2407,8 +2407,8 @@ this page come from the <a href="../../queue/index.html">work queue</a>.</em></p
 </thead>
 <tbody>
 <tr>
-<td>Single-tenant release</td>
-<td>The 16.0.0 candidate named in the release records is <code>official/dev</code> <code>7c1ba8c08</code> (2026-12-16), feature freeze in force; the maintainer admitted the display settings (#8986). Full suite on <code>7c1ba8c08</code> 7013/2/0 (R29; a <code>7c1ba8c08</code> figure only); CI and the <code>dev</code> image passed there. <code>official/dev</code> has since moved to <code>85ae1bf4d</code> (2026-12-18) with 13 first-parent merges (#8996, #8997, #8916, #8999, #9000, #8990, #8917, #9001, #9004, #9002, #8897, #9006, #9007), not yet measured; the <a href="../../releases/cgm-remote-monitor-16.0.0/contents.html">contents</a> lists them. The upgrade guide and changelog still describe the theme default before #8986 (path item 5a). The <a href="../../releases/cgm-remote-monitor-16.0.0/path-to-tag.html">path to the tag</a> lists the twelve critical-path checks (extended CI, security sign-off, image digests, database and rollback rehearsal, live alarms, uploaders, access, reports, hosting, canary, merge and publish), the stretch items and what waits for 16.1.0.</td>
+<td>16.0.0 release</td>
+<td>The 16.0.0 candidate is <code>official/dev</code> <code>8921ebaa2</code> (2026-12-18), the merge of the multitenant series (#8989, #8991, #8992, #8993, #8994, merged as one GitHub stack; not released). Its tree equals the tested #8994 head <code>bfbe811da</code>. The figures that follow are for the earlier candidate <code>7c1ba8c08</code> (2026-12-16) and are not measured on <code>8921ebaa2</code>; path items 1, 4 and 5 run again on it. Feature freeze in force; the maintainer admitted the display settings (#8986). Full suite on <code>7c1ba8c08</code> 7013/2/0 (R29; a <code>7c1ba8c08</code> figure only); CI and the <code>dev</code> image passed there. <code>official/dev</code> moved to <code>85ae1bf4d</code> (2026-12-18) with 13 first-parent merges (#8996, #8997, #8916, #8999, #9000, #8990, #8917, #9001, #9004, #9002, #8897, #9006, #9007), not yet measured; the <a href="../../releases/cgm-remote-monitor-16.0.0/contents.html">contents</a> lists them. The upgrade guide and changelog still describe the theme default before #8986 (path item 5a). The <a href="../../releases/cgm-remote-monitor-16.0.0/path-to-tag.html">path to the tag</a> lists the twelve critical-path checks (extended CI, security sign-off, image digests, database and rollback rehearsal, live alarms, uploaders, access, reports, hosting, canary, merge and publish), the stretch items and what waits for 16.1.0.</td>
 <td><a href="../../releases/cgm-remote-monitor-16.0.0/contents.html">16.0.0 contents</a> · <a href="../../releases/cgm-remote-monitor-16.0.0/testing-notes.html">testing notes</a></td>
 </tr>
 <tr>
@@ -2418,7 +2418,7 @@ this page come from the <a href="../../queue/index.html">work queue</a>.</em></p
 </tr>
 <tr>
 <td>Multitenant development</td>
-<td>The work is a stack of GitHub PRs, #8995: #8824 → #8989 → #8991 → #8992 → #8993 → #8994 (#8990 merged to <code>dev</code>). #8994 was measured at <code>fca0d0f1a</code>: full suite exit 0, kind C5(1) PASS, Gate 1 111/114 with the 3 profile <code>mills</code> differences dispositioned. Its head <code>5e4019ebf</code> is 30 commits later and not yet measured. A paid 24 h soak is running on <code>420f91b11</code> with deploy <code>8bfd04e</code>. The decision of 2026-12-17 (option A, <code>b69536e018</code>) is that the stock core image runs every serving process; the order is STOCK-SERVING-DEPLOY, then the prepaid 200-tenant shake-out, then the paid 3k confirm. Multitenant roles are outside the 16.0.0 release.</td>
+<td>The series #8989, #8991, #8992, #8993 and #8994 is merged to <code>dev</code> (2026-12-18, <code>8921ebaa2</code>), ships in 16.0.0 as alpha/beta roles (maintainer decision, 2026-12-18) and is not released. The merged head <code>bfbe811da</code> has a tree equal to #8994's tested head; measured before the merge on <code>fca0d0f1a</code>: full suite exit 0, kind C5(1) PASS, Gate 1 111/114 with the 3 profile <code>mills</code> differences dispositioned, and on <code>5a57584e4</code> a prepaid 200 and a paid 3k C5(1) PASS (execution log). The 24 h soak on <code>420f91b11</code> ended C5(1) UNMEASURED (controller out of memory after the drain). BF-263 (multitenant sign-in delay) is open, after the release. #8898 (the pile) is closed with links by the maintainer.</td>
 <td><a href="../30-design/tenancy/contracts.html">Component contracts</a> · <a href="../30-design/tenancy/decisions-in-force.html">decisions in force</a> · <a href="../30-design/tenancy/execution-log.html">execution log</a></td>
 </tr>
 </tbody>
@@ -2446,23 +2446,23 @@ this page come from the <a href="../../queue/index.html">work queue</a>.</em></p
 <tr>
 <td><strong>Modernization</strong></td>
 <td><code>release-train</code></td>
-<td style="text-align: right;">55</td>
-<td style="text-align: right;">8</td>
-<td style="text-align: right;">2</td>
+<td style="text-align: right;">59</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">3</td>
 </tr>
 <tr>
 <td><strong>Multitenant</strong></td>
 <td><code>tenancy</code>, <code>platform</code></td>
-<td style="text-align: right;">183</td>
-<td style="text-align: right;">40</td>
-<td style="text-align: right;">3</td>
+<td style="text-align: right;">189</td>
+<td style="text-align: right;">43</td>
+<td style="text-align: right;">4</td>
 </tr>
 <tr>
 <td></td>
 <td><strong>total</strong></td>
-<td style="text-align: right;"><strong>463</strong></td>
-<td style="text-align: right;"><strong>87</strong></td>
-<td style="text-align: right;"><strong>11</strong></td>
+<td style="text-align: right;"><strong>473</strong></td>
+<td style="text-align: right;"><strong>93</strong></td>
+<td style="text-align: right;"><strong>13</strong></td>
 </tr>
 </tbody>
 </table>
@@ -3166,7 +3166,7 @@ An item marked <code>in-flight-upstream</code> has been handed to upstream. An i
 </tr>
 <tr>
 <td><code>release-train</code></td>
-<td>8</td>
+<td>11</td>
 <td>2</td>
 <td>1</td>
 <td></td>
@@ -3174,12 +3174,12 @@ An item marked <code>in-flight-upstream</code> has been handed to upstream. An i
 <td></td>
 <td>22</td>
 <td>15</td>
-<td>2</td>
+<td>3</td>
 <td>1</td>
 <td></td>
 <td></td>
 <td>4</td>
-<td><strong>55</strong></td>
+<td><strong>59</strong></td>
 </tr>
 <tr>
 <td><code>register-open</code></td>
@@ -3200,20 +3200,20 @@ An item marked <code>in-flight-upstream</code> has been handed to upstream. An i
 </tr>
 <tr>
 <td><code>tenancy</code></td>
-<td>32</td>
+<td>35</td>
 <td>5</td>
 <td></td>
-<td>1</td>
-<td>6</td>
 <td></td>
 <td>6</td>
 <td></td>
+<td>8</td>
 <td></td>
+<td>2</td>
 <td>10</td>
 <td>1</td>
 <td>77</td>
 <td>7</td>
-<td><strong>145</strong></td>
+<td><strong>151</strong></td>
 </tr>
 <tr>
 <td><code>docs-truth</code></td>
@@ -3288,8 +3288,8 @@ or release image. The release record identifies the tag available to operators.<
 <tbody>
 <tr>
 <td>Maintainer</td>
-<td style="text-align: right;">414</td>
-<td style="text-align: right;">89%</td>
+<td style="text-align: right;">424</td>
+<td style="text-align: right;">90%</td>
 </tr>
 <tr>
 <td>Maintainer + a second human</td>
@@ -3323,7 +3323,7 @@ or release image. The release record identifies the tag available to operators.<
 </tr>
 <tr>
 <td><strong>total</strong></td>
-<td style="text-align: right;"><strong>463</strong></td>
+<td style="text-align: right;"><strong>473</strong></td>
 <td style="text-align: right;"></td>
 </tr>
 </tbody>

@@ -2391,6 +2391,8 @@
       
         
       
+        
+      
     
     
     
@@ -2523,8 +2525,6 @@
       
         
           
-        
-      
         
       
         
@@ -2814,6 +2814,17 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-ships-in-1600-and-how-it-is-labelled" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What ships in 16.0.0 and how it is labelled
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#the-two-executable-paths" class="md-nav__link">
@@ -3213,34 +3224,6 @@
     
   
     From tenant-per-pod to multitenant: the adoption roadmap
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="multitenant-pr-mt-2026-12-17-DRAFT-body.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    multitenant pr mt 2026 12 17 DRAFT body
   
 
     
@@ -5435,6 +5418,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#what-ships-in-1600-and-how-it-is-labelled" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What ships in 16.0.0 and how it is labelled
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-two-executable-paths" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5518,8 +5512,48 @@
 
 
 <h1 id="single-and-multitenant-nightscout-architecture-and-compatibility">Single and multitenant Nightscout: architecture and compatibility<a class="headerlink" href="#single-and-multitenant-nightscout-architecture-and-compatibility" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-17 at <code>69f424ae7</code>.</em></p>
-<p><em>Living contributor reference. Read-derived from the November 30 contracts. For role placement, delivery paths and planning, start with <a href="runtime-topology.html">How multitenant Nightscout works</a>.</em></p>
+<p><em>Living document, last changed 2026-12-18 at <code>63a70e3e5</code>.</em></p>
+<p><em>Living contributor reference. Read-derived from the November 30 contracts; release status checked 2026-12-18 against <code>official/dev</code> <code>8921ebaa2</code>. For role placement, delivery paths and planning, start with <a href="runtime-topology.html">How multitenant Nightscout works</a>.</em></p>
+<p><a id="what-ships-in-1600"></a></p>
+<h2 id="what-ships-in-1600-and-how-it-is-labelled">What ships in 16.0.0 and how it is labelled<a class="headerlink" href="#what-ships-in-1600-and-how-it-is-labelled" title="Permanent link">&para;</a></h2>
+<p>Both modes are <strong>merged</strong> to <code>official/dev</code> <code>8921ebaa2</code> (2026-12-18: #8989 and #8991–#8994). They are not yet released and go out together in 16.0.0 (<a href="../../../releases/cgm-remote-monitor-16.0.0/decisions.html">release decision</a>).</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Single site (<code>single</code>, MongoDB)</th>
+<th>Multitenant roles (<code>nightscout multitenant &lt;role&gt;</code>, PostgreSQL)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Label</td>
+<td>The supported release.</td>
+<td><strong>Alpha/beta</strong>: not yet recommended for sites people rely on for alarms.</td>
+</tr>
+<tr>
+<td>Behaviour change</td>
+<td>Unchanged, except the items in <a href="cut-plan.html#6-changes-a-single-site-notices">changes a single site notices</a>. Each is listed in the release notes.</td>
+<td>New. It behaves as a single site inside the client corpus (<a href="contracts.html#c4-record-identity-writes">C4</a>); the contracts' <strong>Limits</strong> state where it differs.</td>
+</tr>
+<tr>
+<td>Started by</td>
+<td>The usual <code>server.js</code> or <code>nightscout</code> start. Nothing multitenant runs unless an operator starts a role.</td>
+<td>An operator's deployment (<a href="index.html#deployment">nightscout-deploy</a>) running the stock image (<a href="contracts.html#c7-12-serving-image">C7(12) serving image</a>).</td>
+</tr>
+<tr>
+<td>Schema</td>
+<td>MongoDB, unchanged. The PostgreSQL migrations do not apply.</td>
+<td>Forward-only migrations from <code>8921ebaa2</code> (<a href="contracts.html#c3-storage-catalogue">C3(7)</a>). Going back a release means restoring a backup.</td>
+</tr>
+<tr>
+<td>Known gaps at release</td>
+<td>The release notes' known issues and the <a href="../remedial/nightscout-backfix-register.html">backfix register</a>.</td>
+<td>No delay after a failed sign-in (BF-263, fixed after the release). Alarms reach only connected viewers, with no Pushover, IFTTT or Loop push (<a href="multitenancy-decisions.html#first-preview-no-push-provider">first-preview-no-push-provider</a>). No <code>dbsize</code>. A 24 h soak verdict is missing (<a href="decisions-in-force.html#open-design-questions-2026-12-18">open questions</a>).</td>
+</tr>
+</tbody>
+</table>
+<p>Every installation also installs the new libraries (<code>pg</code>, <code>pg-copy-streams</code>, <code>@prometheus-io/client</code>, <code>openid-client</code>, <code>jose</code>). A single site does not use PostgreSQL. Its boot loads the OIDC sign-in modules, which do nothing unless <code>ENABLE=oidc</code> is set (<a href="cut-plan.html#6-changes-a-single-site-notices">cut plan §6</a>, item 10).</p>
 <h2 id="the-two-executable-paths">The two executable paths<a class="headerlink" href="#the-two-executable-paths" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -5583,7 +5617,7 @@
 </tr>
 </tbody>
 </table>
-<p>Each case names its client or source pin, endpoint and settings, expected observable behaviour and the basis for any intended change. Compare logical contents, status and headers, identity, per-item replies and history, keeping omitted, null, zero and false distinct. JSONB logical equality is accepted; BSON field order is not claimed. A PostgreSQL sort over more than five keys refuses as unsupported, an intentional PostgreSQL-only difference (<a href="multitenancy-decisions.html#multitenant-promotion-bars-2026-11-06">promotion decisions</a>; <code>MAX_SORT_KEYS</code> in <code>lib/storage/postgres-filter.js:61</code> on PR-MT <code>5e4019ebf</code>, read-derived).</p>
+<p>Each case names its client or source pin, endpoint and settings, expected observable behaviour and the basis for any intended change. Compare logical contents, status and headers, identity, per-item replies and history, keeping omitted, null, zero and false distinct. JSONB logical equality is accepted; BSON field order is not claimed. A PostgreSQL sort over more than five keys refuses as unsupported, an intentional PostgreSQL-only difference (<a href="multitenancy-decisions.html#multitenant-promotion-bars-2026-11-06">promotion decisions</a>; <code>MAX_SORT_KEYS</code> in <code>lib/storage/postgres-filter.js:61,677</code> at <code>official/dev</code> <code>8921ebaa2</code>, read-derived).</p>
 <h2 id="what-the-write-seam-made-possible">What the write seam made possible<a class="headerlink" href="#what-the-write-seam-made-possible" title="Permanent link">&para;</a></h2>
 <p>Storage reads and write intents accept a backend supplied by the application. Version-specific handlers can therefore share normalization, response shapes and resend rules. Running <code>single</code> still uses MongoDB and its resident clinical runtime. In multitenant mode, shared handler code receives a tenant-specific context and a PostgreSQL transaction. Compatibility covers the operations and outcomes that clients actually use. For example, a supported resend needs to find the same logical record, and a client's v3 history cursor must see later committed changes. <a href="contracts.html#c4-record-identity-writes">C4(3–8)</a></p>
 <h2 id="isolation-extends-beyond-the-write-boundary">Isolation extends beyond the write boundary<a class="headerlink" href="#isolation-extends-beyond-the-write-boundary" title="Permanent link">&para;</a></h2>
@@ -5608,7 +5642,7 @@
 </tr>
 <tr>
 <td>Pinned clients and source-pattern corpus</td>
-<td>The records identify the clients, requests and stored outcomes executed against each build. <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/2eece369cb6b83f58b4b596f2fe82a2815601329/reports/tenancy/operation-window-acceptance-2026-11-07/ed2-clients-accepted.json">ed2 client record</a> · <a href="../../../reports/tenancy/operation-window-acceptance-2026-11-07/39f4-corpus-accepted/index.html">39f4 enabled corpus</a></td>
+<td>The records identify the clients, requests and stored outcomes executed against each build. <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/40704f6f5a668b9b0aac5a3067f2abc664beb7a4/reports/tenancy/operation-window-acceptance-2026-11-07/ed2-clients-accepted.json">ed2 client record</a> · <a href="../../../reports/tenancy/operation-window-acceptance-2026-11-07/39f4-corpus-accepted/index.html">39f4 enabled corpus</a></td>
 </tr>
 <tr>
 <td>Shared writes and derived calculations</td>

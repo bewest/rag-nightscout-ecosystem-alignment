@@ -2391,6 +2391,8 @@
       
         
       
+        
+      
     
     
     
@@ -2523,8 +2525,6 @@
       
         
           
-        
-      
         
       
         
@@ -3738,34 +3738,6 @@
     
   
     From tenant-per-pod to multitenant: the adoption roadmap
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="multitenant-pr-mt-2026-12-17-DRAFT-body.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    multitenant pr mt 2026 12 17 DRAFT body
   
 
     
@@ -6568,13 +6540,13 @@
 
 
 <h1 id="multitenancy-decisions-and-architectural-contracts">Multitenancy decisions and architectural contracts<a class="headerlink" href="#multitenancy-decisions-and-architectural-contracts" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-17 at <code>7900426a0</code>.</em></p>
+<p><em>Living document, last changed 2026-12-18 at <code>63a70e3e5</code>.</em></p>
 <p><em>Contributor-facing living decision reference. Consolidated 2026-11-06 from the
 maintainer's D1–D23 decisions and their later amendments. This is a read-derived
 reorganization, not new implementation acceptance or a new decision. The
 <a href="../../archive/tenancy/nightscout-multitenancy-execution-plan-2026-09-14.html">retained execution journal</a>
 preserves the original rationale, prototypes, task definitions and measurements.</em></p>
-<p>This document owns the D1–D23 decisions and <a href="#programme-decisions-after-d23">subsequent programme decisions</a>. The <a href="decisions-in-force.html">decisions in force</a> index points to amendments and retired mechanisms. <a href="owner-authority.html">Owner authority</a> explains management and verification, and the <a href="evaluator-realtime-communication.html">communication guide</a> explains the writer-driven path. The <a href="../../archive/tenancy/multitenant-delivery-dashboard-2026-11-10.html">dashboard</a> owns recorded milestone claims, the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/2eece369cb6b83f58b4b596f2fe82a2815601329/queue/work-queue.yaml">queue</a> owns item state and gates, and the <a href="execution-log.html">execution log</a> owns multitenant joins and measurements.</p>
+<p>This document owns the D1–D23 decisions and <a href="#programme-decisions-after-d23">subsequent programme decisions</a>. The <a href="decisions-in-force.html">decisions in force</a> index points to amendments and retired mechanisms. <a href="owner-authority.html">Owner authority</a> explains management and verification, and the <a href="evaluator-realtime-communication.html">communication guide</a> explains the writer-driven path. The <a href="../../archive/tenancy/multitenant-delivery-dashboard-2026-11-10.html">dashboard</a> owns recorded milestone claims, the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/40704f6f5a668b9b0aac5a3067f2abc664beb7a4/queue/work-queue.yaml">queue</a> owns item state and gates, and the <a href="execution-log.html">execution log</a> owns multitenant joins and measurements.</p>
 <h2 id="1-decisions">1. Decisions<a class="headerlink" href="#1-decisions" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -6987,7 +6959,7 @@ heads. The archive is not an instruction to rerun old branch work or a status
 monitor. Current work follows the dashboard, completion schedule and queue.</p>
 <h2 id="programme-decisions-after-d23">Programme decisions after D23<a class="headerlink" href="#programme-decisions-after-d23" title="Permanent link">&para;</a></h2>
 <p><em>Moved 2026-11-17 from the <a href="../../../releases/cgm-remote-monitor-16.0.0/decisions.html">16.0.0 release decisions</a>,
-which ships no multitenant role. Rows are unchanged: dates, owners, anchor ids and wording are as
+which then shipped no multitenant role (since 2026-12-18 16.0.0 ships them as alpha/beta, <a href="../../../releases/cgm-remote-monitor-16.0.0/decisions.html">decision</a>). Rows are unchanged: dates, owners, anchor ids and wording are as
 recorded. New multitenant decisions are appended at the end of this section, one row each,
 stated as they stand.</em></p>
 <h3 id="multitenant-rows-from-the-1600-cycle-table-2026-11-03">Multitenant rows from the 16.0.0 cycle table (2026-11-03)<a class="headerlink" href="#multitenant-rows-from-the-1600-cycle-table-2026-11-03" title="Permanent link">&para;</a></h3>
@@ -7844,7 +7816,7 @@ deployment has run.</p>
 <td><a id="internal-service-contracts"></a><strong>Internal APIs use shared transport with separate service contracts, request/response schemas, named clients and documentation. Each listener owns an explicit operation set; a component with a public contract opens a second listener/port for its private contract. Unix sockets and explicitly configured internal HTTP are supported. HTTP access policy belongs to the deployment; no new bearer authentication convention is introduced.</strong></td>
 <td>maintainer, 2026-11-09, internal IPC/API refactor discussion</td>
 <td>Realtime authority/writes, alarm delivery, lifecycle participant coordination; public/private listener separation</td>
-<td>Incorporated in joined candidate <code>dc795bd1515f11808a8d0732f2be9925cb2ffcd1</code>; its <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/tree/2eece369cb6b83f58b4b596f2fe82a2815601329/reports/tenancy/m6a-join-2026-11-09/dc795bd1-acceptance">recorded acceptance</a> retains executed scope. UDS/HTTP schemas, clients and endpoint references exist; network qualification beyond loopback remains unmeasured. <a href="runtime-topology.html">Current topology and remaining composition work</a> distinguish private application/lifecycle purpose from listener allocation. Direct application calls retain existing authority; an optional JSON-to-status/header edge adapter does not imply an authentication redesign or mandatory gateway hop. Communicating peers require coordinated upgrade. No dev merge or operator release is claimed.</td>
+<td>Incorporated in joined candidate <code>dc795bd1515f11808a8d0732f2be9925cb2ffcd1</code>; its <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/tree/40704f6f5a668b9b0aac5a3067f2abc664beb7a4/reports/tenancy/m6a-join-2026-11-09/dc795bd1-acceptance">recorded acceptance</a> retains executed scope. UDS/HTTP schemas, clients and endpoint references exist; network qualification beyond loopback remains unmeasured. <a href="runtime-topology.html">Current topology and remaining composition work</a> distinguish private application/lifecycle purpose from listener allocation. Direct application calls retain existing authority; an optional JSON-to-status/header edge adapter does not imply an authentication redesign or mandatory gateway hop. Communicating peers require coordinated upgrade. No dev merge or operator release is claimed.</td>
 </tr>
 </tbody>
 </table>
@@ -8010,7 +7982,7 @@ deployment has run.</p>
 <td>A deployment concern: core exposes the per-member egress setting and reports upstream refusals (HTTP 429 and similar) per member. Upstream quotas are UNMEASURED; the first preview's only upstream is a family's own Nightscout site.</td>
 </tr>
 <tr>
-<td><a id="8898-continue-adding"></a><strong>#8898 stays a draft and keeps receiving batches and productive spikes. Whether it merges before 16.0.0 is not decided; high-fidelity equivalence with single-site behaviour is what makes it easier to merge.</strong></td>
+<td><a id="8898-continue-adding"></a><em>Superseded by <a href="contracts.html#c7-round-process">C7(12)</a>: the work merged to <code>official/dev</code> as the stacked series on 2026-12-18 (<code>8921ebaa2</code>); #8898 itself was never merged.</em> <strong>#8898 stays a draft and keeps receiving batches and productive spikes. Whether it merges before 16.0.0 is not decided; high-fidelity equivalence with single-site behaviour is what makes it easier to merge.</strong></td>
 <td>maintainer, 2026-11-10</td>
 <td>#8898</td>
 <td>Refines <a href="#8898-review-after-batch">8898-review-after-batch</a>, whose batch joined at <code>16a1fc2d</code> with CI green (17 pass, 3 skipped, read 2026-11-11 02:27Z). Later batches keep the frozen-head acceptance and the delta campaign for leaf changes.</td>
@@ -8379,7 +8351,7 @@ deployment has run.</p>
 <td><a id="failed-login-delay-core"></a><strong>The multitenant API delays the next request after a failed authentication exactly as a single site does, keyed on the real client address. To make that address trustworthy, every multitenant role refuses to start without an explicit trusted-proxy setting (finding F3). The edge's per-client budget remains a coarse backstop; there is no separate nginx login limit.</strong></td>
 <td>maintainer, 2026-11-13 (chose "Core, plus require trusted-proxy config" after the trade-off against an nginx-only limit)</td>
 <td><code>DEPLOY-TRUST-PROBES</code>, proposed <code>MT-FAILED-AUTH-DELAY</code></td>
-<td>Measured on deploy <code>3178cfd2</code>: wrong secrets answered 401 in 54-93 ms with no delay. Single site: <code>lib/authorization/index.js:12-15</code>, <code>:169-181</code>, default 5000 ms at <code>lib/settings.js:71</code>; the multitenant path (<code>lib/server/tenant-app/legacy-authorization</code>, wired at <code>lib/server/serve/preview-domains.js:15</code>) has none. Decision <code>deployment-ingress-peer-list-trust</code> already requires the trust setting; roles start without it today (trust-probes F3). Same behaviour in single and multitenant.</td>
+<td>Measured on deploy <code>3178cfd2</code>: wrong secrets answered 401 in 54-93 ms with no delay. Single site: <code>lib/authorization/index.js:12-15</code>, <code>:169-181</code>, default 5000 ms at <code>lib/settings.js:71</code>; the multitenant path (<code>lib/server/tenant-app/legacy-authorization</code>, wired at <code>lib/server/serve/preview-domains.js:15</code>) has none. Decision <code>deployment-ingress-peer-list-trust</code> already requires the trust setting; roles start without it today (trust-probes F3). Same behaviour in single and multitenant. <em>Status 2026-12-18: the trust setting is required and merged; the delay is not built in 16.0.0 and is fixed after the release (BF-263, <a href="../../../releases/cgm-remote-monitor-16.0.0/decisions.html">release decision</a>).</em></td>
 </tr>
 <tr>
 <td><a id="compose-restart-on-failure"></a><strong>The Compose binding's production default is <code>restart: on-failure</code> for every role, so the recovery decisions' deliberate exits are restarted by the platform. Test and lab runs can select no restart to inject failures or hold an instance down, and lab records count restarts so a crash loop is visible in evidence.</strong></td>
@@ -8901,7 +8873,7 @@ sets the limit (reproduced). The Codex coordinator brief that dispatches this wo
 <td>Multitenant; in single tenant the hint is a function call. If spikes S1–S4 hold, this supersedes <a href="#event-driven-reset">event-driven-reset</a> and <a href="#pgstream-operating-constraints">pgstream-operating-constraints</a> for the evaluator and realtime, and it retires <a href="#private-stream-router">private-stream-router</a>. Basis for adoption (reproduced): drop gate at 1,000 tenants, K=1, 90 req/s on Xeon 8168, 4 of 4 PASS on the final image with 0 late inputs and durable p95 7.2–7.5 s (pgstream: 51.84 s), plus 2 of 2 on the join image; K=1 bend 120–180 req/s (pgstream 86.8–90), K=2 bend 180–240 req/s, evaluator event loop binding (<a href="execution-log.html#update--writer-driven-kubernetes-matrix-complete-2026-11-21">execution log</a>). Retirement lands from local branches <code>claude/retire-pgstream-20261120</code> (core, deploy, harness) through <code>claude/s4-final-20261120</code>; release requires the full integration tier on the final join. Basis (read-derived): local design notes <code>artifacts/evaluator-less-work-20261120/{P-api-driven-transport,R-realtime-consumption}.md</code>. Measured: K=2 bound on stop-and-wait delivery (<a href="../../archive/tenancy/evaluator-scaling-options-2026-11-19.html">evaluator scaling options</a>), and a full storage-event journal limited one evaluator to about 8 receipts/s on a bench (local <code>HANDOFF-evaluator-a2-20261120.md</code>). Kubernetes S4 budget: $40, one CPU model.</td>
 </tr>
 <tr>
-<td><a id="prerelease-schema-in-place"></a><em>Consolidated 2026-11-29 into <a href="contracts.html#c3-storage-catalogue">C3</a>; cite the contract, not this row.</em> <em>Reaffirmed and extended 2026-11-25 (maintainer: "we can squash the migration list as needed/appropriate. there are no production databases"): the catalogue may also be squashed to one baseline, and no data migration is written between pre-production schemas. This retires the offline rewrite budget for <code>0104</code>/<code>0105</code> kept earlier the same day (bounded-work brief section 7).</em> <strong>Until a release ships a multitenant role to operators, the multitenant PostgreSQL schema and its migrations may change in place: edit existing migrations, change column types, indexes, collations and row-level security binding, and re-seed fixtures. The two-step, add-first rule of <a href="#multitenant-upgrade-shape">multitenant-upgrade-shape</a> and the additive-only rule in the demand-driven-roles brief apply from the first operator release.</strong></td>
+<td><a id="prerelease-schema-in-place"></a><em>Consolidated 2026-11-29 into <a href="contracts.html#c3-storage-catalogue">C3</a>; cite the contract, not this row.</em> <em>No longer applies: in-place edits stopped when #8994 opened (2026-12-17); since <code>8921ebaa2</code> every merged migration is fixed history (C3(7)).</em> <em>Reaffirmed and extended 2026-11-25 (maintainer: "we can squash the migration list as needed/appropriate. there are no production databases"): the catalogue may also be squashed to one baseline, and no data migration is written between pre-production schemas. This retires the offline rewrite budget for <code>0104</code>/<code>0105</code> kept earlier the same day (bounded-work brief section 7).</em> <strong>Until a release ships a multitenant role to operators, the multitenant PostgreSQL schema and its migrations may change in place: edit existing migrations, change column types, indexes, collations and row-level security binding, and re-seed fixtures. The two-step, add-first rule of <a href="#multitenant-upgrade-shape">multitenant-upgrade-shape</a> and the additive-only rule in the demand-driven-roles brief apply from the first operator release.</strong></td>
 <td>Maintainer, 2026-11-20</td>
 <td>Multitenant PostgreSQL only. Basis: no production multitenant databases exist. Single-tenant MongoDB storage and its compatibility are unaffected. Retained fixtures and seeds built on an older schema are rebuilt, not migrated. First use: the index-bounded evaluator window read (spike S1b, local <code>HANDOFF-spike-s1b-20261120.md</code>).</td>
 </tr>

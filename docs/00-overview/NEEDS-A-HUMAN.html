@@ -1161,10 +1161,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#maintainer--10-items" class="md-nav__link">
+  <a href="#maintainer--12-items" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Maintainer &mdash; 10 items
+        Maintainer &mdash; 12 items
       
     </span>
   </a>
@@ -2349,10 +2349,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#maintainer--10-items" class="md-nav__link">
+  <a href="#maintainer--12-items" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Maintainer &mdash; 10 items
+        Maintainer &mdash; 12 items
       
     </span>
   </a>
@@ -2426,7 +2426,7 @@
 
 
 <h1 id="work-waiting-on-a-person">Work waiting on a person<a class="headerlink" href="#work-waiting-on-a-person" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-18 at <code>85d8445d7</code>.</em></p>
+<p><em>Living document, last changed 2026-12-18 at <code>7949d9c0e</code>.</em></p>
 <p><em>Contributor and maintainer guide, updated 2026-12-18. The tables route work
 according to the <a href="../../queue/index.html">queue</a>. Verify the named upstream PR,
 source head and gates before acting.</em></p>
@@ -2459,7 +2459,7 @@ source head and gates before acting.</em></p>
 </table>
 <!-- BEGIN GENERATED: needs-a-human -->
 
-<h3 id="maintainer--10-items">Maintainer &mdash; 10 items<a class="headerlink" href="#maintainer--10-items" title="Permanent link">&para;</a></h3>
+<h3 id="maintainer--12-items">Maintainer &mdash; 12 items<a class="headerlink" href="#maintainer--12-items" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -2486,6 +2486,24 @@ source head and gates before acting.</em></p>
 <td><code>ADV-XSS-META</code></td>
 <td><code>needs-decision</code></td>
 <td>GHSA-5mrq + GHSA-mjp4 - both closed in 15.0.8; metadata is wrong (BF-73, BF-74)</td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td><code>BFQ-264</code></td>
+<td><code>needs-decision</code></td>
+<td>BF-264 - records 15.0.9 accepted are refused by 16.0.0: decide the migration pat</td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td><code>BFQ-268</code></td>
+<td><code>needs-decision</code></td>
+<td>BF-268 - the multitenant admin plane has no credential and no Host check</td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td><code>BFQ-269</code></td>
+<td><code>needs-decision</code></td>
+<td>BF-269 - the multitenant internal listener is unauthenticated in HTTP mode and t</td>
 <td>&mdash;</td>
 </tr>
 <tr>
@@ -2516,12 +2534,6 @@ source head and gates before acting.</em></p>
 <td><code>MOD-WRITE-VALIDATION-READ</code></td>
 <td><code>needs-decision</code></td>
 <td>Flag stored records that break a write-validation rule on API v3 reads (read-sid</td>
-<td>&mdash;</td>
-</tr>
-<tr>
-<td><code>BFQ-262</code></td>
-<td><code>ready-to-push</code></td>
-<td>BF-262 - the multitenant page server renders each tenant's pages with that tenan</td>
 <td>&mdash;</td>
 </tr>
 <tr>
@@ -2583,15 +2595,27 @@ partial fix can merge while the item remains open. Use the
 <!-- END GENERATED: open-prs -->
 
 <h2 id="release-and-multitenant-decisions">Release and multitenant decisions<a class="headerlink" href="#release-and-multitenant-decisions" title="Permanent link">&para;</a></h2>
-<p>For the closing single-tenant release, use the <a href="../../releases/cgm-remote-monitor-16.0.0/decisions.html">16.0.0 decisions</a>
+<p>For the 16.0.0 release, use the <a href="../../releases/cgm-remote-monitor-16.0.0/decisions.html">16.0.0 decisions</a>
 and <a href="../../releases/cgm-remote-monitor-16.0.0/testing-notes.html">testing notes</a>. Record live
 alarm delivery, real-rig/cohort and rollback observations against the exact candidate;
-<code>official/dev</code> has moved past the named candidate <code>7c1ba8c08</code>, and the records say which commit is
+<code>official/dev</code> is <code>8921ebaa2</code> (2026-12-18), past the earlier candidate <code>7c1ba8c08</code>, and the records say which commit is
 measured.
 The maintainer coordinates private pre-tag work and staging.</p>
-<p>For the multitenant series (#8995), check the measured head and remaining evidence in the
-<a href="../30-design/tenancy/execution-log.html">execution log</a> before requesting review
-or proposing publication. Adopted choices are indexed in the
+<p>The multitenant series (#8989, #8991, #8992, #8993, #8994) merged to <code>dev</code> on 2026-12-18 (<code>8921ebaa2</code>, not released). Maintainer actions now:</p>
+<ol>
+<li>Re-run path-to-tag items 1, 4 and 5 on <code>official/dev</code> <code>8921ebaa2</code> (<a href="../../releases/cgm-remote-monitor-16.0.0/path-to-tag.html#maintainer-actions-after-the-series-merge-2026-12-18">path to the tag</a>).</li>
+<li>Update the private release plan §3 and §4 (they still place PR-D and multitenant later).</li>
+<li>Close #8898 (the pile) with links to the five PRs and the equivalence record (<a href="../30-design/tenancy/contracts.html#c7-round-process">C7(12)</a>); a draft comment is in the local handoffs.</li>
+</ol>
+<p>Multitenant design questions left after the merge, one topic each (full questions in the
+<a href="../30-design/tenancy/decisions-in-force.html#open-design-questions-2026-12-18">decisions in force</a>):</p>
+<ul>
+<li><strong>Q-DI-1:</strong> should a single site's API v3 search with no sort order by date first, as multitenant does? (<a href="../30-design/tenancy/decisions-in-force.html#q-single-site-v3-default-order">question</a>)</li>
+<li><strong>Q-DI-2:</strong> ratify the legacy-move route contract (roadmap §4.5), or keep it proposed? (<a href="../30-design/tenancy/decisions-in-force.html#q-legacy-route-contract">question</a>)</li>
+<li><strong>Q-DI-3:</strong> for a 24 h C5(1) verdict on the merged tree, rerun the paid soak (about $52–55) or carry the limit for alpha/beta? (<a href="../30-design/tenancy/decisions-in-force.html#q-soak-verdict">question</a>)</li>
+</ul>
+<p>For the series' measurements, see the
+<a href="../30-design/tenancy/execution-log.html">execution log</a>. Adopted choices are indexed in the
 <a href="../30-design/tenancy/decisions-in-force.html">decisions in force</a>.</p>
 <h2 id="checking-this-page-against-the-gates">Checking this page against the gates<a class="headerlink" href="#checking-this-page-against-the-gates" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>make<span class="w"> </span>queue-status<span class="w"> </span><span class="nv">STATE</span><span class="o">=</span>ready-to-push

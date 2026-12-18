@@ -990,7 +990,7 @@
   <span class="md-ellipsis">
     
   
-    How cgm-remote-monitor 16.0.0 was evaluated
+    How cgm-remote-monitor 16.0.0 was made and evaluated
   
 
     
@@ -1200,6 +1200,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#some-uploads-are-now-refused-or-stored-differently" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Some uploads are now refused or stored differently
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#uploads-searches-and-live-connections-have-new-limits" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1243,6 +1254,17 @@
     <span class="md-ellipsis">
       
         Dashboard and reports
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#optional-sign-in-through-an-identity-provider-oidc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optional sign-in through an identity provider (OIDC)
       
     </span>
   </a>
@@ -2413,6 +2435,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#some-uploads-are-now-refused-or-stored-differently" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Some uploads are now refused or stored differently
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#uploads-searches-and-live-connections-have-new-limits" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2456,6 +2489,17 @@
     <span class="md-ellipsis">
       
         Dashboard and reports
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#optional-sign-in-through-an-identity-provider-oidc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optional sign-in through an identity provider (OIDC)
       
     </span>
   </a>
@@ -2507,11 +2551,15 @@
 
 
 <h1 id="nightscout-1600---release-notes-draft">Nightscout 16.0.0 - release notes (DRAFT)<a class="headerlink" href="#nightscout-1600---release-notes-draft" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-16 at <code>fa2bee44d</code>.</em></p>
+<p><em>Living document, last changed 2026-12-18 at <code>7949d9c0e</code>.</em></p>
 <p><strong>Draft for maintainer review, 2026-12-16.</strong> The single-tenant 16.0.0
 candidate is <code>7c1ba8c08</code> on <code>dev</code>. The published release is <strong>v15.0.9</strong>.
 The security fixes are merged on <code>dev</code>; final acceptance and staging review remain open.
-<a href="contents.html#candidate">Candidate and what merged into it</a></p>
+<a href="contents.html#candidate">Candidate and what merged into it</a>
+<strong>Updated 2026-12-18:</strong> the multitenant series (#8989, #8991, #8992, #8993, #8994)
+joined 16.0.0 by maintainer decision and merged into <code>dev</code> as <code>8921ebaa2</code>, so the
+candidate moves and its acceptance runs again on the merged tree. The sections
+below on refused uploads, optional OIDC sign-in and multitenant roles describe it.</p>
 <p>Nightscout 16 modernizes both the backend and frontend: shared storage and write
 contracts, more consistent record identity and re-send handling, refreshed
 runtime dependencies and browser bundles, and a responsive dashboard. It also includes reporting, notification and interoperability fixes.
@@ -2521,6 +2569,9 @@ require all connected apps to release together.</p>
 without coordinated client upgrades. New item-result replies are opt-in.
 Identity, re-send, deletion and unit-handling fixes have documented behavior
 changes; non-default strict/rejection settings need separate client checks.
+Some record shapes that were never supported are now refused for every site
+(<a href="#some-uploads-are-now-refused-or-stored-differently">see below</a>); check
+home-made scripts and older app versions before upgrading.
 This is not a guarantee that every future client feature works on older servers.</p>
 <p><strong>Nightscout is not a medical device and nothing here is medical advice.</strong>
 These notes complement the generated changelog, which records what merged.
@@ -2598,6 +2649,77 @@ Back up first and rehearse rollback on a disposable deployment.</p>
 <a href="../../docs/10-domain/nightscout-v16-ecosystem-deep-dive.html#compatibility-without-synchronized-client-releases">compatibility boundaries</a>
 before choosing non-default write settings. There is no single setting that
 restores every 15.0.9 behavior.</p>
+<h3 id="some-uploads-are-now-refused-or-stored-differently">Some uploads are now refused or stored differently<a class="headerlink" href="#some-uploads-are-now-refused-or-stored-differently" title="Permanent link">&para;</a></h3>
+<p>Nightscout now applies one rule to the time and number fields of every record,
+whether an app sends it through API v1, API v3 or a live (socket) connection.
+Before, most of these values were stored exactly as sent. This applies to every
+site; there is no setting to turn it off.</p>
+<p><strong>Refused</strong> (the record is not stored):</p>
+<ul>
+<li>A list or a group of values where one value belongs, for example in <code>sgv</code>,
+  <code>insulin</code>, <code>carbs</code>, <code>duration</code>, <code>type</code>, <code>eventType</code>, <code>enteredBy</code> or <code>device</code>.
+  Fields meant to hold structured data (such as a loop's predictions, bolus
+  calculator details or a profile's settings) are unchanged.</li>
+<li>Text that is not a number in a number field, such as <code>"abc"</code> in <code>carbs</code>.</li>
+<li>A time in <code>created_at</code>, <code>dateString</code> or <code>sysTime</code> that is not a full date and
+  time with an explicit time-zone offset (<code>Z</code>, or for example <code>+01:00</code>). A time
+  without an offset, or a date with no time, is refused.</li>
+<li>A <code>date</code> or <code>mills</code> that is not a number of milliseconds (API v3 still
+  converts the date formats it documents), or a profile <code>startDate</code> that is not
+  a readable date.</li>
+<li>A glucose entry whose <code>dateString</code> and <code>date</code> are one second or more apart.</li>
+<li>A treatment or a device status with an empty or <code>null</code> <code>created_at</code>, sent
+  through any API (v1, v3 or a live connection). Before, Nightscout stamped it
+  with the current time; a record with no <code>created_at</code> at all still gets the
+  current time.</li>
+</ul>
+<p><strong>Stored differently:</strong></p>
+<ul>
+<li>A number sent as text, such as <code>"1.5"</code>, is stored as the number 1.5, and apps
+  reading it back get a number. For example a profile's <code>mills</code> is now returned
+  as a number where it was returned as text.</li>
+<li>An empty value, <code>false</code> or <code>null</code> in a number field is left out instead of
+  being stored.</li>
+<li><code>created_at</code>, <code>dateString</code> and <code>sysTime</code> are stored in UTC (universal time);
+  the time-zone offset is kept in <code>utcOffset</code>, so local times still display
+  correctly. The moment in time does not change.</li>
+<li>The API documentation now lists <code>sgv</code> (the glucose value) as a number.</li>
+</ul>
+<p><strong>Who is affected.</strong> The maintainers checked the
+<a href="../../conformance/client-corpus/index.html">survey of what current open-source Nightscout apps send</a>
+and found that the current open-source uploaders do not send these shapes. That
+check reads each app's source code; it is not a test of every app against a
+server. <strong>Home-made scripts, older app versions, spreadsheets or other
+integrations that write to Nightscout may be affected.</strong></p>
+<p><strong>What you would notice.</strong> A refused record is simply missing: a glucose reading
+does not appear on the dashboard, in reports or on follower apps, or a
+treatment (insulin, carbs, a temporary target) does not appear, and insulin and
+carbs on board calculated by Nightscout can show less than was really given or eaten. <strong>Alarms that depend on a missing
+reading or treatment do not sound on Nightscout or on follower apps that read
+from it.</strong> The app that sent it is answered with HTTP 400 and a message naming the
+field, for example <code>record: created_at must be an ISO 8601 date string with an
+explicit UTC offset</code>. When an API v1 upload of several records has only some of
+them refused, the answer is still HTTP 200 (success), with a <code>Warning</code> header and
+a <code>refused</code> member on each refused record, so <strong>many apps will not report an
+error at all.</strong></p>
+<p><strong>Copying data from an older site.</strong> Records that an older Nightscout (15.0.9
+or earlier) stored or accepted may be refused when they are copied into a 16
+site through the API, for example a time with no offset, a number in <code>created_at</code>,
+an empty <code>created_at</code>, or a value such as <code>6,8</code> in a glucose field. This matters
+for any tool that reads an old site and re-sends its records, and for the
+connector source that passes records through unchanged. A refused record in a
+mixed batch can be dropped without an error showing in the app. To move a whole
+site, restore a database dump (<code>mongodump</code> and <code>mongorestore</code>) instead of
+sending the records through the API; that route does not apply this rule. If you
+must copy through the API, test with a sample first and compare record counts on
+both sites afterwards. Whether to add an import path that accepts these older
+shapes is a maintainer decision still open (BF-264).</p>
+<p><strong>What to do.</strong> Before upgrading, list everything that uploads to your site and
+make sure each app is a current version. Test any home-made script or other
+integration on a test site first. After upgrading, check that new readings and
+treatments from every source appear, and look in each app's log or upload status
+for HTTP 400 errors. If something is missing, update or fix the uploader;
+uploads that were refused are not stored and must be sent again.</p>
 <h3 id="uploads-searches-and-live-connections-have-new-limits">Uploads, searches and live connections have new limits<a class="headerlink" href="#uploads-searches-and-live-connections-have-new-limits" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Upload size.</strong> One setting, <code>UPLOAD_BODY_LIMIT</code> (default <code>50mb</code>, at most
@@ -2721,6 +2843,29 @@ use defaults</strong> returns to the site's settings. <code>SHOW_SECONDS</code> 
   removes the overlapping black rings from connected readings in the OpenAPS
   view and keeps the hover details. <a href="https://github.com/nightscout/cgm-remote-monitor/pull/8907">Merged report changes</a></li>
 </ul>
+<h3 id="optional-sign-in-through-an-identity-provider-oidc">Optional sign-in through an identity provider (OIDC)<a class="headerlink" href="#optional-sign-in-through-an-identity-provider-oidc" title="Permanent link">&para;</a></h3>
+<p>A site can now let people sign in through an identity provider: a separate
+sign-in service, such as one an organisation already uses, that confirms who
+someone is. Nightscout talks to it with the standard called OpenID Connect
+(OIDC). The site's own list then says which roles each signed-in person gets,
+so people do not need the API secret or a shared token to use the site.</p>
+<p><strong>It is off unless you turn it on.</strong> Without <code>oidc</code> in <code>ENABLE</code>, nothing changes
+and no provider is needed. Your API secret and existing tokens keep working
+either way. To turn it on, add <code>oidc</code> to <code>ENABLE</code> and set the <code>OIDC_</code> settings
+described in <code>lib/human-session/README.md</code> in the source code (read it on GitHub; the Docker image does not
+include it): the provider's
+address and client registration, the site's own HTTPS address, a cookie key,
+a signing key, and the list of people with their roles. A person who is not on
+the list is refused unless you set <code>OIDC_FALLBACK_ROLES</code>. <strong>If the settings are
+incomplete or wrong, the site does not start and shows the boot error page</strong>
+until they are fixed. Try it on a test site first, and keep a way to sign in
+with your API secret.</p>
+<p><strong>Use <code>OIDC_FALLBACK_ROLES</code> with care.</strong> It gives its roles to everyone the
+provider signs in who is not on your list. If anyone can open an account at your
+provider, that is anyone. Give the fallback only a read-only role, or leave it
+unset and list people by name; Nightscout does not yet refuse or warn about a
+fallback role that can write or administer (BF-266). The provider's
+verification of an email address is trusted when you list people by email.</p>
 <h2 id="notes-for-people-running-sites-and-writing-apps">Notes for people running sites and writing apps<a class="headerlink" href="#notes-for-people-running-sites-and-writing-apps" title="Permanent link">&para;</a></h2>
 <p>Legacy API v1 replies remain the default. Requesting
 <code>Nightscout-Write-Results: items</code> or <code>?results=items</code> opts into an item-results
@@ -2748,10 +2893,57 @@ data. Normal write logs use summaries. Do not publish raw diagnostic logs or tok
 <p>The image command is <code>nightscout single</code>; SIGTERM/SIGINT now stop connections
 cleanly. Under <code>restart: on-failure</code>, a SIGTERM not originating from <code>docker stop</code>
 now exits successfully and can leave the container stopped. Custom entrypoints
-must not prepend <code>node</code> to <code>nightscout single</code>. The command name for future
-multitenant roles is <code>nightscout multitenant</code> (renamed from the reserved
-<code>nightscout serve</code>; update experimental invocations); no multitenant role is enabled
-in 16.0.0. This is not a production multitenancy release.</p>
+must not prepend <code>node</code> to <code>nightscout single</code>.</p>
+<p><strong>A single site runs as before, apart from the changes listed in these notes.</strong>
+The multitenant series moved code a single site uses into shared modules: the
+live-connection write handlers, the settings parser, and one storage interface
+with MongoDB behind it. In a side-by-side comparison of 114 recorded requests
+against <code>dev</code> without the series, 111 answers were identical; the 3 that differ
+are the profile <code>mills</code> value now returned as a number (see
+<a href="#some-uploads-are-now-refused-or-stored-differently">refused or stored differently</a>).
+That comparison ran on the series before its last update to the current <code>dev</code>;
+it runs again on the release tree.</p>
+<p>For app authors, the clinical-field rule in detail: a refused item on an API v1
+batch gets the existing refused slot (<code>refused: { status: 400, message, rules }</code>
+with rule <code>clinical-field</code>); the whole request answers 400 only when every item
+is refused. API v3 answers 400 for the record. A live-connection <code>dbAdd</code> or
+<code>dbUpdate</code> answers the refused slot in its callback. An entry <code>date</code> with a
+fraction of a millisecond is stored as sent and accepted as an API v3 search
+bound. A client-sent <code>utcOffset</code> is kept on API v3 and the socket; on API v1 it
+is derived from the record's time text, as in 15.0.9, and a derived offset is
+never <code>-0</code>.</p>
+<p><strong>Multitenant roles (alpha/beta).</strong> 16.0.0 includes <code>nightscout multitenant
+&lt;role&gt;</code>: one installation serving many separate Nightscout sites ("tenants"),
+each with its own data and settings, for organisations that run sites for many
+people. It stores data in PostgreSQL (a database server different from
+MongoDB; tested with PostgreSQL 16) and needs its own deployment and
+configuration: see "Multitenant roles" in the release's <code>README.md</code>, which
+links the settings reference and the API preview contract.
+Nothing runs unless you start a role and configure it; a role with a missing or
+refused setting exits without starting, and never falls back to a single site
+or to MongoDB. <strong>These roles are alpha/beta: not yet recommended for sites
+people rely on for alarms.</strong> In particular, a multitenant site sends no push alarms: Pushover, IFTTT Maker and
+Loop notification settings are not offered per site, so alarms show only on open Nightscout pages and follower
+apps that raise their own. Their database layout is set by numbered
+migrations (<code>nightscout migrate up</code>); later releases change it only by adding
+forward migrations, with no step that undoes one: back up a multitenant database
+before upgrading it, because going back to an older release means restoring
+that backup. A single site does not use PostgreSQL and is not affected by this.
+Keep the admin listener and the internal listener off any shared or reachable
+network: they do not check who connects, so the network is their only protection
+(BF-268, BF-269); that includes not pointing metrics scraping at the internal
+listener on a network other programs can reach. Set <code>TRUST_PROXY</code> to your
+ingress addresses, not <code>true</code> (BF-272).</p>
+<p>Every installation, single sites included, now installs the libraries the new
+features need: <code>pg</code> and <code>pg-copy-streams</code> (PostgreSQL), <code>@prometheus-io/client</code>
+(metrics), <code>openid-client</code> and <code>jose</code> (OIDC sign-in); <code>csv-parse</code> moves from the
+development to the runtime dependencies. With what these libraries bring in, 22 packages are added to the
+install (about 9 MB); none changes the version of a package already installed, and <code>npm audit --omit=dev</code> reports
+no known vulnerabilities. A source install gets them from
+<code>npm ci</code> as usual; the Docker image already contains them. <code>nightscout help</code> lists new commands for multitenant operators: <code>admin</code>,
+<code>legacy-catchup</code>, <code>load</code>, <code>compare</code> and <code>migrate</code> (PostgreSQL only), and
+<code>healthcheck</code> accepts <code>--endpoint</code> and <code>--socket</code> (not yet listed in <code>nightscout help</code>). On a single site
+without PostgreSQL these commands stop with a usage or configuration error and touch no database.</p>
 <h2 id="known-issues-and-release-acceptance-still-open">Known issues and release acceptance still open<a class="headerlink" href="#known-issues-and-release-acceptance-still-open" title="Permanent link">&para;</a></h2>
 <p>Restricted-token browser issue nightscout/cgm-remote-monitor#8829 is
 <strong>nonblocking by maintainer decision</strong>. Its reporter reports failure on dev;
@@ -2773,6 +2965,23 @@ other connected apps also see the reissued treatments as updates. The upgrade
 guide gives the steps. Live Pushover/APNs, cohort outcomes,
 upgrade/rollback and final-candidate quiet-period acceptance are not closed by
 24-48 hours of informal use alone.</p>
+<p><strong>Multitenant roles do not yet slow down failed sign-ins (BF-263).</strong> A single
+site makes a client wait after a wrong API secret or token; the multitenant API
+answers every failed attempt at once. This is to be fixed after the release, by
+maintainer decision. It does not affect single sites. An organisation trying the
+multitenant roles should limit sign-in attempts at the proxy in front of them.
+The same missing delay applies to the token exchange route, the admin tools and
+the live-connection sign-in of the multitenant roles; none affects single sites.</p>
+<p><strong>Other open items found in the release candidate review (2026-12-18).</strong> None is in
+15.0.9. For single sites: records older sites stored may be refused when copied
+through the API (BF-264); a warning on refused treatments names a setting that is
+off (BF-265); with OIDC on, the fallback role is not checked (BF-266), and a few
+low hardening items (BF-267). For multitenant roles only: the admin and internal
+listeners have no sign-in of their own (BF-268, BF-269); database safeguards for
+some background roles and device-status partitions are missing (BF-270);
+API-secret fingerprints stored in the database can be guessed offline by anyone
+who obtains a backup (BF-271); <code>TRUST_PROXY=true</code> is accepted (BF-272); minor
+hardening notes (BF-273).</p>
 <p>The <a href="../../docs/30-design/remedial/nightscout-backfix-register.html">backfix register</a> records outstanding defects. Draft proposals
 for controller registration, nonresident profiles, APNs background pushes and
 new reports are not promised by these notes.</p>
