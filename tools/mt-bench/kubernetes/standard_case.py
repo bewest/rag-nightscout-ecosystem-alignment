@@ -198,7 +198,7 @@ def _launch(bound):
                    check=True, stdout=sys.stderr)
 
 
-def prepare(template_case, binding, profile_path, output, *, app_image, postgres_image=None,
+def prepare(template_case, binding, profile_path, output, *, app_image, postgres_image=None, tooling_image=None,
             namespace_prefix=NAMESPACE_PREFIX, core=None, taint=None, inspect=None, fixture=None, node_name=None, resources_file=None, binding_extra=None,
             node_pool=None, writer_publication=None, next_points=(), controller_job=None, window_seconds=None,
             fresh_copy=None, stage_bounds=None, rerun_capture=None):
@@ -214,7 +214,7 @@ def prepare(template_case, binding, profile_path, output, *, app_image, postgres
         return _materialize(template_case,binding,profile_path,output,core,taint,
                             app_image,postgres_image,namespace_prefix,inspect,fixture,node_name,resources_file,binding_extra,
                             node_pool,writer_publication,next_points,controller_job,window_seconds,fresh_copy,stage_bounds,
-                            rerun_capture)
+                            rerun_capture,tooling_image)
     except Exception as error:
         failed = output.with_name(output.name+'.failed-'+str(time.time_ns()))
         output.rename(failed)
@@ -246,8 +246,10 @@ def finish_control(output, selected_control, fresh_copy, stage_bounds):
 def _materialize(template_case, binding, profile_path, output, core, taint,
                  app_image, postgres_image, namespace_prefix, inspect, fixture=None, node_name=None, resources_file=None, binding_extra=None,
                  node_pool=None, writer_publication=None, next_points=(), controller_job=None, window_seconds=None,
-                 fresh_copy=None, stage_bounds=None, rerun_capture=None):
-    """`rerun_capture` (rerun_snapshot.py): a first run's capture target; `fixture` with `rerun` set: a rerun restoring
+                 fresh_copy=None, stage_bounds=None, rerun_capture=None, tooling_image=None):
+    """`tooling_image`: the deploy binding's images.tooling (FROM the stock app image, carrying the deploy tree), which
+    runs the binding's one-shot Jobs and the harness actors that load deployment code; the app image then labels the core
+    commit only and the deploy commit is the tooling image's. `rerun_capture` (rerun_snapshot.py): a first run's capture target; `fixture` with `rerun` set: a rerun restoring
     the first run's snapshot in place of the fresh COPY Job, whose options it keeps."""
     rerun = (fixture or {}).get('rerun')
     k.need(not (rerun and rerun_capture) and (not (rerun or rerun_capture) or fresh_copy is not None)
@@ -317,6 +319,11 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
     candidate = {'app': app['reference'], 'appImageId': app['imageId'],
                  'postgres': postgres['reference'], 'postgresImageId': postgres['imageId'],
                  'coreCommit': app['core'], 'deployCommit': app['deploy']}
+    if tooling_image:
+        tooling = resolve_image(tooling_image, inspect)
+        k.need(tooling['core'] == app['core'] and tooling['deploy'], 'STANDARD_TOOLING_IMAGE_SOURCE')
+        candidate.update(tooling=tooling['reference'], toolingImageId=tooling['imageId'], deployCommit=tooling['deploy'])
+        app = dict(app, deploy=tooling['deploy'])
     alignment = k.instrument()['commit']
     binding_head = subprocess.check_output(['git','-C',binding,'rev-parse','HEAD'],text=True,timeout=15).strip()
     pins = {'core': app['core'], 'deploy': app['deploy'], 'bindingCommit': binding_head}
@@ -345,7 +352,8 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
         point['phases']['workSeconds'] = row['seconds']
     outer = plan['workSeconds']
     tenants = profile['population']['provisionedTenants']
-    images = {'app': candidate['app'], 'postgres': candidate['postgres']}
+    images = {'app': candidate['app'], 'postgres': candidate['postgres'],
+              **({'tooling': candidate['tooling']} if 'tooling' in candidate else {})}
     binding_inputs.pop('resources', None)
     if resources_file:
         # One-change arm: explicit per-container requests/limits for named containers.
@@ -449,7 +457,7 @@ def _materialize(template_case, binding, profile_path, output, core, taint,
     now = datetime.now(timezone.utc)
     run['driver']['coreRepository'] = str(core)
     if connectors:
-        run['connectors'] = dict(connectors, image=candidate['app'],
+        run['connectors'] = dict(connectors, image=candidate.get('tooling', candidate['app']),
                                  ordinaryRosterTenants=profile['population']['ordinaryRosterTenants'])
     run.update(runId=run_id,namespace=namespace,tenants=tenants,workload=traffic,resourceAccounting='requests-v1',
                tenantsFile=str(output/'runtime/fixture/data-roster.private.json'), deadlines={kind:(now+timedelta(seconds=env[seconds])).isoformat().replace('+00:00','Z')

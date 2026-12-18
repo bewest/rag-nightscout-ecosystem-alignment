@@ -76,6 +76,7 @@ def render(case, out, controller_image=None):
     standard_case.prepare(Path(s['template']), Path(s['binding']), out/'profile.json', directory, next_points=next_points,
         core=Path(s['core']), namespace_prefix=s['namespacePrefix'],
         app_image=s['images']['app']['reference'], postgres_image=s['images']['postgres']['reference'],
+        tooling_image=(s['images'].get('tooling') or {}).get('reference'),
         binding_extra=out/'binding.json', inspect=runner.inspect, node_pool=d.get('nodePool'), node_name=d.get('nodeName'), taint=d.get('taint'),
         controller_job=(campaign.CONTROL_NS, campaign.controller_name(m)), window_seconds=window,
         fresh_copy=s['freshCopy'], stage_bounds=s.get('stageBounds'))

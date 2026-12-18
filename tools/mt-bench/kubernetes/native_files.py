@@ -140,7 +140,8 @@ def decorate(c, job, secret, receipt, script, *, exporter_resources, shell_contr
     if not any(v['name'] == 'inputs' for v in mounts):
         mounts.append({'name': 'inputs', 'mountPath': '/inputs', 'readOnly': True})
     mounts.append({'name': 'artifacts', 'mountPath': '/out'})
-    exporter = {'name': 'artifact-exporter', 'image': c['pins']['appImage'], 'imagePullPolicy': 'IfNotPresent',
+    # The exporter loads the deploy tree's demo-tenants (native-fixture-data.cjs): the tooling image when there is one.
+    exporter = {'name': 'artifact-exporter', 'image': c['pins'].get('toolingImage', c['pins']['appImage']), 'imagePullPolicy': 'IfNotPresent',
                 'command': ['node', '/inputs/native-artifacts.cjs', 'hold'],
                 'resources': copy.deepcopy(exporter_resources),
                 'securityContext': copy.deepcopy(container['securityContext']),

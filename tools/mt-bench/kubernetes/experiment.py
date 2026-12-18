@@ -107,6 +107,7 @@ def prepare(manifest_path, instance, out, *, await_primer=False, existing_fixtur
     pins = dict(pair=dict(core=selected['coreCommit'], deploy=selected['deployCommit']),
                 bindingCommit=m['bindingCommit'], instrument=k.instrument()['sha256'],
                 appImage=delivery['app'], appImageId=delivery['appImageId'],
+                **({'toolingImage': delivery['tooling']} if delivery.get('tooling') else {}),
                 postgresImage=delivery['postgres'], postgresImageId=delivery['postgresImageId'],
                 inventorySha256=k.digest(instance['inventory']), renderSha256=k.digest(instance['render']))
     k.need(config.get('pins', pins) == pins, 'INSTANCE_PINS_CHANGED')
