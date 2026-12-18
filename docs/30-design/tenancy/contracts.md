@@ -244,12 +244,12 @@ clause says otherwise; single-site MongoDB behaviour is unchanged. Each contract
    or parameter names the client or operator behaviour it serves; an addition of more than a few lines is put to the
    maintainer first. Retired machinery is not restored to make a test pass.
    *Amended 2026-12-07 (maintainer, SCHEMA-REDUCE rulings):* The database enforces keys, relations and NOT NULL. Value validation lives in the API (C4(4)) and is not repeated as CHECK constraints; structural CHECKs stay (key shape such as `octet_length(object_id)=12`, generation > 0, seal-day invariants). Tables, views, functions and indexes with no behaviour found are removed: the lifecycle operations and clearance tables, `subject_policy` and its audit, the entries and treatments SQL views, `window_time_text`, and 13 unreached indexes (list in local `HANDOFF-SCHEMA-REDUCE-20261207.md` §5). The pushnotify outbox columns and the connector source history table go if phase B confirms no reader.
-7. **One catalogue owner per round** (S4a in round 4); the catalogue freezes once per round, after which only a
-   measured correctness or bounded-work defect changes it. *Amended 2026-12-18 (contracts owner; the maintainer's
-   2026-12-16 trigger has fired: PR-MT opened upstream as #8994 on 2026-12-17):* the baseline is squashed once, as
-   `migrations/postgres/0001`–`0008`; every schema change after it ships as a forward-only migration, numbered next,
-   tested from the previous catalogue. Nothing is changed in place.
-   *Amended 2026-12-07 (maintainer, SCHEMA-REDUCE rulings):* The squashed baseline is one schema and one ledger: numbered plain SQL files, one transaction each, including group roles and grants. No per-domain namespaces, catalogue digest pins or JS-rendered migrations.
+7. **Catalogue and migrations** *(amended 2026-12-18, contracts owner; the maintainer's 2026-12-16 trigger fired when
+   PR-MT opened upstream as #8994 on 2026-12-17; baseline form from the 2026-12-07 SCHEMA-REDUCE rulings)*: the
+   baseline is squashed once, as `migrations/postgres/0001`–`0008`: one schema and one ledger, numbered plain SQL
+   files, one transaction each, including group roles and grants; no per-domain namespaces, catalogue digest pins or
+   JS-rendered migrations. Every schema change after it ships as a forward-only migration, numbered next and tested
+   from the previous catalogue; nothing is changed in place.
 8. **Fixtures** are rebuilt per catalogue, not migrated.
 9. **Per-write work (new, approved 2026-11-30, maintainer):** a serving role's work for one write (pages read, rows
    decoded, output rebuilt) is bounded by the rows the write changed plus a constant, except for named full reads:
