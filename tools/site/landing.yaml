@@ -52,7 +52,6 @@ orders:
     - decisions-in-force.md
     - runtime-topology.md
     - sql-and-migration-architecture.md
-    - tenant-admission-and-activity.md
     - single-and-multitenant-architecture.md
     - deployment-and-rig-testing.md
     - evaluator-realtime-communication.md

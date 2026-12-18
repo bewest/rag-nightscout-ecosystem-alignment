@@ -34,6 +34,25 @@ The evaluator catches missed wake-ups by sweeping pending work. Realtime coalesc
 
 For a restore, maintenance suspends and drains the affected tenant. The database generation check fences old operations and workers rebuild their windows before serving the new generation. See [database ownership and restore](../../../site/pages/multitenant-database-design.html) and the [operator runbook](operations-runbook.md) for the sequence and precautions.
 
+<a id="tenant-admission-activity-and-restore"></a><a id="one-logical-api-does-not-require-one-listener-or-process"></a>
+## Tenant admission, activity and restore
+
+One logical API serves the supported REST versions, and any equivalent replica can handle a request. Each verifies the resolved tenant, the current credential and its permissions. The tenant-admin listener authenticates the separate owner audience. Private operator maintenance has its own reachability and privileges. [C2(1,4,7)](contracts.md#c2-evaluator-realtime) · [C6(1–3,7)](contracts.md#c6-isolation)
+
+Every API replica is restore-aware. A request may be using a tenant while an operator starts a restore. So that a write begun against old data cannot land on its replacement, the write takes the tenant lock, reads the generation and checks it again before commit. A lock-free read takes its data and generation from the same read-only repeatable-read transaction. The operator suspends the tenant, drains, replaces and activates under this fence, and a new generation makes evaluation and display reload their windows. API replicas keep serving other tenants. [C6(5–6)](contracts.md#c6-isolation) · [C2(7,9)](contracts.md#c2-evaluator-realtime) · [C8(1)](contracts.md#c8-evaluator-memory)
+
+<a id="maintenance-safety-is-not-an-activity-policy"></a>
+
+| Activity | What the tenant experiences | Who can change it |
+|---|---|---|
+| Active | Authorized reads, writes, evaluation and delivery proceed when the tenant and its dependencies are ready. | A newly provisioned tenant has its own activity row. |
+| Paused | Uploads continue. Reads and UI access pause (`423 TENANT_PAUSED` for refused reads). Clinical evaluation and alarms stop, and evaluation rebuilds from current data on unpause. An already-running connector keeps ingesting; one started while paused waits for unpause. | An owner can pause or unpause their site. A deletion request also pauses the site. |
+| Suspended | Uploads and reads refuse with `423 TENANT_SUSPENDED`. Connected sockets disconnect and tenant data work stops. | Operator. Deletion needs an explicit request and operator confirmation, and is irreversible once confirmed. |
+
+No alarms are computed or delivered while a site is paused, including during the pause that follows a deletion request. Some uploaders treat a refusal as final and drop data sent during suspension; make both effects clear to the people using the site. Cancelling a deletion request restores the previous activity state. A restore preserves current authority and the operator's activity policy. A failure reading one tenant's activity row affects that tenant only; dependency and schema failures keep their own health signals. [Activity and deletion decisions](decisions-in-force.md#tenant-activity-and-deletion-lifecycle) · [C6(5–7)](contracts.md#c6-isolation)
+
+<a id="focused-future-acceptance"></a>The November 10 [activity-eligibility measurements](../../../reports/tenancy/activity-eligibility-2026-11-10/README.md) and the [earlier separate-role restore tests](../../../reports/tenancy/operation-window-acceptance-2026-11-07/README.md) name their source versions, exercised paths and independent-tenant controls. The [captured admission guide](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/4eefa11fed41e8e929a833b0d422dd3b17b06c4b/docs/30-design/tenancy/tenant-admission-and-activity.md) keeps the retired fixed-roster response-drain and invalidation protocol and the first policy test matrix.
+
 ## Logical REST cohesion and worker placement
 
 A Service can balance REST requests among equivalent API pods. A socket must reach the realtime process that owns its tenant. The edge and the worker therefore use the same static tenant-to-slice mapping. Each evaluator or realtime StatefulSet ordinal owns one slice for its role. The two roles have independent slice counts (K). A newly provisioned tenant maps to an existing slice. Changing K requires a planned restart and matching routes. The API uses a RollingUpdate Deployment with a disruption budget and a bounded drain on SIGTERM. [C2(1)](contracts.md#c2-evaluator-realtime) · [C5(3,6)](contracts.md#c5-capacity-latency) · [Deployment binding](deployment-bindings-and-public-names.md#what-a-kubernetes-binding-must-preserve)

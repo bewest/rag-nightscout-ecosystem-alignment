@@ -30,6 +30,6 @@ and original source surveys. Its prototype and pending statements are historical
 The [November 6 history-clock proof plan](../../archive/tenancy/postgres-tenant-clock-proof-2026-11-06.md)
 retains the original concurrency, rollback, restart and public-history controls.
 Those compatibility outcomes remain required; its clock-specific implementation
-choices and old dispatch/serial-slot instructions do not mandate current internal
-stream architecture. Git retains intermediate revisions; the
+choices and dispatch/serial-slot instructions are history, and the current transport
+is the writer-driven hint of [C2(1)](contracts.md#c2-evaluator-realtime). Git retains intermediate revisions; the
 [archive index](../../archive/tenancy/README.md) owns retention scope.

@@ -1,6 +1,6 @@
 # Evaluator, realtime and API communication
 
-*Living contributor reference. The multitenant contracts govern the following sequence, including the November 30 round-5 changes. The single-site data reload and clinical runtime stay in process. [How multitenant Nightscout works](runtime-topology.md)*
+*Living contributor reference. The multitenant contracts govern the following sequence. The single-site data reload and clinical runtime stay in process. [How multitenant Nightscout works](runtime-topology.md)*
 
 ## From a write to a viewer
 
@@ -10,7 +10,7 @@ The API commits the tenant's clinical changes together with its write-clock move
 
 An evaluator slice reads changed or due tenants. It reuses a bounded resident window, runs the shared clinical plugins and commits its result only if the input versions still match. It rebuilds on a restore, settings change or change it cannot apply incrementally. A slow pending-work sweep recovers a lost write hint. [C2(1–3)](contracts.md#c2-evaluator-realtime) · [C8(1–2)](contracts.md#c8-evaluator-memory)
 
-Realtime reads committed rows through its tenant-bound window role, builds the frame with `ddata`, and computes a delta against what it has already sent. On the round-5 path the write clock provides the floor for incremental `srvModified` reads. A delete, restore or settings change can require a full window read. A per-tenant leading-edge debounce (250 ms wait, five-second maximum) and one in-flight read per replica coalesce bursts. Frames and alarms can arrive in either order. [C2(5–6,9)](contracts.md#c2-evaluator-realtime) · [C4(6)](contracts.md#c4-record-identity-writes) · [C6(3)](contracts.md#c6-isolation)
+Realtime reads committed rows through its tenant-bound window role, builds the frame with `ddata`, and computes a delta against what it has already sent. The write clock provides the floor for incremental `srvModified` reads. A delete, restore or settings change can require a full window read. A per-tenant leading-edge debounce (250 ms wait, five-second maximum) and one in-flight read per replica coalesce bursts. Frames and alarms can arrive in either order. [C2(5–6,9)](contracts.md#c2-evaluator-realtime) · [C4(6)](contracts.md#c4-record-identity-writes) · [C6(3)](contracts.md#c6-isolation)
 
 ### Raw storage delivery is independent of clinical membership
 
@@ -20,7 +20,7 @@ For paths that emit v3 `/storage` events, the API also sends the stored rows to 
 
 <a id="alarm-repeat-and-targeted-wake-diagram"></a>
 
-The evaluator determines eligibility and records durable notification requests and attempts. Retries recheck authority and suppression. Realtime fans out eligible alarms to authorized sockets. An active alarm repeats on the single-site heartbeat clock. Acknowledging or snoozing it suppresses repeats tenant-wide until the original expiry. [C2(4,6–8)](contracts.md#c2-evaluator-realtime)
+The evaluator determines eligibility and records durable notification requests and attempts. Retries recheck authority and suppression. Realtime fans out eligible alarms to authorized sockets. An active alarm repeats on the single-site heartbeat clock. Acks and snoozes follow the single-site alarm model: a snooze covers its level, group and direction, an ack is bounded by the alarm's configured snooze choices, and an ack suppresses repeats tenant-wide. Retried notification requests keep the order one evaluation emitted them. [C2(4,6–8)](contracts.md#c2-evaluator-realtime)
 
 ## Browser authorization and mutations
 

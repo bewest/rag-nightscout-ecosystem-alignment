@@ -870,7 +870,7 @@
     },
     {
      "label": "Proposed activity policy vs existing recovery admission",
-     "href": "../tenancy/tenant-admission-and-activity.md"
+     "href": "../tenancy/runtime-topology.md#tenant-admission-activity-and-restore"
     }
    ],
    "check": "R72 owns the final source/instrument attribution, comprehensive acceptance, pending classes and criterion disposition."
@@ -1327,7 +1327,7 @@
     },
     {
      "label": "Adopted activity policy and worker admission",
-     "href": "../tenancy/tenant-admission-and-activity.md"
+     "href": "../tenancy/runtime-topology.md#tenant-admission-activity-and-restore"
     }
    ],
    "check": "Check durable evaluator output and each enabled follower path under ordinary traffic and through restart. Use deployment-specific workload and recovery evidence for admission."

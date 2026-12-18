@@ -5,7 +5,7 @@
 [`activity-is-pause-suspend`](../../../docs/30-design/tenancy/multitenancy-decisions.md#activity-is-pause-suspend)
 and [`owner-may-pause`](../../../docs/30-design/tenancy/multitenancy-decisions.md#owner-may-pause), against the
 adopted [suspension and lifecycle](../../../docs/30-design/tenancy/multitenancy-decisions.md#suspension-and-lifecycle)
-semantics and the [admission and activity proposal](../../../docs/30-design/tenancy/tenant-admission-and-activity.md#focused-future-acceptance).*
+semantics and the [admission and activity proposal](../../../docs/30-design/tenancy/runtime-topology.md#focused-future-acceptance).*
 
 ## Anchors
 

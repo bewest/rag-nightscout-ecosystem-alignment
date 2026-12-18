@@ -503,7 +503,7 @@ items:
       - reports/tenancy/m6-ops-2026-11-07/postgres/README.md
       - docs/30-design/remedial/rc-16.0.0-integration-record.md
       - docs/archive/tenancy/multitenant-delivery-roadmap-2026-12-18.md
-      - docs/30-design/tenancy/tenant-admission-and-activity.md
+      - docs/30-design/tenancy/runtime-topology.md
       - reports/tenancy/operation-window-acceptance-2026-11-07/README.md
     notes: >
       R72 accepts the declared headless M2 preview; this broader parent remains
@@ -7072,7 +7072,7 @@ items:
       - reports/tenancy/owner-preview-native-controls-4cd95d06-2026-11-06/README.md
       - tools/lab/multitenant-next-slices/README.md
       - docs/30-design/remedial/rc-16.0.0-integration-record.md
-      - docs/30-design/tenancy/tenant-admission-and-activity.md
+      - docs/30-design/tenancy/runtime-topology.md
       - docs/archive/tenancy/nightscout-multitenancy-execution-plan-2026-09-14.md
     notes: >
       Current documentation separates logical REST modules, listeners and deployed
@@ -25892,7 +25892,7 @@ items:
       - docs/30-design/tenancy/selectable-endpoints-and-api-scaling-plan.md
       - docs/30-design/tenancy/deployment-bindings-and-public-names.md
       - docs/30-design/tenancy/sql-and-migration-architecture.md
-      - docs/30-design/tenancy/tenant-admission-and-activity.md
+      - docs/30-design/tenancy/runtime-topology.md
       - reports/tenancy/operation-window-acceptance-2026-11-07/README.md
     notes: >
       Fixed-roster configuration and client implementation are incorporated locally;

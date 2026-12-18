@@ -209,7 +209,7 @@ adapters remain inside each equivalent replica. Data, authorization and owner RE
 modules may co-locate while retaining their credentials/audiences/listener rules.
 Process layout is a deployment choice; request pools, caches and in-flight work
 still make every real instance a maintenance participant. The
-[placement/admission review](../../30-design/tenancy/tenant-admission-and-activity.md#one-logical-api-does-not-require-one-listener-or-process)
+[placement/admission review](../../30-design/tenancy/runtime-topology.md#one-logical-api-does-not-require-one-listener-or-process)
 owns the detailed assessment and the adopted activity policy.
 
 Nginx already performs reverse proxying and Socket.IO upgrade/tunnelling in the

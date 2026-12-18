@@ -23,7 +23,6 @@ The [component contracts](contracts.md) own the rules in force. Use the [decisio
 | [Stock image boundary, 2026-12-18](stock-image-boundary-question-2026-12-18.md) | The question, trade-off and measurements behind option A, now [C7(12) serving image](contracts.md#c7-12-serving-image). |
 | [Cut plan](cut-plan.md) | The PR series from the pile to `official/dev`: inventory, slices, decisions M-1..M-9, and the series as opened. |
 | [Owner authority](owner-authority.md) | Owner, root (`API_SECRET`) and admin-tool authority, the headless owner surface and configuration reads, token verification, shared optional OIDC and management lifetimes. |
-| [Tenant admission and activity](tenant-admission-and-activity.md) | The REST component boundary, restore-aware APIs and the adopted pause/suspend activity policy with its acceptance criteria. |
 | [M5/M6 decision index](m5-m6-decision-list.md) | The November 10 M5/M6 decision round and what each question became. |
 | [Durable event contract](durable-event-delivery-contract-2026-11-06.md#11-maintainer-acceptance-and-experiments) | B7 consumer, checkpoint and recovery rules and the experiment contract. |
 | [Write contract §9](write-contract-spec-2026-10-07.md#9-current-shared-intent-and-backend-capabilities-2026-11-05) | November 5 write-intent reference and its earlier baseline. |
@@ -35,7 +34,7 @@ The [component contracts](contracts.md) own the rules in force. Use the [decisio
 | Document | Owns |
 |---|---|
 | [Single and multitenant architecture](single-and-multitenant-architecture.md) | Mode comparison, [how compatibility is compared](single-and-multitenant-architecture.md#how-compatibility-is-compared) and the [source-pinned service and restore reference](single-and-multitenant-architecture.md#current-service-composition-and-restore-integration-2026-11-07). |
-| [Runtime topology](runtime-topology.md) | Reusable roles, scale envelopes, private APIs and the [logical REST/worker map](runtime-topology.md#logical-rest-cohesion-and-worker-placement). |
+| [Runtime topology](runtime-topology.md) | Reusable roles, scale envelopes, private APIs, the [logical REST/worker map](runtime-topology.md#logical-rest-cohesion-and-worker-placement) and [tenant admission, activity and restore](runtime-topology.md#tenant-admission-activity-and-restore). |
 | [Private API composition and scaling plan](selectable-endpoints-and-api-scaling-plan.md) | Private listener addressing, role boundaries and the retained November 10 transport evidence. |
 | [Realtime sharding plan](realtime-sharding-plan.md) | Static hash ownership, reconnect behavior and the retained fixed-roster move evidence. |
 | [Evaluator/realtime communication](evaluator-realtime-communication.md) | Writer-owned pending work, evaluator completion, raw storage events, browser frames and notification handoff. |

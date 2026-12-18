@@ -6,7 +6,7 @@ measurements; its links were rewritten for the new location and nothing else
 changed. Its recommendation became D5, D6, D7, D16 and D21 in [tenancy
 decisions](../../30-design/tenancy/multitenancy-decisions.md); current component
 placement is in the [runtime topology](../../30-design/tenancy/runtime-topology.md)
-and the [admission and activity guide](../../30-design/tenancy/tenant-admission-and-activity.md#one-logical-api-does-not-require-one-listener-or-process).*
+and the [admission and activity guide](../../30-design/tenancy/runtime-topology.md#one-logical-api-does-not-require-one-listener-or-process).*
 
 *Contributor-facing.* **Snapshot, written 2026-09-14.** Its recommendation was adopted as **D5** (four hosted
 entrypoints plus `single`) and **D6** (the change feed), and is extended by **D7** (`ns-admin`,
@@ -16,7 +16,7 @@ and are post-#8733. Companion to [Nightscout multitenancy: evidence and options]
 and [What sets K](../../60-research/tenancy/multitenancy-k-and-residency-2026-09-14.md).
 
 **Current component interpretation, 2026-11-08:** the
-[REST component contract](../../30-design/tenancy/tenant-admission-and-activity.md#one-logical-api-does-not-require-one-listener-or-process)
+[REST component contract](../../30-design/tenancy/runtime-topology.md#one-logical-api-does-not-require-one-listener-or-process)
 keeps version-specific v1/v2/v3 adapters together in one stateless REST API
 component. Replica count and physical deployment are separate from versioning;
 current accepted placement is in the [runtime topology](../../30-design/tenancy/runtime-topology.md).
