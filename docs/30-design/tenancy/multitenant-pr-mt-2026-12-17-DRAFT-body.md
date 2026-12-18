@@ -44,6 +44,7 @@ and counted.
 
 **Owner configuration limit.** `DISPLAY_UNITS` and `SHOW_SECONDS` are exercised end to end (R72); every other
 owner-writable name shares the typed validation path (`resolveEffectiveSettings`) and is covered by a
-catalogue-wide validation test (not yet measured).
+catalogue-wide validation test (`tests/owner-settings-catalogue.test.js`); `tests/tenant-alarm-parity.test.js`
+checks that a default tenant raises the same alarms as a default single site.
 
 **Not in this PR.** Deployment manifests (separate repository); the harness tools the cohort tests used.
