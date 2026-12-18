@@ -216,8 +216,9 @@ history), `follow-on` (the tenant's `vcpool` connector pulls the legacy site). C
 only the connector and the comparator reach the shadow tenant, on the internal address. A load whose receipt is not
 `ok:true` blocks `delivery-on` and `route-multitenant` ([wave1-clean-sources-only](multitenancy-decisions.md#wave1-clean-sources-only));
 fix the listed refusals and load again. Staff-picked sites go first, then waves. A site the provider had stopped
-(for example for billing) is suspended through the admin API before `route-multitenant`, like any tenant; the
-route keeps clients on the legacy site until then.
+(for example for billing) is suspended by the operator before `route-multitenant`, like any tenant; the route
+keeps clients on the legacy site until then. Until the admin API offers operator suspend (lane OPERATOR-SUSPEND,
+2026-12-18), do not route a stopped site.
 
 **Flip.** Wait for a few hours of clean comparisons before step 1. This is the operator's step, not a setting the
 software enforces; a red comparison or an unhealthy component starts the wait again. Step 1's comparison is the
