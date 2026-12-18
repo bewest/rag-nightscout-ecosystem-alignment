@@ -91,6 +91,8 @@ setting's effective value, its source (code default, operator default, bound or 
 value and why it is ignored or refused, and never a raw secret. A change is typed, validated, conditional on the
 version the owner read, attributed in the audit record, and reaches running roles without a restart.
 
+Limit: `DISPLAY_UNITS` and `SHOW_SECONDS` are exercised end to end (R72); every other owner-writable name shares the typed validation path (`resolveEffectiveSettings`) and is covered by a catalogue-wide validation test (lane MT-PARITY-TESTS, not yet measured).
+
 ## Proposed-grant enforcement
 
 The owner policy (`lib/subject-admin/owner-policy.js` on PR-MT #8994) checks every proposed role and grant against

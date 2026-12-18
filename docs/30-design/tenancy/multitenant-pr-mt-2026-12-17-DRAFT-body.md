@@ -42,4 +42,8 @@ and counted.
   3 differ only in profile `mills` (string versus number), the same three as slices D, E and F;
 - `test:tiers`, `test:write-boundary`, page bundle budget: pass.
 
+**Owner configuration limit.** `DISPLAY_UNITS` and `SHOW_SECONDS` are exercised end to end (R72); every other
+owner-writable name shares the typed validation path (`resolveEffectiveSettings`) and is covered by a
+catalogue-wide validation test (not yet measured).
+
 **Not in this PR.** Deployment manifests (separate repository); the harness tools the cohort tests used.

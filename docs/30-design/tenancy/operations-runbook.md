@@ -197,3 +197,41 @@ Read-derived operational steps for the deployment:
 1. Confirm that the backup and matching secret state can be restored, and inspect pending lifecycle operations.
 2. Run the migration Job from the stock image of the target version and check the new schema version before rolling the roles. Test each forward migration from the previously released catalogue. For rolling compatibility, add schema before its first use and remove obsolete schema only after the old version has retired. Rehearse an interrupted migration and rollback on the intended binding. [Upgrade decisions](decisions-in-force.md#platformapplication-boundary-startup-and-simplification) [C3(7)](contracts.md#c3-storage-catalogue)
 3. Verify tenant health, isolation and client readback after the change. Rebuild synthetic fixtures for the catalogue and use the fixture equivalence and materialization rules for qualification. [C3(8)](contracts.md#c3-storage-catalogue) · [C5(5)](contracts.md#c5-capacity-latency)
+
+## Switching a site from a legacy deployment
+
+Operator-facing caveat: during a switch both the old and the new side can alarm for a few minutes, so a person may
+get a duplicate alarm. That is accepted; a missing alarm is not. Tell the people on the site that their own device
+alarms remain the primary protection while it runs.
+
+Basis: [roadmap sections 4.6, 4.7 and 4.10](legacy-migration-roadmap-2026-11-27.md) and the row
+[switchover-duplicate-not-missing](decisions-in-force.md#switchover-duplicate-not-missing). Each step is one
+idempotent call on one tenant, `nightscout admin migrate <step>`, that prints its receipt as one JSON line and exits
+non-zero when refused; ordering is this page's job. Three controls stay independent: the tenant's activity
+(active, paused, suspended) belongs to the operator and is carried over, never toggled, by a switch; the legacy
+worker (its Deployment replicas) belongs to the provider; the route (hostname to backend) belongs to the edge.
+
+**Shadow.** `enroll` (provision, import credentials and clinical settings, carry the activity state), `load` (bulk
+history), `follow-on` (the tenant's `vcpool` connector pulls the legacy site). Clients stay on the legacy route, so
+only the connector and the comparator reach the shadow tenant, on the internal address. A load whose receipt is not
+`ok:true` blocks `delivery-on` and `route-multitenant` ([wave1-clean-sources-only](multitenancy-decisions.md#wave1-clean-sources-only));
+fix the listed refusals and load again. Staff-picked sites go first, then waves.
+
+**Flip.** The clean period is a setting, default 24 hours; a red comparison or an unhealthy component restarts it.
+1. `compare`, which must be clean, with alarm states matching and follower lag low.
+2. `delivery-on`. The multitenant side is now active; nothing is routed to it yet.
+3. `route-multitenant`, then check that the hostname answers from multitenant.
+4. `legacy-inactive`. Both sides may alarm between steps 2 and 4.
+5. `follow-off`.
+
+Run `status` between steps: it shows the active side, whether delivery is on for each side, follower lag and the
+last comparison, so "delivery on both sides" is visible.
+
+**Rollback**, inside the rollback window (24 to 72 hours): `legacy-active`, `catch-up` (copies multitenant writes
+to legacy once), `route-legacy` and check, then `delivery-off`. Rollback ends there; to shadow again run `follow-on`.
+
+**Retire.** After the window, `retire` removes the legacy configuration and data. Check `status` first: the
+edge decides where the hostname routes, and `status` flags a route to an inactive legacy side.
+
+**Batches.** Collect tenants into a file, run one step per tenant with `xargs -P N`, read `status --tsv`, validate,
+then take the next batch.
