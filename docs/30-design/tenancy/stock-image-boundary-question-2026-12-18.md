@@ -85,3 +85,14 @@ serve from the stock image and which overlay-only files they open.
   latency and storage are reported beside the 2026-12-14 confirm.
 - Correction to the measured note above: core's `.dockerignore` does not exclude `.browserslistrc`. The Dockerfile
   builder never copies it, and `official/dev`'s Dockerfile has the same omission (read-derived).
+
+## Where the work lands (2026-12-18)
+
+- **In the multitenant PR (#8994)**, as its last commits, following the C7(12) cut method (one MT PR): the core roles
+  `ui` and `socket-edge`, the loader default, the seal script and `migrations/` in the image, the stock-image CI
+  smoke, and BF-262 with migration 0009. The folded head `5a57584e4` fast-forwards from both PR-MT's pushed head
+  `b49c5261b` and MOVE-FIX-D's `5e4019ebf`.
+- **Before the stack, its own PR to `dev`:** BF-261 (`fix/16-docker-browserslist` `507f513fa`). It is a single-site
+  defect live on 15.0.9. The stack carries the same Dockerfile line, so its later merge of `dev` is a no-op there.
+- **In nightscout-deploy, not core:** the binding change to the stock image and core's commands, the tooling image,
+  and the removal of `theme` and the moved files.
