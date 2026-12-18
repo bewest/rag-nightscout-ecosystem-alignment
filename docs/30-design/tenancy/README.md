@@ -39,8 +39,8 @@ The [component contracts](contracts.md) own the rules in force. Use the [decisio
 | [Private API composition and scaling plan](selectable-endpoints-and-api-scaling-plan.md) | Private listener addressing, role boundaries and the retained November 10 transport evidence. |
 | [Realtime sharding plan](realtime-sharding-plan.md) | Static hash ownership, reconnect behavior and the retained fixed-roster move evidence. |
 | [Evaluator/realtime communication](evaluator-realtime-communication.md) | Writer-owned pending work, evaluator completion, raw storage events, browser frames and notification handoff. |
-| [Evaluator scaling options](evaluator-scaling-options-2026-11-19.md) | November scaling experiments and the decisions that selected more slices and cheaper cycles. |
-| [Storage layout proposal](storage-layout-proposal-2026-11-23.md) | November 23–24 comparison of typed storage and tenant-hour alternatives on its named builds. |
+| [Evaluator scaling options](../../archive/tenancy/evaluator-scaling-options-2026-11-19.md) | November scaling experiments and the decisions that selected more slices and cheaper cycles. |
+| [Storage layout proposal](../../archive/tenancy/storage-layout-proposal-2026-11-23.md) | November 23–24 comparison of typed storage and tenant-hour alternatives on its named builds. |
 | [Writer-driven refactor ledger](writer-driven-refactor-ledger-2026-11-20.md) | S4 join contents, pgstream retirement inventory and deferred refactors. |
 | [SQL and migration architecture](sql-and-migration-architecture.md) | Table families, RLS and grants, tenant clock/order, migrations and restore inclusion. |
 | [Counter and restore options](counter-and-restore-options.md) | Clinical time, history stamps, resend ordering, evaluator progress and recovery. |
@@ -63,10 +63,10 @@ heads and "next" statements describe the original dispatch. Current runs and lan
 
 | Document | Retained for |
 |---|---|
-| [REST delivery plan](multitenant-rest-api-delivery-plan-2026-11-04.md) | Route/domain coverage and handler reuse. |
+| [REST delivery plan](../../archive/tenancy/multitenant-rest-api-delivery-plan-2026-11-04.md) | Route/domain coverage and handler reuse. |
 | [Architecture seams plan](architecture-seams-execution-plan-2026-11-05.md) | Port composition, consolidation and caller-policy distinctions (`ARCH-*` items). |
 | [Derived output boundary](derived-output-boundary-2026-11-07.md) | Output-publication ownership for `ARCH-DERIVED-FRAME`. |
-| [M4 client dispatch](m4-client-binary-lab-packet-2026-11-06.md) | Lab hypotheses for the pinned-client campaign; the campaign record owns results. |
+| [M4 client dispatch](../../archive/tenancy/m4-client-binary-lab-packet-2026-11-06.md) | Lab hypotheses for the pinned-client campaign; the campaign record owns results. |
 
 ## Earlier analyses cited by platform specifications and gates
 

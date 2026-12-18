@@ -39,7 +39,7 @@ alone and replaced without coordinating with the others.
 ## 2. Data volume: where the lean join leaves us
 
 Device status was the largest consumer: **58 % of today's bytes**, 2,396 B per document, 0.916 MB per
-tenant-day ([storage-volume brief §2](storage-volume-from-scratch-brief-2026-11-25.md#2-where-todays-bytes-go-measured)).
+tenant-day ([storage-volume brief §2](../../archive/tenancy/storage-volume-from-scratch-brief-2026-11-25.md#2-where-todays-bytes-go-measured)).
 The lean join addresses it in step **J4, the tenant-day seal**. Device status stays in ordinary rows for
 72 hours, then each tenant-day is sealed into one zstd-compressed row.
 
@@ -62,7 +62,7 @@ The current-layout entries and treatments figures are read-derived from the brie
    Legacy device status is mostly ObjectId-keyed, which looks up by its creation day. *Settled by:* the
    same lookup on a tenant with a year of imported history.
 3. **Treatments view trap.** Filtering through the view's computed `event_ms` takes 315/533 ms p50/p95,
-   against 7/13 ms on typed columns with the document rebuilt in Node ([brief §9.1](storage-volume-from-scratch-brief-2026-11-25.md#91-measured-on-the-freeze-2026-11-26)).
+   against 7/13 ms on typed columns with the document rebuilt in Node ([brief §9.1](../../archive/tenancy/storage-volume-from-scratch-brief-2026-11-25.md#91-measured-on-the-freeze-2026-11-26)).
    *Settled by:* the matched 1k p95 comparison already prepared for the join.
 4. **The 72-hour hot window** is not yet in the bytes. At today's rate it adds roughly 3 × 0.916 MB per
    active tenant, a fixed amount that does not grow with history (read-derived).

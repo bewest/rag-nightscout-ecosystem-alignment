@@ -2,10 +2,10 @@
 
 *Brief for the maintainer and contributors, 2026-11-25. **Proposed except where a row says decided.** It asks
 whether the 3–5× volume gap to MongoDB is a cost of the architecture or of choices we can now reverse, given
-that no production database exists ([prerelease-schema-in-place](multitenancy-decisions.md#prerelease-schema-in-place)).
+that no production database exists ([prerelease-schema-in-place](../../30-design/tenancy/multitenancy-decisions.md#prerelease-schema-in-place)).
 It builds on the [layout proposal](storage-layout-proposal-2026-11-23.md), the
 [tiering proposal](storage-tiering-proposal-2026-11-24.md) and the
-[boundary comparison](storage-boundary-alternatives.md), and restates only what the argument needs. Labels:
+[boundary comparison](storage-boundary-alternatives-2026-11-24.md), and restates only what the argument needs. Labels:
 **measured** (a run we did, evidence named), **read-derived** (code, records or arithmetic). Raw evidence stays
 local: `artifacts/lean-layout-bytes-20261125/` (scratch layouts, this brief's measurements) and the three lane
 reports summarised in section 6.*
@@ -30,9 +30,9 @@ window, about **0.25 MB per tenant-day against 1.57 today**: at or below single-
 (0.38) and close to zstd (0.24). Insert throughput rose about 15× in the same scratch run, and window reads stayed
 within noise (section 3).
 
-**What stays as it is:** PostgreSQL, shared tables with row-level security ([d3](multitenancy-decisions.md#d3)),
-one primary ([one-large-postgresql-primary](multitenancy-decisions.md#one-large-postgresql-primary)), the
-writer-driven design, and single-site MongoDB ([d4](multitenancy-decisions.md#d4)).
+**What stays as it is:** PostgreSQL, shared tables with row-level security ([d3](../../30-design/tenancy/multitenancy-decisions.md#d3)),
+one primary ([one-large-postgresql-primary](../../30-design/tenancy/multitenancy-decisions.md#one-large-postgresql-primary)), the
+writer-driven design, and single-site MongoDB ([d4](../../30-design/tenancy/multitenancy-decisions.md#d4)).
 
 ## 2. Where today's bytes go (measured)
 
@@ -49,14 +49,14 @@ Scratch rebuild of the serving catalogues at core `ea2ea0a52` (the 5k candidate 
 Single-site MongoDB 8 on the same documents grows by 0.38 MB per tenant-day with snappy and 0.24 with zstd
 (measured, [layout proposal §1](storage-layout-proposal-2026-11-23.md#1-summary)). Earlier figures of 1,788 and
 1,824 B per row predate the trigger and index removals in
-[storage-machinery-removal](multitenancy-decisions.md#storage-machinery-removal).
+[storage-machinery-removal](../../30-design/tenancy/multitenancy-decisions.md#storage-machinery-removal).
 
 - **Indexes are half the bytes** of entries and treatments (50 % and 56 %).
 - **Duplicated generated columns** add 69–111 B per row, plus about 25 B for `id_kind`, the ordinal and `received_ms`.
 - **The uuid tenant key** costs 60–75 B per row over a 4-byte integer, almost all of it in indexes.
 - **Row-level security costs nothing in bytes** (identical sizes on and off) and nothing measurable in read time
   (p50 0.72–0.90 ms either way; the plan pushes the policy into the index condition). The
-  [boundary comparison](storage-boundary-alternatives.md#what-the-measurements-establish) found the same.
+  [boundary comparison](storage-boundary-alternatives-2026-11-24.md#what-the-measurements-establish) found the same.
 - **Device status is 58 % of the total** and is stored uncompressed: its 1–2 KB rows sit under PostgreSQL's
   compression threshold.
 
@@ -112,7 +112,7 @@ brings it to 1,050. A seal that writes a new blob row and drops the hot partitio
 - **`extras` jsonb** holds every other field, so every document round-trips. Filters on fields that are not
   columns (Trio's `id`, xDrip+'s `uuid`, `notes`, `boluscalc.foods._id`) evaluate on `extras`: correct, unindexed,
   slower, as unindexed filters are today.
-- **Strict time fields** ([strict-clinical-dates](multitenancy-decisions.md#strict-clinical-dates), decided)
+- **Strict time fields** ([strict-clinical-dates](../../30-design/tenancy/multitenancy-decisions.md#strict-clinical-dates), decided)
   allow canonical `dateString` and `sysTime` values to be rebuilt from `date` while retaining field presence.
   Preserve other accepted text exactly, including offsets and fractional precision. Use the numeric date index
   for a text range only when the bound and the selected rows have equivalent lexical and numeric ordering.
@@ -146,7 +146,7 @@ remap to the target installation's integer.
 - **Identity:** a hub ObjectId carries its creation second, which names the day; a client `identifier` is found in
   the blob's `ids` column. No per-document identity table (stage 2's cost 172 B per document, more than the blob).
   Late arrivals for a sealed day land in the hot table and are folded in at the next seal.
-- **Replaces** the parked [hour chunks](multitenancy-decisions.md#devicestatus-hour-chunks), whose rewrite of the
+- **Replaces** the parked [hour chunks](../../30-design/tenancy/multitenancy-decisions.md#devicestatus-hour-chunks), whose rewrite of the
   *open* hour regressed the evaluator and the write lock, and the 0103 in-place seal.
 
 ### 4.4 Old entries and treatments (later, when multi-year history dominates)
@@ -174,8 +174,8 @@ Sealing entries and treatments past 90 days (4.4) would bring the three-year cas
 
 ## 5. Ordering: what was decided and what is left
 
-Read ties break on the [tagged document ID](multitenancy-decisions.md#id-tie-break). For a treatment write,
-preserve the [measured single-site resend winner](multitenancy-decisions.md#resend-duplicate-winner) when
+Read ties break on the [tagged document ID](../../30-design/tenancy/multitenancy-decisions.md#id-tie-break). For a treatment write,
+preserve the [measured single-site resend winner](../../30-design/tenancy/multitenancy-decisions.md#resend-duplicate-winner) when
 retiring the insertion ordinal. Distinct live treatments can share a fallback key. The counter row also orders
 device-status sealing against edits. Section 5.1 covers that lock and the replacement's storage cost.
 
@@ -183,14 +183,14 @@ device-status sealing against edits. Section 5.1 covers that lock and the replac
 
 Read from core `ea2ea0a52` (the frozen 5k candidate) unless marked. The ordinal is more than a sort key. The
 lane owns `(id_kind, _id)` ordering, the resend winner, removal of the ordinal and its restore floor, and the
-joined core candidate for these changes. The v3 write clock stays in force ([write-clock-kept-until-measured](multitenancy-decisions.md#write-clock-kept-until-measured)).
+joined core candidate for these changes. The v3 write clock stays in force ([write-clock-kept-until-measured](../../30-design/tenancy/multitenancy-decisions.md#write-clock-kept-until-measured)).
 
 | What uses the ordinal today | Where | What the lane does |
 |---|---|---|
 | Allocation: a BEFORE trigger upserts `tenant_insertion_ordinal` on every insert and holds that row to COMMIT | `lib/tenant-lifecycle/tenant-insertion-sql.js:36-67`; unique index `<domain>_tenant_ordinal_unique` on `(tenant_id, insertion_ordinal)` (`:43`) | Remove the column, the trigger, the counter upsert and the unique indexes |
 | **Seal/edit ordering.** The sealer takes `FOR UPDATE` on the tenant's counter row. A device-status edit or delete first takes `FOR KEY SHARE` on the same row, in a separate statement, so a waiting READ COMMITTED write reads the newly published day block in its next statement | `lib/storage/devicestatus-sealing.js:86-88`; `lib/storage/postgres-entries-write.js:146-152` | Keep a per-tenant lock row with the same two lock modes and drop only its counter. Do not substitute an advisory lock or a weaker mode unless the race test below passes with it. Under the [integer tenant key](#42-tenant-key), the tenant's row in the tenant map can be that row |
 | **Lock order.** The write clock row is taken first, then the ordinal row, on every path. That order is the no-deadlock argument | `lib/storage/late-stamp.js:28-31` | Keep the order: write clock first, then the per-tenant lock row |
-| Sealed block members are keyed by ordinal: block body `->` `insertion_ordinal::text`, and the device-status view triggers update and delete by ordinal. The unsealed index is `(tenant_id, event_ms, insertion_ordinal)` | `lib/storage/devicestatus-sealing.js:30,34,47-51,65,99` | Key members by `(id_kind, _id)`. No data migration: under [prerelease-schema-in-place](multitenancy-decisions.md#prerelease-schema-in-place) the catalogue changes in place and fixtures are rebuilt |
+| Sealed block members are keyed by ordinal: block body `->` `insertion_ordinal::text`, and the device-status view triggers update and delete by ordinal. The unsealed index is `(tenant_id, event_ms, insertion_ordinal)` | `lib/storage/devicestatus-sealing.js:30,34,47-51,65,99` | Key members by `(id_kind, _id)`. No data migration: under [prerelease-schema-in-place](../../30-design/tenancy/multitenancy-decisions.md#prerelease-schema-in-place) the catalogue changes in place and fixtures are rebuilt |
 | Read ties and first-match writes | `lib/storage/postgres-entries-read.js`, `lib/storage/treatment-key-order.js`, `lib/storage/postgres-collection-intent.js` | Ordinary SQL and in-process reads break ties by tagged ID. For v1 and socket treatment writes matching a fallback key, select the greatest identifier, then the latest date, then the earliest insertion. Keep relative insertion order for v1 entries and socket profile and device-status first matches, including sealed members. Logical restore preserves this relative order. |
 | Durable replay carries the ordinal into the evaluator's view reads | `lib/storage/postgres-durable-replay.js:81-110` | Carry `(id_kind, _id)` |
 | Restore floor and grants: restores insert explicit ordinals and raise the counter. Readiness checks the counter, the column privilege and the unique order | `lib/tenant-lifecycle/insertion-inventory.js:52-61`; `lib/tenant-lifecycle/recommission-grants.js:32`; `lib/storage/postgres-insertion-readiness.js` | Remove them. Restore keeps the original `_id` |
@@ -206,7 +206,7 @@ kind sorts first, and the two layouts disagree:
   starts with its timestamp byte (`0x69` in 2026), so strings sort before ObjectIds.
 - MongoDB's comparison order puts strings before ObjectIds, so the lean order matches single-site MongoDB.
 
-Decided ([tie-order-strings-first](multitenancy-decisions.md#tie-order-strings-first)): strings before ObjectIds, the
+Decided ([tie-order-strings-first](../../30-design/tenancy/multitenancy-decisions.md#tie-order-strings-first)): strings before ObjectIds, the
 same in SQL, in process and in both layouts. Within a kind, ObjectId hex under `COLLATE "C"` and the raw 12 bytes
 order identically, and so do UTF-8 strings. The lean encoding as written is not one-to-one (read-derived): an
 ObjectId whose first byte is `0x01` (a 1970–71 timestamp) and an 11-byte string `_id` have the same 12-byte
@@ -229,22 +229,22 @@ against the requirement it protects. Do not port the counter's own tests.
   implementation lost a racing correction. The KEY SHARE step arrived in the same commit as sealing (`1009d5ed6`),
   so git does not show that loss. Treat it as unverified.
 
-**Owed before adoption** ([resend-duplicate-winner](multitenancy-decisions.md#resend-duplicate-winner)):
+**Owed before adoption** ([resend-duplicate-winner](../../30-design/tenancy/multitenancy-decisions.md#resend-duplicate-winner)):
 a count of duplicate groups in real imported sites, run on retained data with only aggregates in this repository,
 and the byte size of the treatment key index.
 
-**Integration boundary.** [strict-clinical-dates](multitenancy-decisions.md#strict-clinical-dates) and the section 4
+**Integration boundary.** [strict-clinical-dates](../../30-design/tenancy/multitenancy-decisions.md#strict-clinical-dates) and the section 4
 layout decisions change the same entries, treatments and device-status tables. One lane owns the multitenant
 storage candidate and lands them as increments: ordering first, then the lean layout with the strict-date columns,
-then the tenant-day seal. Under [prerelease-schema-in-place](multitenancy-decisions.md#prerelease-schema-in-place)
+then the tenant-day seal. Under [prerelease-schema-in-place](../../30-design/tenancy/multitenancy-decisions.md#prerelease-schema-in-place)
 each increment edits or squashes the catalogue, with no data migration. A fixture is regenerated by the bulk
-builder ([fresh-fixture-per-campaign](multitenancy-decisions.md#fresh-fixture-per-campaign)). Under the
+builder ([fresh-fixture-per-campaign](../../30-design/tenancy/multitenancy-decisions.md#fresh-fixture-per-campaign)). Under the
 tenant-day seal, the hot day partition is dropped only after every tenant's blob for that day is verified. An edit
 that arrives between blob publication and the drop must go to the blob, so the race test carries over unchanged.
 None of this enters the 5k candidate (`ea2ea0a52`), its fixture or its migration tree. Plan: local
-`BRIEF-storage-delivery-20261125.md`.
+`../../30-design/tenancy/BRIEF-storage-delivery-20261125.md`.
 
-**Decided 2026-11-25: keep the write clock for v3 history's "never skip a late commit"** ([write-clock-kept-until-measured](multitenancy-decisions.md#write-clock-kept-until-measured)); the comparison is kept for when a capacity run reopens it. An agent first wrote this invariant on 2026-11-06 and it was
+**Decided 2026-11-25: keep the write clock for v3 history's "never skip a late commit"** ([write-clock-kept-until-measured](../../30-design/tenancy/multitenancy-decisions.md#write-clock-kept-until-measured)); the comparison is kept for when a capacity run reopens it. An agent first wrote this invariant on 2026-11-06 and it was
 ratified three times, but single-site MongoDB does not provide it: it stamps `srvModified` before an
 asynchronous write, so two in-flight writes can commit out of order (read-derived, `lib/server/srv-dates.js`).
 The defect that started it was two writes sharing a stamp, not a late commit.
@@ -269,22 +269,22 @@ See [the current recommendation](#71-v3-history-recommendation) for the proposed
 - **Who edits old records:** admin cleanup tools (range deletes), the reports editor (≤186 days), AndroidAPS (no age
   bound found), oref0 dedupe (any age). Most others edit only the last 7 days.
 - **Scratch measurements** (measured): `artifacts/lean-layout-bytes-20261125/`, PostgreSQL 16.15 and
-  TimescaleDB 2.17.2 on PostgreSQL 16.6, `out/summary.md` for every figure.
+  TimescaleDB 2.17.2 on PostgreSQL 16.6, `../../30-design/tenancy/out/summary.md` for every figure.
 
 ## 7. Decisions
 
 Decided 2026-11-25 (maintainer; all not started):
-[storage-index-set-from-use-cases](multitenancy-decisions.md#storage-index-set-from-use-cases),
-[typed-core-extras](multitenancy-decisions.md#typed-core-extras),
-[integer-tenant-key](multitenancy-decisions.md#integer-tenant-key),
-[devicestatus-tenant-day-seal](multitenancy-decisions.md#devicestatus-tenant-day-seal) and
-[strict-scalar-fields](multitenancy-decisions.md#strict-scalar-fields), in addition to the ordering and strict-date
+[storage-index-set-from-use-cases](../../30-design/tenancy/multitenancy-decisions.md#storage-index-set-from-use-cases),
+[typed-core-extras](../../30-design/tenancy/multitenancy-decisions.md#typed-core-extras),
+[integer-tenant-key](../../30-design/tenancy/multitenancy-decisions.md#integer-tenant-key),
+[devicestatus-tenant-day-seal](../../30-design/tenancy/multitenancy-decisions.md#devicestatus-tenant-day-seal) and
+[strict-scalar-fields](../../30-design/tenancy/multitenancy-decisions.md#strict-scalar-fields), in addition to the ordering and strict-date
 rows of section 5, and
-[tie-order-strings-first](multitenancy-decisions.md#tie-order-strings-first) and
-[fresh-fixture-per-campaign](multitenancy-decisions.md#fresh-fixture-per-campaign); [prerelease-schema-in-place](multitenancy-decisions.md#prerelease-schema-in-place)
+[tie-order-strings-first](../../30-design/tenancy/multitenancy-decisions.md#tie-order-strings-first) and
+[fresh-fixture-per-campaign](../../30-design/tenancy/multitenancy-decisions.md#fresh-fixture-per-campaign); [prerelease-schema-in-place](../../30-design/tenancy/multitenancy-decisions.md#prerelease-schema-in-place)
 was reaffirmed for squashing.
 
-**Decided after this brief's first draft:** [write-clock-kept-until-measured](multitenancy-decisions.md#write-clock-kept-until-measured) (7.1) and [numeric-strings-converted](multitenancy-decisions.md#numeric-strings-converted), from the findings below.
+**Decided after this brief's first draft:** [write-clock-kept-until-measured](../../30-design/tenancy/multitenancy-decisions.md#write-clock-kept-until-measured) (7.1) and [numeric-strings-converted](../../30-design/tenancy/multitenancy-decisions.md#numeric-strings-converted), from the findings below.
 
 1. **v3 history mechanism**: keep the write clock (7.1).
 2. **A numeric string in a numeric field** (for example `"insulin": "1.5"`): converted. Read-derived
@@ -308,11 +308,11 @@ was reaffirmed for squashing.
 
 ### 7.1 v3 history: recommendation
 
-**Revised 2026-11-25: keep the [write clock](multitenancy-decisions.md#multitenant-requires-write-clock) and close
+**Revised 2026-11-25: keep the [write clock](../../30-design/tenancy/multitenancy-decisions.md#multitenant-requires-write-clock) and close
 the question.** The mechanism has been rewritten or re-argued five times since 2026-11-06 (proof plan, arms,
 arm (a) adopted, late stamping, the bounded hold). It is built and qualified, and its hold is already bounded
-([per-tenant-lock-bounded-hold](multitenancy-decisions.md#per-tenant-lock-bounded-hold)). The decided
-[id-tie-break](multitenancy-decisions.md#id-tie-break) removes the per-insert counter lock; the per-tenant row
+([per-tenant-lock-bounded-hold](../../30-design/tenancy/multitenancy-decisions.md#per-tenant-lock-bounded-hold)). The decided
+[id-tie-break](../../30-design/tenancy/multitenancy-decisions.md#id-tie-break) removes the per-insert counter lock; the per-tenant row
 that orders sealing against edits stays, taken after the clock (5.1).
 
 - **Reopen only on a measurement:** a capacity run on the joined candidate where waiting on the clock row is a
@@ -322,11 +322,11 @@ that orders sealing against edits stays, taken after the clock (5.1).
 - **BF-248 is tracked separately.** A page can omit siblings that share a modification stamp. Read-derived:
   withholding the trailing group can return an empty page when the entire page shares one stamp. The existing
   `BFQ-248` gate checks complete delivery, cursor progress, termination and the requested page limit.
-  [Backfix register](../remedial/nightscout-backfix-register.md) · [Queue](../../../queue/work-queue.yaml)
+  [Backfix register](../../30-design/remedial/nightscout-backfix-register.md) · [Queue](../../../queue/work-queue.yaml)
 
 ## 8. Gates before adoption
 
-On one branch, joined once ([predictable-fixes-then-test](multitenancy-decisions.md#predictable-fixes-then-test)):
+On one branch, joined once ([predictable-fixes-then-test](../../30-design/tenancy/multitenancy-decisions.md#predictable-fixes-then-test)):
 
 - **Contract differential** against `official/dev` on the HTTP corpus and a round-trip over unknown and nested
   fields; red when a field is lost or retyped.
@@ -339,7 +339,7 @@ On one branch, joined once ([predictable-fixes-then-test](multitenancy-decisions
 
 ## 9. Status and plan adjustments (2026-11-26)
 
-**Where the implementation stands (read from the lane handoffs; local `HANDOFF-storage-lean-20261125.md`).**
+**Where the implementation stands (read from the lane handoffs; local `../../30-design/tenancy/HANDOFF-storage-lean-20261125.md`).**
 Increment 1 (read ties on tagged `_id`, first-match writes, restore) and increment 2 (typed rows, `extras`,
 integer tenant keys, the decided index set, nested-filter parity) are frozen at core `22642341a` on
 `codex/storage-lean-20261125`; the joined full suite, browsers and prcheck are running or pending. Strict writes are
@@ -354,14 +354,14 @@ joined from `fa22f35c7`. The device-status tenant-day seal (4.3) has not started
    to about 1.1 MB per tenant-day (read-derived from section 3's rates), not to 0.25. A socket device-status
    first-match write that can reach a sealed day carries `resend_order` into the sealed row, or a test shows sealed
    days are never a first-match target.
-3. **Canonical date text removes the text-date machinery.** Under [canonical-date-text](multitenancy-decisions.md#canonical-date-text)
+3. **Canonical date text removes the text-date machinery.** Under [canonical-date-text](../../30-design/tenancy/multitenancy-decisions.md#canonical-date-text)
    every stored `dateString`, `sysTime` and `created_at` is canonical UTC, so `created_at_text`, the text flags and
    the exception-aware time index go; the sub-second `dateString` difference is a small integer.
 4. **Keep the label dictionary only if it pays.** `type` and `direction` are 3–5-byte strings; the dictionary adds a
    join per label per row in the public views and a concurrency case. Keep it where the freeze measurement shows a
    saving of about 10 B per row or more (likely `device`, `enteredBy`), store the rest as text.
 5. **Rebuild documents where it is cheapest, decided by the p95 comparison.** The public views rebuild the document
-   in SQL; some readers already select the typed columns. [typed-core-extras](multitenancy-decisions.md#typed-core-extras)
+   in SQL; some readers already select the typed columns. [typed-core-extras](../../30-design/tenancy/multitenancy-decisions.md#typed-core-extras)
    asked for Node rebuild; the matched 1k comparison decides per path.
 6. **Matched 1k p95 in Kubernetes**, both candidates seeded identically through the API (the fixture builder cannot
    load the lean layout yet), arms in successive slots on the prepaid workers after the fixture lane releases them.
@@ -371,7 +371,7 @@ joined from `fa22f35c7`. The device-status tenant-day seal (4.3) has not started
    in the same transaction as its `COPY` (with `FREEZE`), so PostgreSQL writes no WAL for the load and needs no
    freeze vacuum; try more than four streams. At 1k the evaluator catch-up, not `COPY`, was still running after
    20 minutes; profile it before the paid run.
-8. **Empty strings.** [empty-number-absent](multitenancy-decisions.md#empty-number-absent) closes the socket
+8. **Empty strings.** [empty-number-absent](../../30-design/tenancy/multitenancy-decisions.md#empty-number-absent) closes the socket
    conflict lane A reported.
 
 ### 9.1 Measured on the freeze (2026-11-26)
@@ -404,5 +404,5 @@ through the product's lean writer and codec, same 100-tenant × 14-day documents
   A filter on the view's `event_ms` reads the rebuilt document and cannot use the time index. Read-derived: the
   follower window (`lib/storage/postgres-follower-window.js:81-109`) and the treatment time filter
   (`lib/storage/postgres-filter.js:345`) use `event_ms`. Route lean reads to the typed columns with Node rebuild, as
-  [typed-core-extras](multitenancy-decisions.md#typed-core-extras) decided; the matched 1k comparison confirms it on
+  [typed-core-extras](../../30-design/tenancy/multitenancy-decisions.md#typed-core-extras) decided; the matched 1k comparison confirms it on
   the product paths.

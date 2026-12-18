@@ -150,5 +150,5 @@ difference. Earlier record files are unchanged. Pure harness checks, `make queue
 see the local handoff for exact command outputs and publication instructions.
 
 Local continuation: `externals/work/HANDOFF-codex-m4-20261106.md` (untracked). The source
-packet is [the M4 dispatch](../../../docs/30-design/tenancy/m4-client-binary-lab-packet-2026-11-06.md).
+packet is [the M4 dispatch](../../../docs/archive/tenancy/m4-client-binary-lab-packet-2026-11-06.md).
 The lab manual is [the runner README](../../../tools/lab/m4-client-binaries/README.md).

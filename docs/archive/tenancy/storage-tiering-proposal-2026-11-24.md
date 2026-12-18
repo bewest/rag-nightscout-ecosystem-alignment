@@ -1,6 +1,6 @@
 # Multitenant clinical storage by age: brief and proposal
 
-*Contributor- and maintainer-facing historical proposal, 2026-11-24. Its age tiers, retention options and prices are scenarios at that date. [C1(2–5)](contracts.md#c1-devicestatus-stream) governs the adopted hot/sealed device-status layout and retention. [C3(3,5)](contracts.md#c3-storage-catalogue) governs collection layout and volume measurement. The proposal builds on the
+*Contributor- and maintainer-facing historical proposal, 2026-11-24. Its age tiers, retention options and prices are scenarios at that date. [C1(2–5)](../../30-design/tenancy/contracts.md#c1-devicestatus-stream) governs the adopted hot/sealed device-status layout and retention. [C3(3,5)](../../30-design/tenancy/contracts.md#c3-storage-catalogue) governs collection layout and volume measurement. The proposal builds on the
 measured [storage layout proposal](storage-layout-proposal-2026-11-23.md) and restates none of its figures beyond
 what the argument needs. Figures are labelled **measured** (ours, linked), **read-derived** (arithmetic or reading
 of code and records), or **vendor-documented** (a provider's page as read on 2026-11-24, linked). Prices change;
@@ -22,10 +22,10 @@ re-read them before quoting.*
 - **Every lever, its trade-off and its priority** is in section 10.
 - **Stay on plain PostgreSQL.** Native time partitioning and our own cold tier get most of the benefit.
   TimescaleDB's compressed chunks do not support row-level security (vendor-documented), which conflicts with
-  [D3](multitenancy-decisions.md#d3). Citus solves a scale-out problem we have not measured and adds a cluster of
+  [D3](../../30-design/tenancy/multitenancy-decisions.md#d3). Citus solves a scale-out problem we have not measured and adds a cluster of
   database nodes.
 
-The [storage boundary comparison](storage-boundary-alternatives.md) prices the joined 60-day layout and proposes matched tests of RLS, scoped historical reads and tenant-owned storage.
+The [storage boundary comparison](storage-boundary-alternatives-2026-11-24.md) prices the joined 60-day layout and proposes matched tests of RLS, scoped historical reads and tenant-owned storage.
 
 ## 2. What has been tried
 
@@ -34,12 +34,12 @@ All measured on synthetic tenants written through the product unless marked; det
 
 | Attempt | Result | State |
 |---|---|---|
-| Remove the size trigger and four redundant indexes | −17.1 % clinical bytes | Adopted, [storage-machinery-removal](multitenancy-decisions.md#storage-machinery-removal) |
+| Remove the size trigger and four redundant indexes | −17.1 % clinical bytes | Adopted, [storage-machinery-removal](../../30-design/tenancy/multitenancy-decisions.md#storage-machinery-removal) |
 | `lz4` or `toast_tuple_target` | No effect: rows under ~2 KB are never compressed | Rejected |
 | Typed device status (predictions as arrays) | Larger (1,026 vs 825 MB): smaller rows fall under the compression threshold | Rejected |
-| Device status as one compressed row per tenant-hour (stage 2) | −82 % per added day; evaluator window p95 82 → 113–276 ms; 288-document write hold 45 → 638 ms | Parked, [devicestatus-hour-chunks](multitenancy-decisions.md#devicestatus-hour-chunks) |
+| Device status as one compressed row per tenant-hour (stage 2) | −82 % per added day; evaluator window p95 82 → 113–276 ms; 288-document write hold 45 → 638 ms | Parked, [devicestatus-hour-chunks](../../30-design/tenancy/multitenancy-decisions.md#devicestatus-hour-chunks) |
 | Typed entries and treatments (stage 1) | −24.7 %; indexes unchanged and 72 % of the result; window read ~2× slower, settings-off resends 1.13 → 5.23 s, a selective lookup scans the tenant | Built locally, not adopted |
-| Prediction curve cap | Saves nothing: uploaders send at most 48 points | Parity only, [predictions-max-size-single-tenant-parity](multitenancy-decisions.md#predictions-max-size-single-tenant-parity) |
+| Prediction curve cap | Saves nothing: uploaders send at most 48 points | Parity only, [predictions-max-size-single-tenant-parity](../../30-design/tenancy/multitenancy-decisions.md#predictions-max-size-single-tenant-parity) |
 | Filesystem compression (ZFS, proxy) | ~4.5× on disk; buffer cache and vacuum see uncompressed pages | Not proposed for hot data |
 | Per-tenant-day cold chunks (scratch) | ~0.13 MB per tenant-day for cold data | Priced, not built |
 
@@ -91,7 +91,7 @@ A per-tenant view makes the comparison with consolidated compute direct. Block s
 | 10 years | $2.30 | $1.26 | $0.54 |
 
 **Compute share, illustrative and not measured as a fleet:** the capacity ladder targets 1,000–3,000 tenants per
-host ([capacity-test-tiers](multitenancy-decisions.md#capacity-test-tiers)), and one General Purpose 8 vCPU host is
+host ([capacity-test-tiers](../../30-design/tenancy/multitenancy-decisions.md#capacity-test-tiers)), and one General Purpose 8 vCPU host is
 $252/month. A handful of such hosts plus a database node for a few thousand tenants is about **$0.10–0.25 per
 tenant-month**. Storage passes compute at about one year of hot detail, and is ten times compute at ten years.
 
@@ -103,7 +103,7 @@ Two caveats:
 
 ## 4. Use cases set the tiers
 
-The [nominal write-age decision](multitenancy-decisions.md#nominal-clinical-write-age) distinguishes ongoing writes from bulk historical recovery. A tenant’s existing history can be much older than its next upload. Read use cases determine the proposed tier boundaries.
+The [nominal write-age decision](../../30-design/tenancy/multitenancy-decisions.md#nominal-clinical-write-age) distinguishes ongoing writes from bulk historical recovery. A tenant’s existing history can be much older than its next upload. Read use cases determine the proposed tier boundaries.
 
 | Use | Age read | Who | Latency need |
 |---|---|---|---|
@@ -145,13 +145,13 @@ Predicted gains (read-derived from the 10k evidence; none measured yet):
 
 Costs and open design points:
 - **No global unique index.** A unique index on a partitioned table must include the partition key, so
-  tenant-wide uniqueness of `_id` and `identifier` ([d20](multitenancy-decisions.md#d20)) needs a small identity
+  tenant-wide uniqueness of `_id` and `identifier` ([d20](../../30-design/tenancy/multitenancy-decisions.md#d20)) needs a small identity
   table mapping each key to its time. Stage 2 measured that structure at about 172 bytes per document.
 - **Queries without a time range read every partition.** Identity lookups go through the identity table.
   Resend matching keys already carry a time (`created_at`, `date`), read-derived; confirm per collection.
 - **The partition key** is chosen in section 5.2.
 - **Late or backfilled data** writes into its older partition; this must stay under the bounded write-lock hold
-  ([per-tenant-lock-bounded-hold](multitenancy-decisions.md#per-tenant-lock-bounded-hold)).
+  ([per-tenant-lock-bounded-hold](../../30-design/tenancy/multitenancy-decisions.md#per-tenant-lock-bounded-hold)).
 
 ### 5.2 The partition key
 
@@ -188,14 +188,14 @@ Receipt time simplifies placement of new inserts. Imported old records then arri
 
 **Reproduced on Candidate 5.** The four duplicate or prefix indexes in migration 0101 already account
 for 19.72 MB on the 100-tenant, two-day live-loaded fixture. Removing those indexes together with the size
-trigger and column reduced clinical bytes by 17.1%. [Adopted removal](multitenancy-decisions.md#storage-machinery-removal)
+trigger and column reduced clinical bytes by 17.1%. [Adopted removal](../../30-design/tenancy/multitenancy-decisions.md#storage-machinery-removal)
 
 Across ordinary-load snapshots from the mixed local 1k and direct paid 3k runs, 16 of 30 identifiable entries,
 treatments and device-status indexes had zero additional scans in both windows. Their final paid footprint
 was 7.738 decimal GB. That group includes primary and unique indexes, identity-array lookups, history
 and a selective ISO-date read. The snapshots identify indexes by table and name. Future captures can
 also record schema, index OID and the database statistics reset time. Retained evidence ID
-`storage-tiering-review-20261124/index-coverage.json`.
+`../../30-design/tenancy/storage-tiering-review-20261124/index-coverage.json`.
 
 **Reproduced on the frozen successor reader** (`2643ca01b`, PostgreSQL 16.15, forced tenant row-level security).
 The trial covered `entries_tenant_sgv` and `entries_tenant_mbg`, 673,030,144 bytes together on
@@ -210,7 +210,7 @@ to eight using the longer composite index. Retained plans, results and rollback 
 entries across 100 tenants in a database transaction after a checkpoint. With the numeric indexes removed,
 mean WAL fell 8.42% (67.40 to 61.72 MB) and incremental entries index growth fell 25.2% (9.17 to 6.86 MB).
 Heap growth and inserted document digests agreed across all four copies. The [joined application and storage
-qualification](execution-log.md#bounded-rest-reads-addressed-realtime-delivery-and-entries-index-removal-2026-11-24)
+qualification](../../30-design/tenancy/execution-log.md#bounded-rest-reads-addressed-realtime-delivery-and-entries-index-removal-2026-11-24)
 covers migration of populated and fresh catalogues and repeats the write comparison with the new follower
 index in place. End-to-end write latency and nominal throughput require a mixed product workload on that head.
 
@@ -222,7 +222,7 @@ index in place. End-to-end write latency and nominal throughput require a mixed 
 | Five-fix successor `2643ca01b699` | 40,721,488,919 | 5,600,387,072 |
 | Local join `6dac8ecb5b57` | 40,049,032,215 | 4,927,913,984 |
 
-The local join saved 672,448,512 database bytes (1.65%) against Candidate 5. Entries indexes fell 12.01%. The final entries and treatments upgrades took 12.066 s and 2.639 s respectively on this workstation. All 23 catalogues then reported current under a 10 s migration timeout. Before and after every phase, the three clinical heaps, row-change counters and ordered first keys for all 10,000 tenants in each domain matched. These measurements cover the specified history depth and local storage. WAL during ordinary traffic, database growth per retained day and restore time on cloud storage need their own measurements. Retained evidence `nominal-final-schema-parent-20261124/paired-receipt.json`.
+The local join saved 672,448,512 database bytes (1.65%) against Candidate 5. Entries indexes fell 12.01%. The final entries and treatments upgrades took 12.066 s and 2.639 s respectively on this workstation. All 23 catalogues then reported current under a 10 s migration timeout. Before and after every phase, the three clinical heaps, row-change counters and ordered first keys for all 10,000 tenants in each domain matched. These measurements cover the specified history depth and local storage. WAL during ordinary traffic, database growth per retained day and restore time on cloud storage need their own measurements. Retained evidence `../../30-design/tenancy/nominal-final-schema-parent-20261124/paired-receipt.json`.
 
 ### 5.4 Cold: compressed monthly bundles
 
@@ -235,7 +235,7 @@ similar layout: about 0.13 MB per tenant-day (measured, lane R).
   Moving them to object storage (Spaces, or Cold Storage) is a later step that changes backup and access control,
   and is what takes the 600 TB case from impossible to about $4,000/month.
 - **Reading.** A v1/v3 query reaching cold months decompresses the months it covers and filters with `mingo`,
-  already the query oracle under [d8](multitenancy-decisions.md#d8). Results and order match the warm path;
+  already the query oracle under [d8](../../30-design/tenancy/multitenancy-decisions.md#d8). Results and order match the warm path;
   latency is seconds. Very large ranges may run as jobs.
 - **No edits.** Cold data is older than the edit window (section 5.8), so bundles are written once and never
   rewritten. Without an edit window, an edit would have to copy the document back to the hot table and mark it
@@ -288,7 +288,7 @@ a candidate for longer detail retention than entries and device status (section 
 
 Detail retention stays **keep everything** by default, matching the decision taken today for device status;
 section 6 sets out who may limit it. Summaries are derived statistics for reports, not dosing state; section 5.7
-treats them as a cache of the statistics API, which this proposal reads as within [d18](multitenancy-decisions.md#d18).
+treats them as a cache of the statistics API, which this proposal reads as within [d18](../../30-design/tenancy/multitenancy-decisions.md#d18).
 
 ### 5.6 Ten-year cost with tiers
 
@@ -335,7 +335,7 @@ without clients noticing, provided every step returns the same answer as computi
 
 Each step is gated by a differential against step 1 on a synthetic corpus. Because the endpoint computes from
 records with a shared library, storing summaries is a cache of that computation while detail exists, which this
-proposal reads as within [d18](multitenancy-decisions.md#d18); only after a detail-retention limit deletes detail do summaries
+proposal reads as within [d18](../../30-design/tenancy/multitenancy-decisions.md#d18); only after a detail-retention limit deletes detail do summaries
 become the only copy.
 
 ### 5.8 Edit window: old data is append-only
@@ -378,7 +378,7 @@ Most Nightscout data is written once. Recent records are edited: treatments corr
 - **Late bulk restore.** Import a year-old record today, correct it during its receipt-based window, then read
   it through clinical-time and v3 modification-history queries. Check the corrected daily summary, both sides of
   the edit cutoff, and one logical record after sealing and restoring. Normal AID and vcpool qualification uses
-  the [recent-write workload](multitenancy-decisions.md#nominal-clinical-write-age).
+  the [recent-write workload](../../30-design/tenancy/multitenancy-decisions.md#nominal-clinical-write-age).
 - **Clients that change old records.** AndroidAPS keeps about 186 days of local history and Trio about 90, so a
   user deleting or correcting an older treatment in the app would send an update that is now refused. How each
   uploader reacts to a refused update (retries forever, drops it, surfaces an error) must be checked per client
@@ -437,11 +437,11 @@ Three layers, each narrowing the one above:
 |---|---|---|---|---|
 | **Native partitioning** | Built into PostgreSQL | No new component; works with row-level security; available everywhere | No global unique index; partition creation to schedule | **Proposed** (5.1) |
 | **pg_partman** | Extension that creates and drops partitions | Mature, saves writing the scheduler | Another component; not available on DigitalOcean Advanced Edition (vendor-documented) | Optional |
-| **TimescaleDB** | Extension: time-chunked "hypertables", compressed columnar old chunks, retention policies | Exactly the hot/cold pattern; typically large compression | Row-level security is **not supported** on compressed (columnstore) chunks ([vendor-documented](https://www.tigerdata.com/docs/reference/timescaledb/hypercore)), against [d3](multitenancy-decisions.md#d3). Compression is under the Timescale License: free when not offering TimescaleDB itself as a hosted database ([licence](https://www.tigerdata.com/legal/licenses)); some operators would need a licence reading. Listed only for DigitalOcean Standard Edition, not Advanced ([extensions](https://docs.digitalocean.com/products/databases/postgresql/details/supported-extensions/)). Unique indexes must include the time column, as with native partitioning | **Not proposed.** Revisit only if cold data is served through a narrow, audited function rather than row-level security |
+| **TimescaleDB** | Extension: time-chunked "hypertables", compressed columnar old chunks, retention policies | Exactly the hot/cold pattern; typically large compression | Row-level security is **not supported** on compressed (columnstore) chunks ([vendor-documented](https://www.tigerdata.com/docs/reference/timescaledb/hypercore)), against [d3](../../30-design/tenancy/multitenancy-decisions.md#d3). Compression is under the Timescale License: free when not offering TimescaleDB itself as a hosted database ([licence](https://www.tigerdata.com/legal/licenses)); some operators would need a licence reading. Listed only for DigitalOcean Standard Edition, not Advanced ([extensions](https://docs.digitalocean.com/products/databases/postgresql/details/supported-extensions/)). Unique indexes must include the time column, as with native partitioning | **Not proposed.** Revisit only if cold data is served through a narrow, audited function rather than row-level security |
 | **Citus** | Extension that spreads tables across worker nodes by `tenant_id`; also a columnar format | Built for tenant-keyed SaaS; row-level security on distributed tables since 11.0 ([vendor-documented](https://www.citusdata.com/updates/v11-0)) | A multi-node database cluster to operate; not on DigitalOcean managed PostgreSQL; our triggers and write clock need requalifying; columnar is historically append-only. Solves a single-node limit we have not measured: hot and warm at 10k × 90 days is about 1.5 TB at today's layout, much less after cuts | **Not now.** Several independent deployments, each with its own database and placed by the tenant registry, scale out with no new software |
 | **Columnar extensions** (pg_duckdb, pg_mooncake, pgEdge ColdFront) | DuckDB or Iceberg/Parquet beside PostgreSQL | Analytics and cold data in object storage | Young; ColdFront announced June 2026 inside a vendor distribution; pg_mooncake mirrors rather than moves data | Watch |
 | **Filesystem compression for cold partitions** | A tablespace on a compressed filesystem | No schema change; ~4.5× (measured proxy) | Node-level setup on Kubernetes; disk only | Possible stopgap for warm partitions |
-| **MongoDB for multitenant** | Single-site's store | Compresses well | No database-enforced tenant isolation | Excluded by [d3](multitenancy-decisions.md#d3) |
+| **MongoDB for multitenant** | Single-site's store | Compresses well | No database-enforced tenant isolation | Excluded by [d3](../../30-design/tenancy/multitenancy-decisions.md#d3) |
 
 ### 7.1 Predicted impact of each alternative
 
@@ -467,12 +467,12 @@ recent data (index cut, partitioning). The large byte savings all come from comp
 routes: our bundles, TimescaleDB or a columnar extension. Only our bundles keep row-level security in force for
 every row. TimescaleDB is the strongest off-the-shelf alternative and would be worth revisiting if old data and
 summaries were served only through a narrow, audited database function rather than row-level security; that
-would be a change to [d3](multitenancy-decisions.md#d3).
+would be a change to [d3](../../30-design/tenancy/multitenancy-decisions.md#d3).
 
 ## 8. Plan
 
 Each phase is one lane with its own gates; performance results are signals
-([performance-signals-not-gates](multitenancy-decisions.md#performance-signals-not-gates)) and correctness gates
+([performance-signals-not-gates](../../30-design/tenancy/multitenancy-decisions.md#performance-signals-not-gates)) and correctness gates
 stay strict.
 
 | Phase | Work | Gate |

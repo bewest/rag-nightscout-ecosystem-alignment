@@ -18,7 +18,7 @@ against a server). The validator re-reads each cited line from its pinned commit
 |---|---|
 | [v1 operator census](../../docs/60-research/tenancy/v1-operator-census-2026-09-14.md), `reports/v1-query-census/sites.tsv` | the 14-project grep census; used directly for the five census-only clients |
 | `reports/consumer-impact-15.0.9/clients/*` | per-client read of count, filter, id, edit, profile, v3 and socket use; the starting point for most records, re-located in source |
-| [storage volume brief](../../docs/30-design/tenancy/storage-volume-from-scratch-brief-2026-11-25.md) section 6 | the history-depth and edit-age claims; checked below |
+| [storage volume brief](../../docs/archive/tenancy/storage-volume-from-scratch-brief-2026-11-25.md) section 6 | the history-depth and edit-age claims; checked below |
 | client sources under `externals/` | the evidence lines |
 
 ## Record shape

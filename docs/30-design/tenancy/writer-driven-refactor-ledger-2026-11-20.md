@@ -44,7 +44,7 @@ These retire with the stream:
 - the stream DDL gate. A ledger-head check at startup replaces it, per
   [stable-evaluator-runtime](multitenancy-decisions.md#stable-evaluator-runtime);
 - [private-stream-router](multitenancy-decisions.md#private-stream-router) and options C/E/F/G in
-  [evaluator scaling options](evaluator-scaling-options-2026-11-19.md);
+  [evaluator scaling options](../../archive/tenancy/evaluator-scaling-options-2026-11-19.md);
 - harness parts that exist only for the stream: slot-lag sampling, the pgstream delivery reducer,
   and the slice-receiver configuration;
 - non-api writers. Class (b) gets hooks: tenant-admin, admin provisioning, the deletion step.

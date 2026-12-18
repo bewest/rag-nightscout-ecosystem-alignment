@@ -616,7 +616,7 @@ owner capabilities prerequisites for implementing the clearly bounded runtime.
 The checkpoints below retain full-programme completion criteria, not an
 instruction to create separate administrative tasks or block independent code.
 
-The [REST v1-v3 delivery plan](../../30-design/tenancy/multitenant-rest-api-delivery-plan-2026-11-04.md)
+The [REST v1-v3 delivery plan](multitenant-rest-api-delivery-plan-2026-11-04.md)
 inventories actual mounted routes and divides follow-on implementation by
 collection/domain across versions. Its shared-port owner coordinates legacy
 storage/auth/context injection; entries, treatments, devicestatus/activity,

@@ -72,7 +72,7 @@ These are shared mechanics for every report:
 - **Loading:** day by day, three API v1 calls per day:
   - `entries.json?find[date][$gte..$lt]&count=10000` (`:698`)
   - `treatments.json?find[created_at]…&count=1000` (`:758`)
-  - `devicestatus.json` (`:794`), only when the IOB, COB, OpenAPS or predicted options are on (`:674`)
+  - `../../30-design/tenancy/devicestatus.json` (`:794`), only when the IOB, COB, OpenAPS or predicted options are on (`:674`)
   - Profiles come from `/api/v1/profiles` by `startDate` (`:855-889`), and Profile Switch treatments from `:818`.
 - **Day definition:** a report day is a calendar day in the profile time zone, DST included
   (`lib/report/agp-data.js:5-10`).
@@ -115,10 +115,10 @@ from raw API reads.
 - Day by day, from (start − 1 d) to end (`lib/src/start_component.dart:1200-1344`), calling:
   - `entries.json?find[date]…&count=100000` (`:1213`)
   - `treatments.json?…&count=100000` (`:1257`)
-  - `devicestatus.json` (`:1306`), which is parsed but read by no form; IOB and COB are recomputed from
+  - `../../30-design/tenancy/devicestatus.json` (`:1306`), which is parsed but read by no form; IOB and COB are recomputed from
     treatments (`json_data.dart:1409`, `:2287`)
-  - `activity.json` (`:1319`)
-- Once per report: `status.json`; `profile.json?count=<up to 100000>` with no date filter (`:1006`); and Profile
+  - `../../30-design/tenancy/activity.json` (`:1319`)
+- Once per report: `../../30-design/tenancy/status.json`; `profile.json?count=<up to 100000>` with no date filter (`:1006`); and Profile
   Switch treatments since 1 January of the previous year (`:1051-1057`).
 
 **Range:**

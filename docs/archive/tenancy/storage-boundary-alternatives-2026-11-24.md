@@ -3,7 +3,7 @@
 **Draft for contributors and maintainers, 2026-11-24.** D3 requires PostgreSQL row-level security (RLS) on the
 multitenant serving path. D2 selects shared logical storage. D4 keeps single-site MongoDB permanently.
 Changing any of those decisions needs a separate maintainer decision. The choice here is which alternatives
-deserve a matched experiment. [Decisions in force](decisions-in-force.md)
+deserve a matched experiment. [Decisions in force](../../30-design/tenancy/decisions-in-force.md)
 
 **Test plain PostgreSQL first, and give one challenger the same workload.** Start with old device status. The
 joined product already keeps recent documents directly readable and compresses old bodies. Much of the
@@ -33,17 +33,17 @@ separate experiments.
 
 | Observation | Measured result | What it prices |
 |---|---|---|
-| Entries, forced policy plus explicit tenant predicate versus explicit predicate alone | Rare meter page 0.072 / 0.067 ms, 6 shared-buffer hits each. Recent window 2.032 / 2.060 ms, 146 hits each. Glucose page 65.941 / 65.955 ms, 5,262 hits each. | Median warm SQL execution, nine trials per arm. Ordered digests agreed. All arms bound a transaction. Pool checkout, binding round trips, network and end-to-end latency still need measurement. Evidence `rls-cost-20261124-aUE4Ah/summary.json`. |
-| Insert 288 entries with the tenant ordinal trigger, RLS on/off for both entries and counter | Median 21.327 / 20.525 ms across eight measured trials per arm. Both wrote 1,943,616 bytes of statement WAL and finished with entries at 71,401,472 bytes and the counter at 65,536 bytes. | One statement before commit on fresh clones with the same identities and ordinal digest. The observed space saving from the policy toggle here was zero. Evidence `rls-cost-20261124-aUE4Ah/write-summary.json`. |
-| Two packed-array identity lookups with identical indexes and explicit scope | With RLS the tenant/hour index examined the tenant's 720 hours, filtering 719. Without RLS the GIN membership plans found the matching hour. Median lookup for ID was 0.2825 / 0.0305 ms and for identifier 0.3295 / 0.0340 ms. | Warm server execution, ten measured trials, 72,000 hours with placeholder payloads. ID and identifier GIN indexes occupied 88,350,720 and 88,383,488 bytes within 254,107,648 allocated bytes. Different plans are real. Net savings and writer correctness have yet to be demonstrated. Evidence `rls-layout-20261124-xjMF7g/summary.json`. |
-| Matched 60-day product replay, eight sites, 405,181 documents | PostgreSQL parent 724,450,327 bytes, storage-only 694,598,679, joined 700,390,423. Single-site MongoDB Snappy 181,100,544. The join saved 3.32% from the parent and used 3.87× Snappy. Its entries history index used 8,437,760 bytes. | All allocated database files after ordinary vacuum and checkpoint, 1,545 matched request batches and independent readback. The storage-only arm saved 56.74 MB of device-status data and added 57.83 MB of its indexes versus the parent. Reclaimable free pages counted. Neither replay qualifies live latency. Evidence `storage-performance-bytes-20261124/{REPLAY.md,result.json}` and `storage-parity-integration-20261124/STORAGE-RESULTS.md`. |
+| Entries, forced policy plus explicit tenant predicate versus explicit predicate alone | Rare meter page 0.072 / 0.067 ms, 6 shared-buffer hits each. Recent window 2.032 / 2.060 ms, 146 hits each. Glucose page 65.941 / 65.955 ms, 5,262 hits each. | Median warm SQL execution, nine trials per arm. Ordered digests agreed. All arms bound a transaction. Pool checkout, binding round trips, network and end-to-end latency still need measurement. Evidence `../../30-design/tenancy/rls-cost-20261124-aUE4Ah/summary.json`. |
+| Insert 288 entries with the tenant ordinal trigger, RLS on/off for both entries and counter | Median 21.327 / 20.525 ms across eight measured trials per arm. Both wrote 1,943,616 bytes of statement WAL and finished with entries at 71,401,472 bytes and the counter at 65,536 bytes. | One statement before commit on fresh clones with the same identities and ordinal digest. The observed space saving from the policy toggle here was zero. Evidence `../../30-design/tenancy/rls-cost-20261124-aUE4Ah/write-summary.json`. |
+| Two packed-array identity lookups with identical indexes and explicit scope | With RLS the tenant/hour index examined the tenant's 720 hours, filtering 719. Without RLS the GIN membership plans found the matching hour. Median lookup for ID was 0.2825 / 0.0305 ms and for identifier 0.3295 / 0.0340 ms. | Warm server execution, ten measured trials, 72,000 hours with placeholder payloads. ID and identifier GIN indexes occupied 88,350,720 and 88,383,488 bytes within 254,107,648 allocated bytes. Different plans are real. Net savings and writer correctness have yet to be demonstrated. Evidence `../../30-design/tenancy/rls-layout-20261124-xjMF7g/summary.json`. |
+| Matched 60-day product replay, eight sites, 405,181 documents | PostgreSQL parent 724,450,327 bytes, storage-only 694,598,679, joined 700,390,423. Single-site MongoDB Snappy 181,100,544. The join saved 3.32% from the parent and used 3.87× Snappy. Its entries history index used 8,437,760 bytes. | All allocated database files after ordinary vacuum and checkpoint, 1,545 matched request batches and independent readback. The storage-only arm saved 56.74 MB of device-status data and added 57.83 MB of its indexes versus the parent. Reclaimable free pages counted. Neither replay qualifies live latency. Evidence `storage-performance-bytes-20261124/{REPLAY.md,result.json}` and `../../30-design/tenancy/storage-parity-integration-20261124/STORAGE-RESULTS.md`. |
 
 **Read-derived feasibility bound.** Grouping the joined physical inventory by owner schema gives 393,527,296
 bytes for device status, 166,903,808 for entries and 123,994,112 for treatments. At 1.5× Snappy the entire
 database gets 271,650,816 bytes. The gap is 428,739,607 bytes. Even setting device status to zero leaves a
 shortfall of 35,212,311 bytes, and preserving its real identity and query paths makes the shortfall larger.
 This prices the minimum work outside device status, without assuming a codec ratio. Evidence
-`storage-performance-bytes-20261124/postgres-candidate-60d/allocation-cgm.json`.
+`../../30-design/tenancy/storage-performance-bytes-20261124/postgres-candidate-60d/allocation-cgm.json`.
 
 Two earlier controls help pick the baseline. Keeping the ordinal and using existing generated columns for a
 48-hour scalar glucose read cut database-to-Node bytes from 214,286 to 40,885. The evaluator and exports that
@@ -51,7 +51,7 @@ need complete documents still pay to fetch them. Packing the *open* device-statu
 on the parked implementation, increased evaluator p95 from 82.3 to 113.3 ms in round one and a 288-document
 write hold from 44.7 to 637.5 ms. An experiment that packs only closed history avoids putting that rewrite on
 each upload. [Storage layout and measurements](storage-layout-proposal-2026-11-23.md) ·
-[Hour-chunk decision](multitenancy-decisions.md#devicestatus-hour-chunks)
+[Hour-chunk decision](../../30-design/tenancy/multitenancy-decisions.md#devicestatus-hour-chunks)
 
 ## One scoped storage interface
 
@@ -79,15 +79,15 @@ must advance in commit order across collections. Preserve the live floor across 
 order and tombstones. Clinical time locates the event, receipt time records arrival, and modification time
 drives history. Keep the original time spelling and a fallback for unparseable or atypically typed values. A
 mixed-tier query filters and merges under the requested public sort and tie rule *before* applying its global
-limit. [Identity](multitenancy-decisions.md#d20) ·
-[Ordering](multitenancy-decisions.md#tied-sort-key-permutation) ·
-[Write clock](multitenancy-decisions.md#multitenant-requires-write-clock)
+limit. [Identity](../../30-design/tenancy/multitenancy-decisions.md#d20) ·
+[Ordering](../../30-design/tenancy/multitenancy-decisions.md#tied-sort-key-permutation) ·
+[Write clock](../../30-design/tenancy/multitenancy-decisions.md#multitenant-requires-write-clock)
 
 Single-site callers continue to use the existing MongoDB implementation, including standalone installations,
 legacy report clients and existing settings. The interface can share a lossless query or report definition
 without imposing tenant credentials, SQL transactions, time-based edit refusals or a migration on a single
 site. Use actual single-site HTTP, history and socket responses as the behavioral reference. Record known
-baseline differences separately. [Single-site decision](multitenancy-decisions.md#d4)
+baseline differences separately. [Single-site decision](../../30-design/tenancy/multitenancy-decisions.md#d4)
 
 ## Four designs to compare
 
@@ -238,8 +238,8 @@ the same file. Blindly replacing the file could reactivate a revoked credential.
 revoke another after export, restore and check authorization as well as the forward history and peer traffic.
 For a deleted tenant, the separate recovery contract uses the exact deletion artifact and retained keys.
 Cross-tenant cloning has its own destination credentials.
-[Restore identity](multitenancy-decisions.md#restore-identity-and-cloning) ·
-[Deleted-tenant recovery](multitenancy-decisions.md#deleted-tenant-exact-artifact-first)
+[Restore identity](../../30-design/tenancy/multitenancy-decisions.md#restore-identity-and-cloning) ·
+[Deleted-tenant recovery](../../30-design/tenancy/multitenancy-decisions.md#deleted-tenant-exact-artifact-first)
 
 **Reproduced scope of prior work.** The celld 0.6.3 lab passed 12 synthetic checks including overlapping
 identities, concurrent retries, rollback and same-disk process restarts. The deliberately shared-cell control
@@ -266,14 +266,14 @@ calculations. Read one consistent snapshot across old and recent detail and choo
 the summary with a fresh calculation on detail after correction, sealing, an interrupted rebuild and restore.
 Preserve receipt age through export. On same-tenant restore issue forward corrections and deletions beyond the
 live floor, keep current authority and keys per lifecycle policy, and resume other tenants throughout.
-[Restore protocol](multitenancy-decisions.md#restore-suspend-drain-replace) ·
-[History continuity](multitenancy-decisions.md#restore-history-forward-correction)
+[Restore protocol](../../30-design/tenancy/multitenancy-decisions.md#restore-suspend-drain-replace) ·
+[History continuity](../../30-design/tenancy/multitenancy-decisions.md#restore-history-forward-correction)
 
 ## Matched experiment and decision rule
 
 1. **Freeze the controls.** Use joined core `6819f1a41e491aec70e1ecd6642a11b1b5033968`, deploy
    `9cccbbbd8cc1453fbe46489d75308ce7693fc8a3` and the fixture digests in
-   `storage-performance-bytes-20261124/result.json`. Keep MongoDB Snappy as the allocation denominator and
+   `../../30-design/tenancy/storage-performance-bytes-20261124/result.json`. Keep MongoDB Snappy as the allocation denominator and
    single-site behavior oracle. Replay identical Loop, Trio, AndroidAPS and CGM-only arrivals, identities,
    settings, reader mix, late edits and resends. Hold recent data, directly readable 48 hours, active tenant
    skew, retention and durability constant. Use 2, 14 and 60 days, plus a predeclared deeper history that
@@ -309,8 +309,8 @@ live floor, keep current authority and keys per lifecycle policy, and resume oth
    the established 1k and 10k points, with concurrent reports and a writer/recovery burst. Show absolute live
    cost and its slope as retained history grows. Price simplicity with the actual schema objects, privileged
    entry points, services, upgrade/rollback steps, operator recovery steps and time to verified restore.
-   [Latency objectives](multitenancy-decisions.md#latency-objectives) ·
-   [Experiment scope](deployment-and-rig-testing.md#concurrent-experiments-and-acceptance)
+   [Latency objectives](../../30-design/tenancy/multitenancy-decisions.md#latency-objectives) ·
+   [Experiment scope](../../30-design/tenancy/deployment-and-rig-testing.md#concurrent-experiments-and-acceptance)
 
 5. **Select on outcomes.** Require the same public values, winners, authorized audience, commit/history
    behavior and lifecycle recovery. Report any known reference divergence explicitly. Report a bounded live
@@ -334,4 +334,4 @@ the product entry points with their actual serving roles.
 | Export, restore and reports have the same tenant boundary as live traffic. | Restore one tenant while its peer continues reading and writing. A mismatched manifest, stale generation, stale owner or earlier report job cannot publish into the peer or overwrite the replacement. Validate archive membership, history above pre-restore cursors, both tenants' clinical values and the peer’s ongoing acknowledgments. A scratch cross-tenant manifest reference or stale publication must fail the oracle. |
 
 Record the failing control and the restored passing result for each isolation or recovery claim. Local review
-handoff under the workspace artifacts directory, `handoffs/HANDOFF-storage-boundaries-20261124.md`.
+handoff under the workspace artifacts directory, `../../30-design/tenancy/handoffs/HANDOFF-storage-boundaries-20261124.md`.

@@ -1045,7 +1045,7 @@ and pinned Vault are used. No owned service remains.
 complete v1/v2, other collections, pinned client replay, a provisioning/import
 product, owner/operator roles, durable registry/events, HA, production readiness
 or M1-M6. Follow-on domain work is scoped by the
-[REST delivery plan](../../30-design/tenancy/multitenant-rest-api-delivery-plan-2026-11-04.md).
+[REST delivery plan](multitenant-rest-api-delivery-plan-2026-11-04.md).
 The shipping single-tenant candidate and operator release notes are unchanged.
 
 <a id="run-39"></a>

@@ -1,10 +1,10 @@
 # Multitenant clinical storage layout: proposal
 
-*Contributor- and maintainer-facing historical proposal, 2026-11-23–24. Its measurements and alternatives describe the candidate named below. Current layout is governed by [C1](contracts.md#c1-devicestatus-stream) and [C3(3,5)](contracts.md#c3-storage-catalogue). At this capture candidate 5 kept JSONB, stage 1 was on the typed-storage branch and stage 2 had been parked ([devicestatus-hour-chunks](multitenancy-decisions.md#devicestatus-hour-chunks)); corrections from that build are in section 9. Measured against cgm-remote-monitor
+*Contributor- and maintainer-facing historical proposal, 2026-11-23–24. Its measurements and alternatives describe the candidate named below. Current layout is governed by [C1](../../30-design/tenancy/contracts.md#c1-devicestatus-stream) and [C3(3,5)](../../30-design/tenancy/contracts.md#c3-storage-catalogue). At this capture candidate 5 kept JSONB, stage 1 was on the typed-storage branch and stage 2 had been parked ([devicestatus-hour-chunks](../../30-design/tenancy/multitenancy-decisions.md#devicestatus-hour-chunks)); corrections from that build are in section 9. Measured against cgm-remote-monitor
 `2dee799c8e` (the #8898 round core) on PostgreSQL 16.15 and MongoDB 8.0, with 100 synthetic tenants seeded through the
 product write path at 2 and 14 days of looping history. Figures are labelled measured or read-derived. Raw evidence
-stays local: `HANDOFF-pg-bytes-20261123.md` (lane S) and `HANDOFF-storage-alternatives-20261123.md` (lane R). Decisions
-already taken live in [multitenancy-decisions.md](multitenancy-decisions.md); this page restates none of them.*
+stays local: `../../30-design/tenancy/HANDOFF-pg-bytes-20261123.md` (lane S) and `../../30-design/tenancy/HANDOFF-storage-alternatives-20261123.md` (lane R). Decisions
+already taken live in [multitenancy-decisions.md](../../30-design/tenancy/multitenancy-decisions.md); this page restates none of them.*
 
 ## 1. Summary
 
@@ -17,7 +17,7 @@ the data and not the multitenant machinery:
 
 Candidate 2 (`1aaa5af33`) includes the removal of the `storage_bytes` trigger and four redundant indexes.
 On the matched two-day schema replay, clinical storage fell from 1.865 to 1.546 MB per tenant-day (reproduced).
-The per-tenant counter preserves restore ordering. At that candidate the stored evaluator frame served cold realtime readers. The maintainer retained both at that point. Current projection follows [C2(2,5)](contracts.md#c2-evaluator-realtime). [Storage decision and measurements](multitenancy-decisions.md#storage-machinery-removal)
+The per-tenant counter preserves restore ordering. At that candidate the stored evaluator frame served cold realtime readers. The maintainer retained both at that point. Current projection follows [C2(2,5)](../../30-design/tenancy/contracts.md#c2-evaluator-realtime). [Storage decision and measurements](../../30-design/tenancy/multitenancy-decisions.md#storage-machinery-removal)
 
 **Clinical audit and change history.** At candidate 2, ordinary inserts and edits write the clinical document.
 V3 history filters the collection by `srvModified` (`lib/api3/generic/history/operation.js`). A soft delete
@@ -29,7 +29,7 @@ days** in the 100-tenant census (reproduced, retained `pg-bytes-20261123/out/*02
 These records cover settings, credentials, policy and lifecycle events. The forecast includes their measured
 footprint. Removing a hypothetical clinical audit log supplies no further reduction.
 
-The [candidate 5 join](execution-log.md#candidate-5-qualification-and-nominal-discovery) took the treatment tie-order correction independently of the typed layout. **Reproduced on the held typed branch:** default resends and deep ISO lookups regressed against JSONB. A sparse lookup prototype improved the tested queries. Its product qualification and a matched 1k evaluator CPU comparison remain open. Retained evidence `HANDOFF-stage1-open-gates-20261124.md`.
+The [candidate 5 join](../../30-design/tenancy/execution-log.md#candidate-5-qualification-and-nominal-discovery) took the treatment tie-order correction independently of the typed layout. **Reproduced on the held typed branch:** default resends and deep ISO lookups regressed against JSONB. A sparse lookup prototype improved the tested queries. Its product qualification and a matched 1k evaluator CPU comparison remain open. Retained evidence `../../30-design/tenancy/HANDOFF-stage1-open-gates-20261124.md`.
 
 The original two-stage proposal priced:
 
@@ -38,7 +38,7 @@ The original two-stage proposal priced:
 
 The scratch layouts together imply **about 0.36 MB per tenant-day**, including an estimated identity-index allowance.
 The API contract applies to both designs. Each has separate gates in section 6.
-[Device-status implementation decision](multitenancy-decisions.md#devicestatus-hour-chunks)
+[Device-status implementation decision](../../30-design/tenancy/multitenancy-decisions.md#devicestatus-hour-chunks)
 
 ## 2. The problem, measured
 
@@ -70,7 +70,7 @@ The API contract applies to both designs. Each has separate gates in section 6.
   - 5k with 30 days is 293 GB.
 - **The 10k run's api errors** (16.4 % 5xx, against 2.4 % in a same-sized peer run) coincided with autovacuum on a
   13 GiB relation running through the load, a buffer hit rate of 0.952, and disk reads 2.7–7× slower than the peer's
-  (measured; the causal chain is read-derived, `HANDOFF-pg-sizing-20261123.md`). Fewer bytes per row means less to
+  (measured; the causal chain is read-derived, `../../30-design/tenancy/HANDOFF-pg-sizing-20261123.md`). Fewer bytes per row means less to
   vacuum, cache and read.
 
 ## 3. What other projects do (read-derived, file:line in lane R's handoff)
@@ -86,7 +86,7 @@ The API contract applies to both designs. Each has separate gates in section 6.
 | single-site Nightscout on MongoDB | whole documents, WiredTiger block compression | operator tool deletes devicestatus older than N days (default 30) |
 
 Nightscout differs from all of these in one way: it is a hub that returns each uploaded document with its unknown
-fields, under [d8](multitenancy-decisions.md#d8) and [d20](multitenancy-decisions.md#d20). So the lessons to take are:
+fields, under [d8](../../30-design/tenancy/multitenancy-decisions.md#d8) and [d20](../../30-design/tenancy/multitenancy-decisions.md#d20). So the lessons to take are:
 
 - **compression across records**, as WiredTiger and TimescaleDB do;
 - **typing only what is queried**;
@@ -106,7 +106,7 @@ holding exactly the fields not represented by a column.
 | treatments | `_id`, `created_at` (text `COLLATE "C"`, as now), `eventType`, `insulin`, `carbs`, `duration`, `rate`, `absolute`, `enteredBy`, `identifier`, `srvCreated`, `srvModified`, `insertion_ordinal` | every other field |
 
 - **Indexes:** the sizing experiment used keys for tenant ordinal, window reads, history and identifier. Additional index
-  removals require evidence of use and query plans. [Index decision](multitenancy-decisions.md#storage-machinery-removal)
+  removals require evidence of use and query plans. [Index decision](../../30-design/tenancy/multitenancy-decisions.md#storage-machinery-removal)
 - **Measured on scratch copies of the 14-day rows:**
   - entries 146 MB against 721 MB;
   - treatments 139 MB against 464 MB.
@@ -114,7 +114,7 @@ holding exactly the fields not represented by a column.
   produced equivalent results across 27 observations (reproduced). A v1 numeric date-range query returned seven
   entries. V3 history returned all eight, including a string-valued date. V1 rendered a string-valued insulin field
   as a number while v3 history preserved its original string. The comparison also caught float32 rounding, a lost
-  null, and a lost nested field. Retained evidence: `stage1-storage-oracle-20261123`, `reference-responses.json`
+  null, and a lost nested field. Retained evidence: `stage1-storage-oracle-20261123`, `../../30-design/tenancy/reference-responses.json`
   and `controls.log`.
 - Keep an original value in `rest` whenever promoting it to a column would discard a distinction visible on these
   paths, including missing versus null. Numeric filter pushdown must preserve membership. Preserve `sysTime` and
@@ -159,7 +159,7 @@ overhead.
 
 ### Predicted database and primary volume sizes
 
-> **Status note (reconciled 2026-11-24):** stage 2 is parked ([devicestatus-hour-chunks](multitenancy-decisions.md#devicestatus-hour-chunks)), so the columns and scenarios that include device-status chunks are priced options, not the current plan. The current plan is the "Candidate 2 cleanup" column (candidate 3 carries the same storage). Stage 1 is measured in section 10 and not adopted; device-status retention stays "keep everything" to match single tenant, with `PREDICTIONS_MAX_SIZE` parity measured separately (lane Q).
+> **Status note (reconciled 2026-11-24):** stage 2 is parked ([devicestatus-hour-chunks](../../30-design/tenancy/multitenancy-decisions.md#devicestatus-hour-chunks)), so the columns and scenarios that include device-status chunks are priced options, not the current plan. The current plan is the "Candidate 2 cleanup" column (candidate 3 carries the same storage). Stage 1 is measured in section 10 and not adopted; device-status retention stays "keep everything" to match single tenant, with `PREDICTIONS_MAX_SIZE` parity measured separately (lane Q).
 
 Read-derived forecasts for 30 retained days per tenant at the synthetic uploader mix and cadence. The last two
 columns are compact-layout targets based on scratch tables. The implemented chunk writer gives higher estimates
@@ -213,7 +213,7 @@ primary volume. A longer steady workload and uploader mixes measure drift in eit
 
 If the typed entries and treatments qualify first, the cleaned device-status table can continue to serve
 the full history. In the arrival-order replay it grew from 174,817,280 to 1,229,971,456 bytes across 1,200
-additional tenant-days, or 0.879 MB per tenant-day (reproduced, `devicestatus-chunks-20261123/bytes/d2s14b.json`).
+additional tenant-days, or 0.879 MB per tenant-day (reproduced, `../../30-design/tenancy/devicestatus-chunks-20261123/bytes/d2s14b.json`).
 Adding the projected 0.224 MB/day for typed entries and treatments gives a **1.93 TB** three-year fallback
 for 1,600 tenants. This estimate assumes the typed footprint and preserves the same retention.
 
@@ -237,7 +237,7 @@ documents by tenant, collection and day. Lane R measured 26.8 MB of cold chunk t
 At 1,600 tenants this gives 248 GB for hot data, cold bodies and fixed costs, **before** the cold lookup and
 history structures. A historical correction, an identity-based resend, an export spanning the boundary and a
 restore interrupted during compaction all need to return the same documents in the same order. Retained
-evidence: `HANDOFF-storage-alternatives-20261123.md`. [TimescaleDB chunks and columnstore](https://www.tigerdata.com/docs/reference/timescaledb/hypertables)
+evidence: `../../30-design/tenancy/HANDOFF-storage-alternatives-20261123.md`. [TimescaleDB chunks and columnstore](https://www.tigerdata.com/docs/reference/timescaledb/hypertables)
 
 A prepaid PostgreSQL 16.15 scratch run priced one possible cold lookup table. Its unique key covered tenant,
 collection, identity kind and lookup value. Its row stored the destination day. Compactly encoding canonical
@@ -284,7 +284,7 @@ are evaluated in the [storage tiering proposal](storage-tiering-proposal-2026-11
   reads and operations (section 7).
 
 TimescaleDB is not proposed there because row-level security is not supported on its compressed chunks or under
-its continuous aggregates (vendor-documented), which conflicts with [d3](multitenancy-decisions.md#d3).
+its continuous aggregates (vendor-documented), which conflicts with [d3](../../30-design/tenancy/multitenancy-decisions.md#d3).
 
 ## 5. What must not change
 
@@ -293,20 +293,20 @@ its continuous aggregates (vendor-documented), which conflicts with [d3](multite
   value equality today's differential tests check against `official/dev`, not byte identity of the upload
   (read-derived; the differential decides).
 - **Identity:** `_id` is the hub key and `identifier` the client sync identity
-  ([d20](multitenancy-decisions.md#d20)). Re-send outcomes match `official/dev`
-  ([multitenant-write-settings-at-defaults](multitenancy-decisions.md#multitenant-write-settings-at-defaults)).
-- **Queries:** the closed operator set of [d8](multitenancy-decisions.md#d8) runs over typed columns plus `rest`, with
+  ([d20](../../30-design/tenancy/multitenancy-decisions.md#d20)). Re-send outcomes match `official/dev`
+  ([multitenant-write-settings-at-defaults](../../30-design/tenancy/multitenancy-decisions.md#multitenant-write-settings-at-defaults)).
+- **Queries:** the closed operator set of [d8](../../30-design/tenancy/multitenancy-decisions.md#d8) runs over typed columns plus `rest`, with
   `mingo` as the oracle. Filters on untyped fields evaluate on `rest`, correct but slower, as non-indexed filters are
   today.
 - **Order and history:** reads keep the insertion-ordinal tie-break
-  ([view-reads-total-order](multitenancy-decisions.md#view-reads-total-order)). v3 history never skips a late commit
-  ([write-clock-history-arms](multitenancy-decisions.md#write-clock-history-arms)). A device-status chunk rewrite stamps
+  ([view-reads-total-order](../../30-design/tenancy/multitenancy-decisions.md#view-reads-total-order)). v3 history never skips a late commit
+  ([write-clock-history-arms](../../30-design/tenancy/multitenancy-decisions.md#write-clock-history-arms)). A device-status chunk rewrite stamps
   `srvModified` on the changed document only.
-- **The hub records, never derives dosing state** ([d18](multitenancy-decisions.md#d18)). No field is recomputed,
+- **The hub records, never derives dosing state** ([d18](../../30-design/tenancy/multitenancy-decisions.md#d18)). No field is recomputed,
   stripped or summarised in storage.
-- **Single-tenant MongoDB** is unchanged ([d4](multitenancy-decisions.md#d4)).
+- **Single-tenant MongoDB** is unchanged ([d4](../../30-design/tenancy/multitenancy-decisions.md#d4)).
 - **Schema changes in place** until an operator release
-  ([prerelease-schema-in-place](multitenancy-decisions.md#prerelease-schema-in-place)).
+  ([prerelease-schema-in-place](../../30-design/tenancy/multitenancy-decisions.md#prerelease-schema-in-place)).
 
 ### Fresh installs and existing lab fixtures
 
@@ -332,7 +332,7 @@ index-creation and removal pairs require their own end-schema comparison, includ
 tenant restore ordinals and API-visible values. Re-seed disposable fixtures from their recipes. For an expensive
 fixture, a one-time conversion on a copy can be worthwhile if counts, document digests, ordinals and a post-restore
 write agree. Preserve the source snapshot for runs pinned to its original schema. The first operator release
-starts the forward-upgrade contract. [Pre-release schema policy](multitenancy-decisions.md#prerelease-schema-in-place)
+starts the forward-upgrade contract. [Pre-release schema policy](../../30-design/tenancy/multitenancy-decisions.md#prerelease-schema-in-place)
 
 ## 6. Gates before adoption, per stage
 
@@ -354,7 +354,7 @@ adopted.
    p50 and p95 against the current layout. Device-status chunk decoding cost lands on the evaluator, so evaluator CPU
    per cycle is part of the gate.
 4. **Write path:** batch-upload lock hold
-   ([per-tenant-lock-bounded-hold](multitenancy-decisions.md#per-tenant-lock-bounded-hold)) and statements per write
+   ([per-tenant-lock-bounded-hold](../../30-design/tenancy/multitenancy-decisions.md#per-tenant-lock-bounded-hold)) and statements per write
    are no worse than after the removals. The cost of a device-status chunk rewrite is measured, including an update to
    a document in a closed hour.
 5. **Restore and export:** per-tenant export and restore round-trip a tenant byte-equal at the API.
@@ -392,7 +392,7 @@ device status is about 60 % of current bytes.
 - **The identity index costs about 172 B per document**, not the ~25 MB per 100 tenants estimated in section 4.
 - **GIN on arrays cannot serve lookups under row-level security**: the array operators are not leakproof, so they are
   never index conditions. The working design uses a btree on `(tenant_id, key)`.
-- **[d11](multitenancy-decisions.md#d11)** (body retained as JSONB) would need marking superseded for multitenant device
+- **[d11](../../30-design/tenancy/multitenancy-decisions.md#d11)** (body retained as JSONB) would need marking superseded for multitenant device
   status if a chunk layout were ever adopted.
 - **Untried:** a small per-document header (`created_at`, `isValid`, `srvModified`, `_id`) beside the text, so the window
   filters without reading documents. Any revisit starts there.
@@ -485,7 +485,7 @@ implicit tie behavior and page continuation remains an adoption decision. This p
 from the fixed 27-observation HTTP corpus.
 
 The retained run is `artifacts/typed-entries-treatments-20261123`. The local lane pickup is
-`artifacts/handoffs/HANDOFF-typed-entries-treatments-20261123.md`.
+`../../30-design/tenancy/artifacts/handoffs/HANDOFF-typed-entries-treatments-20261123.md`.
 
 ### Scalar queries that can ship independently
 
@@ -511,7 +511,7 @@ ordering and recovery. A reporting or chart query that consumes only time and gl
 existing generated columns when its field semantics are explicit. Plugins, exports and full-document
 API routes retain lossless documents. Validate any scalar substitution against the current behavior
 on missing, null, differently typed and extension fields. The retained comparison is
-`lab/scalar-window-pilot.json`.
+`../../30-design/tenancy/lab/scalar-window-pilot.json`.
 
 Use the existing index set for the first measurements. On PostgreSQL, fetching a subset of columns reduces
 transfer even when a heap visit is required. A covering index can also avoid heap reads when its payload
@@ -525,7 +525,7 @@ make actual plans preferable to assuming a new covering index pays for its stora
 requested sort keys. That would change the evaluator contract. The SQL and in-process paths
 currently use insertion order, and earlier work observed different evaluator output on tied
 documents. Compare output from both paths on equal-time entries carrying different values and
-reversed ID order before making that choice. [Evaluator order decision](multitenancy-decisions.md#view-reads-total-order)
+reversed ID order before making that choice. [Evaluator order decision](../../30-design/tenancy/multitenancy-decisions.md#view-reads-total-order)
 
 The public v3 history URL resumes strictly after a timestamp. Its header alternative rounds to
 seconds and includes the boundary. Neither accepts the last ID of a page. When timestamps can
@@ -546,7 +546,7 @@ These cases can arise on fresh installations. See core
 unique ordinal indexes occupy 6,103,040 B. The counter relations including their own indexes
 occupy 516,096 B. Together they account for 6.65% of the 99,475,456 B for these two collections.
 Net savings across the database require a comparative load with the replacement access paths.
-The retained inputs are `lab/index-sizes.json` and `lab/frozen-size.json`.
+The retained inputs are `../../30-design/tenancy/lab/index-sizes.json` and `../../30-design/tenancy/lab/frozen-size.json`.
 
 **Design option.** Preserve the legacy selection and reply behavior only for ambiguous groups,
 or explicitly choose a new winner for future v1 writes. Test a second resend, deletion of the
@@ -554,5 +554,5 @@ current winner and a restore before repricing a design without the per-row ordin
 and cold data, the public sort and limit still select one ordered result, and sync must traverse
 edits and deletions. Late uploads and lookups by ID or identifier can still require a per-document
 location. Compare the same fixture in a single table and split across tiers, with an equal-key
-pair on opposite sides. The [counter and restore decision](multitenancy-decisions.md#storage-machinery-removal)
+pair on opposite sides. The [counter and restore decision](../../30-design/tenancy/multitenancy-decisions.md#storage-machinery-removal)
 remains in force.

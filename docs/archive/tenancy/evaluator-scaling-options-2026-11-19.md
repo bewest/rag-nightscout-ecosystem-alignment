@@ -1,6 +1,6 @@
 # Evaluator scaling options
 
-The alternatives and results below follow the November 19 investigation. The adopted strategy adds evaluator slices and reduces work per cycle with identical clinical output. Worker threads and incremental plugin implementations were rejected. The writer-driven join retired the stream-router and broker proposals for this path. [Evaluator scaling decision](multitenancy-decisions.md#evaluator-scaling-strategy) · [Transport decision](multitenancy-decisions.md#writer-driven-transport-direction) · [Current capacity study](production-critical-path.md#immediate-m7-priority)
+The alternatives and results below follow the November 19 investigation. The adopted strategy adds evaluator slices and reduces work per cycle with identical clinical output. Worker threads and incremental plugin implementations were rejected. The writer-driven join retired the stream-router and broker proposals for this path. [Evaluator scaling decision](../../30-design/tenancy/multitenancy-decisions.md#evaluator-scaling-strategy) · [Transport decision](../../30-design/tenancy/multitenancy-decisions.md#writer-driven-transport-direction) · [Current capacity study](../../30-design/tenancy/production-critical-path.md#immediate-m7-priority)
 
 ## Question
 
@@ -11,7 +11,7 @@ worth doing under any of the others.
 
 ## Evidence so far
 
-- **Measured, 2026-11-19.** See the [execution log](execution-log.md#update--concurrent-k1-kubernetes-points-and-first-bend-at-1000-tenants-2026-11-19)
+- **Measured, 2026-11-19.** See the [execution log](../../30-design/tenancy/execution-log.md#update--concurrent-k1-kubernetes-points-and-first-bend-at-1000-tenants-2026-11-19)
   for the setup and denominators.
   - On Kubernetes at 1,000 tenants, every point up to 86.81 req/s passed. At 90 req/s both runs
     failed the 120 s clinical deadline, while HTTP p95 stayed below 83 ms.
@@ -19,7 +19,7 @@ worth doing under any of the others.
     did not raise it. That is consistent with one saturated Node.js main thread, but read-derived.
   - Neither PostgreSQL nor the node was saturated.
 - **Read-derived** from core `6da24edbb7`. The evidence is the local evaluator map
-  `artifacts/evaluator-map-20261119/EVALUATOR-MAP.md`.
+  `../../30-design/tenancy/artifacts/evaluator-map-20261119/EVALUATOR-MAP.md`.
   - **One thread.** Stream receipt and clinical evaluation run on one Node.js main thread. pgstream
     delivers one source transaction at a time and waits for the acknowledgement. Receipt latency
     therefore caps stream throughput, and evaluation CPU delays receipts.
@@ -45,17 +45,17 @@ worth doing under any of the others.
 
 | option | what changes | removes the slot coupling? | new moving parts | status |
 |---|---|---|---|---|
-| **A. In-process efficiency** | Cut per-write main-thread work found by the profile: append-only or bounded journal instead of a whole-journal rewrite per append; skip re-hashing unchanged output (already listed in [evaluator-scale-direction](multitenancy-decisions.md#evaluator-scale-direction)); one serialisation of the working set instead of 4–5; no full-history `dbstats()` per acquisition; one `validateTransaction` instead of two. | n/a (K=1) | none | Read-derived candidates; the profile ranks them |
+| **A. In-process efficiency** | Cut per-write main-thread work found by the profile: append-only or bounded journal instead of a whole-journal rewrite per append; skip re-hashing unchanged output (already listed in [evaluator-scale-direction](../../30-design/tenancy/multitenancy-decisions.md#evaluator-scale-direction)); one serialisation of the working set instead of 4–5; no full-history `dbstats()` per acquisition; one `validateTransaction` instead of two. | n/a (K=1) | none | Read-derived candidates; the profile ranks them |
 | **B. Evaluation on worker threads** | Keep receipt, scheduling and completion on the main thread. Run acquisition (dataloader and plugin pass) on a `worker_threads` pool inside the same process, with tenants pinned to workers by hash. | n/a (one receiver) | thread hand-off and per-worker resident state; one Pod uses several cores | Idea; no routing or binding change |
 | **C. Evaluator K>1, patched slicing** | Kubernetes binding renders K evaluator Pods and pgstream `slice_receivers` (core and Compose already support this). | **No.** One slow slice pauses all. | per-Pod slice config | Maintainer accepted for measurement 2026-11-19; binding lane in progress |
 | **D. Intake split** | A singleton `stream-intake` receives and acknowledges; K evaluators read pending work for their slice from the database (detailed below). | **Yes.** Evaluators are off the replication path. | one role; durable wake-up; evaluator working-set rebuild | Proposed here |
-| **E. Private stream router** | Stock pgstream → body-reading router (nginx njs or Node) → owning evaluator; standalone or colocated per Pod ([private-stream-router](multitenancy-decisions.md#private-stream-router)). | **No**, without a buffer: the producer still waits on each owner. | router; a commit marker for transaction completeness | Deferred decision, preferred shape |
+| **E. Private stream router** | Stock pgstream → body-reading router (nginx njs or Node) → owning evaluator; standalone or colocated per Pod ([private-stream-router](../../30-design/tenancy/multitenancy-decisions.md#private-stream-router)). | **No**, without a buffer: the producer still waits on each owner. | router; a commit marker for transaction completeness | Deferred decision, preferred shape |
 | **F. Debezium plus broker** | Debezium (per-row events, optional transaction markers) into Kafka/Redpanda partitions or NATS JetStream partitioned subjects keyed by tenant; evaluators consume their partitions. A thin router (nginx with the tenant in a header) is an alternative to a broker but keeps the coupling. | **Yes**, with a broker. | JVM connector plus a stateful broker for every operator; transaction reassembly | Idea |
-| **G. Per-evaluator publications** | PostgreSQL publications with row filters on a tenant bucket column, one logical consumer per evaluator ([private-stream-router](multitenancy-decisions.md#private-stream-router) item 7). | **Yes.** One slot per slice. | bucket column; a pgoutput consumer; K slots and WAL senders | Research candidate |
+| **G. Per-evaluator publications** | PostgreSQL publications with row filters on a tenant bucket column, one logical consumer per evaluator ([private-stream-router](../../30-design/tenancy/multitenancy-decisions.md#private-stream-router) item 7). | **Yes.** One slot per slice. | bucket column; a pgoutput consumer; K slots and WAL senders | Research candidate |
 | **H. Full filter** | Every evaluator receives every row and drops what it does not own. | No | none | Comparison arm |
 | **I. Batched completion** | Completions for several tenants in one statement (`UPDATE … FROM unnest(…)`) instead of one transaction per tenant on the serialised owner connection. Under backlog, PostgreSQL cost per write then falls as load rises. | n/a | none | Proposed 2026-11-20 |
 | **J. Time-only cycles without a full pass** | Time-derived display fields (timeago and similar) are computed at read or render time. Server timers remain only for time-driven alarms, and they run the alarm predicate, not the full plugin pass. A cycle whose output is unchanged writes nothing. Today a tenant with a "slow" reason gets a full pass every 60 s (`evaluator-due.js:85-149`, read-derived), so this cost grows with tenant count, not write rate. | n/a | none | Proposed 2026-11-20 |
-| **K. Writer-driven notification, no CDC** | The writing role marks the tenant pending in the write transaction. After commit it sends a hint to the owning evaluator and realtime (`slice.js` over ordinal DNS). A sweep over pending rows only, through a partial index, covers lost hints and restarts. The evaluator reads changed rows since its checkpoint into a resident working set. The write's own result may serve as the payload when it is contiguous with the resident state. It rests on [no direct writers](multitenancy-decisions.md); it reopens [event-driven-reset](multitenancy-decisions.md#event-driven-reset). | **Yes.** There is no slot. | pending marker (exists), hint client, sweep; retires pgstream, the patch, the slot, the receipt transaction and the journal in the checkpoint row (to be confirmed) | **Adopted 2026-11-21** ([writer-driven-transport-direction](multitenancy-decisions.md#writer-driven-transport-direction)); C/E/F/G retired |
+| **K. Writer-driven notification, no CDC** | The writing role marks the tenant pending in the write transaction. After commit it sends a hint to the owning evaluator and realtime (`slice.js` over ordinal DNS). A sweep over pending rows only, through a partial index, covers lost hints and restarts. The evaluator reads changed rows since its checkpoint into a resident working set. The write's own result may serve as the payload when it is contiguous with the resident state. It rests on [no direct writers](../../30-design/tenancy/multitenancy-decisions.md); it reopens [event-driven-reset](../../30-design/tenancy/multitenancy-decisions.md#event-driven-reset). | **Yes.** There is no slot. | pending marker (exists), hint client, sweep; retires pgstream, the patch, the slot, the receipt transaction and the journal in the checkpoint row (to be confirmed) | **Adopted 2026-11-21** ([writer-driven-transport-direction](../../30-design/tenancy/multitenancy-decisions.md#writer-driven-transport-direction)); C/E/F/G retired |
 
 **Open question for D, E and F.** "Inbox" is a good name for the durable pending state that
 receipt and evaluation share. Whether that state stays in PostgreSQL (D) or moves into a broker (F)
@@ -66,7 +66,7 @@ is the main fork between them.
 | role | workload | owns | scales by |
 |---|---|---|---|
 | **`stream-intake`** | One replica: a Deployment with `Recreate`, or a StatefulSet of 1, fenced by the existing owner advisory lock | Receives the pgstream transaction, validates it, appends the durable receipt (the inbox: input checkpoint, journal, `work_pending_at`) and acknowledges. Owns the storage-event journal that realtime replays. | Not at first. One ordered stream, one cursor. |
-| **`evaluator`** | StatefulSet, ordinal = slice ([statefulset-ordinal-scaling](multitenancy-decisions.md#statefulset-ordinal-scaling)) | Picks pending work for its slice from the durable inbox. Rebuilds or extends each tenant's working set, evaluates and completes. Sends realtime hints and notifications. | K slices, `sha256-modulo-v1` |
+| **`evaluator`** | StatefulSet, ordinal = slice ([statefulset-ordinal-scaling](../../30-design/tenancy/multitenancy-decisions.md#statefulset-ordinal-scaling)) | Picks pending work for its slice from the durable inbox. Rebuilds or extends each tenant's working set, evaluates and completes. Sends realtime hints and notifications. | K slices, `sha256-modulo-v1` |
 
 **Names.** "Inbox" is a good name for the durable pending state the two roles share, but not for a
 process. `stream-intake` follows the existing `stream-intake` port and intake Service names. The
@@ -104,7 +104,7 @@ evaluator uses today.
   slot. Evaluators scale behind the database, which needs no router, no broker and no patched
   slicing for evaluator K>1.
 - **Intake capacity becomes the transport question.**
-  [private-stream-router](multitenancy-decisions.md#private-stream-router) (stock pgstream through
+  [private-stream-router](../../30-design/tenancy/multitenancy-decisions.md#private-stream-router) (stock pgstream through
   a body-reading router), Debezium, or patched slicing would then decide only whether one intake
   process can keep up and how to run more than one.
 - **nginx `auth_request` cannot route on the body.** The subrequest receives no body, as the
@@ -126,7 +126,7 @@ evaluator uses today.
   - Adding evaluators adds clinical throughput without touching replication.
   - A slow or restarting evaluator delays only its own tenants.
 - **Single-tenant behaviour is unchanged.** Both roles run in one process
-  ([multitenant = same behaviour as single tenant](multitenancy-decisions.md)).
+  ([multitenant = same behaviour as single tenant](../../30-design/tenancy/multitenancy-decisions.md)).
 
 ## Measurements that decide
 
@@ -144,7 +144,7 @@ evaluator uses today.
 ## Results
 
 **2026-11-19, Kubernetes, 1,000 tenants, core `6da24edbb7`** (detail in the
-[execution log](execution-log.md#update--k1-kubernetes-repeats-cpu-model-dependence-and-the-first-evaluator-profile-2026-11-19)):
+[execution log](../../30-design/tenancy/execution-log.md#update--k1-kubernetes-repeats-cpu-model-dependence-and-the-first-evaluator-profile-2026-11-19)):
 
 1. **Thread split — measured.** The evaluator's main thread ran at 96–97% on Xeon 8168 nodes and
    85–88% on Xeon 8358 nodes at 83–90 req/s; GC threads about 2% each. The ceiling is single-core
@@ -199,7 +199,7 @@ identifier `evaluator-profile-20261119`).**
     writes/s on today's code, extrapolated linearly.
 
 **K=2 against K=1 (2026-11-19, Kubernetes, Xeon 8168, option C as patched; detail in the
-[execution log](execution-log.md#update--evaluator-k2-against-k1-at-1000-tenants-on-kubernetes-2026-11-19)).**
+[execution log](../../30-design/tenancy/execution-log.md#update--evaluator-k2-against-k1-at-1000-tenants-on-kubernetes-2026-11-19)).**
 
 - **Stall reality — measured.** At 90 req/s K=2 brings durable p95 from 51.84 s to 12.65 s (one
   pair). At 120 req/s it reduces late outputs from 103 to 25 and 32 but still fails the clinical

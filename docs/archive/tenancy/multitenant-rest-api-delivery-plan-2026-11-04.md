@@ -1,6 +1,6 @@
 # Multitenant REST v1–v3: design and parallel implementation plan
 
-*Current-use guide, 2026-11-06: Use the [dashboard](multitenant-delivery-dashboard.md) for acceptance and the [batching plan §5](multitenant-integration-batching-plan-2026-11-06.md#5-current-completion-schedule-adopted-2026-11-06) for current sequencing. This page retains the route/domain design and original implementation packets; its original heads and next steps describe that dispatch.*
+*Current-use guide, 2026-11-06: Use the [dashboard](../../30-design/tenancy/multitenant-delivery-dashboard.md) for acceptance and the [batching plan §5](../../30-design/tenancy/multitenant-integration-batching-plan-2026-11-06.md#5-current-completion-schedule-adopted-2026-11-06) for current sequencing. This page retains the route/domain design and original implementation packets; its original heads and next steps describe that dispatch.*
 
 **2026-11-04 · Contributor-facing proposal · implementation delivery, not REST readiness.**
 
@@ -9,15 +9,15 @@ surfaces below. Implement by **collection/domain across versions**, reusing ship
 query construction and write rules. Do not build three new APIs or wait for a universal
 framework, production registry, owner lifecycle or a chain of administrative packets.
 
-Current delivery status lives in the [dashboard](multitenant-delivery-dashboard.md)
-and [release acceptance record](../remedial/rc-16.0.0-integration-record.md).
-The [November 5 priority packets and compatibility matrix](../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#prioritized-rest-and-compatibility-execution-2026-11-05)
+Current delivery status lives in the [dashboard](../../30-design/tenancy/multitenant-delivery-dashboard.md)
+and [release acceptance record](../../30-design/remedial/rc-16.0.0-integration-record.md).
+The [November 5 priority packets and compatibility matrix](multitenant-delivery-roadmap-2026-11-02.md#prioritized-rest-and-compatibility-execution-2026-11-05)
 sequence current administration, wider REST and parallel historical/current
 compatibility execution. Their expected-change rules preserve intended RC fixes
 and measured client quirks; the historical source inventory is not current admission.
 The source inventory and initial package assignments below retain their captured
 baseline; already accepted domain implementations must not be rebuilt from those
-historical missing/pending labels. The [continuation lanes](../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#rest-continuation-and-qms-reconciliation-2026-11-04)
+historical missing/pending labels. The [continuation lanes](multitenant-delivery-roadmap-2026-11-02.md#rest-continuation-and-qms-reconciliation-2026-11-04)
 carry derived reads, pinned-pattern replay and independent authority review.
 
 ## 1. Basis and boundaries
@@ -39,13 +39,13 @@ Anchors verified before writing:
 | alignment `main` | `4714b1a7409403c91ec2c0f812cd0a21611491f6` |
 | this plan's alignment base | `3982d589a2d28da4bf831f1182e93858e7eb4c59` |
 
-The [release decisions](multitenancy-decisions.md#runnable-preview-and-parallel-crud-delivery-2026-11-04)
+The [release decisions](../../30-design/tenancy/multitenancy-decisions.md#runnable-preview-and-parallel-crud-delivery-2026-11-04)
 authorize a bounded runnable preview and entries CRUD in parallel. They do not authorize
 an all-REST capability claim. Candidate 16.0.0 release acceptance is a separate process.
-The [delivery roadmap](multitenant-delivery-roadmap.md),
-[execution plan](multitenancy-decisions.md),
-[storage seam](nightscout-storage-seam-interface-2026-09-14.md) and
-[write contract](write-contract-spec-2026-10-07.md) supply prior art. Historical census
+The [delivery roadmap](../../30-design/tenancy/multitenant-delivery-roadmap.md),
+[execution plan](../../30-design/tenancy/multitenancy-decisions.md),
+[storage seam](../../30-design/tenancy/nightscout-storage-seam-interface-2026-09-14.md) and
+[write contract](../../30-design/tenancy/write-contract-spec-2026-10-07.md) supply prior art. Historical census
 figures in those documents are not a current count or a reason to redo work already in source.
 
 **Accepted bounded composition:** actual API3 entries GET/search and POST through injected
@@ -267,7 +267,7 @@ with collection-specific generated time/index columns. No per-version tables and
 one-off copy of every generic operation. A new collection may use the common row adapter
 only after its query columns, ordering, identity and write rules are tested.
 
-The entries candidate `migrations/candidates/postgres-entries-v1.json` is **entries-only**:
+The entries candidate `../../30-design/tenancy/migrations/candidates/postgres-entries-v1.json` is **entries-only**:
 typed primary identity, tenant-prefixed indexes, identifier uniqueness and FORCE RLS.
 Do not rename its table and call the other schemas done. Domain-owned migration candidates
 must preserve:
