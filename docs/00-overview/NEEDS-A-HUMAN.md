@@ -15,11 +15,10 @@ source head and gates before acting.*
 
 <!-- BEGIN GENERATED: needs-a-human -->
 
-### Maintainer &mdash; 11 items
+### Maintainer &mdash; 10 items
 
 | id | claimed state | what it is | PR |
 |---|---|---|---|
-| `BFQ-261` | `in-flight-upstream` | BF-261 - the Docker image's browser bundle is built for the supported-browser li | #9008 |
 | `LOOP-UPSTREAM-CARB-EDIT` | `in-flight-upstream` | Loop 3.14.9 drops a carb edit when the record's _id is no longer in its 24 h cac | &mdash; |
 | `ADV-CONFIG` | `needs-decision` | The readable-by-world warning, the careportal role, and the two settings behind  | #8746 |
 | `ADV-XSS-META` | `needs-decision` | GHSA-5mrq + GHSA-mjp4 - both closed in 15.0.8; metadata is wrong (BF-73, BF-74) | &mdash; |
@@ -51,7 +50,6 @@ partial fix can merge while the item remains open. Use the
 
 | PR | id | branch | what it fixes | who should review |
 |---|---|---|---|---|
-| **#9008** | `BFQ-261` | `fix/16-docker-browserslist` | BF-261 - the Docker image's browser bundle is built for the  | Maintainer |
 
 <!-- END GENERATED: open-prs -->
 

@@ -16,10 +16,10 @@ this page come from the [work queue](../../queue/README.md).*
 
 | horizon | parcels | items | claimed `not-started` | claimed waiting on a person |
 |---|---|---:|---:|---:|
-| **Remedial** | `phase0`, `register-open`, `docs-truth` | 223 | 39 | 7 |
+| **Remedial** | `phase0`, `register-open`, `docs-truth` | 223 | 39 | 6 |
 | **Modernization** | `release-train` | 55 | 8 | 2 |
 | **Multitenant** | `tenancy`, `platform` | 182 | 39 | 3 |
-| | **total** | **462** | **86** | **12** |
+| | **total** | **462** | **86** | **11** |
 
 <!-- END GENERATED: horizons -->
 
@@ -140,7 +140,7 @@ cover several defect IDs. The affected versions and evidence are in the
 | `BFQ-258` | `merged-upstream` | BF-258 - a secret or token that is not text is a failed sign-in, not a thrown exception |
 | `BFQ-259` | `merged-upstream` | BF-259 - authorization.resolve without a client address calls back only when given a callb |
 | `BFQ-260` | `merged-upstream` | BF-260 - reserved object names in request input never reach a property assignment; wrongly |
-| `BFQ-261` | `in-flight-upstream` | BF-261 - the Docker image's browser bundle is built for the supported-browser list |
+| `BFQ-261` | `merged-upstream` | BF-261 - the Docker image's browser bundle is built for the supported-browser list |
 | `BFQ-40` | `released` | BF-40 - $exists is not read as a boolean on dev; fixed by bf/coercion |
 | `BFQ-46` | `merged-upstream` | BF-46 - eleven API v3 variables bypass env.js, one family deletes data |
 | `BFQ-47` | `released` | BF-47 - an ordinary subject edit destroys stored fields, on today's release |
@@ -178,7 +178,7 @@ An item marked `in-flight-upstream` has been handed to upstream. An item marked
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `phase0` | 3 |  |  |  |  |  |  | 18 |  | 1 |  |  |  | **22** |
 | `release-train` | 8 | 2 | 1 |  |  |  | 22 | 15 | 2 | 1 |  |  | 4 | **55** |
-| `register-open` | 29 | 4 | 1 | 1 | 3 | 1 | 74 | 58 | 5 | 1 |  | 5 |  | **182** |
+| `register-open` | 29 | 4 | 1 | 1 | 3 |  | 75 | 58 | 5 | 1 |  | 5 |  | **182** |
 | `tenancy` | 31 | 5 |  | 1 | 6 |  | 6 |  |  | 10 | 1 | 77 | 7 | **144** |
 | `docs-truth` | 7 |  | 1 |  |  |  |  |  |  | 11 |  |  |  | **19** |
 | `backfix2` |  |  |  |  |  |  |  | 2 |  |  |  |  |  | **2** |
