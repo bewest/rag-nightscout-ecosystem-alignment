@@ -1,12 +1,12 @@
 # SQL, migrations and tenant recovery architecture
 
-*Living contributor reference. The storage design is read-derived from the [component contracts](contracts.md) at alignment `ffaaf008c6` (2026-11-30). The table names below were checked at cgm-remote-monitor `771912e6b`. Clauses effective at the round-6 catalogue cut are labelled separately. [Programme status](../../00-overview/PROGRAMME-STATUS.md) owns qualification.*
+*Living contributor reference. The storage design is read-derived from the [component contracts](contracts.md) at alignment `ffaaf008c6` (2026-11-30). The table names below were checked against `migrations/postgres/` on PR-MT #8994 (`claude/cut-pr-mt-20261217` @ `5e4019ebf`). [Programme status](../../00-overview/PROGRAMME-STATUS.md) owns qualification.*
 
 Start with [How multitenant Nightscout works](runtime-topology.md) for the path from an upload to a follower. This reference covers the PostgreSQL rows each component can read or write, which state survives a tenant restore, and when a catalogue change takes effect. The [database and component ownership page](../../../site/pages/multitenant-database-design.html) renders the ownership tables and diagrams.
 
 ## Supported database ownership contract
 
-Nightscout owns the selected PostgreSQL namespaces. Several trusted application processes share them. Each clinical writer goes through the tenant-aware API. Provisioning, migration and lifecycle tools use separate contracts and scoped credentials. External direct SQL writes are unsupported. Single-site Nightscout keeps its MongoDB store. [C2(1,4)](contracts.md#c2-evaluator-realtime) · [C6(1–7)](contracts.md#c6-isolation)
+Nightscout owns one PostgreSQL schema, `nightscout`, created by numbered plain SQL migrations (`migrations/postgres/0001`–`0008` is the baseline). Several trusted application processes share it. Each clinical writer goes through the tenant-aware API. Provisioning, migration and lifecycle tools use separate contracts and scoped credentials. External direct SQL writes are unsupported. Single-site Nightscout keeps its MongoDB store. [C2(1,4)](contracts.md#c2-evaluator-realtime) · [C6(1–7)](contracts.md#c6-isolation)
 
 ## Logical API, workers and admission
 
@@ -14,7 +14,7 @@ The public API handles REST and forwarded socket writes, applying the caller's a
 
 A clinical transaction binds one tenant. Forced row-level security (RLS) limits which rows its login can see or change. An unbound clinical read returns no tenant data. Serving roles use non-owner logins without RLS bypass. Realtime inherits a read-only window role, which can read the tenant's clinical data, profile and settings. Realtime builds a frame from that window as soon as it reads the committed change. The evaluator records completion separately and delivers eligible alarms through its notification handoff. [C6(1–3)](contracts.md#c6-isolation) · [C2(5–8)](contracts.md#c2-evaluator-realtime)
 
-**At the round-6 catalogue cut**, trusted evaluator logins gain a role-specific permissive policy on the operational tables named in C6(3). This lets a worker discover pending work and notification requests across its slice. Forced RLS and tenant policies remain in place. The grants allow reads on those tables and updates to specified checkpoint columns, keyed to the tenant of the originating read. Clinical reads and notification writes retain their tenant binding. [C6(3–4)](contracts.md#c6-isolation) · [C3(1)](contracts.md#c3-storage-catalogue)
+Trusted evaluator logins have a role-specific permissive policy on the operational tables named in C6(3). This lets a worker discover pending work and notification requests across its slice. Forced RLS and tenant policies remain in place. The grants allow reads on those tables and updates to specified checkpoint columns, keyed to the tenant of the originating read. Clinical reads and notification writes retain their tenant binding. [C6(3–4)](contracts.md#c6-isolation) · [C3(1)](contracts.md#c3-storage-catalogue)
 
 ## Component ownership and internal application APIs
 
@@ -44,13 +44,13 @@ Socket frames and alarms have independent delivery paths. Nightscout stores enou
 
 ### Device-status storage over time
 
-**Read-derived from C1(2–5).** The hot horizon covers the longest of 72 hours, the evaluator window and the realtime display window. Sealing retains all ages. The scheduled job shown takes effect at the round-6 catalogue cut. [C1(2–5)](contracts.md#c1-devicestatus-stream)
+**Read-derived from C1(2–5).** The hot horizon covers the longest of 72 hours, the evaluator window and the realtime display window. Sealing retains all ages. The hourly seal job folds hot rows into sealed days. [C1(2–5)](contracts.md#c1-devicestatus-stream)
 
 ```mermaid
 flowchart TB
   Upload["Device-status upload"] --> Hot["Hot rows for the tenant"]
   Hot --> Window["Recent evaluator and display reads"]
-  Hot -->|"Round-6 hourly seal job"| Sealed["One compressed row per tenant-day"]
+  Hot -->|"Hourly seal job"| Sealed["One compressed row per tenant-day"]
   Sealed --> History["Date range and changed-day history reads"]
   Change["Edit, delete or late arrival for a sealed day"] -->|"Rewrite the affected day"| Sealed
 ```
@@ -69,7 +69,7 @@ For device-status cleanup by date without a lower bound or record ID, the multit
 
 ## Upgrade and readiness sequence
 
-The deployment applies the catalogue through a migration Job before rolling out serving processes. Each serving role checks the expected schema version and its own dependencies. Tenants warm in the background with bounded concurrency. A suspended or misconfigured tenant can stay unavailable while other tenants serve. Before the first production tenant, the programme can change the catalogue in place and rebuild its synthetic fixtures. From the first production tenant, each change needs a forward-only migration tested from the previously released catalogue. [Deployment and startup decisions](decisions-in-force.md#platformapplication-boundary-startup-and-simplification) · [C2(7)](contracts.md#c2-evaluator-realtime) · [C3(7–8)](contracts.md#c3-storage-catalogue)
+The deployment applies the catalogue through a migration Job before rolling out serving processes. Each serving role checks the expected schema version and its own dependencies. Tenants warm in the background with bounded concurrency. A suspended or misconfigured tenant can stay unavailable while other tenants serve. Migrations are forward-only: each schema change after the `0001`–`0008` baseline is the next numbered migration, tested from the previous catalogue; nothing is changed in place. [Deployment and startup decisions](decisions-in-force.md#platformapplication-boundary-startup-and-simplification) · [C2(7)](contracts.md#c2-evaluator-realtime) · [C3(7–8)](contracts.md#c3-storage-catalogue)
 
 For a change in replica count, include each process’s bounded pools in the connection budget. The deployment sizes PostgreSQL for their sum, side connections, reserved slots and headroom. The API can scale behind a Service. Evaluator and realtime use separate StatefulSet counts and change their tenant slices at a planned restart. [C5(3,6)](contracts.md#c5-capacity-latency)
 

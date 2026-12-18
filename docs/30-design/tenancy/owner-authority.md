@@ -3,8 +3,8 @@
 *Contributor-facing living contract. Adopted by the maintainer in the owner-authority
 chat, 2026-11-05; current with the release decisions of 2026-11-10. Supplement to execution-plan D17/D22; this is the home of the owner
 authority and local-verification amendment. Implementation acceptance is separate.
-Queue homes: MT-OIDC-NATIVE and MT-M6A-JOIN (M6a), MT-OWNERSHIP-OPS (M6b), MT-OIDC-SINGLE-PROVISION, MT-ROOT-ADMIN-PARITY;
-the earlier MT-CONFIG-MIN, MT-SECRETS-CONTRACT, T30-WIRING and MT-IDENTITY-PLAN are closed as superseded.*
+Delivery: optional single-site OIDC is PR #8993 (slice F); the multitenant owner and operator planes and multitenant
+OIDC are in PR-MT #8994 ([cut plan](cut-plan.md#the-series-as-opened)).*
 
 ## Authority and storage boundaries
 
@@ -71,21 +71,16 @@ The existing operation/target-only callback is insufficient for this ceiling.
 Permission spellings and complete role catalogue remain design outputs; the adopted
 capability groups do not pretend those implementation details are complete.
 
-## Selected current proposed-grant wiring (R53)
+## Proposed-grant enforcement
 
-Accepted native17f9a457 explicitly selects ownerPolicy on the existing subject
-store transaction. Proposed grants must fit reviewed catalogue ∩ locked operator
-ceiling ∩ current matching management actor delegation, with current actor and
-authority row fencing before subject/credential mutation and audit commit.
-This implements only the selected REST37 operation subset. DELETE refuses and
-managementAuth remains injected; human issuer/refresh, full wildcard/default
-catalogue, existing-grant clamping and production owner listener remain
-unimplemented. R48 data-token readers are unchanged.
-
-Bounded native acceptance and parent semantic controls are recorded in
-[R53](../remedial/rc-16.0.0-integration-record.md#r53---selected-owner-proposed-grant-policy-on-17f9a457-2026-11-06).
-This selected transaction does not make an operation/target-only management
-callback sufficient for general proposed-grant enforcement.
+The owner policy (`lib/subject-admin/owner-policy.js` on PR-MT #8994) checks every proposed role and grant against
+the project catalogue, the operator's tenant ceiling and the acting owner's current delegation, inside the mutation
+transaction, after share-locking the tenant's authorization config, owner policy and actor rows. Permissions are Shiro
+strings, wildcards included, and containment is by Shiro implication; the fixed list of terminal operations in that
+file is a compatibility inventory for probes, never an authority boundary. The root plane (the tenant's `API_SECRET`,
+single-site parity) delegates up to the operator ceiling and has no owner authority. Read-derived from `5e4019ebf`.
+The November R53 selected-subset record is
+[retained](../remedial/rc-16.0.0-integration-record.md#r53---selected-owner-proposed-grant-policy-on-17f9a457-2026-11-06).
 
 ## Shared OIDC integration
 
@@ -213,8 +208,8 @@ operation across workers; unavailable current authority refuses even with an
 unexpired token. No grace extension or Nightscout-owned refresh system is added.
 Provider logout propagation, qualifying idle activity, concurrent renewal and
 browser transport have adopted contracts. Upstream logout cannot take immediate
-local effect until it is known locally. Human login/session implementation is on
-draft #8898 with joined acceptance records
+local effect until it is known locally. Human login and sessions ship as optional single-site OIDC in #8993 and as multitenant OIDC in PR-MT #8994; the
+November joined acceptance records are
 ([M6a](../../../reports/tenancy/m6a-join-2026-11-09/README.md),
 [M6b](../../../reports/tenancy/m6b-join-2026-11-10/b70ad83f-acceptance/README.md));
 real identity-provider interoperability is synthetic only.

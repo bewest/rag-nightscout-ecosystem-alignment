@@ -12,7 +12,7 @@ The [component contracts](contracts.md) own the rules in force. Use the [decisio
 |---|---|
 | What is integrated, what is still open, and what runs next? | [Programme status](../../00-overview/PROGRAMME-STATUS.md) for the current candidate and sequence. The [work queue](../../../queue/QUEUE.md) records each item’s claim, gates and blockers. |
 | How does a change reach a measured candidate? | [C7 round process](contracts.md#c7-round-process) for scoped effect tests, review and integrated qualification. [Dated coordinator rulings](execution-log.md) record adjustments for individual rounds. |
-| What closes a milestone or qualifies a deployment? | [Delivery roadmap](multitenant-delivery-roadmap.md#milestones-and-continuous-integration) for promotion boundaries. [Production critical path](production-critical-path.md#what-blocks-the-path-and-what-closes-it) for the evidence needed for a selected deployment and recovery envelope. |
+| What closes a milestone or qualifies a deployment? | [C7(11)](contracts.md#c7-round-process) for the design exit (ratified 2026-12-15) and [C7(12)](contracts.md#c7-round-process) for the cut series, equivalence and its requalification; the [cut plan](cut-plan.md#the-series-as-opened) maps slices to PRs. [Production critical path](production-critical-path.md#what-blocks-the-path-and-what-closes-it) for the evidence needed for a selected deployment and recovery envelope. |
 | What did the November delivery plans cover? | [Generated milestone ledger](multitenant-delivery-dashboard.md) for source-dated claims and acceptance. [November 6 batching plan](multitenant-integration-batching-plan-2026-11-06.md) and [November 10 M5/M6 decision index](m5-m6-decision-list.md) for their original scopes. |
 
 ## Decisions and contracts
@@ -20,6 +20,9 @@ The [component contracts](contracts.md) own the rules in force. Use the [decisio
 | Document | Owns |
 |---|---|
 | [Tenancy decisions](multitenancy-decisions.md#1-decisions) | Decision history with the original evidence and supersessions. |
+| [Exit ratification, 2026-12-14](exit-ratification-2026-12-14.md) | The E6 packet the maintainer ratified on 2026-12-15: each open item closed or deferred, with the PR's stated limits. |
+| [Stock image boundary, 2026-12-18](stock-image-boundary-question-2026-12-18.md) | The question, trade-off and measurements behind option A, now [C7(12) serving image](contracts.md#c7-12-serving-image). |
+| [Cut plan](cut-plan.md) | The PR series from the pile to `official/dev`: inventory, slices, decisions M-1..M-9, and the series as opened. |
 | [Owner authority](owner-authority.md) | Owner, root (`API_SECRET`) and admin-tool authority, token verification, shared optional OIDC and management lifetimes. |
 | [Tenant admission and activity](tenant-admission-and-activity.md) | The REST component boundary, restore-aware APIs and the adopted pause/suspend activity policy with its acceptance criteria. |
 | [Durable event contract](durable-event-delivery-contract-2026-11-06.md#11-maintainer-acceptance-and-experiments) | B7 consumer, checkpoint and recovery rules and the experiment contract. |
@@ -47,7 +50,7 @@ The [component contracts](contracts.md) own the rules in force. Use the [decisio
 
 | Document | Owns |
 |---|---|
-| `nightscout-deploy` (sibling repository) | The Compose tree, edge, identity-provider profiles and Vault Agent overlay, [from the next #8898 batch on](multitenancy-decisions.md#deploy-tree-home-now); see the [scope split](claimed-public-names-and-deploy-companion-2026-11-09.md#2-scope-split-core-sibling-repository-hoster-private). |
+| `nightscout-deploy` (sibling repository) | Configuration, the Compose and Kubernetes bindings, the edge, identity-provider profiles, Vault Agent sidecars and a tooling image built from the stock core image, which runs every serving process ([C7(12) serving image](contracts.md#c7-12-serving-image)); see the [scope split](claimed-public-names-and-deploy-companion-2026-11-09.md#2-scope-split-core-sibling-repository-hoster-private). |
 | [Resource model](resource-model.md) | Proposed: per-role CPU and memory from the 3k, 5k and 10k runs, their fits, PostgreSQL memory, and the sizing and cost table for 1k–20k. |
 | [Operations runbook](operations-runbook.md) | Restart, node loss, whole-installation rollback, tenant restore and the limits of the synthetic recovery drill. |
 | [Deployment and rig testing](deployment-and-rig-testing.md) | Fault domains, the ed2 Compose runbook, client and rig setup, restore/restart scenarios. |

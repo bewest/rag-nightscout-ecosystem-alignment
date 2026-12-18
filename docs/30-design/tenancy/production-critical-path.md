@@ -54,7 +54,7 @@ their results keep their exact scope and cannot substitute for final acceptance.
 flowchart TD
   C["Completed capability and explicit question"] --> D["Focused diagnostic on pinned inputs"]
   D --> R["Repair concrete failures and join"]
-  R --> F["Freeze coherent candidate"]
+  R --> F["Series tree equal to the pile, requalified (C7(12))"]
   F --> A["Full applicable functional acceptance"]
   A --> M["Matched capacity and recovery measurements"]
   M --> P["Select deployment profile and operating limits"]
@@ -63,7 +63,7 @@ flowchart TD
   X["Selected candidate’s applicable identity/lifecycle/client scope"] --> F
 ```
 
-Independent diagnostics can run beside work on other components. Keep measurements with their source, workload and placement. The integrated campaign exercises the frozen candidate. [C7(2–4)](contracts.md#c7-round-process)
+Independent diagnostics can run beside work on other components. Keep measurements with their source, workload and placement. The integrated campaign exercises the series tree, the PR series' final state once it equals the pile, and the pile's evidence carries over to it. [C7(2–4), C7(12)](contracts.md#c7-round-process)
 
 ## What blocks the path, and what closes it
 
@@ -81,7 +81,7 @@ UNMEASURED.
 | Lifecycle, keys and recovery | Can supported operations finish or stop safely, and can an operator recover? | Provision/pause/suspend/export/delete/ownership, retained-key destruction, production key-custodian responsibilities and artifact fidelity; interrupted restore/upgrade, lost acknowledgement, participant death and dependency/host replacement. Verify the affected tenant and an independent tenant's progress. Use [M6 acceptance families](multitenant-delivery-roadmap.md#m5m6-acceptance-families) and the [recovery boundaries](deployment-and-rig-testing.md#credential-and-recovery-boundaries). Safe refusal is distinct from eventual recovery. |
 | Connectors and supported clients | Which actual journeys work through the selected ingress and credentials? | Declared collection coverage, independent stored/history outcomes, cadence/retry/revocation and supported credential renewal; required Android and pinned client journeys. Source-pattern replay is distinct from executing a client binary. [Roadmap](multitenant-delivery-roadmap.md) and [execution log](execution-log.md) own the supported scope; do not infer an all-client claim or treat an old entries-only run as the latest result. |
 | Shared-fault and operating behavior | What happens when bursts or outages affect many tenants together? | Hot tenant, reconnect flood, large history, active-alarm work, backlog, slow/down dependencies, restores/upgrades and storage/backup growth. Measure other-tenant progress and authorized effects while queues fill and recover. [Experiment contract](durable-event-delivery-contract-2026-11-06.md#11-maintainer-acceptance-and-experiments). |
-| Release and deployment admission | Are the actual source, configuration, image and operational procedure qualified together? | Applicable full/browser/enabled-corpus/native/client acceptance, named pending cases, final prcheck, deployment trust and recovery rehearsal, rollback and explicit operator admission. [Release contents](../../../releases/cgm-remote-monitor-16.0.0/contents.md), [deployment admission decision](multitenancy-decisions.md#deployment-admission-probes-and-trust-record). |
+| Release and deployment admission | Are the actual source, configuration, image and operational procedure qualified together? | The image qualified is the stock core image, the one operators install ([C7(12) serving image](contracts.md#c7-12-serving-image)). Applicable full/browser/enabled-corpus/native/client acceptance, named pending cases, final prcheck, deployment trust and recovery rehearsal, rollback and explicit operator admission. [C7(11) exit](contracts.md#c7-round-process), [deployment admission decision](multitenancy-decisions.md#deployment-admission-probes-and-trust-record). |
 
 Do not reopen completed capability work merely because this guide names its
 production criterion. Conversely, ancestry or an old green report does not prove

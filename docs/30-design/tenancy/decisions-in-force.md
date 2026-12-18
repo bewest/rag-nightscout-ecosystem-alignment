@@ -21,6 +21,9 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 
 ### Programme
 
+- **Design exit, 2026-12-15:** the maintainer ratified C1–C8 as the frozen design (E6); the design and implementation phase is closed and the cut began. [C7(11)](contracts.md#c7-round-process) · [exit ratification](exit-ratification-2026-12-14.md) · [execution log](execution-log.md) row "E6 ratified; the design and implementation phase is closed (2026-12-15)".
+- **Rulings, 2026-12-16:** admin, tenant-admin and vcpool run the api's Vault Agent sidecar, no core change; the series goes upstream as stacked PRs A → D → E → F plus G, merged from the bottom, and PR-MT is one PR reviewed by commit ([C7(12)](contracts.md#c7-round-process), [cut plan](cut-plan.md)); migrations are forward-only from PR-MT's opening ([C3(7)](contracts.md#c3-storage-catalogue)); multitenant alarms and acks follow the single-site model, retried notifications keep emission order ([C2(8)](contracts.md#c2-evaluator-realtime)). [Execution log](execution-log.md) rows dated 2026-12-16.
+- **Serving image, 2026-12-17:** [stock-image-serves-every-role](#stock-image-serves-every-role) ([C7(12)](contracts.md#c7-12-serving-image)).
 - [wave1-clean-sources-only](multitenancy-decisions.md#wave1-clean-sources-only) — **2026-11-28**: first staff wave moves clean, complete sources only; the platform refuses delivery and routing on a red load.
 - [migration-translation-bounded](multitenancy-decisions.md#migration-translation-bounded) — **2026-11-28**: B1, translate what writers and clients produce, refuse and list the rest; numeric `_id` stays refused.
 - [Readiness, benchmark and fixtures](contracts.md#c5-capacity-latency) — C5(3–5) defines the distinct workload cases, headroom rule, sealer qualification and materialization policy. The [round-3 evidence decision](multitenancy-decisions.md#round3-evidence-pruned) records that round’s allocation.
@@ -63,7 +66,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 
 ### Platform/application boundary, startup and simplification
 
-- [stock-image-serves-every-role](stock-image-boundary-question-2026-12-18.md) — **2026-12-17**, option A: the stock image runs every multitenant serving process (`ui` and `socket-edge` become core roles; the migration loader gets an in-process default); nightscout-deploy keeps configuration, the nginx edge and a tooling image built `FROM` the stock image (bootstrap, primer, connector entry).
+- <a id="stock-image-serves-every-role"></a>[stock-image-serves-every-role](contracts.md#c7-12-serving-image) — **2026-12-17**, option A, held as [C7(12) serving image](contracts.md#c7-12-serving-image): the stock image runs every multitenant serving process (api, realtime, evaluator, tenant-admin, admin, vcpool, `ui`, `socket-edge`), applies the migrations and supplies the migration loader's default; nightscout-deploy keeps configuration, the edge and a tooling image built `FROM` the stock image (bootstrap, primer, connector entry). Question and trade-off: [stock image boundary](stock-image-boundary-question-2026-12-18.md).
 - [platform-verification-removal](multitenancy-decisions.md#platform-verification-removal) — No configuration-digest certificate and no per-tenant verified floor; migration Job plus schema check; a range of single-concern health endpoints.
 - [config-few-dozen-env](multitenancy-decisions.md#config-few-dozen-env) — A few dozen environment settings (about 74 is fine) plus minimal PostgreSQL bookkeeping; per-role JSON documents retire.
 - [provisioning-secrets-in](multitenancy-decisions.md#provisioning-secrets-in) — Secrets flow into Jobs and roles, never out of a Pod; one apply converges.
@@ -218,8 +221,6 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [routine-diagnostic-image-delivery](multitenancy-decisions.md#routine-diagnostic-image-delivery) — Routine low-cost diagnostic image pushes and pulls need no per-image approval.
 - [disposable-native-harness](multitenancy-decisions.md#disposable-native-harness) — Native acceptance uses a disposable harness (narrowed by [simple-run-cleanup](multitenancy-decisions.md#simple-run-cleanup)).
 - [simple-run-cleanup](multitenancy-decisions.md#simple-run-cleanup) — Cleanup is one owned delete plus one absence check.
-- [m6-split-and-queue-collapse](multitenancy-decisions.md#m6-split-and-queue-collapse) — Milestones M6a–M6d for the preview; M7 before any production cohort.
-- [8898-continue-adding](multitenancy-decisions.md#8898-continue-adding) — #8898 stays draft and keeps receiving batches; merge before 16.0.0 is undecided.
 - [three-lane-coordination](multitenancy-decisions.md#three-lane-coordination) — One coordinator and three lanes: source, gate/instrument, operations; optional capabilities paused.
 
 ## Superseded or retired
@@ -238,6 +239,8 @@ The [November 18 archive](../../archive/tenancy/multitenancy-decisions-supersede
 | [pgstream-operating-constraints](multitenancy-decisions.md#pgstream-operating-constraints) | [writer-driven-transport-direction](multitenancy-decisions.md#writer-driven-transport-direction) | pgstream retired (2026-11-21) |
 | [private-stream-router](multitenancy-decisions.md#private-stream-router) | [writer-driven-transport-direction](multitenancy-decisions.md#writer-driven-transport-direction) | no stream to route (2026-11-21) |
 | [clinical-deadline-from-warm](multitenancy-decisions.md#clinical-deadline-from-warm) | [deadline-from-acceptance](multitenancy-decisions.md#deadline-from-acceptance) | warm evidence rebuilt per-tenant warm-up machinery; work follows input (row kept in place, not archived) |
+| [m6-split-and-queue-collapse](multitenancy-decisions.md#m6-split-and-queue-collapse) | [C7(11)](contracts.md#c7-round-process), [C7(12)](contracts.md#c7-round-process) | milestone ladder replaced by the design exit (E6 ratified 2026-12-15) and the cut series; [execution log](execution-log.md) rows of 2026-12-15 and 2026-12-16 |
+| [8898-continue-adding](multitenancy-decisions.md#8898-continue-adding) | [C7(12)](contracts.md#c7-round-process) | #8898 is the pile, not merged; the work reaches `official/dev` as the stacked series and PR-MT #8994; [execution log](execution-log.md) rows of 2026-12-15 and 2026-12-16 |
 | [d9](multitenancy-decisions.md#d9) | its own text | historical base; the current-dev delivery plan supersedes it |
 | [allocator-preserving-restore-first](multitenancy-decisions.md#allocator-preserving-restore-first) | [tenant-local-insertion-semantics](multitenancy-decisions.md#tenant-local-insertion-semantics), [restore-suspend-drain-replace](multitenancy-decisions.md#restore-suspend-drain-replace) | shared allocator and shared pause not the target |
 | [deploy-tree-lives-in-nightscout-deploy](multitenancy-decisions.md#deploy-tree-lives-in-nightscout-deploy) | [deploy-tree-home-now](multitenancy-decisions.md#deploy-tree-home-now), [core-static-plan-retired](multitenancy-decisions.md#core-static-plan-retired) | move timing and core copy replaced |

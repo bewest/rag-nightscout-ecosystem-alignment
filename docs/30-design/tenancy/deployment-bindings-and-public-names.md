@@ -10,7 +10,7 @@
 | Public API requests | A Service balances equivalent pods in a RollingUpdate Deployment. | Each replica resolves the tenant, checks current authority and binds its own database transaction. |
 | Clinical evaluation | A StatefulSet ordinal owns a static slice. | The evaluator schedules changed and due tenants, commits a version-checked result and recovers from durable state. |
 | Open sockets | A separate StatefulSet owns the realtime slices. The edge routes each tenant to its realtime owner. | A viewer's frame, delta and eligible alarms reach its authorized connection. Reconnection reloads current state. |
-| Migrations and device-status maintenance | A migration Job prepares schema before serving. At the **round-6 catalogue cut**, routine device-status folds run in an hourly CronJob with overlapping runs forbidden. Compose uses a looping service for the seal. | The application defines schema versions, the hot horizon, seal contents and safe day replacement. Work is phased by tenant. |
+| Migrations and device-status maintenance | A migration Job runs the stock image's `nightscout migrate` before serving. Routine device-status folds run in an hourly CronJob with overlapping runs forbidden. Compose uses a looping service for the seal. | The application defines schema versions, the hot horizon, seal contents and safe day replacement. Work is phased by tenant. |
 | Database | A dedicated node runs the vertically sized PostgreSQL primary. | Bounded pools share connections across tenants in each process. The deployment budgets the pool ceilings across replicas, fixed and transient connections, reserved slots and headroom. |
 | Provision and restore | Restricted operator entrypoints and scoped credentials. | A restore suspends and drains one tenant, fences replacement by generation, then activates it. Database and backup state survive pod replacement. |
 
@@ -24,7 +24,7 @@ A local Unix socket or a private network endpoint can carry a role's internal AP
 
 ### Jsonnet and node-multienv integration boundary
 
-The Tanka/Jsonnet binding in `nightscout-deploy` renders role placement, routing, resource requests and Job configuration from the deployment plan. Kubernetes handles pod placement and endpoint updates. Core owns tenant identity, lifecycle, durable work and effect ordering. A renderer can show what will be deployed. Runtime evidence establishes ingress trust, recovery and capacity on that deployment. [Deployment decisions](decisions-in-force.md#deployment-repository-and-kubernetes) · [Production criteria](production-critical-path.md#what-blocks-the-path-and-what-closes-it)
+The Tanka/Jsonnet binding in `nightscout-deploy` renders role placement, routing, resource requests and Job configuration from the deployment plan. Every serving container runs the stock core image; the deployment builds only a tooling image `FROM` it for provisioning and lab jobs, and supplies configuration and the edge ([C7(12) serving image](contracts.md#c7-12-serving-image)). Kubernetes handles pod placement and endpoint updates. Core owns tenant identity, lifecycle, durable work and effect ordering. A renderer can show what will be deployed. Runtime evidence establishes ingress trust, recovery and capacity on that deployment. [Deployment decisions](decisions-in-force.md#deployment-repository-and-kubernetes) · [Production criteria](production-critical-path.md#what-blocks-the-path-and-what-closes-it)
 
 ## Experiment rigs and deployment recipes
 

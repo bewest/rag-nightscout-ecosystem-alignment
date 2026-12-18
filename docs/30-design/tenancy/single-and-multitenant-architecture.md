@@ -19,7 +19,7 @@ Storage reads and write intents accept a backend supplied by the application. Ve
 
 ## Isolation extends beyond the write boundary
 
-A request binds clinical reads, writes and settings to the resolved tenant and verifies current credentials and grants. Socket subscriptions and delivery have their own authority checks. A restore invalidates retained windows by generation. At the round-6 catalogue cut the trusted evaluator may discover work across specified operational tables, while its clinical reads stay tenant-bound. [C2(4–9)](contracts.md#c2-evaluator-realtime) · [C6(1–7)](contracts.md#c6-isolation)
+A request binds clinical reads, writes and settings to the resolved tenant and verifies current credentials and grants. Socket subscriptions and delivery have their own authority checks. A restore invalidates retained windows by generation. The trusted evaluator may discover work across specified operational tables, while its clinical reads stay tenant-bound. [C2(4–9)](contracts.md#c2-evaluator-realtime) · [C6(1–7)](contracts.md#c6-isolation)
 
 <a id="what-the-proofs-can-inform"></a>
 <a id="what-evidence-supports-compatibility"></a>

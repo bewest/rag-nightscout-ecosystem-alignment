@@ -14,8 +14,10 @@ A family running a single Nightscout site keeps its MongoDB store and its in-pro
 | Connector pool | Tenant-scoped actors that acquire upstream data and upload through the clinical API. | Configured sources, polling frequency and upstream quotas. |
 | Tenant-admin | Authenticated, tenant-bound owner management on a separate listener. | Owner operations. |
 | Private admin and maintenance | Operator provisioning, suspend, restore and delete. | The selected operation, its retained history and its recovery requirements. |
+| Page server (`ui`) | Each tenant host's browser pages, bundle, static files and translations, rendered from core's own assets. | Page loads; the pages then talk to the API and realtime. |
+| Socket edge (`socket-edge`) | Routes a tenant's socket to the realtime slice that owns it, using the same slice mapping as realtime, including during a restart. | Connected and reconnecting sockets. |
 
-The deployment supplies public routes, private reachability, the PostgreSQL primary, credentials and migrations. The registry resolves public names to stable tenant identities. Serving roles check their own dependencies before they become ready. Cold tenant state warms with bounded concurrency. [C2(1–8)](contracts.md#c2-evaluator-realtime) · [C6(1–7)](contracts.md#c6-isolation) · [Roles and listeners](decisions-in-force.md#roles-listeners-and-horizontal-shape)
+The stock core image runs every serving role above as `nightscout multitenant <role>`, applies the migrations and supplies the migration loader's default. The deployment supplies configuration, public routes and the edge, private reachability, the PostgreSQL primary, credentials, and a tooling image built from the stock image for provisioning and lab jobs. [C7(12) serving image](contracts.md#c7-12-serving-image) The registry resolves public names to stable tenant identities. Serving roles check their own dependencies before they become ready. Cold tenant state warms with bounded concurrency. [C2(1–8)](contracts.md#c2-evaluator-realtime) · [C6(1–7)](contracts.md#c6-isolation) · [Roles and listeners](decisions-in-force.md#roles-listeners-and-horizontal-shape)
 
 ## From an upload to a follower
 
@@ -38,7 +40,7 @@ A Service can balance REST requests among equivalent API pods. A socket must rea
 
 ## Evaluator inspection and workload ownership
 
-Readiness says whether the role can serve. A tenant's pending work, completed versions and time since acceptance show whether it is making progress. The evaluator also processes tenants without sockets. Realtime loads a tenant's display window when it gains a viewer. Both read clinical rows with a tenant binding. The **round-6 catalogue change** permits trusted evaluator discovery across specified operational tables under a role-scoped policy. Checkpoint updates remain limited to the granted columns and matched tenant. [C2(2,5,7,10)](contracts.md#c2-evaluator-realtime) · [C6(3)](contracts.md#c6-isolation) · [C8(1–5)](contracts.md#c8-evaluator-memory)
+Readiness says whether the role can serve. A tenant's pending work, completed versions and time since acceptance show whether it is making progress. The evaluator also processes tenants without sockets. Realtime loads a tenant's display window when it gains a viewer. Both read clinical rows with a tenant binding. A role-scoped policy permits trusted evaluator discovery across specified operational tables under a role-scoped policy. Checkpoint updates remain limited to the granted columns and matched tenant. [C2(2,5,7,10)](contracts.md#c2-evaluator-realtime) · [C6(3)](contracts.md#c6-isolation) · [C8(1–5)](contracts.md#c8-evaluator-memory)
 
 ## Scale envelopes and fleet planning
 
