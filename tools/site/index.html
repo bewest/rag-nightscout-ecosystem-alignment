@@ -1665,6 +1665,8 @@
       
         
       
+        
+      
     
     
     
@@ -1721,6 +1723,10 @@
       
         
           
+        
+      
+        
+      
         
       
         
@@ -3068,6 +3074,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#multitenant-guides" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Multitenant guides
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#api-reference-pages-redoc" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3112,7 +3129,7 @@
 
 
 <h1 id="static-site-mkdocs-material">Static site (MkDocs Material)<a class="headerlink" href="#static-site-mkdocs-material" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-08 at <code>b1b65c74a</code>.</em></p>
+<p><em>Living document, last changed 2026-11-30 at <code>2868ec7c8</code>.</em></p>
 <p><em>Contributor-facing.</em> Builds a browsable copy of this repository's
 documentation. It is deployed only by the maintainer, from a local build, on the
 <code>gh-pages</code> branch (see <a href="#publishing">Publishing</a>). Every page carries
@@ -3281,6 +3298,8 @@ for private drafts. Every page needs an entry in <code>site/pages/pages.yaml</co
   <code>tools/site/.venv/bin/python tools/site/render_programme.py</code>), check it, and
   move <code>source_commit</code> to the commit that last changed the source.</li>
 </ul>
+<h3 id="multitenant-guides">Multitenant guides<a class="headerlink" href="#multitenant-guides" title="Permanent link">&para;</a></h3>
+<p>The existing <a href="../../docs/30-design/tenancy/runtime-topology.html">runtime topology</a> is published directly from Markdown. The <a href="../../docs/30-design/tenancy/sql-and-migration-architecture.html">SQL reference</a> supplies the database ownership tables and diagrams to the rich database page. Review its contract and decision inputs when the rules change. Commit the sources, run <code>tools/site/render_database.py</code> with the site Python and set its manifest entry to the source revision the renderer prints. The platform map uses <code>tools/site/render_nextgen.py</code> with its Markdown and JSON sources.</p>
 <h3 id="api-reference-pages-redoc">API reference pages (Redoc)<a class="headerlink" href="#api-reference-pages-redoc" title="Permanent link">&para;</a></h3>
 <p>An OpenAPI file is published as a living page rendered by
 <code>tools/site/render_apis.py</code> with Redoc. Its <code>pages.yaml</code> entry has exactly one

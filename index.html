@@ -1870,12 +1870,12 @@
 
 
 <h1 id="nightscout-ecosystem-alignment">Nightscout ecosystem alignment<a class="headerlink" href="#nightscout-ecosystem-alignment" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-08 at <code>7e9a158ef</code>.</em></p>
+<p><em>Living document, last changed 2026-11-30 at <code>2868ec7c8</code>.</em></p>
 <p><em>Contributor- and reviewer-facing.</em> This site is built from the repository
 <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment"><code>bewest/rag-nightscout-ecosystem-alignment</code></a>,
 branch <code>main</code>, commit
-<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/commit/4eefa11fed41e8e929a833b0d422dd3b17b06c4b"><code>4eefa11f</code></a>
-(2026-11-29).</p>
+<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/commit/deb9cf981f00e9eecc49d734812b2dcd6efa2765"><code>deb9cf98</code></a>
+(2026-12-17).</p>
 <h2 id="what-this-workspace-is">What this workspace is<a class="headerlink" href="#what-this-workspace-is" title="Permanent link">&para;</a></h2>
 <p>A quality-control workspace for the Nightscout-compatible ecosystem. It holds
 tooling, documentation, evidence and QC harnesses for working across Nightscout,
@@ -1924,9 +1924,8 @@ to the upstream repository at the pinned commit.</p>
 under <strong>More</strong>.</p>
 <h2 id="where-to-start">Where to start<a class="headerlink" href="#where-to-start" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="site/pages/multitenant-database-design.html">Multitenant database and component ownership</a>:
-  the storage ownership grid, database families, command paths, foreign keys and
-  restore sequences, rendered from the current SQL design guide.</li>
+<li><a href="docs/30-design/tenancy/runtime-topology.html">How multitenant Nightscout works</a> follows an upload through storage, evaluation and delivery. It explains tenant isolation, recovery and how to size the deployment.</li>
+<li><a href="site/pages/multitenant-database-design.html">Multitenant database and component ownership</a> shows which roles can read or change each tenant's data and how restore preserves that boundary.</li>
 <li><a href="docs/00-overview/REVIEWER-ONBOARDING.html">Reviewer onboarding</a>: read this
   first if you are considering reviewing work here.</li>
 <li><a href="site/pages/nightscout-ecosystem-programme.html">The Nightscout ecosystem programme</a>:

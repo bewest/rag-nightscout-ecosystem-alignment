@@ -2020,52 +2020,6 @@
       
         
       
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
     
     
     
@@ -12347,13 +12301,13 @@
 
 
 <h1 id="k1-capacity-on-compose-and-kubernetes">K=1 capacity on Compose and Kubernetes<a class="headerlink" href="#k1-capacity-on-compose-and-kubernetes" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-20 at <code>8c93e2bad</code>.</em></p>
+<p><em>Living document, last changed 2026-12-17 at <code>9e9b7145a</code>.</em></p>
 <p><strong>Reproduced on Compose at 1,000 tenants.</strong> The highest offer with three independent passes delivered <strong>97.225 successful ordinary requests/s</strong> in each run, seven times the realistic cadence. All 91,071 acknowledged inputs reached durable clinical output within 120 s and the driver missed zero starts. At the next offer, 111.11 req/s, HTTP passed three times, but one run proved 128 acknowledged inputs late. The post-acceptance backlog coincided with high workstation contention.</p>
 <p><strong>Read-derived from the companion Kubernetes receipts on the existing worker.</strong> The highest offer with three HTTP and product passes was <strong>27.78 req/s</strong>, twice realistic cadence, with <strong>27.777 successful req/s</strong> at the median. Only one of the three trials delivered every scheduled start. At 41.67 req/s all three returned HTTP 5xx responses. Every acknowledged input in those trials still met the clinical deadline. These are bounds on the named rigs, workloads and observation windows.</p>
 <p><img alt="Accepted-input durable p95 upper bounds against achieved ordinary requests per second on Compose and Kubernetes. Markers distinguish product and HTTP outcomes." src="cross-platform-capacity.svg" /></p>
 <p>The figure covers 36 reference-workload runs. The data also include the three single-variable controls. <a href="cross-platform-groups.html">Repeat groups and denominators</a> · <a href="aggregate-data.html">Case, operation and role data with definitions</a></p>
 <h2 id="measurement">Measurement<a class="headerlink" href="#measurement" title="Permanent link">&para;</a></h2>
-<p><strong>Reproduced on the synthetic rigs.</strong> Both platforms ran one API, one evaluator and one realtime worker on core <code>6da24edbb7</code>. The image was built from deploy <code>c4d598bb3</code>. Compose used that binding, and Kubernetes rendered fixture binding <code>a8ad951</code>. Harness <code>33889a80a0</code> ran seven ordinary REST shapes over 600 s, with up to 300 s of drain. The reference workload had 16 viewers. The Compose workstation had an Intel Core i7-11800H, eight cores and 16 logical CPUs. The Kubernetes lane used the existing worker in the SFO2 region. Its CPU model was unavailable in the case evidence. Acknowledgement starts the 120 s clinical deadline. The <a href="../../../docs/30-design/tenancy/k1-capacity-test-plan-2026-11-19.html">study plan</a> identifies the profile and earlier baselines.</p>
+<p><strong>Reproduced on the synthetic rigs.</strong> Both platforms ran one API, one evaluator and one realtime worker on core <code>6da24edbb7</code>. The image was built from deploy <code>c4d598bb3</code>. Compose used that binding, and Kubernetes rendered fixture binding <code>a8ad951</code>. Harness <code>33889a80a0</code> ran seven ordinary REST shapes over 600 s, with up to 300 s of drain. The reference workload had 16 viewers. The Compose workstation had an Intel Core i7-11800H, eight cores and 16 logical CPUs. The Kubernetes lane used the existing worker in the SFO2 region. Its CPU model was unavailable in the case evidence. Acknowledgement starts the 120 s clinical deadline. The <a href="../../../docs/archive/tenancy/k1-capacity-test-plan-2026-11-19.html">study plan</a> identifies the profile and earlier baselines.</p>
 <p>Each rate uses the steady window. Offered is the resolved target, issued counts actual starts, achieved counts completions, and successful counts the expected HTTP status for the operation. The accepted-input census includes ordinary and probe writes through the end of their execution. It measures stored writes, clinical timing, isolation and datastore health. A missing start reduces delivered load. HTTP can fail before the application acknowledges a write. A proven deadline miss, unresolved deadline timing and absence of durable output at drain are separate counts.</p>
 <p>Compose sampled the host 60 times per 600 s steady window at both endpoints of the first bracket. The SQL observer completed 163–171 clinical collection rounds in the 97.22 trials and 167–188 rounds at 111.11 through drain. Opening and closing cost captures took 0.424–1.176 s each across those six cases. On Kubernetes, each traffic run retained 40 steady resource samples. Median collection time per sample ranged from 0.690 to 8.956 s across runs. The observers shared host and database resources with the application. The experiment did not measure a counterfactual with observation disabled.</p>
 <h2 id="kubernetes-at-1000-tenants">Kubernetes at 1,000 tenants<a class="headerlink" href="#kubernetes-at-1000-tenants" title="Permanent link">&para;</a></h2>
@@ -12410,7 +12364,7 @@
 </tbody>
 </table>
 <p>All 77,548 accepted inputs were stored and durable on time. Sixty additional write attempts had uncertain outcomes after HTTP failures and are outside this denominator. All nine expected viewer frames matched. The first restored baseline frame took 13.495 s and the other eight each arrived within 0.441 s. In two high-rate trials the API logged PostgreSQL pool acquisition timeouts during the HTTP error bursts. The nearest node CPU samples were 91% and 93%. In the third trial PostgreSQL had 38 client backends against a configured maximum of 140 at the nearest sample. Across the three trials none of the missed starts coincided with the affected scenario already reaching its maximum number of in-flight requests in the preceding millisecond. These observations locate a service-side wait during the bursts. Its initiating cause remains open.</p>
-<p>A separate campaign ran the same application on temporary dedicated cloud nodes and measured CPU-model-dependent evaluator saturation. Its placement, pinning option and observers differed from the existing-worker trials here. Its node-specific results and profiles have a separate evidence record. <a href="../../../docs/30-design/tenancy/evaluator-scaling-options-2026-11-19.html">Dedicated-node campaign</a></p>
+<p>A separate campaign ran the same application on temporary dedicated cloud nodes and measured CPU-model-dependent evaluator saturation. Its placement, pinning option and observers differed from the existing-worker trials here. Its node-specific results and profiles have a separate evidence record. <a href="../../../docs/archive/tenancy/evaluator-scaling-options-2026-11-19.html">Dedicated-node campaign</a></p>
 <h3 id="fixture-reuse">Fixture reuse<a class="headerlink" href="#fixture-reuse" title="Permanent link">&para;</a></h3>
 <p>The seed reached primer completion in 298.028 s. Stopping writers took 3.698 s, capturing the four snapshots took 11.299 s, and release of the seed namespace was verified 14.293 s later. The first restore reached the same primer boundary in 84.175 s. From foundation through receipt of the complete host roster, the matched fresh case took 293.565 s and the first restore took 119.740 s. They had the same ordered 1,000 tenant IDs and hosts. SQL found historical rows for all 1,000 restored tenants. The first restore saved 173.825 s (59.2%) to roster receipt. At those observed setup times, two copies save 20.332 s after the one-time 327.318 s seed and release cost. A reader-volume mount failure and an access timeout each stopped an additional restore before traffic.</p>
 <h2 id="compose-population-and-load">Compose population and load<a class="headerlink" href="#compose-population-and-load" title="Permanent link">&para;</a></h2>

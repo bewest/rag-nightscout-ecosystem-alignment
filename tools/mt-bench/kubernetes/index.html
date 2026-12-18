@@ -1665,6 +1665,8 @@
       
         
       
+        
+      
     
     
     
@@ -1749,6 +1751,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1801,6 +1807,66 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../capacity-model/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    capacity-model/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
               
             
               
@@ -2009,7 +2075,7 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_9_5" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_9_6" checked>
         
           
           <div class="md-nav__link md-nav__container">
@@ -2031,14 +2097,14 @@
             </a>
             
               
-              <label class="md-nav__link md-nav__link--active" for="__nav_8_9_5" id="__nav_8_9_5_label" tabindex="0">
+              <label class="md-nav__link md-nav__link--active" for="__nav_8_9_6" id="__nav_8_9_6_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_8_9_5_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_8_9_5">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_8_9_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8_9_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2397,6 +2463,66 @@
     
   
     nrg-resolution-poc/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../pg-replay/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pg-replay/
   
 
     
@@ -3928,6 +4054,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#controller-image-dependencies-check-and-node-cpu-signal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Controller-image dependencies check and node CPU signal
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3946,7 +4083,7 @@
 
 
 <h1 id="kubernetes-boundary-for-the-m7-synthetic-instrument">Kubernetes boundary for the M7 synthetic instrument<a class="headerlink" href="#kubernetes-boundary-for-the-m7-synthetic-instrument" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-29 at <code>3ec768859</code>.</em></p>
+<p><em>Living document, last changed 2026-12-17 at <code>8e1474d7d</code>.</em></p>
 <p>This adapter prepares and observes one independently owned Kubernetes fixture.
 It reuses the <a href="../m7-joined/RUNNER.html">existing M7 workload, stock client and oracles</a>.
 Preparation and offline controls start no services. An operator or explicitly
@@ -4483,7 +4620,7 @@ places and checks readiness of each Pod against <code>replicas</code>
 (<code>ROLE_POD_UNMEASURED</code> when one is missing), and the load step budgets each Pod
 on its own node. api replicas and realtime or evaluator K&gt;1 need no topology
 extension. Evaluator progress at K&gt;1 asks each ordinal only for the tenants it
-owns under <code>sha256-modulo-v1</code> (core <code>lib/pool-membership/slice.js</code>); the shares
+owns under <code>sha256-range-v1</code> (core <code>lib/pool-membership/slice.js</code>); the shares
 together must cover every tenant exactly once. K=1 reads and file names are
 unchanged.</p>
 <p>The explicit <code>applicationTopology: "separate-k1"</code> profile places API, evaluator,
@@ -4554,7 +4691,7 @@ worker follows <a href="../../../docs/30-design/tenancy/multitenancy-decisions.h
 <h2 id="outcome-evaluator-gate-on-kubernetes">Outcome evaluator gate on Kubernetes<a class="headerlink" href="#outcome-evaluator-gate-on-kubernetes" title="Permanent link">&para;</a></h2>
 <p>Decision <a href="../../../docs/30-design/tenancy/multitenancy-decisions.html#outcome-evaluator-gate">outcome-evaluator-gate</a>
 replaces the lifetime <code>failedCompletions == 0</code> rule and the instant midpoint
-readiness rule. <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/4eefa11fed41e8e929a833b0d422dd3b17b06c4b/tools/mt-bench/m7-joined/outcome_gate.py">outcome_gate.py</a> is the one frozen gate; its
+readiness rule. <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/deb9cf981f00e9eecc49d734812b2dcd6efa2765/tools/mt-bench/m7-joined/outcome_gate.py">outcome_gate.py</a> is the one frozen gate; its
 identity is the SHA-256 of that file. Tenants, rate, windows, budgets and
 <code>deadlineMs</code> (default 120000) are configuration under the same identity.</p>
 <table>
@@ -4612,7 +4749,7 @@ not-ready owner at the midpoint continues. Raw responses are written before
 any decoder reads them (<code>progress-*.private.jsonl</code>; after an early load stop, <code>progress-stop.private.jsonl</code>, then <code>stored-counts.json</code>, recorded in <code>stop-evidence.json</code>). The runner publishes <code>load/outcome-gate.json</code> and a stage summary in <code>result.json</code> before returning a failure or missing measurement. It also reports HTTP latency over all k6 shard summaries, including the exact pooled count and mean, plus the quantile range across shards.
 The progress reader checks the evaluator's runtime identity, owner and foreign counters across captured rounds. It records the observed work delta, including zero for idle tenants. The workload outcome combines these checks with storage, sampled clinical results and per-input catch-up. A missing component leaves the load stage <code>UNMEASURED</code>.</p>
 <p><code>assessor.py &lt;load&gt;</code> re-reduces a retained run into a new file beside it and refuses if any original file changes. Set <code>outcomeGate.midpointStop</code> to <code>never</code> to record a hard midpoint signal and continue collecting evidence.</p>
-<p>The accepted-input observer starts before the probe and follows run-marked writes through drain. Its Kubernetes transport brackets each read-only SQL transaction with checks of the owned namespace and Pods. Each call honors the observer timeout and the entered work deadline. The observer reconciles its inputs against the workload and probe acceptance counts. Tenants with no accepted input owe no output. <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/4eefa11fed41e8e929a833b0d422dd3b17b06c4b/tools/mt-bench/kubernetes/catchup.py">Kubernetes transport</a> · <a href="../../../docs/30-design/tenancy/multitenancy-decisions.html#deadline-from-acceptance">Deadline and drain decision</a></p>
+<p>The accepted-input observer starts before the probe and follows run-marked writes through drain. Its Kubernetes transport brackets each read-only SQL transaction with checks of the owned namespace and Pods. Each call honors the observer timeout and the entered work deadline. The observer reconciles its inputs against the workload and probe acceptance counts. Tenants with no accepted input owe no output. <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/deb9cf981f00e9eecc49d734812b2dcd6efa2765/tools/mt-bench/kubernetes/catchup.py">Kubernetes transport</a> · <a href="../../../docs/30-design/tenancy/multitenancy-decisions.html#deadline-from-acceptance">Deadline and drain decision</a></p>
 <h2 id="one-intent-for-compose-and-kubernetes">One intent for Compose and Kubernetes<a class="headerlink" href="#one-intent-for-compose-and-kubernetes" title="Permanent link">&para;</a></h2>
 <p><code>toolchain.py</code> projects a version 1 <code>multitenant-experiment</code> into the existing
 Compose runner or Kubernetes experiment contract. It starts no actor. Immutable
@@ -4936,11 +5073,9 @@ anything is created:</p>
 <p>A point's native work grant is attach + the catch-up gate's deadline + viewer prime (sockets over the open
 rate) + JWT setup (tenants over the concurrency, at the measured exchange time) + load + drain + export; the
 case's grant adds the template's platform allowance. Set <code>phases.viewerPrimeMeasuredMs</code> to the measured elapsed milliseconds for all first frames at the planned socket count. The grant takes the larger of the rate estimate and that duration plus 25%. <code>phases.workSeconds</code> is written from it, not authored.
-The refusals are <code>K8S_GRANT_AFTER_FIXTURE_ELIGIBILITY</code> (a restored fixture leaves its clinical window before
-the grant ends), <code>K8S_GRANT_EXCEEDS_CONTROLLER_WINDOW</code> (<code>caseDeadlineSeconds</code>), <code>K8S_JWT_SETUP_WINDOW_TOO_SHORT</code>
+The refusals are <code>K8S_GRANT_EXCEEDS_CONTROLLER_WINDOW</code> (<code>caseDeadlineSeconds</code>), <code>K8S_JWT_SETUP_WINDOW_TOO_SHORT</code>
 (an authored <code>setupSeconds</code> below the need), <code>K8S_VIEWER_SOURCE_PORTS</code> (sockets from one source to one edge
-address above 60% of <code>controllerPortRange</code>), <code>K8S_FORWARD_MIGRATION_BUDGET_UNDECLARED</code> (a forward restore
-without binding <code>migration.largestRelationBytes</code>), <code>K8S_EVIDENCE_STORE_TOO_SMALL</code> (<code>store.capacityBytes</code>
+address above 60% of <code>controllerPortRange</code>), <code>K8S_EVIDENCE_STORE_TOO_SMALL</code> (<code>store.capacityBytes</code>
 below the trace and log bounds plus preallocation) and the workstation checks (<code>TMPDIR</code> at most 60 characters,
 free space). <code>campaign.py apply</code> runs the same preflight first. A plan sets the catch-up deadline
 (<code>workload.catchupGate.deadlineSeconds</code>, default 3600) to what it is prepared to wait: the grant carries
@@ -4991,6 +5126,13 @@ The standard controller takes its CPU and memory limits from the template’s dr
 allocation. Smaller finite limits can be supplied in <code>controllerResources.limits</code>. An apply host
 without the template needs explicit CPU and memory limits. The controller checks them against its
 copy before load. The standard controller image runs <code>tini</code> as PID 1 to reap subprocesses after a timeout.</p>
+<p>The private image registry (host and namespace) is <code>NS_QUAL_REGISTRY</code>, for example
+<code>registry.digitalocean.com/&lt;namespace&gt;</code>, set in the launching shell beside the evidence keys; the workstation's value lives
+outside Git, in the operator's own environment (this repository reads the process environment and has no env file for it).
+Case files, campaign bases and <code>paid-launcher/prepull-template.json</code> write <code>${NS_QUAL_REGISTRY}/nightscout-mt-qualification@sha256:...</code>
+(digests stay pinned) and <code>registry-${NS_QUAL_REGISTRY_NAMESPACE}</code> for the pull secret (the last path segment). <code>registry_env.py</code> expands
+them where a file is read (<code>case_file.read</code>, the launcher's prepull template). A case that names the variable with it unset or
+malformed refuses with <code>NS_QUAL_REGISTRY_UNSET</code> before any provider or cluster action. Tests use a synthetic value (<code>conftest.py</code>).</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">NS_EVIDENCE_ACCESS_KEY</span><span class="o">=</span>...<span class="w"> </span><span class="nv">NS_EVIDENCE_SECRET_KEY</span><span class="o">=</span>...<span class="w">    </span><span class="c1"># bucket-scoped key; never in the manifest</span>
 <a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>python3<span class="w"> </span>-B<span class="w"> </span>campaign.py<span class="w"> </span>apply<span class="w"> </span>MANIFEST<span class="w"> </span>--context<span class="w"> </span>CONTEXT<span class="w">         </span><span class="c1"># store Secret, RBAC, admission policy, Job</span>
 <a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>python3<span class="w"> </span>-B<span class="w"> </span>campaign.py<span class="w"> </span>status<span class="w"> </span>MANIFEST<span class="w">                          </span><span class="c1"># per-case status.json from the store</span>
@@ -5007,6 +5149,17 @@ catalog record there, with the seed Secrets in a Secret). A catalog miss refuses
 (<code>CAMPAIGN_FIXTURE_MISS</code>); seeding stays a separate step. <code>controller-image/build.sh</code> builds the image
 from committed sources and the template case's recorded inputs. The kind controls are in
 <code>test_campaign_kind.py</code>.</p>
+<p>A same-day rerun snapshot (<code>rerun_snapshot.py</code>) is retired from the workstation: the paid launcher's <code>verify-close.py</code>
+arms a user timer for the window's end that runs <code>snapshot_retire.py</code> through kubectl. A failed attempt is restarted
+after five minutes until it succeeds (an error no retry cures stops it). <code>python3 rerun_snapshot.py status [DIGEST]</code>
+lists each snapshot's state (retained until T, retrying with attempt and last error, retired) from the timer's state
+file, and checks the provider no longer lists a retired snapshot's handles. To arm one by hand:
+<code>python3 rerun_snapshot.py arm PUBLISHED_JSON KUBE_CONTEXT</code>. Nothing about retirement runs in the cluster.</p>
+<p>The workstation holds no store port-forward during a run. The paid launcher (<code>paid-launcher/run.py</code>) watches the
+controller Job with kubectl and opens a forward only for a step that reads or writes the store (apply, status after the
+controller ended, collect, close, rescue), closing it after; <code>rehearse.py</code> opens one per <code>campaign.py</code> call (its status
+poll included). After apply the paid launcher may be stopped or lose its network; <code>paid_launcher.py resume LANE</code>
+collects, scores and closes. The pools stay bounded by the workstation's retire and hard-stop timers.</p>
 <p>The joined disposable binding uses <code>secrets.sh seed</code>, waits for the provision Job and role readiness,
 then runs the deployment's primer as an init container using the private admin and API Services.
 The reader mounts the same disposable results volume read-only and transfers the DATA roster for
@@ -5023,8 +5176,7 @@ identify restored fixture reuse.</p>
 serving-role isolation; evaluator catch-up is the campaign's own gate.</p>
 <p>To reuse a fixture across fresh standard namespaces, add <code>--fixture reuse</code> to <code>experiment.py
 standard</code>. The harness computes the fixture key (<code>m7-joined/fixture_catalog.py</code>: tenant count,
-<code>--fixture-seed NAME</code>, the core migrations tree at the image's core commit, the application and
-PostgreSQL image ids, the input transport, the populated-history spec and, for a K-bound
+<code>--fixture-seed NAME</code>, the PostgreSQL major version, the input transport, the populated-history spec and, for a K-bound
 transport, evaluator K) and looks it up in the local catalog (<code>$NS_FIXTURE_CATALOG</code>, default
 <code>/mnt/data/nightscout-workspace/artifacts/fixtures/catalog.json</code>, outside Git). On a hit the case
 restores that fixture: the controller creates the seed's Secrets, binds the retained handles in the
@@ -5034,11 +5186,11 @@ and primes on four labelled claims (<code>--storage-class</code>, <code>--snapsh
 snapshots the claims through CSI, sets their contents to Retain under the <code>nightscout.org/fixture</code>
 label, writes the handles, the original Secrets and the key to a private catalog directory, and
 registers it, then prepares the restore. <code>--fixture build</code> can build the seed ahead of time.
-A writer-driven case prefers an exact key. It can also reuse a seed from an ancestor core commit
-with the same tenant count, seed, history specification, transport and PostgreSQL image. A
-forward restore runs the provision Job's ordinary migrations and records the bootstrap result
-in <code>fixture-forward.json</code> before starting serving roles. Writer-driven fixtures can be used at
-different evaluator replica counts. Cleanup deletes the namespace and the run's
+The key holds no image: a restore under a later image runs the provision Job's ordinary start (<code>migrate up</code>
+against the database's applied-migrations record, then the converged bootstrap) and readiness decides. An entry
+the start refused is recorded against that image with <code>fixture_catalog.Catalog.refuse</code> (by whoever saw the provision Job refuse it; nothing on Kubernetes calls it yet) and is a miss for it; the
+next build replaces it (the old directory stays in the record as <code>replaces</code>; end its snapshots with
+<code>fixture_copy.py delete</code>). Writer-driven fixtures can be used at different evaluator replica counts. Cleanup deletes the namespace and the run's
 labelled contents; <code>fixture_copy.py delete DIR CONTEXT</code> ends the fixture (the CSI driver deletes
 the provider snapshots) and retires its catalog entry. <code>python3 m7-joined/fixture_catalog.py list</code>
 shows the catalog. Snapshots and restored volumes are billed storage.</p>
@@ -5055,6 +5207,36 @@ checked sums against its signed digest. Mutable child data between the two termi
 continuous full-parent audit. An unversioned child key keeps the original series and public
 signatures. Rebuilding or importing that historical child regenerates from its first cycle.
 Routine traffic restores use the registered child attestation.</p>
+<h2 id="controller-image-dependencies-check-and-node-cpu-signal">Controller-image dependencies check and node CPU signal<a class="headerlink" href="#controller-image-dependencies-check-and-node-cpu-signal" title="Permanent link">&para;</a></h2>
+<p><code>controller-image/build.sh --template</code> refuses to build unless <code>&lt;driver.dependencies&gt;/node_modules</code> exists and its
+<code>controller-image/tree_digest.py</code> digest (mode bit, size and sha256 of every file, every link, every directory) equals the
+template's <code>driver.nodeModules</code>. A dependencies directory emptied of <code>node_modules</code> made a K5 smoke UNMEASURED; a bare
+<code>npm ci</code> cannot reproduce the recorded tree (core's <code>postinstall</code> client bundle in <code>node_modules/.cache</code> and the
+optional dependencies are part of it). Rebuilding the recorded dependencies tree: copy <code>node_modules</code> byte for byte
+(<code>cp -a</code>, links and modes kept) from a controller image or archive that carries the recorded tree, then run
+<code>python3 controller-image/tree_digest.py DEPENDENCIES_DIR TEMPLATE/native-run-template.json</code> and rebuild only when it
+exits 0.</p>
+<p>The K receipt's <code>bindingResource</code> carries a <code>nodeCpu</code> candidate: CPU of every container on the node against the cores
+the node is allotted, from the cluster Prometheus (cAdvisor and kube-state-metrics). The allotment is the cpuset recorded
+in <code>&lt;case dir&gt;/kind-node-cpuset.txt</code> (<code>cpuset=0-8</code>) when present, else the kubelet's allocatable, which does not see a
+cpuset pin. At 0.8 or more the line adds a placement limitation: roles without CPU limits show no throttling series, so
+this is where a saturated node appears. It is a reported signal, not a gate.</p>
+<p><code>bindingResource.candidates.hostMemory</code> reports the host's minimum <code>MemAvailable</code> and maximum major-page-fault rate over
+the steady window, read from <code>&lt;case dir&gt;/host-memory.log</code>. The cluster Prometheus has no node-level memory series, so the
+launcher runs <code>python3 host_memory.py &lt;case dir&gt; [interval seconds]</code> in the background for the run (one line per 10 s by
+default) and stops it afterwards. At <code>MemAvailable</code> &lt;= 10 % of <code>MemTotal</code> or &gt;= 1,000 major faults/s the line adds a host
+placement limitation (<code>placementLimitation: true</code>); the candidate is listed, never ranked and never makes the line
+UNMEASURED. Reported levels, not gates. A run without the sampler shows the candidate UNMEASURED.</p>
+<p>Optional memory cap for a local kind node (a recommendation, not a launcher default): a node that can take all of the
+host's memory can push the host into paging (K5 rerun: 2.3 GB available, ~6,600 major faults/s, 5xx in the restart
+segment). <code>docker update --memory &lt;size&gt; --memory-swap &lt;size&gt; &lt;kind node container&gt;</code> caps it; choose the size from the
+host's <code>MemTotal</code> less what the other lanes and the OS need, and record it beside <code>kind-node-cpuset.txt</code>.</p>
+<p>Write refusals. A mutation answered 503 <code>STORAGE_TIMEOUT</code> or <code>STORAGE_BUSY</code> (core <code>lib/storage/failures.js</code>: connection
+refusals that committed nothing) is counted refused by the workload; <code>STORAGE_UNAVAILABLE</code>, <code>STORAGE_COMMIT_UNKNOWN</code>, other
+5xx, timeouts and transport errors stay uncertain. The stored-write gate (<code>execute.accepted_writes</code>) resolves uncertain
+writes through the in-cluster readback (<code>write-outcomes.jsonl</code>, <code>write_outcomes.readback_resolution</code>): PRESENT counts as
+stored, ABSENT as not stored, and the gate is UNMEASURED only for rows the readback cannot resolve (or when an
+acknowledged write is absent).</p>
 
 
 

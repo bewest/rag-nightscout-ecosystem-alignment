@@ -2429,7 +2429,7 @@
 
 
 <h1 id="working-in-this-repository-the-contract-for-any-agent">Working in this repository: the contract for any agent<a class="headerlink" href="#working-in-this-repository-the-contract-for-any-agent" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-29 at <code>8e7e0f6ac</code>.</em></p>
+<p><em>Living document, last changed 2026-12-07 at <code>db2c9871c</code>.</em></p>
 <p><em>Contributor-facing operating contract for coding agents (Copilot, Claude Code, Codex, Cursor, local
 models). It holds only repository facts an agent cannot infer and corrections to failures that
 recurred. Everything else is left to the agent's judgement and to the gates. Living document,
@@ -2534,10 +2534,20 @@ invariant an agent writes stays <em>proposed</em> until the maintainer ratifies 
   <code>tools/review/prcheck/prcheck.sh</code>. Bundle PRs by theme. A failing test that encodes a retired
   decision is deleted, citing the decision, together with code only it exercised; retired code is
   never restored to make a test pass.</p>
+<ul>
+<li><code>tests/ci.test.env</code> in cgm-remote-monitor points Mongo at the local mongod (127.0.0.1:27017, MongoDB
+  3.6.8, shared). Never run tests against it: copy the env file and point Mongo at your own container,
+  and read the server version before labelling a run. Start that container with
+  <code>--ulimit nofile=64000:64000</code>: at Docker's default of 1024 the full suite makes mongod abort ("Too many
+  open files") and every later failure is the environment's.</li>
+</ul>
 <p><strong>Storage on this workstation:</strong> new worktrees, run outputs and lane handoffs go on
 <code>/mnt/data/nightscout-workspace</code>, laid out by its <code>WORKSPACE-LAYOUT.txt</code>. If it is not mounted,
 stop and report it. Live runs, fixtures and existing evidence stay where they are. An alignment
-worktree has no <code>externals/</code>; link the main checkout's <code>externals/work</code> into it if a gate needs it.</p>
+worktree has no <code>externals/</code>; link the main checkout's <code>externals/work</code> into it if a gate needs it.
+Docker data and kind volumes live on the system disk <code>/</code>, not <code>/mnt/data</code>: check <code>df -h /</code> as well
+before a restore. A lane that finishes removes what it created (containers, volumes, local images,
+scratch data directories, worktrees) and records in its handoff what it kept and why.</p>
 <p><strong>The public repository</strong>
 - No names, emails, identifiers or glucose traces from user data. Synthetic data only. No
   credentials, tokens or database URLs; use the environment.

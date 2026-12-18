@@ -1,0 +1,4550 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Contributor workspace for the Nightscout ecosystem alignment programme">
+      
+      
+      
+        <link rel="canonical" href="https://bewest.github.io/rag-nightscout-ecosystem-alignment/tools/mt-bench/pg-replay/RUNBOOK-2B.html">
+      
+      
+        <link rel="prev" href="index.html">
+      
+      
+        <link rel="next" href="../postgrest-poc/index.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>PG-SCALE phase 2B runbook (paid, executed literally) - Nightscout ecosystem alignment</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <meta name="robots" content="noindex, nofollow">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#pg-scale-phase-2b-runbook-paid-executed-literally" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../../index.html" title="Nightscout ecosystem alignment" class="md-header__button md-logo" aria-label="Nightscout ecosystem alignment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Nightscout ecosystem alignment
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              PG-SCALE phase 2B runbook (paid, executed literally)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    rag-nightscout-ecosystem-alignment
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../index.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../docs/00-overview/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Overview
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../releases/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Releases
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../queue/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Queue
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../docs/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  docs/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../mapping/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  mapping/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../reports/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  reports/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  tools/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../traceability/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  traceability/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../visualizations/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  visualizations/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../site/pages/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Pages
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../.github/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  More
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../index.html" title="Nightscout ecosystem alignment" class="md-nav__button md-logo" aria-label="Nightscout ecosystem alignment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Nightscout ecosystem alignment
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    rag-nightscout-ecosystem-alignment
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../docs/00-overview/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../releases/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releases
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../queue/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Queue
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../docs/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    docs/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../mapping/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    mapping/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../reports/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    reports/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tools/
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    tools/
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../aaps/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    aaps/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../aid-autoresearch/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    aid-autoresearch/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../animations/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    animations/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../cgmencode/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cgmencode/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../diagrams/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    diagrams/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../kotlin-nightscout-tests/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    kotlin-nightscout-tests/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../lab/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    lab/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_9" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    mt-bench/
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8_9" id="__nav_8_9_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    mt-bench/
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../capacity-model/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    capacity-model/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../compose-baseline/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    compose-baseline/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../evaluator-smoke/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    evaluator-smoke/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../external-generator/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    external-generator/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../kubernetes/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    kubernetes/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../m7-joined/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    m7-joined/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../mongo-iso-poc/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    mongo-iso-poc/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../mongo-views-poc/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    mongo-views-poc/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../nrg-resolution-poc/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    nrg-resolution-poc/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_9_11" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pg-replay/
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8_9_11" id="__nav_8_9_11_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_8_9_11_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8_9_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    pg-replay/
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PG-SCALE phase 2B runbook (paid, executed literally)
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="RUNBOOK-2B.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PG-SCALE phase 2B runbook (paid, executed literally)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#fixed-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed values
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#0-confirm-no-spend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0. Confirm (no spend)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-build-the-10k-fixture-workstation-cores-6-7-no-spend-about-85-min-read-derived-from-3ks-3820-s-x-133" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Build the 10k fixture (workstation, cores 6-7, no spend; about 85 min, read-derived from 3k's 3,820 s x 1.33)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-tools-image-workstation-no-spend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Tools image (workstation, no spend)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-safety-timer-before-any-spend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Safety timer (before any spend)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-postgresql-pool-spend-starts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. PostgreSQL pool (spend starts)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-restore-about-88-min-read-derived-from-run-ds-3960-s-x-133-at-4-streams" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Restore (about 88 min, read-derived from run d's 3,960 s x 1.33 at 4 streams)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-run-settings-vacuum-and-analyze" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Run settings, vacuum and analyze
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-points-about-76-min" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Points (about 76 min)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-collect-before-teardown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Collect (before teardown)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-11-reserved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9-11. (reserved)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-teardown-and-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. Teardown and verification
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#calibration-2a-workstation-reproduced-n--1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Calibration (2A, workstation, reproduced, n = 1)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cost-estimate-read-derived-prices-measured-by-doctl-compute-size-list-on-2026-12-03" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cost estimate (read-derived; prices measured by doctl compute size list on 2026-12-03)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stop-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stop rules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#outputs-for-2c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Outputs for 2C
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../postgrest-poc/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    postgrest-poc/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../rls-poc/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    rls-poc/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../run-catalog/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    run-catalog/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../rust/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    rust/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../ns2parquet/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ns2parquet/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../nsprobe/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    nsprobe/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../nsschema/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    nsschema/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../programme/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    programme/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../qc/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    qc/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../review/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    review/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../seam/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    seam/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../site/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    site/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../structure-diagrams/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    structure-diagrams/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../swift-nightscout-tests/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    swift-nightscout-tests/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../test-harness/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    test-harness/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../traceability/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    traceability/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../visualizations/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    visualizations/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../site/pages/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pages
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../../.github/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    More
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#fixed-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed values
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#0-confirm-no-spend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0. Confirm (no spend)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-build-the-10k-fixture-workstation-cores-6-7-no-spend-about-85-min-read-derived-from-3ks-3820-s-x-133" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Build the 10k fixture (workstation, cores 6-7, no spend; about 85 min, read-derived from 3k's 3,820 s x 1.33)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-tools-image-workstation-no-spend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Tools image (workstation, no spend)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-safety-timer-before-any-spend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Safety timer (before any spend)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-postgresql-pool-spend-starts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. PostgreSQL pool (spend starts)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-restore-about-88-min-read-derived-from-run-ds-3960-s-x-133-at-4-streams" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Restore (about 88 min, read-derived from run d's 3,960 s x 1.33 at 4 streams)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-run-settings-vacuum-and-analyze" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Run settings, vacuum and analyze
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-points-about-76-min" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Points (about 76 min)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-collect-before-teardown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Collect (before teardown)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-11-reserved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9-11. (reserved)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-teardown-and-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. Teardown and verification
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#calibration-2a-workstation-reproduced-n--1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Calibration (2A, workstation, reproduced, n = 1)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cost-estimate-read-derived-prices-measured-by-doctl-compute-size-list-on-2026-12-03" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cost estimate (read-derived; prices measured by doctl compute size list on 2026-12-03)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stop-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stop rules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#outputs-for-2c" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Outputs for 2C
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="pg-scale-phase-2b-runbook-paid-executed-literally">PG-SCALE phase 2B runbook (paid, executed literally)<a class="headerlink" href="#pg-scale-phase-2b-runbook-paid-executed-literally" title="Permanent link">&para;</a></h1>
+<p><em>Living document, last changed 2026-12-17 at <code>8e1474d7d</code>.</em></p>
+<p><em>Contributor-facing. Written by phase 2A (2026-12-03). Execute each step exactly as written, in order. </em><em>Any step whose
+command fails, is refused, or prints something other than what the step says to expect: stop, do not improvise, tear
+down (step 12) if anything paid exists, and report.</em><em> A refused command stops that step; never re-express it.</em></p>
+<p>Approval: maintainer go for step 2 (local brief <code>BRIEF-PG-SCALE-20261203.md</code>): one <code>g-16vcpu-64gb</code> PostgreSQL node plus
+one <code>g-16vcpu-64gb</code> load node, 10k fixture, points 5k, 10k (35 min), 10k x1.5. <strong>Lane ceiling $6.</strong> Pushing lab images
+to the private DigitalOcean registry is routine. Never 127.0.0.1:27017. Workstation work on cores 6-7 only
+(<code>taskset -c 6,7</code>, <code>--cpuset-cpus 6-7</code>); check first that no other lane's container is pinned there
+(<code>for c in $(docker ps -q); do echo "$(docker inspect -f '{{.Name}} {{.HostConfig.CpusetCpus}}' $c)"; done | grep -E ' .*[67]'</code>
+must print nothing), otherwise stop and report.</p>
+<h2 id="fixed-values">Fixed values<a class="headerlink" href="#fixed-values" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">LANE</span><span class="o">=</span>pgscale-20261203
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">BR</span><span class="o">=</span>/mnt/data/nightscout-workspace/worktrees/alignment/pg-scale-2a-20261203<span class="w">     </span><span class="c1"># branch claude/pg-scale-2a-20261203</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">T</span><span class="o">=</span><span class="nv">$BR</span>/tools/mt-bench/pg-replay
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">export</span><span class="w"> </span><span class="nv">RUN</span><span class="o">=</span>/mnt/data/nightscout-workspace/artifacts/pg-scale-2b-20261203<span class="w">            </span><span class="c1"># new; raw outputs, never in Git</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nb">export</span><span class="w"> </span><span class="nv">A2</span><span class="o">=</span>/mnt/data/nightscout-workspace/artifacts/pg-scale-2a-20261203<span class="w">             </span><span class="c1"># 2A outputs (templates.json)</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># NS_QUAL_REGISTRY (registry host and namespace) is set in the operator's environment, outside Git; see kubernetes/README.md</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="nb">export</span><span class="w"> </span><span class="nv">REG</span><span class="o">=</span><span class="si">${</span><span class="nv">NS_QUAL_REGISTRY</span><span class="si">}</span>/nightscout-mt-qualification
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nb">export</span><span class="w"> </span><span class="nv">APP</span><span class="o">=</span><span class="nv">$REG</span>@sha256:60798e78687fb068025c81b5afb76ebb303dce69b33f01f2b21a7c6a96ce1790<span class="w">     </span><span class="c1"># run d app (core 366fc1b83)</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="nb">export</span><span class="w"> </span><span class="nv">TOOL</span><span class="o">=</span><span class="nv">$REG</span>@sha256:bea71471bb1c9f5d65b5de0b560945907ccaa378294c4a2660222cc8dc1b676d<span class="w">    </span><span class="c1"># run d fixture tool (366fc1b83, harness 7658315157)</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="nb">export</span><span class="w"> </span><span class="nv">PGIMG</span><span class="o">=</span><span class="si">${</span><span class="nv">NS_QUAL_REGISTRY</span><span class="si">}</span>/multienv@sha256:99bf5f7dead9dabe90c139e6260e69f41ecaf63985af8c2b088a236ce90cdd15<span class="w">  </span><span class="c1"># run d PostgreSQL 16.16</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="nb">export</span><span class="w"> </span><span class="nv">CTX</span><span class="o">=</span>do-sfo2-do-helloworld<span class="w"> </span><span class="nv">CLUSTER</span><span class="o">=</span>do-helloworld
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="nb">export</span><span class="w"> </span><span class="nv">K</span><span class="o">=</span><span class="s2">"kubectl --context </span><span class="nv">$CTX</span><span class="s2">"</span>
+</code></pre></div>
+<h2 id="0-confirm-no-spend">0. Confirm (no spend)<a class="headerlink" href="#0-confirm-no-spend" title="Permanent link">&para;</a></h2>
+<p><div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>git<span class="w"> </span>-C<span class="w"> </span><span class="nv">$BR</span><span class="w"> </span>rev-parse<span class="w"> </span>HEAD<span class="w">                      </span><span class="c1"># expect the head named in the handoff's 2A section</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>sha256sum<span class="w"> </span><span class="nv">$A2</span>/templates.json<span class="w">   </span><span class="c1"># expect 20850797c3777d6f4e845e3851da6b1e7df81035669c5217a68aecdb3003f5c9</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import json;t=json.load(open('</span><span class="nv">$A2</span><span class="s2">/templates.json'));print(len(t['kinds']), len(t['labels']))"</span><span class="w">   </span><span class="c1"># expect: 64 16</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>doctl<span class="w"> </span>kubernetes<span class="w"> </span>cluster<span class="w"> </span>node-pool<span class="w"> </span>list<span class="w"> </span><span class="nv">$CLUSTER</span><span class="w"> </span>--format<span class="w"> </span>Name<span class="w">   </span><span class="c1"># expect no pgs-pg and no pgs-load</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nv">$K</span><span class="w"> </span>get<span class="w"> </span>ns<span class="w"> </span>pgscale<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-q<span class="w"> </span>NotFound<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span>ns-absent<span class="w">        </span><span class="c1"># expect ns-absent</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>doctl<span class="w"> </span>compute<span class="w"> </span>volume<span class="w"> </span>list<span class="w"> </span>--format<span class="w"> </span>Name,Size<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span>pvc-<span class="w"> </span><span class="p">;</span><span class="w"> </span>doctl<span class="w"> </span>compute<span class="w"> </span>snapshot<span class="w"> </span>list<span class="w"> </span>--resource<span class="w"> </span>volume<span class="w"> </span>--format<span class="w"> </span>Name<span class="w"> </span><span class="p">|</span><span class="w"> </span>wc<span class="w"> </span>-l
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>df<span class="w"> </span>-h<span class="w"> </span>/<span class="w"> </span>/mnt/data<span class="w">                                </span><span class="c1"># / needs 20 GB free, /mnt/data 15 GB</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>mkdir<span class="w"> </span><span class="nv">$RUN</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>chmod<span class="w"> </span><span class="m">700</span><span class="w"> </span><span class="nv">$RUN</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span><span class="nv">$RUN</span>
+</code></pre></div>
+Write the pool/volume/snapshot counts into <code>$RUN/baseline.txt</code> (teardown compares against it).</p>
+<h2 id="1-build-the-10k-fixture-workstation-cores-6-7-no-spend-about-85-min-read-derived-from-3ks-3820-s-x-133">1. Build the 10k fixture (workstation, cores 6-7, no spend; about 85 min, read-derived from 3k's 3,820 s x 1.33)<a class="headerlink" href="#1-build-the-10k-fixture-workstation-cores-6-7-no-spend-about-85-min-read-derived-from-3ks-3820-s-x-133" title="Permanent link">&para;</a></h2>
+<p><div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>python3<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="s">import json,time</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="s">s=json.load(open('/mnt/data/nightscout-workspace/worktrees/alignment/pg-scale-2a-20261203/tools/mt-bench/pg-replay/fixture10k/spec-10k.template.json'))</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="s">s['anchorUnixMs']=int(time.time()*1000)//300000*300000</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="s">json.dump(s,open('/mnt/data/nightscout-workspace/artifacts/pg-scale-2b-20261203/spec-10k.json','w'))</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="s">EOF</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="nb">echo</span><span class="w"> </span><span class="s1">'{"core":"366fc1b832b220b81aba9be2be0a24a205fe6053","deploy":"bc728f0150b88e45eb643516cc95a2dc6e61faa5","harness":"76583151574b335c64b9d56c140c1fd48ac84e4b"}'</span><span class="w"> </span>&gt;<span class="w"> </span><span class="nv">$RUN</span>/source.json
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>mkdir<span class="w"> </span><span class="nv">$RUN</span>/scratch
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="nb">export</span><span class="w"> </span><span class="nv">FIXTURE_SETS</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>cat<span class="w"> </span><span class="nv">$T</span>/fixture10k/sets-10k.json<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="nv">FIXTURE_CATALOGUE</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>cat<span class="w"> </span><span class="nv">$T</span>/fixture10k/catalogue-round6.json<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span><span class="nv">FIXTURE_CONTAINER_NAME</span><span class="o">=</span>pgs-10k-build<span class="w"> </span><span class="nv">FIXTURE_SCRATCH</span><span class="o">=</span><span class="nv">$RUN</span>/scratch<span class="w"> </span><span class="nv">FIXTURE_DOCKER_ARGS</span><span class="o">=</span><span class="s2">"--cpuset-cpus 6-7"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span><span class="nv">FIXTURE_IMAGE</span><span class="o">=</span><span class="nv">$REG</span>:pgscale-fixture10k-366fc1b83
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="o">(</span><span class="w"> </span>sleep<span class="w"> </span><span class="m">8</span><span class="p">;</span><span class="w"> </span>docker<span class="w"> </span>update<span class="w"> </span>--cpuset-cpus<span class="w"> </span><span class="m">6</span>-7<span class="w"> </span>pgs-10k-build<span class="w"> </span>&gt;/dev/null<span class="w"> </span><span class="o">)</span><span class="w"> </span><span class="p">&amp;</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="nb">time</span><span class="w"> </span>taskset<span class="w"> </span>-c<span class="w"> </span><span class="m">6</span>,7<span class="w"> </span><span class="nv">$BR</span>/tools/mt-bench/kubernetes/fixture-files/build-local.sh<span class="w"> </span><span class="nv">$TOOL</span><span class="w"> </span><span class="nv">$RUN</span>/fixture10k<span class="w"> </span><span class="m">10000</span><span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="nv">$RUN</span>/spec-10k.json<span class="w"> </span><span class="nv">$RUN</span>/source.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">  </span>&gt;<span class="w"> </span><span class="nv">$RUN</span>/fixture10k.build.json<span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span><span class="nv">$RUN</span>/fixture10k.build.err
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>cat<span class="w"> </span><span class="nv">$RUN</span>/fixture10k.build.json<span class="p">;</span><span class="w"> </span>cat<span class="w"> </span><span class="nv">$RUN</span>/fixture10k.receipt.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import json,sys;r=json.load(sys.stdin);print(r['reference'],r['tenants'] if 'tenants' in r else '')"</span>
+</code></pre></div>
+Expect <code>"status":"BUILT"</code>, documents about 16.2 M entries (read-derived), and a receipt whose <code>reference</code> is
+<code>$REG@sha256:...</code>. <code>export FIX=&lt;that reference&gt;</code>. Stop if the build fails.</p>
+<h2 id="2-tools-image-workstation-no-spend">2. Tools image (workstation, no spend)<a class="headerlink" href="#2-tools-image-workstation-no-spend" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>mkdir<span class="w"> </span><span class="nv">$RUN</span>/tools-ctx<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>cp<span class="w"> </span><span class="nv">$T</span>/driver.cjs<span class="w"> </span><span class="nv">$T</span>/resolve.cjs<span class="w"> </span><span class="nv">$T</span>/sampler.cjs<span class="w"> </span><span class="nv">$T</span>/converge-db.cjs<span class="w"> </span><span class="nv">$A2</span>/templates.json<span class="w"> </span><span class="nv">$RUN</span>/fixture10k/MANIFEST.json<span class="w"> </span><span class="nv">$RUN</span>/tools-ctx/
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>docker<span class="w"> </span>build<span class="w"> </span>--cpuset-cpus<span class="w"> </span><span class="m">6</span>-7<span class="w"> </span>--build-arg<span class="w"> </span><span class="nv">APP_IMAGE</span><span class="o">=</span><span class="nv">$APP</span><span class="w"> </span>-f<span class="w"> </span><span class="nv">$T</span>/Dockerfile<span class="w"> </span>-t<span class="w"> </span><span class="nv">$REG</span>:pgscale-tools-<span class="k">$(</span>git<span class="w"> </span>-C<span class="w"> </span><span class="nv">$BR</span><span class="w"> </span>rev-parse<span class="w"> </span>--short<span class="o">=</span><span class="m">10</span><span class="w"> </span>HEAD<span class="k">)</span><span class="w"> </span><span class="nv">$RUN</span>/tools-ctx
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>docker<span class="w"> </span>push<span class="w"> </span><span class="nv">$REG</span>:pgscale-tools-<span class="k">$(</span>git<span class="w"> </span>-C<span class="w"> </span><span class="nv">$BR</span><span class="w"> </span>rev-parse<span class="w"> </span>--short<span class="o">=</span><span class="m">10</span><span class="w"> </span>HEAD<span class="k">)</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-1<span class="w">     </span><span class="c1"># prints the digest</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nb">export</span><span class="w"> </span><span class="nv">TOOLS</span><span class="o">=</span><span class="nv">$REG</span>@sha256:&lt;digest<span class="w"> </span>printed&gt;
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="nv">$T</span>/k8s/render.sh<span class="w"> </span><span class="nv">$RUN</span>/k8s<span class="w"> </span><span class="nv">$PGIMG</span><span class="w"> </span><span class="nv">$FIX</span><span class="w"> </span><span class="nv">$TOOLS</span>
+</code></pre></div>
+<h2 id="3-safety-timer-before-any-spend">3. Safety timer (before any spend)<a class="headerlink" href="#3-safety-timer-before-any-spend" title="Permanent link">&para;</a></h2>
+<p><div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>cat<span class="w"> </span>&gt;<span class="w"> </span><span class="nv">$RUN</span>/hardstop.sh<span class="w"> </span><span class="s">&lt;&lt;EOF</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="s">#!/bin/sh</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="s">kubectl --context $CTX delete ns pgscale --wait=false</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="s">for p in pgs-load pgs-pg; do id=\$(doctl kubernetes cluster node-pool list $CLUSTER --format ID,Name --no-header | awk -v p=\$p '\$2==p{print \$1}'); [ -n "\$id" ] &amp;&amp; doctl kubernetes cluster node-pool delete $CLUSTER \$id --force; done</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="s">EOF</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>chmod<span class="w"> </span>+x<span class="w"> </span><span class="nv">$RUN</span>/hardstop.sh
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>systemd-run<span class="w"> </span>--user<span class="w"> </span>--unit<span class="o">=</span>pgscale-hardstop<span class="w"> </span>--on-active<span class="o">=</span>3h30min<span class="w"> </span>/bin/sh<span class="w"> </span><span class="nv">$RUN</span>/hardstop.sh
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>list-timers<span class="w"> </span>pgscale-hardstop.timer<span class="w"> </span>--no-pager<span class="w">     </span><span class="c1"># expect one timer, 5 h out</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>date<span class="w"> </span>-u<span class="w"> </span>+%FT%TZ<span class="w"> </span>&gt;<span class="w"> </span><span class="nv">$RUN</span>/spend-start.txt
+</code></pre></div>
+5 h x $1.50/h = $7.50 is the absolute worst case if every later check fails; the stop rules below end earlier.</p>
+<h2 id="4-postgresql-pool-spend-starts">4. PostgreSQL pool (spend starts)<a class="headerlink" href="#4-postgresql-pool-spend-starts" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>doctl<span class="w"> </span>kubernetes<span class="w"> </span>cluster<span class="w"> </span>node-pool<span class="w"> </span>create<span class="w"> </span><span class="nv">$CLUSTER</span><span class="w"> </span>--name<span class="w"> </span>pgs-pg<span class="w"> </span>--size<span class="w"> </span>g-16vcpu-64gb<span class="w"> </span>--count<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span>--taint<span class="w"> </span><span class="nv">pgscale</span><span class="o">=</span>pg:NoSchedule<span class="w"> </span>--label<span class="w"> </span><span class="nv">lane</span><span class="o">=</span><span class="nv">$LANE</span><span class="w"> </span>--tag<span class="w"> </span><span class="nv">$LANE</span><span class="w"> </span>-o<span class="w"> </span>json<span class="w"> </span>&gt;<span class="w"> </span><span class="nv">$RUN</span>/pool-pg.json
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="k">until</span><span class="w"> </span><span class="nv">$K</span><span class="w"> </span>get<span class="w"> </span>nodes<span class="w"> </span>-l<span class="w"> </span>doks.digitalocean.com/node-pool<span class="o">=</span>pgs-pg<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-q<span class="w"> </span><span class="s1">' Ready'</span><span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>sleep<span class="w"> </span><span class="m">20</span><span class="p">;</span><span class="w"> </span><span class="k">done</span><span class="p">;</span><span class="w"> </span>date<span class="w"> </span>-u<span class="w"> </span>+%FT%TZ<span class="w"> </span>&gt;<span class="w"> </span><span class="nv">$RUN</span>/pg-ready.txt
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="nv">$K</span><span class="w"> </span>create<span class="w"> </span>ns<span class="w"> </span>pgscale<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nv">$K</span><span class="w"> </span>label<span class="w"> </span>ns<span class="w"> </span>pgscale<span class="w"> </span><span class="nv">lane</span><span class="o">=</span><span class="nv">$LANE</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>doctl<span class="w"> </span>registry<span class="w"> </span>docker-config<span class="w"> </span>--read-write<span class="o">=</span><span class="nb">false</span><span class="w"> </span>--expiry-seconds<span class="w"> </span><span class="m">28800</span><span class="w"> </span>&gt;<span class="w"> </span><span class="nv">$RUN</span>/.dockercfg.json<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span><span class="nv">$RUN</span>/.dockercfg.json
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="nv">$K</span><span class="w"> </span>-n<span class="w"> </span>pgscale<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>pgscale-pull<span class="w"> </span>--type<span class="o">=</span>kubernetes.io/dockerconfigjson<span class="w"> </span>--from-file<span class="o">=</span>.dockerconfigjson<span class="o">=</span><span class="nv">$RUN</span>/.dockercfg.json
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="nv">$K</span><span class="w"> </span>-n<span class="w"> </span>pgscale<span class="w"> </span>create<span class="w"> </span>secret<span class="w"> </span>generic<span class="w"> </span>pgscale-pg<span class="w"> </span>--from-literal<span class="o">=</span><span class="nv">password</span><span class="o">=</span><span class="k">$(</span>openssl<span class="w"> </span>rand<span class="w"> </span>-hex<span class="w"> </span><span class="m">24</span><span class="k">)</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>cp<span class="w"> </span><span class="nv">$T</span>/k8s/driver-config.10k.json<span class="w"> </span><span class="nv">$RUN</span>/driver-config.json
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="nv">$K</span><span class="w"> </span>-n<span class="w"> </span>pgscale<span class="w"> </span>create<span class="w"> </span>configmap<span class="w"> </span>pgscale-scripts<span class="w"> </span>--from-file<span class="o">=</span>restore-job.sh<span class="o">=</span><span class="nv">$T</span>/k8s/restore-job.sh<span class="w"> </span>--from-file<span class="o">=</span>pgcpu.sh<span class="o">=</span><span class="nv">$T</span>/pgcpu.sh<span class="w"> </span>--from-file<span class="o">=</span>driver-config.json<span class="o">=</span><span class="nv">$RUN</span>/driver-config.json
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="nv">$K</span><span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span><span class="nv">$RUN</span>/k8s/pg-restore.yaml
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="nv">$K</span><span class="w"> </span>-n<span class="w"> </span>pgscale<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>statefulset/pg<span class="w"> </span>--timeout<span class="o">=</span>900s
+</code></pre></div>
+<h2 id="5-restore-about-88-min-read-derived-from-run-ds-3960-s-x-133-at-4-streams">5. Restore (about 88 min, read-derived from run d's 3,960 s x 1.33 at 4 streams)<a class="headerlink" href="#5-restore-about-88-min-read-derived-from-run-ds-3960-s-x-133-at-4-streams" title="Permanent link">&para;</a></h2>
+<p><div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nv">$K</span><span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span><span class="nv">$RUN</span>/k8s/restore-job.yaml<span class="p">;</span><span class="w"> </span>date<span class="w"> </span>-u<span class="w"> </span>+%FT%TZ<span class="w"> </span>&gt;<span class="w"> </span><span class="nv">$RUN</span>/restore-start.txt
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nv">$K</span><span class="w"> </span>-n<span class="w"> </span>pgscale<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>job/restore<span class="w"> </span>&gt;<span class="w"> </span><span class="nv">$RUN</span>/restore.log<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">&amp;</span>
+</code></pre></div>
+<strong>After 60 minutes of restore</strong> (or at <code>RESTORE_DONE</code>, whichever is first) create the load pool:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>doctl<span class="w"> </span>kubernetes<span class="w"> </span>cluster<span class="w"> </span>node-pool<span class="w"> </span>create<span class="w"> </span><span class="nv">$CLUSTER</span><span class="w"> </span>--name<span class="w"> </span>pgs-load<span class="w"> </span>--size<span class="w"> </span>g-16vcpu-64gb<span class="w"> </span>--count<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span>--taint<span class="w"> </span><span class="nv">pgscale</span><span class="o">=</span>load:NoSchedule<span class="w"> </span>--label<span class="w"> </span><span class="nv">lane</span><span class="o">=</span><span class="nv">$LANE</span><span class="w"> </span>--tag<span class="w"> </span><span class="nv">$LANE</span><span class="w"> </span>-o<span class="w"> </span>json<span class="w"> </span>&gt;<span class="w"> </span><span class="nv">$RUN</span>/pool-load.json
+</code></pre></div>
+Wait for <code>RESTORE_DONE</code> in <code>$RUN/restore.log</code> and <code>$K -n pgscale get job restore</code> COMPLETIONS 1/1.</p>
+<h2 id="6-run-settings-vacuum-and-analyze">6. Run settings, vacuum and analyze<a class="headerlink" href="#6-run-settings-vacuum-and-analyze" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nv">$K</span><span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span><span class="nv">$RUN</span>/k8s/pg-run.yaml
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nv">$K</span><span class="w"> </span>-n<span class="w"> </span>pgscale<span class="w"> </span>rollout<span class="w"> </span>status<span class="w"> </span>statefulset/pg<span class="w"> </span>--timeout<span class="o">=</span>900s
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="nv">$K</span><span class="w"> </span>-n<span class="w"> </span>pgscale<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>pg-0<span class="w"> </span>--<span class="w"> </span>psql<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-d<span class="w"> </span>nightscout_compose_test<span class="w"> </span>-Atc<span class="w"> </span><span class="s2">"show wal_level; show shared_buffers; show track_io_timing; show shared_preload_libraries"</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># expect: replica / 16GB / on / pg_stat_statements</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="nb">time</span><span class="w"> </span><span class="nv">$K</span><span class="w"> </span>-n<span class="w"> </span>pgscale<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>pg-0<span class="w"> </span>--<span class="w"> </span>vacuumdb<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-d<span class="w"> </span>nightscout_compose_test<span class="w"> </span>-j<span class="w"> </span><span class="m">8</span><span class="w"> </span>-z<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-2
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="nv">$K</span><span class="w"> </span>-n<span class="w"> </span>pgscale<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>pg-0<span class="w"> </span>--<span class="w"> </span>psql<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-d<span class="w"> </span>nightscout_compose_test<span class="w"> </span>-Atc<span class="w"> </span><span class="s2">"select pg_database_size(current_database())"</span>
+</code></pre></div>
+<h2 id="7-points-about-76-min">7. Points (about 76 min)<a class="headerlink" href="#7-points-about-76-min" title="Permanent link">&para;</a></h2>
+<p><div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">until</span><span class="w"> </span><span class="nv">$K</span><span class="w"> </span>get<span class="w"> </span>nodes<span class="w"> </span>-l<span class="w"> </span>doks.digitalocean.com/node-pool<span class="o">=</span>pgs-load<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-q<span class="w"> </span><span class="s1">' Ready'</span><span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span>sleep<span class="w"> </span><span class="m">20</span><span class="p">;</span><span class="w"> </span><span class="k">done</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nv">$K</span><span class="w"> </span>apply<span class="w"> </span>-f<span class="w"> </span><span class="nv">$RUN</span>/k8s/driver.yaml
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="nv">$K</span><span class="w"> </span>-n<span class="w"> </span>pgscale<span class="w"> </span><span class="nb">wait</span><span class="w"> </span>--for<span class="o">=</span><span class="nv">condition</span><span class="o">=</span>Ready<span class="w"> </span>pod/driver<span class="w"> </span>--timeout<span class="o">=</span>900s
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="nv">$K</span><span class="w"> </span>-n<span class="w"> </span>pgscale<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>driver<span class="w"> </span>-c<span class="w"> </span>driver<span class="w"> </span>--<span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'sleep 90; cat /out/converge.json; cat /out/setup.json'</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="c1"># expect converge.json {"converged":true,...}; setup.json absentLogins [], "labelled":{"labels":16,"tenants":10000,...}</span>
+</code></pre></div>
+Points: p5k (5,000 tenants, 15 min incl. 3 min ramp), p10k (10,000, 38 min incl. ramp), p10k-x1.5 (18 min), 1 min
+apart. Every 10 minutes:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nv">$K</span><span class="w"> </span>-n<span class="w"> </span>pgscale<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>driver<span class="w"> </span>-c<span class="w"> </span>driver<span class="w"> </span>--<span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s1">'tail -1 /out/points.jsonl; tail -1 /out/driver-0.jsonl | cut -c1-400'</span>
+</code></pre></div>
+Done when <code>$K -n pgscale logs driver -c driver</code> shows <code>DRIVER_EXIT 0</code> (or another exit code: record it, go on to 8).</p>
+<h2 id="8-collect-before-teardown">8. Collect (before teardown)<a class="headerlink" href="#8-collect-before-teardown" title="Permanent link">&para;</a></h2>
+<p><div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nv">$K</span><span class="w"> </span>-n<span class="w"> </span>pgscale<span class="w"> </span>cp<span class="w"> </span>-c<span class="w"> </span>driver<span class="w"> </span>driver:/out<span class="w"> </span><span class="nv">$RUN</span>/out
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nv">$K</span><span class="w"> </span>-n<span class="w"> </span>pgscale<span class="w"> </span>cp<span class="w"> </span>pg-0:/var/lib/postgresql/data/pgscale<span class="w"> </span><span class="nv">$RUN</span>/pg
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="nv">$K</span><span class="w"> </span>-n<span class="w"> </span>pgscale<span class="w"> </span>cp<span class="w"> </span>pg-0:/var/lib/postgresql/data/pgscale/../pgscale/restore<span class="w"> </span><span class="nv">$RUN</span>/restore<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nv">$K</span><span class="w"> </span>-n<span class="w"> </span>pgscale<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>pg-0<span class="w"> </span>--<span class="w"> </span>tar<span class="w"> </span>-C<span class="w"> </span>/var/lib/postgresql/data/pgscale<span class="w"> </span>-cf<span class="w"> </span>-<span class="w"> </span>restore<span class="w"> </span><span class="p">|</span><span class="w"> </span>tar<span class="w"> </span>-C<span class="w"> </span><span class="nv">$RUN</span><span class="w"> </span>-xf<span class="w"> </span>-
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="nv">$K</span><span class="w"> </span>get<span class="w"> </span>nodes<span class="w"> </span>-l<span class="w"> </span><span class="nv">lane</span><span class="o">=</span><span class="nv">$LANE</span><span class="w"> </span>-o<span class="w"> </span>json<span class="w"> </span>&gt;<span class="w"> </span><span class="nv">$RUN</span>/nodes.json
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>cp<span class="w"> </span><span class="nv">$RUN</span>/pg/pgcpu.jsonl<span class="w"> </span><span class="nv">$RUN</span>/out/
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>python3<span class="w"> </span><span class="nv">$T</span>/report.py<span class="w"> </span><span class="nv">$RUN</span>/out<span class="w"> </span>--reference<span class="w"> </span>/mnt/data/nightscout-workspace/artifacts/pg-scale-20261203/mix-d-steady.json<span class="w"> </span>--json<span class="w"> </span><span class="nv">$RUN</span>/report.json<span class="w"> </span>&gt;<span class="w"> </span><span class="nv">$RUN</span>/report.txt
+</code></pre></div>
+<code>$RUN/restore/postgres-password</code> and <code>ns_api_pg</code> are secrets: <code>rm</code> them after collection.</p>
+<h2 id="9-11-reserved">9-11. (reserved)<a class="headerlink" href="#9-11-reserved" title="Permanent link">&para;</a></h2>
+<h2 id="12-teardown-and-verification">12. Teardown and verification<a class="headerlink" href="#12-teardown-and-verification" title="Permanent link">&para;</a></h2>
+<p><div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nv">$K</span><span class="w"> </span>delete<span class="w"> </span>ns<span class="w"> </span>pgscale<span class="w"> </span>--wait<span class="o">=</span><span class="nb">true</span><span class="w"> </span>--timeout<span class="o">=</span>600s
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="k">for</span><span class="w"> </span>p<span class="w"> </span><span class="k">in</span><span class="w"> </span>pgs-load<span class="w"> </span>pgs-pg<span class="p">;</span><span class="w"> </span><span class="k">do</span><span class="w"> </span><span class="nv">id</span><span class="o">=</span><span class="k">$(</span>doctl<span class="w"> </span>kubernetes<span class="w"> </span>cluster<span class="w"> </span>node-pool<span class="w"> </span>list<span class="w"> </span><span class="nv">$CLUSTER</span><span class="w"> </span>--format<span class="w"> </span>ID,Name<span class="w"> </span>--no-header<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span>-v<span class="w"> </span><span class="nv">p</span><span class="o">=</span><span class="nv">$p</span><span class="w"> </span><span class="s1">'$2==p{print $1}'</span><span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$id</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>doctl<span class="w"> </span>kubernetes<span class="w"> </span>cluster<span class="w"> </span>node-pool<span class="w"> </span>delete<span class="w"> </span><span class="nv">$CLUSTER</span><span class="w"> </span><span class="nv">$id</span><span class="w"> </span>--force<span class="p">;</span><span class="w"> </span><span class="k">done</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>date<span class="w"> </span>-u<span class="w"> </span>+%FT%TZ<span class="w"> </span>&gt;<span class="w"> </span><span class="nv">$RUN</span>/spend-end.txt
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>sleep<span class="w"> </span><span class="m">120</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>doctl<span class="w"> </span>kubernetes<span class="w"> </span>cluster<span class="w"> </span>node-pool<span class="w"> </span>list<span class="w"> </span><span class="nv">$CLUSTER</span><span class="w"> </span>--format<span class="w"> </span>Name<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span>pgs-<span class="w">    </span><span class="c1"># expect 0</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>doctl<span class="w"> </span>compute<span class="w"> </span>droplet<span class="w"> </span>list<span class="w"> </span>--format<span class="w"> </span>Name<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span>pgs-<span class="w">                          </span><span class="c1"># expect 0</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>doctl<span class="w"> </span>compute<span class="w"> </span>volume<span class="w"> </span>list<span class="w"> </span>--format<span class="w"> </span>Name,Size<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span>pvc-<span class="w">                      </span><span class="c1"># expect the baseline count</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>doctl<span class="w"> </span>compute<span class="w"> </span>snapshot<span class="w"> </span>list<span class="w"> </span>--resource<span class="w"> </span>volume<span class="w"> </span>--format<span class="w"> </span>Name<span class="w"> </span><span class="p">|</span><span class="w"> </span>wc<span class="w"> </span>-l<span class="w">              </span><span class="c1"># expect the baseline count</span>
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>doctl<span class="w"> </span>compute<span class="w"> </span>load-balancer<span class="w"> </span>list<span class="w"> </span>--format<span class="w"> </span>Name<span class="w"> </span><span class="p">|</span><span class="w"> </span>wc<span class="w"> </span>-l<span class="w">                           </span><span class="c1"># expect the baseline count (no Service of type LoadBalancer was made)</span>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="nv">$K</span><span class="w"> </span>get<span class="w"> </span>pv<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span>pgscale<span class="w">                                                      </span><span class="c1"># expect 0</span>
+<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>systemctl<span class="w"> </span>--user<span class="w"> </span>stop<span class="w"> </span>pgscale-hardstop.timer<span class="p">;</span><span class="w"> </span>rm<span class="w"> </span>-f<span class="w"> </span><span class="nv">$RUN</span>/.dockercfg.json
+</code></pre></div>
+A volume left (<code>pvc-...</code> that was not in the baseline): <code>doctl compute volume delete &lt;id&gt; --force</code>, then list again.</p>
+<h2 id="calibration-2a-workstation-reproduced-n--1">Calibration (2A, workstation, reproduced, n = 1)<a class="headerlink" href="#calibration-2a-workstation-reproduced-n--1" title="Permanent link">&para;</a></h2>
+<p>200-tenant r4 fixture (<code>fixture200</code>, 160 looping + 40 cgm-only, no deep slice) restored with <code>restore-local.sh</code> and run
+d's tool image, converged with <code>converge-db.cjs</code>, PostgreSQL 16.16 (run d's image) on cores 6-7 with scaled settings
+(shared_buffers 2GB), driver 2 workers, one point of 840 s (120 s ramp; window 660 s). Units 0 errors.</p>
+<ul>
+<li>Statements: 1,964 calls/s per 1k tenants against run d's 1,906 (ratio 1.03). Every replay class within 0.84-1.14 of
+  run d per 1k (realtime control/lookup 0.84, realtime transaction control 1.14, the rest 0.97-1.08). Of 107 fine
+  classes (role + statement text) above 0.5 calls/s per 1k, 85 are within 15 %, carrying 88 % of run d's calls.</li>
+<li>ms/call is lower than run d in most classes (exec 71 against 187 ms/s per 1k): a 200-tenant database on a
+  workstation core, sweeps replayed with the capture's tenant list, and rows a commission-local fixture lacks. It is a
+  shape check, not a cost prediction; 2B measures cost on the 10k fixture.</li>
+<li>Template fit: 98.8 % of run d's calls and 97.4 % of its exec time fall in classes the kinds reproduce; uncovered are
+  sealed device-status day reads, a large device-status read, vcpool and secret-audit writes (fit.json).</li>
+</ul>
+<p>Outputs (private): <code>/mnt/data/nightscout-workspace/artifacts/pg-scale-2a-20261203/calib/{report.txt,report.json,compare.json,out/}</code>.</p>
+<h2 id="cost-estimate-read-derived-prices-measured-by-doctl-compute-size-list-on-2026-12-03">Cost estimate (read-derived; prices measured by <code>doctl compute size list</code> on 2026-12-03)<a class="headerlink" href="#cost-estimate-read-derived-prices-measured-by-doctl-compute-size-list-on-2026-12-03" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>item</th>
+<th style="text-align: right;">hours</th>
+<th style="text-align: right;">rate</th>
+<th style="text-align: right;">cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PostgreSQL node <code>g-16vcpu-64gb</code> (pool 0.15 + pulls 0.1 + restore 1.5 + settings/vacuum 0.25 + points 1.3 + collect/teardown 0.2)</td>
+<td style="text-align: right;">3.5</td>
+<td style="text-align: right;">$0.75</td>
+<td style="text-align: right;">$2.63</td>
+</tr>
+<tr>
+<td>load node <code>g-16vcpu-64gb</code> (from 60 min into the restore to teardown)</td>
+<td style="text-align: right;">2.3</td>
+<td style="text-align: right;">$0.75</td>
+<td style="text-align: right;">$1.73</td>
+</tr>
+<tr>
+<td>volume 250 GiB do-block-storage ($0.10 per GiB-month)</td>
+<td style="text-align: right;">3.6</td>
+<td style="text-align: right;">$0.034</td>
+<td style="text-align: right;">$0.12</td>
+</tr>
+<tr>
+<td><strong>total</strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"><strong>$4.48</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Under the $6 ceiling with $1.52 margin (a restore 1 h longer adds $0.75). Registry storage for one ~4.6 GB fixture
+image and one tools image is inside the existing subscription (read-derived).</p>
+<h2 id="stop-rules">Stop rules<a class="headerlink" href="#stop-rules" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Any command or output not as written: stop, tear down (12), report. Do not edit manifests, settings or scripts.</li>
+<li>Spend: at any check, <code>(now - spend-start) x $1.50/h + $0.15 &gt;= $5.70</code> → tear down now, report what was measured.</li>
+<li>Restore: no <code>RESTORE_DONE</code> 2 h 30 min after <code>restore-start.txt</code>, or the Job fails → tear down, report.</li>
+<li>Driver: <code>CONVERGE_FAILED</code> in the driver log, <code>converge.json</code> without <code>"converged":true</code>, <code>setup.json</code> with <code>fatal</code> or
+   a non-empty <code>absentLogins</code>, or (first 10-minute check) errors in more than 1% of units in <code>driver-0.jsonl</code> → tear
+   down, report.</li>
+<li>A point that writes <code>stop-backlog</code> (queue above 50,000 units) is a measured miss: let the driver continue to the next
+   point, report it. Never rerun a point at more spend.</li>
+<li>The hard-stop timer (step 3) is never cancelled before step 12 completes.</li>
+<li>Nothing is pushed to Git; the outputs stay in <code>$RUN</code> (private).</li>
+</ol>
+<h2 id="outputs-for-2c">Outputs for 2C<a class="headerlink" href="#outputs-for-2c" title="Permanent link">&para;</a></h2>
+<p><code>$RUN/out/{points.jsonl,driver-*.jsonl,pgstats.jsonl,statements.jsonl,pgcpu.jsonl,setup.json,cpu-model.txt}</code>,
+<code>$RUN/pg/cpu-model.txt</code>, <code>$RUN/restore/{receipt.json,restore-seconds.txt,commission-seconds.txt}</code>, <code>$RUN/nodes.json</code>,
+<code>$RUN/report.{txt,json}</code>, spend start/end stamps, pool JSONs.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.indexes", "navigation.prune", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+  
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  
+
+  </body>
+</html>

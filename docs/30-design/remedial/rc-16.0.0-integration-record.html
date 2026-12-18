@@ -2263,6 +2263,8 @@
       
         
       
+        
+      
     
     
     
@@ -2319,6 +2321,8 @@
       
         
           
+        
+      
         
       
         
@@ -2461,6 +2465,8 @@
       
         
       
+        
+      
     
     
     
@@ -2513,6 +2519,34 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="alarm-silence-all-displays-proposal-2026-12-17.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Silence every display from a page that is not signed in — proposal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -2740,28 +2774,6 @@
       
         
           
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
         
       
         
@@ -4757,7 +4769,7 @@
 
 
 <h1 id="1600-integration-record">16.0.0 integration record<a class="headerlink" href="#1600-integration-record" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-24 at <code>3cb41d6bb</code>.</em></p>
+<p><em>Living document, last changed 2026-12-16 at <code>49a68ac9c</code>.</em></p>
 <p><em>Contributor-facing. Living record of how the cgm-remote-monitor 16.0.0 candidate is assembled and
 tested, in the form of the <a href="rc-15.0.9-integration-record.html">15.0.9 integration record</a>. Item state is
 in <code>queue/work-queue.yaml</code>; defect facts are in the <a href="nightscout-backfix-register.html">backfix register</a>;
@@ -6018,6 +6030,192 @@ against pre-merge <code>61eb3733</code> (exit 1), proving the known-negative con
 An ancestry gate measures inclusion, not immunity to a later revert.
 No multitenant role is enabled, and no release tag or release acceptance
 follows from this merge.</p>
+<h3 id="r23---security-and-backfix-bundles-before-merge-and-bf-245-2026-12-1516">R23 - security and backfix bundles before merge, and BF-245 (2026-12-15/16)<a class="headerlink" href="#r23---security-and-backfix-bundles-before-merge-and-bf-245-2026-12-1516" title="Permanent link">&para;</a></h3>
+<p><strong>Reproduced,</strong> MongoDB 8.0.34 in a dedicated container (<code>--ulimit nofile=64000:64000</code>), Node
+24.24.0 (official tarball, checksum checked), <code>npm test</code>:</p>
+<table>
+<thead>
+<tr>
+<th>tree</th>
+<th>what</th>
+<th>passing</th>
+<th>pending</th>
+<th>failing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cand/sec16</code> <code>0f58bc958</code></td>
+<td><code>dev</code> <code>b629f29da</code> + <code>fix/16-socket-auth</code> <code>23f9183c0</code>, <code>fix/16-query-limits</code> <code>eb7188dc4</code>, <code>fix/16-failed-writes</code> <code>773a8144c</code>, <code>fix/16-upload-limits</code> <code>945c50e82</code>, <code>fix/16-dataloader</code> <code>46120e0d7</code></td>
+<td>6606</td>
+<td>3</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>e2abf4019</code></td>
+<td>#8943's <code>058664be7</code> + BF-245 <code>9effc38f9</code> + test fix</td>
+<td>6454</td>
+<td>3</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>The first run on an earlier <code>cand/sec16</code> failed one case: a treatments and device-status DELETE
+change in <code>fix/16-failed-writes</code> replaced the BF-73 error shape (<code>tests/error-handler.test.js</code>); the
+commit was dropped before the PRs opened. The first run on <code>9effc38f9</code> failed one file:
+<code>tests/mongo-query-javascript.http.test.js</code> builds the profile router with its own parsers and lacked
+<code>uploadJsonParser</code>; <code>e2abf4019</code> supplies it. Red controls are in each PR body.</p>
+<p><strong>Read-derived:</strong> #8954, #8955, #8960 and #8943 passed their PR checks before merge; the CI's tier
+check caught four untiered test files on #8954 (fixed by <code>8745090c1</code> before merge). Merged heads
+differ from the trees above (<code>dev</code> merges, #8938, AndyLow91's ports), so these counts are not a
+run of <code>f3a36584d</code>. Queue gates for the merged items read <code>official/dev</code> ancestry and pass on
+<code>f3a36584d</code>; each fails against <code>583aedb8c</code>.</p>
+<h3 id="r24---request-shapes-and-query-injection-probes-2026-12-16">R24 - request shapes and query-injection probes (2026-12-16)<a class="headerlink" href="#r24---request-shapes-and-query-injection-probes-2026-12-16" title="Permanent link">&para;</a></h3>
+<p><strong>Reproduced,</strong> MongoDB 8.0 in a dedicated container (<code>--ulimit nofile=64000:64000</code>), Node 24.24.0,
+<code>npm test</code> on <code>4bb9d8be7</code> (#8968's head; its tree is the merge <code>277835e75</code>'s): 6628 passing, 3
+pending, 0 failing. The first run failed five cases, all expecting the old answers: four
+authorization-update cases pinned 500 (now 400, still checking that nothing is stored), and one
+write-intent parity case pinned the refusal's error name (the name was kept; the refusal carries
+status 400). The new integration file fails 8 of 8 on <code>f3a36584d</code>.</p>
+<p><strong>Lab probes</strong> (private; scripts, logs and the MongoDB command log stay outside Git, retained as
+<code>sec16/lab-alert190-PRIVATE</code>; synthetic data). A server in-process, every documented v1 and v3
+operation plus the socket:</p>
+<table>
+<thead>
+<tr>
+<th>probe</th>
+<th><code>v15.0.9</code> <code>c6a0d8ed</code></th>
+<th><code>dev</code> <code>f3a36584d</code></th>
+<th><code>4bb9d8be7</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>reserved object names in paths, queries, bodies and socket payloads (1724 requests): shared prototypes changed</td>
+<td>not run</td>
+<td>1 case (BF-260)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>same: answers of 500</td>
+<td>not run</td>
+<td>29</td>
+<td>8, all the Loop notification route on a site without Loop push, for any body</td>
+</tr>
+<tr>
+<td>query operators (<code>$where</code>, <code>$function</code>, <code>$accumulator</code>, <code>$expr</code> and others) in every read position: JavaScript run by MongoDB</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>operator objects in write positions (v1, v2, v3, socket): records changed or removed beyond the one named</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>Red controls: with the operator allowlist and the JavaScript refusal switched off on <code>v15.0.9</code>, 159
+commands carrying JavaScript ran; with the socket's <code>_id</code> check switched off on <code>dev</code>, one remove
+deleted every seeded record in each of five collections. The detector reads MongoDB's command log
+because the profiler does not record a command MongoDB refuses while parsing. With two guards off,
+<code>dev</code>'s filter conversion (<code>lib/server/storage-reads.js</code>) still refused JavaScript operators.
+CodeQL alerts #120 and #121 (<code>js/sql-injection</code>, <code>master</code>) are therefore not reachable on
+<code>v15.0.9</code> or <code>dev</code> (measured, not read).</p>
+<p><strong>Also measured:</strong> freezing <code>Object.prototype</code> after boot was tried as a class-wide guard and
+rejected: an ordinary upload carrying a <code>constructor</code> key stopped the server process, and 23 tests
+failed.</p>
+<h3 id="r25---v16-review-batch-8969-2026-12-16">R25 - v16 review batch #8969 (2026-12-16)<a class="headerlink" href="#r25---v16-review-batch-8969-2026-12-16" title="Permanent link">&para;</a></h3>
+<p><strong>Reproduced,</strong> MongoDB 8.0.34 in a dedicated container (<code>--ulimit nofile=64000:64000</code>), Node 24.24.0
+in a container (the host's 22.23.4 is below the floor and Nightscout refuses it), <code>npm test</code> on
+<code>d6f11efd0</code> (#8969's head: <code>dev</code> <code>e4debc4c8</code> plus the 17 PR heads and the two review fixes; its
+tree is the merge <code>168837929</code>'s): 6685 passing, 2 pending, 0 failing. <code>npm run lint</code>: 0 errors, the
+same 20 warnings as <code>dev</code>. Logs stay outside Git (scratch, not retained).</p>
+<p>Review fixes, each with its red control (restored after):</p>
+<table>
+<thead>
+<tr>
+<th>fix</th>
+<th>test</th>
+<th>red</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#8945 <code>a95737475</code>: after three loads invalidated by deletes, the window comes from the cache and the last attempt's Profile Switch and device changes are kept</td>
+<td><code>tests/dataloader.test.js</code>, unrelated deletes outlast the retries</td>
+<td>the previous fallback returns only the cached note; switch cleared</td>
+</tr>
+<tr>
+<td>#8942 <code>15975d9dd</code>: each generic <code>Storage Error</code> reply logs its cause</td>
+<td><code>tests/api.read-storage-failure.test.js</code>, 12 cases</td>
+<td>8 failing with the logging removed (the 8 replies)</td>
+</tr>
+</tbody>
+</table>
+<p>Targeted on <code>d6f11efd0</code>: the data loader, storage-failure, <code>write-intent.v1-collections</code> and
+<code>api.treatments-put-announce</code> files, 127 passing. <strong>Read-derived:</strong> #8969, #8945 and #8942 each
+passed 17 GitHub checks with 3 skipped (<code>gh pr checks</code>). The <code>BFQ-248</code> gate on <code>168837929</code> still
+fails its page-size-2 case (three records per stamp: 4/6 identities): a group larger than the page
+is flagged, not delivered.</p>
+<h3 id="r26---candidate-04b9e2cf4-2026-12-16">R26 - candidate 04b9e2cf4 (2026-12-16)<a class="headerlink" href="#r26---candidate-04b9e2cf4-2026-12-16" title="Permanent link">&para;</a></h3>
+<p><strong>Reproduced,</strong> MongoDB 8.0.34 in a dedicated container (<code>--ulimit nofile=64000:64000</code>), Node 24.24.0
+in a container, a detached worktree at <code>official/dev</code> <code>04b9e2cf478a556f74889567bacd80d0a0ae2075</code> with its own
+<code>npm ci</code>: <code>npm test</code> 6815 passing, 2 pending, 0 failing (exit 0, about 4 minutes); <code>npm run lint</code> 0
+errors, 20 warnings. The tree holds the 11 merges after <code>168837929</code> (#8970 to #8978, #8501, #8981).
+<strong>Read-derived:</strong> CodeQL passed on the push and pull-request runs (49881700677, 49881719386); the
+CI workflow runs (49881700678, 49881719465) were in progress when recorded. Not covered: the
+browser tier locally, live Pushover and APNs delivery, a two-process site with
+<code>ALARM_SNOOZE_SHARING=on</code>, external viewers behind a proxy with <code>SOCKET_ALLOWED_ORIGINS</code>, and the
+offline <code>scripts/treatment-history.js</code> repair. Logs stay outside Git (scratch, not retained).</p>
+<h3 id="r27---candidate-897934347-2026-12-16">R27 - candidate 897934347 (2026-12-16)<a class="headerlink" href="#r27---candidate-897934347-2026-12-16" title="Permanent link">&para;</a></h3>
+<p><strong>Reproduced,</strong> the same setup as R26 (MongoDB 8.0.34 container with a raised open-file limit, Node
+24.24.0 container, a detached worktree with its own <code>npm ci</code>). <code>npm test</code> on <code>913c12f2b</code> (#8982):
+6817 passing, 2 pending, 0 failing. Then on <code>8979343476cd337773caf41f7c3c262db125d86a</code> (#8983), after a
+fresh <code>npm ci</code> to rebuild the browser bundle and a dropped test database: 6822 passing, 2 pending,
+0 failing; <code>npm run lint</code> 0 errors, 20 warnings. <strong>Read-derived:</strong> CodeQL passed on both events of
+<code>897934347</code>; the CI workflow was running when recorded; both workflows passed on both events of
+<code>04b9e2cf4</code>. Not covered: as R26. Logs stay outside Git (scratch, not retained).</p>
+<h3 id="r28---candidate-285e944a8-2026-12-16">R28 - candidate 285e944a8 (2026-12-16)<a class="headerlink" href="#r28---candidate-285e944a8-2026-12-16" title="Permanent link">&para;</a></h3>
+<p><strong>Reproduced,</strong> the same setup as R27 (MongoDB 8.0.34 container with a raised open-file limit, Node
+24.24.0 container, a fresh detached worktree with its own <code>npm ci</code>). <code>npm test</code> on
+<code>285e944a88fd929d3e267e7569d1bb128f32e405</code> (#8984): 6826 passing, 2 pending, 0 failing; <code>npm run lint</code> 0
+errors, 20 warnings. <strong>Read-derived:</strong> CI on this commit failed on both events and every re-run
+before any test ran, at Docker Hub (<code>429 Too Many Requests: too many failed login attempts</code>) while
+building the MongoDB action and setting up Buildx; CodeQL passed. One earlier run of #8984's
+head <code>0969bc056</code> failed one test, <code>tests/views-equality.test.js</code> scenario <code>deviceAged</code> (two
+resident loads counted 141 and 140 treatments), in the unwired views harness outside #8984's
+files; its final head <code>b0baca471</code> passed. Not reproduced here. Not covered: as R26. Logs stay
+outside Git (scratch, not retained).</p>
+<h3 id="r29---candidate-7c1ba8c08-2026-12-16">R29 - candidate 7c1ba8c08 (2026-12-16)<a class="headerlink" href="#r29---candidate-7c1ba8c08-2026-12-16" title="Permanent link">&para;</a></h3>
+<p><strong>Reproduced,</strong> the same setup as R28 (MongoDB 8.0.34 container with a raised open-file limit, Node
+24.24.0 container, a fresh detached worktree with its own <code>npm ci</code>). <code>npm test</code> on
+<code>7c1ba8c08b2c15621cf2a0f4b7e0bf4f503d06dd</code> (#8988): 7013 passing, 2 pending, 0 failing; <code>npm run lint</code>
+0 errors, 20 warnings. The 187 more passing tests than R28 come with #8986 (display settings) and</p>
+<h1 id="8987-read-derived-ci-and-codeql-passed-on-the-push-and-pull-request-runs-49930099095">8987. <strong>Read-derived:</strong> CI and CodeQL passed on the push and pull-request runs (49930099095,<a class="headerlink" href="#8987-read-derived-ci-and-codeql-passed-on-the-push-and-pull-request-runs-49930099095" title="Permanent link">&para;</a></h1>
+<p>49930114772; 49930098921, 49930114937), and the push run published the <code>dev</code> image whose digests are
+in contents. The one failure between R28 and R29, the <code>859492980</code> push run (49926069078), stopped at
+the upgrade rehearsal's ECR Public image pull (<code>toomanyrequests: Rate exceeded</code>); #8988 removed that
+step from per-push and per-PR CI. Not covered: as R26. Logs stay outside Git (retained locally as
+<code>release-16/r29-7c1ba8c08</code>).</p>
+<h3 id="r30---image-and-database-rehearsal-on-7c1ba8c08-2026-12-17">R30 - image and database rehearsal on 7c1ba8c08 (2026-12-17)<a class="headerlink" href="#r30---image-and-database-rehearsal-on-7c1ba8c08-2026-12-17" title="Permanent link">&para;</a></h3>
+<p><strong>Reproduced, image (path item 4).</strong> <code>nightscout/cgm-remote-monitor:dev_7c1ba8c08…</code> pulled at index
+<code>sha256:2d6a2184…</code> (amd64 <code>sha256:8fc3a27a…</code>), matching contents; 263 MB. Started against its own
+MongoDB 8.0.40 container with <code>AUTH_DEFAULT_ROLES=denied</code>: authenticated <code>/api/v1/status.json</code> reports
+<code>16.0.0</code>; unauthenticated status, entries, treatments, profile, devicestatus and API v3 return 401; with
+the hashed secret the entries and treatments reads a report uses return the synthetic records; no stack
+trace in the log. <code>/report/</code> serves its page and bundles without credentials; its data is gated. Not
+covered: the report drawn in a browser, API v3 with a token.</p>
+<p><strong>Reproduced, database (path item 5, partial).</strong> <code>tools/rehearse-database-upgrade.py</code> by hand on
+<code>7c1ba8c08</code> (Node 24.24.0; the tool takes the <code>node</code> on PATH, and the app refuses Node 22.23.x):
+standalone 5.0.32 → 6.0.27 → 7.0.40 → 8.0.29, FCV raised at each stage; the candidate loads, reads
+3 entries, 3 treatments and 1 profile and writes back at each stage, with collection contents and
+indexes equal to the seed; the 5.0 backup restores on a fresh 5.0.32 and the final backup on a fresh
+8.0.29. Synthetic seed only. Not covered: an empty install, an app-only upgrade from the v15.0.9 image,
+application rollback to v15.0.9 on upgraded data, the Compose 5.0.32 → 6.0.27 step with the repository's
+compose file, replica sets, and data written by 15.0.9. Outputs stay outside Git (retained locally as
+<code>release-16/item4-image-7c1ba8c08</code> and <code>release-16/item5-rehearsal-7c1ba8c08</code>).</p>
 <p><a id="known-test-defects-on-dev"></a></p>
 <h2 id="test-defects-observed-on-the-recorded-builds">Test defects observed on the recorded builds<a class="headerlink" href="#test-defects-observed-on-the-recorded-builds" title="Permanent link">&para;</a></h2>
 <table>

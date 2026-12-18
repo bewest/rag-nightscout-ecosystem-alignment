@@ -1665,6 +1665,8 @@
       
         
       
+        
+      
     
     
     
@@ -1749,6 +1751,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1801,6 +1807,66 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../capacity-model/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    capacity-model/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
               
             
               
@@ -2077,7 +2143,7 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_9_6" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_9_7" checked>
         
           
           <div class="md-nav__link md-nav__container">
@@ -2099,14 +2165,14 @@
             </a>
             
               
-              <label class="md-nav__link md-nav__link--active" for="__nav_8_9_6" id="__nav_8_9_6_label" tabindex="0">
+              <label class="md-nav__link md-nav__link--active" for="__nav_8_9_7" id="__nav_8_9_7_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_8_9_6_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_8_9_6">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_8_9_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8_9_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2421,6 +2487,66 @@
     
   
     nrg-resolution-poc/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../pg-replay/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pg-replay/
   
 
     
@@ -4075,7 +4201,7 @@
 
 
 <h1 id="joined-m7-capacity-adapter">Joined M7 capacity adapter<a class="headerlink" href="#joined-m7-capacity-adapter" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-29 at <code>3ec768859</code>.</em></p>
+<p><em>Living document, last changed 2026-12-08 at <code>0c3d71c12</code>.</em></p>
 <p>This prepares the <strong>next</strong> measurement; it does not establish a capacity result.
 The prior capacity record and authorization/allocation profiles retain their own
 source scope. No prior working-tree lib mount or bootstrap patch is reused here.
@@ -4241,19 +4367,23 @@ Select a changed concurrency only when preparing a new coordinator-adopted run.<
 The lab client provisions through the private admin API and primes through DATA APIs. The harness reads
 its private <code>primer/tenants.json</code> and exchanges DATA tokens before starting k6.</p>
 <p>Set <code>prepare.fixture</code> to <code>reuse</code> (and optionally <code>prepare.fixture-seed</code> to a seed name) to start from
-a cold fixture found by key (<code>fixture_catalog.py</code>: tenant count, seed name, core migrations tree,
-application and PostgreSQL image ids, input transport, populated history and, for a K-bound transport,
-<code>static-workers</code>). On a catalog hit the runner restores that copy of PostgreSQL, Vault, private
+a cold fixture found by key (<code>fixture_catalog.py</code>: what the stored data is, namely tenant count, seed name,
+PostgreSQL major version, input transport, populated history and, for a K-bound transport,
+<code>static-workers</code>; never the application image). Whether a copy can serve the candidate image is decided by
+starting it: <code>migrate up</code> against the copy's applied-migrations record, then readiness. A <code>migrate up</code>
+refusal (<code>MIG_UNKNOWN</code>, <code>MIG_DRIFT</code>, <code>MIG_HISTORY</code> in the deploy log) is recorded against that image, the run
+ends <code>M7_FIXTURE_REFUSED:&lt;code&gt;</code>, its directory is set aside as <code>DIRECTORY-refused</code> and the run goes again once, now
+a miss that builds fresh and replaces the copy. On a catalog hit the runner restores that copy of PostgreSQL, Vault, private
 settings and primer state into the fresh Compose project. On a miss it first builds the fixture in a
 sibling point <code>DIRECTORY-seed</code>: an ordinary deploy (bootstrap, roles, provision, prime) without
 traffic, <code>adapter.py fixture-capture</code> (stop the project, deployment <code>fixture.js snapshot</code> into the
 catalog directory), cleanup, register. <code>runner.py fixture-build CONFIG DIRECTORY</code> builds and
 registers ahead of time. The point records the lookup in <code>fixture-key.json</code> and the restore in
 <code>fixture-restore.json</code>. A hand-named <code>prepare.fixture-snapshot</code> is refused. Vary the workload or
-viewers in each run; a different population or image is a different key.</p>
+viewers in each run; a different population is a different key.</p>
 <h2 id="instrument">Instrument<a class="headerlink" href="#instrument" title="Permanent link">&para;</a></h2>
 <p>The run records the alignment commit and candidate image identities. Compose and Kubernetes execute
-the same <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/4eefa11fed41e8e929a833b0d422dd3b17b06c4b/tools/mt-bench/m7-joined/joined-probe.cjs">joined probe</a> with their respective SQL transports.
+the same <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/deb9cf981f00e9eecc49d734812b2dcd6efa2765/tools/mt-bench/m7-joined/joined-probe.cjs">joined probe</a> with their respective SQL transports.
 The existing <code>capacity/k6/workload.js</code> supplies seven client shapes: CGM
 entry and Loop devicestatus uploaders, AAPS-style v3 treatments, and follower
 entry/devicestatus/treatment/status reads. The generated workload records two explicit adaptations: current deterministic
@@ -4452,7 +4582,7 @@ callback values needed to identify its strict-predicate rejection.</p>
 <p>Focused offline controls (no SQL/runtime execution):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>node<span class="w"> </span>tools/mt-bench/m7-joined/completed-oracle-control.cjs
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>node<span class="w"> </span>tools/mt-bench/m7-joined/completed-oracle-v2-control.cjs
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>node<span class="w"> </span>--test<span class="w"> </span>tools/mt-bench/m7-joined/native-observation.test.cjs<span class="w"> </span>tools/mt-bench/m7-joined/client-delivery.test.cjs
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>node<span class="w"> </span>--test<span class="w"> </span>tools/mt-bench/m7-joined/client-delivery.test.cjs
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nb">cd</span><span class="w"> </span>tools/mt-bench/m7-joined
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>python3<span class="w"> </span>-B<span class="w"> </span>-m<span class="w"> </span>unittest<span class="w"> </span>test_cost_companion<span class="w"> </span>test_realtime_costs<span class="w"> </span>test_pgstream_sample
 </code></pre></div>
@@ -4787,7 +4917,7 @@ an earlier point whose control was not run.</p>
 <p>New deployment pins that contain <code>platform-startup.js</code> require an explicit
 <code>--tenant-readiness serve</code> or <code>--tenant-readiness all</code>. The resolved configuration,
 diagnostic receipt and frozen serving environments carry that selection. The
-<code>platform-verify</code> job calls the private admin API after commission and before API
+<code>platform-verify</code> job calls the private admin API after provision and before API
 launch. Its process receives no database or Vault credential. Older deployment
 pins keep their original stage sequence.</p>
 <p><code>deployment-stages.json</code> records each entry before effects and its elapsed time,

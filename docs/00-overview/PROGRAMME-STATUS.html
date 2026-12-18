@@ -2392,8 +2392,8 @@
 
 
 <h1 id="programme-status--cgm-remote-monitor">Programme status — cgm-remote-monitor<a class="headerlink" href="#programme-status--cgm-remote-monitor" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-29 at <code>a5be51474</code>.</em></p>
-<p><em>Contributor guide, updated 2026-11-24. The release contents identify the single-tenant candidate on
+<p><em>Living document, last changed 2026-12-17 at <code>be44900b4</code>.</em></p>
+<p><em>Contributor guide, updated 2026-12-18. The release contents identify the single-tenant candidate on
 <code>official/dev</code>. The tenancy execution log records the separate multitenant candidates. Tables on
 this page come from the <a href="../../queue/index.html">work queue</a>.</em></p>
 <h2 id="the-three-horizons">The three horizons<a class="headerlink" href="#the-three-horizons" title="Permanent link">&para;</a></h2>
@@ -2408,7 +2408,7 @@ this page come from the <a href="../../queue/index.html">work queue</a>.</em></p
 <tbody>
 <tr>
 <td>Single-tenant release</td>
-<td>16.0.0 is the closing candidate on <code>official/dev</code>. The modernization train has merged. #8907 makes Modern the default theme and preserves saved choices. The releaser still needs evidence tied to the final build.</td>
+<td>The 16.0.0 candidate named in the release records is <code>official/dev</code> <code>7c1ba8c08</code> (2026-12-16), feature freeze in force; the maintainer admitted the display settings (#8986). Full suite on <code>7c1ba8c08</code> 7013/2/0 (R29; a <code>7c1ba8c08</code> figure only); CI and the <code>dev</code> image passed there. <code>official/dev</code> has since moved to <code>85ae1bf4d</code> (2026-12-18) with 13 first-parent merges (#8996, #8997, #8916, #8999, #9000, #8990, #8917, #9001, #9004, #9002, #8897, #9006, #9007), not yet measured; the <a href="../../releases/cgm-remote-monitor-16.0.0/contents.html">contents</a> lists them. The upgrade guide and changelog still describe the theme default before #8986 (path item 5a). The <a href="../../releases/cgm-remote-monitor-16.0.0/path-to-tag.html">path to the tag</a> lists the twelve critical-path checks (extended CI, security sign-off, image digests, database and rollback rehearsal, live alarms, uploaders, access, reports, hosting, canary, merge and publish), the stretch items and what waits for 16.1.0.</td>
 <td><a href="../../releases/cgm-remote-monitor-16.0.0/contents.html">16.0.0 contents</a> · <a href="../../releases/cgm-remote-monitor-16.0.0/testing-notes.html">testing notes</a></td>
 </tr>
 <tr>
@@ -2418,8 +2418,8 @@ this page come from the <a href="../../queue/index.html">work queue</a>.</em></p
 </tr>
 <tr>
 <td>Multitenant development</td>
-<td>The candidate uses writer-driven clinical updates. The execution log records nominal load, connector delivery and recovery by source, deployment and workload. Multitenant roles are outside the 16.0.0 release.</td>
-<td><a href="../30-design/tenancy/decisions-in-force.html">Decisions in force</a> · <a href="../30-design/tenancy/execution-log.html">execution log</a> · <a href="../30-design/tenancy/multitenant-delivery-dashboard.html">delivery dashboard</a></td>
+<td>The work is a stack of GitHub PRs, #8995: #8824 → #8989 → #8991 → #8992 → #8993 → #8994 (#8990 merged to <code>dev</code>). #8994 was measured at <code>fca0d0f1a</code>: full suite exit 0, kind C5(1) PASS, Gate 1 111/114 with the 3 profile <code>mills</code> differences dispositioned. Its head <code>5e4019ebf</code> is 30 commits later and not yet measured. A paid 24 h soak is running on <code>420f91b11</code> with deploy <code>8bfd04e</code>. The decision of 2026-12-17 (option A, <code>b69536e018</code>) is that the stock core image runs every serving process; the order is STOCK-SERVING-DEPLOY, then the prepaid 200-tenant shake-out, then the paid 3k confirm. Multitenant roles are outside the 16.0.0 release.</td>
+<td><a href="../30-design/tenancy/contracts.html">Component contracts</a> · <a href="../30-design/tenancy/decisions-in-force.html">decisions in force</a> · <a href="../30-design/tenancy/execution-log.html">execution log</a></td>
 </tr>
 </tbody>
 </table>
@@ -2439,9 +2439,9 @@ this page come from the <a href="../../queue/index.html">work queue</a>.</em></p
 <tr>
 <td><strong>Remedial</strong></td>
 <td><code>phase0</code>, <code>register-open</code>, <code>docs-truth</code></td>
-<td style="text-align: right;">213</td>
-<td style="text-align: right;">42</td>
-<td style="text-align: right;">8</td>
+<td style="text-align: right;">223</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">7</td>
 </tr>
 <tr>
 <td><strong>Modernization</strong></td>
@@ -2453,16 +2453,16 @@ this page come from the <a href="../../queue/index.html">work queue</a>.</em></p
 <tr>
 <td><strong>Multitenant</strong></td>
 <td><code>tenancy</code>, <code>platform</code></td>
-<td style="text-align: right;">172</td>
-<td style="text-align: right;">40</td>
-<td style="text-align: right;">25</td>
+<td style="text-align: right;">181</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">3</td>
 </tr>
 <tr>
 <td></td>
 <td><strong>total</strong></td>
-<td style="text-align: right;"><strong>442</strong></td>
-<td style="text-align: right;"><strong>90</strong></td>
-<td style="text-align: right;"><strong>35</strong></td>
+<td style="text-align: right;"><strong>461</strong></td>
+<td style="text-align: right;"><strong>86</strong></td>
+<td style="text-align: right;"><strong>12</strong></td>
 </tr>
 </tbody>
 </table>
@@ -2497,9 +2497,34 @@ cover several defect IDs. The affected versions and evidence are in the
 <td>The readable-by-world warning, the careportal role, and the two settings behind both (BF-7</td>
 </tr>
 <tr>
+<td><code>ADV-DDATA-SCOPE</code></td>
+<td><code>merged-upstream</code></td>
+<td>adv/ddata-1600 - /api/v2/ddata withholds collections the caller cannot read (BF-253, GHSA-</td>
+</tr>
+<tr>
+<td><code>ADV-PUSHOVER-LOGS</code></td>
+<td><code>merged-upstream</code></td>
+<td>adv/l5-1600 - Pushover receipts and recipient keys kept out of server logs (BF-254, GHSA-q</td>
+</tr>
+<tr>
 <td><code>ADV-RETRO</code></td>
 <td><code>released</code></td>
 <td>GHSA-gjhc - loadRetro serves devicestatus to any socket (BF-79)</td>
+</tr>
+<tr>
+<td><code>ADV-SOCKET-AUTHORITY</code></td>
+<td><code>merged-upstream</code></td>
+<td>adv/l2-1600 - sockets act on current permission; close at exp and on revocation (BF-252, G</td>
+</tr>
+<tr>
+<td><code>ADV-SOCKET-READONLY</code></td>
+<td><code>merged-upstream</code></td>
+<td>adv/qc7h-1600 - socket update, unset and remove honour the read-only flag (BF-250, GHSA-qc</td>
+</tr>
+<tr>
+<td><code>ADV-STATUS-SECRETS</code></td>
+<td><code>merged-upstream</code></td>
+<td>adv/secrets-1600 - websocket status filters settings as REST does (BF-251, GHSA-9f89, GHSA</td>
 </tr>
 <tr>
 <td><code>ADV-XSS-META</code></td>
@@ -2703,7 +2728,7 @@ cover several defect IDs. The affected versions and evidence are in the
 </tr>
 <tr>
 <td><code>BFQ-161</code></td>
-<td><code>blocked</code></td>
+<td><code>merged-upstream</code></td>
 <td>BF-161 - braces 3.0.3 (direct dependency) is inside a stack-exhaustion advisory with no fi</td>
 </tr>
 <tr>
@@ -2923,43 +2948,63 @@ cover several defect IDs. The affected versions and evidence are in the
 </tr>
 <tr>
 <td><code>BFQ-241</code></td>
-<td><code>ready-to-push</code></td>
+<td><code>merged-upstream</code></td>
 <td>BF-241 - one upload limit, UPLOAD_BODY_LIMIT, for entries, treatments and device status</td>
 </tr>
 <tr>
 <td><code>BFQ-242</code></td>
-<td><code>not-started</code></td>
+<td><code>merged-upstream</code></td>
 <td>BF-242 - notifications router parsers cap activity and food uploads at 100 KB</td>
 </tr>
 <tr>
 <td><code>BFQ-243</code></td>
-<td><code>not-started</code></td>
+<td><code>merged-upstream</code></td>
 <td>BF-243 - with SECURE_CSP=true the CSP report parser refuses API uploads over 100 KB</td>
 </tr>
 <tr>
 <td><code>BFQ-244</code></td>
-<td><code>not-started</code></td>
+<td><code>merged-upstream</code></td>
 <td>BF-244 - API v3 answers 500 for oversized or malformed request bodies</td>
 </tr>
 <tr>
 <td><code>BFQ-245</code></td>
-<td><code>blocked</code></td>
+<td><code>merged-upstream</code></td>
 <td>BF-245 - profile and food uploads capped at 1 MB; bring them under UPLOAD_BODY_LIMIT</td>
 </tr>
 <tr>
 <td><code>BFQ-246</code></td>
-<td><code>ready-to-push</code></td>
+<td><code>merged-upstream</code></td>
 <td>BF-246 - linear mergeProcessSort in the shared dataloader (16.0.0)</td>
 </tr>
 <tr>
 <td><code>BFQ-247</code></td>
-<td><code>in-progress</code></td>
+<td><code>merged-upstream</code></td>
 <td>BF-247 - preserve treatment history across parallel read orders</td>
 </tr>
 <tr>
 <td><code>BFQ-248</code></td>
-<td><code>gate-not-met</code></td>
+<td><code>merged-upstream</code></td>
 <td>BF-248 - API v3 history continuation keeps records that share the page boundary's stamp</td>
+</tr>
+<tr>
+<td><code>BFQ-258</code></td>
+<td><code>merged-upstream</code></td>
+<td>BF-258 - a secret or token that is not text is a failed sign-in, not a thrown exception</td>
+</tr>
+<tr>
+<td><code>BFQ-259</code></td>
+<td><code>merged-upstream</code></td>
+<td>BF-259 - authorization.resolve without a client address calls back only when given a callb</td>
+</tr>
+<tr>
+<td><code>BFQ-260</code></td>
+<td><code>merged-upstream</code></td>
+<td>BF-260 - reserved object names in request input never reach a property assignment; wrongly</td>
+</tr>
+<tr>
+<td><code>BFQ-261</code></td>
+<td><code>ready-to-push</code></td>
+<td>BF-261 - the Docker image's browser bundle is built for the supported-browser list</td>
 </tr>
 <tr>
 <td><code>BFQ-40</code></td>
@@ -2998,7 +3043,7 @@ cover several defect IDs. The affected versions and evidence are in the
 </tr>
 <tr>
 <td><code>BFQ-72</code></td>
-<td><code>blocked</code></td>
+<td><code>merged-upstream</code></td>
 <td>BF-72 - an unauthenticated $regex can spend minutes of database CPU</td>
 </tr>
 <tr>
@@ -3060,6 +3105,11 @@ cover several defect IDs. The affected versions and evidence are in the
 <td><code>BFQ-MINIMED</code></td>
 <td><code>not-started</code></td>
 <td>BF-44, BF-45, BF-85 - MiniMed ingestion divergences and the CareLink zero reading</td>
+</tr>
+<tr>
+<td><code>CONVERGE-RULES</code></td>
+<td><code>done</code></td>
+<td>Storage backend rules converge: failed activity DELETE answered, only stored writes announ</td>
 </tr>
 <tr>
 <td><code>RT-PR-8815</code></td>
@@ -3133,37 +3183,37 @@ An item marked <code>in-flight-upstream</code> has been handed to upstream. An i
 </tr>
 <tr>
 <td><code>register-open</code></td>
-<td>32</td>
-<td>5</td>
+<td>29</td>
+<td>4</td>
+<td>1</td>
 <td>2</td>
 <td>3</td>
-<td>6</td>
 <td></td>
-<td>56</td>
+<td>74</td>
 <td>58</td>
 <td>5</td>
-<td></td>
+<td>1</td>
 <td></td>
 <td>5</td>
 <td></td>
-<td><strong>172</strong></td>
+<td><strong>182</strong></td>
 </tr>
 <tr>
 <td><code>tenancy</code></td>
-<td>32</td>
-<td>33</td>
+<td>31</td>
+<td>26</td>
 <td></td>
-<td></td>
+<td>1</td>
 <td>6</td>
-<td>23</td>
+<td></td>
 <td>6</td>
 <td></td>
 <td></td>
 <td>10</td>
 <td>1</td>
-<td>16</td>
+<td>55</td>
 <td>7</td>
-<td><strong>134</strong></td>
+<td><strong>143</strong></td>
 </tr>
 <tr>
 <td><code>docs-truth</code></td>
@@ -3238,18 +3288,18 @@ or release image. The release record identifies the tag available to operators.<
 <tbody>
 <tr>
 <td>Maintainer</td>
-<td style="text-align: right;">401</td>
-<td style="text-align: right;">91%</td>
+<td style="text-align: right;">412</td>
+<td style="text-align: right;">89%</td>
+</tr>
+<tr>
+<td>Maintainer + a second human</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">4%</td>
 </tr>
 <tr>
 <td>SECURITY reviewer</td>
 <td style="text-align: right;">17</td>
 <td style="text-align: right;">4%</td>
-</tr>
-<tr>
-<td>Maintainer + a second human</td>
-<td style="text-align: right;">10</td>
-<td style="text-align: right;">2%</td>
 </tr>
 <tr>
 <td>SAFETY reviewer</td>
@@ -3273,7 +3323,7 @@ or release image. The release record identifies the tag available to operators.<
 </tr>
 <tr>
 <td><strong>total</strong></td>
-<td style="text-align: right;"><strong>442</strong></td>
+<td style="text-align: right;"><strong>461</strong></td>
 <td style="text-align: right;"></td>
 </tr>
 </tbody>
@@ -3293,7 +3343,7 @@ For the gate and source evidence behind an individual review, start with
 describe how evidence is retained.</p>
 <!-- BEGIN GENERATED: provenance -->
 
-<p><em>Generated from <code>queue/work-queue.yaml</code> by <code>tools/queue/emit_views.py</code>. Manifest <code>measured_at</code> </em><em>2026-09-27</em><em>, against cgm-remote-monitor-official <code>7000eb18</code> and this repository at <code>18cdcce0</code>. Every state above is a </em><em>claim</em><em> about what the gates will say &mdash; <code>make queue-status</code> is the measurement.</em></p>
+<p><em>Generated from <code>queue/work-queue.yaml</code> by <code>tools/queue/emit_views.py</code>. Manifest <code>measured_at</code> </em><em>2026-12-18</em><em>, against cgm-remote-monitor-official <code>85ae1bf4d</code> and this repository at <code>0e45ffe0</code>. Every state above is a </em><em>claim</em><em> about what the gates will say &mdash; <code>make queue-status</code> is the measurement.</em></p>
 <!-- END GENERATED: provenance -->
 
 

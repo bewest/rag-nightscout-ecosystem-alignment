@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/30-design/tenancy/runtime-topology.html">
       
       
-        <link rel="prev" href="index.html">
+        <link rel="prev" href="decisions-in-force.html">
       
       
         <link rel="next" href="sql-and-migration-architecture.html">
@@ -2263,6 +2263,8 @@
       
         
       
+        
+      
     
     
     
@@ -2387,6 +2389,8 @@
       
         
       
+        
+      
     
     
     
@@ -2443,6 +2447,8 @@
       
         
           
+        
+      
         
       
         
@@ -2593,28 +2599,6 @@
       
         
       
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
     
     
     
@@ -2667,6 +2651,62 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="contracts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant component contracts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="decisions-in-force.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant decisions in force
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -2747,6 +2787,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#from-an-upload-to-a-follower" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From an upload to a follower
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#logical-rest-cohesion-and-worker-placement" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2776,6 +2827,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Scale envelopes and fleet planning">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#planning-a-change-to-replica-counts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Planning a change to replica counts
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -3041,90 +3109,6 @@
   
   
     <li class="md-nav__item">
-      <a href="multitenant-delivery-dashboard.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Multitenant delivery dashboard
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="multitenant-delivery-roadmap.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Multitenant delivery roadmap
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="multitenant-integration-batching-plan-2026-11-06.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Multitenant integration batching plan
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="production-critical-path.html" class="md-nav__link">
         
   
@@ -3160,7 +3144,7 @@
   <span class="md-ellipsis">
     
   
-    Private API composition, deployment bindings and fixed-roster scaling
+    Private endpoints and API scaling
   
 
     
@@ -3237,90 +3221,6 @@
   
   
     <li class="md-nav__item">
-      <a href="bounded-work-brief-2026-11-24.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Bounded work: what each operation should cost, and what changes
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="candidate-5-nominal-run-plan-2026-11-24.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Planning the next nominal multitenant run
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="capacity-question-map.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Capacity question map
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="claimed-public-names-and-deploy-companion-2026-11-09.html" class="md-nav__link">
         
   
@@ -3329,34 +3229,6 @@
     
   
     Claimed public names, the alias registry and the deploy companion: scope split and line of sight
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="contracts.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Multitenant component contracts
   
 
     
@@ -3405,14 +3277,14 @@
   
   
     <li class="md-nav__item">
-      <a href="decisions-in-force.html" class="md-nav__link">
+      <a href="cut-plan.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Multitenant decisions in force
+    Cut plan: the PR series from the multitenant pile to official/dev
   
 
     
@@ -3489,14 +3361,14 @@
   
   
     <li class="md-nav__item">
-      <a href="evaluator-scaling-options-2026-11-19.html" class="md-nav__link">
+      <a href="execution-log.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Evaluator scaling options
+    Multitenant execution log
   
 
     
@@ -3517,14 +3389,14 @@
   
   
     <li class="md-nav__item">
-      <a href="execution-log.html" class="md-nav__link">
+      <a href="exit-ratification-2026-12-14.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Multitenant execution log
+    E6 ratification packet: open items in C1–C8 at the frozen candidate
   
 
     
@@ -3573,34 +3445,6 @@
   
   
     <li class="md-nav__item">
-      <a href="k1-capacity-test-plan-2026-11-19.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Proposed K=1 capacity study
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="legacy-migration-roadmap-2026-11-27.html" class="md-nav__link">
         
   
@@ -3629,42 +3473,14 @@
   
   
     <li class="md-nav__item">
-      <a href="m4-client-binary-lab-packet-2026-11-06.html" class="md-nav__link">
+      <a href="multitenant-pr-mt-2026-12-17-DRAFT-body.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    M4 existing-client surface: client-binary lab packet
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="multitenant-rest-api-delivery-plan-2026-11-04.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Multitenant REST v1–v3: design and parallel implementation plan
+    multitenant pr mt 2026 12 17 DRAFT body
   
 
     
@@ -3853,14 +3669,14 @@
   
   
     <li class="md-nav__item">
-      <a href="reports-survey-2026-11-24.html" class="md-nav__link">
+      <a href="resource-model.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Reports and statistics survey, for storage tiers and a per-tenant-day summary row
+    Multitenant resource model: sizing and cost from the 3k, 5k and 10k runs
   
 
     
@@ -3881,98 +3697,14 @@
   
   
     <li class="md-nav__item">
-      <a href="storage-boundary-alternatives.html" class="md-nav__link">
+      <a href="stock-image-boundary-question-2026-12-18.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Which tenant boundary buys smaller clinical storage?
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="storage-layout-proposal-2026-11-23.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Multitenant clinical storage layout: proposal
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="storage-tiering-proposal-2026-11-24.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Multitenant clinical storage by age: brief and proposal
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="storage-volume-from-scratch-brief-2026-11-25.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Multitenant storage volume: would we build it the same way again?
+    Decision question: what the stock image must run before the multitenant merge (2026-12-18)
   
 
     
@@ -4093,64 +3825,6 @@
   
 
       </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    
-    
-      
-        
-          
-        
-      
-    
-    
-    
-      
-      
-    
-    
-      
-        
-        
-      
-    
-    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
-      
-        
-  
-  
-  
-    <a href="diagrams/index.html" class="md-nav__link">
-      
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    diagrams/
-  
-
-    
-  </span>
-  
-  
-
-      
-        <span class="md-nav__icon md-icon"></span>
-      
-    </a>
-  
-
-      
     </li>
   
 
@@ -6040,6 +5714,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#from-an-upload-to-a-follower" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From an upload to a follower
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#logical-rest-cohesion-and-worker-placement" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6069,6 +5754,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Scale envelopes and fleet planning">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#planning-a-change-to-replica-counts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Planning a change to replica counts
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -6112,55 +5814,87 @@
 
 
 <h1 id="multitenant-runtime-topology">Multitenant runtime topology<a class="headerlink" href="#multitenant-runtime-topology" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-24 at <code>7b8bfd465</code>.</em></p>
-<p>Candidate 5 uses a stateless API tier, tenant-partitioned evaluators and tenant-partitioned realtime processes. PostgreSQL holds the clinical data, pending work and completed output. The edge sends a tenant's sockets to its realtime owner. The <a href="evaluator-realtime-communication.html#from-a-write-to-a-viewer">write-to-viewer diagram</a> shows where writes commit and where latency is measured.</p>
+<p><em>Living document, last changed 2026-12-17 at <code>be44900b4</code>.</em></p>
+<p><em>Living contributor and operator reference. The <a href="contracts.html">component contracts</a> define the design. <a href="../../00-overview/PROGRAMME-STATUS.html">Programme status</a> tracks qualification and release scope.</em></p>
+<p>A family running a single Nightscout site keeps its MongoDB store and its in-process display and alarm runtime. Multitenant mode lets many sites share API processes, workers and a PostgreSQL primary. Each site still has its own identity, credentials, records, settings and alarms. The modes share Nightscout handlers and clinical plugins. Compatibility follows the operations clients send and the results they rely on. <a href="single-and-multitenant-architecture.html#the-two-executable-paths">Mode comparison</a> · <a href="contracts.html#c4-record-identity-writes">C4(3–8), client writes and reads</a></p>
 <h2 id="component-inventory-and-operator-topic-readiness">Component inventory and operator-topic readiness<a class="headerlink" href="#component-inventory-and-operator-topic-readiness" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Component</th>
-<th>Responsibility</th>
+<th>Owns</th>
+<th>When its work grows</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>API</td>
-<td>Serves REST v1/v2/v3, checks current tenant authority and commits clinical writes. Equivalent replicas scale behind a service.</td>
+<td>Public API</td>
+<td>REST version adapters, current tenant authorization and clinical commits. Forwards post-commit hints to the tenant's workers.</td>
+<td>Requests, batch size and concurrent database work. Any equivalent replica can take a request.</td>
 </tr>
 <tr>
 <td>Evaluator</td>
-<td>Owns its tenants' clinical windows and due work. Reads current state, evaluates shared plugins, commits completed output and wakes realtime.</td>
+<td>Assigned tenants' clinical windows, pending and time-driven work, completed outputs and durable alarm requests.</td>
+<td>Active writes, due evaluations and the resident set on the busiest slice.</td>
 </tr>
 <tr>
 <td>Realtime</td>
-<td>Owns live sockets for its assigned tenants. Sends authorized frames and storage events, and forwards mutations to API.</td>
+<td>Assigned tenants' sockets, authorized display windows and deltas, storage events and alarm handoff to viewers. Forwards socket writes and acknowledgements to the API.</td>
+<td>Watched tenants, reads per write and connected sockets.</td>
 </tr>
 <tr>
-<td>vcpool</td>
-<td>Runs tenant connector actors with scoped credentials. Ingests through the clinical API.</td>
+<td>Connector pool</td>
+<td>Tenant-scoped actors that acquire upstream data and upload through the clinical API.</td>
+<td>Configured sources, polling frequency and upstream quotas.</td>
 </tr>
 <tr>
-<td>Tenant-admin and admin</td>
-<td>Tenant management has a separate owner audience. The private operator surface handles provisioning and lifecycle operations.</td>
+<td>Tenant-admin</td>
+<td>Authenticated, tenant-bound owner management on a separate listener.</td>
+<td>Owner operations.</td>
 </tr>
 <tr>
-<td>Edge and backing services</td>
-<td>The deployment owns public routes, private reachability, the PostgreSQL primary, secrets delivery and identity-provider bindings.</td>
+<td>Private admin and maintenance</td>
+<td>Operator provisioning, suspend, restore and delete.</td>
+<td>The selected operation, its retained history and its recovery requirements.</td>
+</tr>
+<tr>
+<td>Page server (<code>ui</code>)</td>
+<td>Each tenant host's browser pages, bundle, static files and translations, rendered from core's own assets.</td>
+<td>Page loads; the pages then talk to the API and realtime.</td>
+</tr>
+<tr>
+<td>Socket edge (<code>socket-edge</code>)</td>
+<td>Routes a tenant's socket to the realtime slice that owns it, using the same slice mapping as realtime, including during a restart.</td>
+<td>Connected and reconnecting sockets.</td>
 </tr>
 </tbody>
 </table>
-<p>The registry binds public names to durable tenant identities. Data requests, management operations and operator calls retain their own listeners and authority. The platform applies migrations before serving. A serving process checks schema readiness. <a href="deployment-bindings-and-public-names.html">Deployment bindings</a> · <a href="multitenancy-decisions.html#platform-verification-removal">Startup decision</a></p>
+<p>The stock core image runs every serving role above as <code>nightscout multitenant &lt;role&gt;</code>, applies the migrations and supplies the migration loader's default. The deployment supplies configuration, public routes and the edge, private reachability, the PostgreSQL primary, credentials, and a tooling image built from the stock image for provisioning and lab jobs. <a href="contracts.html#c7-12-serving-image">C7(12) serving image</a> The registry resolves public names to stable tenant identities. Serving roles check their own dependencies before they become ready. Cold tenant state warms with bounded concurrency. <a href="contracts.html#c2-evaluator-realtime">C2(1–8)</a> · <a href="contracts.html#c6-isolation">C6(1–7)</a> · <a href="decisions-in-force.html#roles-listeners-and-horizontal-shape">Roles and listeners</a></p>
+<h2 id="from-an-upload-to-a-follower">From an upload to a follower<a class="headerlink" href="#from-an-upload-to-a-follower" title="Permanent link">&para;</a></h2>
+<p><strong>Current contract, including the round-5 delivery changes.</strong> A successful API transaction stores the records, advances the tenant's write clock and marks evaluator work pending. The clock orders changes for v3 history. Event time still describes when the reading or treatment occurred. The pending mark lets the evaluator recover work if a wake-up is lost. <a href="contracts.html#c2-evaluator-realtime">C2(1–3)</a> · <a href="contracts.html#c4-record-identity-writes">C4(5–6)</a></p>
+<div class="highlight"><pre><span></span><code>API commits records, history clock and pending work
+  ├─ wake evaluator → read pending work → commit result and next due time
+  │                                         └─ eligible alarm → notification handoff
+  └─ wake realtime  → read committed window changes → frame to authorized socket
+
+REST follower polls → API reads authorized output available at request time
+</code></pre></div>
+<p>The evaluator catches missed wake-ups by sweeping pending work. Realtime coalesces hints per tenant (250 ms wait, five-second maximum), reads the committed window and checks periodically for missed changes. A polling follower can read fresh data even when a socket misses its frame. From acceptance, allow 120 seconds for durable evaluation and independently for each enabled follower path. Observe socket receipt, eligible alarm delivery or provider handoff, and the availability of fresh authorized REST output. Caller polling intervals and onward provider delivery add separate delays. <a href="evaluator-realtime-communication.html">Communication and recovery</a> · <a href="contracts.html#c2-evaluator-realtime">C2(5–10)</a> · <a href="contracts.html#c5-capacity-latency">C5(1)</a></p>
+<p>For a restore, maintenance suspends and drains the affected tenant. The database generation check fences old operations and workers rebuild their windows before serving the new generation. See <a href="../../../site/pages/multitenant-database-design.html">database ownership and restore</a> and the <a href="operations-runbook.html">operator runbook</a> for the sequence and precautions.</p>
 <h2 id="logical-rest-cohesion-and-worker-placement">Logical REST cohesion and worker placement<a class="headerlink" href="#logical-rest-cohesion-and-worker-placement" title="Permanent link">&para;</a></h2>
-<p>REST versions are adapters within a logical API service. A request can go to any equivalent replica. Evaluator and realtime have different work to distribute, so each has its own replica count (K). On Kubernetes, API uses a Deployment and evaluator and realtime use StatefulSets. For each role the Pod ordinal selects its tenant hash slice. Realtime routing uses the same assignment at the edge. A change to K requires a planned restart. <a href="multitenancy-decisions.html#static-hash-ownership">Static hash ownership</a> · <a href="multitenancy-decisions.html#statefulset-ordinal-scaling">Ordinal binding</a> · <a href="multitenancy-decisions.html#evaluator-k-bound">Deployment bounds</a></p>
+<p>A Service can balance REST requests among equivalent API pods. A socket must reach the realtime process that owns its tenant. The edge and the worker therefore use the same static tenant-to-slice mapping. Each evaluator or realtime StatefulSet ordinal owns one slice for its role. The two roles have independent slice counts (K). A newly provisioned tenant maps to an existing slice. Changing K requires a planned restart and matching routes. The API uses a RollingUpdate Deployment with a disruption budget and a bounded drain on SIGTERM. <a href="contracts.html#c2-evaluator-realtime">C2(1)</a> · <a href="contracts.html#c5-capacity-latency">C5(3,6)</a> · <a href="deployment-bindings-and-public-names.html#what-a-kubernetes-binding-must-preserve">Deployment binding</a></p>
 <h2 id="evaluator-inspection-and-workload-ownership">Evaluator inspection and workload ownership<a class="headerlink" href="#evaluator-inspection-and-workload-ownership" title="Permanent link">&para;</a></h2>
-<p>An evaluator owns each assigned tenant's work even when that tenant has no socket. Readiness measures whether a role can serve. Pending work, completed output and the time since an accepted input measure tenant progress. Realtime loads a tenant when it has a connection. vcpool sizes outbound work against upstream quotas. <a href="multitenancy-decisions.html#stateful-evaluator-resident-window">Resident windows</a> · <a href="multitenancy-decisions.html#realtime-connection-driven">Connection-driven realtime</a> · <a href="multitenancy-decisions.html#vcpool-egress-capacity">Connector capacity</a></p>
+<p>Readiness says whether the role can serve. A tenant's pending work, completed versions and time since acceptance show whether it is making progress. The evaluator also processes tenants without sockets. Realtime loads a tenant's display window when it gains a viewer. Both read clinical rows with a tenant binding. A role-scoped policy permits trusted evaluator discovery across specified operational tables under a role-scoped policy. Checkpoint updates remain limited to the granted columns and matched tenant. <a href="contracts.html#c2-evaluator-realtime">C2(2,5,7,10)</a> · <a href="contracts.html#c6-isolation">C6(3)</a> · <a href="contracts.html#c8-evaluator-memory">C8(1–5)</a></p>
 <h2 id="scale-envelopes-and-fleet-planning">Scale envelopes and fleet planning<a class="headerlink" href="#scale-envelopes-and-fleet-planning" title="Permanent link">&para;</a></h2>
-<p>The nominal deployment places one vertically sized PostgreSQL primary on its own node. Evaluators scale by adding slices and reducing the cost of a cycle. Size them from measured density, ordinary write-to-output latency and recovery after a planned restart. The local kind experiment and the paid cluster use different placements and workloads. Multiple independent databases and tenant moves between them remain deferred fleet options. <a href="multitenancy-decisions.html#one-large-postgresql-primary">Primary placement</a> · <a href="multitenancy-decisions.html#evaluator-capacity-headroom">Evaluator headroom</a> · <a href="execution-log.html#candidate-5-qualification-and-nominal-discovery">Measured candidate scope</a></p>
+<p>Plan one vertically sized PostgreSQL primary on its own node. Budget every replica's bounded connection pools, fixed side connections, transient clients and reserves. Fit evaluator and realtime requests and K to the planned workload, both T1 stages and restart recovery. Assess deeper history, follower mix and the busiest slice when transferring a fit to a different deployment. Fleet placement across databases remains a separate design question. <a href="contracts.html#c5-capacity-latency">C5(2–6,8)</a> · <a href="production-critical-path.html#what-blocks-the-path-and-what-closes-it">Production criteria</a></p>
+<h3 id="planning-a-change-to-replica-counts">Planning a change to replica counts<a class="headerlink" href="#planning-a-change-to-replica-counts" title="Permanent link">&para;</a></h3>
+<p>Suppose viewers are getting frames late while recent REST reads are fast. Trace one accepted write to the socket and compare frame lag by realtime slice with evaluator completion lag. If a realtime slice exhausts its CPU building windows, another API pod consumes more database connections and leaves the same worker serving those viewers. The deployment choices are to give realtime more CPU or to increase its K at a planned restart. For the latter, match the edge routes to the new owners, budget their database connections, and account for sockets reconnecting to cold windows. A ready pod can take traffic while tenant windows warm with bounded concurrency. Pace the rollout by that warm-up time and spread retries with jitter. <a href="contracts.html#c2-evaluator-realtime">C2(5–7)</a> · <a href="contracts.html#c5-capacity-latency">C5(2,3,6)</a> · <a href="contracts.html#c7-round-process">C7(9)</a></p>
+<p>Kubernetes supplies placement, endpoint updates, workload replacement and scheduled jobs. PostgreSQL supplies transactions, row policies and locks. Nightscout resolves tenant authority and worker ownership, checks the restore generation, and observes delivery at the follower. Use those boundaries to predict what a change will affect. Measure the uncertain parts on the selected workload. <a href="decisions-in-force.html#deployment-repository-and-kubernetes">Deployment decisions</a> · <a href="contracts.html#c6-isolation">C6(2–5)</a> · <a href="contracts.html#c7-round-process">C7(3)</a></p>
 <p><a id="work-needed-to-reach-the-target"></a></p>
 <h2 id="qualification-and-delivery-boundaries">Qualification and delivery boundaries<a class="headerlink" href="#qualification-and-delivery-boundaries" title="Permanent link">&para;</a></h2>
-<p>A functional test qualifies the named source and binding. Admission also depends on the selected workload, current authority, storage and clinical outcomes, and recovery on that deployment. <a href="production-critical-path.html">Production criteria</a> · <a href="multitenant-delivery-roadmap.html">Milestone roadmap</a></p>
+<p>Functional acceptance applies to the source, workload and binding actually exercised. Use the <a href="production-critical-path.html">production criteria</a> to plan the measurements and <a href="../../00-overview/PROGRAMME-STATUS.html">programme status</a> for current qualification.</p>
 <h2 id="read-the-diagrams">Read the diagrams<a class="headerlink" href="#read-the-diagrams" title="Permanent link">&para;</a></h2>
-<p>The <a href="diagrams/index.html">tenancy topology plates</a> preserve the accepted one-host Compose reference, private-listener composition and former pgstream topology. Their filenames and source pins identify the original measurements. The <a href="../../archive/tenancy/pgstream-topology-2026-11-16.html">archived topology guide</a> explains each plate and the fleet proposals of that period.</p>
+<p>The <a href="../../archive/tenancy/diagrams/index.html">tenancy topology plates</a> preserve the accepted one-host Compose reference, private-listener composition and former pgstream topology. Their filenames and source pins identify the original measurements. The <a href="../../archive/tenancy/pgstream-topology-2026-11-16.html">archived topology guide</a> explains each plate and the fleet proposals of that period.</p>
 <p>Sections in the captured guide:</p>
 <ul>
 <li><a id="runtime-topology-zones-components-and-private-apis"></a><a href="../../archive/tenancy/pgstream-topology-2026-11-16.html#runtime-topology-zones-components-and-private-apis">Runtime topology: zones, components and private APIs</a></li>

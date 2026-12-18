@@ -1667,6 +1667,8 @@
       
         
       
+        
+      
     
     
     
@@ -2112,6 +2114,64 @@
     
   
     d6-native-discriminators/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../display-settings/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    display-settings/
   
 
     
@@ -2925,7 +2985,7 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_8_22" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_8_23" checked>
         
           
           <div class="md-nav__link md-nav__container">
@@ -2948,8 +3008,8 @@
             
           </div>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_8_8_22_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_8_8_22">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_8_8_23_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8_8_23">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3874,6 +3934,10 @@
       
         
           
+        
+      
+        
+      
         
       
         
@@ -5179,9 +5243,9 @@
 
 
 <h1 id="populated-recovery-early-source-only-proof">Populated recovery: early source-only proof<a class="headerlink" href="#populated-recovery-early-source-only-proof" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-06 at <code>38ce43d52</code>.</em></p>
+<p><em>Living document, last changed 2026-12-17 at <code>be44900b4</code>.</em></p>
 <p>Contributor-facing research instrument, 2026-11-06. This is the early Batch C
-assumption check from the <a href="../../../docs/30-design/tenancy/multitenant-integration-batching-plan-2026-11-06.html#5-current-completion-schedule-adopted-2026-11-06">completion plan</a>.
+assumption check from the <a href="../../../docs/archive/tenancy/multitenant-integration-batching-plan-2026-11-06.html#5-current-completion-schedule-adopted-2026-11-06">completion plan</a>.
 It requires actual CRM modules by an explicit worktree path. It opens no database,
 network listener, Docker service or secrets provider and implements no backup tool.
 Its injected target records importer callbacks; it is not a simulated PG adapter.</p>
@@ -5220,7 +5284,7 @@ that historical export path must be located and reconciled before using it as an
 instrument for current implementation acceptance. It has no import counterpart
 in the execution plan. No replacement export service is invented here.</p>
 <h2 id="synthetic-fixture-and-criterion-to-artifact-specification">Synthetic fixture and criterion-to-artifact specification<a class="headerlink" href="#synthetic-fixture-and-criterion-to-artifact-specification" title="Permanent link">&para;</a></h2>
-<p><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/4eefa11fed41e8e929a833b0d422dd3b17b06c4b/tools/lab/populated-recovery-proof/fixture.json">fixture.json</a> is a research test vector, not an adopted backup format.
+<p><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/deb9cf981f00e9eecc49d734812b2dcd6efa2765/tools/lab/populated-recovery-proof/fixture.json">fixture.json</a> is a research test vector, not an adopted backup format.
 It has two synthetic tenants and a populated typed row set plus an API-supported
 subset. JSONB logical object equality ignores object member order; missing/null
 remain distinct, array order and values remain exact. Equal-time rows do not imply
@@ -5377,7 +5441,7 @@ restore, cross-store consistency, permanent deletion, live-write snapshot behavi
 upgrade/rollback, resource/egress/performance and final assembled M6 V&amp;V remain
 <strong>UNMEASURED</strong>.</p>
 <h2 id="captured-local-result-2026-11-06">Captured local result (2026-11-06)<a class="headerlink" href="#captured-local-result-2026-11-06" title="Permanent link">&para;</a></h2>
-<p><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/4eefa11fed41e8e929a833b0d422dd3b17b06c4b/tools/lab/populated-recovery-proof/results/2026-11-06/positive.json">Results</a> use actual CRM
+<p><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/deb9cf981f00e9eecc49d734812b2dcd6efa2765/tools/lab/populated-recovery-proof/results/2026-11-06/positive.json">Results</a> use actual CRM
 <code>65bb8456618df9816106692a32f0dd5c76e216d1</code>: source-only positive <strong>10 passing,
 0 failing</strong>; altered snapshot <strong>9/1</strong>, wrong tenant <strong>8/2</strong>, missing key reference
 <strong>9/1</strong>, partial candidate <strong>8/2</strong>; restored <strong>10/0</strong>. Every red is an assertion

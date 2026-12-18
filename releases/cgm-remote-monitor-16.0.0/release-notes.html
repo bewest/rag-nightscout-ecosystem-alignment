@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://bewest.github.io/rag-nightscout-ecosystem-alignment/releases/cgm-remote-monitor-16.0.0/release-notes.html">
       
       
-        <link rel="prev" href="decisions.html">
+        <link rel="prev" href="path-to-tag.html">
       
       
         <link rel="next" href="testing-notes.html">
@@ -920,6 +920,8 @@
       
         
       
+        
+      
     
     
     
@@ -1062,6 +1064,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="path-to-tag.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cgm-remote-monitor 16.0.0 — path to the tag
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -1163,6 +1193,28 @@
     <span class="md-ellipsis">
       
         Record identity is clearer, but not identical to 15.0.9
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#uploads-searches-and-live-connections-have-new-limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Uploads, searches and live connections have new limits
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#aaps-meals-and-other-fixes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AAPS meals and other fixes
       
     </span>
   </a>
@@ -2360,6 +2412,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#uploads-searches-and-live-connections-have-new-limits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Uploads, searches and live connections have new limits
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#aaps-meals-and-other-fixes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AAPS meals and other fixes
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2433,11 +2507,11 @@
 
 
 <h1 id="nightscout-1600---release-notes-draft">Nightscout 16.0.0 - release notes (DRAFT)<a class="headerlink" href="#nightscout-1600---release-notes-draft" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-24 at <code>06d3e9fa5</code>.</em></p>
-<p><strong>Draft for maintainer review, 2026-11-24.</strong> The single-tenant 16.0.0
-candidate is <code>79144cbd0</code> on <code>dev</code>. The published release is <strong>v15.0.9</strong>.
-Private security integration, final acceptance and staging review remain open.
-<a href="contents.html#closing-candidate-2026-11-24">Candidate and staging evidence</a></p>
+<p><em>Living document, last changed 2026-12-16 at <code>fa2bee44d</code>.</em></p>
+<p><strong>Draft for maintainer review, 2026-12-16.</strong> The single-tenant 16.0.0
+candidate is <code>7c1ba8c08</code> on <code>dev</code>. The published release is <strong>v15.0.9</strong>.
+The security fixes are merged on <code>dev</code>; final acceptance and staging review remain open.
+<a href="contents.html#candidate">Candidate and what merged into it</a></p>
 <p>Nightscout 16 modernizes both the backend and frontend: shared storage and write
 contracts, more consistent record identity and re-send handling, refreshed
 runtime dependencies and browser bundles, and a responsive dashboard. It also includes reporting, notification and interoperability fixes.
@@ -2455,16 +2529,22 @@ record. Final notes must be reconciled against the actual release tree, not
 assumed complete from this draft.</p>
 <h2 id="read-this-before-upgrading">Read this before upgrading<a class="headerlink" href="#read-this-before-upgrading" title="Permanent link">&para;</a></h2>
 <h3 id="runtime-and-installation-changes-can-stop-your-site-starting">Runtime and installation changes can stop your site starting<a class="headerlink" href="#runtime-and-installation-changes-can-stop-your-site-starting" title="Permanent link">&para;</a></h3>
-<p>Node must satisfy <code>^22.23.4 || ^24.22.1 || &gt;=26.12.1</code>. This does not mean every
-version newer than 22.23.4 is accepted: Node 23, 25 and earlier 26 versions are
-outside that range. The image uses Node 24.22.1.</p>
+<p>Node must satisfy <code>^22.24.0 || ^24.24.0 || &gt;=26.15.0</code>, raised for the December
+Node.js security releases. This does not mean every version newer than 22.24.0 is
+accepted: Node 23, 25 and earlier 26 versions are outside that range. The image
+uses Node 24.24.0; a Docker site needs the rebuilt image, and a source install
+needs a supported Node before upgrading.</p>
 <p>MongoDB 5.0 through 8.0 is the supported/tested range. Driver 7 can start on
-4.4, but 4.4 is unsupported and untested. MongoDB 3.6, 4.0 and 4.2 no longer
+4.4, but 4.4 is unsupported and untested; the identifier index is built so it
+no longer conflicts with API v3's index there. MongoDB 3.6, 4.0 and 4.2 no longer
 serve data; the boot error page names the version and minimum.
 Compose changes its default from MongoDB 5.0.32 to 6.0.27: follow the upstream
 <a href="https://github.com/nightscout/cgm-remote-monitor/blob/79144cbd006e1137bd776ffd56560debdf880e81/docs/runtime-upgrade.md">runtime upgrade guide</a>,
 including database upgrade steps and backup/restore, rather than treating it
-as an ordinary image-only update.</p>
+as an ordinary image-only update. The v16 upgrade checklist
+(<code>docs/upgrade-to-v16.md</code> in the release) separates an app-only upgrade, which
+keeps your current database image, from the database step, and describes
+rollback.</p>
 <p>The legacy built-in Dexcom Share and MiniMed CareLink bridges are removed.
 Leftover bridge settings stop the site with a page naming replacements.
 Dexcom Share is supported through Nightscout Connect; confirm your source's
@@ -2481,6 +2561,15 @@ and text: "No Insulin", "Pod Expired" and Medtronic "Signal Loss" now alarm,
 which they never did. Warn people receiving notifications before upgrading;
 verify delivery, acknowledgement, cancellation and alarm settings on your setup.
 Do not infer phone delivery from a passing automated test.</p>
+<p>Snoozing a high alarm no longer silences a low alarm, and the other way round,
+on the dashboard, the server and push notifications. A snooze cannot be longer
+than the time configured for that alarm. A dashboard that can only snooze
+itself says so, because other devices may still sound. After upgrading,
+snooze a high, then check a low still sounds, and the reverse. A pump suspension or
+an urgent stale-data alert is now sent even when the pump reports no battery
+or reservoir level; before, that notification could be dropped. Sites that run
+more than one Nightscout process can share snoozes between them with
+<code>ALARM_SNOOZE_SHARING=on</code> on every process; it is off unless you turn it on.</p>
 <p>The Bolus Wizard Preview and Careportal Bolus Wizard correct mixed display/profile
 unit handling, and the calculator uses the profile selected by its caller.
 Zero temporary basals, cancels and zero amounts are retained by the corrected
@@ -2489,6 +2578,13 @@ including targets uploaded with mmol/L labels. These fixes can change stored
 or displayed results; review the <a href="testing-notes.html">testing guide</a> for your
 units and connected apps. This is not advice about insulin dosing; discuss
 questions about therapy with your care team.</p>
+<p>The IOB and COB pills change how they treat missing and old values. A pump
+that reports zero insulin on board now shows 0, where 15.0.9 could show the
+bolus estimate or nothing. A value measured more than 30 minutes ago is no
+longer shown as current, even inside a fresh upload, and a COB pill with no
+current value is hidden instead of keeping its last number. Each tooltip shows
+how old the value is. After upgrading, compare the pills with the looping app
+during a gap in uploads.</p>
 <h3 id="record-identity-is-clearer-but-not-identical-to-1509">Record identity is clearer, but not identical to 15.0.9<a class="headerlink" href="#record-identity-is-clearer-but-not-identical-to-1509" title="Permanent link">&para;</a></h3>
 <p>Re-sends recognized by identity normally replace the live stored record:
 omitted fields can be removed. Explicit edits and API v1/in-process entries have
@@ -2502,6 +2598,73 @@ Back up first and rehearse rollback on a disposable deployment.</p>
 <a href="../../docs/10-domain/nightscout-v16-ecosystem-deep-dive.html#compatibility-without-synchronized-client-releases">compatibility boundaries</a>
 before choosing non-default write settings. There is no single setting that
 restores every 15.0.9 behavior.</p>
+<h3 id="uploads-searches-and-live-connections-have-new-limits">Uploads, searches and live connections have new limits<a class="headerlink" href="#uploads-searches-and-live-connections-have-new-limits" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Upload size.</strong> One setting, <code>UPLOAD_BODY_LIMIT</code> (default <code>50mb</code>, at most
+  <code>1gb</code>), now sets the largest glucose, treatment, device-status, profile and
+  food upload. Device status, profile and food were limited to 1 MB, so a large
+  Loop batch could be refused. Activity and food uploads over 100 KB, and any
+  upload over 100 KB on a site with <code>SECURE_CSP=true</code>, are accepted again. A
+  value Nightscout cannot read logs a warning and keeps <code>50mb</code>. Do not set it
+  below what your uploaders send. A reverse proxy or host may have its own limit.</li>
+<li><strong>Searches.</strong> A search pattern over 512 characters is refused (HTTP 400). A
+  search that takes longer than 5 seconds is stopped and answers HTTP 503
+  "Query took too long" (<code>MONGO_USER_REGEX_MAX_TIME_MS</code> changes the time). A
+  <code>/times</code> or <code>/slice</code> pattern nested more than 10 levels is refused. Ordinary
+  searches, including the documented one-day queries, are unaffected. Search
+  patterns that could run slowly are now refused by default (HTTP 400);
+  <code>QUERY_REGEX_REFUSE_UNSAFE=false</code> turns that check off for the whole site. For a
+  case-insensitive API v1 filter, write a character class such as <code>[SM]+</code>
+  rather than <code>(S|M)+</code>. API v3 pattern searches work only on the documented text
+  fields of each collection; <code>API3_REGEX_EXTRA_FIELDS</code> adds your own fields.</li>
+<li><strong>Live connections follow the current token.</strong> When a token or role is
+  removed, or a token expires, a live connection loses access within 30 seconds.
+  The web page reconnects by itself with its renewed token. <strong>If you revoke or
+  rotate a token, any follower app or display using it stops updating:</strong> check
+  that everyone who relies on alarms or a follower view has a working token
+  after you change one.</li>
+<li><strong>Live updates come only from the site's own address.</strong> A browser page
+  served from another address, such as a separate viewer site, no longer gets
+  live updates unless that exact address is listed in <code>SOCKET_ALLOWED_ORIGINS</code>.
+  The site's own dashboard keeps its live updates behind an HTTPS proxy that
+  changes the host name, in current browsers, even when the proxy does not
+  forward the public host name. A plain-HTTP site behind such a proxy still
+  needs the proxy to forward it. Phone apps are not affected. <strong>A viewer that stops updating also stops alarming:</strong>
+  open each external viewer after upgrading and confirm a new reading arrives.</li>
+<li><strong>Less is sent where it is not needed.</strong> The live status no longer includes
+  settings marked secret, matching <code>/api/v1/status</code>. <code>/api/v2/ddata/at</code> returns
+  only the data the token may read. Pushover log lines no longer show receipts or
+  recipient keys. Records an app marked read-only cannot be changed or removed
+  over a live connection.</li>
+<li><strong>Sign-in.</strong> A password or token sent in an unexpected form is refused as a
+  failed sign-in. A request that repeats the token in its address, or sends
+  several, is refused.</li>
+<li><strong>Status requests are limited.</strong> <code>/api/v1/status</code> (in every format) now
+  answers at most 600 requests a minute from one address, per Nightscout
+  process; beyond that it answers HTTP 429 and says when to retry. Uploads,
+  live updates and other API calls are not limited. <code>STATUS_REQUEST_LIMIT</code>
+  changes the number. <strong>If your site is behind a proxy, check <code>TRUST_PROXY</code>
+  first:</strong> if Nightscout sees every visitor as the proxy's address, they all
+  share one limit, and displays or follower apps that check status may stop
+  updating for up to a minute.</li>
+<li><strong>Malformed requests.</strong> Some requests that caused a server error (HTTP 500)
+  now answer HTTP 400 with the reason, for example an unsupported sort order, a
+  record field whose name starts with <code>$</code>, several records sent where one is
+  expected, or an invalid field in a <code>/times</code> or <code>/slice</code> search. API v3
+  answers HTTP 400 for malformed JSON and 413 for an upload over the size
+  limit. Apps that send ordinary uploads and searches see no change.</li>
+<li><strong>Storage failures are reported.</strong> When the database fails, food, profile
+  and activity reads and deletes answer HTTP 500 instead of an empty success,
+  and the cause is written to the server log. A treatment write that failed is
+  no longer shown on open pages and follower displays as if it were saved.</li>
+</ul>
+<h3 id="aaps-meals-and-other-fixes">AAPS meals and other fixes<a class="headerlink" href="#aaps-meals-and-other-fixes" title="Permanent link">&para;</a></h3>
+<p>Separate insulin and carbohydrate entries that AAPS uploads for the same moment
+without client IDs stay separate records. An upload Nightscout cannot match to
+one record is refused with HTTP 400 and an admin notice ("Meal upload needs
+review") instead of overwriting a record; check the notice if AAPS reports an
+upload error after upgrading. <a href="https://github.com/nightscout/cgm-remote-monitor/pull/8938">AAPS meal changes</a>
+Nightscout finds its translation files whatever folder it is started from.</p>
 <h2 id="fixes-and-optional-improvements">Fixes and optional improvements<a class="headerlink" href="#fixes-and-optional-improvements" title="Permanent link">&para;</a></h2>
 <p>The merged work fixes report counting and daylight-saving handling, dose-label
 rounding, notification/live-update behavior and late or duplicate Pushover
@@ -2512,12 +2675,40 @@ validated clinical PGR thresholds"; PGR is a research metric and the numerical
 checks "do not constitute third-party clinical validation". It is a report
 figure, not a treatment recommendation; talk to the care team before acting on it.</p>
 <h3 id="dashboard-and-reports">Dashboard and reports<a class="headerlink" href="#dashboard-and-reports" title="Permanent link">&para;</a></h3>
-<p>Modern is the default dashboard when the site has no configured theme and
-the browser has no saved choice. Existing server settings and saved browser
-choices still apply. Choose <strong>Classic</strong> in Settings for the previous default
-appearance, or set <code>THEME=default</code> for the site. Resetting browser preferences
-returns to the site's configured theme. <code>SHOW_SECONDS</code> remains optional.</p>
+<p>Three display settings choose how the dashboard looks. None of them changes
+thresholds, units, alarms, alarm sounds, calculations or permissions.</p>
 <ul>
+<li><strong><code>THEME</code></strong> (default <code>immersive</code>): <strong>Immersive</strong> is the responsive dashboard
+  with every reading coloured by its range. <strong>Reserved</strong> is the same dashboard
+  with grey readings; colour appears only when something needs attention (an
+  alarm, a warning or urgent value, stale data). Reserved is not a quieter alarm
+  mode. <strong>2014</strong> is the original Classic page as 15.0.9 drew it.</li>
+<li><strong><code>PALETTE</code></strong> (new, default <code>standard</code>): <code>standard</code> (green, yellow, red),
+  <code>blue-orange</code> (easier to tell apart with red-green colour blindness),
+  <code>high-contrast</code> (for low vision) or <code>teal-violet</code> (easier to tell apart with
+  blue-yellow colour blindness). It applies under every theme and in reports.
+  Urgent readings also carry a ring, so urgent never depends on colour alone.</li>
+<li><strong><code>READINGS</code></strong> (new, default <code>dots</code>): readings drawn as <code>dots</code>, a <code>line</code>
+  through every reading, or <code>both</code>. The 2014 page always draws dots.</li>
+</ul>
+<p><strong>What existing sites notice:</strong> <code>THEME=default</code>, <code>colors</code> or no theme shows the
+immersive dashboard; set <code>THEME=2014</code> (or <code>classic</code>) for the original page.
+<code>THEME=colorblindfriendly</code> becomes immersive with the blue-orange palette, so
+in-range readings that were grey are blue. The finger-stick check marker is no
+longer always red: grey under Reserved and 2014, coloured by its range under
+Immersive. A choice saved in the browser still takes precedence; <strong>Reset, and
+use defaults</strong> returns to the site's settings. <code>SHOW_SECONDS</code> remains optional.</p>
+<ul>
+<li>Distribution shows Below, In Range and Above totals for the selected range,
+  counted before rounding so they add up. The default 70–180 mg/dL range now
+  counts 180 as in range; a custom range still puts its upper limit in High.</li>
+<li>Editing a treatment from a report, or in Classic or Modern, keeps its
+  glucose units and its full time; a converted glucose value is only written
+  back when you change it.</li>
+<li>A site without a basal profile keeps showing live readings with a notice;
+  the Profile Editor link appears only for users who can change the profile.
+  Settings list treatment add, edit and delete permissions separately. Modern
+  no longer shows the glucose unit twice before the first delta.</li>
 <li>Distribution and Daily Stats start with bar charts. Each report remembers
   its own Bar or Pie choice and prints the selected style.</li>
 <li>Hourly Stats shows <strong>Hourly basal adjustments (U)</strong> from historical profiles
@@ -2541,9 +2732,17 @@ An unrecognized validation mode reads as <code>off</code>. Socket refusal/failur
 under <code>reject</code> are experimental; test uploader retries before enabling rejection.
 Unset <code>WRITE_IDENTIFIER</code> is not identical to explicit <code>lenient</code>; <code>strict</code> is
 opt-in. API v3 refuses a client body <code>_id</code> with 400.</p>
-<p><code>API3_SETTINGS_STRICT_READ_ENABLED</code> is optional: an AAPS 4.0 follower using a
-read-only token not supplied by AAPS is refused when it is on. Do not enable it
-as a prerequisite for upgrading ordinary clients.</p>
+<p>API v3 settings documents can now be read only with <code>api:settings:admin</code>, or
+by the AAPS 4.0.0 paired role; other readers get 404, and <code>/api/v3/status</code>
+reports the settings permission by the same rule. A follower that refreshes
+settings with an ordinary read token stops receiving them. Give settings admin
+only to clients trusted with every settings record;
+<code>API3_SETTINGS_STRICT_READ_ENABLED=false</code> restores the previous reads for the
+whole site while you change tokens. <code>/api/v3/status</code> now lists permissions
+granted for one collection, for example <code>{"entries":"r","treatments":"cr"}</code>.</p>
+<p>An expired token still gets HTTP 401, but renewing it no longer records a
+failed sign-in or adds a delay, so AAPS and other clients no longer cause false
+failed-login notices.</p>
 <p><code>DEBUG_LOGGING=true</code> includes uploaded records in logs, which can contain health
 data. Normal write logs use summaries. Do not publish raw diagnostic logs or tokens.</p>
 <p>The image command is <code>nightscout single</code>; SIGTERM/SIGINT now stop connections
@@ -2559,8 +2758,19 @@ in 16.0.0. This is not a production multitenancy release.</p>
 neither maintainer reproduced it, and the maintainer reports working DIY and
 production/service environments. It remains open for environment-specific
 follow-up, not claimed fixed.</p>
-<p>BF-72/BF-161 private fixes, their final combined-tree checks and coordinated
-release-time disclosure remain pending. Live Pushover/APNs, cohort outcomes,
+<p>The BF-72 and BF-161 fixes are merged on <code>dev</code>; the final combined-tree checks
+and the coordinated release-time disclosure remain pending. BF-248 (an
+incremental API v3 history reader can miss records at a page boundary) is fixed
+for records that share a time. Nightscout gives each record it saves its own
+time, so a larger group (500 or more records with the same time, more than
+AAPSClient 4.0.0 asks for at once) comes only from data written some other way,
+such as an import. If one is found, Nightscout shows an admin notice and flags
+the page with the <code>Nightscout-History-Incomplete</code> header; an app that does not
+read the header can skip the rest of that group.
+<code>node scripts/treatment-history.js</code> reports affected records and can reissue
+them so the app downloads them again. Take a backup and stop Nightscout first;
+other connected apps also see the reissued treatments as updates. The upgrade
+guide gives the steps. Live Pushover/APNs, cohort outcomes,
 upgrade/rollback and final-candidate quiet-period acceptance are not closed by
 24-48 hours of informal use alone.</p>
 <p>The <a href="../../docs/30-design/remedial/nightscout-backfix-register.html">backfix register</a> records outstanding defects. Draft proposals

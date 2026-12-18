@@ -16,7 +16,7 @@
         <link rel="prev" href="contents.html">
       
       
-        <link rel="next" href="release-notes.html">
+        <link rel="next" href="path-to-tag.html">
       
       
         
@@ -920,6 +920,8 @@
       
         
       
+        
+      
     
     
     
@@ -1063,6 +1065,34 @@
 
       </a>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="path-to-tag.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cgm-remote-monitor 16.0.0 — path to the tag
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2188,12 +2218,15 @@
 
 
 <h1 id="cgm-remote-monitor-1600--decisions">cgm-remote-monitor 16.0.0 — decisions<a class="headerlink" href="#cgm-remote-monitor-1600--decisions" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-25 at <code>7abd0b9db</code>.</em></p>
+<p><em>Living document, last changed 2026-12-16 at <code>fa2bee44d</code>.</em></p>
 <p><em>Contributor-facing record of maintainer decisions. Dates and tested trees in the
 tables identify the evidence available when each decision was taken. Current candidate
-scope, staging and remaining acceptance are in <a href="contents.html#closing-candidate-2026-11-24">contents</a>.
+scope, staging and remaining acceptance are in <a href="contents.html#candidate">contents</a>.
 Past runs are in the <a href="../../docs/30-design/remedial/rc-16.0.0-integration-record.html">integration record</a>.</em></p>
-<p><strong>Release placement, 2026-11-24.</strong> The closing candidate on <code>official/dev</code> is single-tenant.
+<p><strong>Release placement, 2026-12-16 (maintainer).</strong> The single-tenant candidate is <code>official/dev</code>
+<code>7c1ba8c08</code> (#8988), after a full suite on it; it replaces the November 24 candidate <code>79144cbd0</code>
+and the interim <code>f3a36584d</code>, <code>168837929</code>, <code>04b9e2cf4</code>, <code>897934347</code> and <code>285e944a8</code>. What remains before the tag is in
+<a href="path-to-tag.html">path to the tag</a>, reconciled with the maintainers' release plan.
 The <a href="https://github.com/nightscout/cgm-remote-monitor/pull/8824">staging PR</a> still requires review.</p>
 <p><strong>Maintainer decision, November 2: #8829 is not a release blocker</strong>; it works
 in many DIY and production/service environments and neither maintainer
@@ -2871,6 +2904,36 @@ decision and the entry checks above.</p>
 <td>maintainer, 2026-10-25, for Andy Low</td>
 <td><code>RT-BUNDLE-THEME-SPLIT</code></td>
 <td>not started; owner Andy Low or the maintainer</td>
+</tr>
+<tr>
+<td><strong>16.0.0 security fixes go to <code>dev</code> as public pull requests describing mechanism only</strong>; the advisories stay unpublished until a release ships the fixes. Temporary private forks of an advisory cannot run the repository's required checks</td>
+<td>maintainer, 2026-12-15</td>
+<td><code>ADV-*</code>, <code>BFQ-72</code>, <code>BFQ-161</code>, <code>BFQ-258</code>, <code>BFQ-259</code></td>
+<td>merged as #8954 (<code>6e01cc50c</code>) and #8955 (<code>12b8c9737</code>), 2026-12-16</td>
+</tr>
+<tr>
+<td><strong>AndyLow91's per-fix ports of the multitenant backfixes replace the bundled PRs</strong> #8956, #8957, #8958 (closed); the translation fix lands as #8960, and BF-245 stacks on #8943 as #8962</td>
+<td>maintainer, 2026-12-16</td>
+<td><code>BFQ-241</code>..<code>BFQ-245</code></td>
+<td>#8943 and #8960 merged 2026-12-16; BF-246, BF-247, BF-255, BF-256, BF-257 open in #8940, #8945, #8942, #8941</td>
+</tr>
+<tr>
+<td><strong>BF-248 is closed for legitimate traffic.</strong> A tied history group larger than the client's page (500 treatments for AAPSClient) needs 500 or more records stamped in one millisecond; neither Nightscout nor any legitimate client produces that, so it is invalid data, not a release defect. No contract or cursor change; #8978's admin notice and offline repair cover such data. 16.0.0 descriptions carry no known limitation for it</td>
+<td>maintainer, 2026-12-16</td>
+<td><code>BFQ-248</code></td>
+<td>merged in #8951 (through #8969); register entry and gate updated in dfbff3b3ab</td>
+</tr>
+<tr>
+<td><strong>The display settings (#8986) join 16.0.0 during the freeze.</strong> <code>THEME</code> becomes immersive (default), reserved or 2014, with new <code>PALETTE</code> and <code>READINGS</code>; earlier <code>THEME</code> values map onto them, so no site's setting stops working. The responsive dashboard had not shipped, so <code>THEME=modern</code> folds into immersive</td>
+<td>maintainer, 2026-12-16</td>
+<td>—</td>
+<td>merged in #8986 (<code>859492980</code>); <a href="../../docs/30-design/modernization/display-settings-proposal.html">proposal</a> §5</td>
+</tr>
+<tr>
+<td><strong>Per-push and per-PR CI tests Nightscout's own behaviour on each change.</strong> The MongoDB upgrade rehearsal (<code>tools/rehearse-database-upgrade.py</code>) and the M27 date-library probes (<code>tools/audits/</code>) left CI: the rehearsal mostly exercises MongoDB's upgrade procedure, which the 5.0 and 8.0 test cells already bracket for the application, and the probes served a decision already taken. Both run by hand: the rehearsal when the supported MongoDB range changes, a change alters the indexes or documents Nightscout writes, or for the release's upgrade check (path to the tag, item 5). Neither is scheduled weekly</td>
+<td>maintainer, 2026-12-16</td>
+<td>—</td>
+<td>merged in #8988 (<code>7c1ba8c08</code>); test jobs pull MongoDB as service containers since #8985</td>
 </tr>
 </tbody>
 </table>

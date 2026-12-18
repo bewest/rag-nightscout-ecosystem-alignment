@@ -1,0 +1,6777 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Contributor workspace for the Nightscout ecosystem alignment programme">
+      
+      
+      
+        <link rel="canonical" href="https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/archive/tenancy/multitenant-delivery-dashboard-2026-11-10.html">
+      
+      
+        <link rel="prev" href="multitenancy-decisions-superseded-2026-11-29.html">
+      
+      
+        <link rel="next" href="multitenant-delivery-roadmap-2026-11-02.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Multitenant delivery dashboard 2026 11 10 - Nightscout ecosystem alignment</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <meta name="robots" content="noindex, nofollow">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#multitenant-delivery-working-dashboard" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../../index.html" title="Nightscout ecosystem alignment" class="md-header__button md-logo" aria-label="Nightscout ecosystem alignment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Nightscout ecosystem alignment
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Multitenant delivery dashboard 2026 11 10
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    rag-nightscout-ecosystem-alignment
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../index.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../00-overview/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Overview
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../releases/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Releases
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../queue/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Queue
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  docs/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../mapping/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  mapping/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../reports/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  reports/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../tools/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  tools/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../traceability/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  traceability/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../visualizations/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  visualizations/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../site/pages/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Pages
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../.github/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  More
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../index.html" title="Nightscout ecosystem alignment" class="md-nav__button md-logo" aria-label="Nightscout ecosystem alignment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Nightscout ecosystem alignment
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    rag-nightscout-ecosystem-alignment
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../00-overview/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../releases/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releases
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../queue/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Queue
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    docs/
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    docs/
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CONTINUATION-PROMPTS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Continuation Prompts for Nightscout Ecosystem Work
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../DIGITAL-RIGHTS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Digital Rights and Legal Protections for Open-Source Diabetes Software
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../INTEGRATION-MULTIFACTORED-FACTSLOADERS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BabelBetes Integration &amp; Multifactored FactsLoader Implementation Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../LITERATE-TRACEABLE-SYSTEM-PROPOSAL.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Proposal: Literate Programming &amp; Traceable System for Nightscout Ecosystem
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../NIGHTSCOUT-SDQCTL-GUIDE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sdqctl Workflow Guide for Nightscout Ecosystem
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../OPEN-QUESTIONS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Open Questions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../PLATFORM-AND-SKILLS-ANALYSIS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Analysis: Platform &amp; Skills for SDLC Automation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../PR-8421-reviewers-guide.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reviewer's Guide: PR #8421 - MongoDB 5.x Modernization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../STPA-ROADMAP.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    STPA Improvement Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../STPA-USAGE-GUIDE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    STPA Usage Guide for Nightscout Ecosystem
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../TOOLING-GUIDE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tooling Guide: Enhanced Traceability and Verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../TOOLING-QUICKREF.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick Reference: Tooling for AI Agents and Interactive Use
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../WORKFLOW-USAGE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Workflow Usage Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../aaps-profile-edit-diagnosis-2026-04-20.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AAPS Profile-Edit Sync Diagnosis — Discord Report Follow-up
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../aaps-profile-sync-impact-analysis-2026-04-20.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AAPS Profile Sync to Nightscout: Impact Analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bug-impact-assessment.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bug Impact Assessment: Experiment Scripts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cgm-remote-monitor-analysis-2026-01-18.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CGM Remote Monitor Analysis - January 18, 2026
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../exp-841-850-design.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EXP-841–850: Error Anatomy &amp; Information Budget
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../progress-update-confirmation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress update confirmation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sdqctl-integration-feedback.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sdqctl Integration Feedback Report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../state-of-diabetes-2026.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    State of Diabetes: 2026 Edition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../10-domain/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10-domain/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../30-design/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    30-design/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../40-data-pipelines/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    40-data-pipelines/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../40-migration/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    40-migration/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../60-research/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    60-research/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../90-decisions/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    90-decisions/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../_includes/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    _includes/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../analysis/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    analysis/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../architecture/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    architecture/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_32" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    archive/
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_32" id="__nav_5_32_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_32_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_32">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    archive/
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../domain-backlog-archive-2026-02-01.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Domain Backlog Archive - 2026-02-01
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../implementation-summary-2026-01-18.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Implementation Summary: Enhanced Tooling for Traceability and Verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress-archive-2026-01-17-to-23.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress Archive: 2026-01-17 to 2026-01-23
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress-archive-2026-01-28.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress Archive: 2026-01-28
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress-archive-2026-01-29-batch1.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress Archive: 2026-01-29 (Batch 1)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress-archive-2026-01-29-batch2.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress Archive: 2026-01-29 (Batch 2)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress-archive-2026-01-29-batch3.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress Archive - 2026-01-29 Batch 3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress-archive-2026-01-30-batch1.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress Archive - 2026-01-30 Batch 1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress-archive-2026-01-30-batch2.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress Archive - 2026-01-30 Batch 2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress-archive-2026-01-30-batch3.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress Archive - 2026-01-30 Batch 3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress-archive-2026-01-30-batch4.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress Archive - 2026-01-30 Batch 4
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress-archive-2026-02-01.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress Archive - 2026-02-01
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress-archive-2026-02-to-09.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress archive: 2026-02 to 2026-09
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress-archive-2026-03-18-to-31.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress Archive: 2026-03-18 to 2026-03-31
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_32_16" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tenancy/
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_32_16" id="__nav_5_32_16_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_32_16_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_32_16">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    tenancy/
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="bounded-work-brief-2026-11-24.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bounded work: what each operation should cost, and what changes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="candidate-5-nominal-run-plan-2026-11-24.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Planning the next nominal multitenant run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="capacity-question-map-2026-12-05.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Capacity question map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="counter-and-restore-options-2026-11-07.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Counter and restore alternatives — November 7 baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="ed2-compose-runbook-2026-11-07.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment and rig testing: the ed2 one-host Compose runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="evaluator-realtime-reference-2026-11-16.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluator/realtime polling reference and stream integration plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="evaluator-scaling-options-2026-11-19.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluator scaling options
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="execution-log-2026-11-03-to-2026-11-13.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant execution log, 2026-11-03 to 2026-11-13 (archived)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="k1-capacity-test-plan-2026-11-19.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Proposed K=1 capacity study
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="m4-client-binary-lab-packet-2026-11-06.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M4 existing-client surface: client-binary lab packet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="milestone-promotion-review-2026-11-06.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Milestone promotion review: M0–M3 against the recorded evidence (2026-11-06)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="multitenancy-decisions-superseded-2026-11-18.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Superseded multitenancy decision rows (archived 2026-11-18)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="multitenancy-decisions-superseded-2026-11-29.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Superseded and retired multitenancy decision rows (archived 2026-11-29)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant delivery dashboard 2026 11 10
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="multitenant-delivery-dashboard-2026-11-10.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant delivery dashboard 2026 11 10
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#acceptance-stages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Acceptance stages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#milestone-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Milestone dependencies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#parallel-lanes-and-next-gates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parallel lanes and next gates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#accepted-slices-and-integration-handoff" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Accepted slices and integration handoff
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deferred-and-separate-lanes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deferred and separate lanes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#updating-this-dashboard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Updating this dashboard
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="multitenant-delivery-roadmap-2026-11-02.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant delivery roadmap: current-dev integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="multitenant-delivery-roadmap-2026-12-18.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant delivery roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="multitenant-integration-batching-journal-2026-11-06.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant integration batching plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="multitenant-integration-batching-plan-2026-11-06.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant integration batching plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="multitenant-open-decisions-2026-11-06.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant: the five decisions on the critical path (2026-11-06)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="multitenant-pr-8898-2026-12-14-DRAFT-body.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    multitenant pr 8898 2026 12 14 DRAFT body
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="multitenant-pr-8898-2026-12-14-DRAFT-comment.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    multitenant pr 8898 2026 12 14 DRAFT comment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="multitenant-pr-8898-2026-12-15-DRAFT-body.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    multitenant pr 8898 2026 12 15 DRAFT body
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="multitenant-pr-8898-2026-12-15-DRAFT-comment.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    multitenant pr 8898 2026 12 15 DRAFT comment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="multitenant-rest-api-delivery-plan-2026-11-04.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant REST v1–v3: design and parallel implementation plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="nightscout-deployable-components-2026-09-14.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployable components: entrypoints, program structure, and what an operator actually runs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="nightscout-multitenancy-discussion-2026-09-09.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nightscout multitenancy: evidence and options
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="nightscout-multitenancy-execution-plan-2026-09-14.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenancy execution plan: decisions, tasks, and the context each one needs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="owner-lifecycle-decision-packet-2026-11-06.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Owner session and issuer lifecycle: the decision packet (2026-11-06)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="per-tenant-construction-census-2026-12-05.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Per-tenant construction census
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="pgstream-communication-2026-11-16.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluator, realtime and API communication
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="pgstream-topology-2026-11-16.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Runtime topology: zones, components and private APIs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="postgres-tenant-clock-proof-2026-11-06.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transactional history clock — retained proof plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="preview-integration-runs-2026-11-03-to-07.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant preview integration runs, November 3–7, 2026
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="production-path-assessment-2026-11-10.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    From accepted one-host preview to production
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="realtime-placement-2026-11-15.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Realtime sharding, composition and recovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reports-survey-2026-11-24.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports and statistics survey, for storage tiers and a per-tenant-day summary row
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="storage-boundary-alternatives-2026-11-24.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Which tenant boundary buys smaller clinical storage?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="storage-layout-proposal-2026-11-23.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant clinical storage layout: proposal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="storage-tiering-proposal-2026-11-24.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant clinical storage by age: brief and proposal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="storage-volume-from-scratch-brief-2026-11-25.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant storage volume: would we build it the same way again?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="diagrams/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    diagrams/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../backlogs/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    backlogs/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../guides/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    guides/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../reports/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    reports/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../sdqctl-proposals/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sdqctl-proposals/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../test-reports/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    test-reports/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../visualizations/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    visualizations/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../mapping/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    mapping/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../reports/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    reports/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../tools/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tools/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../traceability/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    traceability/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../visualizations/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    visualizations/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../../site/pages/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pages
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../../.github/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    More
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#acceptance-stages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Acceptance stages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#milestone-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Milestone dependencies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#parallel-lanes-and-next-gates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parallel lanes and next gates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#accepted-slices-and-integration-handoff" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Accepted slices and integration handoff
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#deferred-and-separate-lanes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deferred and separate lanes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#updating-this-dashboard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Updating this dashboard
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<!-- Generated by tools/queue/multitenant_dashboard.py. Edit the queue and multitenant-delivery-status.json. -->
+<h1 id="multitenant-delivery-working-dashboard">Multitenant delivery: working dashboard<a class="headerlink" href="#multitenant-delivery-working-dashboard" title="Permanent link">&para;</a></h1>
+<div class="admonition note">
+<p class="admonition-title">Record</p>
+<p>Record as of 2026-11-10. A point-in-time document; it is not kept up to date.</p>
+</div>
+<p><strong>Milestone and lane snapshot, 2026-11-10.</strong> Use <a href="../../00-overview/PROGRAMME-STATUS.html#the-three-horizons">programme status</a> for the current candidate and sequence, and <a href="../../30-design/tenancy/contracts.html#c7-round-process">C7</a> for integration and testing. Work-item claims and prerequisites below come from the queue each time this view is generated.</p>
+<p>Observed integration tip: <code>16a1fc2d45e59602eb6ec3e3bf6f506f35bcc5b1</code> on <code>workspace/multitenant-20261102 (draft PR #8898)</code>.
+At this capture, draft #8898 was at 16a1fc2d. Read from GitHub 2026-11-11 02:20 UTC: head 16a1fc2d, open draft, 17 checks pass and 3 skipped, none pending (CodeQL and the multitenant opt-in corpus included). 16a1fc2d is the 2026-11-10 batch join, a fast-forward of b70ad83f by 37 commits: last-owner guard (BF-229), root admin parity, ownership in the admin role with the lifecycle fit (BF-230), one serve.internal per role with graceful shutdown, pause/suspend activity, export-file removal on key destruction, content-change revisions with the alarm repeat clock (BF-231) and tenant extended settings (BF-232). Its acceptance (full campaign on frozen 3cd1c487, delta campaign on 16a1fc2d) is reports/tenancy/batch-join-2026-11-10/16a1fc2d-acceptance/README.md. The previous head b70ad83f carried the ed2 one-host reference, the M6a owner/OIDC and internal service API candidate (dc795bd1) and the M6b join (reports/tenancy/m6b-join-2026-11-10/b70ad83f-acceptance/README.md). On 2026-11-09 M6 was split into M6a-M6d and M7, the deployment tree moved to nightscout-deploy, Vault connectivity moved to a Vault Agent sidecar and native acceptance runs through a disposable harness (release decisions, 2026-11-09). No dev merge, operator release, production/default enablement, capacity or multi-host claim. The <a href="../../30-design/tenancy/execution-log.html#candidate-5-qualification-and-nominal-discovery">candidate 5 discovery record</a> documents a later campaign. The <a href="../../30-design/tenancy/production-critical-path.html">production admission criteria</a> define the deployment qualification scope.</p>
+<p><a href="multitenant-delivery-roadmap-2026-12-18.html">Milestone criteria</a> | <a href="../../../queue/QUEUE.html">Full queue</a></p>
+<h2 id="acceptance-stages">Acceptance stages<a class="headerlink" href="#acceptance-stages" title="Permanent link">&para;</a></h2>
+<p><strong>Locally accepted -&gt; incorporated / testing pending -&gt; integrated acceptance recorded -&gt; milestone promoted.</strong> Incorporation is ancestry, not a passing test run. Stages below are dated evidence claims, not freshly executed gates. Queue states remain claims too; use <code>make queue-status</code> for measurements. Counts are not additive and are not completion percentages.</p>
+<h2 id="milestone-dependencies">Milestone dependencies<a class="headerlink" href="#milestone-dependencies" title="Permanent link">&para;</a></h2>
+<p>Arrows mean prerequisite -&gt; dependent, <strong>not progress</strong>. These are the roadmap's milestone edges; work-item prerequisites appear separately below. M2 and M5 have additional work gates, not a claim that they can finish without storage/runtime foundations.</p>
+<pre class="mermaid"><code>flowchart LR
+  M0["M0: Foundations&lt;br/&gt;promoted"]
+  M1["M1: Entries adapter&lt;br/&gt;promoted"]
+  M2["M2: Tenant control plane&lt;br/&gt;promoted"]
+  M3["M3: Two-tenant HTTP lab&lt;br/&gt;promoted"]
+  M4["M4: Existing-client surface&lt;br/&gt;promoted"]
+  M5["M5: Realtime and evaluator&lt;br/&gt;promoted"]
+  M6a["M6a: Identity and owner API&lt;br/&gt;in-progress"]
+  M6b["M6b: Lifecycle and keys&lt;br/&gt;in-progress"]
+  M6c["M6c: Deployment trust (nightscout-deploy)&lt;br/&gt;in-progress"]
+  M6d["M6d: Connector sync&lt;br/&gt;in-progress"]
+  M7["M7: Production readiness&lt;br/&gt;not-started"]
+  M0 --&gt; M1
+  M1 --&gt; M3
+  M2 --&gt; M3
+  M3 --&gt; M4
+  M4 --&gt; M6a
+  M5 --&gt; M6a
+  M6a --&gt; M6b
+  M6a --&gt; M6c
+  M6a --&gt; M6d
+  M6a --&gt; M7
+  M6b --&gt; M7
+  M6c --&gt; M7
+  M6d --&gt; M7
+  classDef active fill:#e2eff0,stroke:#1d6b73,color:#17262a
+  classDef waiting fill:#fbf1dc,stroke:#8a5a00,color:#17262a
+  classDef planned fill:#f6f8f8,stroke:#55686d,color:#17262a
+  class M0 active
+  class M1 active
+  class M2 active
+  class M3 active
+  class M4 active
+  class M5 active
+  class M6a active
+  class M6b active
+  class M6c active
+  class M6d active
+  class M7 planned</code></pre>
+<table>
+<thead>
+<tr>
+<th>Milestone</th>
+<th>Status at capture</th>
+<th>Prerequisites / work gates</th>
+<th>Promotion gate at capture</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>M0: Foundations</strong></td>
+<td>promoted</td>
+<td><a href="#st-pg">ST-PG</a>, <a href="#mig-runner">MIG-RUNNER</a></td>
+<td>Promoted by R60: current restricted-role/RLS, isolation, rollback, pool reuse and paired controls plus migration/startup refusal. Explicit lab preview only; no default or production role enablement.</td>
+</tr>
+<tr>
+<td><strong>M1: Entries adapter</strong></td>
+<td>promoted</td>
+<td>M0, <a href="#st-pg">ST-PG</a></td>
+<td>R72 accepts the admitted Mongo/PG backend, typed JSON/query/history/batch and reviewed DDL/import contract. Resource bounds: deferred, measured in C; no numeric threshold approved. PG-only sort cap stays5.</td>
+</tr>
+<tr>
+<td><strong>M2: Tenant control plane</strong></td>
+<td>promoted</td>
+<td><a href="#mt-config-min">MT-CONFIG-MIN</a>, <a href="#mt-secrets-contract">MT-SECRETS-CONTRACT</a>, <a href="#mig-runner">MIG-RUNNER</a>, <a href="#ten-resolve">TEN-RESOLVE</a>, <a href="#t30-wiring">T30-WIRING</a>, <a href="#t30-tenant-admin">T30-TENANT-ADMIN</a></td>
+<td>R72 accepts actual tenant-local typed/versioned settings, CAS/history/rollback, current configure/operator fences, unknown-tenant and cross-tenant signature refusal, no private-context leakage and OWNER/DATA/operator route separation. Two display names; human issuer/refresh, broader catalogue/lifecycle and production trust remain M6.</td>
+</tr>
+<tr>
+<td><strong>M3: Two-tenant HTTP lab</strong></td>
+<td>promoted</td>
+<td>M1, M2, <a href="#ten-lab">TEN-LAB</a></td>
+<td>R72 accepts actual authorized A/B entries-v3 requests, independent stored outcomes/restart, foreign credential refusal and stale/unsafe startup refusal after M1/M2 criteria pass.</td>
+</tr>
+<tr>
+<td><strong>M4: Existing-client surface</strong></td>
+<td>promoted</td>
+<td>M3, <a href="#st-pg">ST-PG</a>, <a href="#ten-lab">TEN-LAB</a></td>
+<td>R72 accepts actual pinned cgmsim/oref0 and source-pattern replay, tenant-local identity/history/batch/retry/refusal/exchange. No all-client claim. Android emulator C; iOS outside automated lab.</td>
+</tr>
+<tr>
+<td><strong>M5: Realtime and evaluator</strong></td>
+<td>promoted</td>
+<td><a href="#mt-runtime-plan">MT-RUNTIME-PLAN</a></td>
+<td>R73 accepts the functional separate-role reference on one host: bounded consistent current-state/evaluator recovery, current socket authority/DATA compatibility, durable original suppression and actual stable-request consumer handoff, controls/restorations and complete final-tree verification. Current polling/snapshot reference makes no LISTEN/latency or evaluator-to-device claim. Provider/device, multi-node ownership and operating envelope remain separate; published through draft #8898, not merged or released.</td>
+</tr>
+<tr>
+<td><strong>M6a: Identity and owner API</strong></td>
+<td>in-progress</td>
+<td>M4, M5, <a href="#mt-oidc-native">MT-OIDC-NATIVE</a>, <a href="#mt-m6a-join">MT-M6A-JOIN</a></td>
+<td>Nine-stage native matrix (Vault single/multi, Mongo/PG sessions, Mongo HTTPS, owner consumer/authority/browser/compatibility) passes on the frozen candidate through the disposable harness with red controls; then the joined candidate passes full, default-browser, enabled-corpus, pinned-client and prcheck on #8898. Recorded: matrix 9/9 with 3/3 controls on the dc795bd1 and b70ad83f joined candidates (reports/tenancy/m6a-join-2026-11-09, reports/tenancy/m6b-join-2026-11-10). Real identity-provider interoperability is synthetic only; no promotion recorded.</td>
+</tr>
+<tr>
+<td><strong>M6b: Lifecycle and keys</strong></td>
+<td>in-progress</td>
+<td>M6a, <a href="#mt-ownership-ops">MT-OWNERSHIP-OPS</a>, <a href="#mt-key-retention">MT-KEY-RETENTION</a>, <a href="#mt-m6b-join">MT-M6B-JOIN</a>, <a href="#mt-owner-last-guard">MT-OWNER-LAST-GUARD</a>, <a href="#mt-admin-role-ownership">MT-ADMIN-ROLE-OWNERSHIP</a></td>
+<td>Operator-assisted ownership add/transfer/recovery with race and current-authority controls; 30-day retained-key destruction and after-window refusal; adopted deletion ceremony. Both capabilities are in the b70ad83f joined acceptance (reports/tenancy/m6b-join-2026-11-10). Ownership in the admin role, the last-owner guard and export-file removal are fixed on lane branches and in the batch join, which is in acceptance. Real role processes over Compose, the deploy-repo ownership overlay and the production key custodian remain open; no promotion recorded.</td>
+</tr>
+<tr>
+<td><strong>M6c: Deployment trust (nightscout-deploy)</strong></td>
+<td>in-progress</td>
+<td>M6a, <a href="#mt-vault-token-file">MT-VAULT-TOKEN-FILE</a>, <a href="#deploy-vault-agent">DEPLOY-VAULT-AGENT</a>, <a href="#deploy-idp-profile">DEPLOY-IDP-PROFILE</a>, <a href="#deploy-trust-probes">DEPLOY-TRUST-PROBES</a></td>
+<td>Vault Agent sidecar (auto-auth, sink, renewal) with core reading the sink; Authentik profile over HTTPS with synthetic people; live spoof/conflict/outage probes against the Compose edge and Vault; trust record written from the template. Vault Agent overlay and core tokenFile are measured (reports/tenancy/vault-agent-2026-11-09); the identity-provider profile and trust probes are not started.</td>
+</tr>
+<tr>
+<td><strong>M6d: Connector sync</strong></td>
+<td>in-progress</td>
+<td>M6a, <a href="#mt-connector-sync">MT-CONNECTOR-SYNC</a></td>
+<td>nightscout-connect pulls from a tenant with a pre-issued reader credential; independent stored/history outcomes; revocation stops the pull. Docker lab measured (reports/tenancy/connector-sync-2026-11-10): other collections, cadence, token refresh, owner-surface revocation and real ingress remain UNMEASURED; no promotion recorded.</td>
+</tr>
+<tr>
+<td><strong>M7: Production readiness</strong></td>
+<td>not-started</td>
+<td>M6a, M6b, M6c, M6d, <a href="#mt-bench-baseline">MT-BENCH-BASELINE</a>, <a href="#mt-bench-contrast">MT-BENCH-CONTRAST</a>, <a href="#mt-scale-unbound">MT-SCALE-UNBOUND</a>, <a href="#mt-evaluator-partition">MT-EVALUATOR-PARTITION</a>, <a href="#mt-realtime-sharding">MT-REALTIME-SHARDING</a>, <a href="#mt-android-lab">MT-ANDROID-LAB</a>, <a href="#mt-endpoint-transport">MT-ENDPOINT-TRANSPORT</a>, <a href="#mt-api-fixed-roster">MT-API-FIXED-ROSTER</a>, <a href="#deploy-k8s-binding">DEPLOY-K8S-BINDING</a></td>
+<td>The November 10 work list below includes the retired single-site contrast. Current M7 criteria follow the <a href="multitenant-delivery-roadmap-2026-12-18.html#milestones-and-continuous-integration">roadmap</a> and <a href="../../30-design/tenancy/production-critical-path.html">production guide</a>. Measure the selected deployment, including tenant isolation, accepted writes, clinical deadlines, datastore health and restart recovery. Source qualification and nominal discovery have separate verdicts. M7 precedes operator admission.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="parallel-lanes-and-next-gates">Parallel lanes and next gates<a class="headerlink" href="#parallel-lanes-and-next-gates" title="Permanent link">&para;</a></h2>
+<p>The queue supplies the work-item states and prerequisites. Lane names and actions describe the handoff at the snapshot date.</p>
+<details>
+<summary>Work-item dependency map (direct edges from the queue)</summary>
+<pre class="mermaid"><code>flowchart LR
+  ARCH-DERIVED-FRAME["ARCH-DERIVED-FRAME&lt;br/&gt;in-progress"]
+  ARCH-SEAM-COMPOSE["ARCH-SEAM-COMPOSE&lt;br/&gt;in-progress"]
+  ARCH-SEAM-CONSOLIDATE["ARCH-SEAM-CONSOLIDATE&lt;br/&gt;in-progress"]
+  ARCH-SEAM-CONTRACT["ARCH-SEAM-CONTRACT&lt;br/&gt;in-progress"]
+  DEPLOY-IDP-PROFILE["DEPLOY-IDP-PROFILE&lt;br/&gt;not-started"]
+  DEPLOY-K8S-BINDING["DEPLOY-K8S-BINDING&lt;br/&gt;in-progress"]
+  DEPLOY-TREE-HOME["DEPLOY-TREE-HOME&lt;br/&gt;in-progress"]
+  DEPLOY-TRUST-PROBES["DEPLOY-TRUST-PROBES&lt;br/&gt;not-started"]
+  DEPLOY-VAULT-AGENT["DEPLOY-VAULT-AGENT&lt;br/&gt;in-progress"]
+  MIG-RUNNER["MIG-RUNNER&lt;br/&gt;closed"]
+  MIG-VV["MIG-VV&lt;br/&gt;done"]
+  MT-ACTIVITY-ELIGIBILITY["MT-ACTIVITY-ELIGIBILITY&lt;br/&gt;in-flight-upstream"]
+  MT-ADMIN-LIFECYCLE-FIT["MT-ADMIN-LIFECYCLE-FIT&lt;br/&gt;in-flight-upstream"]
+  MT-ADMIN-ROLE-OWNERSHIP["MT-ADMIN-ROLE-OWNERSHIP&lt;br/&gt;in-flight-upstream"]
+  MT-ANDROID-LAB["MT-ANDROID-LAB&lt;br/&gt;not-started"]
+  MT-API-FIXED-ROSTER["MT-API-FIXED-ROSTER&lt;br/&gt;in-progress"]
+  MT-BENCH-BASELINE["MT-BENCH-BASELINE&lt;br/&gt;in-progress"]
+  MT-BENCH-CONTRAST["MT-BENCH-CONTRAST&lt;br/&gt;closed"]
+  MT-CONFIG-MIN["MT-CONFIG-MIN&lt;br/&gt;closed"]
+  MT-CONNECTOR-SYNC["MT-CONNECTOR-SYNC&lt;br/&gt;done"]
+  MT-CONSUMER-STALE-RESELECT["MT-CONSUMER-STALE-RESELECT&lt;br/&gt;in-flight-upstream"]
+  MT-ENDPOINT-TRANSPORT["MT-ENDPOINT-TRANSPORT&lt;br/&gt;in-progress"]
+  MT-EVALUATOR-PARTITION["MT-EVALUATOR-PARTITION&lt;br/&gt;in-progress"]
+  MT-EXPORT-EXPIRY["MT-EXPORT-EXPIRY&lt;br/&gt;in-flight-upstream"]
+  MT-INTERNAL-LISTENER["MT-INTERNAL-LISTENER&lt;br/&gt;in-flight-upstream"]
+  MT-KEY-RETENTION["MT-KEY-RETENTION&lt;br/&gt;in-flight-upstream"]
+  MT-M6A-JOIN["MT-M6A-JOIN&lt;br/&gt;in-flight-upstream"]
+  MT-M6B-JOIN["MT-M6B-JOIN&lt;br/&gt;in-flight-upstream"]
+  MT-OIDC-NATIVE["MT-OIDC-NATIVE&lt;br/&gt;in-flight-upstream"]
+  MT-OIDC-SINGLE-PROVISION["MT-OIDC-SINGLE-PROVISION&lt;br/&gt;in-flight-upstream"]
+  MT-OWNER-LAST-GUARD["MT-OWNER-LAST-GUARD&lt;br/&gt;in-flight-upstream"]
+  MT-OWNERSHIP-OPS["MT-OWNERSHIP-OPS&lt;br/&gt;in-flight-upstream"]
+  MT-REALTIME-SHARDING["MT-REALTIME-SHARDING&lt;br/&gt;in-progress"]
+  MT-ROOT-ADMIN-PARITY["MT-ROOT-ADMIN-PARITY&lt;br/&gt;in-flight-upstream"]
+  MT-RUNTIME-PLAN["MT-RUNTIME-PLAN&lt;br/&gt;closed"]
+  MT-SCALE-UNBOUND["MT-SCALE-UNBOUND&lt;br/&gt;in-progress"]
+  MT-SECRETS-CONTRACT["MT-SECRETS-CONTRACT&lt;br/&gt;closed"]
+  MT-TENANT-EXTENDED-SETTINGS["MT-TENANT-EXTENDED-SETTINGS&lt;br/&gt;in-flight-upstream"]
+  MT-VAULT-TOKEN-FILE["MT-VAULT-TOKEN-FILE&lt;br/&gt;in-flight-upstream"]
+  PLAT-SERVE["PLAT-SERVE&lt;br/&gt;merged-upstream"]
+  ST-PG["ST-PG&lt;br/&gt;closed"]
+  ST-VIEWS-PROFILE["ST-VIEWS-PROFILE&lt;br/&gt;in-progress"]
+  ST-WRITES["ST-WRITES&lt;br/&gt;merged-upstream"]
+  T30-TENANT-ADMIN["T30-TENANT-ADMIN&lt;br/&gt;closed"]
+  T30-WIRING["T30-WIRING&lt;br/&gt;closed"]
+  TEN-LAB["TEN-LAB&lt;br/&gt;done"]
+  TEN-RESOLVE["TEN-RESOLVE&lt;br/&gt;closed"]
+  ARCH-SEAM-CONTRACT --&gt; ARCH-DERIVED-FRAME
+  ST-VIEWS-PROFILE --&gt; ARCH-DERIVED-FRAME
+  ARCH-SEAM-CONTRACT --&gt; ARCH-SEAM-COMPOSE
+  ARCH-SEAM-CONTRACT --&gt; ARCH-SEAM-CONSOLIDATE
+  ARCH-SEAM-COMPOSE --&gt; ARCH-SEAM-CONSOLIDATE
+  MT-M6A-JOIN --&gt; DEPLOY-IDP-PROFILE
+  DEPLOY-TRUST-PROBES --&gt; DEPLOY-K8S-BINDING
+  MT-M6B-JOIN --&gt; DEPLOY-TREE-HOME
+  DEPLOY-VAULT-AGENT --&gt; DEPLOY-TRUST-PROBES
+  MT-VAULT-TOKEN-FILE --&gt; DEPLOY-VAULT-AGENT
+  MIG-VV --&gt; MIG-RUNNER
+  MT-M6B-JOIN --&gt; MT-ACTIVITY-ELIGIBILITY
+  MT-ADMIN-ROLE-OWNERSHIP --&gt; MT-ADMIN-LIFECYCLE-FIT
+  MT-M6B-JOIN --&gt; MT-ADMIN-ROLE-OWNERSHIP
+  MT-M6A-JOIN --&gt; MT-ANDROID-LAB
+  MT-ENDPOINT-TRANSPORT --&gt; MT-API-FIXED-ROSTER
+  MT-M6A-JOIN --&gt; MT-BENCH-BASELINE
+  MT-BENCH-BASELINE --&gt; MT-BENCH-CONTRAST
+  MT-M6A-JOIN --&gt; MT-CONNECTOR-SYNC
+  MT-M6B-JOIN --&gt; MT-CONSUMER-STALE-RESELECT
+  MT-BENCH-BASELINE --&gt; MT-EVALUATOR-PARTITION
+  MT-M6B-JOIN --&gt; MT-EXPORT-EXPIRY
+  MT-ENDPOINT-TRANSPORT --&gt; MT-INTERNAL-LISTENER
+  MT-M6A-JOIN --&gt; MT-KEY-RETENTION
+  MT-OIDC-NATIVE --&gt; MT-M6A-JOIN
+  MT-M6A-JOIN --&gt; MT-M6B-JOIN
+  MT-M6A-JOIN --&gt; MT-OIDC-SINGLE-PROVISION
+  MT-M6B-JOIN --&gt; MT-OWNER-LAST-GUARD
+  MT-M6A-JOIN --&gt; MT-OWNERSHIP-OPS
+  MT-ENDPOINT-TRANSPORT --&gt; MT-REALTIME-SHARDING
+  MT-OWNER-LAST-GUARD --&gt; MT-ROOT-ADMIN-PARITY
+  MT-BENCH-BASELINE --&gt; MT-SCALE-UNBOUND
+  MT-API-FIXED-ROSTER --&gt; MT-SCALE-UNBOUND
+  MT-REALTIME-SHARDING --&gt; MT-SCALE-UNBOUND
+  MT-EVALUATOR-PARTITION --&gt; MT-SCALE-UNBOUND
+  ST-WRITES --&gt; ST-VIEWS-PROFILE
+  T30-WIRING --&gt; T30-TENANT-ADMIN
+  TEN-RESOLVE --&gt; T30-WIRING
+  MT-SECRETS-CONTRACT --&gt; T30-WIRING
+  ST-PG --&gt; TEN-LAB
+  T30-WIRING --&gt; TEN-LAB
+  MIG-RUNNER --&gt; TEN-LAB
+  MT-CONFIG-MIN --&gt; TEN-RESOLVE
+  MIG-RUNNER --&gt; TEN-RESOLVE
+  PLAT-SERVE --&gt; TEN-RESOLVE</code></pre>
+<p>External prerequisites are shown one level deep; the full queue owns their further dependencies.</p>
+</details>
+<table>
+<thead>
+<tr>
+<th>Work item / queue claim</th>
+<th>Lane at capture</th>
+<th>Queue prerequisites (claimed state)</th>
+<th>Action at capture</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="mt-endpoint-transport"></a><strong>MT-ENDPOINT-TRANSPORT</strong>: in-progress</td>
+<td>M7 / listener composition reproduced in lane (reports/tenancy/listener-composition-2026-11-10), joined at b70ad83f</td>
+<td>None recorded</td>
+<td>Remaining work in selectable-endpoints-and-api-scaling-plan.md: a configuration shape for a shared component listener (maintainer), operational interfaces, remote binding and real api/realtime/evaluator roles over Compose. No Kubernetes proof/Jsonnet or new discovery service.</td>
+</tr>
+<tr>
+<td><a id="mt-api-fixed-roster"></a><strong>MT-API-FIXED-ROSTER</strong>: in-progress</td>
+<td>Queued / consumes endpoint capability</td>
+<td>MT-ENDPOINT-TRANSPORT (in-progress)</td>
+<td>Prove two declared APIs behind a service destination while restore directly drains/invalidates every actual instance. Consume platform/config inventory; evaluator remains singleton. Native concurrency/replacement/client gates UNMEASURED; platform bindings and dynamic membership deferred.</td>
+</tr>
+<tr>
+<td><a id="ten-lab"></a><strong>TEN-LAB</strong>: done</td>
+<td>R72 preview criteria accepted / wider scope retained</td>
+<td>ST-PG (closed), T30-WIRING (closed), MIG-RUNNER (closed)</td>
+<td>R72 M0–M4 reference scope is retained; R73 promotes functional M5. Wider owner catalogue, human identity/lifecycle, production trust, provider/device and operating envelope retain M6 or separately selected adapter contracts.</td>
+</tr>
+<tr>
+<td><a id="arch-seam-contract"></a><strong>ARCH-SEAM-CONTRACT</strong>: in-progress</td>
+<td>Measured ports / remaining capabilities</td>
+<td>None recorded</td>
+<td>R42 real Mongo/PG lower and preview contracts remain the basis; R44 preserves them during composition. Broader schema/query/error/retry/import capabilities remain open; consolidation consumes measured differences.</td>
+</tr>
+<tr>
+<td><a id="st-views-profile"></a><strong>ST-VIEWS-PROFILE</strong>: in-progress</td>
+<td>R55 independent helper integration accepted</td>
+<td>ST-WRITES (merged-upstream)</td>
+<td>Independent2ee8b493 full6690/3pending/0failure/browser684/finalprcheckOK; canonical archive38, actual-trigger(http)/clinical/retention controls each0/1semantic/restored38. Helper matches REST and evaluateCycle retained; no REST359 merge, runtime-role/subscriber/notification policy change. Wider writer/alarms/live stats/cost and durable recovery open. Notification-close v1-closed stays declared at2ee but new-head runtime UNMEASURED; prior517 measurement historical, not a fourth measuredR55 control.</td>
+</tr>
+<tr>
+<td><a id="arch-seam-compose"></a><strong>ARCH-SEAM-COMPOSE</strong>: in-progress</td>
+<td>Accepted current-domain extraction</td>
+<td>ARCH-SEAM-CONTRACT (in-progress)</td>
+<td>R44 current-head CLI/startup/refusal and failure/HTTP controls pass. Domain metadata and explicit PG backend composition are separate; preserve read-only startup, current Mongo default and independent binding/transaction semantics. Wider stable portability and consolidation remain separate.</td>
+</tr>
+<tr>
+<td><a id="arch-seam-consolidate"></a><strong>ARCH-SEAM-CONSOLIDATE</strong>: in-progress</td>
+<td>Accepted bounded shared PG mechanics</td>
+<td>ARCH-SEAM-CONTRACT (in-progress), ARCH-SEAM-COMPOSE (in-progress)</td>
+<td>R46 real-port baseline/candidate, full/browser-on-identical-app and meaningful ordering/projection/precommit controls accept the small extraction. Source-specific translation, natural order and write policy are explicit; broader portable helper relocation and capability review continue.</td>
+</tr>
+<tr>
+<td><a id="arch-derived-frame"></a><strong>ARCH-DERIVED-FRAME</strong>: in-progress</td>
+<td>Separate frames / bounded characterization accepted</td>
+<td>ARCH-SEAM-CONTRACT (in-progress), ST-VIEWS-PROFILE (in-progress)</td>
+<td>REST and independent computed-single profile retain separate policies. The derived-output characterization records selected current evaluator/API agreement under tested contexts; checkpoint alone is not result identity. No publication service, universal computed profile or distributed evaluator admission is selected.</td>
+</tr>
+<tr>
+<td><a id="mt-config-min"></a><strong>MT-CONFIG-MIN</strong>: closed</td>
+<td>Closed 2026-11-09 as superseded; accepted scope on draft #8898</td>
+<td>None recorded</td>
+<td>Remaining scope moved to the M6a-M6d/M7 capability items. Gates and evidence retained on the closed item.</td>
+</tr>
+<tr>
+<td><a id="st-pg"></a><strong>ST-PG</strong>: closed</td>
+<td>Closed 2026-11-09 as superseded; accepted scope on draft #8898</td>
+<td>None recorded</td>
+<td>Remaining scope moved to the M6a-M6d/M7 capability items. Gates and evidence retained on the closed item.</td>
+</tr>
+<tr>
+<td><a id="t30-wiring"></a><strong>T30-WIRING</strong>: closed</td>
+<td>Closed 2026-11-09 as superseded; accepted scope on draft #8898</td>
+<td>TEN-RESOLVE (closed), MT-SECRETS-CONTRACT (closed)</td>
+<td>Remaining scope moved to the M6a-M6d/M7 capability items. Gates and evidence retained on the closed item.</td>
+</tr>
+<tr>
+<td><a id="mig-runner"></a><strong>MIG-RUNNER</strong>: closed</td>
+<td>Closed 2026-11-09 as superseded; accepted scope on draft #8898</td>
+<td>MIG-VV (done)</td>
+<td>Remaining scope moved to the M6a-M6d/M7 capability items. Gates and evidence retained on the closed item.</td>
+</tr>
+<tr>
+<td><a id="mt-secrets-contract"></a><strong>MT-SECRETS-CONTRACT</strong>: closed</td>
+<td>Closed 2026-11-09 as superseded; accepted scope on draft #8898</td>
+<td>None recorded</td>
+<td>Remaining scope moved to the M6a-M6d/M7 capability items. Gates and evidence retained on the closed item.</td>
+</tr>
+<tr>
+<td><a id="ten-resolve"></a><strong>TEN-RESOLVE</strong>: closed</td>
+<td>Closed 2026-11-09 as superseded; accepted scope on draft #8898</td>
+<td>MT-CONFIG-MIN (closed), MIG-RUNNER (closed), PLAT-SERVE (merged-upstream)</td>
+<td>Remaining scope moved to the M6a-M6d/M7 capability items. Gates and evidence retained on the closed item.</td>
+</tr>
+<tr>
+<td><a id="mt-runtime-plan"></a><strong>MT-RUNTIME-PLAN</strong>: closed</td>
+<td>Closed 2026-11-09 as superseded; accepted scope on draft #8898</td>
+<td>None recorded</td>
+<td>Remaining scope moved to the M6a-M6d/M7 capability items. Gates and evidence retained on the closed item.</td>
+</tr>
+<tr>
+<td><a id="t30-tenant-admin"></a><strong>T30-TENANT-ADMIN</strong>: closed</td>
+<td>Closed 2026-11-09 as superseded; accepted scope on draft #8898</td>
+<td>T30-WIRING (closed)</td>
+<td>Remaining scope moved to the M6a-M6d/M7 capability items. Gates and evidence retained on the closed item.</td>
+</tr>
+<tr>
+<td><a id="mt-oidc-native"></a><strong>MT-OIDC-NATIVE</strong>: in-flight-upstream</td>
+<td>M6a / matrix 9/9 on the joined candidates</td>
+<td>None recorded</td>
+<td>Rerun tests/native/oidc-matrix/run.sh on each new joined head.</td>
+</tr>
+<tr>
+<td><a id="mt-m6a-join"></a><strong>MT-M6A-JOIN</strong>: in-flight-upstream</td>
+<td>M6a / dc795bd1 on #8898, CI green (release contents 2026-11-10)</td>
+<td>MT-OIDC-NATIVE (in-flight-upstream)</td>
+<td>Carried forward by MT-M6B-JOIN at b70ad83f.</td>
+</tr>
+<tr>
+<td><a id="mt-ownership-ops"></a><strong>MT-OWNERSHIP-OPS</strong>: in-flight-upstream</td>
+<td>M6b / reproduced in lane, joined at b70ad83f</td>
+<td>MT-M6A-JOIN (in-flight-upstream)</td>
+<td>Start the operation in a serving role and add the operator identity to deploy config; last-owner subject removal and legacy subject-admin serialization are read-derived findings to close.</td>
+</tr>
+<tr>
+<td><a id="mt-key-retention"></a><strong>MT-KEY-RETENTION</strong>: in-flight-upstream</td>
+<td>M6b / reproduced in lane, joined at b70ad83f (BF-228 fixed)</td>
+<td>MT-M6A-JOIN (in-flight-upstream)</td>
+<td>Production key custodian and Vault policy; export-file expiry is not automated.</td>
+</tr>
+<tr>
+<td><a id="mt-vault-token-file"></a><strong>MT-VAULT-TOKEN-FILE</strong>: in-flight-upstream</td>
+<td>M6c / core: in dc795bd1 on #8898</td>
+<td>None recorded</td>
+<td>Ships with the #8898 bundle.</td>
+</tr>
+<tr>
+<td><a id="deploy-vault-agent"></a><strong>DEPLOY-VAULT-AGENT</strong>: in-progress</td>
+<td>M6c / nightscout-deploy main cda38265: overlay landed, smoke measured</td>
+<td>MT-VAULT-TOKEN-FILE (in-flight-upstream)</td>
+<td>Decided: one AppRole per deployment. Replace the policy union with a path glob; measure re-auth after token_max_ttl and seal/unseal.</td>
+</tr>
+<tr>
+<td><a id="deploy-idp-profile"></a><strong>DEPLOY-IDP-PROFILE</strong>: not-started</td>
+<td>M6c / nightscout-deploy</td>
+<td>MT-M6A-JOIN (in-flight-upstream)</td>
+<td>Authentik provider profile over HTTPS with synthetic people; login/renewal/logout/outage against the owner HTTP routes; Kratos fallback profile only if the Authentik proof fails.</td>
+</tr>
+<tr>
+<td><a id="deploy-trust-probes"></a><strong>DEPLOY-TRUST-PROBES</strong>: not-started</td>
+<td>M6c / nightscout-deploy</td>
+<td>DEPLOY-VAULT-AGENT (in-progress)</td>
+<td>Spoof, host/selector conflict, unknown tenant, socket and outage probes against the live Compose edge and Vault; trust record from edge/trust-record.template.md.</td>
+</tr>
+<tr>
+<td><a id="mt-connector-sync"></a><strong>MT-CONNECTOR-SYNC</strong>: done</td>
+<td>M6d / Docker lab measured (reports/tenancy/connector-sync-2026-11-10)</td>
+<td>MT-M6A-JOIN (in-flight-upstream)</td>
+<td>Other collections, long-running cadence, token refresh, owner-surface revocation, real ingress and the lock-pinned connector commit remain UNMEASURED.</td>
+</tr>
+<tr>
+<td><a id="mt-android-lab"></a><strong>MT-ANDROID-LAB</strong>: not-started</td>
+<td>M7</td>
+<td>MT-M6A-JOIN (in-flight-upstream)</td>
+<td>Android emulator acceptance for the pinned uploader/follower shapes; iOS stays outside the automated lab.</td>
+</tr>
+<tr>
+<td><a id="deploy-k8s-binding"></a><strong>DEPLOY-K8S-BINDING</strong>: in-progress</td>
+<td>M7 / nightscout-deploy</td>
+<td>DEPLOY-TRUST-PROBES (not-started)</td>
+<td>One Pod per cohort, private socket volume, no-overlap update; binding equivalence table.</td>
+</tr>
+<tr>
+<td><a id="mt-bench-baseline"></a><strong>MT-BENCH-BASELINE</strong>: in-progress</td>
+<td>M7 / measurement</td>
+<td>MT-M6A-JOIN (in-flight-upstream)</td>
+<td>k6 or autocannon driving pinned client shapes at 1/10/50/200 tenants with one hot tenant on the Compose reference; p50/p95/p99, socket fanout, evaluator cycle, pool/lock waits, CPU/RSS per role, disk per tenant-day, reconnect recovery. Independent stored-count oracle. Numbers are the deliverable.</td>
+</tr>
+<tr>
+<td><a id="mt-bench-contrast"></a><strong>MT-BENCH-CONTRAST</strong>: closed</td>
+<td>M7 / measurement</td>
+<td>MT-BENCH-BASELINE (in-progress)</td>
+<td>Same workload against N single-tenant Mongo processes and the per-site process model; resource per tenant, latency, startup/restore time, operator steps per tenant, side by side.</td>
+</tr>
+<tr>
+<td><a id="mt-scale-unbound"></a><strong>MT-SCALE-UNBOUND</strong>: in-progress</td>
+<td>M7 / architecture proof</td>
+<td>MT-BENCH-BASELINE (in-progress), MT-API-FIXED-ROSTER (in-progress), MT-REALTIME-SHARDING (in-progress), MT-EVALUATOR-PARTITION (in-progress)</td>
+<td>API 1-&gt;2-&gt;4 replicas, realtime vertical then horizontal, evaluator vertical, PG vertical and pool bounds; binding inventory with file:line; horizontal realtime consumes endpoint transport and realtime sharding correctness, API scale consumes fixed roster; vertical baselines remain independent.</td>
+</tr>
+<tr>
+<td><a id="mt-realtime-sharding"></a><strong>MT-REALTIME-SHARDING</strong>: in-progress</td>
+<td>M7 / realtime placement and recovery</td>
+<td>MT-ENDPOINT-TRANSPORT (in-progress)</td>
+<td>Evaluate stable logical tenant shards with explicit edge/alarm mapping, owner incarnations, checkpoint continuity, subset-aware maintenance and controlled moves/rollback. Preserve separate evaluator/delivery responsibilities with optional measured co-location; no lease-only HA or implied alarm replay.</td>
+</tr>
+<tr>
+<td><a id="mt-evaluator-partition"></a><strong>MT-EVALUATOR-PARTITION</strong>: in-progress</td>
+<td>M7 / evaluator scaling</td>
+<td>MT-BENCH-BASELINE (in-progress)</td>
+<td>Flag with member count and ordinal env vars; pool-membership heartbeat table (ordinal, expected members, slice, lease); evaluate only while live rows agree; scale-event control 2-&gt;3 mid-cycle and duplicate-ordinal control.</td>
+</tr>
+<tr>
+<td><a id="mt-m6b-join"></a><strong>MT-M6B-JOIN</strong>: in-flight-upstream</td>
+<td>M6b / b70ad83f on #8898, CI green</td>
+<td>MT-M6A-JOIN (in-flight-upstream)</td>
+<td>Carried forward by the batch join, accepted and pushed to #8898 at 16a1fc2d.</td>
+</tr>
+<tr>
+<td><a id="mt-oidc-single-provision"></a><strong>MT-OIDC-SINGLE-PROVISION</strong>: in-flight-upstream</td>
+<td>Single-site OIDC / joined at b70ad83f</td>
+<td>MT-M6A-JOIN (in-flight-upstream)</td>
+<td>Authoritative identity list decided 2026-11-10. Real provider interoperability and concurrent starts remain UNMEASURED.</td>
+</tr>
+<tr>
+<td><a id="mt-owner-last-guard"></a><strong>MT-OWNER-LAST-GUARD</strong>: in-flight-upstream</td>
+<td>M6b / fixed on lane 65657a62 (BF-229); joined at 16a1fc2d (#8898)</td>
+<td>MT-M6B-JOIN (in-flight-upstream)</td>
+<td>Joined and accepted at 16a1fc2d; no lane action remains recorded.</td>
+</tr>
+<tr>
+<td><a id="mt-admin-role-ownership"></a><strong>MT-ADMIN-ROLE-OWNERSHIP</strong>: in-flight-upstream</td>
+<td>M6b / fixed on lane 1376c294; joined at 16a1fc2d (#8898)</td>
+<td>MT-M6B-JOIN (in-flight-upstream)</td>
+<td>Port the ownership_operator grants to a nightscout-deploy overlay.</td>
+</tr>
+<tr>
+<td><a id="mt-admin-lifecycle-fit"></a><strong>MT-ADMIN-LIFECYCLE-FIT</strong>: in-flight-upstream</td>
+<td>Admin role beside lifecycle / lane 66655756 (BF-230); joined at 16a1fc2d (#8898)</td>
+<td>MT-ADMIN-ROLE-OWNERSHIP (in-flight-upstream)</td>
+<td>Clinical logical restore with the admin role connected; the restore census with the api role holding a root_writer backend (UNMEASURED at 16a1fc2d).</td>
+</tr>
+<tr>
+<td><a id="mt-root-admin-parity"></a><strong>MT-ROOT-ADMIN-PARITY</strong>: in-flight-upstream</td>
+<td>Tenant API_SECRET parity / lane 165c13bf; joined at 16a1fc2d (#8898)</td>
+<td>MT-OWNER-LAST-GUARD (in-flight-upstream)</td>
+<td>Preview API boot with subject admin on real PostgreSQL and Vault, and the browser admin page.</td>
+</tr>
+<tr>
+<td><a id="mt-internal-listener"></a><strong>MT-INTERNAL-LISTENER</strong>: in-flight-upstream</td>
+<td>serve.internal per role / lane 78ecba76; joined at 16a1fc2d (#8898)</td>
+<td>MT-ENDPOINT-TRANSPORT (in-progress)</td>
+<td>Real role processes over Compose (UNMEASURED: the instrument uses stand-ins).</td>
+</tr>
+<tr>
+<td><a id="mt-activity-eligibility"></a><strong>MT-ACTIVITY-ELIGIBILITY</strong>: in-flight-upstream</td>
+<td>Pause/suspend / lane 07981b55; joined at 16a1fc2d (#8898)</td>
+<td>MT-M6B-JOIN (in-flight-upstream)</td>
+<td>Isolation of one tenant's unreadable activity row; activity selections and grants in the deploy demo and nightscout-deploy.</td>
+</tr>
+<tr>
+<td><a id="mt-export-expiry"></a><strong>MT-EXPORT-EXPIRY</strong>: in-flight-upstream</td>
+<td>Key destruction removes the export / lane 701eba6f; joined at 16a1fc2d (#8898)</td>
+<td>MT-M6B-JOIN (in-flight-upstream)</td>
+<td>Production composition of the artifact remover and the operator UPDATE grant.</td>
+</tr>
+<tr>
+<td><a id="mt-consumer-stale-reselect"></a><strong>MT-CONSUMER-STALE-RESELECT</strong>: in-flight-upstream</td>
+<td>Alarm path / lane 956d0940 (BF-231); joined at 16a1fc2d (#8898)</td>
+<td>MT-M6B-JOIN (in-flight-upstream)</td>
+<td>No lane action remains recorded beyond the joined acceptance at 16a1fc2d.</td>
+</tr>
+<tr>
+<td><a id="mt-tenant-extended-settings"></a><strong>MT-TENANT-EXTENDED-SETTINGS</strong>: in-flight-upstream</td>
+<td>Plugin extended settings / lane 2f1ae027 (BF-232); joined at 16a1fc2d (#8898)</td>
+<td>None recorded</td>
+<td>Owner editing of plugin alert enables after the first preview; the browser tier on 16a1fc2d (carried over from 3cd1c487).</td>
+</tr>
+<tr>
+<td><a id="deploy-tree-home"></a><strong>DEPLOY-TREE-HOME</strong>: in-progress</td>
+<td>M6c / nightscout-deploy branch 9387428, unpushed</td>
+<td>MT-M6B-JOIN (in-flight-upstream)</td>
+<td>Operator README and ownership-admin overlay; #8898 drops or shrinks deploy/multitenant to the fixture its tests boot.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="accepted-slices-and-integration-handoff">Accepted slices and integration handoff<a class="headerlink" href="#accepted-slices-and-integration-handoff" title="Permanent link">&para;</a></h2>
+<p>Each row names the source and evidence for one checkpoint. Later rows can supersede earlier pending boundaries. Milestone promotion requires a separate decision against the <a href="multitenant-delivery-roadmap-2026-12-18.html#milestones-and-continuous-integration">roadmap criteria</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Slice / parent</th>
+<th>Acceptance stage</th>
+<th>Commit / evidence</th>
+<th>Recorded result and boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Secrets component, Vault adapter, PG persistence and rewrap / <a href="#mt-secrets-contract">MT-SECRETS-CONTRACT</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#integration-entries-and-vault-facing-secrets-2026-11-02"><code>6943dccb</code></a></td>
+<td>230 focused combined checks at the integration record; dormant only.</td>
+</tr>
+<tr>
+<td>Synthetic secrets recovery and worker crash/retry / <a href="#mt-secrets-contract">MT-SECRETS-CONTRACT</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#integration-secrets-recovery-acceptance-and-next-control-plane-slice-2026-11-02"><code>0de90852</code></a></td>
+<td>879 broad / 34 secrets checks; production recovery remains open.</td>
+</tr>
+<tr>
+<td>Persistent current subject authority / <a href="#mt-config-min">MT-CONFIG-MIN</a></td>
+<td><strong>Incorporated; testing pending</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#parallel-control-plane-acceptance-and-next-handoff-2026-11-02"><code>1dd8990b</code></a></td>
+<td>Local combined 36 checks with scalar settings; integrated gate pending.</td>
+</tr>
+<tr>
+<td>Units/seconds, provenance, history and rollback / <a href="#mt-config-min">MT-CONFIG-MIN</a></td>
+<td><strong>Incorporated; testing pending</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#parallel-control-plane-acceptance-and-next-handoff-2026-11-02"><code>011802ba</code></a></td>
+<td>Local combined 36 checks; injected policy is not atomic policy/write fencing.</td>
+</tr>
+<tr>
+<td>MongoDB replica-set transactional operator runner / <a href="#mig-runner">MIG-RUNNER</a></td>
+<td><strong>Incorporated; testing pending</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#parallel-mig-runner-transactional-mongodb-slice-2026-11-02"><code>562f6206</code></a></td>
+<td>Local 53 combined / 12 MongoDB checks; standalone/index steps refuse.</td>
+</tr>
+<tr>
+<td>Primary crash/restart and expired-renewal refusal / <a href="#mig-runner">MIG-RUNNER</a></td>
+<td><strong>Incorporated; testing pending</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#parallel-mig-runner-primary-recovery-and-renewal-loss-2026-11-02"><code>436ef543</code></a></td>
+<td>Local 56 combined / 15 MongoDB checks at floor and ceiling; not HA.</td>
+</tr>
+<tr>
+<td>Tenant-bound JWT HTTP authorization proof / <a href="#t30-wiring">T30-WIRING</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#tenant-jwt-proof-integration-and-http-gate"><code>dc2c5fbf</code></a></td>
+<td>2 HTTP tests pass for cross-tenant signature refusal, current grants and authority outage; production runtime wiring remains open.</td>
+</tr>
+<tr>
+<td>One-time API entries importer and PostgreSQL target / <a href="#st-pg">ST-PG</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#m1-m2-code-slices-and-acceptance-2026-11-02"><code>327cbb1f</code></a></td>
+<td>Importer unit/CLI tests and disposable-PostgreSQL tenant-bound replay test pass; one-time best-effort import, not snapshot or ongoing sync.</td>
+</tr>
+<tr>
+<td>Entries candidate schema and forced-RLS acceptance / <a href="#st-pg">ST-PG</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#m1-m2-code-slices-and-acceptance-2026-11-02"><code>025704cd</code></a></td>
+<td>Disposable-Docker migration suite passes 13 checks, including generated fields, typed identity, unique identifier constraint and forced RLS.</td>
+</tr>
+<tr>
+<td>Provider-neutral tenant policy and HTTP boundaries / <a href="#mt-config-min">MT-CONFIG-MIN</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#m1-m2-code-slices-and-acceptance-2026-11-02"><code>c496d009</code></a></td>
+<td>19 resolver/app/JWT HTTP checks pass; integrated secrets/Vault/PostgreSQL gate passes 37, including persisted current grants and atomic settings/grant fencing. No deployment adapter or serving role.</td>
+</tr>
+<tr>
+<td>Two-tenant entries HTTP lab / <a href="#ten-lab">TEN-LAB</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#m1-m2-code-slices-and-acceptance-2026-11-02"><code>a19b549c</code></a></td>
+<td>10 disposable-PostgreSQL HTTP lab cases pass for tenant isolation, writes, revocation, startup refusal and data-plane separation; M3 promotion remains blocked.</td>
+</tr>
+<tr>
+<td>Combined projection/current authority (R24) / <a href="#ten-lab">TEN-LAB</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-read-and-authority-continuations-2026-11-04"><code>8b193e18</code></a></td>
+<td>Agent-run nonbrowser 6713 passing/108 pending/0 failing, browser 684/0/0; explicit PG/HTTP/Vault campaigns and controls. Dormant bounded integration, not M1/M2 completion.</td>
+</tr>
+<tr>
+<td>Legacy credential to actual entries GET (R25) / <a href="#t30-wiring">T30-WIRING</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-read-and-authority-continuations-2026-11-04"><code>7eb76c71</code></a></td>
+<td>Agent-run focused 72/0/0, nonbrowser 6718 passing/118 pending/0 failing, browser 684/0/0. Current persisted authority; synthetic HTTP crypto, real Vault separately measured.</td>
+</tr>
+<tr>
+<td>Compatible exchange to current-authority GET (R26) / <a href="#t30-wiring">T30-WIRING</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-read-and-authority-continuations-2026-11-04"><code>81bc71e6</code></a></td>
+<td>Published PR checkpoint. Agent-run focused 85/0/0, nonbrowser 6725 passing/124 pending/0 failing, browser 684/0/0; exact names, eight-hour policy and four source controls. Pinned clients inspected, not replayed.</td>
+</tr>
+<tr>
+<td>Actual entries list/search (R27) / <a href="#st-pg">ST-PG</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-read-and-authority-continuations-2026-11-04"><code>c10290d2</code></a></td>
+<td>Local cumulative slice: agent-run nonbrowser 6764 passing/88 pending/0 failing, browser 684/0/0; reader differential 8, HTTP search 2, three controls. Counts overlap; pending change reflects enabled PG cases. History/mutations, production runtime and client replay remain open.</td>
+</tr>
+<tr>
+<td>Actual entries POST/create/resend (R29) / <a href="#st-pg">ST-PG</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-post-provider-and-canonical-continuations-2026-11-04"><code>6cad7a42</code></a></td>
+<td>Agent-reproduced nonbrowser 6807/73 pending/0 failing, browser684, focused78 and six red controls; current grants/attribution, configured pruning and legitimate extension keys. Now included in cumulative R34; remaining mutations/history/import/resources open.</td>
+</tr>
+<tr>
+<td>Real Vault/PG HTTP lab (R30) / <a href="#mt-secrets-contract">MT-SECRETS-CONTRACT</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-post-provider-and-canonical-continuations-2026-11-04"><code>e410b163</code></a></td>
+<td>Enabled44 including new runtime5; nonbrowser6725/132 pending/0 failing, browser684; tenant-binding red control. Test-only provider composition, now included in R34; production service identity/TLS/HA not established.</td>
+</tr>
+<tr>
+<td>Real-provider POST composition (R32) / <a href="#ten-lab">TEN-LAB</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-post-provider-and-canonical-continuations-2026-11-04"><code>4621d5c4</code></a></td>
+<td>Enabled62, nonbrowser6807/79 pending/0 failing, browser684; three actual POST controls red. Real-provider write/read/isolation/current-grant/outage behavior, now included in R34. Counts overlap, not milestone completion.</td>
+</tr>
+<tr>
+<td>Explicit canonical ingress (R33) / <a href="#ten-resolve">TEN-RESOLVE</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-post-provider-and-canonical-continuations-2026-11-04"><code>468c41dc</code></a></td>
+<td>Focused25, nonbrowser6815/73 pending/0 failing, browser684; four resolver/app controls red. Direct mode preserved, canonical Host requires per-request explicit trust. Now in R34; no durable registry/production trust adapter.</td>
+</tr>
+<tr>
+<td>Cumulative canonical/provider/POST (R34) / <a href="#ten-lab">TEN-LAB</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-post-provider-and-canonical-continuations-2026-11-04"><code>c527fb7e</code></a></td>
+<td>Historical cumulative checkpoint, superseded by R38/R39. Enabled63, nonbrowser6815/80 pending/0 failing, browser684; composed forwarded-precedence, trust-loss and alias-conflict controls red. Synthetic loopback provenance only; no full M1/M2/M3, client, realtime or operations acceptance.</td>
+</tr>
+<tr>
+<td>Executable entries CRUD/history (R38) / <a href="#t30-wiring">T30-WIRING</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#rest-continuation-and-qms-reconciliation-2026-11-04"><code>21145d0d</code></a></td>
+<td>Recorded integration-agent reproduced acceptance through the actual PG/Vault executable, current authority, rollback and restart. See R38 for nonadditive campaign figures and controls; full REST and production lifecycle remain open.</td>
+</tr>
+<tr>
+<td>Explicitly selected REST domains (R39) / <a href="#ten-lab">TEN-LAB</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#rest-continuation-and-qms-reconciliation-2026-11-04"><code>ae471ac7</code></a></td>
+<td>Recorded integration-agent reproduced legacy v1/inherited-v2 data handlers, API3 collections and safe context. Now published on draft PR #8898 with successful head CI/CodeQL. Remaining route/client replay and M0-M6 criteria are incomplete; new Codex lane results remain UNMEASURED.</td>
+</tr>
+<tr>
+<td>Derived REST and pinned-pattern cumulative acceptance (R40) / <a href="#ten-lab">TEN-LAB</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#rest-continuation-and-qms-reconciliation-2026-11-04"><code>ded254b9</code></a></td>
+<td>Parent-reproduced actual v2 derived handlers, synthetic source-pinned client replay and independent authority probes, including real CLI/PG/Vault derived/current-authority/restart composition. R40 owns exact campaign figures and controls. Published on OPEN/draft #8898; current-head CI and CodeQL successful at read-back; full REST, client binaries and production M0-M6 criteria remain incomplete.</td>
+</tr>
+<tr>
+<td>Persisted subject administration and cumulative compatibility (R41) / <a href="#mt-config-min">MT-CONFIG-MIN</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-subject-administration-and-compatibility-continuation-2026-11-05"><code>94c57f1f</code></a></td>
+<td>Local full/browser/provider/compatibility acceptance with archived current-grants/tenant/atomic controls. No management HTTP, owner ceilings or milestone promotion.</td>
+</tr>
+<tr>
+<td>Repeated bounded release/dev/PR-single refresh / <a href="#ten-lab">TEN-LAB</a></td>
+<td><strong>Locally accepted</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-subject-administration-and-compatibility-continuation-2026-11-05"><code>ded254b9</code></a></td>
+<td>Repeated common corpus and hardened auditor controls; current dev/PR-single match. Old full-corpus residuals are diagnostic; identity/settings families and final R41 tree are not measured by this historical comparison.</td>
+</tr>
+<tr>
+<td>Storage-port contract and management HTTP (R42) / <a href="#arch-seam-contract">ARCH-SEAM-CONTRACT</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-contract-management-and-independent-profile-wave-2026-11-05"><code>d4570e58</code></a></td>
+<td>Local cumulative acceptance, real lower/preview/Mongo ports and standalone management HTTP with semantic controls; source contracts reconciled. No full portable runtime or owner listener.</td>
+</tr>
+<tr>
+<td>Independent nonresident single refresh (R43) / <a href="#st-views-profile">ST-VIEWS-PROFILE</a></td>
+<td><strong>Locally accepted</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-contract-management-and-independent-profile-wave-2026-11-05"><code>925c9527</code></a></td>
+<td>Separate current-dev refresh with full/default-browser and selected replay/controls. Not joined into #8898; physical subscriber unchanged and logical no-op policy remains open.</td>
+</tr>
+<tr>
+<td>Current-domain composition and direct imported identity (R44) / <a href="#arch-seam-compose">ARCH-SEAM-COMPOSE</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-composition-and-direct-identity-continuation-2026-11-05"><code>bc4ee1a9</code></a></td>
+<td>Parent-reproduced complete nonbrowser/default-browser, real CLI/HTTP contracts and direct Mongo/PG typed identity mutations with semantic controls and independent review. No new backend/write policy, helper consolidation or milestone promotion.</td>
+</tr>
+<tr>
+<td>Independent actual HTTP profile writers and live handoff (R45) / <a href="#st-views-profile">ST-VIEWS-PROFILE</a></td>
+<td><strong>Locally accepted</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-independent-http-profile-continuation-2026-11-05"><code>dff9a8d4</code></a></td>
+<td>Independent test-only replay adds API3 mutations/resends and live-service ownership assertions; parent archived replay/trigger/closed-service controls and independent review. R45 owns exact regression figures and limits. Physical subscriber retained; no REST join or multitenant evaluator acceptance.</td>
+</tr>
+<tr>
+<td>Bounded PG mechanics and direct indexed races (R46) / <a href="#arch-seam-consolidate">ARCH-SEAM-CONSOLIDATE</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-adapter-consolidation-and-index-race-continuation-2026-11-05"><code>44331668</code></a></td>
+<td>Parent full/final common-port and indexed-race acceptance, browser on identical application source and semantic order/projection/precommit/retry controls. Baseline/current UTC fixtures and diagnostic corrections explicit; broader portable helpers and milestones remain open.</td>
+</tr>
+<tr>
+<td>Independent test-composed v1 evaluator writers (R47) / <a href="#st-views-profile">ST-VIEWS-PROFILE</a></td>
+<td><strong>Locally accepted</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-independent-v1-evaluator-continuation-2026-11-05"><code>0c98ad06</code></a></td>
+<td>Agent full/default-browser plus parent archived36 and v1 trigger/closed-service controls. Test-only v1 configurators preserve reply/delete/no-op differences and live handoff; production routes/subscriber unchanged. Shared-frame inventory is read-derived, not runtime acceptance.</td>
+</tr>
+<tr>
+<td>Optional local data-token authority (R48) / <a href="#t30-wiring">T30-WIRING</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-optional-local-data-token-authority-2026-11-05"><code>3d5eac19</code></a></td>
+<td>Adopted owner-authority contract; actual API local Ed25519 verification checks current PostgreSQL session/key/grants per operation. R48 owns full/browser and semantic controls; human issuer/refresh, full catalogue, proposed-grant ceilings and production provider/key operations remain incomplete.</td>
+</tr>
+<tr>
+<td>Actual frame acquisition and concurrent REST reads (R49) / <a href="#arch-derived-frame">ARCH-DERIVED-FRAME</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-frame-acquisition-and-concurrent-read-characterization-2026-11-05"><code>1c55098a</code></a></td>
+<td>Actual Mongo/PG views, tenant snapshot and resident acquisition retain measured bounds/future/statistics/typed-union/private-cache differences. Held HTTP reads return old entries/new treatments despite an atomic independent writer commit; semantic controls cover clinical values, tenant/partial-read refusal and no read egress. Final cumulative full7076/80pending/0failure and browser684 pass; no shared implementation, atomic revision or milestone promotion.</td>
+</tr>
+<tr>
+<td>Independent evaluator acquisition, failure retention and recovery (R50) / <a href="#st-views-profile">ST-VIEWS-PROFILE</a></td>
+<td><strong>Locally accepted</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-independent-evaluator-frame-characterization-2026-11-05"><code>5173864d</code></a></td>
+<td>Agent full6690/3pending/0failure and default-browser684; parent archived38 and independently repeated clinical/retention semantic controls. Actual held rows yield A/B, then real trigger B/B; failed materialization retains previous time/properties and recovers. Teardown proves no late fake-provider delivery only, not cancellation/internal handoff absence. Runtime/subscriber unchanged; no REST join.</td>
+</tr>
+<tr>
+<td>Bounded settings differential after serial recovery (R51) / <a href="#st-pg">ST-PG</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-settings-differential-and-serial-recovery-2026-11-06"><code>33870764</code></a></td>
+<td>Root FF exact tested tree; full7089/80pending/0failure, browser684 and final prcheckOK. Archived12, sortcap/predicate/projection semantic failures and restored12. Global PG sort cap4→5 only; regex/dotted refusal and resource/client/replica limits explicit. A/C/D/clock not joined; no milestone promotion.</td>
+</tr>
+<tr>
+<td>Private acquisition allocation extraction (R52) / <a href="#arch-derived-frame">ARCH-DERIVED-FRAME</a></td>
+<td><strong>Locally accepted</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-private-acquisition-and-pending-composition-2026-11-06"><code>e5fe0b5e</code></a></td>
+<td>Native fresh full7080/80pending/0failure; same-head prior browser684, final prcheckOK. Acquisition14/concurrency4 and six semantic controls/restored14/4; caller4/reused-target2fail/restored4. RootB+A c7778436 incorporated, combined full PENDING. No atomic revision or independent profile runtime acceptance.</td>
+</tr>
+<tr>
+<td>Selected owner proposed-grant policy (R53) / <a href="#mt-config-min">MT-CONFIG-MIN</a></td>
+<td><strong>Locally accepted</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-selected-owner-policy-and-pending-composition-2026-11-06"><code>17f9a457</code></a></td>
+<td>Native full7127/80pending/0failure/browser684/finalprcheckOK; static32 positive, actualDB22 and four guard controls, parent archived22/four0-1semantic/restored22. Explicit ownerPolicy transaction REST37 subset only. RootB+A+C4a15802c incorporated, combined fullPENDING; no listener, complete owner lifecycle or milestone promotion.</td>
+</tr>
+<tr>
+<td>Cumulative settings, private acquisition and selected owner policy (R54) / <a href="#ten-lab">TEN-LAB</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-cumulative-settings-acquisition-and-owner-policy-2026-11-06"><code>35903069</code></a></td>
+<td>Local cumulative B338+A e5+C17f full7144/80pending/0failure/browser684/settings12/finalprcheckOK; test-only normalization final fix. Successful captured cleanup verified absent/219preserved. Native R51-R53 unchanged; no clock/profile2ee join, production owner/listener enablement, stronger snapshot or milestone promotion.</td>
+</tr>
+<tr>
+<td>Independent private acquisition profile integration (R55) / <a href="#st-views-profile">ST-VIEWS-PROFILE</a></td>
+<td><strong>Locally accepted</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-independent-private-acquisition-profile-2026-11-06"><code>2ee8b493</code></a></td>
+<td>Independent full6690/3pending/0failure/browser684, archive38/three semantic trigger-clinical-retention controls/restored38, finalprcheckOK. Helper matches accepted REST; evaluateCycle/physical subscriber retained. REST359/profile2ee not merged, no runtime-role/notification policy or milestone promotion.</td>
+</tr>
+<tr>
+<td>Coherent CI/client compatibility and M0 foundations (R60) / <a href="#ten-lab">TEN-LAB</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-coherent-ci-client-batch-and-m0-foundations-2026-11-06"><code>d89a44e1</code></a></td>
+<td>R60 owns the exact-head corpus/prcheck and product-identical ancestor regression/client/pooler captures. M0 promoted; bounded client lab complete. Failed provisioner capture and original safety guard preserved. M1–M6 remain open; no release or default enablement.</td>
+</tr>
+<tr>
+<td>Bounded owner reader and recovery batch (R62) / <a href="#mt-runtime-plan">MT-RUNTIME-PLAN</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-bounded-owner-reader-and-recovery-batch-2026-11-06"><code>83582e87</code></a></td>
+<td>Fresh871 full7226/99pending/0failure, browser684, corpus460/1benchmarkpending/0failure, defaultclients82/82 and pooler9+4. Archived owner12 and replay7 semantic red/restored. Source-runner-only835 preserves product/test identity and passes finalprcheck. No activation or M1–M6 promotion. Historical reader-mode acceptance retained; maintainer subsequently withdrew the option for backward incompatibility. Removed in local candidate; comprehensive verification pending.</td>
+</tr>
+<tr>
+<td>Recovered clinical projection native controls (R67) / <a href="#mt-runtime-plan">MT-RUNTIME-PLAN</a></td>
+<td><strong>Locally accepted</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#accepted-bounded-clinical-projection-controls-2026-11-06"><code>1990f453</code></a></td>
+<td>Native identity111vs222 and missing123 assertions fail after independent physical inputs; fresh restoration7/0/0. Dormant constructor only; R66 socket failure retained. No whole1990/full-batch, live role, notification/ack or M5 promotion.</td>
+</tr>
+<tr>
+<td>Fresh-schema socket DATA native controls (R68) / <a href="#mt-runtime-plan">MT-RUNTIME-PLAN</a></td>
+<td><strong>Locally accepted</strong></td>
+<td><a href="multitenant-delivery-roadmap-2026-11-02.html#measured-fresh-schema-socket-data-controls-2026-11-06"><code>12919f55</code></a></td>
+<td>Canonical actual Mongo/PG pattern parity, reverse-lexical multiple match and reached commit/abort markers; early-ack and role physical controls red/restored4. Matrix3 at identical-product0d628 remains attributed there. Dormant fresh-schema prototype; no populated/import/downgrade, production transport/rollout or milestone promotion.</td>
+</tr>
+<tr>
+<td>Admitted entries and owner configuration completion (R72) / <a href="#ten-lab">TEN-LAB</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="preview-integration-runs-2026-11-03-to-07.html#r72---admitted-entries-and-owner-configuration-completion-batch-2026-11-06"><code>74d7b3fc</code></a></td>
+<td>Coherent full/browser/all40 enabled corpus/finalprcheck acceptance, current actor/policy/presentation native controls and real client/pooler proofs. M1–M4 promoted at adopted scope; exact74d7/7015 attribution preserved. M5/M6 remain open.</td>
+</tr>
+<tr>
+<td>R73 durable PostgreSQL runtime, alarm and request record / <a href="#mt-runtime-plan">MT-RUNTIME-PLAN</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="../../../reports/tenancy/m5-runtime-2026-11-07/postgres/index.html#m5-bounded-postgresql-recorded-evidence"><code>353bb444</code></a></td>
+<td>Recorded23 ordinary/19 distinct physical controls/fresh23 restoration, with actual f4e3/353 attribution and original stops/regrades retained. Component record alone does not promote M5; no fresh native or provider/device claim.</td>
+</tr>
+<tr>
+<td>R73 joined runtime and actual notification/socket/browser consumers / <a href="#mt-runtime-plan">MT-RUNTIME-PLAN</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="../../../reports/tenancy/m5-runtime-2026-11-07/roles/index.html#joined-m5-roles-recorded-evidence"><code>b6bb39fd</code></a></td>
+<td>Six fresh ordinary, six physical semantic reds and six fresh restored cohorts; actual evaluator/realtime handoff and separate unchanged-browser presentation. Current recipient/config authority, suppression/plugin/cold clear and DATA parity measured. No evaluator-to-device journey or universal offline-cache claim.</td>
+</tr>
+<tr>
+<td>R73 populated SQL operations and synthetic lifecycle / <a href="#ten-resolve">TEN-RESOLVE</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="../../../reports/tenancy/m6-ops-2026-11-07/postgres/index.html#m6-operations-bounded-postgresql-recorded-evidence"><code>9298d793</code></a></td>
+<td>Initial five SQL cases/11 physical controls/11 targeted restorations/fresh final five;37 CURRENT/31 OLD tables. Exact nine terminal-Z audit reconciliation and independent release preserve original false closure. Same-ID tenant restore and whole M6 remain open.</td>
+</tr>
+<tr>
+<td>R73 coherent final-tree verification and M5 reference promotion / <a href="#mt-runtime-plan">MT-RUNTIME-PLAN</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="preview-integration-runs-2026-11-03-to-07.html#r73---durable-runtime-and-bounded-operations-batch-2026-11-07"><code>f0fac99a</code></a></td>
+<td>Complete full suite, entire default browser and all45 enabled corpus suites pass; only declared pending cases, final prcheck unchanged. Explicit family disposition promotes M5 reference; M6 blocked. Later publication/CI is recorded below; this checkpoint retains its executed scope. Earlier failure/cleanup receipts remain attributed to their captures.</td>
+</tr>
+<tr>
+<td>Tenant-local restore and shared-role restart / <a href="#t30-tenant-admin">T30-TENANT-ADMIN</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="../../../reports/tenancy/operation-window-acceptance-2026-11-07/c23-native-accepted/index.html#c23-complete-native-operation-window-acceptance"><code>c23cf1f3</code></a></td>
+<td>Reproduced native fixed-cohort controller matrix, forward history and B progress after fresh API/realtime/evaluator restart while A remains unavailable. Earlier b029 scope is retained separately. No arbitrary SQL writer fence or multi-host recovery.</td>
+</tr>
+<tr>
+<td>Cold Compose UI/restore, pinned clients and final regression / <a href="#mt-runtime-plan">MT-RUNTIME-PLAN</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="../../../reports/tenancy/operation-window-acceptance-2026-11-07/index.html#coherent-operation-window-acceptance-family"><code>ed2ced00</code></a></td>
+<td>Reproduced exact image and complete cold UI/socket/restore/client-convergence reference; actual cgmsim/oref0 and final nonbrowser acceptance. Native/browser c23 and corpus39f4 retain actual attribution. No counts summed or M6 promotion.</td>
+</tr>
+<tr>
+<td>Draft PR publication and alignment CI / <a href="#mt-runtime-plan">MT-RUNTIME-PLAN</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="../../../reports/tenancy/operation-window-acceptance-2026-11-07/index.html#coherent-operation-window-acceptance-family"><code>ed2ced00</code></a></td>
+<td>Reproduced remote head/PR readback and published alignment CI. Draft remains open; publication is distinct from dev merge, release and production admission.</td>
+</tr>
+<tr>
+<td>Nine-stage owner/OIDC native matrix through the disposable harness / <a href="#mt-oidc-native">MT-OIDC-NATIVE</a></td>
+<td><strong>Locally accepted</strong></td>
+<td><a href="../../../reports/tenancy/oidc-native-2026-11-09/index.html#per-stage-verdicts"><code>3b09131e</code></a></td>
+<td>Reproduced 2026-11-09: all nine stages PASS (vault single/multi, mongo/pg sessions, mongo HTTPS, owner consumer/authority/browser/compatibility), zero leftovers, three mutant controls red then green, images by digest. Harness replaces the grant driver. Branch is local; full/browser/corpus/prcheck and the join to #8898 are MT-M6A-JOIN.</td>
+</tr>
+<tr>
+<td>Vault Agent sidecar overlay and core tokenFile read / <a href="#deploy-vault-agent">DEPLOY-VAULT-AGENT</a></td>
+<td><strong>Locally accepted</strong></td>
+<td><a href="../../../reports/tenancy/vault-agent-2026-11-09/index.html#measured-run"><code>cda38265</code></a></td>
+<td>Reproduced 2026-11-09: renewal past a 2-minute TTL, stopped Agent fails closed with env tokens still present (no fallback), recovery after secret-id reissue, restore demo through the overlay. Core tokenFile on codex/vault-token-file-20261109 (0c547958). Imported tree unchanged.</td>
+</tr>
+<tr>
+<td>M6a joined candidate for draft #8898 / <a href="#mt-m6a-join">MT-M6A-JOIN</a></td>
+<td><strong>Locally accepted</strong></td>
+<td><a href="../../../reports/tenancy/m6a-join-2026-11-09/index.html#10-final-verification"><code>74036ba6</code></a></td>
+<td>Reproduced 2026-11-09: OIDC matrix 9/9 with 3/3 controls; test:all 0 failing; browser 686/0; multitenant corpus 537/1/0; prcheck exit 0. Fast-forward of the PR branch; push awaits two maintainer decisions.</td>
+</tr>
+<tr>
+<td>M6b joined candidate for #8898 / <a href="#mt-m6b-join">MT-M6B-JOIN</a></td>
+<td><strong>Integrated acceptance recorded</strong></td>
+<td><a href="../../../reports/tenancy/m6b-join-2026-11-10/b70ad83f-acceptance/index.html#per-suite-results"><code>b70ad83f</code></a></td>
+<td>Reproduced 2026-11-10 on the frozen head: unit 3106, dom 205, integration 3643/547 pending, browser 686, multitenant corpus 550/1 pending, all 0 failing; OIDC matrix 9/9 with 3/3 controls; prcheck OK. Pushed by the maintainer; all 16 CI jobs green including CodeQL.</td>
+</tr>
+<tr>
+<td>Last usable owner cannot be revoked (BF-229) / <a href="#mt-owner-last-guard">MT-OWNER-LAST-GUARD</a></td>
+<td><strong>Locally accepted</strong></td>
+<td><a href="../../../reports/tenancy/m6b-followups-2026-11-10/index.html#item-1-last-owner-revocation-reproduced-fixed"><code>65657a62</code></a></td>
+<td>Reproduced 2026-11-10: PostgreSQL 16 23/2 on b70ad83f, 25/0 with the fix; four ablations. Joins through the batch join, in acceptance.</td>
+</tr>
+<tr>
+<td>Ownership operations in the admin role / <a href="#mt-admin-role-ownership">MT-ADMIN-ROLE-OWNERSHIP</a></td>
+<td><strong>Locally accepted</strong></td>
+<td><a href="../../../reports/tenancy/ownership-role-2026-11-10/index.html#commands-and-results-lane-head-1376c294-from-tool-output"><code>1376c294</code></a></td>
+<td>Reproduced 2026-11-10: native admin-role suite 11/0; unit admin-role 9/0; unit tier 3116 passing; eight controls red then restored. Joins through the batch join, in acceptance.</td>
+</tr>
+<tr>
+<td>Restore census, ownership phase and restore ledger (BF-230) / <a href="#mt-admin-lifecycle-fit">MT-ADMIN-LIFECYCLE-FIT</a></td>
+<td><strong>Locally accepted</strong></td>
+<td><a href="../../../reports/tenancy/admin-lifecycle-2026-11-10/index.html#addendum-2026-11-10-third-pass-bf-230-fixed-on-the-lane"><code>66655756</code></a></td>
+<td>Reproduced 2026-11-10: the restore driver passes the retention ledger; controls B1 (driver drops the ledger) and B2 (operator grant removed) red 4/2. Joins through the batch join, in acceptance.</td>
+</tr>
+<tr>
+<td>Tenant API_SECRET admin tools parity / <a href="#mt-root-admin-parity">MT-ROOT-ADMIN-PARITY</a></td>
+<td><strong>Locally accepted</strong></td>
+<td><a href="../../../reports/tenancy/root-admin-parity-2026-11-10/index.html#results-at-165c13bf"><code>165c13bf</code></a></td>
+<td>Reproduced 2026-11-10 with synthetic tenants on real PostgreSQL: role edit, rename and held-role refusals, last-owner guard, admin-role subjects; controls each red then restored. Joins through the batch join, in acceptance.</td>
+</tr>
+<tr>
+<td>One serve.internal per role and graceful shutdown / <a href="#mt-internal-listener">MT-INTERNAL-LISTENER</a></td>
+<td><strong>Locally accepted</strong></td>
+<td><a href="../../../reports/tenancy/internal-listener-2026-11-10/index.html#separated-processes-over-docker-compose-reproduced-78ecba76-dirty0"><code>78ecba76</code></a></td>
+<td>Reproduced 2026-11-10: Compose instrument exit 0; early-drop and blanket-window controls exit 1; five source ablations red. Joins through the batch join, in acceptance.</td>
+</tr>
+<tr>
+<td>Pause/suspend drive serving and worker eligibility / <a href="#mt-activity-eligibility">MT-ACTIVITY-ELIGIBILITY</a></td>
+<td><strong>Locally accepted</strong></td>
+<td><a href="../../../reports/tenancy/activity-eligibility-2026-11-10/index.html#checks-reproduced-at-07981b55"><code>07981b55</code></a></td>
+<td>Reproduced 2026-11-10: suspend refuses uploads and reads (423), pause refuses reads/UI and admits uploads, sockets disconnected, deletion request auto-pauses; controls red then green (23 passing). Joins through the batch join, in acceptance.</td>
+</tr>
+<tr>
+<td>Key destruction removes the export file / <a href="#mt-export-expiry">MT-EXPORT-EXPIRY</a></td>
+<td><strong>Locally accepted</strong></td>
+<td><a href="../../../reports/tenancy/export-expiry-2026-11-10/index.html#4-commands-and-results-from-tool-output-worktree"><code>701eba6f</code></a></td>
+<td>Reproduced 2026-11-10: tenant-lifecycle unit 36/0, native key-retention 6 passing; two ablations red. Joins through the batch join, in acceptance.</td>
+</tr>
+<tr>
+<td>Content-change revision, alarm repeat clock and targeted wake (BF-231) / <a href="#mt-consumer-stale-reselect">MT-CONSUMER-STALE-RESELECT</a></td>
+<td><strong>Locally accepted</strong></td>
+<td><a href="../../../reports/tenancy/consumer-refusal-2026-11-10/index.html#addendum-2026-11-10-second-revision-on-content-change-and-the-alarm-repeat-clock"><code>956d0940</code></a></td>
+<td>Reproduced 2026-11-10 at deployed intervals: deliveries per active alarm 60/min to 1/min, selections 360 to 125/min, 0 refusals; 150 ms churn 8/8 delivered. Joins through the batch join, in acceptance.</td>
+</tr>
+<tr>
+<td>Tenant plugin extended settings (BF-232) / <a href="#mt-tenant-extended-settings">MT-TENANT-EXTENDED-SETTINGS</a></td>
+<td><strong>Locally accepted</strong></td>
+<td><a href="../../../reports/tenancy/tenant-extended-settings-2026-11-10/index.html#4-acceptance-measured-on-2f1ae027"><code>2f1ae027</code></a></td>
+<td>Reproduced 2026-11-10: unit 9 passing, HTTP status route 10 passing, unit tier 3115; four controls red. Joins through the batch join, in acceptance.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="deferred-and-separate-lanes">Deferred and separate lanes<a class="headerlink" href="#deferred-and-separate-lanes" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Candidate</th>
+<th>Lane</th>
+<th>Boundary / dependency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Historical anonymous resource ownership</td>
+<td>Historical captures and later closure receipts</td>
+<td>Original failures and their ownership limits remain immutable. Later campaign/publication records retain their actual cleanup receipts. Do not turn an earlier residual inventory into a current live count or infer global leak freedom.</td>
+</tr>
+<tr>
+<td>Stronger consistency and broader evaluator/runtime acceptance</td>
+<td>R73 functional one-host M5 accepted</td>
+<td>R73 joins bounded current-state/evaluator, durable alarm/request and actual consumer proofs with complete final-tree verification. Broader clinical workloads, operating envelope, selected providers, multi-node ownership and production/default admission remain separate; historical R54/R55 source attribution is unchanged.</td>
+</tr>
+<tr>
+<td>Broader settings/client and resource acceptance</td>
+<td>R51 bounded settings accepted</td>
+<td>33870764 accepted for bounded settings; full7089/80pending/0failure/browser684/prcheckOK and archived controls. Regex/dotted predicates refusePG500, performance unmeasured; no all-query/client parity.</td>
+</tr>
+<tr>
+<td>Wider owner catalogue and lifecycle</td>
+<td>M6 lifecycle scope / reader option withdrawn</td>
+<td>Optional subject-reader mode is withdrawn after R63 legacy-root incompatibility. Existing-grant clamping, if reconsidered in M6, must preserve existing credentials. Human issuer/refresh, durable lifecycle, production resolution trust and wider catalogue remain M6 work. Operator inactivity/resource eligibility is a separate open policy topic, not inferred from restore suspension. Writer config.ownerPolicy is retained.</td>
+</tr>
+<tr>
+<td>Replica history outside the selected clock contract</td>
+<td>Clock correctness accepted in R60; wider replica contract open</td>
+<td>The original unclocked timestamp characterization remains a failed exclusive-history guarantee. Joined commit-coupled clock paths have bounded correctness acceptance; clock default enablement, performance and general replica interchangeability are not inferred.</td>
+</tr>
+<tr>
+<td>Read existing Nightscout data through its API</td>
+<td>Entries / import</td>
+<td>This is a one-time database population, not ongoing NS-to-NS synchronization; no durable checkpoint is required. Use bounded pagination, duplicate-safe reruns and best-effort srvModified reconciliation. Physical hard deletes may be undetectable, so do not claim exact deletion reconciliation or raw-backup fidelity; nightscout-connect remains the separate ongoing sync pipeline.</td>
+</tr>
+<tr>
+<td>Human identity and next-generation execution</td>
+<td>Separate source and acceptance boundaries</td>
+<td>Shared optional OIDC/owner implementation is local source work; actual signed native DB/Vault/HTTPS/browser acceptance remains UNMEASURED. Independent computed-single and derived-output characterization do not select a universal profile or publication service. See current release contents for ownership.</td>
+</tr>
+<tr>
+<td>Resource/performance budgets and Android emulator lab</td>
+<td>Batch C by maintainer decision</td>
+<td>M1 resource bounds deferred, measured in C; no approved numeric threshold. Controlled quiet steady-state benchmark needs independent stored-count oracle. M4 uses headless actual/source-pattern coverage with no all-client claim; Android emulator belongs to C.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="updating-this-dashboard">Updating this dashboard<a class="headerlink" href="#updating-this-dashboard" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Update <code>queue/work-queue.yaml</code> for work states and real prerequisites. Do not duplicate those edges in the status overlay.</li>
+<li>Record multitenant results in the <a href="../../30-design/tenancy/execution-log.html">execution log</a>. Link each slice's <code>evidence</code> to its retained report or record and heading. Update <code>multitenant-delivery-status-2026-11-10.json</code> for dated slice stages, integration tip, lanes and remaining milestone gates. Use explicit commit/results; do not promote on ancestry alone.</li>
+<li>Run <code>python tools/queue/multitenant_dashboard.py</code>, then <code>python tools/queue/multitenant_dashboard.py --check</code>, <code>make queue-check</code> and <code>make site-check</code>. Commit the source and generated view together. Publishing remains a separate maintainer action.</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.indexes", "navigation.prune", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+  
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  
+  <script src="https://unpkg.com/mermaid@11.17.2/dist/mermaid.min.js"></script>
+  
+
+  </body>
+</html>

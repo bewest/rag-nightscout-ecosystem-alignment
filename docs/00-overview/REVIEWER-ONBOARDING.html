@@ -2348,8 +2348,8 @@
 
 
 <h1 id="reviewing-the-cgm-remote-monitor-programme">Reviewing the cgm-remote-monitor programme<a class="headerlink" href="#reviewing-the-cgm-remote-monitor-programme" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-24 at <code>620e5ab2b</code>.</em></p>
-<p><em>Contributor guide, updated 2026-11-24. This workspace holds the queue, release
+<p><em>Living document, last changed 2026-12-17 at <code>be44900b4</code>.</em></p>
+<p><em>Contributor guide, updated 2026-12-18. This workspace holds the queue, release
 records, source comparisons and test harnesses. The application lives in
 <code>externals/cgm-remote-monitor-official</code>.</em></p>
 <h2 id="choose-a-review">Choose a review<a class="headerlink" href="#choose-a-review" title="Permanent link">&para;</a></h2>
@@ -2363,7 +2363,7 @@ records, source comparisons and test harnesses. The application lives in
 </thead>
 <tbody>
 <tr>
-<td>The closing single-tenant 16.0.0 candidate</td>
+<td>The single-tenant 16.0.0 candidate (<code>7c1ba8c08</code> and the merges since)</td>
 <td><a href="../../releases/cgm-remote-monitor-16.0.0/contents.html">Release contents</a> and <a href="../../releases/cgm-remote-monitor-16.0.0/testing-notes.html">testing notes</a></td>
 <td>Which commit and image were tested, which clients and upgrade paths were exercised, and which observations the releaser still needs.</td>
 </tr>
@@ -2396,8 +2396,8 @@ identifies the recorded reviewer or decision owner.</p>
 <li>Locate the result. <strong>Fixed</strong> means on a branch, <strong>merged</strong> means in application
    <code>dev</code>, and <strong>released</strong> means in an operator-installable tag. A multitenant
    experiment may qualify a particular path on a local candidate. The
-   <a href="../30-design/tenancy/multitenant-delivery-dashboard.html">delivery dashboard</a>
-   gives the milestone criteria.</li>
+   <a href="../30-design/tenancy/contracts.html">contracts</a>
+   give the criteria and the <a href="../30-design/tenancy/execution-log.html">execution log</a> the measurements.</li>
 </ol>
 <h2 id="run-a-bounded-check">Run a bounded check<a class="headerlink" href="#run-a-bounded-check" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>make<span class="w"> </span>queue-status<span class="w"> </span><span class="nv">ID</span><span class="o">=</span>RT-16-RELEASE
@@ -2409,7 +2409,7 @@ before interpreting a pass. Keep user traces and identifiers out of public
 records. The maintainer owns pushes, tags and release publication.</p>
 <!-- BEGIN GENERATED: provenance -->
 
-<p><em>Generated from <code>queue/work-queue.yaml</code> by <code>tools/queue/emit_views.py</code>. Manifest <code>measured_at</code> </em><em>2026-09-27</em><em>, against cgm-remote-monitor-official <code>7000eb18</code> and this repository at <code>18cdcce0</code>. Every state above is a </em><em>claim</em><em> about what the gates will say &mdash; <code>make queue-status</code> is the measurement.</em></p>
+<p><em>Generated from <code>queue/work-queue.yaml</code> by <code>tools/queue/emit_views.py</code>. Manifest <code>measured_at</code> </em><em>2026-12-18</em><em>, against cgm-remote-monitor-official <code>85ae1bf4d</code> and this repository at <code>0e45ffe0</code>. Every state above is a </em><em>claim</em><em> about what the gates will say &mdash; <code>make queue-status</code> is the measurement.</em></p>
 <!-- END GENERATED: provenance -->
 
 

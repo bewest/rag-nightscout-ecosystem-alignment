@@ -8235,14 +8235,14 @@
 
 
 <h1 id="nightscout-multitenancy-next-priorities-postgresql-rls-and-celld">Nightscout multitenancy: next priorities, PostgreSQL RLS and Celld<a class="headerlink" href="#nightscout-multitenancy-next-priorities-postgresql-rls-and-celld" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-24 at <code>3cb41d6bb</code>.</em></p>
+<p><em>Living document, last changed 2026-12-17 at <code>69f424ae7</code>.</em></p>
 <p><em>Historical assessment. For the current runtime, adopted storage decisions and candidate evidence, start with the <a href="../30-design/tenancy/index.html">tenancy guide</a> and <a href="../30-design/tenancy/decisions-in-force.html">decisions in force</a>.</em></p>
 <p><strong>Assessment: 2026-11-02. Recommendations, not newly adopted decisions or
 production acceptance.</strong> Public <code>dev</code> was checked through GitHub and read from
 the local <code>official/dev</code> ref at <code>61eb37335954ae42c91345a0823bd67331025165</code>.
 No database, Celld fleet, client or failure experiment was run for this assessment.</p>
 <p><strong>Maintainer follow-up:</strong> Celld is now out of scope. The adopted
-<a href="../30-design/tenancy/multitenant-delivery-roadmap.html">delivery roadmap</a>
+<a href="../archive/tenancy/multitenant-delivery-roadmap-2026-12-18.html">delivery roadmap</a>
 supersedes the experimental recommendations below: storage first, one local
 integration branch, headless owner API with UI deferred, operator-only lifecycle,
 legacy per-tenant credentials, a reviewed settings subset and early Vault
@@ -8397,7 +8397,7 @@ an untested idea.</p>
 </ul>
 <h3 id="a-coordination-blocker-two-generations-of-planning">A coordination blocker: two generations of planning<a class="headerlink" href="#a-coordination-blocker-two-generations-of-planning" title="Permanent link">&para;</a></h3>
 <p>At the initial assessment, the
-<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/4eefa11fed41e8e929a833b0d422dd3b17b06c4b/docs/30-design/platform/next-gen-platform-plan.json">platform map</a> had ST-PG,
+<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/deb9cf981f00e9eecc49d734812b2dcd6efa2765/docs/30-design/platform/next-gen-platform-plan.json">platform map</a> had ST-PG,
 TEN-RESOLVE and TEN-LAB without corresponding executable-work items in
 <code>queue/work-queue.yaml</code>. The adopted roadmap has since added those queue items
 and bounded M0/Vault checks. Their complete acceptance is still open.
