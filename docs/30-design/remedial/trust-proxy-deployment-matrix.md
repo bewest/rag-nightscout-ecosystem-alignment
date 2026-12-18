@@ -344,8 +344,9 @@ accept `private` and carry `TRUST_PROXY_CLIENT_HEADER` to tenants, as they carry
 proxies the edge sets the header and the inner proxies pass it on). A port on the header's value is stripped,
 as on `X-Forwarded-For` entries. `false` stays the setting for a process nothing sits in front of.
 
-**Prototype (fixed, on a branch).** `claude/trust-proxy-private-20261218` on dev `8921ebaa2`
-(`f9c75025d`, `cae061222`; not pushed). The proxy-trust lab, with clients on 203.0.113.0/24 standing in
+**Fixed, on #9016's branch (for 16.0.0, maintainer 2026-12-18).** Built on `claude/trust-proxy-private-20261218`
+(`f9c75025d`, `cae061222`, `cea642043`) and merged into `claude/one-process-per-site-20261218` as `e3420c91a`, with
+the README, CHANGELOG, upgrade guide and the proxy guide's platform table. The proxy-trust lab, with clients on 203.0.113.0/24 standing in
 for the internet (HTTP only), **reproduced** every prediction above:
 
 - A forged chain was not believed through nginx append and replace, two hops, Caddy, Traefik, HAProxy or the
