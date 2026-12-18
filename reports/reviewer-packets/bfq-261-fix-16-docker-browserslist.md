@@ -11,7 +11,7 @@
   ============================================================================
 -->
 
-# Review packet — BFQ-261
+# Review packet — BFQ-261 (PR #9008)
 
 **BF-261 - the Docker image's browser bundle is built for the supported-browser
 list**
@@ -21,7 +21,7 @@ list**
 | repository | `cgm-remote-monitor` |
 | branch | `fix/16-docker-browserslist` |
 | base | `official/dev@85ae1bf4d` |
-| claimed state | `ready-to-push` — a claim; `make queue-status ID=BFQ-261` is the measurement |
+| claimed state | `in-flight-upstream` — a claim; `make queue-status ID=BFQ-261` is the measurement |
 | semver | `patch` |
 | register entries | `BF-261` |
 | operator exposure | **reaches an operator on today's release** |
@@ -75,7 +75,7 @@ published 15.0.9 image (rebuild is byte-identical; bundle.app.js needs
 ES2020). Ships as its own small PR to dev so 16.0.0 carries it; the
 multitenant stack inherits it through dev (its stock image drops the
 .dockerignore line already but still lacks the COPY; lane STOCK-SERVING-CORE
-adds it).
+adds it). 2026-12-18: pushed by the maintainer; PR #9008 opened against dev.
 
 ---
 

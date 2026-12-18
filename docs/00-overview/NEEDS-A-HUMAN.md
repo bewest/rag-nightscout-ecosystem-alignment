@@ -19,6 +19,7 @@ source head and gates before acting.*
 
 | id | claimed state | what it is | PR |
 |---|---|---|---|
+| `BFQ-261` | `in-flight-upstream` | BF-261 - the Docker image's browser bundle is built for the supported-browser li | #9008 |
 | `LOOP-UPSTREAM-CARB-EDIT` | `in-flight-upstream` | Loop 3.14.9 drops a carb edit when the record's _id is no longer in its 24 h cac | &mdash; |
 | `ADV-CONFIG` | `needs-decision` | The readable-by-world warning, the careportal role, and the two settings behind  | #8746 |
 | `ADV-XSS-META` | `needs-decision` | GHSA-5mrq + GHSA-mjp4 - both closed in 15.0.8; metadata is wrong (BF-73, BF-74) | &mdash; |
@@ -27,7 +28,6 @@ source head and gates before acting.*
 | `DEPENDABOT-CONFIG` | `needs-decision` | Dependabot runs with no configuration: security PRs target master, and alerts co | &mdash; |
 | `MOD-UNITS-CANONICAL` | `needs-decision` | Canonical units at write: spelling only (N1) or mg/dL plus the original (N2), an | &mdash; |
 | `MOD-WRITE-VALIDATION-READ` | `needs-decision` | Flag stored records that break a write-validation rule on API v3 reads (read-sid | &mdash; |
-| `BFQ-261` | `ready-to-push` | BF-261 - the Docker image's browser bundle is built for the supported-browser li | &mdash; |
 | `BFQ-262` | `ready-to-push` | BF-262 - the multitenant page server renders each tenant's pages with that tenan | &mdash; |
 | `WS-LAB` | `ready-to-push` | tools/lab/proxy-trust - socket.io (WebSocket) cells on the AR chain (W0-W3) | &mdash; |
 
@@ -51,6 +51,7 @@ partial fix can merge while the item remains open. Use the
 
 | PR | id | branch | what it fixes | who should review |
 |---|---|---|---|---|
+| **#9008** | `BFQ-261` | `fix/16-docker-browserslist` | BF-261 - the Docker image's browser bundle is built for the  | Maintainer |
 
 <!-- END GENERATED: open-prs -->
 

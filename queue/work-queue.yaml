@@ -29393,8 +29393,8 @@ items:
     repo: cgm-remote-monitor
     branch: fix/16-docker-browserslist
     base: official/dev@85ae1bf4d
-    state: ready-to-push
-    pr: []
+    state: in-flight-upstream
+    pr: [9008]
     ships_to_operators_today: true
     blast_radius: >
       Dockerfile builder COPY and .dockerignore only (commit 507f513fa). Changes the compiled browser
@@ -29428,6 +29428,7 @@ items:
       (rebuild is byte-identical; bundle.app.js needs ES2020). Ships as its own small PR to dev so 16.0.0
       carries it; the multitenant stack inherits it through dev (its stock image drops the .dockerignore
       line already but still lacks the COPY; lane STOCK-SERVING-CORE adds it).
+      2026-12-18: pushed by the maintainer; PR #9008 opened against dev.
 
   - id: BFQ-262
     title: "BF-262 - the multitenant page server renders each tenant's pages with that tenant's display settings, as a single site does"
