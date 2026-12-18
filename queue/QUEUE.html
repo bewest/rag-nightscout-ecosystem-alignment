@@ -3233,7 +3233,7 @@
 
 
 
-<p><em>Living document, last changed 2026-12-17 at <code>69f424ae7</code>.</em></p>
+<p><em>Living document, last changed 2026-12-17 at <code>5287d0e00</code>.</em></p>
 <!--
   ============================================================================
   GENERATED FILE - MUST NOT BE HAND-EDITED.
@@ -3312,8 +3312,8 @@
 </tr>
 <tr>
 <td><code>ready-to-push</code></td>
-<td>3</td>
-<td>WS-LAB, BFQ-261, BFQ-262</td>
+<td>2</td>
+<td>WS-LAB, BFQ-262</td>
 </tr>
 <tr>
 <td><code>blocked</code></td>
@@ -3322,8 +3322,8 @@
 </tr>
 <tr>
 <td><code>in-flight-upstream</code></td>
-<td>1</td>
-<td>LOOP-UPSTREAM-CARB-EDIT</td>
+<td>2</td>
+<td>LOOP-UPSTREAM-CARB-EDIT, BFQ-261</td>
 </tr>
 <tr>
 <td><code>merged-upstream</code></td>
@@ -10152,7 +10152,7 @@ distinction is the only thing that makes the register mean anything - widening
 <tr>
 <td><code>BFQ-261</code></td>
 <td>BF-261 - the Docker image's browser bundle is built for the supported-browser list</td>
-<td><code>ready-to-push</code></td>
+<td><code>in-flight-upstream</code></td>
 <td><code>fix/16-docker-browserslist</code></td>
 <td>patch</td>
 <td>1 run + 1 no-gate</td>
@@ -21318,7 +21318,7 @@ distinction is the only thing that makes the register mean anything - widening
 <tbody>
 <tr>
 <td>state (claimed)</td>
-<td><code>ready-to-push</code></td>
+<td><code>in-flight-upstream</code></td>
 </tr>
 <tr>
 <td>repo</td>
@@ -21367,7 +21367,7 @@ distinction is the only thing that makes the register mean anything - widening
 <ul>
 <li><code>docs/30-design/remedial/nightscout-backfix-register.md</code></li>
 </ul>
-<p><strong>Notes.</strong> 2026-12-17: filed and fixed on a local branch; not pushed. Reproduced on the published 15.0.9 image (rebuild is byte-identical; bundle.app.js needs ES2020). Ships as its own small PR to dev so 16.0.0 carries it; the multitenant stack inherits it through dev (its stock image drops the .dockerignore line already but still lacks the COPY; lane STOCK-SERVING-CORE adds it).</p>
+<p><strong>Notes.</strong> 2026-12-17: filed and fixed on a local branch; not pushed. Reproduced on the published 15.0.9 image (rebuild is byte-identical; bundle.app.js needs ES2020). Ships as its own small PR to dev so 16.0.0 carries it; the multitenant stack inherits it through dev (its stock image drops the .dockerignore line already but still lacks the COPY; lane STOCK-SERVING-CORE adds it). 2026-12-18: pushed by the maintainer; PR #9008 opened against dev.</p>
 <h3 id="converge-rules--storage-backend-rules-converge-failed-activity-delete-answered-only-stored-writes-announced-device-status-errors-kept-bf-255-bf-256-bf-257"><code>CONVERGE-RULES</code> &mdash; Storage backend rules converge: failed activity DELETE answered, only stored writes announced, device-status errors kept (BF-255, BF-256, BF-257)<a class="headerlink" href="#converge-rules--storage-backend-rules-converge-failed-activity-delete-answered-only-stored-writes-announced-device-status-errors-kept-bf-255-bf-256-bf-257" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -22837,7 +22837,7 @@ alarm-readiness items, and the seam branch refresh.</p>
 <li><code>reports/tenancy/m6-ops-2026-11-07/postgres/README.md</code></li>
 <li><code>docs/30-design/remedial/rc-16.0.0-integration-record.md</code></li>
 <li><code>docs/archive/tenancy/multitenant-delivery-roadmap-2026-12-18.md</code></li>
-<li><code>docs/30-design/tenancy/tenant-admission-and-activity.md</code></li>
+<li><code>docs/30-design/tenancy/runtime-topology.md</code></li>
 <li><code>reports/tenancy/operation-window-acceptance-2026-11-07/README.md</code></li>
 </ul>
 <p><strong>Notes.</strong> R72 accepts the declared headless M2 preview; this broader parent remains blocked on production/lifecycle contracts. R73's actual9298 SQL core keeps OLD a7f5 and subsequent source-only ec0f collector correction distinct. Same-ID clinical restore is boundedly accepted in the later operation-window family; identity/credential import remains OPEN/UNSUPPORTED. Operator activity vs maintenance state is an unresolved design boundary; full resource eligibility is not accepted. SQL artifact/row fidelity, current synthetic authority and cancellation/execution controls do not establish provider/real identity/client or production availability acceptance. Closed 2026-11-09 as superseded (release decisions, "Plan restructuring"): the accepted scope is carried by draft #8898 and the coherent join is MT-M6A-JOIN; remaining scope moved to MT- OWNERSHIP-OPS and DEPLOY-TRUST-PROBES; the operator activity/resource policy stays an open decision in m5-m6-decision-list.md. Gates and evidence retained.</p>
@@ -22958,7 +22958,7 @@ alarm-readiness items, and the seam branch refresh.</p>
 <li><code>reports/tenancy/m5-runtime-2026-11-07/roles/README.md</code></li>
 <li><code>docs/30-design/remedial/rc-16.0.0-integration-record.md</code></li>
 <li><code>reports/tenancy/m6-operation-window-2026-11-07/README.md</code></li>
-<li><code>docs/30-design/tenancy/architecture-seams-execution-plan-2026-11-05.md</code></li>
+<li><code>docs/archive/tenancy/architecture-seams-execution-plan-2026-11-05.md</code></li>
 <li><code>docs/archive/tenancy/multitenant-delivery-roadmap-2026-12-18.md</code></li>
 </ul>
 <p><strong>Notes.</strong> R73 keeps actual PostgreSQL f4e3/353 and joined-role b6bb executions distinct. Durable same-identity retry, original suppression expiry, private plugin ACK, current recipient/config authority, cold committed control clears and unchanged client behavior are measured under the declared synthetic reference boundary. A failed clinical cycle cannot create an ordinary clinical request; independently authorized committed controls can still create clear requests. Native six-domain DATA comparisons preserve producer identity/time/reply semantics. Recorded gates replace old leaf reruns; R62/R67/R68 retain their original historical attribution. The joined R73 criterion disposition promotes the functional one-host M5 reference, not a component gate alone. This broader parent remains in progress; default role/provider enablement, clinical/device delivery, capacity and M6 are separate. Closed 2026-11-09 as superseded (release decisions, "Plan restructuring"): the accepted scope is carried by draft #8898 and the coherent join is MT-M6A-JOIN; remaining scope moved to MT-M6A-JOIN; provider/device delivery stays out of the preview (first-channel decision). Gates and evidence retained.</p>
@@ -23252,7 +23252,7 @@ alarm-readiness items, and the seam branch refresh.</p>
 <li><code>docs/30-design/tenancy/tenant-owner-config-surface-2026-09-15.md</code></li>
 <li><code>docs/60-research/tenancy/auth-plane-ory-vs-inhouse-2026-09-16.md</code></li>
 </ul>
-<p><strong>Notes.</strong> 2026-10-27 (session -4f's agent; scope and secrets re-checked by -4f): built as a spec plus PostgreSQL lab in this repository, to port to dev with ST- PG/TEN-RESOLVE (maintainer: this repo or the seam line). Spec docs/30-design/tenancy/tenant-config-schema-2026-10-27.md; lab tools/lab/tenant-config-schema/ (migrations 0001-0007, 0001 = the seam's platform.sql at 81a1f6ce unchanged); 57 tests green, 72 of 72 controls red, PostgreSQL 16.15, as a non-superuser application role. The §A.2 partial-mmol hazard reproduced on the old shape and is refused by the new one. Migration tooling plan (both stores): docs/60-research/tenancy/migration-tooling- plan-2026-10-27.md, umzug measured (needs one transaction per migration plus ledger row, and an advisory lock). Eight mismatches (spec §10b; M1 fixed) and 17 open questions (spec §11) for the maintainer. Two different blockers. T30-RESEARCH blocks the configuration table, because the settings surface is what that item enumerates and what a tenant may override versus what the hoster pins is a decision it still defers. T30-ORY-PROOF blocks the human- identity columns, because D17 row 2 is direction of travel and not adopted: if one cohort-wide Kratos pool lands, human identity lives in Kratos with only a subject reference here; if it does not, these tables carry credentials, recovery and MFA. Those are different schemas. If this item is claimed before T30-ORY-PROOF resolves, do the configuration table and stop at the identity columns. 2026-10-07: T30-ORY-PROOF is done and its condition held. The identity half still waits on two maintainer decisions: adopting D17 row 2, and the cookie scope (apex cookie, or a per-tenant OAuth client, which adds tenants.oauth_client_id). Under row 2, tenant_members.subject_id holds the Kratos identity UUID with no foreign key, and no credential, recovery or MFA columns are ours (docs/60-research/tenancy/ory-proof-2026-10-07.md §7). D17 row 2 adopted in principle, gated, and its cookie scope decided (maintainer, 2026-10-12): E, the apex cookie behind a hardened edge (docs/60-research/tenancy/ory-cookie-variants-2026-10-12.md). Hydra stays deferred, so the identity half needs no per-tenant OAuth client column. The edge passes a short-lived assertion bound to the tenant, which the exchange verifies. Before real identities exist, four things must be measured over https behind the production edge: the cookie strip, the origin check on writes and WebSocket upgrades, every path to a tenant going through the edge, and the compliance question having an owner. Closed 2026-11-09 as superseded (release decisions, "Plan restructuring"): the accepted scope is carried by draft #8898 and the coherent join is MT-M6A-JOIN; remaining scope moved to MT-M6A-JOIN (tenant-local typed settings accepted in R72). Gates and evidence retained.</p>
+<p><strong>Notes.</strong> 2026-10-27 (session -4f's agent; scope and secrets re-checked by -4f): built as a spec plus PostgreSQL lab in this repository, to port to dev with ST- PG/TEN-RESOLVE (maintainer: this repo or the seam line). Spec docs/archive/tenancy/tenant-config-schema-2026-10-27.md; lab tools/lab/tenant- config-schema/ (migrations 0001-0007, 0001 = the seam's platform.sql at 81a1f6ce unchanged); 57 tests green, 72 of 72 controls red, PostgreSQL 16.15, as a non-superuser application role. The §A.2 partial-mmol hazard reproduced on the old shape and is refused by the new one. Migration tooling plan (both stores): docs/60-research/tenancy/migration-tooling-plan-2026-10-27.md, umzug measured (needs one transaction per migration plus ledger row, and an advisory lock). Eight mismatches (spec §10b; M1 fixed) and 17 open questions (spec §11) for the maintainer. Two different blockers. T30-RESEARCH blocks the configuration table, because the settings surface is what that item enumerates and what a tenant may override versus what the hoster pins is a decision it still defers. T30-ORY-PROOF blocks the human-identity columns, because D17 row 2 is direction of travel and not adopted: if one cohort-wide Kratos pool lands, human identity lives in Kratos with only a subject reference here; if it does not, these tables carry credentials, recovery and MFA. Those are different schemas. If this item is claimed before T30-ORY-PROOF resolves, do the configuration table and stop at the identity columns. 2026-10-07: T30-ORY- PROOF is done and its condition held. The identity half still waits on two maintainer decisions: adopting D17 row 2, and the cookie scope (apex cookie, or a per-tenant OAuth client, which adds tenants.oauth_client_id). Under row 2, tenant_members.subject_id holds the Kratos identity UUID with no foreign key, and no credential, recovery or MFA columns are ours (docs/60-research/tenancy/ory-proof-2026-10-07.md §7). D17 row 2 adopted in principle, gated, and its cookie scope decided (maintainer, 2026-10-12): E, the apex cookie behind a hardened edge (docs/60-research/tenancy/ory-cookie- variants-2026-10-12.md). Hydra stays deferred, so the identity half needs no per-tenant OAuth client column. The edge passes a short-lived assertion bound to the tenant, which the exchange verifies. Before real identities exist, four things must be measured over https behind the production edge: the cookie strip, the origin check on writes and WebSocket upgrades, every path to a tenant going through the edge, and the compliance question having an owner. Closed 2026-11-09 as superseded (release decisions, "Plan restructuring"): the accepted scope is carried by draft #8898 and the coherent join is MT-M6A-JOIN; remaining scope moved to MT-M6A-JOIN (tenant-local typed settings accepted in R72). Gates and evidence retained.</p>
 <h3 id="mig-vv--verify-the-migration-runner-choice-umzugs-mongodb-adapter-on-a-replica-set-and-on-devs-oldest-supported-mongodb"><code>MIG-VV</code> &mdash; Verify the migration runner choice: umzug's MongoDB adapter on a replica set and on dev's oldest supported MongoDB<a class="headerlink" href="#mig-vv--verify-the-migration-runner-choice-umzugs-mongodb-adapter-on-a-replica-set-and-on-devs-oldest-supported-mongodb" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -23548,7 +23548,7 @@ alarm-readiness items, and the seam branch refresh.</p>
 <li><code>reports/tenancy/owner-preview-native-controls-4cd95d06-2026-11-06/README.md</code></li>
 <li><code>tools/lab/multitenant-next-slices/README.md</code></li>
 <li><code>docs/30-design/remedial/rc-16.0.0-integration-record.md</code></li>
-<li><code>docs/30-design/tenancy/tenant-admission-and-activity.md</code></li>
+<li><code>docs/30-design/tenancy/runtime-topology.md</code></li>
 <li><code>docs/archive/tenancy/nightscout-multitenancy-execution-plan-2026-09-14.md</code></li>
 </ul>
 <p><strong>Notes.</strong> Current documentation separates logical REST modules, listeners and deployed processes. Owner REST may co-locate with API under D16 audience/bind rules; operator restore execution remains a private CLI/job/worker boundary. Operator activity/resource policy is under review, not an implemented owner lifecycle flag. Earlier dated checkpoints below retain their captured scope. R70 accepts bounded actual4cd native owner9 and two physical semantic controls, with the first lifecycle-classifier failure preserved. The optional reader-clamp mode is withdrawn by maintainer decision; writer ownerPolicy fences remain. New e2 candidate is in comprehensive verification; no M2 promotion or human lifecycle acceptance. 2026-11-06 (R62/R64): published #8898 head 83582e87 accepts the bounded proposed-grant policy and optional subject-reader clamping; an actual cgmsim root upload gets 503 under selected mode (R63) and awaits a disposition; DELETE policy, human issuer/refresh and production owner composition remain open. The management gate keeps its native pin d4570e58; frozen-head replay UNMEASURED. R54 local cumulative35903069 B338+A e5+C17f accepted full7144/80pending/0failure, browser684/settings12/freshprcheckOK; native gate captures retain their pins. No clock/profile2ee join, milestone promotion or expanded production scope. R53 selected ownerPolicy accepted native17f9a457; canonical bounded owner-policy runtime gate and four controls live on MT-CONFIG-MIN. R54 cumulative acceptance adds no complete owner/listener admission. Current 2026-11-06: R42 accepts the separately authenticated standalone subject facade and real persistence/current-authority HTTP tests. R53 adds explicitly selected ownerPolicy proposed-grant enforcement for REST37. CLI binding, new identity provider and production owner listener remain unimplemented; selected store/factory acceptance is not full D16 completion. D16 (maintainer, 2026-09-16) set three listeners; the topology was decided 2026-10-16 (maintainer): a second bound socket inside ns- api, movable to its own process later without changing the contract (execution plan §2.9). HUB-REG-CRM-ADMIN depends on it. Closed 2026-11-09 as superseded (release decisions, "Plan restructuring"): the accepted scope is carried by draft #8898 and the coherent join is MT-M6A-JOIN; remaining scope moved to MT-M6A-JOIN and MT-OWNERSHIP-OPS. Gates and evidence retained.</p>
@@ -25977,7 +25977,7 @@ alarm-readiness items, and the seam branch refresh.</p>
 <ul>
 <li><code>tools/lab/multitenant-next-slices/README.md</code></li>
 <li><code>docs/30-design/remedial/rc-16.0.0-integration-record.md</code></li>
-<li><code>docs/30-design/tenancy/architecture-seams-execution-plan-2026-11-05.md</code></li>
+<li><code>docs/archive/tenancy/architecture-seams-execution-plan-2026-11-05.md</code></li>
 </ul>
 <p><strong>Notes.</strong> R42 accepts the bounded real Mongo/PG lower/preview corpus on d4570e58, with archived projection/binding/outcome controls. Current interface and write- contract amendments preserve dated captures and distinguish actual capabilities. Full portability/schema/error/retry review remains open; production composition/consolidation is next, not implemented by this slice.</p>
 <h3 id="arch-seam-compose--first-separate-domain-definitions-from-backend-and-http-bindings"><code>ARCH-SEAM-COMPOSE</code> &mdash; First: separate domain definitions from backend and HTTP bindings<a class="headerlink" href="#arch-seam-compose--first-separate-domain-definitions-from-backend-and-http-bindings" title="Permanent link">&para;</a></h3>
@@ -26034,7 +26034,7 @@ alarm-readiness items, and the seam branch refresh.</p>
 </ul>
 <p><strong>Evidence.</strong></p>
 <ul>
-<li><code>docs/30-design/tenancy/architecture-seams-execution-plan-2026-11-05.md</code></li>
+<li><code>docs/archive/tenancy/architecture-seams-execution-plan-2026-11-05.md</code></li>
 </ul>
 <p><strong>Notes.</strong> Local cumulative composition separates domain metadata from explicit PG factories/catalogues/readiness and extracts cause-chain dependency recognition below version-specific HTTP rendering. Runtime tests and scratch-only controls measure incomplete-port/catalogue refusal and unavailable503 versus internal500. Full cumulative acceptance is recorded separately; current Mongo defaults, transaction ownership and submitted-validation provenance are preserved.</p>
 <h3 id="arch-seam-consolidate--next-consolidate-proven-common-adapter-mechanics"><code>ARCH-SEAM-CONSOLIDATE</code> &mdash; Next: consolidate proven common adapter mechanics<a class="headerlink" href="#arch-seam-consolidate--next-consolidate-proven-common-adapter-mechanics" title="Permanent link">&para;</a></h3>
@@ -26091,7 +26091,7 @@ alarm-readiness items, and the seam branch refresh.</p>
 </ul>
 <p><strong>Evidence.</strong></p>
 <ul>
-<li><code>docs/30-design/tenancy/architecture-seams-execution-plan-2026-11-05.md</code></li>
+<li><code>docs/archive/tenancy/architecture-seams-execution-plan-2026-11-05.md</code></li>
 </ul>
 <p><strong>Notes.</strong> Local cumulative extraction shares only identical projection, findOneFilter and after-owned-transaction event/settle mechanics. Expanded real-port corpus also runs on the unchanged baseline; shared ordering, projection and false pre-commit event controls fail semantically. Explicit UTC fixtures preserve source-specific IDs and the existing negative-zero capability boundary. Independent translators, natural order and query/write policy remain explicit.</p>
 <h3 id="st-views-profile--next-refresh-and-integrate-pr-8891-single-nonresident-profile"><code>ST-VIEWS-PROFILE</code> &mdash; Next: refresh and integrate PR 8891 single nonresident profile<a class="headerlink" href="#st-views-profile--next-refresh-and-integrate-pr-8891-single-nonresident-profile" title="Permanent link">&para;</a></h3>
@@ -26150,7 +26150,7 @@ alarm-readiness items, and the seam branch refresh.</p>
 <ul>
 <li><code>tools/lab/multitenant-next-slices/README.md</code></li>
 <li><code>docs/30-design/remedial/rc-16.0.0-integration-record.md</code></li>
-<li><code>docs/30-design/tenancy/architecture-seams-execution-plan-2026-11-05.md</code></li>
+<li><code>docs/archive/tenancy/architecture-seams-execution-plan-2026-11-05.md</code></li>
 </ul>
 <p><strong>Notes.</strong> R55 independent2ee8b493 accepts private acquisition helper integration; full6690/3pending/0failure, browser684, archive38/http+clinical+retention semantic controls/restored38 and finalprcheckOK. Fourth declaredv1-closed control on2ee UNMEASURED/prior517historical. REST359 separate, not merged. R50 independent5173864d adds actual Mongo read barriers and raw concurrent writes: retained A/B then next actual trigger B/B; callback fault after real rows preserves the prior cycle and the next trigger recovers. Teardown proves no late fake-provider delivery, not DB cancellation or absent internal handoff. Physical subscriber, executable routes, full writers/alarms, live stats/cost and release placement remain open; no automatic REST join or new RC tag gate.</p>
 <h3 id="arch-derived-frame--next-join-shared-bounded-frames-and-derived-calculations"><code>ARCH-DERIVED-FRAME</code> &mdash; Next join: shared bounded frames and derived calculations<a class="headerlink" href="#arch-derived-frame--next-join-shared-bounded-frames-and-derived-calculations" title="Permanent link">&para;</a></h3>
@@ -26210,8 +26210,8 @@ alarm-readiness items, and the seam branch refresh.</p>
 <p><strong>Evidence.</strong></p>
 <ul>
 <li><code>reports/tenancy/derived-output-2026-11-07/README.md</code></li>
-<li><code>docs/30-design/tenancy/derived-output-boundary-2026-11-07.md</code></li>
-<li><code>docs/30-design/tenancy/architecture-seams-execution-plan-2026-11-05.md</code></li>
+<li><code>docs/archive/tenancy/derived-output-boundary-2026-11-07.md</code></li>
+<li><code>docs/archive/tenancy/architecture-seams-execution-plan-2026-11-05.md</code></li>
 <li><code>docs/30-design/remedial/rc-16.0.0-integration-record.md</code></li>
 </ul>
 <p><strong>Notes.</strong> The 2026-11-07 bounded f0 characterization records selected current-property agreement, distinct realtime frame work, actual instrumented query/CPU costs, six intended controls/restorations and independent physical closure. It recommends scoped reuse and projection-cost investigation; publication, distributed ownership and operating budgets remain unmeasured. The 2026-11-07 derived-output-boundary follow-up specifies read-derived evaluator/realtime/HTTP distinctions and ordered characterization, output identity/freshness decision and conditional runtime-ownership work. It adopts no publication service, changes no serving dependency and claims no new runtime measurement; MT-RUNTIME-PLAN owns any distributed handoff. R54 local cumulative35903069 B338+A e5+C17f accepted full7144/80pending/0failure, browser684/settings12/freshprcheckOK; native gate captures retain their pins. No clock/profile2ee join, milestone promotion or expanded production scope. R52 nativee5fe0b5e accepted full7080/80pending/0failure, prior browser684, final prcheckOK; acquisition14/concurrency4+six semantic controls/restorations. R54 cumulative35903069 accepts B+A+C composition. Independent profile2ee8b493 accepted in R55 on its own branch; no REST/profile merge. Actual tenant HTTP reads observe old entries/new treatments across an atomic independent writer commit; tenant B stays unchanged. Bounds, future- record, typed-union and statistics/error differences remain explicit. Private materialization now sits behind those policies while keeping HTTP all-or-error and evaluator retained-result/notification ownership separate. No M5/M6 promotion.</p>
@@ -26267,7 +26267,7 @@ alarm-readiness items, and the seam branch refresh.</p>
 </ul>
 <p><strong>Evidence.</strong></p>
 <ul>
-<li><code>docs/30-design/tenancy/architecture-seams-execution-plan-2026-11-05.md</code></li>
+<li><code>docs/archive/tenancy/architecture-seams-execution-plan-2026-11-05.md</code></li>
 </ul>
 <p><strong>Notes.</strong> Low priority, deferred by maintainer 2026-11-05. Preserve prior lab artifacts. Revisit only after higher-priority seam/REST/evaluator work and an explicit scheduling choice. Never a prerequisite for preview merge, RC tag or current lanes.</p>
 <h3 id="m4-client-lab--m4-client-binary-lab-real-pinned-clients-against-the-multitenant-preview-and-single-site-mongo"><code>M4-CLIENT-LAB</code> &mdash; M4 client-binary lab: real pinned clients against the multitenant preview and single-site Mongo<a class="headerlink" href="#m4-client-lab--m4-client-binary-lab-real-pinned-clients-against-the-multitenant-preview-and-single-site-mongo" title="Permanent link">&para;</a></h3>
@@ -26610,7 +26610,7 @@ alarm-readiness items, and the seam branch refresh.</p>
 <li><code>docs/30-design/tenancy/selectable-endpoints-and-api-scaling-plan.md</code></li>
 <li><code>docs/30-design/tenancy/deployment-bindings-and-public-names.md</code></li>
 <li><code>docs/30-design/tenancy/sql-and-migration-architecture.md</code></li>
-<li><code>docs/30-design/tenancy/tenant-admission-and-activity.md</code></li>
+<li><code>docs/30-design/tenancy/runtime-topology.md</code></li>
 <li><code>reports/tenancy/operation-window-acceptance-2026-11-07/README.md</code></li>
 </ul>
 <p><strong>Notes.</strong> Fixed-roster configuration and client implementation are incorporated locally; actual serving-replica acceptance remains open. It consumes the incorporated dc795bd1 transport/schema foundation and remaining endpoint/composition/deployment acceptance. One complete API capability owner integrates with the endpoint lane and existing coordinator. Fixed-roster APIs need no evaluator producer lease. Consume platform/config inventory as a supplied roster; do not build a parallel membership service or custom evaluator scheduler. Application service routing and exact per-instance lifecycle addressing stay distinct even when contracts share a component- private port. APIs consume shared operation admission and local invalidation, not a restore orchestrator in every replica. Broader inactive-resource policy stays with TEN-RESOLVE; these endpoint/API gates preserve current maintenance semantics. Evaluator remains one active owner; partitioning/replication, realtime replication, dynamic membership/autoscaling, transaction poolers, Kubernetes proof and Jsonnet are outside this capability. No parent milestone promotion. 2026-11-12: started on workspace/api-replicas-20261112 (worktree externals/work/crm-api-replicas-20261112, base 5c60aec6), one lane with the MT-ENDPOINT-TRANSPORT remainder; follows decisions.md#authorize-cost-first.</p>
@@ -27698,7 +27698,7 @@ alarm-readiness items, and the seam branch refresh.</p>
 <p><strong>Evidence.</strong></p>
 <ul>
 <li><code>reports/tenancy/vault-agent-registry-2026-11-12/README.md</code></li>
-<li><code>docs/30-design/tenancy/claimed-public-names-and-deploy-companion-2026-11-09.md</code></li>
+<li><code>docs/archive/tenancy/claimed-public-names-and-deploy-companion-2026-11-09.md</code></li>
 </ul>
 <p><strong>Notes.</strong> 2026-11-12: original delivery fa558353154c875312da984926a4efd83dfcbef6 is joined into local deployment eea9b6cac96d42b48237c00c226394f9bfe37cfb. Native pair d50502bb6126bda2bb0af384569e1d95de114f2f/43cd1e6a85e9b60a5b1b174a840609ce 938169f6 proves renewal, max-TTL reauthentication, no-fallback expiry/outage refusal and explicit recovery; production bytes are identical in delivery. Coordinator verifies all artifact/source digests, 44 actual API observations and 28 joined focused checks. The prior policy union is replaced, not treated as current capacity evidence. Machine secret-id is consumed, reusable and nonexpiring; serving tokens remain bounded. Final combined acceptance is open. Decision vault-one-approle-per-deployment: tenant separation at Vault is not a goal; no service-login or renewal loop is added to core.</p>
 <h3 id="deploy-idp-profile--m6c-authentik-identity-provider-profile-over-https-with-synthetic-people"><code>DEPLOY-IDP-PROFILE</code> &mdash; M6c: Authentik identity-provider profile over HTTPS with synthetic people<a class="headerlink" href="#deploy-idp-profile--m6c-authentik-identity-provider-profile-over-https-with-synthetic-people" title="Permanent link">&para;</a></h3>
@@ -27932,8 +27932,8 @@ alarm-readiness items, and the seam branch refresh.</p>
 <li><code>reports/tenancy/evaluator-trusted-scheduling-2026-11-12/native-9db-d76-fresh-ingestion/README.md</code></li>
 <li><code>reports/tenancy/m7-unaccepted-measurement-2026-11-12/independent-review/README.md</code></li>
 <li><code>docs/30-design/tenancy/multitenancy-decisions.md#m7-parallel-unaccepted-measurement</code></li>
-<li><code>docs/30-design/tenancy/durable-event-delivery-contract-2026-11-06.md</code></li>
-<li><code>docs/30-design/tenancy/m5-m6-decision-list.md</code></li>
+<li><code>docs/archive/tenancy/durable-event-delivery-contract-2026-11-06.md</code></li>
+<li><code>docs/archive/tenancy/m5-m6-decision-list.md</code></li>
 </ul>
 <p><strong>Notes.</strong> 2026-11-12: core9db/deploymentd76/image293 remains locally accepted only at the linked functional receipt scope. Actual complete capacity and production M7 remain UNMEASURED. A refuses image-store identity before startup; B stops at readiness without raw refused rows. C passes readiness and idle phases, then the original module2 observer refuses already credited TIME at its final read boundary. The C record owns exact predicates and partial resource measurements; load/recovery/750/1000 are unrun. Captures, commands, failure states and verified cleanup stay immutable. The separately versioned module3 repair requires positive completed TIME after every earlier observed opportunity; final-only/uncompleted demand and all other safety refusals remain. Existing AFTER bookends are attempted in finally, retaining primary failure. External generation delegates that same helper without changing phase lengths. New instrument/native qualification is distinct from the older source observations, with no relabeling. The two-tenant startup census keeps immediate-post-health connection-budget admission open. A settled-startup witness is functional setup, not its fix. The next matched acquisition remains held for the repaired45-file instrument witness and scoped functional-reuse review. Core/settings-lifecycle changes remain a separate candidate pending one joined application acceptance; they do not silently change the reference image or workload. External-generator source and genuine offline bundle preparation are joined; actual remote installation and transport are unmeasured. Preserve observer- change limits and require a bounded separate smoke before capacity use. No pool/database limits, seed, workload, cadence or oracle are retuned to pass. Maintainer 2026-11-09: benchmark observations first, set limits afterwards; retain useful failed levels and controller/watchdog/independent cleanup.</p>
 <h3 id="mt-bench-contrast--m7-contrast-the-multitenant-cohort-with-existing-deployment-shapes-at-equal-load"><code>MT-BENCH-CONTRAST</code> &mdash; M7: contrast the multitenant cohort with existing deployment shapes at equal load<a class="headerlink" href="#mt-bench-contrast--m7-contrast-the-multitenant-cohort-with-existing-deployment-shapes-at-equal-load" title="Permanent link">&para;</a></h3>

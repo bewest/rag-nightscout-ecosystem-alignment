@@ -3043,6 +3043,18 @@
       
         
       
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -3095,6 +3107,34 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="architecture-seams-execution-plan-2026-11-05.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture seams and execution-profile integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -3301,6 +3341,34 @@
   
   
     <li class="md-nav__item">
+      <a href="claimed-public-names-and-deploy-companion-2026-11-09.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Claimed public names, the alias registry and the deploy companion: scope split and line of sight
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="counter-and-restore-options-2026-11-07.html" class="md-nav__link">
         
   
@@ -3309,6 +3377,62 @@
     
   
     Counter and restore alternatives — November 7 baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="derived-output-boundary-2026-11-07.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Derived output ownership: evaluator, realtime and HTTP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="durable-event-delivery-contract-2026-11-06.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Durable event delivery contract for multitenant consumers
   
 
     
@@ -3477,6 +3601,34 @@
     
   
     M4 existing-client surface: client-binary lab packet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="m5-m6-decision-list.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M5/M6: current decisions and next review
   
 
     
@@ -4317,6 +4469,34 @@
     
   
     Multitenant storage volume: would we build it the same way again?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tenant-config-schema-2026-10-27.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tenant configuration schema for hosted Nightscout (T30-SCHEMA-CONFIG)
   
 
     
@@ -5753,7 +5933,7 @@
 <p><strong>Proposed, 2026-11-24.</strong> A nominal run asks whether the expected mix of uploads, reads and viewers receives timely service on a deployment provisioned for that mix. Keep the offer, history, scoring windows and product objectives explicit. A fixed-resource optimization run asks how much one change improves that same workload. A resource increase earns a new deployment result. Credit a code improvement only in a matched comparison. <a href="../../30-design/tenancy/deployment-and-rig-testing.html#configurable-limits-and-restrictions">Experiment policy</a> · <a href="../../30-design/tenancy/execution-log.html#candidate-5-qualification-and-nominal-discovery">Candidate 5 results</a></p>
 <h2 id="choose-the-write-workload">Choose the write workload<a class="headerlink" href="#choose-the-write-workload" title="Permanent link">&para;</a></h2>
 <p>Run the joined candidate on the expected live offer. Include recent delayed connector records and keep the original reading time when measuring their age. Count connector delivery from its schedule, durable output from API acceptance, and viewer receipt independently. Booting from an attested fixture with deep tenant histories exercises ordinary reads against that data. Reuse a verified historical base across the ladder. Append and verify enough genuine recent observations to cover the planned deadlines once, then restore that child for the points it covers. Record the fixture restore and evaluator restart phases separately. <a href="../../30-design/tenancy/multitenancy-decisions.html#nominal-clinical-write-age">Nominal write-age decision</a> · <a href="../../30-design/tenancy/multitenancy-decisions.html#deadline-from-acceptance">Clinical deadline</a></p>
-<p>Classify catch-up by the operation and the age of its records. The existing <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/deb9cf981f00e9eecc49d734812b2dcd6efa2765/tools/mt-bench/m7-joined/looping-backlog.js">12-hour outage burst</a> is a recovery scenario even though its events are recent. For an older backlog or a bulk import/export and restore, measure completed documents, identity and order, recovery time and sustained live service on other tenants. The original clinical timestamps and historical client cursors matter in this scenario. Size serving storage for the retained and imported history. A two-day live writer can still query a tenant with years of data. <a href="../../30-design/tenancy/multitenancy-decisions.html#restore-history-forward-correction">Restore and client convergence</a></p>
+<p>Classify catch-up by the operation and the age of its records. The existing <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/65b8b2c60248e31c4f0648ed7fc0f0dbec93fbb4/tools/mt-bench/m7-joined/looping-backlog.js">12-hour outage burst</a> is a recovery scenario even though its events are recent. For an older backlog or a bulk import/export and restore, measure completed documents, identity and order, recovery time and sustained live service on other tenants. The original clinical timestamps and historical client cursors matter in this scenario. Size serving storage for the retained and imported history. A two-day live writer can still query a tenant with years of data. <a href="../../30-design/tenancy/multitenancy-decisions.html#restore-history-forward-correction">Restore and client convergence</a></p>
 <h2 id="choose-a-measured-starting-point">Choose a measured starting point<a class="headerlink" href="#choose-a-measured-starting-point" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

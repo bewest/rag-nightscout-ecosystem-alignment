@@ -16,7 +16,7 @@
         <link rel="prev" href="selectable-endpoints-and-api-scaling-plan.html">
       
       
-        <link rel="next" href="architecture-seams-execution-plan-2026-11-05.html">
+        <link rel="next" href="counter-and-restore-options.html">
       
       
         
@@ -2585,20 +2585,6 @@
       
         
       
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
     
     
     
@@ -2772,34 +2758,6 @@
   
   
     <li class="md-nav__item">
-      <a href="tenant-admission-and-activity.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tenant admission, activity and recovery
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="single-and-multitenant-architecture.html" class="md-nav__link">
         
   
@@ -2892,34 +2850,6 @@
     
   
     Tenant owner authority and token verification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="m5-m6-decision-list.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    M5/M6: current decisions and next review
   
 
     
@@ -3188,62 +3118,6 @@
   
   
     <li class="md-nav__item">
-      <a href="architecture-seams-execution-plan-2026-11-05.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Architecture seams and execution-profile integration
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="claimed-public-names-and-deploy-companion-2026-11-09.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Claimed public names, the alias registry and the deploy companion: scope split and line of sight
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="counter-and-restore-options.html" class="md-nav__link">
         
   
@@ -3280,62 +3154,6 @@
     
   
     Cut plan: the PR series from the multitenant pile to official/dev
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="derived-output-boundary-2026-11-07.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Derived output ownership: evaluator, realtime and HTTP
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="durable-event-delivery-contract-2026-11-06.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Durable event delivery contract for multitenant consumers
   
 
     
@@ -3700,34 +3518,6 @@
     
   
     Decision question: what the stock image must run before the multitenant merge (2026-12-18)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="tenant-config-schema-2026-10-27.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tenant configuration schema for hosted Nightscout (T30-SCHEMA-CONFIG)
   
 
     
@@ -5804,7 +5594,7 @@
 
 
 <h1 id="deployment-bindings-public-names-and-load-behavior">Deployment bindings, public names and load behavior<a class="headerlink" href="#deployment-bindings-public-names-and-load-behavior" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-17 at <code>69f424ae7</code>.</em></p>
+<p><em>Living document, last changed 2026-12-17 at <code>7900426a0</code>.</em></p>
 <p><em>Living contributor and operator reference. The deployment repository owns Compose and Kubernetes bindings. This page maps application responsibilities to ordinary deployment resources. Read <a href="runtime-topology.html">How multitenant Nightscout works</a> for the request, evaluation and display paths. <a href="decisions-in-force.html#deployment-repository-and-kubernetes">Deployment decisions</a></em></p>
 <p><a id="portability-is-distinct-from-distributed-application-ownership"></a></p>
 <h2 id="what-a-kubernetes-binding-must-preserve">What a Kubernetes binding must preserve<a class="headerlink" href="#what-a-kubernetes-binding-must-preserve" title="Permanent link">&para;</a></h2>
@@ -5861,7 +5651,7 @@
 <p>The trusted edge maps the requested host to an alias in the PostgreSQL registry. Clinical records, history, credentials and grants belong to the stable tenant ID. A public rename therefore changes the route a person uses while preserving their site's identity. Unknown or conflicting identity inputs refuse. Discovery systems such as DNS, Consul or Kubernetes are optional adapters; a discovered name is never tenant authority. Qualify trusted forwarding, TLS, client address handling and socket upgrades at the actual edge. <a href="decisions-in-force.html#tenant-registry-resolution-ingress-and-provisioning">Registry, ingress and provisioning decisions</a> · <a href="contracts.html#c6-isolation">C6(2,7)</a></p>
 <h3 id="authenticated-sharing-and-group-policies">Authenticated sharing and group policies<a class="headerlink" href="#authenticated-sharing-and-group-policies" title="Permanent link">&para;</a></h3>
 <p>The public-name design distinguishes a permanent shareable address, a rotatable or expiring alias, and a private internal name. An address alone grants no access. For supported human login the deployment can use OIDC. Current authority and permissions still determine access. A device or headless client keeps its native tenant credential. <a href="decisions-in-force.html#identity-credentials-and-secrets">Identity decisions</a> · <a href="owner-authority.html">Owner authority</a></p>
-<p>The application owns the alias-policy decision across the exposed paths. <strong>Proposed extensions</strong> include authenticated groups and access schedules. They require a policy for expiry, revocation and precedence across HTTP and socket delivery. <a href="claimed-public-names-and-deploy-companion-2026-11-09.html#2-scope-split-core-sibling-repository-hoster-private">Public-name responsibilities</a> The <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/4eefa11fed41e8e929a833b0d422dd3b17b06c4b/docs/30-design/tenancy/deployment-bindings-and-public-names.md#authenticated-sharing-and-group-policies">captured sharing proposal</a> retains those design questions and the original suggested probes. Record the supported access policy for each deployment.</p>
+<p>The application owns the alias-policy decision across the exposed paths. <strong>Proposed extensions</strong> include authenticated groups and access schedules. They require a policy for expiry, revocation and precedence across HTTP and socket delivery. <a href="multitenancy-decisions.html#deployment-ingress-peer-list-trust">Public-name selection</a> The <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/4eefa11fed41e8e929a833b0d422dd3b17b06c4b/docs/30-design/tenancy/deployment-bindings-and-public-names.md#authenticated-sharing-and-group-policies">captured sharing proposal</a> retains those design questions and the original suggested probes. Record the supported access policy for each deployment.</p>
 <h2 id="load-bearing-metrics-and-emergent-failure-experiments">Load-bearing metrics and emergent failure experiments<a class="headerlink" href="#load-bearing-metrics-and-emergent-failure-experiments" title="Permanent link">&para;</a></h2>
 <p>Watch shared limits when ordinary events coincide. A rollout can synchronize cold reads, a scheduled job can release many days of maintenance, and reconnects can align renewals. The load-spreading contract calls for bounded concurrency, tenant phases, paced rollout and jitter within deadlines. Observe burstiness, per-role memory and CPU, pool and lock waits, accepted inputs and each enabled follower path. A synchronized stress case and a nominal phased workload answer different questions. <a href="contracts.html#c7-round-process">C7(9)</a> · <a href="contracts.html#c5-capacity-latency">C5(1–3)</a></p>
 <p>The <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/4eefa11fed41e8e929a833b0d422dd3b17b06c4b/docs/30-design/tenancy/deployment-bindings-and-public-names.md">November binding reference</a> retains the one-pod Unix socket layout, fixed-participant maintenance inventory, network-binding comparisons and load scenarios with their original scope. The <a href="../../archive/tenancy/diagrams/index.html">topology plates</a> identify the evidence and proposal behind each drawing.</p>

@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#review-packet--bfq-261" class="md-skip">
+        <a href="#review-packet--bfq-261-pr-9008" class="md-skip">
           Skip to content
         </a>
       
@@ -3698,7 +3698,7 @@
 
 
 
-<p><em>Living document, last changed 2026-12-17 at <code>206deffd7</code>.</em></p>
+<p><em>Living document, last changed 2026-12-17 at <code>5287d0e00</code>.</em></p>
 <!--
   ============================================================================
   GENERATED FILE - MUST NOT BE HAND-EDITED.
@@ -3712,7 +3712,7 @@
   ============================================================================
 -->
 
-<h1 id="review-packet--bfq-261">Review packet — BFQ-261<a class="headerlink" href="#review-packet--bfq-261" title="Permanent link">&para;</a></h1>
+<h1 id="review-packet--bfq-261-pr-9008">Review packet — BFQ-261 (PR #9008)<a class="headerlink" href="#review-packet--bfq-261-pr-9008" title="Permanent link">&para;</a></h1>
 <p><strong>BF-261 - the Docker image's browser bundle is built for the supported-browser
 list</strong></p>
 <table>
@@ -3737,7 +3737,7 @@ list</strong></p>
 </tr>
 <tr>
 <td>claimed state</td>
-<td><code>ready-to-push</code> — a claim; <code>make queue-status ID=BFQ-261</code> is the measurement</td>
+<td><code>in-flight-upstream</code> — a claim; <code>make queue-status ID=BFQ-261</code> is the measurement</td>
 </tr>
 <tr>
 <td>semver</td>
@@ -3791,7 +3791,7 @@ published 15.0.9 image (rebuild is byte-identical; bundle.app.js needs
 ES2020). Ships as its own small PR to dev so 16.0.0 carries it; the
 multitenant stack inherits it through dev (its stock image drops the
 .dockerignore line already but still lacks the COPY; lane STOCK-SERVING-CORE
-adds it).</p>
+adds it). 2026-12-18: pushed by the maintainer; PR #9008 opened against dev.</p>
 <hr />
 <h2 id="before-you-approve">Before you approve<a class="headerlink" href="#before-you-approve" title="Permanent link">&para;</a></h2>
 <ul class="task-list">

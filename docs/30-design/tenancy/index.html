@@ -2585,20 +2585,6 @@
       
         
       
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
     
     
     
@@ -2772,34 +2758,6 @@
   
   
     <li class="md-nav__item">
-      <a href="tenant-admission-and-activity.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tenant admission, activity and recovery
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="single-and-multitenant-architecture.html" class="md-nav__link">
         
   
@@ -2892,34 +2850,6 @@
     
   
     Tenant owner authority and token verification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="m5-m6-decision-list.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    M5/M6: current decisions and next review
   
 
     
@@ -3052,62 +2982,6 @@
   
   
     <li class="md-nav__item">
-      <a href="architecture-seams-execution-plan-2026-11-05.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Architecture seams and execution-profile integration
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="claimed-public-names-and-deploy-companion-2026-11-09.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Claimed public names, the alias registry and the deploy companion: scope split and line of sight
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="counter-and-restore-options.html" class="md-nav__link">
         
   
@@ -3144,62 +3018,6 @@
     
   
     Cut plan: the PR series from the multitenant pile to official/dev
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="derived-output-boundary-2026-11-07.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Derived output ownership: evaluator, realtime and HTTP
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="durable-event-delivery-contract-2026-11-06.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Durable event delivery contract for multitenant consumers
   
 
     
@@ -3564,34 +3382,6 @@
     
   
     Decision question: what the stock image must run before the multitenant merge (2026-12-18)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="tenant-config-schema-2026-10-27.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tenant configuration schema for hosted Nightscout (T30-SCHEMA-CONFIG)
   
 
     
@@ -5606,17 +5396,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#dispatch-era-plans-still-cited-by-release-records" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Dispatch-era plans still cited by release records
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#earlier-analyses-cited-by-platform-specifications-and-gates" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5656,7 +5435,7 @@
 
 
 <h1 id="tenancy-what-to-read-and-maintain">Tenancy: what to read and maintain<a class="headerlink" href="#tenancy-what-to-read-and-maintain" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-17 at <code>69f424ae7</code>.</em></p>
+<p><em>Living document, last changed 2026-12-17 at <code>7900426a0</code>.</em></p>
 <p><em>Living contributor and operator index. Architecture and planning references checked against the <a href="contracts.html">component contracts</a>, 2026-11-30.</em></p>
 <p>Start with the <a href="runtime-topology.html">runtime topology</a>. Follow one accepted upload to the evaluator and its followers, then see how changing replica counts affects delivery. For table ownership and restore boundaries, see the <a href="../../../site/pages/multitenant-database-design.html">database diagrams</a> and <a href="sql-and-migration-architecture.html">SQL guide</a>.</p>
 <p>The <a href="contracts.html">component contracts</a> own the rules in force. Use the <a href="decisions-in-force.html">decisions index</a> for topics outside those clauses. A design can be adopted before it is built. A measurement qualifies the candidate, workload and deployment it exercised.</p>
@@ -5713,28 +5492,12 @@
 <td>Owner, root (<code>API_SECRET</code>) and admin-tool authority, the headless owner surface and configuration reads, token verification, shared optional OIDC and management lifetimes.</td>
 </tr>
 <tr>
-<td><a href="tenant-admission-and-activity.html">Tenant admission and activity</a></td>
-<td>The REST component boundary, restore-aware APIs and the adopted pause/suspend activity policy with its acceptance criteria.</td>
-</tr>
-<tr>
-<td><a href="m5-m6-decision-list.html">M5/M6 decision index</a></td>
-<td>The November 10 M5/M6 decision round and what each question became.</td>
-</tr>
-<tr>
-<td><a href="durable-event-delivery-contract-2026-11-06.html#11-maintainer-acceptance-and-experiments">Durable event contract</a></td>
-<td>B7 consumer, checkpoint and recovery rules and the experiment contract.</td>
-</tr>
-<tr>
 <td><a href="write-contract-spec-2026-10-07.html#9-current-shared-intent-and-backend-capabilities-2026-11-05">Write contract §9</a></td>
 <td>November 5 write-intent reference and its earlier baseline.</td>
 </tr>
 <tr>
 <td><a href="nightscout-storage-seam-interface-2026-09-14.html#11-current-admitted-ports-and-independent-scopes-2026-11-05">Storage seam §11</a></td>
 <td>November 5 port inventory and its earlier seam census.</td>
-</tr>
-<tr>
-<td><a href="tenant-config-schema-2026-10-27.html">Tenant config schema</a></td>
-<td>The bounded configuration schema candidate and its lab evidence.</td>
 </tr>
 </tbody>
 </table>
@@ -5753,7 +5516,7 @@
 </tr>
 <tr>
 <td><a href="runtime-topology.html">Runtime topology</a></td>
-<td>Reusable roles, scale envelopes, private APIs and the <a href="runtime-topology.html#logical-rest-cohesion-and-worker-placement">logical REST/worker map</a>.</td>
+<td>Reusable roles, scale envelopes, private APIs, the <a href="runtime-topology.html#logical-rest-cohesion-and-worker-placement">logical REST/worker map</a> and <a href="runtime-topology.html#tenant-admission-activity-and-restore">tenant admission, activity and restore</a>.</td>
 </tr>
 <tr>
 <td><a href="selectable-endpoints-and-api-scaling-plan.html">Private API composition and scaling plan</a></td>
@@ -5796,7 +5559,7 @@
 <tbody>
 <tr>
 <td><code>nightscout-deploy</code> (sibling repository)</td>
-<td>Configuration, the Compose and Kubernetes bindings, the edge, identity-provider profiles, Vault Agent sidecars and a tooling image built from the stock core image, which runs every serving process (<a href="contracts.html#c7-12-serving-image">C7(12) serving image</a>); see the <a href="claimed-public-names-and-deploy-companion-2026-11-09.html#2-scope-split-core-sibling-repository-hoster-private">scope split</a>.</td>
+<td>Configuration, the Compose and Kubernetes bindings, the edge, identity-provider profiles, Vault Agent sidecars and a tooling image built from the stock core image, which runs every serving process (<a href="contracts.html#c7-12-serving-image">C7(12) serving image</a>).</td>
 </tr>
 <tr>
 <td><a href="resource-model.html">Resource model</a></td>
@@ -5813,27 +5576,6 @@
 <tr>
 <td><a href="deployment-bindings-and-public-names.html">Deployment bindings and public names</a></td>
 <td>Kubernetes/Jsonnet resource translation, public-name lifetimes, transports and load-herd experiments.</td>
-</tr>
-</tbody>
-</table>
-<h2 id="dispatch-era-plans-still-cited-by-release-records">Dispatch-era plans still cited by release records<a class="headerlink" href="#dispatch-era-plans-still-cited-by-release-records" title="Permanent link">&para;</a></h2>
-<p>These keep their route/domain design, seam plans and dated checkpoints; their
-heads and "next" statements describe the original dispatch. Current runs and lane ownership are in the <a href="execution-log.html">execution log</a>.</p>
-<table>
-<thead>
-<tr>
-<th>Document</th>
-<th>Retained for</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="architecture-seams-execution-plan-2026-11-05.html">Architecture seams plan</a></td>
-<td>Port composition, consolidation and caller-policy distinctions (<code>ARCH-*</code> items).</td>
-</tr>
-<tr>
-<td><a href="derived-output-boundary-2026-11-07.html">Derived output boundary</a></td>
-<td>Output-publication ownership for <code>ARCH-DERIVED-FRAME</code>.</td>
 </tr>
 </tbody>
 </table>

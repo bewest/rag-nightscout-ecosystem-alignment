@@ -2585,20 +2585,6 @@
       
         
       
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
     
     
     
@@ -2772,34 +2758,6 @@
   
   
     <li class="md-nav__item">
-      <a href="tenant-admission-and-activity.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tenant admission, activity and recovery
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="single-and-multitenant-architecture.html" class="md-nav__link">
         
   
@@ -2892,34 +2850,6 @@
     
   
     Tenant owner authority and token verification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="m5-m6-decision-list.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    M5/M6: current decisions and next review
   
 
     
@@ -3204,62 +3134,6 @@
   
   
     <li class="md-nav__item">
-      <a href="architecture-seams-execution-plan-2026-11-05.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Architecture seams and execution-profile integration
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="claimed-public-names-and-deploy-companion-2026-11-09.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Claimed public names, the alias registry and the deploy companion: scope split and line of sight
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="counter-and-restore-options.html" class="md-nav__link">
         
   
@@ -3296,62 +3170,6 @@
     
   
     Cut plan: the PR series from the multitenant pile to official/dev
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="derived-output-boundary-2026-11-07.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Derived output ownership: evaluator, realtime and HTTP
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="durable-event-delivery-contract-2026-11-06.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Durable event delivery contract for multitenant consumers
   
 
     
@@ -3716,34 +3534,6 @@
     
   
     Decision question: what the stock image must run before the multitenant merge (2026-12-18)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="tenant-config-schema-2026-10-27.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tenant configuration schema for hosted Nightscout (T30-SCHEMA-CONFIG)
   
 
     
@@ -5836,7 +5626,7 @@
 
 
 <h1 id="from-multitenant-preview-to-production">From multitenant preview to production<a class="headerlink" href="#from-multitenant-preview-to-production" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-17 at <code>69f424ae7</code>.</em></p>
+<p><em>Living document, last changed 2026-12-17 at <code>7900426a0</code>.</em></p>
 <p><em>Contributor- and operator-facing living planning guide. Read-derived from the <a href="contracts.html">component contracts</a>. <a href="../../00-overview/PROGRAMME-STATUS.html">Programme status</a> owns current qualification; <a href="contracts.html#c7-round-process">C7(11)</a> closed the design phase and <a href="contracts.html#c7-round-process">C7(12)</a> governs the cut series (<a href="cut-plan.html#the-series-as-opened">cut plan</a>).</em></p>
 <p>Production admission applies to a particular workload, deployment and recovery envelope. Start with <a href="runtime-topology.html">how multitenant Nightscout works</a> to identify the responsibilities in that envelope.</p>
 <p><a id="immediate-m7-priority"></a>
@@ -5959,7 +5749,7 @@ UNMEASURED.</p>
 <tr>
 <td>Shared-fault and operating behavior</td>
 <td>What happens when bursts or outages affect many tenants together?</td>
-<td>Hot tenant, reconnect flood, large history, active-alarm work, backlog, slow/down dependencies, restores/upgrades and storage/backup growth. Measure other-tenant progress and authorized effects while queues fill and recover. <a href="durable-event-delivery-contract-2026-11-06.html#11-maintainer-acceptance-and-experiments">Experiment contract</a>.</td>
+<td>Hot tenant, reconnect flood, large history, active-alarm work, backlog, slow/down dependencies, restores/upgrades and storage/backup growth. Measure other-tenant progress and authorized effects while queues fill and recover. <a href="contracts.html#c5-capacity-latency">C5(1,2)</a>.</td>
 </tr>
 <tr>
 <td>Release and deployment admission</td>

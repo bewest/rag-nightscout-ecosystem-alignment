@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/30-design/tenancy/counter-and-restore-options.html">
       
       
-        <link rel="prev" href="claimed-public-names-and-deploy-companion-2026-11-09.html">
+        <link rel="prev" href="deployment-bindings-and-public-names.html">
       
       
         <link rel="next" href="cut-plan.html">
@@ -2585,20 +2585,6 @@
       
         
       
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
     
     
     
@@ -2772,34 +2758,6 @@
   
   
     <li class="md-nav__item">
-      <a href="tenant-admission-and-activity.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tenant admission, activity and recovery
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="single-and-multitenant-architecture.html" class="md-nav__link">
         
   
@@ -2912,34 +2870,6 @@
   
   
     <li class="md-nav__item">
-      <a href="m5-m6-decision-list.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    M5/M6: current decisions and next review
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="multitenancy-decisions.html" class="md-nav__link">
         
   
@@ -3032,62 +2962,6 @@
     
   
     Deployment bindings, public names and load behavior
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="architecture-seams-execution-plan-2026-11-05.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Architecture seams and execution-profile integration
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="claimed-public-names-and-deploy-companion-2026-11-09.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Claimed public names, the alias registry and the deploy companion: scope split and line of sight
   
 
     
@@ -3235,62 +3109,6 @@
     
   
     Cut plan: the PR series from the multitenant pile to official/dev
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="derived-output-boundary-2026-11-07.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Derived output ownership: evaluator, realtime and HTTP
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="durable-event-delivery-contract-2026-11-06.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Durable event delivery contract for multitenant consumers
   
 
     
@@ -3655,34 +3473,6 @@
     
   
     Decision question: what the stock image must run before the multitenant merge (2026-12-18)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="tenant-config-schema-2026-10-27.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tenant configuration schema for hosted Nightscout (T30-SCHEMA-CONFIG)
   
 
     
@@ -5714,7 +5504,7 @@
 
 
 <h1 id="ordering-history-and-restore-responsibilities">Ordering, history and restore responsibilities<a class="headerlink" href="#ordering-history-and-restore-responsibilities" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-30 at <code>2868ec7c8</code>.</em></p>
+<p><em>Living document, last changed 2026-12-17 at <code>c9b316fec</code>.</em></p>
 <p><em>Living contributor reference. The table separates the time of an event, the order in which clients see changes, and the evaluator's progress. See <a href="runtime-topology.html">How multitenant Nightscout works</a> for the path from a committed input to a follower.</em></p>
 <h2 id="four-separate-meanings">Four separate meanings<a class="headerlink" href="#four-separate-meanings" title="Permanent link">&para;</a></h2>
 <table>
@@ -5756,8 +5546,8 @@ and original source surveys. Its prototype and pending statements are historical
 The <a href="../../archive/tenancy/postgres-tenant-clock-proof-2026-11-06.html">November 6 history-clock proof plan</a>
 retains the original concurrency, rollback, restart and public-history controls.
 Those compatibility outcomes remain required; its clock-specific implementation
-choices and old dispatch/serial-slot instructions do not mandate current internal
-stream architecture. Git retains intermediate revisions; the
+choices and dispatch/serial-slot instructions are history, and the current transport
+is the writer-driven hint of <a href="contracts.html#c2-evaluator-realtime">C2(1)</a>. Git retains intermediate revisions; the
 <a href="../../archive/tenancy/index.html">archive index</a> owns retention scope.</p>
 
 

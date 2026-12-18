@@ -2585,20 +2585,6 @@
       
         
       
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
     
     
     
@@ -2907,34 +2893,6 @@
   
   
     <li class="md-nav__item">
-      <a href="tenant-admission-and-activity.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tenant admission, activity and recovery
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="single-and-multitenant-architecture.html" class="md-nav__link">
         
   
@@ -3027,34 +2985,6 @@
     
   
     Tenant owner authority and token verification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="m5-m6-decision-list.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    M5/M6: current decisions and next review
   
 
     
@@ -3187,62 +3117,6 @@
   
   
     <li class="md-nav__item">
-      <a href="architecture-seams-execution-plan-2026-11-05.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Architecture seams and execution-profile integration
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="claimed-public-names-and-deploy-companion-2026-11-09.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Claimed public names, the alias registry and the deploy companion: scope split and line of sight
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="counter-and-restore-options.html" class="md-nav__link">
         
   
@@ -3279,62 +3153,6 @@
     
   
     Cut plan: the PR series from the multitenant pile to official/dev
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="derived-output-boundary-2026-11-07.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Derived output ownership: evaluator, realtime and HTTP
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="durable-event-delivery-contract-2026-11-06.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Durable event delivery contract for multitenant consumers
   
 
     
@@ -3699,34 +3517,6 @@
     
   
     Decision question: what the stock image must run before the multitenant merge (2026-12-18)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="tenant-config-schema-2026-10-27.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tenant configuration schema for hosted Nightscout (T30-SCHEMA-CONFIG)
   
 
     
@@ -5802,7 +5592,7 @@
 
 
 <h1 id="multitenant-component-contracts">Multitenant component contracts<a class="headerlink" href="#multitenant-component-contracts" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-17 at <code>02ac2f2db</code>.</em></p>
+<p><em>Living document, last changed 2026-12-17 at <code>f7d74304a</code>.</em></p>
 <p><em>Under <a href="multitenancy-decisions.html#component-contracts">component-contracts</a> (maintainer, 2026-11-29). Each contract
 restates the rulings in force for one component as numbered clauses. Cite a contract and clause, for example </em><em>C2(5)</em><em>.
 Do not cite the rows it consolidates; they are kept in <a href="multitenancy-decisions.html">multitenancy-decisions.md</a> as
@@ -6088,7 +5878,7 @@ clause says otherwise; single-site MongoDB behaviour is unchanged. Each contract
 <li><strong>Machinery admission (both modes, product code and harness):</strong> a new table, column, index, trigger, lock, role
    or parameter names the client or operator behaviour it serves; an addition of more than a few lines is put to the
    maintainer first. Retired machinery is not restored to make a test pass.
-   <em>Amended 2026-12-07 (maintainer, SCHEMA-REDUCE rulings):</em> The database enforces keys, relations and NOT NULL. Value validation lives in the API (C4(4)) and is not repeated as CHECK constraints; structural CHECKs stay (key shape such as <code>octet_length(object_id)=12</code>, generation &gt; 0, seal-day invariants). Tables, views, functions and indexes with no behaviour found are removed: the lifecycle operations and clearance tables, <code>subject_policy</code> and its audit, the entries and treatments SQL views, <code>window_time_text</code>, and 13 unreached indexes (list in local <code>HANDOFF-SCHEMA-REDUCE-20261207.md</code> §5). The pushnotify outbox columns and the connector source history table go if phase B confirms no reader.</li>
+   <em>Amended 2026-12-07 (maintainer, SCHEMA-REDUCE rulings):</em> The database enforces keys, relations and NOT NULL. Value validation lives in the API (C4(4)) and is not repeated as CHECK constraints; structural CHECKs stay (key shape such as <code>octet_length(object_id)=12</code>, generation &gt; 0, seal-day invariants). Tables, views, functions and indexes with no behaviour found are removed: the lifecycle operations and clearance tables, <code>subject_policy</code> and its audit, the entries and treatments SQL views, <code>window_time_text</code>, and 13 unreached indexes (list in local <code>HANDOFF-SCHEMA-REDUCE-20261207.md</code> §5). Phase B found no reader for the pushnotify outbox columns (<code>receipt</code>, <code>cleared_at</code>, the heads' <code>blocked_until</code>) or the connector source history table (<code>tenant_connector_source_history</code>), and removed them.</li>
 <li><strong>Catalogue and migrations</strong> <em>(amended 2026-12-18, contracts owner; the maintainer's 2026-12-16 trigger fired when
    PR-MT opened upstream as #8994 on 2026-12-17; baseline form from the 2026-12-07 SCHEMA-REDUCE rulings)</em>: the
    baseline is squashed once, as <code>migrations/postgres/0001</code>–<code>0008</code>: one schema and one ledger, numbered plain SQL

@@ -2585,20 +2585,6 @@
       
         
       
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
     
     
     
@@ -3012,34 +2998,6 @@
   
   
     <li class="md-nav__item">
-      <a href="tenant-admission-and-activity.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tenant admission, activity and recovery
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="single-and-multitenant-architecture.html" class="md-nav__link">
         
   
@@ -3132,34 +3090,6 @@
     
   
     Tenant owner authority and token verification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="m5-m6-decision-list.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    M5/M6: current decisions and next review
   
 
     
@@ -3292,62 +3222,6 @@
   
   
     <li class="md-nav__item">
-      <a href="architecture-seams-execution-plan-2026-11-05.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Architecture seams and execution-profile integration
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="claimed-public-names-and-deploy-companion-2026-11-09.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Claimed public names, the alias registry and the deploy companion: scope split and line of sight
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="counter-and-restore-options.html" class="md-nav__link">
         
   
@@ -3384,62 +3258,6 @@
     
   
     Cut plan: the PR series from the multitenant pile to official/dev
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="derived-output-boundary-2026-11-07.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Derived output ownership: evaluator, realtime and HTTP
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="durable-event-delivery-contract-2026-11-06.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Durable event delivery contract for multitenant consumers
   
 
     
@@ -3804,34 +3622,6 @@
     
   
     Decision question: what the stock image must run before the multitenant merge (2026-12-18)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="tenant-config-schema-2026-10-27.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tenant configuration schema for hosted Nightscout (T30-SCHEMA-CONFIG)
   
 
     
@@ -6012,14 +5802,14 @@
 
 
 <h1 id="multitenant-decisions-in-force">Multitenant decisions in force<a class="headerlink" href="#multitenant-decisions-in-force" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-17 at <code>e4a818fec</code>.</em></p>
+<p><em>Living document, last changed 2026-12-17 at <code>022c20691</code>.</em></p>
 <p><em>Contributor-facing living index, read-derived. The <a href="contracts.html">component contracts</a> hold consolidated rulings. The remaining <a href="multitenancy-decisions.html">decision rows</a> hold their policy and evidence. <a href="../../00-overview/PROGRAMME-STATUS.html">Programme status</a> links current execution and qualification.</em></p>
 <h2 id="component-contracts-read-these-first">Component contracts (read these first)<a class="headerlink" href="#component-contracts-read-these-first" title="Permanent link">&para;</a></h2>
 <p>Since 2026-11-29 the decisions are held as eight <a href="contracts.html">component contracts</a>. A row consolidated into a contract is cited through the contract; it is listed here only through that contract, and the row keeps its history and evidence.</p>
 <ul>
 <li><a href="contracts.html#c1-devicestatus-stream">C1 device-status stream</a> — the two-tier hot and sealed device-status layout, its identity and day bounds.</li>
 <li><a href="contracts.html#c2-evaluator-realtime">C2 evaluator output and realtime delivery</a> — the api as sole writer, the evaluator's checkpoint, realtime built from a window read, alarm idempotence.</li>
-<li><a href="contracts.html#c3-storage-catalogue">C3 storage catalogue invariants</a> — one layout per collection, leakproof lookups, the per-round schema freeze, machinery admission.</li>
+<li><a href="contracts.html#c3-storage-catalogue">C3 storage catalogue invariants</a> — one layout per collection, leakproof lookups, machinery admission, the squashed baseline and forward-only migrations (C3(7)).</li>
 <li><a href="contracts.html#c4-record-identity-writes">C4 record identity and the write contract</a> — identifiers, resend and duplicate rules, normalization, chunked batch writes, the write clock.</li>
 <li><a href="contracts.html#c5-capacity-latency">C5 capacity, latency and sizing</a> — the product-property gates, latency as a reported signal, K sizing, readiness and benchmark cases.</li>
 <li><a href="contracts.html#c6-isolation">C6 tenancy security and isolation</a> — roles, RLS bindings, definer lookups, restore under a generation fence.</li>

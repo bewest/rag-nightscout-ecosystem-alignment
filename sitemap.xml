@@ -1337,14 +1337,6 @@
          <lastmod>2026-12-18</lastmod>
     </url>
     <url>
-         <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/30-design/tenancy/architecture-seams-execution-plan-2026-11-05.html</loc>
-         <lastmod>2026-12-18</lastmod>
-    </url>
-    <url>
-         <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/30-design/tenancy/claimed-public-names-and-deploy-companion-2026-11-09.html</loc>
-         <lastmod>2026-12-18</lastmod>
-    </url>
-    <url>
          <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/30-design/tenancy/contracts.html</loc>
          <lastmod>2026-12-18</lastmod>
     </url>
@@ -1369,14 +1361,6 @@
          <lastmod>2026-12-18</lastmod>
     </url>
     <url>
-         <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/30-design/tenancy/derived-output-boundary-2026-11-07.html</loc>
-         <lastmod>2026-12-18</lastmod>
-    </url>
-    <url>
-         <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/30-design/tenancy/durable-event-delivery-contract-2026-11-06.html</loc>
-         <lastmod>2026-12-18</lastmod>
-    </url>
-    <url>
          <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/30-design/tenancy/evaluator-realtime-communication.html</loc>
          <lastmod>2026-12-18</lastmod>
     </url>
@@ -1394,10 +1378,6 @@
     </url>
     <url>
          <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.html</loc>
-         <lastmod>2026-12-18</lastmod>
-    </url>
-    <url>
-         <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/30-design/tenancy/m5-m6-decision-list.html</loc>
          <lastmod>2026-12-18</lastmod>
     </url>
     <url>
@@ -1462,14 +1442,6 @@
     </url>
     <url>
          <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/30-design/tenancy/stock-image-boundary-question-2026-12-18.html</loc>
-         <lastmod>2026-12-18</lastmod>
-    </url>
-    <url>
-         <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/30-design/tenancy/tenant-admission-and-activity.html</loc>
-         <lastmod>2026-12-18</lastmod>
-    </url>
-    <url>
-         <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/30-design/tenancy/tenant-config-schema-2026-10-27.html</loc>
          <lastmod>2026-12-18</lastmod>
     </url>
     <url>
@@ -4077,6 +4049,10 @@
          <lastmod>2026-12-18</lastmod>
     </url>
     <url>
+         <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/archive/tenancy/architecture-seams-execution-plan-2026-11-05.html</loc>
+         <lastmod>2026-12-18</lastmod>
+    </url>
+    <url>
          <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/archive/tenancy/bounded-work-brief-2026-11-24.html</loc>
          <lastmod>2026-12-18</lastmod>
     </url>
@@ -4089,7 +4065,19 @@
          <lastmod>2026-12-18</lastmod>
     </url>
     <url>
+         <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/archive/tenancy/claimed-public-names-and-deploy-companion-2026-11-09.html</loc>
+         <lastmod>2026-12-18</lastmod>
+    </url>
+    <url>
          <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/archive/tenancy/counter-and-restore-options-2026-11-07.html</loc>
+         <lastmod>2026-12-18</lastmod>
+    </url>
+    <url>
+         <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/archive/tenancy/derived-output-boundary-2026-11-07.html</loc>
+         <lastmod>2026-12-18</lastmod>
+    </url>
+    <url>
+         <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/archive/tenancy/durable-event-delivery-contract-2026-11-06.html</loc>
          <lastmod>2026-12-18</lastmod>
     </url>
     <url>
@@ -4114,6 +4102,10 @@
     </url>
     <url>
          <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/archive/tenancy/m4-client-binary-lab-packet-2026-11-06.html</loc>
+         <lastmod>2026-12-18</lastmod>
+    </url>
+    <url>
+         <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/archive/tenancy/m5-m6-decision-list.html</loc>
          <lastmod>2026-12-18</lastmod>
     </url>
     <url>
@@ -4234,6 +4226,10 @@
     </url>
     <url>
          <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/archive/tenancy/storage-volume-from-scratch-brief-2026-11-25.html</loc>
+         <lastmod>2026-12-18</lastmod>
+    </url>
+    <url>
+         <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/archive/tenancy/tenant-config-schema-2026-10-27.html</loc>
          <lastmod>2026-12-18</lastmod>
     </url>
     <url>

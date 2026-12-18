@@ -2585,20 +2585,6 @@
       
         
       
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
     
     
     
@@ -2772,34 +2758,6 @@
   
   
     <li class="md-nav__item">
-      <a href="tenant-admission-and-activity.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tenant admission, activity and recovery
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="single-and-multitenant-architecture.html" class="md-nav__link">
         
   
@@ -2892,34 +2850,6 @@
     
   
     Tenant owner authority and token verification
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="m5-m6-decision-list.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    M5/M6: current decisions and next review
   
 
     
@@ -3052,62 +2982,6 @@
   
   
     <li class="md-nav__item">
-      <a href="architecture-seams-execution-plan-2026-11-05.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Architecture seams and execution-profile integration
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="claimed-public-names-and-deploy-companion-2026-11-09.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Claimed public names, the alias registry and the deploy companion: scope split and line of sight
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="counter-and-restore-options.html" class="md-nav__link">
         
   
@@ -3144,62 +3018,6 @@
     
   
     Cut plan: the PR series from the multitenant pile to official/dev
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="derived-output-boundary-2026-11-07.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Derived output ownership: evaluator, realtime and HTTP
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="durable-event-delivery-contract-2026-11-06.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Durable event delivery contract for multitenant consumers
   
 
     
@@ -3794,34 +3612,6 @@
     
   
     Decision question: what the stock image must run before the multitenant merge (2026-12-18)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="tenant-config-schema-2026-10-27.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tenant configuration schema for hosted Nightscout (T30-SCHEMA-CONFIG)
   
 
     
@@ -6000,8 +5790,8 @@
 specifications</a>; leads to <a href="../platform/integration-questionnaire-defaults-2026-10-18.html">integration questionnaire
 defaults</a>.</em> <strong>Snapshot — describes the
 earlier draft at cgm-remote-monitor <code>a8888f0d</code> and this repository's specifications at <code>main</code>
-<code>df93608c</code> (2026-10-18). Status: current; no decision rests on it.</strong> Current decisions: <a href="multitenancy-decisions.html#1-decisions">execution
-plan §1</a>. The 2026-09-11 analysis
+<code>df93608c</code> (2026-10-18). Status: current; no decision rests on it.</strong> Current multitenant decisions: <a href="decisions-in-force.html">decisions
+in force</a>. The 2026-09-11 analysis
 of the same draft is in git: <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/85c645c8b003b61dc07ea31f8a7002711493b18a/docs/30-design/tenancy/nightscout-control-plane-reconciliation-2026-09-11.md">full text at
 <code>85c645c8</code></a>.</p>
 <p>The earlier draft in cgm-remote-monitor's <code>docs/proposals</code> came from earlier versions of this
@@ -6145,12 +5935,12 @@ and never doses; validation and enactment stay the controller's (D18).</p>
 <tr>
 <td>Optimistic locking on <code>srvModified</code>; a global <code>eventCursors</code> counter</td>
 <td><a href="../platform/spec/registration.html#54-etag-and-idempotency">registration §5.4</a>; <a href="../platform/spec/sync-transport.html#2-the-write-path">sync transport T3, T8, T9</a></td>
-<td>Registration resources use etags and <code>If-Match</code>. Records are ordered by the server's <code>srvModified</code> (unique and never decreasing within a process) under <code>single</code> and by the replication slot under <code>multi</code>, behind one opaque cursor with a low watermark, so a slow write is never skipped. No global counter document</td>
+<td>Registration resources use etags and <code>If-Match</code>. Records are ordered by the server's <code>srvModified</code> (unique and never decreasing within a process) under <code>single</code> and by the tenant write clock under multitenant (<a href="contracts.html#c4-record-identity-writes">C4(6)</a>), behind one opaque cursor with a low watermark, so a slow write is never skipped. No global counter document</td>
 </tr>
 <tr>
 <td>Identity model: human and caregiver by OAuth, controller by a device-bound key, agent by OAuth with a delegation token</td>
 <td><a href="../platform/spec/authority.html#2-principals-and-credentials">authority AU1–AU4</a></td>
-<td>By audience: devices and uploaders hold a native per-tenant credential; owners and caregivers are to sign in through one Ory Kratos pool on hosted sites (adopted in principle, gated); third-party delegated access is deferred. Everything binds to a subject, never a token</td>
+<td>By audience: devices and uploaders hold a native per-tenant credential; owners and caregivers sign in through the optional generic OIDC adapter on multitenant sites (Authentik reference, Kratos fallback; <a href="multitenancy-decisions.html#d17">d17</a>, <a href="multitenancy-decisions.html#deployment-identity-generic-adapter-authentik-reference">generic adapter</a>); third-party delegated access is deferred. Everything binds to a subject, never a token</td>
 </tr>
 <tr>
 <td><code>issuerType: human \| controller \| agent</code></td>

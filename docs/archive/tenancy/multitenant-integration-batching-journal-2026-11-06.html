@@ -3043,6 +3043,18 @@
       
         
       
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -3095,6 +3107,34 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="architecture-seams-execution-plan-2026-11-05.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture seams and execution-profile integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -3188,6 +3228,34 @@
   
   
     <li class="md-nav__item">
+      <a href="claimed-public-names-and-deploy-companion-2026-11-09.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Claimed public names, the alias registry and the deploy companion: scope split and line of sight
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="counter-and-restore-options-2026-11-07.html" class="md-nav__link">
         
   
@@ -3196,6 +3264,62 @@
     
   
     Counter and restore alternatives — November 7 baseline
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="derived-output-boundary-2026-11-07.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Derived output ownership: evaluator, realtime and HTTP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="durable-event-delivery-contract-2026-11-06.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Durable event delivery contract for multitenant consumers
   
 
     
@@ -3364,6 +3488,34 @@
     
   
     M4 existing-client surface: client-binary lab packet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="m5-m6-decision-list.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    M5/M6: current decisions and next review
   
 
     
@@ -4378,6 +4530,34 @@
     
   
     Multitenant storage volume: would we build it the same way again?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="tenant-config-schema-2026-10-27.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tenant configuration schema for hosted Nightscout (T30-SCHEMA-CONFIG)
   
 
     
@@ -5882,11 +6062,11 @@ release records own later acceptance. Do not execute an old “next” from this
 multitenant preview is batched, what verification runs at each stage, and which
 completion batches cover M0–M6 and where an early proof is still required.
 Item states, gates and
-blockers live in <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/deb9cf981f00e9eecc49d734812b2dcd6efa2765/queue/work-queue.yaml">the work queue</a>; acceptance
+blockers live in <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/65b8b2c60248e31c4f0648ed7fc0f0dbec93fbb4/queue/work-queue.yaml">the work queue</a>; acceptance
 evidence lives in the <a href="../../30-design/remedial/rc-16.0.0-integration-record.html">integration record</a>
 and the <a href="multitenant-delivery-dashboard-2026-11-10.html">working dashboard</a>. This plan
 supplements the <a href="multitenant-delivery-roadmap-2026-12-18.html">REST delivery roadmap</a>
-and the <a href="../../30-design/tenancy/architecture-seams-execution-plan-2026-11-05.html">architecture seams plan</a>
+and the <a href="architecture-seams-execution-plan-2026-11-05.html">architecture seams plan</a>
 without changing release placement or promoting M0–M6.</em></p>
 <h2 id="completion-focused-coordination">Completion-focused coordination<a class="headerlink" href="#completion-focused-coordination" title="Permanent link">&para;</a></h2>
 <p><strong>Maintainer direction, 2026-11-06:</strong> organize sessions and subagents around complete
@@ -6195,7 +6375,7 @@ dispatched by the coordinating session that wrote this plan.</p>
 <td><strong>B7: M5 design acceptance</strong></td>
 <td>MT-RUNTIME-PLAN owner (draft by coordinator subagent)</td>
 <td>D-EVENT, D6 feed design, clock reports</td>
-<td><strong>Design direction adopted:</strong> <a href="../../30-design/tenancy/durable-event-delivery-contract-2026-11-06.html#11-maintainer-acceptance-and-experiments">durable event delivery contract §11</a>. The original draft identified eleven decisions and a nine-control entry bar; later bounded implementation evidence is scoped separately by R62 and R67, without full M5 promotion. Two consequences for sequencing: the contract applies only where the commit-coupled stamp exists, so the clock join (B2) precedes the first recovery slice; and the committed event at <code>35903069</code> carries neither tenant nor stamp (<code>lib/storage/write-intent.js:4656-4678</code>), so a payload slice follows B2 as its own lane and is not folded into the join. <strong>Payload slice built (session <code>-8c</code>, lane <code>codex/event-payload-20261106</code>, head <code>4b5edf02</code>, three commits over <code>65bb8456</code>, unpushed):</strong> the per-write event carries <code>tenant</code> (the bound scope, null under <code>single</code>) and <code>stamp</code> (the clock decorator's allocated floor through a new <code>connection.currentStamp()</code>, null for settle, Mongo and clock-off). Measured in the lane's handoff: new unit file 9 passing; the seven touching unit files 133 / 33 / 0; tiers 512 ok; eslint 0 / 0; focused <code>clock</code> run on <code>4b5edf02</code> 28 / 1 / 0 with the one pending the opt-in benchmark, 3 containers and 5 volumes absent after. Controls: stamp never captured 7 / 2, tenant remembered from first use 6 / 3, restored 9. UNMEASURED: the new Mongo-gated d-event case (the project environment's MongoDB is 3.6). That original capture is superseded by the maintainer's final-floor decision and <code>e7baff74</code> (section 6), including the later Mongo run. Joins #8898 at a batch boundary. D23 (adopted and amended 2026-11-06) settles the ack path the contract left open: <code>realtime</code> is a reader and forwards every socket write and the alarm ack unchanged to an internal write endpoint on <code>api</code>, which writes with the <code>socket</code> source label; no client changes. Its entry condition 2, a replay of the pinned AndroidAPS 3.4.2.3 NSClient v1 socket upload sequence, is homed in the M4 packet.</td>
+<td><strong>Design direction adopted:</strong> <a href="durable-event-delivery-contract-2026-11-06.html#11-maintainer-acceptance-and-experiments">durable event delivery contract §11</a>. The original draft identified eleven decisions and a nine-control entry bar; later bounded implementation evidence is scoped separately by R62 and R67, without full M5 promotion. Two consequences for sequencing: the contract applies only where the commit-coupled stamp exists, so the clock join (B2) precedes the first recovery slice; and the committed event at <code>35903069</code> carries neither tenant nor stamp (<code>lib/storage/write-intent.js:4656-4678</code>), so a payload slice follows B2 as its own lane and is not folded into the join. <strong>Payload slice built (session <code>-8c</code>, lane <code>codex/event-payload-20261106</code>, head <code>4b5edf02</code>, three commits over <code>65bb8456</code>, unpushed):</strong> the per-write event carries <code>tenant</code> (the bound scope, null under <code>single</code>) and <code>stamp</code> (the clock decorator's allocated floor through a new <code>connection.currentStamp()</code>, null for settle, Mongo and clock-off). Measured in the lane's handoff: new unit file 9 passing; the seven touching unit files 133 / 33 / 0; tiers 512 ok; eslint 0 / 0; focused <code>clock</code> run on <code>4b5edf02</code> 28 / 1 / 0 with the one pending the opt-in benchmark, 3 containers and 5 volumes absent after. Controls: stamp never captured 7 / 2, tenant remembered from first use 6 / 3, restored 9. UNMEASURED: the new Mongo-gated d-event case (the project environment's MongoDB is 3.6). That original capture is superseded by the maintainer's final-floor decision and <code>e7baff74</code> (section 6), including the later Mongo run. Joins #8898 at a batch boundary. D23 (adopted and amended 2026-11-06) settles the ack path the contract left open: <code>realtime</code> is a reader and forwards every socket write and the alarm ack unchanged to an internal write endpoint on <code>api</code>, which writes with the <code>socket</code> source label; no client changes. Its entry condition 2, a replay of the pinned AndroidAPS 3.4.2.3 NSClient v1 socket upload sequence, is homed in the M4 packet.</td>
 </tr>
 </tbody>
 </table>
@@ -6266,7 +6446,7 @@ through a coherent family of fixes without demanding a full suite after every
 commit. Every lane still runs changed-code lint, affected tests, meaningful
 focused checks and authored red/restored controls. Final full acceptance belongs
 to the exact assembled head; ancestry alone never transfers a control result.</p>
-<p>Use the <a href="../../30-design/tenancy/m5-m6-decision-list.html">current decision list</a> and the roadmap's
+<p>Use the <a href="m5-m6-decision-list.html">current decision list</a> and the roadmap's
 <a href="multitenant-delivery-roadmap-2026-12-18.html#m5m6-acceptance-families">M5/M6 acceptance families</a>
 for the remaining preview contracts. Snapshot reconciliation is adopted and
 unblocked; operator-assisted ownership changes suffice initially. Keep focused
@@ -6388,7 +6568,7 @@ current dashboard and coordinator's evolving handoff own active assignments.
 Do not redispatch a completed lane from this narrative. The coordinator owns
 criterion closure, coherent source freeze and comprehensive acceptance. B7 direction
 is adopted in the
-<a href="../../30-design/tenancy/durable-event-delivery-contract-2026-11-06.html#11-maintainer-acceptance-and-experiments">contract acceptance</a>;
+<a href="durable-event-delivery-contract-2026-11-06.html#11-maintainer-acceptance-and-experiments">contract acceptance</a>;
 its approval record has been reconciled from the separate decision lane.
 Recovery semantics and checkpoint bookkeeping require explicit implementation
 and executable proof, rather than another direction approval. The source-only
