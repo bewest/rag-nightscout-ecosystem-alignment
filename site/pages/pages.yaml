@@ -25,7 +25,7 @@ pages:
       - tools/site/render_database.py
       - docs/30-design/tenancy/contracts.md
       - docs/30-design/tenancy/decisions-in-force.md
-    source_commit: f7d74304a517bab03539c9e2e9d0da27f4d7a6b0
+    source_commit: 022c2069182a79c25b6053490799a97b67a4a340
     render: tools/site/render_database.py
   nightscout-ecosystem-programme.html:
     kind: living
