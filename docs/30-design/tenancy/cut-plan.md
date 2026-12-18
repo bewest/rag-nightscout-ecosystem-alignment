@@ -20,8 +20,9 @@ moved them; the S0 projection re-measures section 2.*
 ## The series as opened
 
 Matched by branch with `gh pr view <n> --json headRefName,baseRefName,state`; heads from `git ls-remote official`
-(2026-12-18). GitHub stack 8995 places the 16.0.0 release PR #8824 (`dev` → `master`) beneath slice A; it is not a
-slice. The series' final tree is PR-MT's.
+(2026-12-18). GitHub stack 8998 holds exactly the five open slices, A at position 1 to PR-MT at 5, with base `dev` at
+`87128c87e` (`gh api repos/nightscout/cgm-remote-monitor/pulls/<n>` `.stack`, 2026-12-18); the release PR #8824
+(`dev` → `master`) is in no stack (the earlier stack 8995 had it beneath slice A). The series' final tree is PR-MT's.
 
 | plan slice | PR | official branch | base | state | head |
 |---|---|---|---|---|---|
