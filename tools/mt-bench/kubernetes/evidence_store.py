@@ -16,6 +16,7 @@ import datetime as dt
 import hashlib
 import hmac
 import http.client
+import io
 import os
 import threading
 import time
@@ -29,8 +30,10 @@ NS = '{http://s3.amazonaws.com/doc/2006-03-01/}'
 # First and longest pause (doubling) after a failed store operation or tunnel attempt: the harness's one back-off, used
 # by the in-cluster controller here (Riding), by prepaid status polling and by rehearse.Forward.hold (prepaid.BACKOFF).
 BACKOFF = (10, 60)
-# Range continuations of one cut GET body (Store._whole), when read_tries > 1.
+# Broken answers allowed in one object read (Store.fetch), when read_tries > 1 or for `fetch` itself.
 CONTINUATIONS = 8
+# Smallest range asked after a break (Store.fetch).
+MIN_PART = 1 << 20
 
 
 class StoreError(RuntimeError):
@@ -192,36 +195,66 @@ class Store:
                 pause = min(BACKOFF[1], pause * 2)
 
     def _whole(self, key, query, headers, bucket_level):
-        """GET whose body, when cut short, is continued with `Range: bytes=<got>-` and appended, at most CONTINUATIONS
-        times. The assembled object must have the first answer's length, each continuation must start at the cut
-        (Content-Range); otherwise StoreError, never a partial object. Content integrity is the caller's: collect checks
-        every file against the seal's sha256 (packet_seal.verify). The ETag is not compared: for a large object the store
-        chunked, it need not be the content MD5 (SOAK s6, 2026-12-06: OBJECT_MD5 on an 860 MB object)."""
-        got, total, first = b'', None, None
-        for continuation in range(CONTINUATIONS + 1):
+        """GET of a whole object through `fetch` (bytes of a broken answer never kept); (200, body)."""
+        if query or bucket_level:   # a listing or a bucket read: one answer, asked again whole (`request`)
+            return self._request('GET', key, query, b'', headers, bucket_level)
+        out = io.BytesIO()
+        self.fetch(key, out, headers)
+        return 200, out.getvalue()
+
+    def fetch(self, key, out, headers=None):
+        """Write one object into the binary file `out` (from its current position) and return (sha256, bytes).
+
+        Bytes of an answer that broke off are never kept. A store may write its own error text into a body it has
+        started and then cut it: SeaweedFS 3.97 (`weed server`, the transient store) cuts a GET that streams longer than
+        about ten seconds with `read chunk: context canceled` followed by up to its write buffer of the right bytes
+        (COLLECT-PATH-INTEGRITY, 2026-12-18, reproduced on kind; the 12-17 soak's PACKET_FILE_ALTERED). Continuing such a
+        body from where it ended kept the text and skipped as many bytes, at the right length. So the object is asked
+        whole; after a break the rest is asked in ranges of half what the broken answer delivered (at least MIN_PART),
+        each kept only when it arrived whole, and a broken range is asked again at half its size. A reset before any
+        byte is asked again after the one back-off. At most CONTINUATIONS breaks, then StoreError OBJECT_CUT; a range
+        answer that does not start at the asked offset is RANGE_NOT_CONTINUED. The caller still compares the digest
+        with the seal (campaign.collect): this keeps the store's error text out, the seal proves the content."""
+        base = out.tell()
+        digest, got, total, part, breaks, pause = hashlib.sha256(), 0, None, None, 0, BACKOFF[0]
+        while total is None or got < total:
             ask, answer = dict(headers or {}), {}
-            if got:
-                ask['range'] = 'bytes=%d-' % len(got)
+            if part is not None:
+                ask['range'] = 'bytes=%d-%d' % (got, min(got + part, total) - 1)
+            h, received = digest.copy(), [0]
+
+            def sink(chunk):
+                h.update(chunk)
+                out.write(chunk)
+                received[0] += len(chunk)
+            out.seek(base + got)
             try:
-                status, part = self._request('GET', key, query, b'', ask, bucket_level, answer)
-                cut = None
-            except http.client.IncompleteRead as error:
-                status, part, cut = answer.get('status'), error.partial, error
-            if not got:
-                first = status
-                total = len(part) + (cut.expected if cut is not None and cut.expected is not None else 0)
+                status, _ = self._request('GET', key, None, b'', ask, False, answer, sink=sink)
+            except Exception as error:
+                if not broken_read(error):
+                    raise
+                breaks += 1
+                if breaks > CONTINUATIONS:
+                    raise StoreError(None, 'OBJECT_CUT', '%d of %s bytes after %d breaks' % (got, total, CONTINUATIONS)) from None
+                out.seek(base + got)
+                out.truncate()
+                if total is None and answer.get('content-length'):
+                    total = int(answer['content-length'])
+                if received[0] == 0 and not isinstance(error, http.client.IncompleteRead):
+                    self.sleep(pause)   # no answer body at all: the one back-off, as a reset whole read had
+                    pause = min(BACKOFF[1], pause * 2)
+                if total is not None:
+                    part = max(MIN_PART, min(part or total, received[0]) // 2)
+                continue
+            if part is None:
+                total = received[0]
             else:
-                start = (answer.get('content-range') or '').partition(' ')[2].partition('-')[0]
-                if status != 206 or start != str(len(got)):
-                    raise StoreError(status, 'RANGE_NOT_CONTINUED', 'Content-Range %r at %d' % (answer.get('content-range'), len(got)))
-            got += part
-            if cut is None:
-                break
-        else:
-            raise StoreError(None, 'OBJECT_CUT', '%d of %d bytes after %d continuations' % (len(got), total, CONTINUATIONS))
-        if len(got) != total:
-            raise StoreError(None, 'OBJECT_SIZE', '%d bytes, expected %d' % (len(got), total))
-        return first, got
+                start, _, size = (answer.get('content-range') or '').partition(' ')[2].partition('-')
+                if status != 206 or start != str(got) or size.partition('/')[2] != str(total):
+                    raise StoreError(status, 'RANGE_NOT_CONTINUED', 'Content-Range %r at %d' % (answer.get('content-range'), got))
+            got += received[0]
+            digest = h
+        return digest.hexdigest(), got
 
     def _request(self, method, key, query, body, headers, bucket_level, answer=None, sink=None):
         host, path = self._target('' if bucket_level else key)

@@ -26,6 +26,7 @@ admission policy find them by that prefix with no state from the store.
 """
 import argparse
 import base64
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -933,6 +934,20 @@ def statuses(store, campaign):
 
 # Tries of each collect read that broke off (evidence_store.Store.read_tries): pauses 10, 20, 40, 60 s (BACKOFF).
 COLLECT_READ_TRIES = 5
+# Reads of one packet file whose sha256 or length is not the seal's before it is kept as it is (sealMismatch, ruling
+# 2026-12-07); each read that did not match is named in the report's `refetched`.
+COLLECT_FILE_TRIES = 2
+
+
+def fetch(store, key, path):
+    """Stream one object to `path` (Store.fetch: bytes of a broken answer are never kept); (sha256,
+    bytes) of what was written. A store that only answers whole bodies (the test fakes) is read whole."""
+    with open(path, 'wb') as out:
+        if hasattr(store, 'fetch'):
+            return store.fetch(key, out)
+        body = store.get(key)
+        out.write(body)
+        return hashlib.sha256(body).hexdigest(), len(body)
 
 
 def collect(store, campaign, out, case=None):
@@ -966,7 +981,13 @@ def collect(store, campaign, out, case=None):
                     continue   # verify() reports it missing
                 path = staging / 'files' / rel
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(store.get(key))
+                want = (seal['files'][rel].get('sha256'), seal['files'][rel].get('bytes'))
+                for fetched in range(1, COLLECT_FILE_TRIES + 1):
+                    if fetch(store, key, path) == want:
+                        break
+                    if fetched < COLLECT_FILE_TRIES:   # not the sealed bytes: read again, and say so
+                        report.setdefault('refetched', {}).setdefault(name, {}).setdefault(attempt['attempt'], []).append(
+                            {'file': rel, 'code': 'PACKET_FILE_ALTERED'})
             check = out / name / ('attempt-%d.seal-check.json' % attempt['attempt'])   # which check ran, and its result
             try:
                 checked = packet_seal.verify(staging / 'files', seal)

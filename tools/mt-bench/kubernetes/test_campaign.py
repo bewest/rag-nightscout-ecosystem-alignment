@@ -341,6 +341,23 @@ class Collect(Base):
         self.assertIn('sha256', check['check'])
         self.assertEqual(self.store.objects, {})
 
+    def test_regression_a_file_read_with_the_wrong_bytes_is_read_again_before_it_is_kept(self):
+        self.finished('one')
+        key = campaign.attempt_prefix('c1', 'one', 1) + 'files/result.json'
+        right, reads, get = self.store.objects[key], [], self.store.get
+
+        def once_altered(k):   # the first read of the packet file arrives altered (the 12-17 soak), the next right
+            if k == key:
+                reads.append(k)
+                return right[:-3] + b'XYZ' if len(reads) == 1 else right
+            return get(k)
+        self.store.get = once_altered
+        report = campaign.collect(self.store, 'c1', self.tmp / 'out')
+        self.assertEqual(len(reads), 2)
+        self.assertEqual(report['refetched'], {'one': {1: [{'file': 'result.json', 'code': 'PACKET_FILE_ALTERED'}]}})
+        self.assertNotIn('sealMismatch', report)
+        self.assertTrue(json.loads((self.tmp / 'out/one/attempt-1.seal-check.json').read_text())['verified'])
+
     def test_a_verified_attempt_records_its_seal_check(self):
         self.finished('one')
         campaign.collect(self.store, 'c1', self.tmp / 'out')
@@ -653,14 +670,26 @@ class StreamedBodies(unittest.TestCase):
 
 
 class BrokenRead(unittest.TestCase):
-    """The workstation's collect reads large objects through a port-forward that can cut a stream and stay alive (SOAK
-    s6, 2026-12-06: every read of one 860 MB object broke off at 825-851 MB, six times). A cut body is continued with a
-    Range request from the cut and appended; the assembled object is checked against its length and each Content-Range."""
+    """The workstation's collect reads large objects through a port-forward from the transient SeaweedFS store, which
+    cuts a GET body that streams longer than about ten seconds and writes its error text into the body it started,
+    followed by its buffered right bytes (COLLECT-PATH-INTEGRITY 2026-12-18, reproduced on kind with
+    collect_integrity_lab.py; the 12-17 soak's PACKET_FILE_ALTERED). Bytes of a broken answer are never kept: the rest
+    is asked in ranges, each kept only when it arrived whole."""
     OBJECT = bytes(range(256)) * 2 + b'tail' * 22   # 600 bytes
+    ERROR = b'read chunk: context canceled\n'
 
     class Answer:
-        def __init__(self, status, body, headers, cap):
-            self.status, self.body, self.headers, self.cap = status, body, headers, cap
+        """An http.client response: `cap` bytes of `body` arrive, then the stream ends short of its Content-Length.
+        `garble`: the store's shape, its error text then up to 32 bytes of the right ones (its write buffer)."""
+        def __init__(self, status, body, headers, cap, garble=False):
+            import io
+            self.status, self.length = status, len(body)
+            self.headers = dict(headers, **{'Content-Length': str(len(body))})
+            sent = body if cap is None or cap >= len(body) else body[:cap]
+            if garble and len(sent) < len(body):
+                cut = max(0, len(sent) - 32 - len(BrokenRead.ERROR))
+                sent = (body[:cut] + BrokenRead.ERROR + body[cut:])[:len(sent)]
+            self.stream = io.BytesIO(sent)
 
         def __enter__(self):
             return self
@@ -668,19 +697,27 @@ class BrokenRead(unittest.TestCase):
         def __exit__(self, *a):
             return False
 
-        def read(self):
+        def read(self, amt=None):
             import http.client
-            if self.cap is not None and len(self.body) > self.cap:
-                raise http.client.IncompleteRead(self.body[:self.cap], len(self.body) - self.cap)
-            return self.body
+            data = self.stream.read(self.length if amt is None else min(amt, self.length))
+            self.length -= len(data)
+            if amt is None and self.length:
+                raise http.client.IncompleteRead(data, self.length)
+            return data
 
-    def store(self, failures=(), tries=None, cap=None, etag=None, ranges=True):
-        """A store serving OBJECT. `cap`: every answer's body breaks off after that many bytes (the s6 shape);
-        `failures`: per request, 'reset' or 'refused' before any answer; `ranges` False: Range is ignored."""
+    def setUp(self):
+        patcher = patch.object(evidence_store, 'MIN_PART', 1)   # ranges as small as this 600-byte object needs
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def store(self, failures=(), tries=None, cap=None, etag=None, ranges=True, garble=False):
+        """A store serving OBJECT. `cap`: every answer's body breaks off after that many bytes, or a list, one per
+        answer (None or exhausted: whole); `failures`: per request, 'reset' or 'refused' before any answer; `ranges`
+        False: Range is ignored; `garble`: a broken answer carries the store's error text (the SeaweedFS shape)."""
         import hashlib
         import urllib.error
         self.asked, self.pauses = [], []
-        failures = list(failures)
+        failures, caps = list(failures), list(cap) if isinstance(cap, list) else None
         tag = etag or hashlib.md5(self.OBJECT).hexdigest()
 
         def opener(req, timeout=None):
@@ -691,36 +728,59 @@ class BrokenRead(unittest.TestCase):
                 raise urllib.error.URLError(ConnectionResetError(104, 'Connection reset by peer'))
             if kind == 'refused':
                 raise urllib.error.URLError(ConnectionRefusedError(111, 'Connection refused'))
-            start = int(wanted.split('=')[1].rstrip('-')) if wanted and ranges else 0
-            headers = {'ETag': '"%s"' % tag}
-            if start:
-                headers['Content-Range'] = 'bytes %d-%d/%d' % (start, len(self.OBJECT) - 1, len(self.OBJECT))
-            return self.Answer(206 if start else 200, self.OBJECT[start:], headers, cap)
+            headers, body, status = {'ETag': '"%s"' % tag}, self.OBJECT, 200
+            if wanted and ranges:
+                start, _, end = wanted.split('=')[1].partition('-')
+                start, end = int(start), int(end) if end else len(self.OBJECT) - 1
+                body, status = self.OBJECT[start:end + 1], 206
+                headers['Content-Range'] = 'bytes %d-%d/%d' % (start, end, len(self.OBJECT))
+            limit = (caps.pop(0) if caps else None) if caps is not None else cap
+            return self.Answer(status, body, headers, limit, garble)
         store = evidence_store.Store('http://127.0.0.1:1', 'b', 'k', 's', opener=opener)
         if tries is not None:   # as `campaign.py collect` sets it on the store it builds
             store.read_tries, store.sleep = tries, self.pauses.append
         return store
 
-    def test_regression_a_body_cut_every_time_is_continued_from_the_cut_and_assembled(self):
-        store = self.store(cap=100, tries=campaign.COLLECT_READ_TRIES)
+    def test_regression_the_store_error_text_in_a_broken_answer_is_never_kept(self):
+        # main (Range continuation from the received length): the error text kept, as many bytes skipped, same length
+        store = self.store(cap=[100], garble=True, tries=campaign.COLLECT_READ_TRIES)
+        body = store.get('big')
+        self.assertNotIn(self.ERROR, body)
+        self.assertEqual(body, self.OBJECT)
+
+    def test_after_a_break_the_object_is_asked_in_ranges_of_half_what_arrived(self):
+        store = self.store(cap=100, garble=True, tries=campaign.COLLECT_READ_TRIES)
         self.assertEqual(store.get('big'), self.OBJECT)
-        self.assertEqual(self.asked, [('GET', None)] + [('GET', 'bytes=%d-' % n) for n in range(100, 600, 100)])
-        self.assertEqual(self.pauses, [])   # a continuation is not a retry: no back-off
+        self.assertEqual(self.asked, [('GET', None)] + [('GET', 'bytes=%d-%d' % (n, n + 49)) for n in range(0, 600, 50)])
+        self.assertEqual(self.pauses, [])   # a break is not a refused read: no back-off
+
+    def test_a_broken_range_is_asked_again_at_half_its_size(self):
+        store = self.store(cap=[100, 20], garble=True, tries=campaign.COLLECT_READ_TRIES)
+        self.assertEqual(store.get('big'), self.OBJECT)
+        self.assertEqual(self.asked[:4], [('GET', None), ('GET', 'bytes=0-49'), ('GET', 'bytes=0-9'), ('GET', 'bytes=10-19')])
+
+    def test_fetch_streams_to_a_file_with_the_digest_of_what_it_kept(self):
+        import hashlib
+        import io
+        out = io.BytesIO()
+        self.assertEqual(self.store(cap=[250, 30], garble=True).fetch('big', out),
+                         (hashlib.sha256(self.OBJECT).hexdigest(), len(self.OBJECT)))
+        self.assertEqual(out.getvalue(), self.OBJECT)
 
     def test_a_reset_is_asked_again_with_the_one_back_off(self):
         store = self.store(['reset', 'reset'], tries=campaign.COLLECT_READ_TRIES)
         self.assertEqual(store.get('big'), self.OBJECT)
         self.assertEqual(self.pauses, [10, 20])
 
-    def test_continuations_are_bounded_and_no_partial_object_is_returned(self):
-        store = self.store(cap=10, tries=campaign.COLLECT_READ_TRIES)
+    def test_breaks_are_bounded_and_no_partial_object_is_returned(self):
+        store = self.store(cap=0, tries=campaign.COLLECT_READ_TRIES)
         with self.assertRaisesRegex(evidence_store.StoreError, 'OBJECT_CUT'):
             store.get('big')
         self.assertEqual(len(self.asked), evidence_store.CONTINUATIONS + 1)
 
     def test_a_range_not_honoured_is_refused_and_the_etag_is_not_compared(self):
         with self.assertRaisesRegex(evidence_store.StoreError, 'RANGE_NOT_CONTINUED'):
-            self.store(cap=100, tries=5, ranges=False).get('big')
+            self.store(cap=[100], tries=5, ranges=False).get('big')
         # A chunked object's ETag need not be its MD5 (s6); the seal's sha256 in collect is the content check.
         self.assertEqual(self.store(cap=100, tries=5, etag='0' * 32).get('big'), self.OBJECT)
 
