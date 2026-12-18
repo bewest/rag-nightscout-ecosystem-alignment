@@ -5718,7 +5718,7 @@
 
 
 <h1 id="multitenant-operations-runbook-warm-up-plan-and-migration-rule-transition">Multitenant operations runbook, warm-up plan and migration-rule transition<a class="headerlink" href="#multitenant-operations-runbook-warm-up-plan-and-migration-rule-transition" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-18 at <code>09aa4d2a1</code>.</em></p>
+<p><em>Living document, last changed 2026-12-18 at <code>cfa051115</code>.</em></p>
 <p><em>Living contributor- and operator-facing draft. Procedures are read-derived from the <a href="contracts.html">component contracts</a>. The November 23 synthetic recovery drill retains its original scope. The alert names below come from deploy <code>claude/deploy-readiness-20261215</code> (<code>observability/alerts/multitenant.rules.yml</code>, checked against core <code>79a96ca3a</code>). <a href="../../00-overview/PROGRAMME-STATUS.html">Programme status</a> links the accepted deployment evidence.</em></p>
 <p>Operator-facing safety note: Nightscout is a secondary display. Operators must tell people who rely on
 alarms that during any restart, failover or restore on this page alarms and displayed values can be late
@@ -5955,8 +5955,7 @@ fix the listed refusals and load again. Staff-picked sites go first, then waves.
 (for example for billing) is suspended by the operator before <code>route-multitenant</code>, like any tenant:
 <code>nightscout admin suspend --id &lt;tenant&gt;</code> (admin API <code>POST /v1/tenants/{id}/activity/suspend</code>); the route keeps
 clients on the legacy site until then. A suspended tenant's reads and uploads are refused with 423; owners cannot
-lift a suspension, and nothing lifts the suspension of a confirmed deletion. (Fixed on #8994's branch
-<code>claude/operator-suspend-20261218</code>, not yet pushed.)</p>
+lift a suspension, and nothing lifts the suspension of a confirmed deletion. (Fixed on #8994 at <code>a3a130d11</code>, not merged.)</p>
 <p><strong>Flip.</strong> Wait for a few hours of clean comparisons before step 1. This is the operator's step, not a setting the
 software enforces; a red comparison or an unhealthy component starts the wait again. Step 1's comparison is the
 check that blocks a bad switch.
