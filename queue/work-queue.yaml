@@ -29454,6 +29454,43 @@ items:
       2026-12-18: #9008 merged to dev by AndyLow91 at 13:54Z as 11ae569fe (official/dev bb5a1eea8 contains it);
       not released.
 
+  - id: BFQ-263
+    title: "BF-263 - the multitenant API delays the next sign-in after a failed one, as a single site does"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: null
+    base: official/claude/cut-pr-mt-20261217
+    state: not-started
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      Multitenant authorization (lib/tenant-authorization, lib/server/tenant-app/legacy-authorization.js)
+      reusing lib/authorization/delaylist.js and dev's shared-peer delay; keyed on the TRUST_PROXY client
+      address, per tenant. Single-site authorization unchanged.
+    review: maintainer
+    operator_visible: >
+      On a multitenant site, repeated wrong secrets or tokens from one client are slowed exactly as on a
+      single site; correct sign-ins are not delayed.
+    semver: patch
+    semver_reason: >
+      Multitenant-only role, not released; implements decision failed-login-delay-core.
+    register: [BF-263]
+    gates:
+      - run: >
+          git -C externals/cgm-remote-monitor-official grep -q -E "delaylist|authFailDelay"
+          official/claude/cut-pr-mt-20261217 -- lib/tenant-authorization lib/server/tenant-app lib/server/serve/preview-api.js
+        kind: static
+        describe: >
+          the multitenant authorization path uses the failed-sign-in delay (red on 90ec9056b, where no file on
+          that path references it). A presence check only; the fix lane adds a test that fails with the delay
+          removed and repoints this gate at it.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-18: filed from lane MT-SUITE-ROLLED's reading of 90ec9056b. Waits for the second roll-forward
+      onto dev 87128c87e (#9013's shared-peer delay and its storage), then builds on that head.
+
   - id: BFQ-262
     title: "BF-262 - the multitenant page server renders each tenant's pages with that tenant's display settings, as a single site does"
     parcel: tenancy
