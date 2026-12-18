@@ -17,9 +17,9 @@ this page come from the [work queue](../../queue/README.md).*
 | horizon | parcels | items | claimed `not-started` | claimed waiting on a person |
 |---|---|---:|---:|---:|
 | **Remedial** | `phase0`, `register-open`, `docs-truth` | 223 | 39 | 6 |
-| **Modernization** | `release-train` | 55 | 8 | 2 |
-| **Multitenant** | `tenancy`, `platform` | 183 | 39 | 2 |
-| | **total** | **463** | **86** | **10** |
+| **Modernization** | `release-train` | 59 | 11 | 3 |
+| **Multitenant** | `tenancy`, `platform` | 189 | 43 | 4 |
+| | **total** | **473** | **93** | **13** |
 
 <!-- END GENERATED: horizons -->
 
@@ -177,9 +177,9 @@ An item marked `in-flight-upstream` has been handed to upstream. An item marked
 | parcel | `not-started` | `in-progress` | `gate-not-met` | `ready-to-push` | `blocked` | `in-flight-upstream` | `merged-upstream` | `released` | `needs-decision` | `done` | `unsettled` | `closed` | `answered` | total |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `phase0` | 3 |  |  |  |  |  |  | 18 |  | 1 |  |  |  | **22** |
-| `release-train` | 8 | 2 | 1 |  |  |  | 22 | 15 | 2 | 1 |  |  | 4 | **55** |
+| `release-train` | 11 | 2 | 1 |  |  |  | 22 | 15 | 3 | 1 |  |  | 4 | **59** |
 | `register-open` | 29 | 4 | 1 | 1 | 3 |  | 75 | 58 | 5 | 1 |  | 5 |  | **182** |
-| `tenancy` | 31 | 5 |  |  | 6 |  | 8 |  |  | 10 | 1 | 77 | 7 | **145** |
+| `tenancy` | 35 | 5 |  |  | 6 |  | 8 |  | 2 | 10 | 1 | 77 | 7 | **151** |
 | `docs-truth` | 7 |  | 1 |  |  |  |  |  |  | 11 |  |  |  | **19** |
 | `backfix2` |  |  |  |  |  |  |  | 2 |  |  |  |  |  | **2** |
 | `platform` | 8 | 2 |  |  |  | 1 | 2 |  |  | 25 |  |  |  | **38** |
@@ -198,14 +198,14 @@ or release image. The release record identifies the tag available to operators.
 
 | the item is waiting for | items | share |
 |---|---:|---:|
-| Maintainer | 414 | 89% |
+| Maintainer | 424 | 90% |
 | Maintainer + a second human | 18 | 4% |
 | SECURITY reviewer | 17 | 4% |
 | SAFETY reviewer | 6 | 1% |
 | Unassigned | 3 | 1% |
 | Whoever edits it next | 3 | 1% |
 | Upstream reviewers | 2 | 0% |
-| **total** | **463** | |
+| **total** | **473** | |
 
 <!-- END GENERATED: reviewer-load -->
 

@@ -31,17 +31,17 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 
 | | count |
 |---|---|
-| items | 463 |
+| items | 473 |
 | runnable gates | 485 |
-| explicit `no-gate:` markers | 454 |
+| explicit `no-gate:` markers | 464 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 454 of the 939 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 464 of the 949 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 86 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE |
+| `not-started` | 93 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-265, BFQ-266, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273 |
 | `in-progress` | 13 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263 |
 | `gate-not-met` | 3 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR |
 | `ready-to-push` | 1 | WS-LAB |
@@ -49,7 +49,7 @@ A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It r
 | `in-flight-upstream` | 1 | LOOP-UPSTREAM-CARB-EDIT |
 | `merged-upstream` | 107 | BFQ-177, RT-D3-SUITE, RT-REBASE, RT-TEST-TIERS, RT-CI-DIAGONAL, RT-CI-WEBKIT-REPORTS, RT-CI-FLAKES-8DBB60C2, RT-BOOT-INDEX-AWAIT, RT-CONNECT-TEARDOWN, RT-1, RT-2, RT-3, RT-5, ID-SIMPLE-MATCH, BFQ-09, WRITE-CONTRACT, ARCH-8854, WC-STEP-PATCH, ID-FIRST-MATCH, BFQ-72, BFQ-46, BFQ-92, BFQ-93, BFQ-158, RT-CONNECT-PIN-CUTS, RT-NODE-FLOOR-TESTED, BFQ-137, BFQ-145, RT-PR-8730, BFQ-152, BFQ-156, BFQ-157, BFQ-159, BFQ-160, BFQ-161, BFQ-163, BFQ-165, BFQ-166, BFQ-167, BFQ-169, BFQ-170, BFQ-172, BFQ-173, BFQ-174, BFQ-176, BFQ-179, BFQ-180, BFQ-182, BFQ-183, BFQ-185, BFQ-186, BFQ-190, BFQ-201, BFQ-202, BFQ-203, BFQ-204, BFQ-205, BFQ-206, BFQ-207, BFQ-209, BFQ-211, BFQ-213, BFQ-214, BFQ-217, BFQ-223, BFQ-224, BFQ-225, BFQ-226, BFQ-219, BFQ-220, BFQ-221, BFQ-222, BFQ-192, BFQ-193, BFQ-194, BFQ-200, BFQ-195, MOD-WRITE-VALIDATION, ST-FILTER-READS, ST-WRITES, ST-COUNT-ONEPATH, PLAT-ENTRY, PLAT-SERVE, DEV-LINT-OVERLAY-REGEX, UI-DRAWER-RESIZE, UI-STALE-SECRET-HASH, BFQ-227, RT-CI-FIXTURES-8896, BFQ-241, BFQ-242, BFQ-243, BFQ-244, BFQ-245, BFQ-246, BFQ-248, BFQ-247, ADV-SOCKET-READONLY, ADV-STATUS-SECRETS, ADV-SOCKET-AUTHORITY, ADV-DDATA-SCOPE, ADV-PUSHOVER-LOGS, BFQ-258, BFQ-259, BFQ-260, BFQ-261, BFQ-262, PR-MT-DELIVERY |
 | `released` | 93 | P0-A, P0-B, P0-C, P0-J, P0-C-REMEDIATE, P0-D, P0-E, P0-F, P0-G, P0-H, P0-I, P0-K, P0-CONNECT-ROLE, BFQ-91, P0-PIN, P0-LOCK, P0-PUBLISH, P0-T01, RT-COUNT0, RT-MONGO-FLOOR, RT-COUNT-COMPAT, RT-TRUST-ONE-SOURCE, RT-LOOP-REMOTE-ADDRESS, RT-0, RT-4, BFQ-10, BFQ-04, BFQ-69, BFQ-40, BFQ-87, BFQ-47, BFQ-90, BFQ-94, FU-RESIDUALS, ADV-RETRO, ADV-ALARM, BF2-AUTH, BF2-BACKPORT, BF2-OPS, BFQ-103, BFQ-106, BFQ-107, BFQ-108, BFQ-97, BFQ-98, BFQ-99, BFQ-100, BFQ-101, BFQ-102, BFQ-109, BFQ-110, BFQ-111, BFQ-112, BFQ-113, BFQ-115, BFQ-116, BFQ-117, BFQ-114, RT-PR-8419, RT-PR-8530, BFQ-118, BFQ-119, BFQ-120, BFQ-121, BFQ-122, BFQ-123, BFQ-124, BFQ-125, BFQ-126, BFQ-127, BFQ-128, BFQ-136, BFQ-80, BFQ-147, RT-PR-8778, RT-PR-8788, RT-PR-8790, BFQ-151, BFQ-73, BFQ-153, BFQ-155, BFQ-CONFIG-DOCS, BFQ-162, BFQ-168, RT-PR-8815, RT-PR-8781, BFQ-134, BFQ-129, BFQ-130, BFQ-131, BFQ-133, BFQ-142, BFQ-146 |
-| `needs-decision` | 7 | BFQ-ENV, BFQ-95, ADV-XSS-META, ADV-CONFIG, DEPENDABOT-CONFIG, MOD-WRITE-VALIDATION-READ, MOD-UNITS-CANONICAL |
+| `needs-decision` | 10 | BFQ-ENV, BFQ-95, ADV-XSS-META, ADV-CONFIG, DEPENDABOT-CONFIG, MOD-WRITE-VALIDATION-READ, MOD-UNITS-CANONICAL, BFQ-264, BFQ-268, BFQ-269 |
 | `done` | 49 | TEN-LAB, P0-TAG, T30-SCHEMA-CRED, MIG-VV, T30-ORY-PROOF, ID-DUP-MEASURE, DOC-VIEWS, DOC-LINKS, RT-SOAK, DOCS-TESTFLIGHT-APPLE, DOCS-REMOTE-PATHS, DOCS-DATA-RIGHTS-LAW, DOCS-VENDOR-FACTS, DOCS-REMOTE-FOLLOWUP, DOCS-INTEROP-MATRIX, DOCS-G7-SLOTS, DOCS-RECORD-IDENTITY, LOOP-ID-RECORDS, SCHEMA-REG-EXT, SPEC-REG-NEGOTIATE, SPEC-REG-DECISIONS, SPEC-REG-INSTANCE, SPEC-REG-QUIRKS, SPEC-REG-AMEND, SPEC-REG-AMEND-2, SPEC-REG-COMMANDS, SPEC-STPA-PLATFORM, SPEC-PLANS, SPEC-COMPAT-APPS, SPEC-DEV-GUIDES, SPEC-CMD-DELIVERY, LAB-HUB-ACTIVE-STATE, LOOP-ID-REPLY, LOOP-ID-V3-IMMUTABLE, SPEC-ID, SPEC-REGISTRATION, SPEC-STATE-INTENT, SPEC-SYNC-TRANSPORT, SPEC-AUTHORITY, SPEC-RECORDS, SPEC-ACTIVE-STATE, SCHEMA-INTENT-GAPS, QC-MATRIX-WIRE-ATTRIBUTION, M4-CLIENT-LAB, MT-DOC-DEPLOY, MT-DOC-REALTIME, MT-DOC-SQL, MT-CONNECTOR-SYNC, CONVERGE-RULES |
 | `unsettled` | 1 | A7A-7 |
 | `closed` | 82 | ST-PG, MT-CONFIG-MIN, MT-SECRETS-CONTRACT, TEN-RESOLVE, MT-RUNTIME-PLAN, MT-IDENTITY-PLAN, T30-RESEARCH, T30-AUTH, T30-SCHEMA-CONFIG, MIG-RUNNER, T30-WIRING, T30-TENANT-ADMIN, T32-REM, SEAM-REFRESH, BFQ-71, BFQ-41, BFQ-175, BFQ-210, BFQ-141, ARCH-SEAM-CONTRACT, ARCH-SEAM-COMPOSE, ARCH-SEAM-CONSOLIDATE, ST-VIEWS-PROFILE, ARCH-DERIVED-FRAME, MT-ENDPOINT-TRANSPORT, MT-API-FIXED-ROSTER, MT-OIDC-NATIVE, MT-M6A-JOIN, MT-M6B-JOIN, MT-OIDC-SINGLE-PROVISION, MT-OWNERSHIP-OPS, MT-ADMIN-ROLE-OWNERSHIP, MT-ROOT-ADMIN-PARITY, MT-INTERNAL-LISTENER, MT-ACTIVITY-ELIGIBILITY, MT-EXPORT-EXPIRY, MT-ADMIN-LIFECYCLE-FIT, DEPLOY-TREE-HOME, MT-CONSUMER-STALE-RESELECT, MT-TENANT-EXTENDED-SETTINGS, MT-BATCH-JOIN-1110, MT-OWNER-LAST-GUARD, MT-KEY-RETENTION, MT-VAULT-TOKEN-FILE, DEPLOY-VAULT-AGENT, MT-BENCH-BASELINE, MT-BENCH-CONTRAST, MT-REALTIME-SHARDING, MT-SCALE-UNBOUND, MT-EVALUATOR-PARTITION, DEPLOY-K8S-BINDING, MT-POOL-PRIMITIVE, MT-CONNECTOR-REVERSE, MT-PERF-DB, MT-PERF-REALTIME, MT-PERF-EVALUATOR, MT-CAPACITY-FIXES, MT-TENANT-REGISTRY, MT-TENANT-LIVE-ADD, MT-REALTIME-SOCKET-CAP, MT-AUTHZ-COST, MT-EVAL-COST, MT-D6-SLOT-READER, LMOVE-CRED-IMPORT, LMOVE-CONTROLLER, LMOVE-COMPARATOR, LMOVE-EDGE-REF, LMOVE-SETTINGS, LMOVE-VENDOR-SOURCES, MT-R4-DS-ID-LOOKUP, MT-R4-DS-HISTORY, MT-R4-EV-FRAME, MT-R4-EV-DS-COPY, MT-R4-EV-SWITCHES, MT-R5-DELTA, MT-R5-K5-HARNESS, MT-R5-K5, MT-R5-PAID-3K, MT-R6-D1, MT-R6-D2, MT-R6-SCALING, MT-R6-MEASUREMENT-FOLLOWUP |
@@ -1044,7 +1044,7 @@ with 15.0.9. None of these needs a tenancy decision.
 
 ## Modernization release train
 
-`parcel: release-train` &mdash; 55 items
+`parcel: release-train` &mdash; 59 items
 
 The adopted order (maintainer, 2026-09-15): 15.0.9, then cut 1, then cut 2,
 then cuts 3+5 combined, then a deprecation release, then cut 4. The premise of
@@ -1108,6 +1108,10 @@ that costs.
 | `UI-DRAWER-RESIZE` | A drawer opened in a narrow window keeps its narrow size when the window grows (inline pixel sizes set once in openDrawer) | `merged-upstream` | `hygiene/dev-lint-overlay` | patch | 1 run |
 | `UI-STALE-SECRET-HASH` | A stale API secret hash stored in the browser blocks a valid ?token= link, and the dialog says only "Wrong API secret" | `merged-upstream` | `bf/16.0.0-stale-secret-hash` | patch | 1 run |
 | `RT-CI-FIXTURES-8896` | 16.0.0 CI hygiene - entries fixture identity and ready index comparison | `merged-upstream` | `official/dev` | n/a | 1 run + 1 no-gate |
+| `BFQ-264` | BF-264 - records 15.0.9 accepted are refused by 16.0.0: decide the migration path for copying data from an older site | `needs-decision` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-265` | BF-265 - the treatments partial-refusal warning names WRITE_VALIDATION for a clinical-field refusal | `not-started` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-266` | BF-266 - OIDC_FALLBACK_ROLES accepts admin-level roles with no refusal or warning | `not-started` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-267` | BF-267 - single-site OIDC hardening: secrets copied into extended settings, no rate limit on login and callback, one key for two uses, README lifetime text | `not-started` | `-` | patch | 0 run + 1 no-gate |
 
 ### `RT-D3` &mdash; Answer the D3 question before 15.0.9 ships
 
@@ -2858,6 +2862,126 @@ that costs.
 - `releases/cgm-remote-monitor-16.0.0/contents.md`
 
 **Notes.** 2026-11-01 17:52:18Z: #8896 merged as 61eb3733. Final PR diff and canonical merged source were inspected; the final head includes the intervening dev merge and still changes only two test files. Both integrated CI and CodeQL runs pass. Test hygiene, not a register defect.
+
+### `BFQ-264` &mdash; BF-264 - records 15.0.9 accepted are refused by 16.0.0: decide the migration path for copying data from an older site
+
+| | |
+|---|---|
+| state (claimed) | `needs-decision` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `official/dev@8921ebaa2` |
+| worktree | `externals/cgm-remote-monitor-official` |
+| semver | `patch` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| register | `BF-264` |
+
+**Blast radius.** lib/server/clinical-fields.js and its callers (v1 batch reply, socket write handlers, v3 operationTools). Fix direction is a release-notes migration note and optionally the existing transfer leniency on a single-site import path; no change to the intended refusals.
+
+**What an operator sees.** Copying records from an older site through the API can drop records that 15.0.9 stored or accepted; the release notes say what to do. Direct database dump and restore is unaffected.
+
+**Why `patch`.** Documentation plus an optional import-path leniency; the refusals themselves are maintainer-ratified (C4(4)).
+
+**Gates.**
+
+- **NO GATE** &mdash; The defect is the missing migration path, not the refusals. Decision-bearing: whether to build the lenient import path or ship the note alone. Needs a decision, then a gate that replays a 15.0.9-stored record set through the chosen path.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-18: filed from the RC 16.0.0 single-site review (handoff REVIEW- RC16-SINGLESITE-20261218, local), reproduced side by side with v15.0.9. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+
+### `BFQ-265` &mdash; BF-265 - the treatments partial-refusal warning names WRITE_VALIDATION for a clinical-field refusal
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `official/dev@8921ebaa2` |
+| worktree | `externals/cgm-remote-monitor-official` |
+| semver | `patch` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| register | `BF-265` |
+
+**Blast radius.** lib/api/treatments/index.js validationWarning exclusion list (one rule name) plus one test.
+
+**What an operator sees.** A refused treatment in a batch is reported with a warning that no longer points at a setting that is already off.
+
+**Why `patch`.** Message text on an existing 200/400 reply; no status or body shape change.
+
+**Gates.**
+
+- **NO GATE** &mdash; A header assertion for a clinical-field-only refusal is the gate to write with the fix (red on official/dev 8921ebaa2, which names WRITE_VALIDATION); none exists yet.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-18: filed from the RC 16.0.0 single-site review, reproduced. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+
+### `BFQ-266` &mdash; BF-266 - OIDC_FALLBACK_ROLES accepts admin-level roles with no refusal or warning
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `official/dev@8921ebaa2` |
+| worktree | `externals/cgm-remote-monitor-official` |
+| semver | `patch` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| register | `BF-266` |
+
+**Blast radius.** lib/human-session identity-list, provision and mongo fallback path; single sites that enable OIDC only. Release notes carry the warning meanwhile.
+
+**What an operator sees.** A site that enables sign-in through an identity provider and sets a fallback role gives that role to anyone who can sign in at the provider; use a read-only role there.
+
+**Why `patch`.** Start-time refusal or warning on an optional setting that ships for the first time in 16.0.0.
+
+**Gates.**
+
+- **NO GATE** &mdash; A start-time test (boot with a writing fallback role is refused or logs the consequence; red on 8921ebaa2, which boots silently) is the gate to write with the fix; none exists yet.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-18: filed from the RC 16.0.0 security review (handoff REVIEW- RC16-SECURITY-20261218, local), reproduced. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+
+### `BFQ-267` &mdash; BF-267 - single-site OIDC hardening: secrets copied into extended settings, no rate limit on login and callback, one key for two uses, README lifetime text
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `official/dev@8921ebaa2` |
+| worktree | `externals/cgm-remote-monitor-official` |
+| semver | `patch` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| register | `BF-267` |
+
+**Blast radius.** lib/server/settings-from-env.js extendedSettingsFrom, lib/human-session http.js, README. Single sites that enable OIDC only.
+
+**What an operator sees.** _Nothing. No operator-visible change._
+
+**Why `patch`.** Hardening and documentation on an optional feature new in 16.0.0; no setting changes.
+
+**Gates.**
+
+- **NO GATE** &mdash; A test that env.extendedSettings holds no OIDC_ value is the first gate to write; the rate-limit and key-derivation items need a maintainer choice (limit here or at the ingress).
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-18: filed from the RC 16.0.0 security review, reproduced in part (A2, A3), read-derived (A4, A5). Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
 
 ---
 
@@ -8995,7 +9119,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 ## Multitenancy programme
 
-`parcel: tenancy` &mdash; 145 items
+`parcel: tenancy` &mdash; 151 items
 
 T3.0 and the DONE-EXCEPT remainders it amends, T4.3, T4.4, the four open §7a
 alarm-readiness items, and the seam branch refresh.
@@ -9147,6 +9271,12 @@ alarm-readiness items, and the seam branch refresh.
 | `BFQ-263` | BF-263 - the multitenant API delays the next sign-in after a failed one, as a single site does | `in-progress` | `claude/mt-failed-auth-delay-20261218` | patch | 1 run |
 | `BFQ-262` | BF-262 - the multitenant page server renders each tenant's pages with that tenant's display settings, as a single site does | `merged-upstream` | `claude/ui-display-settings-fold-20261218` | patch | 3 run |
 | `PR-MT-DELIVERY` | PR-MT delivery - the multitenant series #8989, #8991, #8992, #8993 and #8994, merged as one GitHub stack | `merged-upstream` | `claude/cut-pr-mt-20261217` | major | 1 run |
+| `BFQ-268` | BF-268 - the multitenant admin plane has no credential and no Host check | `needs-decision` | `-` | n/a | 0 run + 1 no-gate |
+| `BFQ-269` | BF-269 - the multitenant internal listener is unauthenticated in HTTP mode and the settings reference steers operators to it | `needs-decision` | `-` | n/a | 0 run + 1 no-gate |
+| `BFQ-270` | BF-270 - database backstops missing for evaluator and realtime policies and for device-status partitions | `not-started` | `-` | n/a | 0 run + 1 no-gate |
+| `BFQ-271` | BF-271 - API-secret verifiers are unsalted fast hashes | `not-started` | `-` | n/a | 0 run + 1 no-gate |
+| `BFQ-272` | BF-272 - TRUST_PROXY=true and hop counts are accepted in a multitenant role | `not-started` | `-` | n/a | 0 run + 1 no-gate |
+| `BFQ-273` | BF-273 - multitenant hardening notes, low and informational (status limit key, realtime bounds, boot-error logging, role check, schema notes) | `not-started` | `-` | n/a | 0 run + 1 no-gate |
 
 ### `ST-PG` &mdash; Current-dev PostgreSQL entries adapter and real RLS proof
 
@@ -13616,7 +13746,7 @@ alarm-readiness items, and the seam branch refresh.
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-18: filed from lane MT-SUITE-ROLLED's reading of 90ec9056b. Waits for the second roll-forward onto dev 87128c87e, then builds on that head. 2026-12-18: #9013's shared-peer delay is removed (maintainer); the fix does not depend on it. 2026-12-18: api paths fixed on claude/mt-failed-auth- delay-20261218 642a6797b (lane MT-FAILED-AUTH-DELAY; red/green integration test in tests/multitenant-preview-process.integration.test.js; 24 multitenant opt-in files 275 passing, 23 unit files 220 passing, prcheck OK). Not pushed. Open: realtime socket authorize is not delayed (private authorizeSocket body has no client address); needs a maintainer choice between realtime applying the delay itself and the private contract carrying the address.
+**Notes.** 2026-12-18: filed from lane MT-SUITE-ROLLED's reading of 90ec9056b. Waits for the second roll-forward onto dev 87128c87e, then builds on that head. 2026-12-18: #9013's shared-peer delay is removed (maintainer); the fix does not depend on it. 2026-12-18: api paths fixed on claude/mt-failed-auth- delay-20261218 642a6797b (lane MT-FAILED-AUTH-DELAY; red/green integration test in tests/multitenant-preview-process.integration.test.js; 24 multitenant opt-in files 275 passing, 23 unit files 220 passing, prcheck OK). Not pushed. Open: realtime socket authorize is not delayed (private authorizeSocket body has no client address); needs a maintainer choice between realtime applying the delay itself and the private contract carrying the address. 2026-12-18: scope widened by the RC 16.0.0 security review (read-derived): the token exchange route, the admin-tools routes and the realtime socket sign-in are also undelayed credential checks; whether this branch covers the first two was not checked. The socket part is the open item already recorded above.
 
 ### `BFQ-262` &mdash; BF-262 - the multitenant page server renders each tenant's pages with that tenant's display settings, as a single site does
 
@@ -13683,6 +13813,186 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/tenancy/cut-plan.md`
 
 **Notes.** 2026-12-18 (maintainer ruling B2, replaces per-lane items; umbrella only). Branch head at filing: official/claude/cut-pr-mt-20261217 5a57584e4 (git rev- parse, 2026-12-18). Remaining steps, in order: (1) STOCK-SERVING: the core branch is to be pushed by the maintainer; the deploy binding is done and the kind C5(1) run PASSed (execution log 9627828b8c); local HANDOFF-STOCK-SERVING- CORE-20261218.md, HANDOFF-STOCK-SERVING-DEPLOY-20261218.md, HANDOFF-STOCK- SERVING-SHAKEOUT-20261218.md. (2) the prepaid 200-tenant shake-out on the stock image. (3) the paid 3k confirm on the stock image, $15 ceiling. (4) the series soak, REQUAL-SERIES phase C (local HANDOFF-REQUAL-SERIES-20261217.md). (5) the parity tests branch claude/mt-parity-tests-20261218 6ffd34946, to be pushed (on #8994). (6) merge of #8994. Local handoffs are in /mnt/data/nightscout-workspace/artifacts/handoffs/. Status words: nothing here is merged until the maintainer merges; never released with this item. 2026-12-18: all five PRs merged 19:02:37Z to 19:02:41Z as GitHub stack 8998 (`gh pr view <n> --json state,mergedAt,mergeCommit`): #8989 ef3e6a7a4 (into dev), #8991 e294caf48, #8992 351af752d, #8993 17738c545, #8994 8921ebaa2. `official/dev` 8921ebaa2; its tree 252f01a32 equals the tested #8994 head bfbe811da's tree (`git rev-parse <commit>^{tree}`). Steps (1) to (6) above are done or superseded; merged is not released. 16.0.0 carries the series (releases/cgm-remote-monitor-16.0.0/decisions.md); items 1, 4 and 5 of its path to the tag run again on the merged tree.
+
+### `BFQ-268` &mdash; BF-268 - the multitenant admin plane has no credential and no Host check
+
+| | |
+|---|---|
+| state (claimed) | `needs-decision` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `official/dev@8921ebaa2` |
+| worktree | `externals/cgm-remote-monitor-official` |
+| semver | `n/a` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| register | `BF-268` |
+
+**Blast radius.** lib/server/serve admin listener and the operator REST handlers; multitenant roles only.
+
+**What an operator sees.** Operators of multitenant roles must keep the admin listener off any network that other programs or people can reach.
+
+**Why `n/a`.** Multitenant role, not released; any credential or Unix-socket option is a design decision.
+
+**Gates.**
+
+- **NO GATE** &mdash; Needs a maintainer choice among a Unix-socket option, a bearer or mTLS option, a Host allow-list, or documenting reachability as the boundary.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-18: filed from the RC 16.0.0 security review, read-derived. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+
+### `BFQ-269` &mdash; BF-269 - the multitenant internal listener is unauthenticated in HTTP mode and the settings reference steers operators to it
+
+| | |
+|---|---|
+| state (claimed) | `needs-decision` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `official/dev@8921ebaa2` |
+| worktree | `externals/cgm-remote-monitor-official` |
+| semver | `n/a` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| register | `BF-269` |
+
+**Blast radius.** lib/server/internal-api transport and listener config, realtime alarm transport, docs/multitenant-settings.md; multitenant roles only.
+
+**What an operator sees.** Operators of multitenant roles must keep the internal listener off any shared or reachable network; do not point metrics scraping at it yet.
+
+**Why `n/a`.** Multitenant role, not released; metrics port separation or an optional shared secret is a design decision.
+
+**Gates.**
+
+- **NO GATE** &mdash; Needs a maintainer choice (separate metrics port, optional shared secret or mTLS, realtime check of a delivered alarm); the documentation line in multitenant-settings.md can be corrected first.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-18: filed from the RC 16.0.0 security review, read-derived (B2, B6). Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+
+### `BFQ-270` &mdash; BF-270 - database backstops missing for evaluator and realtime policies and for device-status partitions
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `official/dev@8921ebaa2` |
+| worktree | `externals/cgm-remote-monitor-official` |
+| semver | `n/a` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| register | `BF-270` |
+
+**Blast radius.** migrations/postgres 0003 and 0008 and scripts/seal-devicestatus.js; a forward- only migration under C3(7) if the schema changes.
+
+**What an operator sees.** _Nothing. No operator-visible change._
+
+**Why `n/a`.** Multitenant role, not released; schema change would be a forward-only migration.
+
+**Gates.**
+
+- **NO GATE** &mdash; Read-derived. A gate needs a PostgreSQL role test (the operator role reading a partition with no tenant bound); not yet built.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-18: filed from the RC 16.0.0 security review, read-derived (B3, B4). Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+
+### `BFQ-271` &mdash; BF-271 - API-secret verifiers are unsalted fast hashes
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `official/dev@8921ebaa2` |
+| worktree | `externals/cgm-remote-monitor-official` |
+| semver | `n/a` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| register | `BF-271` |
+
+**Blast radius.** lib/secrets/legacy-verifiers.js and the verifier rows; verifiers would need re-preparing.
+
+**What an operator sees.** Operators of multitenant roles should treat database backups as holding guessable API-secret fingerprints.
+
+**Why `n/a`.** Multitenant role, not released.
+
+**Gates.**
+
+- **NO GATE** &mdash; Read-derived. A gate would be a unit test that two tenants with the same secret get different verifiers; not yet built.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-18: filed from the RC 16.0.0 security review, read-derived (B5). Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+
+### `BFQ-272` &mdash; BF-272 - TRUST_PROXY=true and hop counts are accepted in a multitenant role
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `official/dev@8921ebaa2` |
+| worktree | `externals/cgm-remote-monitor-official` |
+| semver | `n/a` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| register | `BF-272` |
+
+**Blast radius.** lib/server/serve/peer-trust.js compile step.
+
+**What an operator sees.** Operators of multitenant roles set TRUST_PROXY to the ingress addresses, not true.
+
+**Why `n/a`.** Multitenant role, not released; refusing a setting value.
+
+**Gates.**
+
+- **NO GATE** &mdash; Read-derived. A unit test that compile refuses true and hop counts is the gate to write with the fix; not yet built.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-18: filed from the RC 16.0.0 security review, read-derived (B7). Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+
+### `BFQ-273` &mdash; BF-273 - multitenant hardening notes, low and informational (status limit key, realtime bounds, boot-error logging, role check, schema notes)
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `official/dev@8921ebaa2` |
+| worktree | `externals/cgm-remote-monitor-official` |
+| semver | `n/a` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| register | `BF-273` |
+
+**Blast radius.** Several multitenant files listed in the register entry; each is independent and may be split when picked up.
+
+**What an operator sees.** _Nothing. No operator-visible change._
+
+**Why `n/a`.** Multitenant role, not released.
+
+**Gates.**
+
+- **NO GATE** &mdash; Combined low entry; read-derived except one function-level throw. Split a note into its own id when it is picked up.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-18: filed from the RC 16.0.0 security review, read-derived (B4a-c, B8-B12). Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
 
 ---
 

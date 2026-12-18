@@ -82,6 +82,12 @@ the corpus adds it here with file and line, then matches it.
   treatments, 372 days (31 x 12) of Profile Switch (`lib/data/dataloader.js`); xdripswift import
   goes to 365 days (`NightscoutImportService.swift:23`). The loader also reads 62 days for the
   latest single event of a type, which the brief does not mention.
+- **Corpus gap (read-derived, 2026-12-18).** oref0's `bin/mm-format-ns-glucose.sh` (`d219baf9`) builds a
+  Medtronic CGM entry's `date` from the wall-clock part of `dateString` plus `Z`; where `dateString` carries a
+  non-zero offset the two differ by that offset, and 16.0.0's clinical-field rule refuses an entry whose `date`
+  and `dateString` are one second or more apart (15.0.9 stored it). The `dateString` shape the openaps report chain
+  gives at that point was not determined, and oref0 has only a profile write record here. Add an oref0
+  Medtronic-CGM entries record, or confirm the shape on a rig fixture. Not a register item until it reproduces.
 - **Open, not run:** whether Trio's `find[$or][0][id][$eq]` on entries matches anything (census
   section 3.3). nightscout-connect's consumer report cites lines of a server candidate
   (`ddd9b600`), not of the connector; this corpus pins the connector at its own commit.

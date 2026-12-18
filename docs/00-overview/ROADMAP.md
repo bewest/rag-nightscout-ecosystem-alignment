@@ -39,6 +39,10 @@ predecessor. Higher waves follow their latest open predecessor.
 
 | wave | id | what | claimed state | waits on |
 |---:|---|---|---|---|
+| 1 | `BFQ-264` | BF-264 - records 15.0.9 accepted are refused by 16.0.0: decide the migration pat | `needs-decision` | &mdash; |
+| 1 | `BFQ-265` | BF-265 - the treatments partial-refusal warning names WRITE_VALIDATION for a cli | `not-started` | &mdash; |
+| 1 | `BFQ-266` | BF-266 - OIDC_FALLBACK_ROLES accepts admin-level roles with no refusal or warnin | `not-started` | &mdash; |
+| 1 | `BFQ-267` | BF-267 - single-site OIDC hardening: secrets copied into extended settings, no r | `not-started` | &mdash; |
 | 1 | `MOD-UNITS-CANONICAL` | Canonical units at write: spelling only (N1) or mg/dL plus the original (N2), an | `needs-decision` | &mdash; |
 | 1 | `MOD-WRITE-VALIDATION-READ` | Flag stored records that break a write-validation rule on API v3 reads (read-sid | `needs-decision` | &mdash; |
 | 1 | `OID-STORAGE-HELPER` | One storage-level rule for writes by _id instead of six hand-written copies | `not-started` | &mdash; |
@@ -78,6 +82,12 @@ remaining admission criteria.
 | 1 | `A7A-7` | §7a item 7 - the clock question | `unsettled` | &mdash; |
 | 1 | `ARCH-SQLITE-SPIKE` | Deferred low priority: hypothetical SQLite and cell adapter probe | `not-started` | &mdash; |
 | 1 | `BFQ-263` | BF-263 - the multitenant API delays the next sign-in after a failed one, as a si | `in-progress` | &mdash; |
+| 1 | `BFQ-268` | BF-268 - the multitenant admin plane has no credential and no Host check | `needs-decision` | &mdash; |
+| 1 | `BFQ-269` | BF-269 - the multitenant internal listener is unauthenticated in HTTP mode and t | `needs-decision` | &mdash; |
+| 1 | `BFQ-270` | BF-270 - database backstops missing for evaluator and realtime policies and for  | `not-started` | &mdash; |
+| 1 | `BFQ-271` | BF-271 - API-secret verifiers are unsalted fast hashes | `not-started` | &mdash; |
+| 1 | `BFQ-272` | BF-272 - TRUST_PROXY=true and hop counts are accepted in a multitenant role | `not-started` | &mdash; |
+| 1 | `BFQ-273` | BF-273 - multitenant hardening notes, low and informational (status limit key, r | `not-started` | &mdash; |
 | 1 | `BFQ-CAP02` | CAP-02 - no importer, and no Mongo to PostgreSQL loader | `in-progress` | &mdash; |
 | 1 | `DEPLOY-IDP-PROFILE` | M6c: Authentik identity-provider profile over HTTPS with synthetic people | `not-started` | &mdash; |
 | 1 | `DEPLOY-TRUST-PROBES` | M6c: live spoof, conflict and outage probes against the Compose edge and Vault;  | `not-started` | &mdash; |

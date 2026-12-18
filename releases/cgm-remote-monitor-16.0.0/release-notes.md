@@ -137,9 +137,10 @@ site; there is no setting to turn it off.
   converts the date formats it documents), or a profile `startDate` that is not
   a readable date.
 - A glucose entry whose `dateString` and `date` are one second or more apart.
-- A treatment sent through API v1 with an empty or `null` `created_at`. Before,
-  Nightscout stamped it with the current time; a treatment with no `created_at`
-  at all still gets the current time.
+- A treatment or a device status with an empty or `null` `created_at`, sent
+  through any API (v1, v3 or a live connection). Before, Nightscout stamped it
+  with the current time; a record with no `created_at` at all still gets the
+  current time.
 
 **Stored differently:**
 
@@ -171,6 +172,19 @@ explicit UTC offset`. When an API v1 upload of several records has only some of
 them refused, the answer is still HTTP 200 (success), with a `Warning` header and
 a `refused` member on each refused record, so **many apps will not report an
 error at all.**
+
+**Copying data from an older site.** Records that an older Nightscout (15.0.9
+or earlier) stored or accepted may be refused when they are copied into a 16
+site through the API, for example a time with no offset, a number in `created_at`,
+an empty `created_at`, or a value such as `6,8` in a glucose field. This matters
+for any tool that reads an old site and re-sends its records, and for the
+connector source that passes records through unchanged. A refused record in a
+mixed batch can be dropped without an error showing in the app. To move a whole
+site, restore a database dump (`mongodump` and `mongorestore`) instead of
+sending the records through the API; that route does not apply this rule. If you
+must copy through the API, test with a sample first and compare record counts on
+both sites afterwards. Whether to add an import path that accepts these older
+shapes is a maintainer decision still open (BF-264).
 
 **What to do.** Before upgrading, list everything that uploads to your site and
 make sure each app is a current version. Test any home-made script or other
@@ -328,6 +342,13 @@ incomplete or wrong, the site does not start and shows the boot error page**
 until they are fixed. Try it on a test site first, and keep a way to sign in
 with your API secret.
 
+**Use `OIDC_FALLBACK_ROLES` with care.** It gives its roles to everyone the
+provider signs in who is not on your list. If anyone can open an account at your
+provider, that is anyone. Give the fallback only a read-only role, or leave it
+unset and list people by name; Nightscout does not yet refuse or warn about a
+fallback role that can write or administer (BF-266). The provider's
+verification of an email address is trusted when you list people by email.
+
 ## Notes for people running sites and writing apps
 
 Legacy API v1 replies remain the default. Requesting
@@ -400,6 +421,11 @@ migrations (`nightscout migrate up`); later releases change it only by adding
 forward migrations, with no step that undoes one: back up a multitenant database
 before upgrading it, because going back to an older release means restoring
 that backup. A single site does not use PostgreSQL and is not affected by this.
+Keep the admin listener and the internal listener off any shared or reachable
+network: they do not check who connects, so the network is their only protection
+(BF-268, BF-269); that includes not pointing metrics scraping at the internal
+listener on a network other programs can reach. Set `TRUST_PROXY` to your
+ingress addresses, not `true` (BF-272).
 
 Every installation, single sites included, now installs the libraries the new
 features need: `pg` and `pg-copy-streams` (PostgreSQL), `@prometheus-io/client`
@@ -441,6 +467,19 @@ site makes a client wait after a wrong API secret or token; the multitenant API
 answers every failed attempt at once. This is to be fixed after the release, by
 maintainer decision. It does not affect single sites. An organisation trying the
 multitenant roles should limit sign-in attempts at the proxy in front of them.
+The same missing delay applies to the token exchange route, the admin tools and
+the live-connection sign-in of the multitenant roles; none affects single sites.
+
+**Other open items found in the release candidate review (2026-12-18).** None is in
+15.0.9. For single sites: records older sites stored may be refused when copied
+through the API (BF-264); a warning on refused treatments names a setting that is
+off (BF-265); with OIDC on, the fallback role is not checked (BF-266), and a few
+low hardening items (BF-267). For multitenant roles only: the admin and internal
+listeners have no sign-in of their own (BF-268, BF-269); database safeguards for
+some background roles and device-status partitions are missing (BF-270);
+API-secret fingerprints stored in the database can be guessed offline by anyone
+who obtains a backup (BF-271); `TRUST_PROXY=true` is accepted (BF-272); minor
+hardening notes (BF-273).
 
 The [backfix register](../../docs/30-design/remedial/nightscout-backfix-register.md) records outstanding defects. Draft proposals
 for controller registration, nonresident profiles, APNs background pushes and

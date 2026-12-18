@@ -29496,6 +29496,9 @@ items:
       275 passing, 23 unit files 220 passing, prcheck OK). Not pushed. Open: realtime socket authorize is not
       delayed (private authorizeSocket body has no client address); needs a maintainer choice between realtime
       applying the delay itself and the private contract carrying the address.
+      2026-12-18: scope widened by the RC 16.0.0 security review (read-derived): the token exchange route, the
+      admin-tools routes and the realtime socket sign-in are also undelayed credential checks; whether this branch
+      covers the first two was not checked. The socket part is the open item already recorded above.
 
   - id: BFQ-262
     title: "BF-262 - the multitenant page server renders each tenant's pages with that tenant's display settings, as a single site does"
@@ -29634,3 +29637,283 @@ items:
       (`git rev-parse <commit>^{tree}`). Steps (1) to (6) above are done or superseded; merged is not released.
       16.0.0 carries the series (releases/cgm-remote-monitor-16.0.0/decisions.md); items 1, 4 and 5 of its path to the
       tag run again on the merged tree.
+
+  - id: BFQ-264
+    title: "BF-264 - records 15.0.9 accepted are refused by 16.0.0: decide the migration path for copying data from an older site"
+    parcel: release-train
+    repo: cgm-remote-monitor
+    branch: ""
+    base: official/dev@8921ebaa2
+    worktree: externals/cgm-remote-monitor-official
+    state: needs-decision
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      lib/server/clinical-fields.js and its callers (v1 batch reply, socket write handlers, v3 operationTools). Fix direction is a release-notes migration note and optionally the existing transfer leniency on a single-site import path; no change to the intended refusals.
+    review: maintainer
+    operator_visible: >
+      Copying records from an older site through the API can drop records that 15.0.9 stored or accepted; the release notes say what to do. Direct database dump and restore is unaffected.
+    semver: patch
+    semver_reason: >
+      Documentation plus an optional import-path leniency; the refusals themselves are maintainer-ratified (C4(4)).
+    register: [BF-264]
+    gates:
+      - no-gate: >
+          The defect is the missing migration path, not the refusals. Decision-bearing: whether to build the lenient import path or ship the note alone. Needs a decision, then a gate that replays a 15.0.9-stored record set through the chosen path.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-18: filed from the RC 16.0.0 single-site review (handoff REVIEW-RC16-SINGLESITE-20261218, local), reproduced side by side with v15.0.9. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+
+  - id: BFQ-265
+    title: "BF-265 - the treatments partial-refusal warning names WRITE_VALIDATION for a clinical-field refusal"
+    parcel: release-train
+    repo: cgm-remote-monitor
+    branch: ""
+    base: official/dev@8921ebaa2
+    worktree: externals/cgm-remote-monitor-official
+    state: not-started
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      lib/api/treatments/index.js validationWarning exclusion list (one rule name) plus one test.
+    review: maintainer
+    operator_visible: >
+      A refused treatment in a batch is reported with a warning that no longer points at a setting that is already off.
+    semver: patch
+    semver_reason: >
+      Message text on an existing 200/400 reply; no status or body shape change.
+    register: [BF-265]
+    gates:
+      - no-gate: >
+          A header assertion for a clinical-field-only refusal is the gate to write with the fix (red on official/dev 8921ebaa2, which names WRITE_VALIDATION); none exists yet.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-18: filed from the RC 16.0.0 single-site review, reproduced. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+
+  - id: BFQ-266
+    title: "BF-266 - OIDC_FALLBACK_ROLES accepts admin-level roles with no refusal or warning"
+    parcel: release-train
+    repo: cgm-remote-monitor
+    branch: ""
+    base: official/dev@8921ebaa2
+    worktree: externals/cgm-remote-monitor-official
+    state: not-started
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      lib/human-session identity-list, provision and mongo fallback path; single sites that enable OIDC only. Release notes carry the warning meanwhile.
+    review: maintainer
+    operator_visible: >
+      A site that enables sign-in through an identity provider and sets a fallback role gives that role to anyone who can sign in at the provider; use a read-only role there.
+    semver: patch
+    semver_reason: >
+      Start-time refusal or warning on an optional setting that ships for the first time in 16.0.0.
+    register: [BF-266]
+    gates:
+      - no-gate: >
+          A start-time test (boot with a writing fallback role is refused or logs the consequence; red on 8921ebaa2, which boots silently) is the gate to write with the fix; none exists yet.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-18: filed from the RC 16.0.0 security review (handoff REVIEW-RC16-SECURITY-20261218, local), reproduced. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+
+  - id: BFQ-267
+    title: "BF-267 - single-site OIDC hardening: secrets copied into extended settings, no rate limit on login and callback, one key for two uses, README lifetime text"
+    parcel: release-train
+    repo: cgm-remote-monitor
+    branch: ""
+    base: official/dev@8921ebaa2
+    worktree: externals/cgm-remote-monitor-official
+    state: not-started
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      lib/server/settings-from-env.js extendedSettingsFrom, lib/human-session http.js, README. Single sites that enable OIDC only.
+    review: maintainer
+    operator_visible: >
+      
+    semver: patch
+    semver_reason: >
+      Hardening and documentation on an optional feature new in 16.0.0; no setting changes.
+    register: [BF-267]
+    gates:
+      - no-gate: >
+          A test that env.extendedSettings holds no OIDC_ value is the first gate to write; the rate-limit and key-derivation items need a maintainer choice (limit here or at the ingress).
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-18: filed from the RC 16.0.0 security review, reproduced in part (A2, A3), read-derived (A4, A5). Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+
+  - id: BFQ-268
+    title: "BF-268 - the multitenant admin plane has no credential and no Host check"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: ""
+    base: official/dev@8921ebaa2
+    worktree: externals/cgm-remote-monitor-official
+    state: needs-decision
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      lib/server/serve admin listener and the operator REST handlers; multitenant roles only.
+    review: maintainer
+    operator_visible: >
+      Operators of multitenant roles must keep the admin listener off any network that other programs or people can reach.
+    semver: n/a
+    semver_reason: >
+      Multitenant role, not released; any credential or Unix-socket option is a design decision.
+    register: [BF-268]
+    gates:
+      - no-gate: >
+          Needs a maintainer choice among a Unix-socket option, a bearer or mTLS option, a Host allow-list, or documenting reachability as the boundary.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-18: filed from the RC 16.0.0 security review, read-derived. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+
+  - id: BFQ-269
+    title: "BF-269 - the multitenant internal listener is unauthenticated in HTTP mode and the settings reference steers operators to it"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: ""
+    base: official/dev@8921ebaa2
+    worktree: externals/cgm-remote-monitor-official
+    state: needs-decision
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      lib/server/internal-api transport and listener config, realtime alarm transport, docs/multitenant-settings.md; multitenant roles only.
+    review: maintainer
+    operator_visible: >
+      Operators of multitenant roles must keep the internal listener off any shared or reachable network; do not point metrics scraping at it yet.
+    semver: n/a
+    semver_reason: >
+      Multitenant role, not released; metrics port separation or an optional shared secret is a design decision.
+    register: [BF-269]
+    gates:
+      - no-gate: >
+          Needs a maintainer choice (separate metrics port, optional shared secret or mTLS, realtime check of a delivered alarm); the documentation line in multitenant-settings.md can be corrected first.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-18: filed from the RC 16.0.0 security review, read-derived (B2, B6). Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+
+  - id: BFQ-270
+    title: "BF-270 - database backstops missing for evaluator and realtime policies and for device-status partitions"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: ""
+    base: official/dev@8921ebaa2
+    worktree: externals/cgm-remote-monitor-official
+    state: not-started
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      migrations/postgres 0003 and 0008 and scripts/seal-devicestatus.js; a forward-only migration under C3(7) if the schema changes.
+    review: maintainer
+    operator_visible: >
+      
+    semver: n/a
+    semver_reason: >
+      Multitenant role, not released; schema change would be a forward-only migration.
+    register: [BF-270]
+    gates:
+      - no-gate: >
+          Read-derived. A gate needs a PostgreSQL role test (the operator role reading a partition with no tenant bound); not yet built.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-18: filed from the RC 16.0.0 security review, read-derived (B3, B4). Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+
+  - id: BFQ-271
+    title: "BF-271 - API-secret verifiers are unsalted fast hashes"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: ""
+    base: official/dev@8921ebaa2
+    worktree: externals/cgm-remote-monitor-official
+    state: not-started
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      lib/secrets/legacy-verifiers.js and the verifier rows; verifiers would need re-preparing.
+    review: maintainer
+    operator_visible: >
+      Operators of multitenant roles should treat database backups as holding guessable API-secret fingerprints.
+    semver: n/a
+    semver_reason: >
+      Multitenant role, not released.
+    register: [BF-271]
+    gates:
+      - no-gate: >
+          Read-derived. A gate would be a unit test that two tenants with the same secret get different verifiers; not yet built.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-18: filed from the RC 16.0.0 security review, read-derived (B5). Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+
+  - id: BFQ-272
+    title: "BF-272 - TRUST_PROXY=true and hop counts are accepted in a multitenant role"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: ""
+    base: official/dev@8921ebaa2
+    worktree: externals/cgm-remote-monitor-official
+    state: not-started
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      lib/server/serve/peer-trust.js compile step.
+    review: maintainer
+    operator_visible: >
+      Operators of multitenant roles set TRUST_PROXY to the ingress addresses, not true.
+    semver: n/a
+    semver_reason: >
+      Multitenant role, not released; refusing a setting value.
+    register: [BF-272]
+    gates:
+      - no-gate: >
+          Read-derived. A unit test that compile refuses true and hop counts is the gate to write with the fix; not yet built.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-18: filed from the RC 16.0.0 security review, read-derived (B7). Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+
+  - id: BFQ-273
+    title: "BF-273 - multitenant hardening notes, low and informational (status limit key, realtime bounds, boot-error logging, role check, schema notes)"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: ""
+    base: official/dev@8921ebaa2
+    worktree: externals/cgm-remote-monitor-official
+    state: not-started
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      Several multitenant files listed in the register entry; each is independent and may be split when picked up.
+    review: maintainer
+    operator_visible: >
+      
+    semver: n/a
+    semver_reason: >
+      Multitenant role, not released.
+    register: [BF-273]
+    gates:
+      - no-gate: >
+          Combined low entry; read-derived except one function-level throw. Split a note into its own id when it is picked up.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-18: filed from the RC 16.0.0 security review, read-derived (B4a-c, B8-B12). Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
