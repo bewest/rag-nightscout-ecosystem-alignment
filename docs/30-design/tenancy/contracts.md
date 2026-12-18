@@ -811,8 +811,10 @@ restore and node loss leave the capacity run").*
 11. **Design and implementation exit** *(new, approved 2026-12-05, maintainer)*. The multitenant design and
     implementation phase closes, and cutting the work into reviewable commits for `official/dev` begins, when all of
     these hold:
-    - **E1 frozen candidate:** one core and one deploy commit are named. After it, only fixes for failures found under
-      E2–E4 join, and no new migration. A significant performance regression against the previous qualified run on the
+    - **E1 frozen candidate:** one core and one deploy commit are named. After it, only fixes join: fixes for failures found under
+      E2–E4, and fixes for measured correctness defects found while the work is prepared for merging. *Amended
+      2026-12-18 (maintainer):* a fix that needs a schema change ships as a forward-only migration under C3(7); the
+      first is `0009` (BF-262). A significant performance regression against the previous qualified run on the
       same load and the same data shape counts as such a failure (maintainer, 2026-12-13); roughly the same is fine, and a
       difference that comes from the data shape (full windows against mostly empty ones) is not a regression.
     - **E2 upgrade confirm:** the 3k confirm (a retained snapshot restored into the candidate, a steady window, then a
