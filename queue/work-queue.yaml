@@ -25645,7 +25645,7 @@ items:
           has no forwarding-realtime implementation on the selected head.
     blocks_on: []
     evidence:
-      - docs/30-design/tenancy/m4-client-binary-lab-packet-2026-11-06.md
+      - docs/archive/tenancy/m4-client-binary-lab-packet-2026-11-06.md
       - reports/m4-client-binaries/2026-11-06/README.md
       - reports/m4-client-binaries/2026-11-06-batch-a/README.md
       - reports/m4-client-binaries/2026-11-06-revised-freeze/README.md
@@ -27311,7 +27311,7 @@ items:
     blocks_on:
       - MT-M6A-JOIN
     evidence:
-      - docs/30-design/tenancy/m4-client-binary-lab-packet-2026-11-06.md
+      - docs/archive/tenancy/m4-client-binary-lab-packet-2026-11-06.md
     notes: >
       Retained from batch C; moved to M7 on 2026-11-09.
 
@@ -27955,7 +27955,7 @@ items:
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
-      - docs/30-design/tenancy/multitenant-rest-api-delivery-plan-2026-11-04.md
+      - docs/archive/tenancy/multitenant-rest-api-delivery-plan-2026-11-04.md
     notes: >
       Read-derived 2026-11-21; not reproduced over HTTP. 2026-12-16: merged. #8944 merged as
       e4debc4c8: API v3 answers 400 for malformed JSON and 413 for an oversized body (read from
@@ -28391,7 +28391,7 @@ items:
           Size, seal and thaw WAL are reported signals, compared with lane G's figures.
     blocks_on: [MT-R4-SCAN-COUNTER]
     evidence:
-      - docs/30-design/tenancy/storage-layout-proposal-2026-11-23.md
+      - docs/archive/tenancy/storage-layout-proposal-2026-11-23.md
       - docs/30-design/tenancy/execution-log.md
     notes: >
       CLOSED, not built (maintainer, 2026-11-29, devicestatus-id-lookup-not-built): the condition on wave-1 counts

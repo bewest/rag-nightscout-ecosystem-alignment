@@ -8533,7 +8533,7 @@ distinction is the only thing that makes the register mean anything - widening
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
-- `docs/30-design/tenancy/multitenant-rest-api-delivery-plan-2026-11-04.md`
+- `docs/archive/tenancy/multitenant-rest-api-delivery-plan-2026-11-04.md`
 
 **Notes.** Read-derived 2026-11-21; not reproduced over HTTP. 2026-12-16: merged. #8944 merged as e4debc4c8: API v3 answers 400 for malformed JSON and 413 for an oversized body (read from the PR). The handler moved to lib/api3/shared/jsonError.js, so the static gate that read lib/api3/index.js was retired for the ancestry gate; tests/api3.create.test.js covers 400 and 413. Not released: 15.0.9 is the shipping release.
 
@@ -11217,7 +11217,7 @@ alarm-readiness items, and the seam branch refresh.
 
 **Evidence.**
 
-- `docs/30-design/tenancy/m4-client-binary-lab-packet-2026-11-06.md`
+- `docs/archive/tenancy/m4-client-binary-lab-packet-2026-11-06.md`
 - `reports/m4-client-binaries/2026-11-06/README.md`
 - `reports/m4-client-binaries/2026-11-06-batch-a/README.md`
 - `reports/m4-client-binaries/2026-11-06-revised-freeze/README.md`
@@ -12311,7 +12311,7 @@ alarm-readiness items, and the seam branch refresh.
 
 **Evidence.**
 
-- `docs/30-design/tenancy/m4-client-binary-lab-packet-2026-11-06.md`
+- `docs/archive/tenancy/m4-client-binary-lab-packet-2026-11-06.md`
 
 **Notes.** Retained from batch C; moved to M7 on 2026-11-09.
 
@@ -12949,7 +12949,7 @@ alarm-readiness items, and the seam branch refresh.
 
 **Evidence.**
 
-- `docs/30-design/tenancy/storage-layout-proposal-2026-11-23.md`
+- `docs/archive/tenancy/storage-layout-proposal-2026-11-23.md`
 - `docs/30-design/tenancy/execution-log.md`
 
 **Notes.** CLOSED, not built (maintainer, 2026-11-29, devicestatus-id-lookup-not-built): the condition on wave-1 counts cannot be met before round 4 freezes; the ruled fallback stands and MT-R4-SCAN-COUNTER counts it. Reopen only on wave-1 counts. Applies leakproof-btree-lookups (proposed, form 2 first) and amends devicestatus-identity-day-bound when it lands. Basis: lane G 2026-11-28 (reproduced at 38be3da67): under FORCE ROW LEVEL SECURITY the api role never uses gin (ids) or gin (identifiers); hint misses about 6.7k pages per scan, socket dbUpdate 32,274, at 2,190 d; the owner role 2-15 pages through gin (ids); gin (ids) 20.8 KB per tenant-day (+7.6 %), +11 % WAL on a thaw and reseal, +65 % on the seal job's day. Lane D2 2026-11-24 found the same RLS limit (storage-layout-proposal section 9). Maintainer, 2026-11-28: definer lookup preferred over a new key table (measured cost, no new writers, established pattern); dropping row-level security on the table for the api role was weighed and not taken (D3; postgres-connection.js refuses BYPASSRLS). Before building, the lane checks the decision rows and storage-layout-proposal for prior findings on its mechanism. CONDITIONAL (maintainer, 2026-11-28): built only if MT-R4-SCAN-COUNTER shows device-status hint-miss or absent-id scans in multitenant traffic; the maintainer decides from the counts (no threshold is set). Until then devicestatus-identity-day-bound's ruled fallback stands. Basis, read-derived census of the client corpus at the pinned heads (session 1f): no client reads or deletes device status by _id except nightscout-connect's Glooko checkpoints (lib/outputs/glooko-checkpoint.js:51, DELETE by _id $in of ids it has just listed, server-minted, so the hinted or hot path); only a retried delete of an already removed checkpoint would scan. AndroidAPS, xDrip, xdripswift, Trio, Loop, LoopFollow, LoopCaregiver, nightguard, NightscoutKit, the reporter and tconnectsync delete device status only in their local databases.
