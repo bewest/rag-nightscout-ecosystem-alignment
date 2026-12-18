@@ -1,7 +1,9 @@
 # Multitenant resource model: sizing and cost from the 3k, 5k and 10k runs
 
-*Living operator- and contributor-facing model. **Proposed 2026-12-04 by lane RESOURCE-MODEL; not ratified.** It is
-built only from evidence already collected; no run was made for it. Contract rules it applies are
+*Living operator- and contributor-facing reference sheet, not a contract (maintainer, 2026-12-18). Written 2026-12-04 by
+lane RESOURCE-MODEL from evidence already collected; no run was made for it. Its figures predate the cut series and the
+stock image ([C7(12)](contracts.md#c7-12-serving-image)); it is refreshed from the stock-image paid 3k confirm and the
+series soak once both report. Contract rules it applies are
 [C5(3)](contracts.md#c5-capacity-latency) (sizing rule, PostgreSQL node clause) and C5(6) (deployment shape). Every
 figure carries a label: **M** measured (run and n given), **R** read-derived (computed from measured figures or read
 from a source), **E** extrapolated beyond the measured points.*

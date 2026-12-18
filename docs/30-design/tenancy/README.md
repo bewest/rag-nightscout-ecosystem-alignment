@@ -45,7 +45,7 @@ The [component contracts](contracts.md) own the rules in force. Use the [decisio
 | Document | Owns |
 |---|---|
 | `nightscout-deploy` (sibling repository) | Configuration, the Compose and Kubernetes bindings, the edge, identity-provider profiles, Vault Agent sidecars and a tooling image built from the stock core image, which runs every serving process ([C7(12) serving image](contracts.md#c7-12-serving-image)). |
-| [Resource model](resource-model.md) | Proposed: per-role CPU and memory from the 3k, 5k and 10k runs, their fits, PostgreSQL memory, and the sizing and cost table for 1k–20k. |
+| [Resource model](resource-model.md) | Reference sheet (not a contract): per-role CPU and memory from the 3k, 5k and 10k runs, their fits, PostgreSQL memory, and the sizing and cost table for 1k–20k. |
 | [Operations runbook](operations-runbook.md) | Restart, node loss, whole-installation rollback, tenant restore and the limits of the synthetic recovery drill. |
 | [Deployment and rig testing](deployment-and-rig-testing.md) | Which experiment answers which question, concurrent experiments, where a restriction comes from, and fault domains. The November ed2 Compose runbook is [archived](../../archive/tenancy/ed2-compose-runbook-2026-11-07.md). |
 | [Deployment bindings and public names](deployment-bindings-and-public-names.md) | Kubernetes/Jsonnet resource translation, public-name lifetimes, transports and load-herd experiments. |
