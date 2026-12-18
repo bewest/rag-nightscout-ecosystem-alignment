@@ -29465,8 +29465,8 @@ items:
     ships_to_operators_today: false
     blast_radius: >
       Multitenant authorization (lib/tenant-authorization, lib/server/tenant-app/legacy-authorization.js)
-      reusing lib/authorization/delaylist.js and dev's shared-peer delay; keyed on the TRUST_PROXY client
-      address, per tenant. Single-site authorization unchanged.
+      reusing lib/authorization/delaylist.js (per process; #9013's shared-peer delay is removed, maintainer
+      2026-12-18); keyed on the TRUST_PROXY client address, per tenant. Single-site authorization unchanged.
     review: maintainer
     operator_visible: >
       On a multitenant site, repeated wrong secrets or tokens from one client are slowed exactly as on a
@@ -29489,7 +29489,8 @@ items:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
       2026-12-18: filed from lane MT-SUITE-ROLLED's reading of 90ec9056b. Waits for the second roll-forward
-      onto dev 87128c87e (#9013's shared-peer delay and its storage), then builds on that head.
+      onto dev 87128c87e, then builds on that head. 2026-12-18: #9013's shared-peer delay is removed
+      (maintainer); the fix does not depend on it.
 
   - id: BFQ-262
     title: "BF-262 - the multitenant page server renders each tenant's pages with that tenant's display settings, as a single site does"
