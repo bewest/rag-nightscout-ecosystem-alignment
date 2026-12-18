@@ -41,8 +41,8 @@ A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It r
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 87 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-263 |
-| `in-progress` | 12 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM |
+| `not-started` | 86 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE |
+| `in-progress` | 13 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263 |
 | `gate-not-met` | 3 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR |
 | `ready-to-push` | 1 | WS-LAB |
 | `blocked` | 9 | T31-REM, T33-REM, A7A-GATE, ID-VALIDATE, ID-V1-LOOKUP, BFQ-52, BFQ-66, BFQ-154, BFQ-164 |
@@ -9144,7 +9144,7 @@ alarm-readiness items, and the seam branch refresh.
 | `MT-R6-D2` | Round 6 device-status seal operations | `closed` | `-` | n/a | 0 run + 1 no-gate |
 | `MT-R6-SCALING` | Round 6 benchmark: 5k to 10k with K doubled | `closed` | `-` | n/a | 0 run + 1 no-gate |
 | `MT-R6-MEASUREMENT-FOLLOWUP` | Round 6 measurement and gate follow-up | `closed` | `-` | n/a | 0 run + 1 no-gate |
-| `BFQ-263` | BF-263 - the multitenant API delays the next sign-in after a failed one, as a single site does | `not-started` | `claude/mt-failed-auth-delay-20261218` | patch | 1 run |
+| `BFQ-263` | BF-263 - the multitenant API delays the next sign-in after a failed one, as a single site does | `in-progress` | `claude/mt-failed-auth-delay-20261218` | patch | 1 run |
 | `BFQ-262` | BF-262 - the multitenant page server renders each tenant's pages with that tenant's display settings, as a single site does | `merged-upstream` | `claude/ui-display-settings-fold-20261218` | patch | 3 run |
 | `PR-MT-DELIVERY` | PR-MT delivery - the multitenant series #8989, #8991, #8992, #8993 and #8994, merged as one GitHub stack | `merged-upstream` | `claude/cut-pr-mt-20261217` | major | 1 run |
 
@@ -13591,7 +13591,7 @@ alarm-readiness items, and the seam branch refresh.
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `in-progress` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/mt-failed-auth-delay-20261218` |
 | base | `official/dev@8921ebaa2` |
@@ -13609,14 +13609,14 @@ alarm-readiness items, and the seam branch refresh.
 
 **Gates.**
 
-- `[static]` `git -C externals/cgm-remote-monitor-official grep -q -E "delaylist|authFailDelay" official/dev -- lib/tenant-authorization lib/server/tenant-app lib/server/serve/preview-api.js`
+- `[static]` `git -C externals/cgm-remote-monitor-official grep -q -E "delaylist|authFailDelay" claude/mt-failed-auth-delay-20261218 -- lib/tenant-authorization lib/server/tenant-app lib/server/serve/preview-api.js`
   - the multitenant authorization path uses the failed-sign-in delay (red on 90ec9056b, where no file on that path references it; also red on official/dev 8921ebaa2, the merged stack). A presence check only; the fix lane adds a test that fails with the delay removed and repoints this gate at it.
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-18: filed from lane MT-SUITE-ROLLED's reading of 90ec9056b. Waits for the second roll-forward onto dev 87128c87e, then builds on that head. 2026-12-18: #9013's shared-peer delay is removed (maintainer); the fix does not depend on it.
+**Notes.** 2026-12-18: filed from lane MT-SUITE-ROLLED's reading of 90ec9056b. Waits for the second roll-forward onto dev 87128c87e, then builds on that head. 2026-12-18: #9013's shared-peer delay is removed (maintainer); the fix does not depend on it. 2026-12-18: api paths fixed on claude/mt-failed-auth- delay-20261218 642a6797b (lane MT-FAILED-AUTH-DELAY; red/green integration test in tests/multitenant-preview-process.integration.test.js; 24 multitenant opt-in files 275 passing, 23 unit files 220 passing, prcheck OK). Not pushed. Open: realtime socket authorize is not delayed (private authorizeSocket body has no client address); needs a maintainer choice between realtime applying the delay itself and the private contract carrying the address.
 
 ### `BFQ-262` &mdash; BF-262 - the multitenant page server renders each tenant's pages with that tenant's display settings, as a single site does
 
