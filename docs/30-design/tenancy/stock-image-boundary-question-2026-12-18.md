@@ -74,3 +74,14 @@ went unseen for that reason.
 table is read-derived; the migrations gap is reproduced (`HANDOFF-STOCK-IMAGE-MIGRATIONS-20261218.md`, local).
 Lane STOCK-IMAGE-ROLES (local brief `BRIEF-STOCK-IMAGE-ROLES-20261218.md`) reproduces which roles start and
 serve from the stock image and which overlay-only files they open.
+
+## Verification plan (maintainer, 2026-12-17)
+
+- Kind C5(1) on `r6-candidate-kind-20` with the stock-image pair (lane STOCK-SERVING-DEPLOY).
+- Prepaid shake-out at 200 tenants: the `r6-shakeout-200-prepaid` shape with only the pins changed. The question is
+  packaging and the deploy binding, not capacity.
+- **Paid 3k confirm approved: ceiling $15, stop and report at $12.** Case `requal-cut-c-20261209` with only the
+  stock-image pins changed. It launches after the prepaid pass and after the REQUAL-SERIES phase C run retires. Its
+  latency and storage are reported beside the 2026-12-14 confirm.
+- Correction to the measured note above: core's `.dockerignore` does not exclude `.browserslistrc`. The Dockerfile
+  builder never copies it, and `official/dev`'s Dockerfile has the same omission (read-derived).
