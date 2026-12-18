@@ -53,7 +53,7 @@ flowchart LR
 
 The adapter must distinguish input, output and control tables. Output publication
 must not loop back into raw-input evaluation. Prefer output CDC to a new direct
-RPC delivery chain. Reuse the [B7 recovery contract](../../30-design/tenancy/durable-event-delivery-contract-2026-11-06.md)
+RPC delivery chain. Reuse the [B7 recovery contract](durable-event-delivery-contract-2026-11-06.md)
 and existing producer/output/checkpoint storage before adding a queue. HTTP 2xx
 acknowledges recoverable work or durable completion; RAM-only enqueue is
 insufficient. Clinical write transactions remain independent of notification

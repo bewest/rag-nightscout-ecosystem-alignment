@@ -154,7 +154,7 @@ with unchanged anchor ids. Record new multitenant decisions there, not here.
 
 ## Architecture seams and profile integration priority (2026-11-05)
 
-The historical [architecture execution plan](../../docs/30-design/tenancy/architecture-seams-execution-plan-2026-11-05.md)
+The historical [architecture execution plan](../../docs/archive/tenancy/architecture-seams-execution-plan-2026-11-05.md)
 records the November 5 priorities and their evidence. The single-site nonresident profile
 proposal (#8891) remains a separate open draft. Release placement requires a maintainer
 decision and the entry checks above.

@@ -1,5 +1,7 @@
 # WRITE-CONTRACT: the measured write matrix, and one write step behind the storage interface
 
+> **Current rules (2026-12-18):** the multitenant write contract is [C4](contracts.md#c4-record-identity-writes); §2 is the measured proposal of 2026-10-07, and its §2.4 replication-slot feed is retired ([C2(1)](contracts.md#c2-evaluator-realtime)).
+
 *Contributor-facing.* **Snapshot, 2026-10-07. Status: draft specification for queue `WRITE-CONTRACT`;
 the maintainer decided §6 on 2026-10-12 (§6.1), with Q3 to be confirmed by measurement; Q1b, the
 `null` rule, is decided with its scope as of 2026-10-26 (§6.1) and ships in 16.0.0.**
@@ -571,17 +573,13 @@ them changes in the first step:
 | `lib/api3/storageSocket.js` (`storage-socket-create/update/delete`) | the v3-normalised doc (`identifier`, no `_id`), or the identifier on delete | the three emits in `lib/api3/generic/{create,update,patch,delete}`; adds every non-v3 path (D8) |
 | dataloader trigger (`data-received`) | one per event | the per-path `data-received` emits |
 
-Under `TENANCY_MODE=multi` the in-process event is not the transport. D6's change feed is read
-from the replication slot, so the feed record is derived from the committed row. That puts three
-constraints on the event's shape, so `single` and `multi` carry the same information:
-
-- every field except `runtime` and `origin` must be a stored column or derivable from one: `op`
-  from the row (`insert` when no prior row; `isValid: false` for a soft delete), `srvModified`
-  stored;
-- `runtime` is not in the feed: `ns-evaluator` derives on its own slice (§7b);
-- a hard delete arrives from the slot with the replica identity only. The storage socket addresses
-  a deleted record by `identifier`, so either the table's replica identity includes `identifier`
-  or the feed reader maps the key to it. [R]: not measured; it lands on Phase 4 (T4.1).
+In multitenant mode the in-process event is not the transport either. The api is the only writer:
+after commit it marks evaluator work pending, sends the owning evaluator and realtime a hint naming
+the tenant, and for v3 `/storage` socket events sends the stored rows to the owning realtime
+([C2(1)](contracts.md#c2-evaluator-realtime)). A physical delete stamps the write clock so realtime
+sees it ([C4(6)](contracts.md#c4-record-identity-writes)). The replication-slot feed this section
+first proposed (October 2026) was retired with pgstream
+([writer-driven-transport-direction](multitenancy-decisions.md#writer-driven-transport-direction)).
 
 ### 2.5 What stays where it is
 

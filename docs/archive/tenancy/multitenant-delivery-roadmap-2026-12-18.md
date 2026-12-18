@@ -164,7 +164,7 @@ M6 was split into M6a–M6d and M7 on 2026-11-09 ([decision](../../30-design/ten
 CI is cumulative: keep default single/Mongo tests green and run explicit PG suites
 as they become applicable. Publish pending/unsupported inventory. Isolation coverage exercises own-tenant behavior and foreign-tenant refusal. [C7(4)](../../30-design/tenancy/contracts.md#c7-round-process) governs when to run a break-it control. The coordinator evaluates the whole milestone against its criteria.
 
-The November M5 reference exercised commit ordering, missed wakes, snapshot reconciliation, crash recovery and socket write forwarding. The [B7 source and acceptance contract](../../30-design/tenancy/durable-event-delivery-contract-2026-11-06.md) retains the transport assumptions used for that campaign. For the current writer-driven path, use [C2](../../30-design/tenancy/contracts.md#c2-evaluator-realtime) for evaluator and realtime behavior and [C5(1–2)](../../30-design/tenancy/contracts.md#c5-capacity-latency) for the clinical deadline on each enabled follower path and the latency objectives.
+The November M5 reference exercised commit ordering, missed wakes, snapshot reconciliation, crash recovery and socket write forwarding. The [B7 source and acceptance contract](durable-event-delivery-contract-2026-11-06.md) retains the transport assumptions used for that campaign. For the current writer-driven path, use [C2](../../30-design/tenancy/contracts.md#c2-evaluator-realtime) for evaluator and realtime behavior and [C5(1–2)](../../30-design/tenancy/contracts.md#c5-capacity-latency) for the clinical deadline on each enabled follower path and the latency objectives.
 
 For deletion, the adopted retention decision keeps Transit keys and the export
 artifact for a 30-day window, then an operator destroys the keys. The artifact
@@ -193,7 +193,7 @@ is distinct from dev merge, release and production/default admission.
 | [M6b joined candidate](../../../reports/tenancy/m6b-join-2026-11-10/b70ad83f-acceptance/README.md) | Listener composition, key retention, operator-assisted ownership and single-site OIDC provisioning on one frozen head. Ownership in a serving role, real role processes over Compose and the production key custodian remain open. |
 | [Vault Agent sidecar](../../../reports/tenancy/vault-agent-2026-11-09/README.md), [connector sync](../../../reports/tenancy/connector-sync-2026-11-10/README.md) | M6c Vault connectivity and the M6d outbound connector lab. Identity-provider profile, live trust probes and the remaining connector scope are open queue items. |
 
-The [November 10 decision index](../../30-design/tenancy/m5-m6-decision-list.md) records the policy and remaining work at that join. The [execution log](../../30-design/tenancy/execution-log.md) records later candidate results. For present planning use [programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons) and the [queue](../../../queue/work-queue.yaml).
+The [November 10 decision index](m5-m6-decision-list.md) records the policy and remaining work at that join. The [execution log](../../30-design/tenancy/execution-log.md) records later candidate results. For present planning use [programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons) and the [queue](../../../queue/work-queue.yaml).
 
 ## M5/M6 acceptance families
 

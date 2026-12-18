@@ -1,6 +1,6 @@
 # Settings, extensibility, new data, and delegated access: four open questions
 
-*Contributor-facing.* **Snapshot — describes 2026-09-10. Status: current as analysis; its auth-related framing predates D13–D17.** Current decisions: [execution plan §1](multitenancy-decisions.md#1-decisions). §5's delegation requirements are carried as DR1–DR7 in the [authority specification §7](../platform/spec/authority.md#7-delegation-not-decided), which is proposed to supersede the delegation parts of the earlier draft in cgm-remote-monitor's `docs/proposals`.
+*Contributor-facing.* **Snapshot — describes 2026-09-10. Status: current as analysis; its auth-related framing predates D13–D17.** Current multitenant decisions: [decisions in force](decisions-in-force.md); the §5.3 identity paragraph (one Kratos pool) is superseded by the [generic OIDC adapter](multitenancy-decisions.md#deployment-identity-generic-adapter-authentik-reference), and §4's exclusion of tenant-registered definitions by [D18](multitenancy-decisions.md#d18)/[D19](multitenancy-decisions.md#d19). "Hosted" here means multitenant. §5's delegation requirements are carried as DR1–DR7 in the [authority specification §7](../platform/spec/authority.md#7-delegation-not-decided), which is proposed to supersede the delegation parts of the earlier draft in cgm-remote-monitor's `docs/proposals`.
 
 Date: 2026-09-10. Fourth in a
 series with

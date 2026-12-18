@@ -5,7 +5,7 @@ edited after capture. Decisions read: [cost-proportional-to-activity](../../../d
 [activity-is-pause-suspend](../../../docs/30-design/tenancy/multitenancy-decisions.md#activity-is-pause-suspend),
 [suspended-refusal-423](../../../docs/30-design/tenancy/multitenancy-decisions.md#suspended-refusal-423),
 [tenant-devicestatus-status-parity](../../../docs/30-design/tenancy/multitenancy-decisions.md#tenant-devicestatus-status-parity),
-D6 and the [durable event delivery contract](../../../docs/30-design/tenancy/durable-event-delivery-contract-2026-11-06.md);
+D6 and the [durable event delivery contract](../../../docs/archive/tenancy/durable-event-delivery-contract-2026-11-06.md);
 [m7-capacity-gate](../../../docs/30-design/tenancy/multitenancy-decisions.md#m7-capacity-gate) for the marginal-cost section.
 Synthetic data only. Every figure is labelled **reproduced** (read from a run file here) or **derived**
 (arithmetic on reproduced figures, stated).*

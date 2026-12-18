@@ -1,5 +1,7 @@
 # Claimed public names, the alias registry and the deploy companion: scope split and line of sight
 
+> **Archived 2026-12-18 from alignment `deb9cf981f` (lane KEPT-DOCS-CHECK).** History: the alias kinds and issuer, the one-permanent-primary-alias rule, the deploy-side `auth_request` facade, one Pod per cohort, the subtree split and the waves are retired. Current rules: `Host` selects in every role and a tenant may have many names ([deployment-ingress-peer-list-trust](../../30-design/tenancy/multitenancy-decisions.md#deployment-ingress-peer-list-trust), amended 2026-12-17; [deployment bindings](../../30-design/tenancy/deployment-bindings-and-public-names.md)); the deploy repository holds configuration, the edge and a tooling image ([C7(12)](../../30-design/tenancy/contracts.md#c7-12-serving-image)).
+
 *Contributor-facing decision-preparation note, 2026-11-09, **read-derived**. Anchors: alignment
 `main` `9029fb6dd`; cgm-remote-monitor draft #8898 candidate `ed2ced00`; nightscout-roles-gateway
 `90840ace`; nightscout-gateway-www `67cbe466`. No service was run for this note. It proposes a
@@ -8,8 +10,8 @@ adapters, and an ordered path to a running staging rehearsal. The sibling reposi
 `externals/work/nightscout-deploy` in this workspace); it has no remote yet, so the GitHub links in its
 README resolve only after the maintainer publishes it. Nothing here is adopted until it
 is a row in [release decisions](../../../releases/cgm-remote-monitor-16.0.0/decisions.md); the
-[public-name contract](deployment-bindings-and-public-names.md) and the
-[production critical path](production-critical-path.md) keep their canonical roles.*
+[public-name contract](../../30-design/tenancy/deployment-bindings-and-public-names.md) and the
+[production critical path](../../30-design/tenancy/production-critical-path.md) keep their canonical roles.*
 
 ## 1. The model to carry forward: a claimed public name
 
@@ -62,7 +64,7 @@ What does not carry forward, from what the port measured and what the tables hol
 
 - `registered_sites.api_secret` and `nightscout_secrets.api_secret` hold a site's root credential
   in clear, because the gateway verifies authenticity and brokers tokens with it. In the cohort the
-  tenant's root lives in the secrets component, and [owner authority](owner-authority.md) treats
+  tenant's root lives in the secrets component, and [owner authority](../../30-design/tenancy/owner-authority.md) treats
   legacy hashes as bearer credentials. The registry stores no credential.
 - `upstream_origin` as a URL. A shared cohort has no per-tenant origin; resolution ends at a stable
   tenant ID inside the admitted application (D10, D13, D14).
@@ -117,11 +119,11 @@ a TLS edge with a written trust record, and restored once, with nothing real in 
 
 | wave | core | sibling | gate |
 |---|---|---|---|
-| 0 (in flight) | ed2 one-host reference accepted; shared OIDC/owner source accepted natively; Vault service login behind the existing seam | — | [M6 acceptance families](../../archive/tenancy/multitenant-delivery-roadmap-2026-12-18.md#m5m6-acceptance-families) for identity and secrets |
+| 0 (in flight) | ed2 one-host reference accepted; shared OIDC/owner source accepted natively; Vault service login behind the existing seam | — | [M6 acceptance families](multitenant-delivery-roadmap-2026-12-18.md#m5m6-acceptance-families) for identity and secrets |
 | 1 | registry migration, operator API, snapshot export; resolver snapshot source; unknown-host refusal before tenant context; reserved-name floor | repository created; plan schema extracted from `deploy/multitenant/config.js`; resolver and secrets conformance kits with red controls | registry CRUD plus alias rename, reassignment and revocation measured on PostgreSQL; a stale snapshot refuses, a fresh one serves |
 | 2 | full Mongo→PostgreSQL loader for the admitted collections (CAP-02); operator CLI verbs over the headless API | Compose binding consumes `deploy/multitenant` at a pinned commit; edge reference with probes; trust-record template; `targets` registry empty but checked | loader round-trip on synthetic exports with populated identity and order fidelity; CLI provision/suspend/export/delete/bind-alias against the Compose binding |
-| 3 | — | **staging rehearsal** on Compose: TLS edge, provider over HTTPS, Vault service login, backup and restore of the assembled tree, upgrade and rollback | the [deployment admission](multitenancy-decisions.md#deployment-admission-probes-and-trust-record) probes pass against the live edge and Vault; one restore rehearsed |
-| 4 | thin owner page | Kubernetes binding (one Pod per cohort, private socket volume, no-overlap update); console read-mostly; first two DIY single-tenant targets with expiry dates | binding equivalence table in the [public-name contract](deployment-bindings-and-public-names.md#what-a-kubernetes-binding-must-preserve) |
+| 3 | — | **staging rehearsal** on Compose: TLS edge, provider over HTTPS, Vault service login, backup and restore of the assembled tree, upgrade and rollback | the [deployment admission](../../30-design/tenancy/multitenancy-decisions.md#deployment-admission-probes-and-trust-record) probes pass against the live edge and Vault; one restore rehearsed |
+| 4 | thin owner page | Kubernetes binding (one Pod per cohort, private socket volume, no-overlap update); console read-mostly; first two DIY single-tenant targets with expiry dates | binding equivalence table in the [public-name contract](../../30-design/tenancy/deployment-bindings-and-public-names.md#what-a-kubernetes-binding-must-preserve) |
 | 5 | group/schedule policy after its decision packet | WWW journeys over the owner API; connector sync tooling; observability mixin | policy evidence list in the public-name contract |
 
 Priority between the three columns: core first where it defines authority (waves 1 and 2 are

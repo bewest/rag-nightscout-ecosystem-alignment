@@ -1,7 +1,9 @@
 # Durable event delivery contract for multitenant consumers
 
+> **Archived 2026-12-18 from alignment `deb9cf981f` (lane KEPT-DOCS-CHECK).** History: the replication-slot and NOTIFY feed, stamp-cursor consumer checkpoints (including realtime's), tombstone deferral, leases and the experiment controls are retired. Current rules: writer-driven hints, the evaluator work ledger and no realtime checkpoint ([C2(1–3)](../../30-design/tenancy/contracts.md#c2-evaluator-realtime)); delete stamps on the write clock ([C4(6)](../../30-design/tenancy/contracts.md#c4-record-identity-writes)); alarm suppression, durable requests and acks ([C2(4,8)](../../30-design/tenancy/contracts.md#c2-evaluator-realtime)).
+
 *Contributor-facing design contract, 2026-11-06, design direction adopted by the maintainer.
-Batch B7 of the [integration batching plan](../../archive/tenancy/multitenant-integration-batching-plan-2026-11-06.md);
+Batch B7 of the [integration batching plan](multitenant-integration-batching-plan-2026-11-06.md);
 queue home `MT-RUNTIME-PLAN` (in-progress, no runnable gate yet). It reconciles
 D-EVENT's in-process commit event with D6's change-feed design and the
 transactional tenant clock, and names the entry bar before any distributed
@@ -9,7 +11,7 @@ evaluator or realtime wiring. It promotes no milestone, selects no provider,
 admits nothing to a release candidate, and infers no consistency stronger than
 what the cited records reproduced.*
 
-**Transport scope.** This November 6 B7 contract preserves the original consumer requirements, experiments and named sources. The [writer-driven decision](multitenancy-decisions.md#writer-driven-transport-direction) governs tenant work discovery on candidate 5. The [current communication guide](evaluator-realtime-communication.md) traces a write through clinical and viewer delivery. The intervening [November 16 pgstream guide](../../archive/tenancy/pgstream-communication-2026-11-16.md) retains the receipt, cohort, snapshot and clock-sealing evidence.
+**Transport scope.** This November 6 B7 contract preserves the original consumer requirements, experiments and named sources. The [writer-driven decision](../../30-design/tenancy/multitenancy-decisions.md#writer-driven-transport-direction) governs tenant work discovery on candidate 5. The [current communication guide](../../30-design/tenancy/evaluator-realtime-communication.md) traces a write through clinical and viewer delivery. The intervening [November 16 pgstream guide](pgstream-communication-2026-11-16.md) retains the receipt, cohort, snapshot and clock-sealing evidence.
 
 | Anchor | Read from tool output at the time of writing |
 |---|---|
@@ -33,13 +35,13 @@ the independent evaluator's retained-cycle policy (R50, R55, seams plan).
 - The event as built at `35903069` is `storage-intent-committed`
   (`lib/storage/write-intent.js:4635`), documented at `:4622-4634` as
   "INTERNAL: nothing in lib/ listens". **Read-derived.**
-- D6 ([execution plan](multitenancy-decisions.md) §1,
+- D6 ([execution plan](../../30-design/tenancy/multitenancy-decisions.md) §1,
   row D6): change feed = replication slot (spine) + `NOTIFY` (latency) + bounded
   aggregate poll (backstop), `NOTIFY` emitted by the slot reader, never by a
   trigger. T4.1 (same plan, Phase 4) **reproduced** 200/200 rows delivered after
   a stopped reader returned, 0 on re-consume, and a 0.000000% notification-queue
   gauge with reader-emitted `NOTIFY` against 0.019073% from a trigger.
-- The [roadmap](../../archive/tenancy/multitenant-delivery-roadmap-2026-12-18.md) §4 names this
+- The [roadmap](multitenant-delivery-roadmap-2026-12-18.md) §4 names this
   reconciliation as a design task, and its MT-RUNTIME-PLAN packet asks for
   durable checkpoint ownership, commit coupling, ordering, duplicates, hard and
   soft deletes, configuration invalidation and restart boundaries, with
@@ -93,8 +95,8 @@ to the table above; they are not line references into the joined source.
    without a stamp treats it as a wake-up only and reads from its checkpoint.
    **Current joined implementation:** after-COMMIT callbacks receive the final
    transaction floor; `stamp` is null for unclocked, no-allocation and settle events.
-   [R71](../remedial/rc-16.0.0-integration-record.md#r71---transaction-final-floor-postgresql-component-control-2026-11-06)
-   owns the physical component proof and [R72](../remedial/rc-16.0.0-integration-record.md#r72---admitted-entries-and-owner-configuration-completion-batch-2026-11-06)
+   [R71](../../30-design/remedial/rc-16.0.0-integration-record.md#r71---transaction-final-floor-postgresql-component-control-2026-11-06)
+   owns the physical component proof and [R72](../../30-design/remedial/rc-16.0.0-integration-record.md#r72---admitted-entries-and-owner-configuration-completion-batch-2026-11-06)
    owns comprehensive integration and the explicit nullable single-site settle
    assertions. The following initial allocation-time prototype is historical.
    **Built** on lane `codex/event-payload-20261106` (head `4b5edf02`, three commits
@@ -164,7 +166,7 @@ keys them apart; the port corpus preserves typed forms in delete records,
 | **raw writers that bypass `write(intent)`** (a direct MongoDB upload, an independent SQL client) | **outside the contract**, by decision: writers that go straight to the database are unsupported and xDrip+'s MongoDB upload is deprecated (D-EVENT question 1 row, decisions.md). R50's fixture used exactly such raw writes to show they "emit no process event" (**reproduced**); under the clock they also carry no stamp allocated by the fence | |
 
 A consumer never infers a hard delete from a missing event. Strict stamped replay
-retains the limits above. The later [bounded snapshot reconciliation decision](multitenancy-decisions.md#m5-bounded-snapshot-reconciliation)
+retains the limits above. The later [bounded snapshot reconciliation decision](../../30-design/tenancy/multitenancy-decisions.md#m5-bounded-snapshot-reconciliation)
 selects full admitted current-identity/absence reconciliation in a consistent tenant
 snapshot, independent of floor movement. An arbitrary recent-time window is not
 sufficient. It preserves existing hard deletes and unstamped activity behavior;
@@ -226,10 +228,10 @@ says so in its health report; it does not invent one.
 
 ## 7. Evaluator and notification state
 
-[R73](../remedial/rc-16.0.0-integration-record.md#r73-durable-runtime-operations-batch) owns current functional M5 acceptance. The historical source inventory below
+[R73](../../30-design/remedial/rc-16.0.0-integration-record.md#r73-durable-runtime-operations-batch) owns current functional M5 acceptance. The historical source inventory below
 remains anchored to the earlier source in §0; it is not a current code inventory.
 
-The later [tenant-wide suppression decision](multitenancy-decisions.md#tenant-wide-alarm-suppression)
+The later [tenant-wide suppression decision](../../30-design/tenancy/multitenancy-decisions.md#tenant-wide-alarm-suppression)
 settles first-preview ack/snooze effects: shared within the tenant for the alarm
 group/level, original absolute expiry retained through restart, and no extension
 from repeats during the active window. Preserve the existing default duration and
@@ -284,7 +286,7 @@ and the seams plan's identity rule:
 
 ### Durable notification request handoff
 
-The maintainer adopted [durable requests and retries](multitenancy-decisions.md#durable-notification-requests-and-retries)
+The maintainer adopted [durable requests and retries](../../30-design/tenancy/multitenancy-decisions.md#durable-notification-requests-and-retries)
 for the explicit multitenant preview after reviewing actual-component/synthetic-
 provider ambiguity evidence on `57d54963`. That evidence models lost process-local
 state through component recreation; it is not a measured process crash, live
@@ -398,7 +400,7 @@ sentence the entry bar in §8 can falsify:
 
 ## 11. Maintainer acceptance and experiments
 
-The [bounded snapshot reconciliation decision](multitenancy-decisions.md#m5-bounded-snapshot-reconciliation)
+The [bounded snapshot reconciliation decision](../../30-design/tenancy/multitenancy-decisions.md#m5-bounded-snapshot-reconciliation)
 selects the initial M5 current-state recovery path. It preserves existing writer
 contracts and requires explicit row/byte refusal. R73 records bounded functional
 implementation/native acceptance for the first reference; scan cadence/capacity
@@ -409,7 +411,7 @@ The maintainer adopted B7's design direction on 2026-11-06 in the B7 approval
 chat: proceed with tenant-local durable checkpoints, commit-coupled ordering,
 at-least-once replay and idempotent consumers, and use experiments to inform
 scalability and performance. The decision is recorded in the
-[release decisions](multitenancy-decisions.md#b7-durable-multitenant-delivery-2026-11-06).
+[release decisions](../../30-design/tenancy/multitenancy-decisions.md#b7-durable-multitenant-delivery-2026-11-06).
 This accepts the direction and the executable entry bar, not measured distributed
 recovery, a performance budget, a provider, milestone promotion or release admission.
 R73 supplies the functional M5 disposition and recorded instruments. The queue
@@ -459,10 +461,10 @@ choices remain revisitable when experiments refute their assumptions.
 ## Sources
 
 - [decisions.md](../../../releases/cgm-remote-monitor-16.0.0/decisions.md), D-EVENT rows (2026-10-31) and Q9 release-2 row
-- [write-intent guide](../platform/guides/write-intent.md) "What the step does not do"; [wc-step design note](../platform/wc-step-design-note-2026-10-27.md) Q-B, Q-C, Q-F and the D-EVENT bench reference
-- [execution plan](multitenancy-decisions.md) D4, D6, D15, D22, §7b and Phase 4 T4.1; [storage seam interface](nightscout-storage-seam-interface-2026-09-14.md) §9 and §11
-- [clock proof plan](../../archive/tenancy/postgres-tenant-clock-proof-2026-11-06.md); [lower-port proof](../../../reports/tenancy/tenant-commit-clock-lower-proof-2026-11-06.md); [HTTP fixed recovery](../../../reports/tenancy/tenant-clock-http-fixed-recovery-2026-11-06.md); [backend-abort diagnostic](../../../reports/tenancy/tenant-clock-http-backend-abort-diagnostic-2026-11-06.md)
-- [integration record](../remedial/rc-16.0.0-integration-record.md) R48, R49, R50, R51, R55
+- [write-intent guide](../../30-design/platform/guides/write-intent.md) "What the step does not do"; [wc-step design note](../../30-design/platform/wc-step-design-note-2026-10-27.md) Q-B, Q-C, Q-F and the D-EVENT bench reference
+- [execution plan](../../30-design/tenancy/multitenancy-decisions.md) D4, D6, D15, D22, §7b and Phase 4 T4.1; [storage seam interface](../../30-design/tenancy/nightscout-storage-seam-interface-2026-09-14.md) §9 and §11
+- [clock proof plan](postgres-tenant-clock-proof-2026-11-06.md); [lower-port proof](../../../reports/tenancy/tenant-commit-clock-lower-proof-2026-11-06.md); [HTTP fixed recovery](../../../reports/tenancy/tenant-clock-http-fixed-recovery-2026-11-06.md); [backend-abort diagnostic](../../../reports/tenancy/tenant-clock-http-backend-abort-diagnostic-2026-11-06.md)
+- [integration record](../../30-design/remedial/rc-16.0.0-integration-record.md) R48, R49, R50, R51, R55
 - [seams plan](architecture-seams-execution-plan-2026-11-05.md) "Shared frame join and multitenant recovery", "Shared-frame inventory", "Reproduced frame acquisition and concurrent reads"
-- [roadmap](../../archive/tenancy/multitenant-delivery-roadmap-2026-12-18.md) §4 and the MT-RUNTIME-PLAN packet; [batching plan](../../archive/tenancy/multitenant-integration-batching-plan-2026-11-06.md) B2 and B7
+- [roadmap](multitenant-delivery-roadmap-2026-12-18.md) §4 and the MT-RUNTIME-PLAN packet; [batching plan](multitenant-integration-batching-plan-2026-11-06.md) B2 and B7
 - CRM `35903069`: `lib/storage/write-intent.js`, `lib/storage/postgres-intent-common.js`, `lib/storage/postgres-connection.js`, `lib/storage/postgres-entries-intent.js:56`, `lib/storage/postgres-collection-intent.js:114`, `lib/storage/PORT-CONTRACT.md`, `lib/notifications.js`, `lib/server/bootevent.js`, `lib/server/websocket.js`, `lib/server/serve/roles.js`

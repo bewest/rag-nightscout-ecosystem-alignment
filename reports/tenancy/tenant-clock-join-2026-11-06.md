@@ -48,7 +48,7 @@ Nine runner runs created 27 owned containers and 45 volumes, plus the fixture-ow
 
 ## Remaining limits
 
-**UNMEASURED:** contention and fresh-ingestion latency (the benchmark stayed off by design and belongs to its own slot with an explicit workload and no invented budget); the Mongo counterpart of the clock's history behaviour; mixed old writers and raw imports; bulk soft-delete ties; a bound on PostgreSQL backend cleanup after a Node SIGKILL; the replica candidate's own controls; CI on this head, which is local. Durable event delivery between roles is the [durable-delivery contract](../../docs/30-design/tenancy/durable-event-delivery-contract-2026-11-06.md)'s subject, not this record's. The clock remains opt-in and off by default.
+**UNMEASURED:** contention and fresh-ingestion latency (the benchmark stayed off by design and belongs to its own slot with an explicit workload and no invented budget); the Mongo counterpart of the clock's history behaviour; mixed old writers and raw imports; bulk soft-delete ties; a bound on PostgreSQL backend cleanup after a Node SIGKILL; the replica candidate's own controls; CI on this head, which is local. Durable event delivery between roles is the [durable-delivery contract](../../docs/archive/tenancy/durable-event-delivery-contract-2026-11-06.md)'s subject, not this record's. The clock remains opt-in and off by default.
 
 ## Record validation
 

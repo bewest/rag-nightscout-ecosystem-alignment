@@ -1,5 +1,7 @@
 # From tenant-per-pod to multitenant: the adoption roadmap
 
+> **Retired in part (2026-12-18):** the REST loader adapter and source-Nightscout importer, `event_ms` and the view layer, #8898 as a merge target, the 5k pass on the critical path and the section 6 critical path and lanes are history. Current rules: [legacy-move-archive-contract](multitenancy-decisions.md#legacy-move-archive-contract), [migration-translation-bounded](multitenancy-decisions.md#migration-translation-bounded), [legacy-move-identity-rules](multitenancy-decisions.md#legacy-move-identity-rules), the migration login in [C6(3)](contracts.md#c6-isolation), sealed device-status days in [C1](contracts.md#c1-devicestatus-stream), the readiness bar in [C5(4)](contracts.md#c5-capacity-latency), and the cut series in [C7(11)/(12)](contracts.md#c7-round-process). Sections 4.7–4.10 keep the adopted step, control, settings and vendor-source design.
+
 *Design record, 2026-11-27. Maintainer rulings are marked in each section; the rest is proposed.
 Figures are labelled **measured** (with their evidence) or **read-derived**.*
 

@@ -1739,7 +1739,7 @@ new earlier batch reading selects BWP's urgent high. The final assertion names
 that observed producer and retains the prior API3 AR2 case; no production rule or
 input normalization changed. Pinned-clock reporter durations are not costs.
 
-[Source-pinned frame inventory](../../30-design/tenancy/architecture-seams-execution-plan-2026-11-05.md#shared-frame-inventory-and-next-characterization)
+[Source-pinned frame inventory](architecture-seams-execution-plan-2026-11-05.md#shared-frame-inventory-and-next-characterization)
 is read-derived: bounded acquisition, frame flags, error policy, tenant binding,
 statistics and retained versus request-local lifecycle differ. No concurrency
 experiment, database revision guarantee, shared-frame extraction or durable event
@@ -2975,7 +2975,7 @@ full-Chromium binary. The observer must see the selected executable's birth.
 | Persisted request intent, same-identity ambiguous retry, current consumer admission and shutdown | PG notification/consumer record plus actual realtime handoff, cold control clear and UUID/plugin/clear controls | Accepted; external effects can repeat. |
 | Preserved default/single consumers and unchanged browser behavior | Full default suite, entire default browser, entire enabled corpus and separate actual recipient/browser observation | Accepted without an evaluator-to-device or all-client claim. |
 
-The transport mapping is explicit: [B7 §9](../../30-design/tenancy/durable-event-delivery-contract-2026-11-06.md#9-what-this-contract-does-not-decide)
+The transport mapping is explicit: [B7 §9](durable-event-delivery-contract-2026-11-06.md#9-what-this-contract-does-not-decide)
 permits a slot, polling or both while provider selection remains deferred. This
 reference uses initial and scheduled consistent snapshots. It does **not** execute
 a PostgreSQL `LISTEN` catch-up/handshake or establish notification latency. The

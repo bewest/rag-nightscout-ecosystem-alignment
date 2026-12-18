@@ -1,16 +1,18 @@
 # Architecture seams and execution-profile integration
 
-*Current-use guide, 2026-11-06: Current coordination is in the [batching plan §5](../../archive/tenancy/multitenant-integration-batching-plan-2026-11-06.md#5-current-completion-schedule-adopted-2026-11-06) and [execution log](execution-log.md). This page retains the bounded seam plans and dated checkpoints; its earlier pending/dispatch statements are historical. R60 accepts the later cumulative REST batch; R55 profile remains separate.*
+> **Archived 2026-12-18 from alignment `deb9cf981f` (lane KEPT-DOCS-CHECK).** History: the M0–M6 promotion, the commit-coupled feed and cell lease, the shared-frame work, the `#8891` profile and #8898 as a merge target are retired. Current rules: realtime builds its own frame and ownership is static ([C2(1,5)](../../30-design/tenancy/contracts.md#c2-evaluator-realtime)); the evaluator stays resident ([C8](../../30-design/tenancy/contracts.md#c8-evaluator-memory)); the design exit and the cut series ([C7(11)/(12)](../../30-design/tenancy/contracts.md#c7-round-process)).
+
+*Current-use guide, 2026-11-06: Current coordination is in the [batching plan §5](multitenant-integration-batching-plan-2026-11-06.md#5-current-completion-schedule-adopted-2026-11-06) and [execution log](../../30-design/tenancy/execution-log.md). This page retains the bounded seam plans and dated checkpoints; its earlier pending/dispatch statements are historical. R60 accepts the later cumulative REST batch; R55 profile remains separate.*
 
 *Contributor-facing execution plan, 2026-11-05. Authorized priority work;
 bounded R42 contract/management, R43 profile and R44 current-domain composition
 evidence is recorded; broader consolidation/frame acceptance remains UNMEASURED.
 Item states, gates and blockers
 live in [the work queue](../../../queue/work-queue.yaml). This plan supplements
-the [REST delivery roadmap](../../archive/tenancy/multitenant-delivery-roadmap-2026-12-18.md), without
+the [REST delivery roadmap](multitenant-delivery-roadmap-2026-12-18.md), without
 changing release placement or promoting M0–M6. Batching and verification depth
 per acceptance stage are set by the
-[integration batching plan](../../archive/tenancy/multitenant-integration-batching-plan-2026-11-06.md).*
+[integration batching plan](multitenant-integration-batching-plan-2026-11-06.md).*
 
 ## Basis and priorities
 
@@ -21,7 +23,7 @@ reports both OPEN/draft. The local CRM `official/dev` reference is
 `4a482627bfdafb1fef8dcbe0ac6c484811cae563`. Planning incorporates alignment main
 `1551c3e019713901315238d2f67b075205247430` and the separately recorded local
 CRM continuation `94c57f1f37370215ef25b69691ef63918c876db3`;
-[R41](../remedial/rc-16.0.0-integration-record.md#r41---subject-administration-and-cross-compatibility-on-94c57f1f-2026-11-05)
+[R41](../../30-design/remedial/rc-16.0.0-integration-record.md#r41---subject-administration-and-cross-compatibility-on-94c57f1f-2026-11-05)
 owns its acceptance. These anchors are not new application test results.
 
 Preserve shared shipping handlers/write rules, trusted storage injection,
@@ -71,7 +73,7 @@ or policy mismatches; partial instrumentation never promotes a milestone.
 ## Accepted checkpoint and next ownership
 
 The dispatch slices above delivered local REST `d4570e58` (R42) and independent
-profile `925c9527` (R43). The [integration record](../remedial/rc-16.0.0-integration-record.md#r42---storage-contracts-and-separate-management-http-on-d4570e58-2026-11-05)
+profile `925c9527` (R43). The [integration record](../../30-design/remedial/rc-16.0.0-integration-record.md#r42---storage-contracts-and-separate-management-http-on-d4570e58-2026-11-05)
 owns measurements, corrections and limits. Three archived suite instruments
 measure the bounded port, separate management and profile scopes; current
 authority/subject gates also run against the new REST head. Five representative
@@ -86,7 +88,7 @@ Its branch remains separate from REST and release placement. SQLite stays deferr
 
 ## Current-domain composition acceptance and next ownership
 
-[R44](../remedial/rc-16.0.0-integration-record.md#r44---explicit-backend-composition-and-imported-identity-on-bc4ee1a9-2026-11-05)
+[R44](../../30-design/remedial/rc-16.0.0-integration-record.md#r44---explicit-backend-composition-and-imported-identity-on-bc4ee1a9-2026-11-05)
 accepts local REST `bc4ee1a9`, joining the domain/backend and failure/HTTP split
 with bounded direct imported-identity compatibility tests. Real startup/refusal,
 HTTP and stored-outcome controls, full nonbrowser/default-browser campaigns and
@@ -104,14 +106,14 @@ subscriber or shared-frame policy changes. No new RC gate or milestone promotion
 
 ## Bounded consolidation and evaluator continuation acceptance
 
-[R46](../remedial/rc-16.0.0-integration-record.md#r46---bounded-pg-consolidation-and-identifier-races-on-44331668-2026-11-05)
+[R46](../../30-design/remedial/rc-16.0.0-integration-record.md#r46---bounded-pg-consolidation-and-identifier-races-on-44331668-2026-11-05)
 accepts local REST `44331668`: shared PG projection/identifying-read/owned-commit
 event mechanics with independent translators and source-specific behavior retained.
 Expanded baseline/current port and direct index-on race checks, semantic controls,
 full regression and independent source review pass. Broader helper relocation,
 portable capabilities and remaining REST/client/import/resource gates stay open.
 
-[R47](../remedial/rc-16.0.0-integration-record.md#r47---independent-shipping-v1-evaluator-replay-on-0c98ad06-2026-11-05)
+[R47](../../30-design/remedial/rc-16.0.0-integration-record.md#r47---independent-shipping-v1-evaluator-replay-on-0c98ad06-2026-11-05)
 independently accepts test-only v1 writer composition over the actual evaluator;
 production routes and subscriber remain unchanged. The source-pinned frame
 inventory below is read-derived preparation. Next shared-frame work must first
@@ -132,8 +134,8 @@ helpers; `postgres-collection-intent.js` translates Mongo-shaped predicates;
 `lib/server/storage-reads.js:34–56` and API3 Collection expose trusted injection.
 These are portability hypotheses, not reproduced runtime defects.
 
-Reconcile the existing [storage seam interface](nightscout-storage-seam-interface-2026-09-14.md)
-and [write contract](write-contract-spec-2026-10-07.md) with current code; update
+Reconcile the existing [storage seam interface](../../30-design/tenancy/nightscout-storage-seam-interface-2026-09-14.md)
+and [write contract](../../30-design/tenancy/write-contract-spec-2026-10-07.md) with current code; update
 their applicable contract sections rather than create competing definitions.
 Add concise module-facing documentation and parameterized tests against actual
 Mongo and PG ports. Specify:

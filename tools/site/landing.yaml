@@ -56,7 +56,6 @@ orders:
     - deployment-and-rig-testing.md
     - evaluator-realtime-communication.md
     - owner-authority.md
-    - m5-m6-decision-list.md
     - multitenancy-decisions.md
     - production-critical-path.md
     - selectable-endpoints-and-api-scaling-plan.md

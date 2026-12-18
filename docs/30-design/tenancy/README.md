@@ -23,11 +23,8 @@ The [component contracts](contracts.md) own the rules in force. Use the [decisio
 | [Stock image boundary, 2026-12-18](stock-image-boundary-question-2026-12-18.md) | The question, trade-off and measurements behind option A, now [C7(12) serving image](contracts.md#c7-12-serving-image). |
 | [Cut plan](cut-plan.md) | The PR series from the pile to `official/dev`: inventory, slices, decisions M-1..M-9, and the series as opened. |
 | [Owner authority](owner-authority.md) | Owner, root (`API_SECRET`) and admin-tool authority, the headless owner surface and configuration reads, token verification, shared optional OIDC and management lifetimes. |
-| [M5/M6 decision index](m5-m6-decision-list.md) | The November 10 M5/M6 decision round and what each question became. |
-| [Durable event contract](durable-event-delivery-contract-2026-11-06.md#11-maintainer-acceptance-and-experiments) | B7 consumer, checkpoint and recovery rules and the experiment contract. |
 | [Write contract §9](write-contract-spec-2026-10-07.md#9-current-shared-intent-and-backend-capabilities-2026-11-05) | November 5 write-intent reference and its earlier baseline. |
 | [Storage seam §11](nightscout-storage-seam-interface-2026-09-14.md#11-current-admitted-ports-and-independent-scopes-2026-11-05) | November 5 port inventory and its earlier seam census. |
-| [Tenant config schema](tenant-config-schema-2026-10-27.md) | The bounded configuration schema candidate and its lab evidence. |
 
 ## Architecture guides
 
@@ -47,21 +44,11 @@ The [component contracts](contracts.md) own the rules in force. Use the [decisio
 
 | Document | Owns |
 |---|---|
-| `nightscout-deploy` (sibling repository) | Configuration, the Compose and Kubernetes bindings, the edge, identity-provider profiles, Vault Agent sidecars and a tooling image built from the stock core image, which runs every serving process ([C7(12) serving image](contracts.md#c7-12-serving-image)); see the [scope split](claimed-public-names-and-deploy-companion-2026-11-09.md#2-scope-split-core-sibling-repository-hoster-private). |
+| `nightscout-deploy` (sibling repository) | Configuration, the Compose and Kubernetes bindings, the edge, identity-provider profiles, Vault Agent sidecars and a tooling image built from the stock core image, which runs every serving process ([C7(12) serving image](contracts.md#c7-12-serving-image)). |
 | [Resource model](resource-model.md) | Proposed: per-role CPU and memory from the 3k, 5k and 10k runs, their fits, PostgreSQL memory, and the sizing and cost table for 1k–20k. |
 | [Operations runbook](operations-runbook.md) | Restart, node loss, whole-installation rollback, tenant restore and the limits of the synthetic recovery drill. |
 | [Deployment and rig testing](deployment-and-rig-testing.md) | Which experiment answers which question, concurrent experiments, where a restriction comes from, and fault domains. The November ed2 Compose runbook is [archived](../../archive/tenancy/ed2-compose-runbook-2026-11-07.md). |
 | [Deployment bindings and public names](deployment-bindings-and-public-names.md) | Kubernetes/Jsonnet resource translation, public-name lifetimes, transports and load-herd experiments. |
-
-## Dispatch-era plans still cited by release records
-
-These keep their route/domain design, seam plans and dated checkpoints; their
-heads and "next" statements describe the original dispatch. Current runs and lane ownership are in the [execution log](execution-log.md).
-
-| Document | Retained for |
-|---|---|
-| [Architecture seams plan](architecture-seams-execution-plan-2026-11-05.md) | Port composition, consolidation and caller-policy distinctions (`ARCH-*` items). |
-| [Derived output boundary](derived-output-boundary-2026-11-07.md) | Output-publication ownership for `ARCH-DERIVED-FRAME`. |
 
 ## Earlier analyses cited by platform specifications and gates
 

@@ -714,6 +714,6 @@ ambiguity or arbitrary Mongo emulation. Domain/write policy remains in the
 [write-contract current amendment](write-contract-spec-2026-10-07.md#9-current-shared-intent-and-backend-capabilities-2026-11-05)
 and linked platform specifications. Executable details live in CRM
 `lib/storage/PORT-CONTRACT.md` and `tests/storage-port-contract.integration.test.js`;
-the [architecture execution plan](architecture-seams-execution-plan-2026-11-05.md)
+the [architecture execution plan](../../archive/tenancy/architecture-seams-execution-plan-2026-11-05.md)
 owns consolidation sequencing. New adapters consume measured capabilities,
 rather than inherit unsupported methods from the historical proposal.

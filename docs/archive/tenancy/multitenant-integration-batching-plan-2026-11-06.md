@@ -39,7 +39,7 @@ material architectural unknown may have a separate owner.
 
 Use the [November acceptance bundle](../../../reports/tenancy/operation-window-acceptance-2026-11-07/README.md)
 for the published restore/Compose candidate, and the
-[M5/M6 decision index](../../30-design/tenancy/m5-m6-decision-list.md) for adopted policy and open
+[M5/M6 decision index](m5-m6-decision-list.md) for adopted policy and open
 implementation/measurement work. A dated journal or local handoff does not assign
 new work. Confirm active ownership with the programme coordinator before claiming
 an existing lane; the release record links the evolving local handoffs.

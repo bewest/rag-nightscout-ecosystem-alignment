@@ -1,16 +1,18 @@
 # Tenant configuration schema for hosted Nightscout (T30-SCHEMA-CONFIG)
 
+> **Archived 2026-12-18 from alignment `deb9cf981f` (lane KEPT-DOCS-CHECK).** History: none of this candidate's tables, `cfg_*` functions, roles or migration numbers were built, and the 2026-12-07 schema reduction retired the class of machinery it relies on. Current rules: the baseline is `migrations/postgres/0001`–`0008` with forward-only migrations ([C3(7)](../../30-design/tenancy/contracts.md#c3-storage-catalogue)); value validation lives in the API ([C3(6)](../../30-design/tenancy/contracts.md#c3-storage-catalogue)); settings policy is [d22](../../30-design/tenancy/multitenancy-decisions.md#d22) and the [owner surface](../../30-design/tenancy/owner-authority.md).
+
 *Current-use note, 2026-11-05: retain this bounded schema design and its pinned lab
-evidence. [Owner authority](owner-authority.md) owns the later management/delegation,
+evidence. [Owner authority](../../30-design/tenancy/owner-authority.md) owns the later management/delegation,
 session-lifetime and local-verification decisions. Open-question rows below must
 be checked against that contract; this candidate is not the deployed schema or a
 claim that the application token path already uses the new verifier.*
 
 *Contributor-facing. Draft of 2026-10-27, for the maintainer's review. Queue item
 `T30-SCHEMA-CONFIG`. It builds on D22 ([execution plan
-§2.13](multitenancy-decisions.md)), the [census re-measured on
+§2.13](../../30-design/tenancy/multitenancy-decisions.md)), the [census re-measured on
 dev](../../60-research/tenancy/t30-census-dev-2026-10-27.md) (§3a), and the [configuration-surface
-document](tenant-owner-config-surface-2026-09-15.md) (§A, §A.3, §B.3, §C, §E, §F.1). The schema
+document](../../30-design/tenancy/tenant-owner-config-surface-2026-09-15.md) (§A, §A.3, §B.3, §C, §E, §F.1). The schema
 runs in [`tools/lab/tenant-config-schema/`](../../../tools/lab/tenant-config-schema/README.md),
 which holds 59 tests and 77 controls. Nothing here decides a question those documents leave
 open: such questions are listed in §11.*

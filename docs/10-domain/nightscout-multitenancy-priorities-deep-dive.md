@@ -246,7 +246,7 @@ tests, or mistake those tests for permission to accept real identities/data.
   `docs/30-design/platform/next-gen-platform-plan.md:140-152,203-221`;
   `docs/30-design/platform/next-gen-platform-plan.json:592-605,662-711`.
 - Configuration decisions:
-  `docs/30-design/tenancy/tenant-config-schema-2026-10-27.md:454-494`.
+  [`tenant-config-schema-2026-10-27.md:454-494` at `deb9cf981f`](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/deb9cf981f00e9eecc49d734812b2dcd6efa2765/docs/30-design/tenancy/tenant-config-schema-2026-10-27.md#L454-L494).
   The October census's 264 settings are a dated measurement, not a fresh count
   against November 2 dev. Re-census before asserting complete settings coverage.
 - Celld primary sources: [limitations](https://celld.dev/docs/limitations/),

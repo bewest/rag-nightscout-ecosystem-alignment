@@ -1,5 +1,7 @@
 # Derived output ownership: evaluator, realtime and HTTP
 
+> **Archived 2026-12-18 from alignment `deb9cf981f` (lane KEPT-DOCS-CHECK).** History: the versioned evaluated-result publication, projection ownership and handoff options were settled otherwise. Current rules: the evaluator checkpoint holds computed results, versioned output is deferred, and realtime builds the frame from a window read ([C2(2,3,5)](../../30-design/tenancy/contracts.md#c2-evaluator-realtime)).
+
 *Contributor-facing decision preparation, 2026-11-07. Read-derived source review,
 not a reproduced defect or an adopted serving change. Homes: `ARCH-DERIVED-FRAME`
 for calculation/output contracts; `MT-RUNTIME-PLAN` for ownership and delivery.

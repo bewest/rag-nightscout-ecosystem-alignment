@@ -12,7 +12,7 @@ The bounded-input query census retains its separate inspected source below.*
 
 This guide owns component responsibilities, accepted versus completed state,
 raw storage delivery and recovery. Decisions remain in [tenancy decisions](../../30-design/tenancy/multitenancy-decisions.md),
-the [durable event contract](../../30-design/tenancy/durable-event-delivery-contract-2026-11-06.md),
+the [durable event contract](durable-event-delivery-contract-2026-11-06.md),
 [owner authority](../../30-design/tenancy/owner-authority.md) and
 [release decisions](../../../releases/cgm-remote-monitor-16.0.0/decisions.md).
 The queue owns claimed work state; release contents own qualification and publication.

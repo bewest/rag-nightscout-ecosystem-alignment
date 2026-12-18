@@ -331,7 +331,7 @@ notification handoff. Whole/full/default-browser and trigger/closed-service
 controls pass. Production source, subscriber and executable routes are unchanged;
 no socket admission, REST join or durable multitenant evaluator follows.
 
-The [source-pinned frame inventory](../../30-design/tenancy/architecture-seams-execution-plan-2026-11-05.md#shared-frame-inventory-and-next-characterization)
+The [source-pinned frame inventory](architecture-seams-execution-plan-2026-11-05.md#shared-frame-inventory-and-next-characterization)
 prepares `ARCH-DERIVED-FRAME` with read-derived policy/lifecycle boundaries.
 Runtime convergence and cross-collection consistency remain UNMEASURED. Broaden
 remaining writer/alarm cohorts alongside direct frame characterization; retained
@@ -386,7 +386,7 @@ multitenant runtime is accepted.
 ### Architecture and execution-profile priority (2026-11-05)
 
 The maintainer requests seam improvements and PR #8891 integration alongside
-existing REST/compatibility lanes. The [architecture execution plan](../../30-design/tenancy/architecture-seams-execution-plan-2026-11-05.md)
+existing REST/compatibility lanes. The [architecture execution plan](architecture-seams-execution-plan-2026-11-05.md)
 owns packet scope, ordering and controls: portable contracts and backend/domain
 composition first; measured adapter consolidation and refreshed single/nonresident
 profile next; shared derived frames then join M5 durable evaluator/recovery.
@@ -2337,7 +2337,7 @@ Exact run commands and acceptance limits are recorded in
 R49 records cumulative runtime characterization over R46 and the adopted R48
 owner-authority data-token integration. Actual Mongo/PG acquisition and actual PG
 HTTP concurrent reads now have bounded executable gates and semantic controls.
-The [architecture plan](../../30-design/tenancy/architecture-seams-execution-plan-2026-11-05.md#reproduced-frame-acquisition-and-concurrent-reads)
+The [architecture plan](architecture-seams-execution-plan-2026-11-05.md#reproduced-frame-acquisition-and-concurrent-reads)
 owns the measured bounds/frame/statistics/identity differences and mixed-frame
 observation. No common revision or shared production implementation is inferred.
 Next extract private acquisition behind the explicit path policies and rerun
@@ -2403,7 +2403,7 @@ issuer/refresh and full owner capabilities retain the roadmap's M6 gates.
 M3 retains complete M1/M2 dependencies even though its bounded HTTP lab passes.
 
 B7 direction approval is recorded in the
-[adopted contract](../../30-design/tenancy/durable-event-delivery-contract-2026-11-06.md#11-maintainer-acceptance-and-experiments).
+[adopted contract](durable-event-delivery-contract-2026-11-06.md#11-maintainer-acceptance-and-experiments).
 The first dormant replay implementation and recovery experiments proceed under
 that approval. Dormant owner-ceiling readers and populated PostgreSQL recovery
 labs also proceed on separate branches; their source tests are not runtime

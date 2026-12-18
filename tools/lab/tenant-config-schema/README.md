@@ -1,7 +1,7 @@
 # Tenant configuration schema lab (T30-SCHEMA-CONFIG)
 
 *Contributor-facing. Built 2026-10-27 to support
-[the tenant configuration schema spec](../../../docs/30-design/tenancy/tenant-config-schema-2026-10-27.md)
+[the tenant configuration schema spec](../../../docs/archive/tenancy/tenant-config-schema-2026-10-27.md)
 (queue `T30-SCHEMA-CONFIG`) and
 [the migration-tooling plan](../../../docs/60-research/tenancy/migration-tooling-plan-2026-10-27.md).
 It uses synthetic tenants, hosts and credential references only. No real data and no real

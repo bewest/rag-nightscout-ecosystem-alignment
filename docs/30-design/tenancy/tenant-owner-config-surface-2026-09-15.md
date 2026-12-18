@@ -1,12 +1,14 @@
 # The tenant-owner configuration surface — T3.0's missing schema
 
+> **Retired since this was written (2026-12-18):** the four `platform.sql` tables and their CHECK constraints (one schema, numbered forward-only migrations, value validation in the API: [C3(6,7)](contracts.md#c3-storage-catalogue)); `ensureSchema` without migrations; `TENANT_SECRET_KEK`, the `jwt` and subject-salt secret kinds ([deployment-signing-secret](multitenancy-decisions.md#deployment-signing-secret), [vault-agent-sidecar](multitenancy-decisions.md#vault-agent-sidecar)); the cohort-wide Kratos pool ([generic OIDC adapter](multitenancy-decisions.md#deployment-identity-generic-adapter-authentik-reference)); the importer and export stream ([legacy-move-archive-contract](multitenancy-decisions.md#legacy-move-archive-contract), [tenant-copy-export](multitenancy-decisions.md#tenant-copy-export)); delete-by-cascade ([tenant-deletion-irreversible](multitenancy-decisions.md#tenant-deletion-irreversible)); the `ns-*` listeners and `bin/feed.js` ([d21](multitenancy-decisions.md#d21), [writer-driven transport](multitenancy-decisions.md#writer-driven-transport-direction)). The §B census table is still the input the `T30-*` gates read. "Hosted" below means multitenant.
+
 > **Re-measured 2026-10-27 on dev `7abe1cf6`: 264 names, not 277**, with twelve contested settings for the maintainer and a list of what is stale here: [t30-census-dev-2026-10-27](../../60-research/tenancy/t30-census-dev-2026-10-27.md).
 
 *Contributor-facing.* **Historical snapshot, 2026-09-15, on the pinned seam below.**
 This retains the original census, proposed DDL and their evidence boundaries; it is
 not the current policy or application acceptance record. Current decisions live in
-[execution-plan D22](multitenancy-decisions.md#d22)
-and [owner authority](owner-authority.md); the [schema candidate](tenant-config-schema-2026-10-27.md)
+[D22](multitenancy-decisions.md#d22)
+and [owner authority](owner-authority.md); the [schema candidate](../../archive/tenancy/tenant-config-schema-2026-10-27.md)
 records later bounded schema tests. Its original **DECISION** markers are historical
 questions, not proof those questions are still open. Item state:
 [`queue/QUEUE.md`](../../../queue/QUEUE.md) — `T30-RESEARCH`, `T30-SCHEMA-CRED`, `T30-SCHEMA-CONFIG`,

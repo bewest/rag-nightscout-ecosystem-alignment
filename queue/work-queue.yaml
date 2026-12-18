@@ -608,7 +608,7 @@ items:
       - reports/tenancy/m5-runtime-2026-11-07/roles/README.md
       - docs/30-design/remedial/rc-16.0.0-integration-record.md
       - reports/tenancy/m6-operation-window-2026-11-07/README.md
-      - docs/30-design/tenancy/architecture-seams-execution-plan-2026-11-05.md
+      - docs/archive/tenancy/architecture-seams-execution-plan-2026-11-05.md
       - docs/archive/tenancy/multitenant-delivery-roadmap-2026-12-18.md
     notes: >
       R73 keeps actual PostgreSQL f4e3/353 and joined-role b6bb executions distinct.
@@ -6666,7 +6666,7 @@ items:
       2026-10-27 (session -4f's agent; scope and secrets re-checked by -4f):
       built as a spec plus PostgreSQL lab in this repository, to port to dev
       with ST-PG/TEN-RESOLVE (maintainer: this repo or the seam line). Spec
-      docs/30-design/tenancy/tenant-config-schema-2026-10-27.md; lab
+      docs/archive/tenancy/tenant-config-schema-2026-10-27.md; lab
       tools/lab/tenant-config-schema/ (migrations 0001-0007, 0001 = the seam's
       platform.sql at 81a1f6ce unchanged); 57 tests green, 72 of 72 controls
       red, PostgreSQL 16.15, as a non-superuser application role. The §A.2
@@ -25381,7 +25381,7 @@ items:
     evidence:
       - tools/lab/multitenant-next-slices/README.md
       - docs/30-design/remedial/rc-16.0.0-integration-record.md
-      - docs/30-design/tenancy/architecture-seams-execution-plan-2026-11-05.md
+      - docs/archive/tenancy/architecture-seams-execution-plan-2026-11-05.md
     notes: >
       R42 accepts the bounded real Mongo/PG lower/preview corpus on d4570e58,
       with archived projection/binding/outcome controls. Current interface and
@@ -25418,7 +25418,7 @@ items:
     blocks_on:
       - ARCH-SEAM-CONTRACT
     evidence:
-      - docs/30-design/tenancy/architecture-seams-execution-plan-2026-11-05.md
+      - docs/archive/tenancy/architecture-seams-execution-plan-2026-11-05.md
     notes: >
       Local cumulative composition separates domain metadata from explicit PG
       factories/catalogues/readiness and extracts cause-chain dependency recognition
@@ -25457,7 +25457,7 @@ items:
       - ARCH-SEAM-CONTRACT
       - ARCH-SEAM-COMPOSE
     evidence:
-      - docs/30-design/tenancy/architecture-seams-execution-plan-2026-11-05.md
+      - docs/archive/tenancy/architecture-seams-execution-plan-2026-11-05.md
     notes: >
       Local cumulative extraction shares only identical projection, findOneFilter
       and after-owned-transaction event/settle mechanics. Expanded real-port corpus
@@ -25503,7 +25503,7 @@ items:
     evidence:
       - tools/lab/multitenant-next-slices/README.md
       - docs/30-design/remedial/rc-16.0.0-integration-record.md
-      - docs/30-design/tenancy/architecture-seams-execution-plan-2026-11-05.md
+      - docs/archive/tenancy/architecture-seams-execution-plan-2026-11-05.md
     notes: >
       R55 independent2ee8b493 accepts private acquisition helper integration;
       full6690/3pending/0failure, browser684, archive38/http+clinical+retention
@@ -25551,8 +25551,8 @@ items:
       - ST-VIEWS-PROFILE
     evidence:
       - reports/tenancy/derived-output-2026-11-07/README.md
-      - docs/30-design/tenancy/derived-output-boundary-2026-11-07.md
-      - docs/30-design/tenancy/architecture-seams-execution-plan-2026-11-05.md
+      - docs/archive/tenancy/derived-output-boundary-2026-11-07.md
+      - docs/archive/tenancy/architecture-seams-execution-plan-2026-11-05.md
       - docs/30-design/remedial/rc-16.0.0-integration-record.md
     notes: >
       The 2026-11-07 bounded f0 characterization records selected current-property
@@ -25603,7 +25603,7 @@ items:
       - ARCH-SEAM-CONSOLIDATE
       - ARCH-DERIVED-FRAME
     evidence:
-      - docs/30-design/tenancy/architecture-seams-execution-plan-2026-11-05.md
+      - docs/archive/tenancy/architecture-seams-execution-plan-2026-11-05.md
     notes: >
       Low priority, deferred by maintainer 2026-11-05. Preserve prior lab artifacts.
       Revisit only after higher-priority seam/REST/evaluator work and an explicit
@@ -26798,7 +26798,7 @@ items:
       - MT-VAULT-TOKEN-FILE
     evidence:
       - reports/tenancy/vault-agent-registry-2026-11-12/README.md
-      - docs/30-design/tenancy/claimed-public-names-and-deploy-companion-2026-11-09.md
+      - docs/archive/tenancy/claimed-public-names-and-deploy-companion-2026-11-09.md
     notes: >
       2026-11-12: original delivery fa558353154c875312da984926a4efd83dfcbef6
       is joined into local deployment eea9b6cac96d42b48237c00c226394f9bfe37cfb.
@@ -26950,8 +26950,8 @@ items:
       - reports/tenancy/evaluator-trusted-scheduling-2026-11-12/native-9db-d76-fresh-ingestion/README.md
       - reports/tenancy/m7-unaccepted-measurement-2026-11-12/independent-review/README.md
       - docs/30-design/tenancy/multitenancy-decisions.md#m7-parallel-unaccepted-measurement
-      - docs/30-design/tenancy/durable-event-delivery-contract-2026-11-06.md
-      - docs/30-design/tenancy/m5-m6-decision-list.md
+      - docs/archive/tenancy/durable-event-delivery-contract-2026-11-06.md
+      - docs/archive/tenancy/m5-m6-decision-list.md
     notes: >
       2026-11-12: core9db/deploymentd76/image293 remains locally accepted only at
       the linked functional receipt scope. Actual complete capacity and production

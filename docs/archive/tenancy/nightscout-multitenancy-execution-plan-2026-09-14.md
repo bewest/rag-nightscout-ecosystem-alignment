@@ -1088,7 +1088,7 @@ container, for development and small operators; in Docker Compose it is one more
 secret. Vault transit and a cloud key service are the production adapters, behind the same interface.
 
 **Two schema answers, decided 2026-10-27 (maintainer), from the T30-SCHEMA-CONFIG lab's questions
-([schema spec](../../30-design/tenancy/tenant-config-schema-2026-10-27.md) §10b, §11):**
+([schema spec](tenant-config-schema-2026-10-27.md) §10b, §11):**
 
 - **Deployment-level (class D) values live in each role's environment**, not in `deployment_policy`.
   `TRUST_PROXY`, `DEBUG_LOGGING`, ports, storage URIs and the release-driven compatibility switches are
@@ -1147,7 +1147,7 @@ becomes of the socket's write messages.
 - writes: the messages `dbAdd`, `dbUpdate`, `dbUpdateUnset` and `dbRemove` (`websocket.js:394-417,
   470, 552, 662`), each through the write step via `socketStep` (`websocket.js:54-56`), and the alarm
   `ack` on the `/alarm` namespace (`alarmSocket.js:168, 239`), which reaches `notifications.ack`
-  (`lib/notifications.js:166-184`, per the [durable-delivery contract](../../30-design/tenancy/durable-event-delivery-contract-2026-11-06.md) §7).
+  (`lib/notifications.js:166-184`, per the [durable-delivery contract](durable-event-delivery-contract-2026-11-06.md) §7).
 
 **Socket writers in the pinned client corpus (searched 2026-11-06, read-derived).** Every checkout
 under `externals/` outside the server's own trees was searched for the four write message names and

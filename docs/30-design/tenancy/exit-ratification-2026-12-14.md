@@ -1,5 +1,7 @@
 # E6 ratification packet: open items in C1–C8 at the frozen candidate
 
+> **Ratified 2026-12-15 as recommended (E6).** The §3 amendments and §5 limits are now in [contracts.md](contracts.md); the §1 states and §7 questions below are as of 2026-12-14.
+
 *Contributor-facing packet for the maintainer, 2026-12-14. Lane EXIT-PACKET, under [C7(11)](contracts.md#c7-round-process) E6:
 "the maintainer ratifies C1–C8 as the frozen design. Each open item is closed or deferred, and a deferral becomes a
 stated limit of the PR." Every row is a recommendation; nothing here is decided. Contract text is unchanged: amendments

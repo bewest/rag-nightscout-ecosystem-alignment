@@ -337,7 +337,7 @@
     },
     {
      "label": "architecture execution plan",
-     "href": "../tenancy/architecture-seams-execution-plan-2026-11-05.md"
+     "href": "../../archive/tenancy/architecture-seams-execution-plan-2026-11-05.md"
     }
    ]
   },
@@ -1128,7 +1128,7 @@
    "spec": [
     {
      "label": "architecture execution plan",
-     "href": "../tenancy/architecture-seams-execution-plan-2026-11-05.md"
+     "href": "../../archive/tenancy/architecture-seams-execution-plan-2026-11-05.md"
     }
    ]
   },
@@ -1150,7 +1150,7 @@
     },
     {
      "label": "architecture execution plan",
-     "href": "../tenancy/architecture-seams-execution-plan-2026-11-05.md"
+     "href": "../../archive/tenancy/architecture-seams-execution-plan-2026-11-05.md"
     }
    ]
   },
@@ -1172,7 +1172,7 @@
     },
     {
      "label": "architecture execution plan",
-     "href": "../tenancy/architecture-seams-execution-plan-2026-11-05.md"
+     "href": "../../archive/tenancy/architecture-seams-execution-plan-2026-11-05.md"
     }
    ]
   },
@@ -1220,15 +1220,15 @@
     },
     {
      "label": "Reproduced frame acquisition and concurrent reads",
-     "href": "../tenancy/architecture-seams-execution-plan-2026-11-05.md#reproduced-frame-acquisition-and-concurrent-reads"
+     "href": "../../archive/tenancy/architecture-seams-execution-plan-2026-11-05.md#reproduced-frame-acquisition-and-concurrent-reads"
     },
     {
      "label": "Shared-frame inventory and next characterization",
-     "href": "../tenancy/architecture-seams-execution-plan-2026-11-05.md#shared-frame-inventory-and-next-characterization"
+     "href": "../../archive/tenancy/architecture-seams-execution-plan-2026-11-05.md#shared-frame-inventory-and-next-characterization"
     },
     {
      "label": "architecture execution plan",
-     "href": "../tenancy/architecture-seams-execution-plan-2026-11-05.md"
+     "href": "../../archive/tenancy/architecture-seams-execution-plan-2026-11-05.md"
     },
     {
      "label": "R67 bounded clinical native controls",
@@ -1303,7 +1303,7 @@
     },
     {
      "label": "Adopted durable delivery direction and experiments",
-     "href": "../tenancy/durable-event-delivery-contract-2026-11-06.md#11-maintainer-acceptance-and-experiments"
+     "href": "../../archive/tenancy/durable-event-delivery-contract-2026-11-06.md#11-maintainer-acceptance-and-experiments"
     },
     {
      "label": "Current runtime gates",

@@ -1,5 +1,7 @@
 # Writer-driven transport: refactor and retirement ledger
 
+> **Record of 2026-11-20 (2026-12-18 note):** this is no longer a living list. Schema changes are now forward-only migrations ([C3(7)](contracts.md#c3-storage-catalogue)), so `prerelease-schema-in-place` below no longer applies; recommission is retired ([tenant-deletion-irreversible](multitenancy-decisions.md#tenant-deletion-irreversible)); the window columns and stream bootstrap items are superseded by [C3(3)](contracts.md#c3-storage-catalogue) and [C1(1)](contracts.md#c1-devicestatus-stream). The current transport is [C2(1)](contracts.md#c2-evaluator-realtime); pruning is [C7(5)](contracts.md#c7-round-process).
+
 > This ledger records S4 implementation and retirement work at the adoption boundary. The [writer-driven decision](multitenancy-decisions.md#writer-driven-transport-direction) and [candidate 5 qualification](execution-log.md#candidate-5-qualification-and-nominal-discovery) cover the adopted path and later candidate.
 
 *Contributor-facing, 2026-11-20. Living list for

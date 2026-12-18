@@ -196,7 +196,7 @@ instruments, not read-only queue gates. No remote write or push was performed.
 Report-branch consistency: all24 links in this report resolve and diff whitespace
 passes. `make queue-check` passes queue validation/coverage/generated checks but
 fails the baseline link check on six references to the absent
-`docs/30-design/tenancy/claimed-public-names-and-deploy-companion-2026-11-09.md`.
+`docs/archive/tenancy/claimed-public-names-and-deploy-companion-2026-11-09.md`.
 Those references predate this report and none is a report link. The report branch
 uses the main workspace's ignored lane inventory for cwd validation; it does not
 alter those worktrees. That baseline failure remains with the coordinator.

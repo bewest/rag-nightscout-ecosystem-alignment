@@ -1,7 +1,6 @@
 # Design — how ordering crosses the storage seam
 
-*Contributor-facing.* **Snapshot, written 2026-09-15. Current: the only statement of how ordering
-crosses the storage seam.** Proposal, for whoever owns the adapter. Written against `seam/t1-2-storage-interface`
+*Contributor-facing.* **Snapshot, written 2026-09-15.** It describes the September jsonb document backend, which is retired: multitenant layout, sort and tie order are [C3(3)](contracts.md#c3-storage-catalogue) and [C4(7)](contracts.md#c4-record-identity-writes), and options O1–O3 (BSON type ranking) are not built ([C4(8)](contracts.md#c4-record-identity-writes)). The single-site tie-break analysis (§4, cited by the backfix register) stands. Proposal, for whoever owns the adapter. Written against `seam/t1-2-storage-interface`
 (`externals/work/crm-seam` @ `81a1f6ce`); not implemented beyond what §5 marks done. Decisions it
 assumes: D3, D4, D8 — [execution plan §1](multitenancy-decisions.md#1-decisions).
 Evidence: [ordering and pagination](../../60-research/tenancy/seam-ordering-and-pagination-2026-09-14.md) ·
