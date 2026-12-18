@@ -11,7 +11,8 @@ Each function reads retained evidence files and returns `{'verdict': 'OBSERVED',
                        socket observation, per witness tenant). The assessor's `isolation` component stays
                        ISOLATION_UNWITNESSED on K; this is the existing witness, named rather than duplicated.
   restart_segment      the rolling restart as its own segment: unexpected HTTP, typed refusals and uncertain writes after
-                       restartStartedAt, the time the evaluator backlog took to clear, and pages read in the segment.
+                       restartStartedAt, the time the evaluator's catch-up backlog took to return to the run's own pre-restart range
+                       (counted from the evaluator's own restart; a reported signal), and pages read in the segment.
   realtime_cpu_per_read  realtime process CPU seconds per realtime-role statement, per realtime slice, over the steady window;
                        and under `priming`, process CPU per priming full read per restarted realtime Pod and per node with the
                        node's CPU model (process_cpu_seconds_total and nightscout_realtime_window_full_reads_total rates
@@ -87,25 +88,53 @@ def isolation(load):
             'witnessTenants': len(doc.get('witnessTenants') or []), 'scope': doc.get('scope')}
 
 
-def backlog_clear(path, began, ended):
-    """Seconds from the end of the restart to the first catch-up sample with nothing pending and nothing overdue. 0 when the
-    first sample at or after the end is already clear. Resolution is the sampler's poll period."""
+def evaluator_restart_start(doc):
+    """When the evaluator role's own roll began, in epoch seconds: restartStartedAt plus the settle time of every role restarted
+    before it (the roller restarts roles one after another and records no per-role start). None when the evaluator was not
+    restarted or an earlier role has no settle time."""
+    start = doc.get('restartStartedAt')
+    for record in doc.get('roles') or []:
+        if record.get('role') == 'evaluator':
+            return start
+        if not isinstance(record.get('settledSeconds'), (int, float)):
+            return None
+        start += record['settledSeconds']
+    return None
+
+
+def backlog_clear(path, doc):
+    """Seconds from the start of the evaluator's own restart (evaluator_restart_start, derived from rolling-restart.json) to the
+    first catch-up sample at or after it where `pending` and `oldestPendingAgeMs` are both at or below their maximum over the
+    samples taken before the restart began, in the same run: the backlog is back inside the run's own steady range. No fixed
+    bound. UNMEASURED when there is no evaluator restart or no pre-restart sample. Reported, never gated. Resolution is the
+    sampler's poll period."""
     path = Path(path)
     if not path.is_file():
         return unmeasured('no catchup-backlog.jsonl')
+    began = doc['restartStartedAt']
+    start = evaluator_restart_start(doc)
+    if start is None:
+        return unmeasured('no evaluator restart with settled earlier roles in rolling-restart.json')
     rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
     rows = [r for r in rows if isinstance(r.get('readAtMs'), (int, float))]
+    before = [r for r in rows if r['readAtMs'] < began * 1000]
+    if not before:
+        return unmeasured('no backlog sample before the restart began, so no steady range to compare against')
     inside = [r for r in rows if r['readAtMs'] >= began * 1000]
     if not inside:
         return unmeasured('no backlog sample after the restart began')
-    clear = lambda r: r.get('pending') == 0 and r.get('overdue') == 0
-    after = [r for r in inside if r['readAtMs'] >= ended * 1000]
-    first_clear = next((r for r in after if clear(r)), None)
+    steady_pending = max(r.get('pending', 0) for r in before)
+    steady_oldest = max(r.get('oldestPendingAgeMs', 0) for r in before)
+    back = lambda r: r.get('pending', 0) <= steady_pending and r.get('oldestPendingAgeMs', 0) <= steady_oldest
+    first = next((r for r in inside if r['readAtMs'] >= start * 1000 and back(r)), None)
     return {'verdict': 'OBSERVED', 'samples': len(inside),
             'maxPending': max(r.get('pending', 0) for r in inside), 'maxOverdue': max(r.get('overdue', 0) for r in inside),
             'maxOldestPendingAgeMs': max(r.get('oldestPendingAgeMs', 0) for r in inside),
-            'clearAfterRestartSeconds': round(first_clear['readAtMs'] / 1000 - ended, 1) if first_clear else None,
-            'cleared': first_clear is not None, 'resolutionSeconds': 30}
+            'basis': 'first sample at or after the evaluator restart began with pending and oldestPendingAgeMs within the '
+                     'run\'s own pre-restart maximum',
+            'steadyBeforeRestart': {'samples': len(before), 'maxPending': steady_pending, 'maxOldestPendingAgeMs': steady_oldest},
+            'clearAfterEvaluatorRestartSeconds': round(first['readAtMs'] / 1000 - start, 1) if first else None,
+            'cleared': first is not None, 'resolutionSeconds': 30}
 
 
 SLICED_ROLES = ('realtime', 'evaluator')
@@ -168,7 +197,7 @@ def restart_segment(load, statements=None):
             'unexpectedHttp': {'count': segment.get('unexpected'), 'statuses': segment.get('statuses')} if segment else unmeasured('no segmentSignals'),
             'typedRefusals': refused if refused is not None else unmeasured('no write-outcomes.jsonl'),
             'uncertainWrites': uncertain if uncertain is not None else unmeasured('no write-outcomes.jsonl'),
-            'evaluatorCatchup': backlog_clear(load / 'catchup-backlog.jsonl', began, ended), 'pages': pages}
+            'evaluatorCatchup': backlog_clear(load / 'catchup-backlog.jsonl', doc), 'pages': pages}
 
 
 def realtime_cpu_per_read(load, window, local, case_dir=None):
