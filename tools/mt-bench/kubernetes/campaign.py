@@ -385,8 +385,8 @@ def seal_from_index(store, pfx, extra):
         index = {}
     files = {}
     for obj in store.list(pfx + packet_seal.FILES):
-        body = store.get(obj['key'])
-        files[obj['key'][len(pfx) + len(packet_seal.FILES):]] = {'sha256': hashlib.sha256(body).hexdigest(), 'bytes': len(body)}
+        sha, size = store.digest(obj['key'])   # read in blocks; a soak's frame ledger is 1.7 GB
+        files[obj['key'][len(pfx) + len(packet_seal.FILES):]] = {'sha256': sha, 'bytes': size}
     for rel, body in extra.items():
         store.put(pfx + packet_seal.FILES + rel, body)
         files[rel] = {'sha256': hashlib.sha256(body).hexdigest(), 'bytes': len(body)}

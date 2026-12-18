@@ -199,8 +199,10 @@ class DarkViewerSocket(unittest.TestCase):
     def score(self):
         from unittest import mock
         (self.out/'viewer-frames.jsonl').write_text(''.join(json.dumps(f) + '\n' for f in self.frames))
-        stored = {self.ident: [(105, 'COVERED', 1)]}
-        with mock.patch.object(outcomes, 'readback', return_value=(stored, True)):
+        def readback(load, run, sink):
+            sink(self.ident, (105, 'COVERED', 1))
+            return True
+        with mock.patch.object(outcomes, 'readback', side_effect=readback):
             return outcomes.score(self.out)
 
     def test_a_dark_socket_is_reported_when_another_viewer_received_the_write(self):

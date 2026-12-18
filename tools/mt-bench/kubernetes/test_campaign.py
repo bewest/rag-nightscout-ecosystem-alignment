@@ -578,6 +578,80 @@ class StoreOutage(Base):
         self.assertNotIn(campaign.attempt_prefix('c1', 'one', 1) + 'files/' + campaign.STORE_OUTAGE, self.store.objects)
 
 
+class StreamedBodies(unittest.TestCase):
+    """CONTROLLER-POSTDRAIN-MEMORY (2026-12-18): the controller (6 GiB cgroup) was OOMKilled after a 24 h soak's drain.
+    A packet file is uploaded from disk in blocks, and the resume seal hashes each stored object in blocks; neither
+    holds a file whole."""
+    PAYLOAD = b'frame\n' * 50000   # 300,000 bytes: several 8 KiB send blocks
+
+    def opener(self, seen, body=None, cut=0):
+        import hashlib
+
+        class Answer:
+            status, headers = 200, {}
+
+            def __init__(self, data):
+                self.data, self.length = data, len(data) + cut
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self, n=None):
+                n = len(self.data) if n is None else n
+                chunk, self.data = self.data[:n], self.data[n:]
+                self.length -= len(chunk)
+                return chunk
+
+        def opener(req, timeout=None):
+            seen.append(req)
+            if req.get_method() == 'PUT':
+                sent = b''.join(iter(lambda: req.data.read(8192), b''))
+                seen.append(sent)
+                self.assertEqual(req.get_header('X-amz-content-sha256'), hashlib.sha256(sent).hexdigest())
+                return Answer(b'')
+            return Answer(body)
+        return opener
+
+    def test_an_upload_is_sent_from_disk_with_the_digest_of_the_bytes_sent(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            (d / 'viewer-frames.jsonl').write_bytes(self.PAYLOAD)
+            seen = []
+            store = evidence_store.Store('http://127.0.0.1:1', 'b', 'k', 's', opener=self.opener(seen))
+            up = packet_seal.Uploader(store, 'p')
+            self.assertEqual(up.sync(d), 1)
+            request, sent = seen
+            self.assertFalse(isinstance(request.data, (bytes, bytearray)))   # a reader, not the file's bytes
+            self.assertEqual((sent, request.get_header('Content-length')), (self.PAYLOAD, str(len(self.PAYLOAD))))
+            self.assertEqual(up.sent, {'viewer-frames.jsonl': hashlib.sha256(self.PAYLOAD).hexdigest()})
+
+    def test_a_growing_file_is_sent_as_it_was_when_hashed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'k6.log'
+            path.write_bytes(b'a' * 10)
+            with open(path, 'rb') as stream:
+                body = packet_seal.file_body(stream)
+                path.write_bytes(b'a' * 10 + b'b' * 5)   # appended after the digest
+                self.assertEqual((bytes(body), len(body)), (b'a' * 10, 10))
+
+    def test_the_resume_seal_hashes_a_stored_object_in_blocks(self):
+        import hashlib
+        import http.client
+        seen = []
+        store = evidence_store.Store('http://127.0.0.1:1', 'b', 'k', 's', opener=self.opener(seen, self.PAYLOAD))
+        self.assertEqual(store.digest('big'), (hashlib.sha256(self.PAYLOAD).hexdigest(), len(self.PAYLOAD)))
+        cut = evidence_store.Store('http://127.0.0.1:1', 'b', 'k', 's', opener=self.opener([], self.PAYLOAD, cut=7))
+        with self.assertRaises(http.client.IncompleteRead):
+            cut.digest('big')
+        riding = evidence_store.Riding(FakeStore(), 10**12)
+        riding.put('small', b'xyz')
+        self.assertEqual(riding.digest('small'), (hashlib.sha256(b'xyz').hexdigest(), 3))
+
+
 class BrokenRead(unittest.TestCase):
     """The workstation's collect reads large objects through a port-forward that can cut a stream and stay alive (SOAK
     s6, 2026-12-06: every read of one 860 MB object broke off at 825-851 MB, six times). A cut body is continued with a

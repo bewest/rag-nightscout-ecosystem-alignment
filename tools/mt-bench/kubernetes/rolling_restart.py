@@ -241,10 +241,11 @@ def segment_signals(out):
     writes = {'window': {'uncertain': 0}, 'segment': {'uncertain': 0}}
     ledger = Path(out) / 'write-outcomes.jsonl'
     if ledger.is_file():
-        for line in ledger.read_text().splitlines():
-            row = json.loads(line)
-            if row[4] == 'uncertain':
-                writes['segment' if row[2] >= cut else 'window']['uncertain'] += 1
+        with ledger.open() as stream:
+            for line in stream:
+                row = json.loads(line)
+                if row[4] == 'uncertain':
+                    writes['segment' if row[2] >= cut else 'window']['uncertain'] += 1
     doc['segmentSignals'] = {'basis': 'k6-scheduling.csv.gz http_reqs with expected_response false; write-outcomes.jsonl outcome uncertain; split at restartStartedAt',
                              'traceRead': trace.is_file(), 'ledgerRead': ledger.is_file(), 'http': http, 'writes': writes}
     path.write_text(json.dumps(doc, indent=2) + '\n')

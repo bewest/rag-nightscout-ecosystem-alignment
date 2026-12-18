@@ -1010,14 +1010,24 @@ def metrics_snapshot(out, c, objects, client):
     target = out / 'metrics-tsdb.tar'
     receipt = {'version': 1, 'verdict': 'UNMEASURED', 'file': target.name, 'requestedAt': time.time()}
     try:
-        raw = client.call(['exec', 'deploy/prometheus', '-c', 'prometheus', '--', 'sh', '-c', SNAPSHOT_SCRIPT],
-                          read=False, output_limit=512 * 1024 * 1024, timeout=120, cleanup=True)
-        k.need(isinstance(raw, bytes) and len(raw) > 0, 'METRICS_SNAPSHOT_EMPTY', 'UNMEASURED')
         fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, 'wb') as stream:
-            stream.write(raw)
-        receipt.update(verdict='OBSERVED', bytes=len(raw), sha256=k.digest(target), observedAt=time.time())
+            class Archive:
+                # The exec's stdout goes straight to the archive file (kube_adapter Client.call rows=): a 24 h TSDB is
+                # not held in memory, and its size is not capped by the 512 MiB in-memory bound it used to have.
+                def run(self, argv, **kwargs):
+                    result = subprocess.run(argv, **{**kwargs, 'stdout': stream})
+                    return subprocess.CompletedProcess(argv, result.returncode, stdout=b'', stderr=result.stderr)
+            raw = client.call(['exec', 'deploy/prometheus', '-c', 'prometheus', '--', 'sh', '-c', SNAPSHOT_SCRIPT],
+                              read=False, timeout=120, cleanup=True, rows=Archive())
+            if raw:   # a client that answers with the bytes instead of writing them
+                stream.write(raw)
+        size = target.stat().st_size
+        k.need(size > 0, 'METRICS_SNAPSHOT_EMPTY', 'UNMEASURED')
+        receipt.update(verdict='OBSERVED', bytes=size, sha256=k.digest(target), observedAt=time.time())
     except Exception as error:
+        if target.is_file() and receipt['verdict'] != 'OBSERVED':
+            target.unlink()   # a partial or empty archive is not evidence
         receipt.update(code=str(error) if isinstance(error, k.Refused) else 'K8S_METRICS_SNAPSHOT_UNMEASURED',
                        errorType=type(error).__name__)
     k.write(out / 'metrics-snapshot.json', receipt)

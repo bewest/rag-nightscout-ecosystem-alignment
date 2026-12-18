@@ -120,6 +120,12 @@ class Riding:
     def get(self, key):
         return self.ask('get', key)
 
+    def digest(self, key):
+        if not hasattr(self.store, 'digest'):   # a store that only answers whole bodies
+            body = self.get(key)
+            return hashlib.sha256(body).hexdigest(), len(body)
+        return self.ask('digest', key)
+
     def delete(self, key):
         return self.ask('delete', key)
 
@@ -217,13 +223,15 @@ class Store:
             raise StoreError(None, 'OBJECT_SIZE', '%d bytes, expected %d' % (len(got), total))
         return first, got
 
-    def _request(self, method, key, query, body, headers, bucket_level, answer=None):
+    def _request(self, method, key, query, body, headers, bucket_level, answer=None, sink=None):
         host, path = self._target('' if bucket_level else key)
         query = sorted((query or {}).items())
         canonical_query = '&'.join('%s=%s' % (_quote(k, ''), _quote(str(v), '')) for k, v in query)
         now = dt.datetime.now(dt.timezone.utc)
         stamp, day = now.strftime('%Y%m%dT%H%M%SZ'), now.strftime('%Y%m%d')
-        payload = hashlib.sha256(body).hexdigest() if body else EMPTY
+        # A packet file (packet_seal.FileBody) is signed with its digest and sent from disk in blocks.
+        streamed = hasattr(body, 'reader')
+        payload = (body.sha256 if streamed else hashlib.sha256(body).hexdigest()) if body else EMPTY
         hdrs = {'host': host, 'x-amz-content-sha256': payload, 'x-amz-date': stamp}
         hdrs.update({k.lower(): v for k, v in (headers or {}).items()})
         signed = ';'.join(sorted(hdrs))
@@ -236,14 +244,24 @@ class Store:
         hdrs['authorization'] = 'AWS4-HMAC-SHA256 Credential=%s/%s, SignedHeaders=%s, Signature=%s' % (
             self.access_key, scope, signed, signature)
         url = '%s://%s%s%s' % (self.scheme, host, path, '?' + canonical_query if canonical_query else '')
-        req = urllib.request.Request(url, data=body if method in ('PUT', 'POST') else None, method=method,
-                                     headers={k: v for k, v in hdrs.items() if k != 'host'})
+        data = (body.reader() if streamed else body) if method in ('PUT', 'POST') else None
+        sent_headers = {k: v for k, v in hdrs.items() if k != 'host'}
+        if streamed and data is not None:
+            sent_headers['content-length'] = str(len(body))
+        req = urllib.request.Request(url, data=data, method=method, headers=sent_headers)
         try:
             with self.opener(req, timeout=self.timeout) as response:
                 if answer is not None:   # the status and headers, kept even when the body is cut short
                     answer.update({k.lower(): v for k, v in (getattr(response, 'headers', None) or {}).items()})
                     answer['status'] = response.status
-                return response.status, response.read()
+                if sink is None:
+                    return response.status, response.read()
+                # Read in blocks into `sink`; a body that ends before its Content-Length is a cut read.
+                while chunk := response.read(1 << 20):
+                    sink(chunk)
+                if getattr(response, 'length', None):
+                    raise http.client.IncompleteRead(b'', response.length)
+                return response.status, b''
         except urllib.error.HTTPError as error:
             raw = error.read()
             code = ''
@@ -259,6 +277,15 @@ class Store:
 
     def get(self, key):
         return self.request('GET', key)[1]
+
+    def digest(self, key):
+        """(sha256, bytes) of one object, read in blocks: a large object is never held whole."""
+        h, size = hashlib.sha256(), [0]
+        def sink(chunk):
+            h.update(chunk)
+            size[0] += len(chunk)
+        self._request('GET', key, None, b'', None, False, sink=sink)
+        return h.hexdigest(), size[0]
 
     def delete(self, key):
         self.request('DELETE', key)

@@ -9,6 +9,7 @@ failure. collect deletes nothing it has not verified this way.
 """
 import hashlib
 import json
+import os
 from pathlib import Path
 import time
 
@@ -51,6 +52,49 @@ def walk(directory):
     return out
 
 
+class Bounded:
+    """The first `size` bytes of an open binary file, read in blocks from its start."""
+    def __init__(self, stream, size):
+        self.stream, self.left = stream, size
+        stream.seek(0)
+
+    def read(self, n=-1):
+        n = self.left if n is None or n < 0 else min(n, self.left)
+        data = self.stream.read(n) if n else b''
+        self.left -= len(data)
+        return data
+
+    def readinto(self, buffer):
+        data = self.read(len(buffer))
+        buffer[:len(data)] = data
+        return len(data)
+
+    def readable(self):
+        return True
+
+
+class FileBody:
+    """An upload body that stays on disk: the first `size` bytes of an open file, with their sha256. The evidence store
+    sends it in blocks (evidence_store.Store); a store that wants bytes reads it whole with bytes(body)."""
+    def __init__(self, stream, size, sha256):
+        self.stream, self.size, self.sha256 = stream, size, sha256
+
+    def __len__(self):
+        return self.size
+
+    def __bytes__(self):
+        return Bounded(self.stream, self.size).read()
+
+    def reader(self):
+        return Bounded(self.stream, self.size)
+
+
+def file_body(stream):
+    """FileBody of an open file as it is now: its size, and the sha256 of exactly those bytes, read from this handle."""
+    size = os.fstat(stream.fileno()).st_size
+    return FileBody(stream, size, hashlib.file_digest(Bounded(stream, size), 'sha256').hexdigest())
+
+
 class Uploader:
     """Uploads new and changed files under `prefix` as they appear (call `sync` periodically), then `seal`."""
 
@@ -62,12 +106,16 @@ class Uploader:
         sent = 0
         for rel, (sha, size) in walk(directory).items():
             if self.sent.get(rel) != sha:
+                # The body is sent from disk, never held whole (a 24 h soak's frame ledger is 1.7 GB). It is the file's
+                # bytes as read through this handle, and the index records their digest.
                 try:
-                    body = (Path(directory) / rel).read_bytes()
+                    stream = open(Path(directory) / rel, 'rb')
                 except FileNotFoundError:
                     continue
-                self.store.put(self.prefix + FILES + rel, body)
-                self.sent[rel] = sha
+                with stream:
+                    body = file_body(stream)
+                    self.store.put(self.prefix + FILES + rel, body)
+                self.sent[rel] = body.sha256
                 sent += 1
         return sent
 
