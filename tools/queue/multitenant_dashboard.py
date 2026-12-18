@@ -167,6 +167,7 @@ def render(data, queue):
 
 
 def main():
+    raise SystemExit("dashboard: retired 2026-12-18; the archived 2026-11-10 snapshot stays frozen (docs/archive/tenancy/README.md)")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail if the generated dashboard is stale")
     args = parser.parse_args()
