@@ -330,6 +330,7 @@ def preparation_config(manifest, template, selection):
     delivery=frozen.candidate(manifest);source=frozen.source(manifest)
     preparing=copy.deepcopy(template)
     preparing['pins']={'appImage':delivery['app'],'appImageId':delivery['appImageId'],
+                   **({'toolingImage':delivery['tooling']} if delivery.get('tooling') else {}),
                    'pair':{'core':source['coreCommit'],'deploy':source['deployCommit']},
                    'bindingCommit':manifest['bindingCommit'],'instrument':k.instrument()['sha256']}
     c=experiment.profile.bind(experiment.workload(manifest),preparing)

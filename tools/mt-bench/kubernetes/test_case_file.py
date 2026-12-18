@@ -115,6 +115,18 @@ class CaseFile(unittest.TestCase):
         self.assertEqual(m['caseDeadlineSeconds'], 1000 + 100 + case_file_overhead())
         self.assertAlmostEqual(case_file.tenants_per_slice(case(self.tmp.name)), 333.33, 1)
 
+    def test_a_tooling_image_pin_carries_the_deploy_commit_and_the_app_image_only_the_core(self):
+        # Stock image boundary (option A): the app image is core's own; the tooling image FROM it carries the deploy tree.
+        c = case(self.tmp.name)
+        c['pins']['toolingImage'] = {'reference': 'r/tooling@' + DIG('7'), 'imageId': DIG('8')}
+        s = case_file.build_manifest(c, check_git=False)['standard']
+        self.assertEqual(s['images']['tooling'], {'core': SHA('a'), 'deploy': SHA('d'), 'reference': 'r/tooling@' + DIG('7'), 'imageId': DIG('8')})
+        self.assertIsNone(s['images']['app']['deploy'])
+        self.assertNotIn('tooling', self.manifest()['standard']['images'], 'without the pin, one application image as before')
+        c['pins']['toolingImage'] = {'reference': 'r/tooling:latest', 'imageId': DIG('8')}
+        with self.assertRaisesRegex(ValueError, 'CASE_PIN_TOOLINGIMAGE'):
+            case_file.build_manifest(c, check_git=False)
+
     def test_evaluator_env_is_the_campaign_case_defaults(self):
         self.assertEqual(self.manifest()['standard']['caseDefaults']['binding']['roleEnv'], ENV)
         red = case(self.tmp.name)

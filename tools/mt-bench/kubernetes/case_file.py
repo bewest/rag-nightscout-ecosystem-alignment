@@ -138,9 +138,10 @@ def validate(case):
         need(isinstance(pins[part], dict) and 'checkout' not in pins[part], 'CASE_PIN_CHECKOUT_IS_DERIVED:' + part)
         need(set(pins[part]) == {'commit'} and SHA.fullmatch(str(pins[part]['commit'])), 'CASE_PIN_' + part.upper())
     need(SHA.fullmatch(pins['harness']), 'CASE_PIN_HARNESS')
-    for part in ('appImage', 'postgresImage'):
-        need(re.search('@' + DIGEST.pattern + '$', pins[part].get('reference', '')) and DIGEST.fullmatch(pins[part].get('imageId', '')),
-             'CASE_PIN_' + part.upper())
+    # toolingImage (optional): the deployment tooling image built FROM the stock appImage (deploy binding images.tooling).
+    for part in ('appImage', 'postgresImage') + (('toolingImage',) if 'toolingImage' in pins else ()):
+        need(isinstance(pins[part], dict) and re.search('@' + DIGEST.pattern + '$', pins[part].get('reference', ''))
+             and DIGEST.fullmatch(pins[part].get('imageId', '')), 'CASE_PIN_' + part.upper())
     need(pins['controllerImage'] is None or re.search('@' + DIGEST.pattern + '$', pins['controllerImage'])
          or pins['controllerImage'].startswith('kind.local/'), 'CASE_PIN_CONTROLLER')
     target = case['target']
@@ -341,6 +342,10 @@ def build_manifest(case, *, check_git=True):
     s['binding'] = str(checkout['deploy'])
     s['images'] = {'app': {'core': pins['core']['commit'], 'deploy': pins['deploy']['commit'], **pins['appImage']},
                    'postgres': dict(pins['postgresImage'])}
+    if 'toolingImage' in pins:
+        # The stock app image carries the core label only; the tooling image carries core and deploy.
+        s['images']['app']['deploy'] = None
+        s['images']['tooling'] = {'core': pins['core']['commit'], 'deploy': pins['deploy']['commit'], **pins['toolingImage']}
     profile = s['profile']
     profile['referencePins'] = {'bindingCommit': pins['deploy']['commit'], 'core': pins['core']['commit'],
                                 'deploy': pins['deploy']['commit']}

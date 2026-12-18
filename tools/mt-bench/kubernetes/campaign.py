@@ -725,6 +725,7 @@ class StandardRunner:
             extra = inputs / 'binding.json'
             extra.write_bytes(jdump(o['binding']))
         options = dict(app_image=self.s['images']['app']['reference'], postgres_image=self.s['images']['postgres']['reference'],
+                       tooling_image=(self.s['images'].get('tooling') or {}).get('reference'),
                        namespace_prefix=self.s.get('namespacePrefix', 'ns-synth-'), core=Path(self.s['core']),
                        taint=o.get('taint'), node_name=o.get('nodeName'), node_pool=o.get('nodePool'),
                        binding_extra=extra, inspect=self.inspect, controller_job=(CONTROL_NS, controller_name(self.m)),

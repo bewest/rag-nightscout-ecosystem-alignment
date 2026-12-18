@@ -345,7 +345,7 @@ try:
             for obj in objects(stage):
                 spec=obj['spec']['template']['spec']
                 for actor in spec.get('initContainers',[])+spec.get('containers',[]):
-                    if actor['image'] in (e['images']['app'],e['images']['postgres']):
+                    if actor['image'] in (e['images']['app'],e['images']['postgres'],e['images'].get('tooling')):
                         assert actor['imagePullPolicy']=='Never'
     if cfg.get('pullSecretCommand'):
         pull=command(cfg['pullSecretCommand'],private=True)
@@ -362,11 +362,11 @@ try:
             # an inherited NS_EVALUATOR_WORKERS never reaches it.
             seed_env={key:value for key,value in env.items() if key not in ('NS_EVALUATOR_WORKERS', 'NS_INPUT_TRANSPORT')}
             seed_env.update(fixture_copy.seed_environment(read(d/'inventory.json')))
-            command(['bash',secret_script,'seed',ns,e['images']['app']],timeout=waits['secretSeedSeconds'],private=True,
+            command(['bash',secret_script,'seed',ns,e['images'].get('tooling',e['images']['app'])],timeout=waits['secretSeedSeconds'],private=True,
                     environment=seed_env)
         # ns-credentials-seal is an optional volume read at pod start, so both seal Secrets exist before install('stores').
         # seal-seed is a no-op when both exist and exits 65 when exactly one does; either way the step fails on a refusal.
-        command(['bash',secret_script,'seal-seed',ns,e['images']['app']],timeout=waits['secretSeedSeconds'],private=True,environment=env)
+        command(['bash',secret_script,'seal-seed',ns,e['images'].get('tooling',e['images']['app'])],timeout=waits['secretSeedSeconds'],private=True,environment=env)
     if reuse:
         step('fixture claims');owned()
         uids.extend(fixture_copy.create(k,ns,objects('fixture-claims')));put('created.json',uids)

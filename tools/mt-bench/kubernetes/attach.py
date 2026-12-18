@@ -251,7 +251,7 @@ try:
             inv = read(d/'inventory.json')
             placement = dict(inv.get('placement') or {}, imagePullSecrets=inv.get('imagePullSecrets') or [])
             cfg['catchupAlarms'] = catchup_alarms.enable(connector_stage.kubectl_call(kub), catchup_alarms.subset(tenants, alarms['share'], tail),
-                                                         alarms, ns, e['images']['app'], {cfg['ownerLabel']: e['runId']}, placement,
+                                                         alarms, ns, e['images'].get('tooling', e['images']['app']), {cfg['ownerLabel']: e['runId']}, placement,
                                                          seconds=max(60, min(900, int(until - time.time()))))
             write(live/'catchup-alarms-enable.json', cfg['catchupAlarms'])
         result = fresh_copy.run(execute, options, m['profile'], d/'inventory.json', roster, pins,
