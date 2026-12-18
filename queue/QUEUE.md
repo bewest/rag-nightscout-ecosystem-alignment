@@ -13613,7 +13613,7 @@ alarm-readiness items, and the seam branch refresh.
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-17: filed from lane STOCK-SERVING-CORE's reading (ui moved into core at f68a48aff); reproduced at the template level. Open question for the fix lane: where the ui reads a tenant's THEME, PALETTE and READINGS (the api's status settings path or the tenant settings store), without giving the ui more database access than it has. 2026-12-17: maintainer asked for the fix now; lane UI-DISPLAY-SETTINGS dispatched (local brief BRIEF-UI-DISPLAY- SETTINGS-20261218.md); the prepaid shake-out folds it in if complete before its build.
+**Notes.** 2026-12-17: filed from lane STOCK-SERVING-CORE's reading (ui moved into core at f68a48aff); reproduced at the template level. Open question for the fix lane: where the ui reads a tenant's THEME, PALETTE and READINGS (the api's status settings path or the tenant settings store), without giving the ui more database access than it has. 2026-12-17: maintainer asked for the fix now; lane UI-DISPLAY-SETTINGS dispatched (local brief BRIEF-UI-DISPLAY- SETTINGS-20261218.md); the prepaid shake-out folds it in if complete before its build. 2026-12-17: fixed on claude/ui-display-settings-20261218 296c71218 (local HANDOFF-UI-DISPLAY-SETTINGS-20261218.md). Migration 0009 (two column grants to nightscout_ui) is the forward-only migration C3(7) requires for a measured correctness defect after the freeze. Remaining: merge into the stack and the prepaid shake-out.
 
 ---
 

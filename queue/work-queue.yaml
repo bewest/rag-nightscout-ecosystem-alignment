@@ -29289,6 +29289,9 @@ items:
       giving the ui more database access than it has.
       2026-12-17: maintainer asked for the fix now; lane UI-DISPLAY-SETTINGS dispatched (local brief
       BRIEF-UI-DISPLAY-SETTINGS-20261218.md); the prepaid shake-out folds it in if complete before its build.
+      2026-12-17: fixed on claude/ui-display-settings-20261218 296c71218 (local HANDOFF-UI-DISPLAY-SETTINGS-20261218.md).
+      Migration 0009 (two column grants to nightscout_ui) is the forward-only migration C3(7) requires for a
+      measured correctness defect after the freeze. Remaining: merge into the stack and the prepaid shake-out.
 
   - id: CONVERGE-RULES
     title: "Storage backend rules converge: failed activity DELETE answered, only stored writes announced, device-status errors kept (BF-255, BF-256, BF-257)"
