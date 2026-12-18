@@ -922,6 +922,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -974,6 +978,34 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="client-impact-8921ebaa2.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Client impact of the 16.0.0 write rule at 8921ebaa2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -1047,6 +1079,34 @@
     
   
     cgm-remote-monitor 16.0.0 — decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="differential-8921ebaa2.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    16.0.0 candidate 8921ebaa2: measured differences from 15.0.9 and from pre-merge dev
   
 
     
@@ -2551,7 +2611,7 @@
 
 
 <h1 id="nightscout-1600---release-notes-draft">Nightscout 16.0.0 - release notes (DRAFT)<a class="headerlink" href="#nightscout-1600---release-notes-draft" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-18 at <code>7949d9c0e</code>.</em></p>
+<p><em>Living document, last changed 2026-12-18 at <code>9174a2df7</code>.</em></p>
 <p><strong>Draft for maintainer review, 2026-12-16.</strong> The single-tenant 16.0.0
 candidate is <code>7c1ba8c08</code> on <code>dev</code>. The published release is <strong>v15.0.9</strong>.
 The security fixes are merged on <code>dev</code>; final acceptance and staging review remain open.
@@ -2660,10 +2720,15 @@ site; there is no setting to turn it off.</p>
   <code>insulin</code>, <code>carbs</code>, <code>duration</code>, <code>type</code>, <code>eventType</code>, <code>enteredBy</code> or <code>device</code>.
   Fields meant to hold structured data (such as a loop's predictions, bolus
   calculator details or a profile's settings) are unchanged.</li>
-<li>Text that is not a number in a number field, such as <code>"abc"</code> in <code>carbs</code>.</li>
+<li>Text that is not a number in a number field (a field the API documentation
+  declares as a number, for example <code>sgv</code>, <code>carbs</code>, <code>insulin</code> or <code>mills</code>), such
+  as <code>"abc"</code> in <code>carbs</code>. Fields it does not declare as numbers are not checked:
+  a device status <code>uploaderBattery</code> of <code>"80"</code> stays text.</li>
 <li>A time in <code>created_at</code>, <code>dateString</code> or <code>sysTime</code> that is not a full date and
-  time with an explicit time-zone offset (<code>Z</code>, or for example <code>+01:00</code>). A time
-  without an offset, or a date with no time, is refused.</li>
+  time with an explicit time-zone offset (<code>Z</code>, or for example <code>+01:00</code>; <code>+0100</code>
+  without the colon is also accepted, as is a space instead of <code>T</code> between the
+  date and the time). A time without an offset, or a date with no time, is
+  refused.</li>
 <li>A <code>date</code> or <code>mills</code> that is not a number of milliseconds (API v3 still
   converts the date formats it documents), or a profile <code>startDate</code> that is not
   a readable date.</li>
@@ -2672,19 +2737,36 @@ site; there is no setting to turn it off.</p>
   through any API (v1, v3 or a live connection). Before, Nightscout stamped it
   with the current time; a record with no <code>created_at</code> at all still gets the
   current time.</li>
+<li>A <code>created_at</code> sent as a number instead of date-and-time text (for example
+  <code>1734451200000</code>, milliseconds since 1970). 15.0.9 converted it on API v1;
+  16.0.0 refuses it.</li>
+<li>An <code>_id</code> sent as an object (for example <code>{"$oid": "..."}</code>) on API v1 entries
+  and treatments. The other collections, API v3 and the live connection already
+  refused it.</li>
 </ul>
 <p><strong>Stored differently:</strong></p>
+<p>Measured on API v1, 15.0.9 already stored <code>created_at</code>, <code>dateString</code> and
+<code>sysTime</code> in UTC (universal time) with the offset kept in <code>utcOffset</code>, already
+left an empty value, <code>false</code> or <code>null</code> out of a treatment's <code>insulin</code>, and
+already turned a treatment <code>carbs</code> of <code>"15"</code> into 15. What is new in 16.0.0:</p>
 <ul>
-<li>A number sent as text, such as <code>"1.5"</code>, is stored as the number 1.5, and apps
-  reading it back get a number. For example a profile's <code>mills</code> is now returned
-  as a number where it was returned as text.</li>
+<li>A number sent as text, such as <code>"1.5"</code>, is stored as the number 1.5 in every
+  write path, and apps reading it back get a number. Before, entries (<code>sgv</code>,
+  <code>date</code>), profiles and API v3 treatments stored the text. For example a
+  profile's <code>mills</code> is now returned as a number where it was returned as text.
+  The rule covers fields the API documentation declares as numbers.</li>
 <li>An empty value, <code>false</code> or <code>null</code> in a number field is left out instead of
-  being stored.</li>
-<li><code>created_at</code>, <code>dateString</code> and <code>sysTime</code> are stored in UTC (universal time);
-  the time-zone offset is kept in <code>utcOffset</code>, so local times still display
-  correctly. The moment in time does not change.</li>
+  being stored, through API v1, v3 and the socket (API v1 treatments already did this for
+  <code>insulin</code>).</li>
+<li>Times are stored in UTC through API v1, v3 and the socket, with the offset kept in
+  <code>utcOffset</code>, so local times still display correctly. The moment in time does
+  not change. A <code>utcOffset</code> worked out by Nightscout is now <code>0</code>, not <code>-0</code>.</li>
 <li>The API documentation now lists <code>sgv</code> (the glucose value) as a number.</li>
 </ul>
+<p>The rule applies to records sent to Nightscout over its APIs and live
+connections. Data written by Nightscout's own built-in connectors running inside
+it (the nightscout-connect plugin, the Share bridge and the MiniMed Connect
+plugin) is not checked (BF-274).</p>
 <p><strong>Who is affected.</strong> The maintainers checked the
 <a href="../../conformance/client-corpus/index.html">survey of what current open-source Nightscout apps send</a>
 and found that the current open-source uploaders do not send these shapes. That
@@ -2706,8 +2788,9 @@ error at all.</strong></p>
 or earlier) stored or accepted may be refused when they are copied into a 16
 site through the API, for example a time with no offset, a number in <code>created_at</code>,
 an empty <code>created_at</code>, or a value such as <code>6,8</code> in a glucose field. This matters
-for any tool that reads an old site and re-sends its records, and for the
-connector source that passes records through unchanged. A refused record in a
+for any tool that reads an old site and re-sends its records over the API, including the
+nightscout-connect <code>nightscout</code> source when it runs as a separate program. The same source running inside
+Nightscout (as a plugin, like the bundled Share bridge and MiniMed Connect plugin) is not refused. A refused record in a
 mixed batch can be dropped without an error showing in the app. To move a whole
 site, restore a database dump (<code>mongodump</code> and <code>mongorestore</code>) instead of
 sending the records through the API; that route does not apply this rule. If you
@@ -2901,8 +2984,11 @@ with MongoDB behind it. In a side-by-side comparison of 114 recorded requests
 against <code>dev</code> without the series, 111 answers were identical; the 3 that differ
 are the profile <code>mills</code> value now returned as a number (see
 <a href="#some-uploads-are-now-refused-or-stored-differently">refused or stored differently</a>).
-That comparison ran on the series before its last update to the current <code>dev</code>;
-it runs again on the release tree.</p>
+Re-measured on the candidate <code>8921ebaa2</code>: Gate 1 answers 3 of 114 requests
+differently (the profile <code>mills</code> as a number), the same against 15.0.9 and
+against <code>dev</code> before the merge; in the write matrix the series changed 2 of
+4,916 cells (the <code>{"$oid": ...}</code> refusal above); no regression was found
+(<a href="differential-8921ebaa2.html">differential-8921ebaa2.md</a>).</p>
 <p>For app authors, the clinical-field rule in detail: a refused item on an API v1
 batch gets the existing refused slot (<code>refused: { status: 400, message, rules }</code>
 with rule <code>clinical-field</code>); the whole request answers 400 only when every item
@@ -2981,7 +3067,13 @@ listeners have no sign-in of their own (BF-268, BF-269); database safeguards for
 some background roles and device-status partitions are missing (BF-270);
 API-secret fingerprints stored in the database can be guessed offline by anyone
 who obtains a backup (BF-271); <code>TRUST_PROXY=true</code> is accepted (BF-272); minor
-hardening notes (BF-273).</p>
+hardening notes (BF-273). From the check of client apps' source code (see
+<a href="client-impact-8921ebaa2.html">client impact</a>): xDrip+ treatments from phones whose language writes
+non-Latin digits (for example Persian or Arabic) may be refused, so insulin and carbs from those phones would be
+missing on Nightscout and insulin and carbs on board would read low (BF-275; refusal reproduced, the phone's
+output not yet confirmed on Android); about 1 DiaBLE reading in 2,000 is refused at a time-rounding boundary
+(BF-276); records stored by the connector running inside Nightscout are not normalised the way API writes are
+(BF-274).</p>
 <p>The <a href="../../docs/30-design/remedial/nightscout-backfix-register.html">backfix register</a> records outstanding defects. Draft proposals
 for controller registration, nonresident profiles, APNs background pushes and
 new reports are not promised by these notes.</p>

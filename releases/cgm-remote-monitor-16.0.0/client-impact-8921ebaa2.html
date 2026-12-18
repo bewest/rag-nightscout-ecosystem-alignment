@@ -1,0 +1,3219 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Contributor workspace for the Nightscout ecosystem alignment programme">
+      
+      
+      
+        <link rel="canonical" href="https://bewest.github.io/rag-nightscout-ecosystem-alignment/releases/cgm-remote-monitor-16.0.0/client-impact-8921ebaa2.html">
+      
+      
+        <link rel="prev" href="index.html">
+      
+      
+        <link rel="next" href="colophon.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Client impact of the 16.0.0 write rule at 8921ebaa2 - Nightscout ecosystem alignment</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <meta name="robots" content="noindex, nofollow">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#client-impact-of-the-1600-write-rule-at-8921ebaa2" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../index.html" title="Nightscout ecosystem alignment" class="md-header__button md-logo" aria-label="Nightscout ecosystem alignment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Nightscout ecosystem alignment
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Client impact of the 16.0.0 write rule at 8921ebaa2
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    rag-nightscout-ecosystem-alignment
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../index.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../docs/00-overview/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Overview
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Releases
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../queue/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Queue
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../docs/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  docs/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../mapping/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  mapping/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reports/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  reports/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../tools/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  tools/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../traceability/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  traceability/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../visualizations/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  visualizations/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../site/pages/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Pages
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../.github/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  More
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="Nightscout ecosystem alignment" class="md-nav__button md-logo" aria-label="Nightscout ecosystem alignment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Nightscout ecosystem alignment
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    rag-nightscout-ecosystem-alignment
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../docs/00-overview/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releases
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Releases
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../VERIFICATION-RECORDS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Verification records
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../_template/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    _template/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../cgm-remote-monitor-15.0.9/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cgm-remote-monitor-15.0.9/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cgm-remote-monitor-16.0.0/
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_5" id="__nav_3_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    cgm-remote-monitor-16.0.0/
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Client impact of the 16.0.0 write rule at 8921ebaa2
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="client-impact-8921ebaa2.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Client impact of the 16.0.0 write rule at 8921ebaa2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-answer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The answer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-changed-for-writers-in-one-paragraph" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What changed for writers, in one paragraph
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#matrix-client--collection--transport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Matrix: client × collection × transport
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Matrix: client × collection × transport">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#readers-consumer-side" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Readers (consumer side)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#predicted-regressions-ranked" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Predicted regressions, ranked
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#version-range-caveats" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Version-range caveats
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#clients-known-to-write-to-nightscout-without-source-here-unverified" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clients known to write to Nightscout without source here (unverified)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recommended-actions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recommended actions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gate-and-clean-up-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Gate and clean-up record
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="colophon.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How cgm-remote-monitor 16.0.0 was made and evaluated
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="contents.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cgm-remote-monitor 16.0.0 — contents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="decisions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cgm-remote-monitor 16.0.0 — decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="differential-8921ebaa2.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    16.0.0 candidate 8921ebaa2: measured differences from 15.0.9 and from pre-merge dev
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="path-to-tag.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cgm-remote-monitor 16.0.0 — path to the tag
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="release-notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nightscout 16.0.0 - release notes (DRAFT)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="testing-notes.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nightscout 16.0.0 — testing notes for the release candidate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../nightscout-connect-v0.0.14/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    nightscout-connect-v0.0.14/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../queue/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Queue
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../docs/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    docs/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../mapping/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    mapping/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../reports/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    reports/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../tools/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tools/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../traceability/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    traceability/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../visualizations/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    visualizations/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../site/pages/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pages
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../.github/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    More
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-answer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The answer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-changed-for-writers-in-one-paragraph" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What changed for writers, in one paragraph
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#matrix-client--collection--transport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Matrix: client × collection × transport
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Matrix: client × collection × transport">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#readers-consumer-side" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Readers (consumer side)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#predicted-regressions-ranked" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Predicted regressions, ranked
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#version-range-caveats" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Version-range caveats
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#clients-known-to-write-to-nightscout-without-source-here-unverified" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clients known to write to Nightscout without source here (unverified)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recommended-actions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recommended actions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#gate-and-clean-up-record" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Gate and clean-up record
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="client-impact-of-the-1600-write-rule-at-8921ebaa2">Client impact of the 16.0.0 write rule at <code>8921ebaa2</code><a class="headerlink" href="#client-impact-of-the-1600-write-rule-at-8921ebaa2" title="Permanent link">&para;</a></h1>
+<p><em>Living document, last changed 2026-12-18 at <code>7177f9669</code>.</em></p>
+<p><em>Contributor-facing cross-reference, 2026-12-18. It covers every Nightscout client whose source this
+workspace holds, judged against the clinical-field write rule (PR-D, <code>lib/server/clinical-fields.js</code>) and
+the other single-site changes. Candidate <code>official/dev</code> = <code>8921ebaa2</code> (fetched 2026-12-18). Baseline
+<code>v15.0.9</code> = <code>c6a0d8ed6</code>.</em></p>
+<p>Labels: <strong>reproduced</strong> means the shape was sent to both servers and the result read back. It was
+built exactly as the cited client code builds it, with synthetic values. <strong>read-derived</strong> means the
+client source was read and nothing was run. Every client-side claim (what an app sends) is
+read-derived. Only server verdicts are reproduced.</p>
+<h2 id="the-answer">The answer<a class="headerlink" href="#the-answer" title="Permanent link">&para;</a></h2>
+<p><strong>For current versions of the maintained apps, 16 is backwards compatible with legitimate traffic,
+with one exception: xDrip+ treatments from phones whose language writes non-Latin digits.</strong></p>
+<ul>
+<li><strong>What was tested.</strong> 53 client-shaped writes plus the xDrip+ PUT went to both servers, over v1, v3
+  and socket.</li>
+<li><strong>Major uploaders.</strong> Every shape from the major uploaders was stored by 8921ebaa2 exactly as by
+  v15.0.9, or with the documented harmless conversions. Those uploaders are AndroidAPS (3.4 socket
+  and 4.x v3), xDrip+ (ASCII), Loop/NightscoutKit, Trio, xdripswift, nightguard, tconnectsync and the
+  Share/CareLink/LibreLinkUp bridges.</li>
+<li><strong>Newly refused shapes.</strong> 13 shapes are newly refused. All are outside the current mainstream:</li>
+<li>an old or legacy version or path;</li>
+<li>a small project's error path;</li>
+<li>a 1-in-2000 timing edge;</li>
+<li>one locale-dependent formatter in a major app.</li>
+<li><strong>Readers.</strong> No reader breaks. The stored-differently changes help strict decoders that previously
+  failed on numeric text.</li>
+</ul>
+<p><strong>Limits of this answer:</strong></p>
+<ul>
+<li><strong>Sources not in this workspace.</strong> Spike, Juggluco, Diabox, Gluroo, Sugarmate, the 600-series
+  Android uploader, home scripts and IFTTT are not covered. Home-made scripts that send local times
+  without an offset are the most likely real regression population, and it cannot be sized from
+  here.</li>
+<li><strong>Built-in versus sidecar connectors.</strong> The built-in connector (nightscout-connect running inside
+  Nightscout) does not go through the rule at all (reproduced). The sidecar (the same tool run
+  outside Nightscout, posting over HTTP) does go through it.</li>
+<li><strong>Older app versions.</strong> Older app versions were judged from <code>git log</code> only, not run.</li>
+<li><strong>No user counts.</strong> Nothing in this repository gives user counts. Prevalence below is a class
+  taken from role, maintenance state and bundling, not a measured share.</li>
+</ul>
+<h2 id="what-changed-for-writers-in-one-paragraph">What changed for writers, in one paragraph<a class="headerlink" href="#what-changed-for-writers-in-one-paragraph" title="Permanent link">&para;</a></h2>
+<p>These are measured on the two servers, and agree with release-notes §"Some uploads are now refused
+or stored differently".</p>
+<p><strong>v1 already normalised times on 15.0.9.</strong> v15.0.9 v1 already stored entries <code>dateString</code>/<code>sysTime</code>
+and treatment/devicestatus <code>created_at</code> as UTC <code>…Z</code> with <code>utcOffset</code>, and already ran <code>Number()</code>
+on treatment numbers (<code>v15.0.9 lib/server/entries.js:121-130</code>, <code>treatments.js:499-569</code>).</p>
+<p><strong>What 16 adds:</strong></p>
+<ul>
+<li><strong>Refusals</strong> that 15.0.9 absorbed silently:</li>
+<li>On a time with no offset, or with non-ASCII digits or <code>null</code>, 15.0.9 stamped "now" or read the
+    text as UTC.</li>
+<li>Exponent or comma numbers, which 15.0.9 kept or dropped.</li>
+<li>An entry <code>dateString</code>/<code>date</code> mismatch of 1 s or more, which 15.0.9 kept.</li>
+<li><strong>The same normalisation on more paths.</strong> It now covers v3, the socket, profile, food and activity,
+  where 15.0.9 stored text verbatim:</li>
+<li>profile <code>mills</code> text becomes a number;</li>
+<li>nightguard <code>date</code>/<code>mills</code> text becomes numbers;</li>
+<li>activity and profile <code>created_at</code> become <code>…000Z</code>.</li>
+</ul>
+<h2 id="matrix-client--collection--transport">Matrix: client × collection × transport<a class="headerlink" href="#matrix-client--collection--transport" title="Permanent link">&para;</a></h2>
+<p>Verdicts:</p>
+<ul>
+<li><strong>unaffected</strong>: stored as on 15.0.9.</li>
+<li><strong>harmless</strong>: stored differently, and no reader is affected.</li>
+<li><strong>may affect readers</strong>: stored differently in a way a reader could notice.</li>
+<li><strong>refused</strong>: the record is not stored.</li>
+</ul>
+<p>Raw outputs are in <code>/mnt/data/nightscout-workspace/artifacts/rc16-clients-20261218/</code> (local). The
+replays are in <code>replay-android.txt</code>, <code>replay-ios-js.txt</code>, <code>replay-misc.txt</code> and
+<code>replay-xdrip-put.txt</code>. The connector runs are in <code>inprocess-connect-*.txt</code> and <code>sidecar-connect-*</code>.
+The single-site review's reproductions are cited as <strong>REVIEW</strong>: the handoff
+<code>REVIEW-RC16-SINGLESITE-20261218.md</code>, with its probes <code>probe-output.txt</code> and <code>e2e*.js</code>.</p>
+<p>Prevalence classes come from public facts in the clones (maintenance state, deprecation notices,
+bundling in <code>package.json</code>), not counts:</p>
+<ul>
+<li><strong>major</strong>: a flagship AID or CGM app, or the bundled connector.</li>
+<li><strong>moderate</strong>: a maintained follower, bridge or report tool.</li>
+<li><strong>small</strong>: a single-author or niche project.</li>
+<li><strong>legacy</strong>: deprecated, unmaintained, or off the default path.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>client (commit)</th>
+<th>collection · transport</th>
+<th>shape (source)</th>
+<th>8921ebaa2 verdict</th>
+<th>label</th>
+<th>prevalence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AndroidAPS 4.x (<code>7e1d537d</code>)</td>
+<td>entries, treatments, devicestatus, food, profile · v3</td>
+<td>integer <code>date</code>, <code>utcOffset</code> minutes, no <code>created_at</code> on treatments; profile <code>created_at</code>/<code>startDate</code> <code>…SSS0000Z</code> (<code>DateUtilImpl.kt:83</code>, <code>ProfileRepositoryImpl.kt:649-650</code>)</td>
+<td>unaffected; profile <code>created_at</code> 7-digit fraction is rewritten to ms on v1 (harmless)</td>
+<td>reproduced</td>
+<td>major</td>
+</tr>
+<tr>
+<td>AndroidAPS 3.x ≤3.4.2.6 (<code>315ce49e</code>, parent of NSCv1 removal)</td>
+<td>treatments, entries, devicestatus · socket <code>dbAdd</code></td>
+<td><code>created_at</code> <code>…SSSZ</code>; carbs <code>duration</code> in ms; profileJson as string (<code>BolusExtension.kt:19</code>, <code>NSClientService.kt:576</code>)</td>
+<td>unaffected (identical stored fields)</td>
+<td>reproduced</td>
+<td>major (3.4 line still in the field)</td>
+</tr>
+<tr>
+<td>AndroidAPS ≤3.3.2.1 on a non-Latin-digit locale</td>
+<td>all · socket</td>
+<td><code>SimpleDateFormat(…, Locale.getDefault())</code> digits</td>
+<td>refused, <strong>and already refused by 15.0.9</strong> ("Invalid data"), so not a regression</td>
+<td>reproduced (server); digits reproduced on OpenJDK, not Android</td>
+<td>legacy</td>
+</tr>
+<tr>
+<td>xDrip+ (<code>1ed76004</code>)</td>
+<td>entries · v1 POST</td>
+<td><code>dateString</code>/<code>sysTime</code> <code>+HHMM</code> with <code>Locale.US</code>; same instant as <code>date</code> (<code>NightscoutUploader.java:664,669</code>)</td>
+<td>harmless (stored UTC Z, <code>utcOffset</code> 60, as 15.0.9)</td>
+<td>reproduced</td>
+<td>major</td>
+</tr>
+<tr>
+<td>xDrip+</td>
+<td>treatments · v1 <strong>PUT</strong></td>
+<td><code>created_at</code> <code>…ssZ</code> without ms (<code>DateUtil.java:22</code>); <code>sysTime</code> <code>+HHMM</code></td>
+<td>harmless (<code>sysTime</code> now stored UTC Z; 15.0.9 kept the <code>+0100</code> text)</td>
+<td>reproduced</td>
+<td>major</td>
+</tr>
+<tr>
+<td>xDrip+ on a phone whose default locale writes non-Latin digits (fa, ar, bn, mr, ne, my…)</td>
+<td>treatments · v1 PUT; activity · v1 POST</td>
+<td><code>new SimpleDateFormat(format)</code> without a Locale (<code>DateUtil.java:56</code>), giving e.g. <code>۲۰۲۴-۱۲-۱۸T۰۹:۵۹:۰۵Z</code></td>
+<td><strong>refused</strong> (400). 15.0.9 stored the treatment stamped with the <strong>receive time</strong>, and stored the activity text verbatim</td>
+<td>reproduced (server: <code>replay-xdrip-put.txt</code>, <code>replay-android.txt</code>); digit output reproduced on OpenJDK 21 (<code>jdk-simpledateformat-locale-digits.txt</code>), <strong>Android ICU not measured</strong></td>
+<td>subset of a major app</td>
+</tr>
+<tr>
+<td>xDrip+</td>
+<td>devicestatus · v1</td>
+<td><code>uploader</code> object, no time fields</td>
+<td>unaffected</td>
+<td>reproduced</td>
+<td>major</td>
+</tr>
+<tr>
+<td>Loop / NightscoutKit (<code>4ec9fd12</code>)</td>
+<td>entries · v1</td>
+<td>fractional <code>date</code>, <code>dateString</code> seconds Z (<code>GlucoseEntry.swift:104</code>)</td>
+<td>unaffected</td>
+<td>reproduced (also REVIEW)</td>
+<td>major</td>
+</tr>
+<tr>
+<td>Loop / NightscoutKit</td>
+<td>treatments · v1</td>
+<td><code>created_at</code> seconds Z (<code>NightscoutTreatment.swift:107</code>); override with UUID <code>_id</code>; array <code>correctionRange</code> (undeclared field)</td>
+<td>unaffected</td>
+<td>reproduced</td>
+<td>major</td>
+</tr>
+<tr>
+<td>Loop / NightscoutKit</td>
+<td>profile · v1</td>
+<td><code>mills</code> decimal text (<code>ProfileSet.swift:145</code>)</td>
+<td>harmless (now a number; all readers tolerant, see readers)</td>
+<td>reproduced (also REVIEW)</td>
+<td>major</td>
+</tr>
+<tr>
+<td>Loop / NightscoutKit</td>
+<td>devicestatus · v1</td>
+<td><code>created_at</code> seconds Z; nested objects</td>
+<td>unaffected</td>
+<td>REVIEW</td>
+<td>major</td>
+</tr>
+<tr>
+<td>Trio (<code>0b29cd53</code>)</td>
+<td>entries, treatments, devicestatus, profile · v1</td>
+<td>one ISO8601 encoder with fraction and Z (<code>Formatters.swift:21</code>); entry <code>date</code> rounded since <code>d7430219f</code> (2026-09-07), fractional before</td>
+<td>unaffected; long Decimal <code>fat</code> stored as number</td>
+<td>reproduced</td>
+<td>major</td>
+</tr>
+<tr>
+<td>xdripswift (<code>c268542e</code>)</td>
+<td>entries · v1</td>
+<td><code>…SSS'Z'</code> with en_US_POSIX/GMT (<code>Date.swift:49</code>)</td>
+<td>unaffected</td>
+<td>reproduced (REVIEW)</td>
+<td>major</td>
+</tr>
+<tr>
+<td>xdripswift</td>
+<td>treatments · v1 POST/PUT</td>
+<td><code>eventTime</code> only, no <code>created_at</code> (<code>TreatmentEntry+CoreDataClass.swift:179</code>)</td>
+<td>unaffected (<code>created_at</code> taken from <code>eventTime</code> on both)</td>
+<td>reproduced</td>
+<td>major</td>
+</tr>
+<tr>
+<td>xdripswift ≤2.6.0 (before 2019-08-13)</td>
+<td>entries, treatments</td>
+<td>local <code>+HHMM</code> without a POSIX locale</td>
+<td>passes the rule's offset test</td>
+<td>read-derived</td>
+<td>legacy</td>
+</tr>
+<tr>
+<td>nightguard (<code>75404bd2</code>)</td>
+<td>treatments · v3, v1 fallback</td>
+<td><code>date</code>/<code>mills</code> decimal text (<code>DateExtension.swift:58</code>); <code>carbs:null</code>, <code>insulin:null</code></td>
+<td>harmless (numbers; nulls dropped. 15.0.9 stored text and nulls)</td>
+<td>reproduced</td>
+<td>moderate</td>
+</tr>
+<tr>
+<td>DiaBLE (<code>e6a909c8</code>)</td>
+<td>entries · v1</td>
+<td><code>dateString</code> seconds (ISO8601DateFormatter), <code>date</code> rounded ms (<code>Nightscout.swift:159-160</code>)</td>
+<td>unaffected, except <strong>refused</strong> when the reading's fraction is ≥ .9995 s (<code>date</code> − <code>dateString</code> = 1000 ms)</td>
+<td>reproduced (server); the frequency of such fractions and whether the formatter truncates are read-derived</td>
+<td>small</td>
+</tr>
+<tr>
+<td>tconnectsync (<code>7c4b2f4d</code>)</td>
+<td>entries · v1</td>
+<td><code>dateString</code> <code>%z</code> <code>-0400</code> (<code>parser/nightscout.py:90</code>)</td>
+<td>harmless</td>
+<td>reproduced</td>
+<td>moderate</td>
+</tr>
+<tr>
+<td>tconnectsync</td>
+<td>treatments · v1</td>
+<td><code>created_at</code> with a space separator and <code>-04:00</code> (<code>process_bolus.py:115</code>); <code>glucose</code> as <code>str(bg)</code></td>
+<td>harmless</td>
+<td>reproduced (also REVIEW)</td>
+<td>moderate</td>
+</tr>
+<tr>
+<td>tconnectsync</td>
+<td>profile · v1</td>
+<td><code>startDate</code>/<code>created_at</code> isoformat with µs and <code>-05:00</code> (<code>update_profiles.py:213</code>)</td>
+<td>harmless (<code>created_at</code> stored UTC Z with <code>utcOffset -300</code>; 15.0.9 kept the text)</td>
+<td>reproduced</td>
+<td>moderate</td>
+</tr>
+<tr>
+<td>nightscout-connect, <strong>built-in plugin</strong> (npm 0.1.0, bundled in 16 <code>package.json:148</code>)</td>
+<td>entries, treatments, devicestatus, profile · in-process <code>ctx.*.create</code></td>
+<td>every source (dexcomshare, librelinkup, minimedcarelink, glooko, nightscout)</td>
+<td><strong>not subject to the rule.</strong> A copied no-offset treatment and devicestatus were stored, and an entry <code>sgv</code> text stayed text</td>
+<td>reproduced (<code>inprocess-connect-nightscout-source-result.txt</code>)</td>
+<td>major (bundled)</td>
+</tr>
+<tr>
+<td>nightscout-connect <strong>sidecar</strong>, <code>nightscout</code> source → v1 (<code>04102f9d</code>)</td>
+<td>all · v1</td>
+<td>re-posts source documents verbatim (<code>lib/sources/nightscout.js:265</code>)</td>
+<td><strong>refused</strong> for records an old site stored verbatim (socket no-offset). A devicestatus batch with only such records failed with HTTP 400 on every poll</td>
+<td>reproduced (<code>sidecar-connect-to-rc.log</code>)</td>
+<td>small</td>
+</tr>
+<tr>
+<td>nightscout-connect sidecar, minimedcarelink</td>
+<td>treatments · v1</td>
+<td>raw CareLink <code>dateTime</code> (<code>minimedcarelink/index.js:99</code>)</td>
+<td>refused <strong>if</strong> CareLink sends it without an offset; repo fixtures use Z</td>
+<td>reproduced (server); the CareLink form is read-derived</td>
+<td>small</td>
+</tr>
+<tr>
+<td>nightscout-connect dexcomshare / librelinkup / glooko-sync</td>
+<td>entries, treatments · v1</td>
+<td><code>toISOString</code> of the same instant</td>
+<td>unaffected</td>
+<td>REVIEW + read-derived</td>
+<td>via plugin: major</td>
+</tr>
+<tr>
+<td>share2nightscout-bridge (<code>518c85c4</code>, deprecated)</td>
+<td>entries · v1</td>
+<td><code>date: wall</code>, <code>dateString: toISOString</code> (<code>index.js:248-249</code>)</td>
+<td>unaffected; no longer bundled (16 uses nightscout-connect)</td>
+<td>REVIEW</td>
+<td>legacy</td>
+</tr>
+<tr>
+<td>minimed-connect-to-nightscout (<code>57bb042c</code>, deprecated)</td>
+<td>entries, devicestatus · v1</td>
+<td><code>toISOString</code> (<code>transform.js:50,155</code>)</td>
+<td>unaffected</td>
+<td>REVIEW</td>
+<td>legacy</td>
+</tr>
+<tr>
+<td>nightscout-librelink-up (<code>bff2317f</code>)</td>
+<td>entries · v1, v3</td>
+<td>v1 <code>toISOString</code>; v3 <code>date</code> only, no <code>dateString</code></td>
+<td>unaffected</td>
+<td>reproduced (v3), REVIEW (v1)</td>
+<td>moderate</td>
+</tr>
+<tr>
+<td>glooko-nightscout-eu (<code>2b7fbc45</code>)</td>
+<td>treatments · v1</td>
+<td><code>…000Z</code>; <strong><code>null</code> or raw text when the Glooko time is missing or unparsable</strong> (<code>glooko_uploader.py:31,92</code>)</td>
+<td>normal path unaffected; error path <strong>refused</strong>, where 15.0.9 stamped the receive time</td>
+<td>reproduced</td>
+<td>small (single commit)</td>
+</tr>
+<tr>
+<td>oref0 (<code>d219baf9</code>)</td>
+<td>devicestatus · v1</td>
+<td><code>created_at: new Date()</code> (<code>ns-status.js:168</code>)</td>
+<td>unaffected</td>
+<td>reproduced</td>
+<td>legacy/moderate (rigs)</td>
+</tr>
+<tr>
+<td>oref0</td>
+<td>treatments · v1</td>
+<td><code>-05:00</code> offset; numbers as text (<code>lib/bolus.js:33</code>, <code>lib/temps.js:16</code>)</td>
+<td>harmless; <code>"1e-7"</code>-style text is <strong>refused</strong> (no producing path found)</td>
+<td>reproduced</td>
+<td>legacy</td>
+</tr>
+<tr>
+<td>oref0 Medtronic CGM (<code>mm-format-ns-glucose.sh:30</code>)</td>
+<td>entries · v1</td>
+<td>naive <code>…SS.mmm</code> <code>dateString</code>, with <code>date</code> = wall time read as UTC</td>
+<td><strong>refused</strong> (no offset). 15.0.9 stored it <strong>off by the rig's UTC offset</strong></td>
+<td>reproduced (server); the shape reaching the step is read-derived (decocare and glucosetools are not cloned); not on the default setup path</td>
+<td>legacy</td>
+</tr>
+<tr>
+<td>oref0 <code>mm-format-ns-pump-history</code></td>
+<td>entries (<code>type: medtronic</code>) · v1</td>
+<td><code>date</code> in seconds</td>
+<td>refused (mismatch of 1 s or more); no caller in <code>bin/</code></td>
+<td>reproduced</td>
+<td>legacy</td>
+</tr>
+<tr>
+<td>oref0 pushover</td>
+<td>devicestatus · v1</td>
+<td><code>date</code> in seconds</td>
+<td>unaffected (wrong unit on both)</td>
+<td>reproduced</td>
+<td>legacy</td>
+</tr>
+<tr>
+<td>openaps (<code>bd9a8318</code>, last commit 2020)</td>
+<td>entries via oref0 · v1</td>
+<td>naive <code>display_time</code> <code>dateString</code>, float <code>date</code> (<code>dexcom.py:450</code>)</td>
+<td><strong>refused</strong>. 15.0.9 stored the text as UTC (wrong by the host offset)</td>
+<td>reproduced</td>
+<td>legacy</td>
+</tr>
+<tr>
+<td>cgmsim-lib (<code>c09f9c03</code>)</td>
+<td>entries, treatments, devicestatus, activity · v1</td>
+<td><code>toISOString</code>; <code>mills</code>; <code>utcOffset: 0</code>; <code>carbs:null</code>; log treatments with <code>dateString</code> and an <code>isf</code> object (<code>upload.ts:70,247</code>)</td>
+<td>unaffected / harmless (nulls dropped)</td>
+<td>reproduced</td>
+<td>small (simulator)</td>
+</tr>
+<tr>
+<td>Nocturne write-back (<code>ce9d55e3</code>)</td>
+<td>entries, profile · v1</td>
+<td>System.Text.Json web defaults write <code>null</code> (<code>UpstreamIdentityJson.cs:23</code>; <code>Entry.cs:223</code>)</td>
+<td><strong>refused</strong> when <code>sysTime</code>/<code>created_at</code> (entries) or <code>created_at</code> (profile) is null; unaffected when populated</td>
+<td>reproduced (server); whether written-back records have them empty is not measured</td>
+<td>small</td>
+</tr>
+<tr>
+<td>Nightscout careportal, Bolus Wizard, food editor</td>
+<td>treatments, food · v1</td>
+<td><code>formNumber</code> (decimal comma)</td>
+<td>unaffected (fixed in 16's own client)</td>
+<td>REVIEW</td>
+<td>major</td>
+</tr>
+<tr>
+<td>glooko2nightscout, xdrip-js, GluPredKit, LoopFollow, mobile-ios</td>
+<td>—</td>
+<td>no Nightscout collection writes</td>
+<td>n/a</td>
+<td>read-derived</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LoopCaregiver (<code>23057183</code>)</td>
+<td>remote commands</td>
+<td>via the gestrich NightscoutKit fork <code>d63fb737</code>, not in externals</td>
+<td><strong>unverified</strong></td>
+<td>—</td>
+<td>moderate</td>
+</tr>
+</tbody>
+</table>
+<h3 id="readers-consumer-side">Readers (consumer side)<a class="headerlink" href="#readers-consumer-side" title="Permanent link">&para;</a></h3>
+<p>Read-derived in full: decoders were read in nightguard, LoopFollow, LoopCaregiver/NightscoutKit,
+nightscout-reporter, xDrip+ follower, xdripswift, Trio, AndroidAPS, GluPredKit and cgmsim-lib.</p>
+<ul>
+<li><strong>(a) Numeric text becomes numbers: no break, and several fixes.</strong> Strict decoders that used to
+  fail or skip on text now get numbers:</li>
+<li>LoopFollow <code>ShareClientExtension.swift:23</code>;</li>
+<li>NightscoutKit <code>GlucoseEntry.swift:158</code>;</li>
+<li>xdripswift <code>FollowerBgReading.swift:28</code>;</li>
+<li>Trio <code>RawFetchedProfile.swift:7</code> (<code>mills: Decimal</code>) and <code>BloodGlucose.swift:94</code>.</li>
+</ul>
+<p>Lossy decoders were already tolerant: nightguard, reporter, AAPS <code>NsSdkJson</code> (<code>isLenient</code>), and
+  the xDrip+ follower's Gson. No reader declares a coerced top-level field as <code>String</code>.
+- <strong>(b) <code>''</code>, <code>null</code> and <code>false</code> are removed: no break.</strong> Readers treat a missing key like null.
+  - AAPS kotlinx <code>Double?</code>/<code>Long?</code> threw on <code>''</code> and <code>false</code> before.
+  - Trio <code>find[carbs][$exists]</code> followed by a strict <code>Decimal</code> failed the whole fetch on a stored
+    <code>carbs: ""</code>.</p>
+<p>16 removes both failures.
+- <strong>(c) Times stored as UTC Z on v3 and socket: no break.</strong> Every reader parses Z. None reads local
+  time from the text.
+  - LoopFollow <code>NightscoutUtils.swift:277</code> strips any offset. A 15.0.9 socket record with <code>+01:00</code>
+    was therefore misread, and is now correct.
+  - Text-range filters on <code>dateString</code>/<code>created_at</code> now match records written through v3 and the
+    socket: Trio <code>NightscoutAPI.swift:77</code>, NightscoutKit <code>NightscoutClient.swift:302</code>, GluPredKit
+    <code>nightscout.py:88</code>.
+- <strong>(d) Refused records are missing.</strong> This is the only reader-visible effect: no glucose point, no
+  treatment, lower IOB/COB, and no alarm on Nightscout or on followers.
+- <strong>Unchanged.</strong> A v3 entry sent with <code>date</code> only still has no <code>dateString</code> on both servers
+  (reproduced). Trio's required <code>dateString</code> decoder (<code>BloodGlucose.swift:86</code>) is exposed to that
+  exactly as before.</p>
+<h2 id="predicted-regressions-ranked">Predicted regressions, ranked<a class="headerlink" href="#predicted-regressions-ranked" title="Permanent link">&para;</a></h2>
+<p>Ranking is likelihood × population × clinical consequence. A refused glucose reading or treatment
+means missing data and missing alarms.</p>
+<ol>
+<li><strong>Home-made scripts and unlisted integrations sending local time without an offset, an epoch
+   number, or <code>null</code> in <code>created_at</code>/<code>dateString</code>.</strong></li>
+<li><strong>Status:</strong> unverified, no source here.</li>
+<li><strong>Likelihood:</strong> high for that class. Python <code>datetime.isoformat()</code> on a naive datetime and
+     <code>moment().format('YYYY-MM-DDTHH:mm:ss')</code> both produce this shape. The two legacy uploaders
+     above do exactly this (reproduced).</li>
+<li><strong>Population:</strong> unknown.</li>
+<li><strong>Consequence:</strong> high. These are often glucose or treatment feeds.</li>
+<li><strong>15.0.9 behaviour:</strong> read the text as UTC (wrong by the offset) or stamped "now". 16 refuses
+     the record.</li>
+<li><strong>xDrip+ treatments (insulin, carbs) on phones whose language writes non-Latin digits.</strong></li>
+<li><strong>Mechanism:</strong> <code>DateUtil.java:56</code>. All versions since 2016-02-24 (<code>eb4a0275c</code>) through HEAD
+     2026.10.23.</li>
+<li><strong>Likelihood:</strong> medium. The digit output was reproduced on OpenJDK 21 for fa-IR, ar-EG, ar,
+     bn-BD, mr-IN, ne-NP and my-MM, and is unmeasured on Android ICU.</li>
+<li><strong>Population:</strong> the users of a major app with such a locale.</li>
+<li><strong>Consequence:</strong> high. PUT gets 400 and the treatment stays queued and retries. IOB/COB on
+     Nightscout and followers miss it.</li>
+<li><strong>15.0.9 behaviour:</strong> stored it with the receive time, usually close for live uploads.</li>
+<li><strong>Entries are unaffected:</strong> they use <code>Locale.US</code>.</li>
+<li><strong>Nocturne write-back to Nightscout.</strong></li>
+<li><strong>Likelihood:</strong> unknown, and depends on whether entries carry <code>sysTime</code>/<code>created_at</code>.</li>
+<li><strong>Population:</strong> small.</li>
+<li><strong>Consequence:</strong> high if all entries are refused, because the Nightscout mirror would get no
+     glucose and follower alarms would go quiet.</li>
+<li><strong>Sidecar nightscout-connect copying from an older site (<code>nightscout</code> source), or CareLink
+   <code>dateTime</code> without an offset.</strong></li>
+<li><strong>Population:</strong> small. The bundled plugin is unaffected (reproduced).</li>
+<li><strong>Consequence:</strong> medium to high. Records 15.0.9 stored verbatim through the socket are
+     refused, and a devicestatus batch made only of such records fails with HTTP 400 on every poll.</li>
+<li><strong>glooko-nightscout-eu error path</strong> (missing or unparsable Glooko time).</li>
+<li><strong>Population:</strong> small.</li>
+<li><strong>Consequence:</strong> medium (missing bolus or carbs). 15.0.9 placed them at the receive time.</li>
+<li><strong>oref0 Medtronic Enlite CGM entries through <code>mm-format-ns-glucose</code>, and openaps Dexcom naive
+   <code>dateString</code>.</strong></li>
+<li><strong>Population:</strong> legacy.</li>
+<li><strong>Consequence:</strong> 16 refuses the reading. 15.0.9 stored it <strong>shifted by the UTC offset</strong>, which
+     already broke current-glucose alarms for non-UTC rigs. Net clinical change is small; the
+     visible change is "missing" instead of "misplaced".</li>
+<li><strong>DiaBLE</strong> entries whose reading time has a fraction of .9995 s or more.</li>
+<li><strong>Population:</strong> small.</li>
+<li><strong>Consequence:</strong> one missing point roughly every 2000 readings, assuming uniform fractions
+     (read-derived).</li>
+<li><strong>Negligible:</strong></li>
+<li>oref0 exponent-text numbers (no producing path found);</li>
+<li>oref0 <code>type: medtronic</code> pump-history entries (not displayed, no caller);</li>
+<li>AAPS ≤3.3 on non-Latin locales (already refused by 15.0.9).</li>
+</ol>
+<h2 id="version-range-caveats">Version-range caveats<a class="headerlink" href="#version-range-caveats" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>client</th>
+<th>range</th>
+<th>what differs</th>
+<th>verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AndroidAPS</td>
+<td>≤3.3.2.1 (SimpleDateFormat, default locale) · 3.4.0.0–3.4.2.6 (DateTimeFormatter, ASCII) · 4.0.0-beta1+ (manual, v3 only; v1 socket removed in <code>30fe4591a7</code>)</td>
+<td>only locale digit behaviour</td>
+<td>unchanged versus 15.0.9 in every range</td>
+</tr>
+<tr>
+<td>xDrip+</td>
+<td><code>created_at</code> without a Locale since 2016-02-24; UTC <code>…ssZ</code> since <code>fcca11ab7</code> (2017-01-17), before that <code>+0000</code>; entries <code>Locale.US</code> since 2016-11</td>
+<td>non-Latin digits in every version</td>
+<td>see regression 2</td>
+</tr>
+<tr>
+<td>Trio</td>
+<td>entry <code>date</code> fractional before <code>d7430219f</code> (2026-09-07)</td>
+<td>fractional entry <code>date</code></td>
+<td>admitted (reproduced)</td>
+</tr>
+<tr>
+<td>xdripswift</td>
+<td>before 2.6.1 (2019-08-13): local <code>+HHMM</code>, no POSIX locale</td>
+<td>offset present</td>
+<td>accepted</td>
+</tr>
+<tr>
+<td>nightguard</td>
+<td>V3.6.0–V3.8.x: <code>…Z</code> from a DateFormatter with a manual shift; before V4.2.0: v1 only, <code>mills</code> a number, some bodies without <code>created_at</code></td>
+<td>all accepted; before V4.2.0 an unescaped <code>reason</code> could already make invalid JSON</td>
+<td>unchanged</td>
+</tr>
+<tr>
+<td>NightscoutKit, tconnectsync</td>
+<td>clone history starts 2023-09 and 2025-12 respectively</td>
+<td>older formats not visible</td>
+<td>unverified</td>
+</tr>
+<tr>
+<td>oref0 <code>mm-format-ns-glucose</code></td>
+<td>before <code>5cb8f922</code> (2019-02-27) <code>date</code> honoured the offset; after it, wall time is read as UTC</td>
+<td>see regression 6</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="clients-known-to-write-to-nightscout-without-source-here-unverified">Clients known to write to Nightscout without source here (unverified)<a class="headerlink" href="#clients-known-to-write-to-nightscout-without-source-here-unverified" title="Permanent link">&para;</a></h2>
+<p>Spike (iOS, discontinued), Juggluco, Diabox, Gluroo, Sugarmate, the Medtronic 600-series Android
+uploader, Glimp, IFTTT/Shortcuts/home scripts, and Tidepool-adjacent import tools. None was read, and
+nothing in this repository gives their populations. Each is exposed only if it sends:</p>
+<ul>
+<li>a time without an offset;</li>
+<li>non-ASCII digits;</li>
+<li><code>null</code> or <code>''</code> in <code>created_at</code>;</li>
+<li>an epoch number in a time field;</li>
+<li>a non-decimal number text;</li>
+<li>an entry whose <code>date</code> and <code>dateString</code> disagree by 1 s or more.</li>
+</ul>
+<h2 id="recommended-actions">Recommended actions<a class="headerlink" href="#recommended-actions" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Release notes</strong> (<code>release-notes.md</code> §"Some uploads are now refused…"; a draft text change for
+   the release owner, not applied here):</li>
+<li>Say that the <strong>built-in</strong> connector (<code>CONNECT_SOURCE</code>) is not affected, and that the
+     <strong>standalone</strong> nightscout-connect run outside Nightscout is. The current text says the
+     pass-through connector source may be refused, which holds only for the sidecar (reproduced).</li>
+<li>Add a named case: "<strong>xDrip+ on a phone set to a language that writes dates in non-Latin digits
+     (for example Persian or Arabic) may have its insulin and carb entries refused.</strong>" Add it only
+     after item 3 confirms it on Android.</li>
+<li>Keep the home-scripts warning. It describes the largest unmeasured population.</li>
+<li><strong>A lenient path is worth deciding together with BF-264.</strong> Two transfer leniencies already exist
+   in <code>normalize({transfer:true})</code>: an epoch number in a time field, and a fractional entry <code>date</code>.
+   The open question is whether v1 creates should also read a time without an offset as UTC, which
+   is 15.0.9's behaviour.</li>
+<li><strong>In favour:</strong> it removes regressions 1, 4, 5 and 6 back to their 15.0.9 behaviour.</li>
+<li><strong>Against:</strong> it keeps the silent wrong-time cases. That is a maintainer decision.</li>
+<li><strong>Non-ASCII digits:</strong> a separate narrow option is to transliterate Unicode decimal digits (<code>\p{Nd}</code>) to ASCII
+     before parsing. That would restore xDrip+ with the correct time, where 15.0.9 used the receive
+     time.</li>
+<li><strong>Confirm the xDrip+ case on Android.</strong> Run an emulator or device with fa-IR or ar-EG, upload one
+   treatment to a scratch 16 site, and capture the PUT body. If confirmed, file it upstream with
+   xDrip+ (<code>Locale.US</code> in <code>DateUtil.toISOString</code>) as well.</li>
+<li><strong>Fix the wording of F2.</strong> The v1 treatments Warning still blames <code>WRITE_VALIDATION</code> for
+   clinical-field refusals (reproduced again here: <code>replay-ios-js.txt</code>, every treatments 400).</li>
+<li><strong>Corpus additions made:</strong></li>
+<li><strong>Totals:</strong> 25 clients and 120 use records (was 18 and 96).</li>
+<li><strong>New clients:</strong> DiaBLE, minimed-connect, share2nightscout-bridge, nightscout-librelink-up,
+     glooko-nightscout-eu, openaps and Nocturne. cgmsim-lib was given a pin.</li>
+<li><strong>New time-form records:</strong> 24, each naming the offset form (Z with or without ms, <code>+HHMM</code>,
+     <code>+HH:MM</code>, a space separator, naive, a 7-digit fraction, or default-locale digits).</li>
+<li><strong>Still not covered:</strong> LoopCaregiver's fork, CareLink's real <code>dateTime</code> form, and the openaps
+     <code>rezone</code> output.</li>
+<li><strong>In-process connector parity (low, for the maintainer).</strong></li>
+<li><strong>Behaviour:</strong> the bundled connector stores entry <code>sgv</code> numeric text as text, while v1, v3 and
+     the socket convert it (reproduced).</li>
+<li><strong>Who notices:</strong> only strict readers. Those readers already tolerated it on 15.0.9.</li>
+</ol>
+<h2 id="gate-and-clean-up-record">Gate and clean-up record<a class="headerlink" href="#gate-and-clean-up-record" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>make client-corpus-check</code> (repository) gives:
+  <code>FAIL README.md summary is stale: run with --update-readme</code> /
+  <code>FAIL: 25 clients, 120 uses, 287 evidence items</code>.</li>
+<li>The only failure is the generated summary block in <code>conformance/client-corpus/README.md</code>. This
+    lane was told not to edit that file.</li>
+<li>On a scratch copy with the summary regenerated, <code>validate.py</code> gave
+    <code>OK: 25 clients, 120 uses, 287 evidence items</code>.</li>
+<li>On the same copy, <code>--verify</code> against the clones gave
+    <code>OK: … (verified against pinned commits)</code>.</li>
+<li>Whoever owns the README must run <code>python3 tools/client-corpus/validate.py --update-readme</code>.</li>
+<li><strong>Environment:</strong></li>
+<li>container <code>rc16clients-mongo</code>, <code>mongo:7.0</code> with <code>--ulimit nofile=64000:64000</code>, server version
+    read as <strong>7.0.50</strong>;</li>
+<li>worktrees <code>rc16clients-rc</code> (8921ebaa2) and <code>rc16clients-v1509</code> (v15.0.9), each with <code>npm ci</code> and
+    <code>npm run bundle</code>;</li>
+<li>servers on 127.0.0.1:18771, 18772 and 18773 (the in-process connector).</li>
+</ul>
+<p>All were removed after the run. Kept: the scripts, inputs and outputs in the artifacts directory.
+  To re-run <code>replay.js</code>, recreate the <code>rc16clients-rc</code> worktree with <code>node_modules</code> (socket.io-client
+  is loaded from it).</p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.indexes", "navigation.prune", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+  
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  
+
+  </body>
+</html>

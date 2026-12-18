@@ -2539,7 +2539,7 @@
 
 
 <h1 id="client-corpus">Client corpus<a class="headerlink" href="#client-corpus" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-18 at <code>7949d9c0e</code>.</em></p>
+<p><em>Living document, last changed 2026-12-18 at <code>7177f9669</code>.</em></p>
 <p>What Nightscout clients send and rely on, one record per client, collection and use, each with
 source <code>file:line</code> at a pinned commit. It is the reference named by the
 <a href="../../docs/30-design/tenancy/multitenancy-decisions.html#client-corpus-reference">client-corpus-reference</a>
@@ -2650,7 +2650,7 @@ the corpus adds it here with file and line, then matches it.</p>
 <h2 id="summary-generated">Summary (generated)<a class="headerlink" href="#summary-generated" title="Permanent link">&para;</a></h2>
 <!-- BEGIN GENERATED SUMMARY -->
 
-<p>18 clients (5 census-only), 96 use records.</p>
+<p>25 clients (4 census-only), 120 use records.</p>
 <h3 id="filtered-fields-and-operators-by-collection">Filtered fields and operators, by collection<a class="headerlink" href="#filtered-fields-and-operators-by-collection" title="Permanent link">&para;</a></h3>
 <p><strong>activity</strong></p>
 <table>
@@ -2943,8 +2943,18 @@ the corpus adds it here with file and line, then matches it.</p>
 </tr>
 <tr>
 <td>devicestatus</td>
+<td>oref0</td>
+<td><code>(openaps, pump, uploader)</code></td>
+</tr>
+<tr>
+<td>devicestatus</td>
 <td>trio</td>
 <td><code>openaps</code>, <code>pump</code>, <code>uploader</code></td>
+</tr>
+<tr>
+<td>profile</td>
+<td>androidaps</td>
+<td><code>(store)</code></td>
 </tr>
 <tr>
 <td>profile</td>
@@ -2970,6 +2980,11 @@ the corpus adds it here with file and line, then matches it.</p>
 <td>treatments</td>
 <td>androidaps</td>
 <td><code>icfg</code></td>
+</tr>
+<tr>
+<td>treatments</td>
+<td>cgmsim-lib</td>
+<td><code>(isf)</code></td>
 </tr>
 <tr>
 <td>treatments</td>

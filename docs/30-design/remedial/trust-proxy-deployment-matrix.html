@@ -4753,7 +4753,7 @@
 
 
 <h1 id="trust_proxy-deployment-matrix"><code>TRUST_PROXY</code> deployment matrix<a class="headerlink" href="#trust_proxy-deployment-matrix" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-18 at <code>40704f6f5</code>.</em></p>
+<p><em>Living document, last changed 2026-12-18 at <code>44123373d</code>.</em></p>
 <p><em>Contributor-facing. Living document; status dated 2026-10-02. Code anchors: §1 and the self-hosted rows
 were reproduced on <code>bf2/auth-delay-dev-order</code> at <code>f6f361b1</code> (<code>lib/server/client-ip.js</code>,
 <code>lib/authorization/delaylist.js</code>, <code>lib/authorization/index.js</code> <code>resolve()</code>), the fix branch for
@@ -5127,6 +5127,130 @@ Where sources conflict the table says so and does not choose.</p>
 </tr>
 </tbody>
 </table>
+<h3 id="3a-under-the-160x-proposal-private-client-header-research-2026-12-18">3a. Under the 16.0.x proposal (<code>private</code>, client header), research 2026-12-18<a class="headerlink" href="#3a-under-the-160x-proposal-private-client-header-research-2026-12-18" title="Permanent link">&para;</a></h3>
+<p>Vendor pages read on 2026-12-18; nothing was run against a live platform. Labels: <strong>doc</strong> = the vendor's own
+page, <strong>comm</strong> = forum or third-party report, <strong>inf</strong> = inferred, <strong>unk</strong> = unknown. "Overwrite" is the
+client header's safety condition: the platform replaces a copy the caller sent.</p>
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Router connects from</th>
+<th>Client header, overwrite</th>
+<th>Under the proposal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Heroku (Common Runtime, Private Spaces)</td>
+<td>unk</td>
+<td>none</td>
+<td><code>1</code> (append is doc); <code>private</code> unk until measured</td>
+</tr>
+<tr>
+<td>Render</td>
+<td>unk</td>
+<td>none</td>
+<td><code>3</code> verify, or a list; <code>private</code> alone fails (inf: a public Cloudflare entry precedes Render's)</td>
+</tr>
+<tr>
+<td>Railway</td>
+<td>100.64/10 (comm); not stable</td>
+<td><code>X-Real-IP</code>, overwritten at the edge (comm, 2026-09-29)</td>
+<td><code>private</code> + <code>X-Real-IP</code> after the check; services in the same project can reach the port directly and send their own headers (comm)</td>
+</tr>
+<tr>
+<td>Fly.io</td>
+<td>unk (6PN ULA, comm)</td>
+<td><code>Fly-Client-IP</code>; overwrite not doc</td>
+<td><code>2</code> (doc: the rightmost entry is the app's own public Fly address), or <code>private</code> + <code>Fly-Client-IP</code> after the check; <code>private</code> alone collapses</td>
+</tr>
+<tr>
+<td>Koyeb</td>
+<td>unk</td>
+<td>none</td>
+<td><code>1</code> (doc)</td>
+</tr>
+<tr>
+<td>Northflank</td>
+<td>unk</td>
+<td><code>X-Envoy-External-Address</code>, <strong>overwrite doc</strong> for public requests only</td>
+<td><code>private</code> + that header once the router address is known; else <code>1</code> verify</td>
+</tr>
+<tr>
+<td>DO App Platform</td>
+<td>unk</td>
+<td><code>do-connecting-ip</code>; overwrite not doc</td>
+<td><code>private</code> + <code>do-connecting-ip</code> after the check; no reliable value without the header</td>
+</tr>
+<tr>
+<td>DO Load Balancer / DOKS</td>
+<td>VPC address, <strong>or the Droplet's public address when its private interface is disabled</strong> (doc)</td>
+<td>none</td>
+<td>§4; <code>private</code> only with the private interface on</td>
+</tr>
+<tr>
+<td>Azure App Service</td>
+<td>169.254/16 (comm)</td>
+<td><code>X-Client-IP</code> reported; overwrite unk</td>
+<td><code>1</code>, or <code>private</code> (link-local is included)</td>
+</tr>
+<tr>
+<td>Azure Container Apps</td>
+<td>unk</td>
+<td>none; XFF appended, "only the rightmost IP is provided" (doc)</td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td>Cloud Run (run.app)</td>
+<td>unk ("internal", comm)</td>
+<td>none</td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td>AWS ALB</td>
+<td>private (doc)</td>
+<td>none</td>
+<td><code>private</code> or <code>1</code> with the default <code>append</code> mode; neither with <code>preserve</code></td>
+</tr>
+<tr>
+<td>AWS App Runner</td>
+<td>unk</td>
+<td>none</td>
+<td><code>1</code> verify</td>
+</tr>
+<tr>
+<td>Cloudflare proxy, public origin</td>
+<td><strong>public</strong>, published ranges (doc)</td>
+<td><code>CF-Connecting-IP</code>; overwrite not stated</td>
+<td>Cloudflare's published ranges as the list + <code>CF-Connecting-IP</code> after the check; <code>private</code> alone collapses, and the header is never read from an untrusted peer</td>
+</tr>
+<tr>
+<td>Cloudflare Tunnel</td>
+<td>local (inf)</td>
+<td><code>CF-Connecting-IP</code></td>
+<td><code>private</code> (inf)</td>
+</tr>
+<tr>
+<td>Tailscale Funnel / Serve</td>
+<td>local (doc: backend on 127.0.0.1)</td>
+<td>none</td>
+<td>verify; the tailnet (100.64/10) is inside <code>private</code></td>
+</tr>
+<tr>
+<td>Kubernetes ingress behind a cloud LB</td>
+<td>pod address, private (inf)</td>
+<td>none</td>
+<td><code>private</code> if the ingress sees real clients; every pod in the cluster is then trusted</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Corrections to the §3 table</strong> (not yet applied row by row): Railway's latest report is <em>overwrite</em>, not
+append; Fly's two hops are now vendor-documented (the rightmost entry is the app's address); the Heroku
+Private Spaces "stable router IPs" wording is about outbound traffic; Cloud Run's append is community, not
+documented; DO App Platform's header is not yet known to be overwritten; the DO LB row omits the
+public-address case; Azure Container Apps, AWS ALB, App Runner and Tailscale have no rows, and Northflank's
+header is missing.</p>
 <h2 id="4-digitalocean-load-balancer-and-doks">4. DigitalOcean Load Balancer and DOKS<a class="headerlink" href="#4-digitalocean-load-balancer-and-doks" title="Permanent link">&para;</a></h2>
 <p>Sources: <a href="https://docs.digitalocean.com/products/kubernetes/how-to/configure-load-balancers/">DOKS load balancer settings</a>,
 <a href="https://docs.digitalocean.com/products/networking/load-balancers/details/features/">LB features</a>,
@@ -5604,6 +5728,58 @@ per-vendor code.</p>
 </ul>
 <p>Each needs the matrix's one-request check on the platforms it is recommended for before a row moves from
 "verify" to a stated value.</p>
+<p><strong>What <code>private</code> would guarantee, and where it fails (read-derived, 2026-12-18; lab pending).</strong></p>
+<ul>
+<li><em>Holds:</em> a caller on the public internet can never choose its address. Nightscout believes a
+  forwarded chain only from a private peer, and the right-to-left walk stops at the first public entry.
+  That entry is the one the last trusted proxy wrote. Unset (legacy) believes any caller's chain. No hop
+  count is needed: one, two or three private hops resolve the same way.</li>
+<li><em>Fails safe, costs availability:</em> if the proxy connects from a public address (Cloudflare to a public
+  origin, possibly some managed routers), nothing is trusted. Every client then resolves to the proxy's
+  address, and one guesser's failed-login delay is shared by every client. That is the bystander effect
+  <code>false</code> has today. Fix with an address list, or with the client header if the platform sets one.</li>
+<li><em>Weaker than a stated boundary:</em> every host on the private network is trusted. A co-tenant pod in a
+  shared Kubernetes cluster, or a dyno on a shared PaaS network, if it can reach the site directly, can
+  forge its chain. On a home LAN the caller's own private address is skipped and the leftmost,
+  caller-written entry is used: a LAN caller can pick an address. Both are inside the network's trust
+  zone, but neither is a property Nightscout can verify.</li>
+<li><em>Not caught:</em> a platform whose router sits at a private address but writes <code>X-Forwarded-For</code> with its
+  own address rather than the client's (DO App Platform, per its support doc). The result is the same
+  collapse; the client header is the fix.</li>
+<li><em>Ranges (maintainer, 2026-12-18):</em> link-local (169.254/16, fe80::/10) and carrier-grade NAT (100.64/10)
+  count as private: the internet does not route to them, and Azure App Service and Railway connect from
+  them. A Tailscale caller is then inside the trust zone, as a LAN caller is.</li>
+</ul>
+<p><strong>As a default.</strong> Against the legacy default, <code>private</code> removes spoofing from the internet. Its regressions
+are availability ones (collapse behind a public proxy or a self-writing router), not exposure ones. The
+release policy still applies: defaults keep working. So <code>private</code> ships opt-in in 16.0.x, with a notice,
+logged once per process, when unset would resolve an address that <code>private</code> would not. It becomes the
+default in 17 with <code>legacy</code> as the escape hatch, once the notices from real sites say how many would
+collapse.</p>
+<p><strong>The client header's own condition.</strong> <code>TRUST_PROXY_CLIENT_HEADER</code> is safe only where the platform
+<em>overwrites</em> the header on every request. A platform that passes a caller's copy through lets callers
+choose their address. With <code>TRUST_PROXY</code> unset, setting the header implies <code>private</code>, so the legacy mode, which
+trusts every peer, is never used with it (maintainer, 2026-12-18). With <code>false</code> or an invalid name it is ignored
+with a warning, and Nightscout still starts. Each platform row names the header only after a one-request check: send a forged header and
+see that it is replaced.</p>
+<p><strong>Decisions (maintainer, 2026-12-18).</strong> One keyword, <code>private</code>; no <code>internal</code> synonym. Multitenant roles
+accept <code>private</code> and carry <code>TRUST_PROXY_CLIENT_HEADER</code> to tenants, as they carry <code>TRUST_PROXY</code> (behind several
+proxies the edge sets the header and the inner proxies pass it on). A port on the header's value is stripped,
+as on <code>X-Forwarded-For</code> entries. <code>false</code> stays the setting for a process nothing sits in front of.</p>
+<p><strong>Fixed, on #9016's branch (for 16.0.0, maintainer 2026-12-18).</strong> Built on <code>claude/trust-proxy-private-20261218</code>
+(<code>f9c75025d</code>, <code>cae061222</code>, <code>cea642043</code>) and merged into <code>claude/one-process-per-site-20261218</code> as <code>e3420c91a</code>, with
+the README, CHANGELOG, upgrade guide and the proxy guide's platform table. The proxy-trust lab, with clients on 203.0.113.0/24 standing in
+for the internet (HTTP only), <strong>reproduced</strong> every prediction above:</p>
+<ul>
+<li>A forged chain was not believed through nginx append and replace, two hops, Caddy, Traefik, HAProxy or the
+  PROXY-protocol chain, nor from a direct public caller.</li>
+<li>A public proxy collapsed every client to its address, and <code>private,&lt;proxy&gt;</code> fixed it. A router writing its
+  own private address collapsed too, and the client header fixed it.</li>
+<li>A LAN caller and a sibling container chose their own address. So did a client header the proxy passed
+  through, and one a sibling sent directly.</li>
+</ul>
+<p>Results and the handoff are local, under <code>/mnt/data/nightscout-workspace/artifacts/</code>
+(<code>trust-proxy-private-20261218/</code>, <code>handoffs/HANDOFF-trust-proxy-private-20261218.md</code>).</p>
 <h2 id="7-lab-coverage">7. Lab coverage<a class="headerlink" href="#7-lab-coverage" title="Permanent link">&para;</a></h2>
 <p>Measured 2026-09-24 (<a href="../../../tools/lab/proxy-trust/index.html">lab README</a>, results in
 <code>tools/lab/proxy-trust/results/</code>):</p>
