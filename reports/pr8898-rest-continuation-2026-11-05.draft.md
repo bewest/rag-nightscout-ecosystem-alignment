@@ -59,7 +59,7 @@ must cover this continuation after maintainer publication.
 
 ## Companion records
 
-- [Delivery dashboard](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/main/docs/30-design/tenancy/multitenant-delivery-dashboard.md)
+- [Delivery dashboard](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/main/docs/archive/tenancy/multitenant-delivery-dashboard-2026-11-10.md)
 - [REST delivery plan](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/main/docs/30-design/tenancy/multitenant-rest-api-delivery-plan-2026-11-04.md)
 - [Release integration record](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/main/docs/30-design/remedial/rc-16.0.0-integration-record.md)
 

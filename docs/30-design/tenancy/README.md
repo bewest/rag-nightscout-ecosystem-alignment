@@ -13,7 +13,6 @@ The [component contracts](contracts.md) own the rules in force. Use the [decisio
 | What is integrated, what is still open, and what runs next? | [Programme status](../../00-overview/PROGRAMME-STATUS.md) for the current candidate and sequence. The [work queue](../../../queue/QUEUE.md) records each item’s claim, gates and blockers. |
 | How does a change reach a measured candidate? | [C7 round process](contracts.md#c7-round-process) for scoped effect tests, review and integrated qualification. [Dated coordinator rulings](execution-log.md) record adjustments for individual rounds. |
 | What closes a milestone or qualifies a deployment? | [C7(11)](contracts.md#c7-round-process) for the design exit (ratified 2026-12-15) and [C7(12)](contracts.md#c7-round-process) for the cut series, equivalence and its requalification; the [cut plan](cut-plan.md#the-series-as-opened) maps slices to PRs. [Production critical path](production-critical-path.md#what-blocks-the-path-and-what-closes-it) for the evidence needed for a selected deployment and recovery envelope. |
-| What did the November delivery plans cover? | [Generated milestone ledger](multitenant-delivery-dashboard.md) for source-dated claims and acceptance. [November 6 batching plan](multitenant-integration-batching-plan-2026-11-06.md) and [November 10 M5/M6 decision index](m5-m6-decision-list.md) for their original scopes. |
 
 ## Decisions and contracts
 
@@ -25,6 +24,7 @@ The [component contracts](contracts.md) own the rules in force. Use the [decisio
 | [Cut plan](cut-plan.md) | The PR series from the pile to `official/dev`: inventory, slices, decisions M-1..M-9, and the series as opened. |
 | [Owner authority](owner-authority.md) | Owner, root (`API_SECRET`) and admin-tool authority, token verification, shared optional OIDC and management lifetimes. |
 | [Tenant admission and activity](tenant-admission-and-activity.md) | The REST component boundary, restore-aware APIs and the adopted pause/suspend activity policy with its acceptance criteria. |
+| [M5/M6 decision index](m5-m6-decision-list.md) | The November 10 M5/M6 decision round and what each question became. |
 | [Durable event contract](durable-event-delivery-contract-2026-11-06.md#11-maintainer-acceptance-and-experiments) | B7 consumer, checkpoint and recovery rules and the experiment contract. |
 | [Write contract §9](write-contract-spec-2026-10-07.md#9-current-shared-intent-and-backend-capabilities-2026-11-05) | November 5 write-intent reference and its earlier baseline. |
 | [Storage seam §11](nightscout-storage-seam-interface-2026-09-14.md#11-current-admitted-ports-and-independent-scopes-2026-11-05) | November 5 port inventory and its earlier seam census. |
@@ -39,8 +39,6 @@ The [component contracts](contracts.md) own the rules in force. Use the [decisio
 | [Private API composition and scaling plan](selectable-endpoints-and-api-scaling-plan.md) | Private listener addressing, role boundaries and the retained November 10 transport evidence. |
 | [Realtime sharding plan](realtime-sharding-plan.md) | Static hash ownership, reconnect behavior and the retained fixed-roster move evidence. |
 | [Evaluator/realtime communication](evaluator-realtime-communication.md) | Writer-owned pending work, evaluator completion, raw storage events, browser frames and notification handoff. |
-| [Evaluator scaling options](../../archive/tenancy/evaluator-scaling-options-2026-11-19.md) | November scaling experiments and the decisions that selected more slices and cheaper cycles. |
-| [Storage layout proposal](../../archive/tenancy/storage-layout-proposal-2026-11-23.md) | November 23–24 comparison of typed storage and tenant-hour alternatives on its named builds. |
 | [Writer-driven refactor ledger](writer-driven-refactor-ledger-2026-11-20.md) | S4 join contents, pgstream retirement inventory and deferred refactors. |
 | [SQL and migration architecture](sql-and-migration-architecture.md) | Table families, RLS and grants, tenant clock/order, migrations and restore inclusion. |
 | [Counter and restore options](counter-and-restore-options.md) | Clinical time, history stamps, resend ordering, evaluator progress and recovery. |
@@ -63,10 +61,8 @@ heads and "next" statements describe the original dispatch. Current runs and lan
 
 | Document | Retained for |
 |---|---|
-| [REST delivery plan](../../archive/tenancy/multitenant-rest-api-delivery-plan-2026-11-04.md) | Route/domain coverage and handler reuse. |
 | [Architecture seams plan](architecture-seams-execution-plan-2026-11-05.md) | Port composition, consolidation and caller-policy distinctions (`ARCH-*` items). |
 | [Derived output boundary](derived-output-boundary-2026-11-07.md) | Output-publication ownership for `ARCH-DERIVED-FRAME`. |
-| [M4 client dispatch](../../archive/tenancy/m4-client-binary-lab-packet-2026-11-06.md) | Lab hypotheses for the pinned-client campaign; the campaign record owns results. |
 
 ## Earlier analyses cited by platform specifications and gates
 
@@ -85,4 +81,5 @@ roadmap or the decision reference. When a document here is superseded, follow
 [document control](../../00-overview/DOCUMENT-CONTROL.md#35-changing-a-document):
 move it to the archive with a retention note and an index row, and repoint every
 inbound link. Correspondence drafts belong to their owning session and are
-outside this index.
+outside this index. Superseded plans, proposals, snapshots and drafts are indexed in the
+[tenancy archive](../../archive/tenancy/README.md).

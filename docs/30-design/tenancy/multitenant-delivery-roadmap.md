@@ -8,7 +8,7 @@
 |---|---|
 | What is being qualified now, and what follows it? | [Programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons) identifies the candidate and sequence. The [queue](../../../queue/work-queue.yaml) owns individual claims and prerequisites. Use `make queue-status` for measured gate results. |
 | How do changes reach a candidate? | [C7(1–4,7)](contracts.md#c7-round-process) defines lane ownership, integration, testing and when to seek a ruling. Each lane runs affected tests. A lane that predicts a cost reduction measures that quantity on the workload that exposed it and checks output equivalence where behavior could change. One integrator joins the changes for one full suite and campaign at the freeze. The [execution log](execution-log.md) records round-specific review and sequencing rulings. |
-| What counts as completion? | The [milestone criteria](#milestones-and-continuous-integration) define the scope. A promotion records a verdict against each applicable criterion on the named candidate. The [dashboard](multitenant-delivery-dashboard.md) retains dated promotions and their evidence. [Production admission](production-critical-path.md) also requires qualification of the intended deployment and workload under [C5](contracts.md#c5-capacity-latency). |
+| What counts as completion? | The [milestone criteria](#milestones-and-continuous-integration) define the scope. A promotion records a verdict against each applicable criterion on the named candidate. The [dashboard](../../archive/tenancy/multitenant-delivery-dashboard-2026-11-10.md) retains dated promotions and their evidence. [Production admission](production-critical-path.md) also requires qualification of the intended deployment and workload under [C5](contracts.md#c5-capacity-latency). |
 
 <a id="current-implementation-and-remaining-qualification"></a>
 ## Implementation and qualification
@@ -125,8 +125,8 @@ and native acceptance remain UNMEASURED.
 [R72](../remedial/rc-16.0.0-integration-record.md#r72---admitted-entries-and-owner-configuration-completion-batch-2026-11-06)
 records M0–M4; R73 records functional M5. The later
 [operation-window family](../../../reports/tenancy/operation-window-acceptance-2026-11-07/README.md)
-records restore/restart and packaged reference acceptance; the [dashboard](multitenant-delivery-dashboard.md)
-displays dated milestone claims. The [November batching plan](multitenant-integration-batching-plan-2026-11-06.md#5-current-completion-schedule-adopted-2026-11-06) shows how these milestones were grouped for delivery. The criteria below retain their adopted scope.
+records restore/restart and packaged reference acceptance; the [execution log](execution-log.md)
+records dated milestone claims. The [November batching plan](../../archive/tenancy/multitenant-integration-batching-plan-2026-11-06.md#5-current-completion-schedule-adopted-2026-11-06) shows how these milestones were grouped for delivery. The criteria below retain their adopted scope.
 
 The [release promotion decisions](multitenancy-decisions.md#multitenant-promotion-bars-2026-11-06)
 fix the scope of these bars. In particular, M2 is its table cell; human

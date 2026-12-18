@@ -14,7 +14,7 @@
   },
   "scope": "Current reading path, map, dashboard, topology/fault-domain explanations and decision-use boundaries; no policy adoption, application change or milestone promotion.",
   "retention": {
-    "original": "docs/30-design/tenancy/multitenant-integration-batching-plan-2026-11-06.md",
+    "original": "docs/archive/tenancy/multitenant-integration-batching-plan-2026-11-06.md",
     "archive": "docs/archive/tenancy/multitenant-integration-batching-journal-2026-11-06.md",
     "original_sha256": "231b9e033d3bca3db58742465164d2697b401e39284fcb3c1f6a4c0cfd0944d8",
     "archive_sha256": "c369fb46e61686af43b90ede06e1b9bfaa9596570e24f3d3b479b15e2676a9bd",

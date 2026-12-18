@@ -1,7 +1,7 @@
 # M5/M6: current decisions and next review
 
 *Index of the November 10 M5/M6 decision round. For later policy read [decisions in force](decisions-in-force.md). The [execution log](execution-log.md) owns subsequent results; the roadmap owns
-acceptance; the queue/dashboard own claimed work/milestone state. This index
+acceptance; the queue owns claimed work and the execution log the recorded milestone claims. This index
 records no new application measurement or promotion.*
 
 <a id="execute-now"></a>
@@ -38,7 +38,7 @@ single-site provisioning work (M6b) have joined acceptance records
 [M6b](../../../reports/tenancy/m6b-join-2026-11-10/b70ad83f-acceptance/README.md));
 publication state and the remaining boundaries are in the
 [release contents](../../../releases/cgm-remote-monitor-16.0.0/contents.md). The
-[completion schedule](multitenant-integration-batching-plan-2026-11-06.md#5-current-completion-schedule-adopted-2026-11-06)
+[completion schedule](../../archive/tenancy/multitenant-integration-batching-plan-2026-11-06.md#5-current-completion-schedule-adopted-2026-11-06)
 owns assignments; the [roadmap acceptance families](multitenant-delivery-roadmap.md#m5m6-acceptance-families)
 own observable completion. Prefer a minimal working base with explicit later
 enhancements; that preference grants no production permission or criterion waiver.

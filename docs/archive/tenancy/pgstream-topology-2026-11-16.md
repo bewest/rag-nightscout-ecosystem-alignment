@@ -106,9 +106,9 @@ the exact instance endpoints needed for maintenance are also different identitie
 
 ### Current stream runtime
 
-![Current stream runtime](../../30-design/tenancy/diagrams/current-stream-runtime-topology.svg)
+![Current stream runtime](diagrams/current-stream-runtime-topology.svg)
 
-[PNG preview](../../30-design/tenancy/diagrams/current-stream-runtime-topology.png) · [SVG source](../../30-design/tenancy/diagrams/current-stream-runtime-topology.svg)
+[PNG preview](diagrams/current-stream-runtime-topology.png) · [SVG source](diagrams/current-stream-runtime-topology.svg)
 
 The [communication contract](pgstream-communication-2026-11-16.md) owns accepted
 cohorts, bounded clinical state, completed output/checkpoint and independent raw
@@ -120,9 +120,9 @@ has separate functional qualification; matched operating evidence remains separa
 
 ### Historical accepted one-host reference
 
-![Historical accepted one-host reference](../../30-design/tenancy/diagrams/accepted-one-host-topology.svg)
+![Historical accepted one-host reference](diagrams/accepted-one-host-topology.svg)
 
-[PNG preview](../../30-design/tenancy/diagrams/accepted-one-host-topology.png) · [SVG source](../../30-design/tenancy/diagrams/accepted-one-host-topology.svg)
+[PNG preview](diagrams/accepted-one-host-topology.png) · [SVG source](diagrams/accepted-one-host-topology.svg)
 
 The [ed2 cold Compose record](../../../reports/tenancy/operation-window-acceptance-2026-11-07/ed2-cold-accepted.json)
 measures synthetic UI/socket/ordinary restore; the
@@ -133,9 +133,9 @@ OIDC, network transport, scaling or production measurements.
 
 ### Private API composition: one internal listener per role
 
-![Private API composition, one internal listener per role](../../30-design/tenancy/diagrams/current-internal-api-topology.svg)
+![Private API composition, one internal listener per role](diagrams/current-internal-api-topology.svg)
 
-[PNG preview](../../30-design/tenancy/diagrams/current-internal-api-topology.png) · [SVG source](../../30-design/tenancy/diagrams/current-internal-api-topology.svg)
+[PNG preview](diagrams/current-internal-api-topology.png) · [SVG source](diagrams/current-internal-api-topology.svg)
 
 The plate illustrates the [adopted listener composition](../../30-design/tenancy/multitenancy-decisions.md#internal-listener-ory-pattern).
 In this composition, each process that serves private contracts has one private listener.
@@ -179,9 +179,9 @@ read-derived; its latency, load and failure effects need measurement.
 <a id="proposed-fixed-roster-api-scale-target"></a>
 ### Fixed-roster API-scale placement example
 
-![Proposed fixed-roster API scale target](../../30-design/tenancy/diagrams/proposed-fixed-roster-network-topology.svg)
+![Proposed fixed-roster API scale target](diagrams/proposed-fixed-roster-network-topology.svg)
 
-[PNG preview](../../30-design/tenancy/diagrams/proposed-fixed-roster-network-topology.png) · [SVG source](../../30-design/tenancy/diagrams/proposed-fixed-roster-network-topology.svg)
+[PNG preview](diagrams/proposed-fixed-roster-network-topology.png) · [SVG source](diagrams/proposed-fixed-roster-network-topology.svg)
 
 Bind public, management and private interfaces separately.
 Each process that serves private contracts has one `serve.internal` listener under the

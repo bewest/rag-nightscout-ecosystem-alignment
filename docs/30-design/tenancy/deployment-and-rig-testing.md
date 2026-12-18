@@ -11,7 +11,7 @@ Architecture/evidence grooming: 2026-11-08; no new runtime campaign was run.
 This document implements
 the documentation scope of MT-DOC-DEPLOY; current claims live in the
 [work queue](../../../queue/work-queue.yaml) and
-[delivery dashboard](multitenant-delivery-dashboard.md).*
+[execution log](execution-log.md).*
 
 ## Choose the experiment
 

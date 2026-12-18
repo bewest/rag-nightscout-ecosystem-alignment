@@ -1,7 +1,7 @@
 # M4 existing-client surface: client-binary lab packet
 
 *Contributor-facing dispatch packet, 2026-11-06. Batch B6 of the
-[integration batching plan](../../30-design/tenancy/multitenant-integration-batching-plan-2026-11-06.md).
+[integration batching plan](multitenant-integration-batching-plan-2026-11-06.md).
 **Read-derived throughout:** every statement below comes from reading files in this
 repository and the cumulative cgm-remote-monitor worktree; no test was run, no service
 was started, no client was executed. Every prediction is a hypothesis for the lab to
@@ -22,7 +22,7 @@ to this repository. `file:line` cites the lines actually read.
 The [roadmap §4](../../30-design/tenancy/multitenant-delivery-roadmap.md) criterion for M4: *v1 and v3
 uploader/follower shapes exercised on pinned versions; no coordinated app upgrade
 requirement; tenant-local identity and correct batch/retry/refusal semantics.* The
-[dashboard](../../30-design/tenancy/multitenant-delivery-dashboard.md) adds: *actual client execution distinguished
+[dashboard](multitenant-delivery-dashboard-2026-11-10.md) adds: *actual client execution distinguished
 from source-pattern replay*, with M4 `blocked` on M3.
 
 Today's client evidence is **source-pinned synthetic replay**, not client execution:

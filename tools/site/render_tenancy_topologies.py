@@ -13,7 +13,7 @@ import sys
 import textwrap
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / 'docs/30-design/tenancy/diagrams'
+OUT = ROOT / 'docs/archive/tenancy/diagrams'
 W = 1600
 INK = '#203248'
 MUTED = '#52647a'

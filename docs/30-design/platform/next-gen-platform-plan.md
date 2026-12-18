@@ -125,7 +125,7 @@ The forward constraints are two mature backends behind one interface (D2–D4), 
 ## 3. The map
 
 For multitenant status and sequencing, use the
-[multitenant delivery dashboard](../tenancy/multitenant-delivery-dashboard.md).
+[multitenant execution log](../tenancy/execution-log.md).
 It owns M0-M6 prerequisites, parallel lanes, bounded slices and current
 acceptance. The [roadmap](../tenancy/multitenant-delivery-roadmap.md)
 defines milestone criteria and boundaries. The integration record and named reports
@@ -219,8 +219,8 @@ S0, S1, S2 and S5 need no storage work and are one single-tenant PR, draft [#885
 
 The dependency map shows selected work items and their bounded component state.
 Its blocked markers preserve unmet acceptance prerequisites even where a useful
-preview already passes. The [M0–M6 dashboard](../tenancy/multitenant-delivery-dashboard.md)
-is authoritative for milestone gates; accepted slices are not completion percentages.
+preview already passes. The [execution log](../tenancy/execution-log.md)
+records milestone gates; accepted slices are not completion percentages.
 The adopted M2 bar is tenant-local config/versioned writes, unknown-tenant refusal,
 A's token failing on B by signature, no environment/root/key leakage, and separate
 owner/data/operator routes. R72 accepts that bounded versioned-write and

@@ -75,7 +75,7 @@ Source: `externals/work/crm-multitenant-20261102/lib/storage/postgres-entries-wr
 
 ## Multitenant Working Dashboard and Roadmap Grooming (2026-11-02)
 
-The [working dashboard](docs/30-design/tenancy/multitenant-delivery-dashboard.md)
+The [working dashboard](docs/archive/tenancy/multitenant-delivery-dashboard-2026-11-10.md)
 now separates milestone promotion from bounded slice acceptance and shows
 milestone/work dependencies, recorded parallel lanes, next gates and linked
 evidence. Queue states/prerequisites are generated directly from the manifest;

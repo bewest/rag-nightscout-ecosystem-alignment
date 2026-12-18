@@ -2270,7 +2270,7 @@ broadercontrols/performance UNMEASURED. No M0–M6/RC promotion or application p
 `tests/tiers.json` only, union; no `lib/` difference between the two clock heads).
 `official/dev` `4a482627bfdafb1fef8dcbe0ac6c484811cae563` contained; final prcheck OK,
 HEAD unchanged and clean. Local and unpushed; not published to #8898. Batch B2 of the
-[batching plan](../../30-design/tenancy/multitenant-integration-batching-plan-2026-11-06.md).
+[batching plan](multitenant-integration-batching-plan-2026-11-06.md).
 
 | Reproduced result, independently re-read from the logs with hashes | Result |
 |---|---|

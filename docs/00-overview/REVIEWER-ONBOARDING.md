@@ -30,8 +30,8 @@ identifies the recorded reviewer or decision owner.
 4. Locate the result. **Fixed** means on a branch, **merged** means in application
    `dev`, and **released** means in an operator-installable tag. A multitenant
    experiment may qualify a particular path on a local candidate. The
-   [delivery dashboard](../30-design/tenancy/multitenant-delivery-dashboard.md)
-   gives the milestone criteria.
+   [contracts](../30-design/tenancy/contracts.md)
+   give the criteria and the [execution log](../30-design/tenancy/execution-log.md) the measurements.
 
 ## Run a bounded check
 

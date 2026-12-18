@@ -1,6 +1,6 @@
 # Architecture seams and execution-profile integration
 
-*Current-use guide, 2026-11-06: Current coordination is in the [batching plan §5](multitenant-integration-batching-plan-2026-11-06.md#5-current-completion-schedule-adopted-2026-11-06) and [dashboard](multitenant-delivery-dashboard.md). This page retains the bounded seam plans and dated checkpoints; its earlier pending/dispatch statements are historical. R60 accepts the later cumulative REST batch; R55 profile remains separate.*
+*Current-use guide, 2026-11-06: Current coordination is in the [batching plan §5](../../archive/tenancy/multitenant-integration-batching-plan-2026-11-06.md#5-current-completion-schedule-adopted-2026-11-06) and [execution log](execution-log.md). This page retains the bounded seam plans and dated checkpoints; its earlier pending/dispatch statements are historical. R60 accepts the later cumulative REST batch; R55 profile remains separate.*
 
 *Contributor-facing execution plan, 2026-11-05. Authorized priority work;
 bounded R42 contract/management, R43 profile and R44 current-domain composition
@@ -10,7 +10,7 @@ live in [the work queue](../../../queue/work-queue.yaml). This plan supplements
 the [REST delivery roadmap](multitenant-delivery-roadmap.md), without
 changing release placement or promoting M0–M6. Batching and verification depth
 per acceptance stage are set by the
-[integration batching plan](multitenant-integration-batching-plan-2026-11-06.md).*
+[integration batching plan](../../archive/tenancy/multitenant-integration-batching-plan-2026-11-06.md).*
 
 ## Basis and priorities
 

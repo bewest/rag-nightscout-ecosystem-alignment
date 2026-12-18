@@ -18,13 +18,13 @@ v16's release merge list.
 
 ## Current status and parallel ownership (2026-11-06)
 
-**Use the [working dashboard](../../30-design/tenancy/multitenant-delivery-dashboard.md) for current
+**Use the [working dashboard](multitenant-delivery-dashboard-2026-11-10.md) for current
 milestone dependencies, parallel lanes, next gates and slice acceptance stages.**
 It is generated from queue claims plus dated acceptance metadata, not a live
 branch monitor. It distinguishes local acceptance, incorporation with testing
 pending, integrated acceptance and milestone promotion. Nothing is pushed or
 enabled merely because a dormant slice passes. The
-[integration batching plan](../../30-design/tenancy/multitenant-integration-batching-plan-2026-11-06.md)
+[integration batching plan](multitenant-integration-batching-plan-2026-11-06.md)
 says how lanes join one frozen cumulative head per batch, what verification runs
 at each acceptance stage, and which batches are on the critical path.
 
@@ -472,7 +472,7 @@ identity characterization, remaining REST receipts/egress, identity/index/race
 and actual clients, import/rerun/resource bounds, then M1/M2 completion and M3
 promotion review. Broaden #8891 writer/outcome replay before selecting logical
 event admission or joining shared derived frames. Durable M5/M6 acceptance and
-SQLite deferral remain unchanged. Current [dashboard](../../30-design/tenancy/multitenant-delivery-dashboard.md)
+SQLite deferral remain unchanged. Current [dashboard](multitenant-delivery-dashboard-2026-11-10.md)
 and the R42/R43 records supersede the delivered dispatch instructions below.
 
 ### Accepted subject administration and compatibility continuation (2026-11-05)
@@ -2408,10 +2408,10 @@ The first dormant replay implementation and recovery experiments proceed under
 that approval. Dormant owner-ceiling readers and populated PostgreSQL recovery
 labs also proceed on separate branches; their source tests are not runtime
 acceptance or activation. M5/M6 remain open. Work continues in larger completion
-packages under the [batching plan](../../30-design/tenancy/multitenant-integration-batching-plan-2026-11-06.md#5-current-completion-schedule-adopted-2026-11-06).
+packages under the [batching plan](multitenant-integration-batching-plan-2026-11-06.md#5-current-completion-schedule-adopted-2026-11-06).
 
 Programme figures live in R60 and its linked immutable captures. Current milestone
-claims live in the [dashboard source](../../30-design/tenancy/multitenant-delivery-status.json), and queue
+claims live in the [dashboard source](multitenant-delivery-status-2026-11-10.json), and queue
 claims remain in the manifest. Publication/remote CI is recorded after execution;
 local acceptance does not imply release or production enablement.
 

@@ -4,7 +4,7 @@
 `8792fc7a3d62f59629ed94bac168dcad5d9aa3c7`. The complete captured text below
 preserves its November 6–7 dispatch, measurements, controls, ownership and pending
 claims at their original scope. Current coordination and A–C status live in the
-[living completion schedule](../../30-design/tenancy/multitenant-integration-batching-plan-2026-11-06.md);
+[living completion schedule](multitenant-integration-batching-plan-2026-11-06.md);
 release records own later acceptance. Do not execute an old “next” from this journal.*
 
 *Contributor-facing execution plan, 2026-11-06, living. It says how work on the
@@ -13,7 +13,7 @@ completion batches cover M0–M6 and where an early proof is still required.
 Item states, gates and
 blockers live in [the work queue](../../../queue/work-queue.yaml); acceptance
 evidence lives in the [integration record](../../30-design/remedial/rc-16.0.0-integration-record.md)
-and the [working dashboard](../../30-design/tenancy/multitenant-delivery-dashboard.md). This plan
+and the [working dashboard](multitenant-delivery-dashboard-2026-11-10.md). This plan
 supplements the [REST delivery roadmap](../../30-design/tenancy/multitenant-delivery-roadmap.md)
 and the [architecture seams plan](../../30-design/tenancy/architecture-seams-execution-plan-2026-11-05.md)
 without changing release placement or promoting M0–M6.*

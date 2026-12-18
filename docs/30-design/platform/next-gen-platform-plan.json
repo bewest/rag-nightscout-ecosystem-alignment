@@ -396,8 +396,8 @@
      "href": "../../archive/tenancy/preview-integration-runs-2026-11-03-to-07.md#run-40"
     },
     {
-     "label": "milestone dashboard",
-     "href": "../tenancy/multitenant-delivery-dashboard.md"
+     "label": "milestone dashboard (2026-11-10 snapshot, archived)",
+     "href": "../../archive/tenancy/multitenant-delivery-dashboard-2026-11-10.md"
     },
     {
      "label": "architecture and compatibility",
@@ -825,7 +825,7 @@
     },
     {
      "label": "selected configuration work",
-     "href": "../tenancy/multitenant-delivery-dashboard.md#mt-config-min"
+     "href": "../../archive/tenancy/multitenant-delivery-dashboard-2026-11-10.md#mt-config-min"
     },
     {
      "label": "Adopted promotion bars and reader-mode withdrawal",
@@ -858,7 +858,7 @@
     },
     {
      "label": "Resolution/lifecycle remaining scope",
-     "href": "../tenancy/multitenant-delivery-dashboard.md#ten-resolve"
+     "href": "../../archive/tenancy/multitenant-delivery-dashboard-2026-11-10.md#ten-resolve"
     },
     {
      "label": "architecture",
@@ -993,7 +993,7 @@
     },
     {
      "label": "milestone promotion criteria",
-     "href": "../tenancy/multitenant-delivery-dashboard.md"
+     "href": "../tenancy/multitenant-delivery-roadmap.md#milestones-and-continuous-integration"
     },
     {
      "label": "acceptance evidence",
@@ -1025,7 +1025,7 @@
     },
     {
      "label": "runner gates",
-     "href": "../tenancy/multitenant-delivery-dashboard.md#mig-runner"
+     "href": "../../archive/tenancy/multitenant-delivery-dashboard-2026-11-10.md#mig-runner"
     },
     {
      "label": "R40",
@@ -1072,7 +1072,7 @@
     },
     {
      "label": "configuration gates",
-     "href": "../tenancy/multitenant-delivery-dashboard.md#mt-config-min"
+     "href": "../../archive/tenancy/multitenant-delivery-dashboard-2026-11-10.md#mt-config-min"
     },
     {
      "label": "architecture",
@@ -1108,7 +1108,7 @@
     },
     {
      "label": "provider gates",
-     "href": "../tenancy/multitenant-delivery-dashboard.md#mt-secrets-contract"
+     "href": "../../archive/tenancy/multitenant-delivery-dashboard-2026-11-10.md#mt-secrets-contract"
     },
     {
      "label": "architecture",
@@ -1307,7 +1307,7 @@
     },
     {
      "label": "Current runtime gates",
-     "href": "../tenancy/multitenant-delivery-dashboard.md#mt-runtime-plan"
+     "href": "../../archive/tenancy/multitenant-delivery-dashboard-2026-11-10.md#mt-runtime-plan"
     },
     {
      "label": "R67 bounded clinical native controls",

@@ -59,7 +59,7 @@ Functional acceptance applies to the source, workload and binding actually exerc
 
 ## Read the diagrams
 
-The [tenancy topology plates](diagrams/README.md) preserve the accepted one-host Compose reference, private-listener composition and former pgstream topology. Their filenames and source pins identify the original measurements. The [archived topology guide](../../archive/tenancy/pgstream-topology-2026-11-16.md) explains each plate and the fleet proposals of that period.
+The [tenancy topology plates](../../archive/tenancy/diagrams/README.md) preserve the accepted one-host Compose reference, private-listener composition and former pgstream topology. Their filenames and source pins identify the original measurements. The [archived topology guide](../../archive/tenancy/pgstream-topology-2026-11-16.md) explains each plate and the fleet proposals of that period.
 
 Sections in the captured guide:
 

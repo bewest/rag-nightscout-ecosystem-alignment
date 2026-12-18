@@ -1,7 +1,7 @@
 # Populated recovery: early source-only proof
 
 Contributor-facing research instrument, 2026-11-06. This is the early Batch C
-assumption check from the [completion plan](../../../docs/30-design/tenancy/multitenant-integration-batching-plan-2026-11-06.md#5-current-completion-schedule-adopted-2026-11-06).
+assumption check from the [completion plan](../../../docs/archive/tenancy/multitenant-integration-batching-plan-2026-11-06.md#5-current-completion-schedule-adopted-2026-11-06).
 It requires actual CRM modules by an explicit worktree path. It opens no database,
 network listener, Docker service or secrets provider and implements no backup tool.
 Its injected target records importer callbacks; it is not a simulated PG adapter.

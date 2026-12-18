@@ -1,7 +1,7 @@
 # Durable event delivery contract for multitenant consumers
 
 *Contributor-facing design contract, 2026-11-06, design direction adopted by the maintainer.
-Batch B7 of the [integration batching plan](multitenant-integration-batching-plan-2026-11-06.md);
+Batch B7 of the [integration batching plan](../../archive/tenancy/multitenant-integration-batching-plan-2026-11-06.md);
 queue home `MT-RUNTIME-PLAN` (in-progress, no runnable gate yet). It reconciles
 D-EVENT's in-process commit event with D6's change-feed design and the
 transactional tenant clock, and names the entry bar before any distributed
@@ -464,5 +464,5 @@ choices remain revisitable when experiments refute their assumptions.
 - [clock proof plan](../../archive/tenancy/postgres-tenant-clock-proof-2026-11-06.md); [lower-port proof](../../../reports/tenancy/tenant-commit-clock-lower-proof-2026-11-06.md); [HTTP fixed recovery](../../../reports/tenancy/tenant-clock-http-fixed-recovery-2026-11-06.md); [backend-abort diagnostic](../../../reports/tenancy/tenant-clock-http-backend-abort-diagnostic-2026-11-06.md)
 - [integration record](../remedial/rc-16.0.0-integration-record.md) R48, R49, R50, R51, R55
 - [seams plan](architecture-seams-execution-plan-2026-11-05.md) "Shared frame join and multitenant recovery", "Shared-frame inventory", "Reproduced frame acquisition and concurrent reads"
-- [roadmap](multitenant-delivery-roadmap.md) §4 and the MT-RUNTIME-PLAN packet; [batching plan](multitenant-integration-batching-plan-2026-11-06.md) B2 and B7
+- [roadmap](multitenant-delivery-roadmap.md) §4 and the MT-RUNTIME-PLAN packet; [batching plan](../../archive/tenancy/multitenant-integration-batching-plan-2026-11-06.md) B2 and B7
 - CRM `35903069`: `lib/storage/write-intent.js`, `lib/storage/postgres-intent-common.js`, `lib/storage/postgres-connection.js`, `lib/storage/postgres-entries-intent.js:56`, `lib/storage/postgres-collection-intent.js:114`, `lib/storage/PORT-CONTRACT.md`, `lib/notifications.js`, `lib/server/bootevent.js`, `lib/server/websocket.js`, `lib/server/serve/roles.js`

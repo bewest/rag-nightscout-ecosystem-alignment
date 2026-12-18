@@ -68,7 +68,7 @@ and a paid 3k confirm; the 5k to 10k benchmark is tracked separately.
 
 For a capacity claim, match the application, deployment and harness to the run,
 then read its workload, completed interval, connector results and recovery evidence.
-A passing point applies to that configuration. The [delivery dashboard](../30-design/tenancy/multitenant-delivery-dashboard.md)
+A passing point applies to that configuration. The [multitenant execution log](../30-design/tenancy/execution-log.md)
 and [production critical path](../30-design/tenancy/production-critical-path.md) give the
 remaining admission criteria.
 

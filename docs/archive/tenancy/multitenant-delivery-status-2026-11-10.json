@@ -2,7 +2,7 @@
   "as_of": "2026-11-10",
   "integration": "workspace/multitenant-20261102 (draft PR #8898)",
   "observed_tip": "16a1fc2d45e59602eb6ec3e3bf6f506f35bcc5b1",
-  "integration_note": "At this capture, draft #8898 was at 16a1fc2d. Read from GitHub 2026-11-11 02:20 UTC: head 16a1fc2d, open draft, 17 checks pass and 3 skipped, none pending (CodeQL and the multitenant opt-in corpus included). 16a1fc2d is the 2026-11-10 batch join, a fast-forward of b70ad83f by 37 commits: last-owner guard (BF-229), root admin parity, ownership in the admin role with the lifecycle fit (BF-230), one serve.internal per role with graceful shutdown, pause/suspend activity, export-file removal on key destruction, content-change revisions with the alarm repeat clock (BF-231) and tenant extended settings (BF-232). Its acceptance (full campaign on frozen 3cd1c487, delta campaign on 16a1fc2d) is reports/tenancy/batch-join-2026-11-10/16a1fc2d-acceptance/README.md. The previous head b70ad83f carried the ed2 one-host reference, the M6a owner/OIDC and internal service API candidate (dc795bd1) and the M6b join (reports/tenancy/m6b-join-2026-11-10/b70ad83f-acceptance/README.md). On 2026-11-09 M6 was split into M6a-M6d and M7, the deployment tree moved to nightscout-deploy, Vault connectivity moved to a Vault Agent sidecar and native acceptance runs through a disposable harness (release decisions, 2026-11-09). No dev merge, operator release, production/default enablement, capacity or multi-host claim. The [candidate 5 discovery record](execution-log.md#candidate-5-qualification-and-nominal-discovery) documents a later campaign. The [production admission criteria](production-critical-path.md) define the deployment qualification scope.",
+  "integration_note": "At this capture, draft #8898 was at 16a1fc2d. Read from GitHub 2026-11-11 02:20 UTC: head 16a1fc2d, open draft, 17 checks pass and 3 skipped, none pending (CodeQL and the multitenant opt-in corpus included). 16a1fc2d is the 2026-11-10 batch join, a fast-forward of b70ad83f by 37 commits: last-owner guard (BF-229), root admin parity, ownership in the admin role with the lifecycle fit (BF-230), one serve.internal per role with graceful shutdown, pause/suspend activity, export-file removal on key destruction, content-change revisions with the alarm repeat clock (BF-231) and tenant extended settings (BF-232). Its acceptance (full campaign on frozen 3cd1c487, delta campaign on 16a1fc2d) is reports/tenancy/batch-join-2026-11-10/16a1fc2d-acceptance/README.md. The previous head b70ad83f carried the ed2 one-host reference, the M6a owner/OIDC and internal service API candidate (dc795bd1) and the M6b join (reports/tenancy/m6b-join-2026-11-10/b70ad83f-acceptance/README.md). On 2026-11-09 M6 was split into M6a-M6d and M7, the deployment tree moved to nightscout-deploy, Vault connectivity moved to a Vault Agent sidecar and native acceptance runs through a disposable harness (release decisions, 2026-11-09). No dev merge, operator release, production/default enablement, capacity or multi-host claim. The [candidate 5 discovery record](../../30-design/tenancy/execution-log.md#candidate-5-qualification-and-nominal-discovery) documents a later campaign. The [production admission criteria](../../30-design/tenancy/production-critical-path.md) define the deployment qualification scope.",
   "milestones": [
     {
       "id": "M0",
@@ -156,7 +156,7 @@
         "MT-API-FIXED-ROSTER",
         "DEPLOY-K8S-BINDING"
       ],
-      "gate": "The November 10 work list below includes the retired single-site contrast. Current M7 criteria follow the [roadmap](multitenant-delivery-roadmap.md#milestones-and-continuous-integration) and [production guide](production-critical-path.md). Measure the selected deployment, including tenant isolation, accepted writes, clinical deadlines, datastore health and restart recovery. Source qualification and nominal discovery have separate verdicts. M7 precedes operator admission."
+      "gate": "The November 10 work list below includes the retired single-site contrast. Current M7 criteria follow the [roadmap](../../30-design/tenancy/multitenant-delivery-roadmap.md#milestones-and-continuous-integration) and [production guide](../../30-design/tenancy/production-critical-path.md). Measure the selected deployment, including tenant isolation, accepted writes, clinical deadlines, datastore health and restart recovery. Source qualification and nominal discovery have separate verdicts. M7 precedes operator admission."
     }
   ],
   "work": [
@@ -387,7 +387,7 @@
       "work": "MT-SECRETS-CONTRACT",
       "stage": "integrated-accepted",
       "commit": "6943dccb",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#integration-entries-and-vault-facing-secrets-2026-11-02",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#integration-entries-and-vault-facing-secrets-2026-11-02",
       "result": "230 focused combined checks at the integration record; dormant only."
     },
     {
@@ -395,7 +395,7 @@
       "work": "MT-SECRETS-CONTRACT",
       "stage": "integrated-accepted",
       "commit": "0de90852",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#integration-secrets-recovery-acceptance-and-next-control-plane-slice-2026-11-02",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#integration-secrets-recovery-acceptance-and-next-control-plane-slice-2026-11-02",
       "result": "879 broad / 34 secrets checks; production recovery remains open."
     },
     {
@@ -403,7 +403,7 @@
       "work": "MT-CONFIG-MIN",
       "stage": "incorporated-pending",
       "commit": "1dd8990b",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#parallel-control-plane-acceptance-and-next-handoff-2026-11-02",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#parallel-control-plane-acceptance-and-next-handoff-2026-11-02",
       "result": "Local combined 36 checks with scalar settings; integrated gate pending."
     },
     {
@@ -411,7 +411,7 @@
       "work": "MT-CONFIG-MIN",
       "stage": "incorporated-pending",
       "commit": "011802ba",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#parallel-control-plane-acceptance-and-next-handoff-2026-11-02",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#parallel-control-plane-acceptance-and-next-handoff-2026-11-02",
       "result": "Local combined 36 checks; injected policy is not atomic policy/write fencing."
     },
     {
@@ -419,7 +419,7 @@
       "work": "MIG-RUNNER",
       "stage": "incorporated-pending",
       "commit": "562f6206",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#parallel-mig-runner-transactional-mongodb-slice-2026-11-02",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#parallel-mig-runner-transactional-mongodb-slice-2026-11-02",
       "result": "Local 53 combined / 12 MongoDB checks; standalone/index steps refuse."
     },
     {
@@ -427,7 +427,7 @@
       "work": "MIG-RUNNER",
       "stage": "incorporated-pending",
       "commit": "436ef543",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#parallel-mig-runner-primary-recovery-and-renewal-loss-2026-11-02",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#parallel-mig-runner-primary-recovery-and-renewal-loss-2026-11-02",
       "result": "Local 56 combined / 15 MongoDB checks at floor and ceiling; not HA."
     },
     {
@@ -435,7 +435,7 @@
       "work": "T30-WIRING",
       "stage": "integrated-accepted",
       "commit": "dc2c5fbf",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#tenant-jwt-proof-integration-and-http-gate",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#tenant-jwt-proof-integration-and-http-gate",
       "result": "2 HTTP tests pass for cross-tenant signature refusal, current grants and authority outage; production runtime wiring remains open."
     },
     {
@@ -443,7 +443,7 @@
       "work": "ST-PG",
       "stage": "integrated-accepted",
       "commit": "327cbb1f",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#m1-m2-code-slices-and-acceptance-2026-11-02",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#m1-m2-code-slices-and-acceptance-2026-11-02",
       "result": "Importer unit/CLI tests and disposable-PostgreSQL tenant-bound replay test pass; one-time best-effort import, not snapshot or ongoing sync."
     },
     {
@@ -451,7 +451,7 @@
       "work": "ST-PG",
       "stage": "integrated-accepted",
       "commit": "025704cd",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#m1-m2-code-slices-and-acceptance-2026-11-02",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#m1-m2-code-slices-and-acceptance-2026-11-02",
       "result": "Disposable-Docker migration suite passes 13 checks, including generated fields, typed identity, unique identifier constraint and forced RLS."
     },
     {
@@ -459,7 +459,7 @@
       "work": "MT-CONFIG-MIN",
       "stage": "integrated-accepted",
       "commit": "c496d009",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#m1-m2-code-slices-and-acceptance-2026-11-02",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#m1-m2-code-slices-and-acceptance-2026-11-02",
       "result": "19 resolver/app/JWT HTTP checks pass; integrated secrets/Vault/PostgreSQL gate passes 37, including persisted current grants and atomic settings/grant fencing. No deployment adapter or serving role."
     },
     {
@@ -467,7 +467,7 @@
       "work": "TEN-LAB",
       "stage": "integrated-accepted",
       "commit": "a19b549c",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#m1-m2-code-slices-and-acceptance-2026-11-02",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#m1-m2-code-slices-and-acceptance-2026-11-02",
       "result": "10 disposable-PostgreSQL HTTP lab cases pass for tenant isolation, writes, revocation, startup refusal and data-plane separation; M3 promotion remains blocked."
     },
     {
@@ -475,7 +475,7 @@
       "work": "TEN-LAB",
       "stage": "integrated-accepted",
       "commit": "8b193e18",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-read-and-authority-continuations-2026-11-04",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-read-and-authority-continuations-2026-11-04",
       "result": "Agent-run nonbrowser 6713 passing/108 pending/0 failing, browser 684/0/0; explicit PG/HTTP/Vault campaigns and controls. Dormant bounded integration, not M1/M2 completion."
     },
     {
@@ -483,7 +483,7 @@
       "work": "T30-WIRING",
       "stage": "integrated-accepted",
       "commit": "7eb76c71",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-read-and-authority-continuations-2026-11-04",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-read-and-authority-continuations-2026-11-04",
       "result": "Agent-run focused 72/0/0, nonbrowser 6718 passing/118 pending/0 failing, browser 684/0/0. Current persisted authority; synthetic HTTP crypto, real Vault separately measured."
     },
     {
@@ -491,7 +491,7 @@
       "work": "T30-WIRING",
       "stage": "integrated-accepted",
       "commit": "81bc71e6",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-read-and-authority-continuations-2026-11-04",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-read-and-authority-continuations-2026-11-04",
       "result": "Published PR checkpoint. Agent-run focused 85/0/0, nonbrowser 6725 passing/124 pending/0 failing, browser 684/0/0; exact names, eight-hour policy and four source controls. Pinned clients inspected, not replayed."
     },
     {
@@ -499,7 +499,7 @@
       "work": "ST-PG",
       "stage": "integrated-accepted",
       "commit": "c10290d2",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-read-and-authority-continuations-2026-11-04",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-read-and-authority-continuations-2026-11-04",
       "result": "Local cumulative slice: agent-run nonbrowser 6764 passing/88 pending/0 failing, browser 684/0/0; reader differential 8, HTTP search 2, three controls. Counts overlap; pending change reflects enabled PG cases. History/mutations, production runtime and client replay remain open."
     },
     {
@@ -507,7 +507,7 @@
       "work": "ST-PG",
       "stage": "integrated-accepted",
       "commit": "6cad7a42",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-post-provider-and-canonical-continuations-2026-11-04",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-post-provider-and-canonical-continuations-2026-11-04",
       "result": "Agent-reproduced nonbrowser 6807/73 pending/0 failing, browser684, focused78 and six red controls; current grants/attribution, configured pruning and legitimate extension keys. Now included in cumulative R34; remaining mutations/history/import/resources open."
     },
     {
@@ -515,7 +515,7 @@
       "work": "MT-SECRETS-CONTRACT",
       "stage": "integrated-accepted",
       "commit": "e410b163",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-post-provider-and-canonical-continuations-2026-11-04",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-post-provider-and-canonical-continuations-2026-11-04",
       "result": "Enabled44 including new runtime5; nonbrowser6725/132 pending/0 failing, browser684; tenant-binding red control. Test-only provider composition, now included in R34; production service identity/TLS/HA not established."
     },
     {
@@ -523,7 +523,7 @@
       "work": "TEN-LAB",
       "stage": "integrated-accepted",
       "commit": "4621d5c4",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-post-provider-and-canonical-continuations-2026-11-04",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-post-provider-and-canonical-continuations-2026-11-04",
       "result": "Enabled62, nonbrowser6807/79 pending/0 failing, browser684; three actual POST controls red. Real-provider write/read/isolation/current-grant/outage behavior, now included in R34. Counts overlap, not milestone completion."
     },
     {
@@ -531,7 +531,7 @@
       "work": "TEN-RESOLVE",
       "stage": "integrated-accepted",
       "commit": "468c41dc",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-post-provider-and-canonical-continuations-2026-11-04",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-post-provider-and-canonical-continuations-2026-11-04",
       "result": "Focused25, nonbrowser6815/73 pending/0 failing, browser684; four resolver/app controls red. Direct mode preserved, canonical Host requires per-request explicit trust. Now in R34; no durable registry/production trust adapter."
     },
     {
@@ -539,7 +539,7 @@
       "work": "TEN-LAB",
       "stage": "integrated-accepted",
       "commit": "c527fb7e",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-post-provider-and-canonical-continuations-2026-11-04",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-post-provider-and-canonical-continuations-2026-11-04",
       "result": "Historical cumulative checkpoint, superseded by R38/R39. Enabled63, nonbrowser6815/80 pending/0 failing, browser684; composed forwarded-precedence, trust-loss and alias-conflict controls red. Synthetic loopback provenance only; no full M1/M2/M3, client, realtime or operations acceptance."
     },
     {
@@ -547,7 +547,7 @@
       "work": "T30-WIRING",
       "stage": "integrated-accepted",
       "commit": "21145d0d",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#rest-continuation-and-qms-reconciliation-2026-11-04",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#rest-continuation-and-qms-reconciliation-2026-11-04",
       "result": "Recorded integration-agent reproduced acceptance through the actual PG/Vault executable, current authority, rollback and restart. See R38 for nonadditive campaign figures and controls; full REST and production lifecycle remain open."
     },
     {
@@ -555,7 +555,7 @@
       "work": "TEN-LAB",
       "stage": "integrated-accepted",
       "commit": "ae471ac7",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#rest-continuation-and-qms-reconciliation-2026-11-04",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#rest-continuation-and-qms-reconciliation-2026-11-04",
       "result": "Recorded integration-agent reproduced legacy v1/inherited-v2 data handlers, API3 collections and safe context. Now published on draft PR #8898 with successful head CI/CodeQL. Remaining route/client replay and M0-M6 criteria are incomplete; new Codex lane results remain UNMEASURED."
     },
     {
@@ -563,7 +563,7 @@
       "work": "TEN-LAB",
       "stage": "integrated-accepted",
       "commit": "ded254b9",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#rest-continuation-and-qms-reconciliation-2026-11-04",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#rest-continuation-and-qms-reconciliation-2026-11-04",
       "result": "Parent-reproduced actual v2 derived handlers, synthetic source-pinned client replay and independent authority probes, including real CLI/PG/Vault derived/current-authority/restart composition. R40 owns exact campaign figures and controls. Published on OPEN/draft #8898; current-head CI and CodeQL successful at read-back; full REST, client binaries and production M0-M6 criteria remain incomplete."
     },
     {
@@ -571,7 +571,7 @@
       "work": "MT-CONFIG-MIN",
       "stage": "integrated-accepted",
       "commit": "94c57f1f",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-subject-administration-and-compatibility-continuation-2026-11-05",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-subject-administration-and-compatibility-continuation-2026-11-05",
       "result": "Local full/browser/provider/compatibility acceptance with archived current-grants/tenant/atomic controls. No management HTTP, owner ceilings or milestone promotion."
     },
     {
@@ -579,7 +579,7 @@
       "work": "TEN-LAB",
       "stage": "local-accepted",
       "commit": "ded254b9",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-subject-administration-and-compatibility-continuation-2026-11-05",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-subject-administration-and-compatibility-continuation-2026-11-05",
       "result": "Repeated common corpus and hardened auditor controls; current dev/PR-single match. Old full-corpus residuals are diagnostic; identity/settings families and final R41 tree are not measured by this historical comparison."
     },
     {
@@ -587,7 +587,7 @@
       "work": "ARCH-SEAM-CONTRACT",
       "stage": "integrated-accepted",
       "commit": "d4570e58",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-contract-management-and-independent-profile-wave-2026-11-05",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-contract-management-and-independent-profile-wave-2026-11-05",
       "result": "Local cumulative acceptance, real lower/preview/Mongo ports and standalone management HTTP with semantic controls; source contracts reconciled. No full portable runtime or owner listener."
     },
     {
@@ -595,7 +595,7 @@
       "work": "ST-VIEWS-PROFILE",
       "stage": "local-accepted",
       "commit": "925c9527",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-contract-management-and-independent-profile-wave-2026-11-05",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-contract-management-and-independent-profile-wave-2026-11-05",
       "result": "Separate current-dev refresh with full/default-browser and selected replay/controls. Not joined into #8898; physical subscriber unchanged and logical no-op policy remains open."
     },
     {
@@ -603,7 +603,7 @@
       "work": "ARCH-SEAM-COMPOSE",
       "stage": "integrated-accepted",
       "commit": "bc4ee1a9",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-composition-and-direct-identity-continuation-2026-11-05",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-composition-and-direct-identity-continuation-2026-11-05",
       "result": "Parent-reproduced complete nonbrowser/default-browser, real CLI/HTTP contracts and direct Mongo/PG typed identity mutations with semantic controls and independent review. No new backend/write policy, helper consolidation or milestone promotion."
     },
     {
@@ -611,7 +611,7 @@
       "work": "ST-VIEWS-PROFILE",
       "stage": "local-accepted",
       "commit": "dff9a8d4",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-independent-http-profile-continuation-2026-11-05",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-independent-http-profile-continuation-2026-11-05",
       "result": "Independent test-only replay adds API3 mutations/resends and live-service ownership assertions; parent archived replay/trigger/closed-service controls and independent review. R45 owns exact regression figures and limits. Physical subscriber retained; no REST join or multitenant evaluator acceptance."
     },
     {
@@ -619,7 +619,7 @@
       "work": "ARCH-SEAM-CONSOLIDATE",
       "stage": "integrated-accepted",
       "commit": "44331668",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-adapter-consolidation-and-index-race-continuation-2026-11-05",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-adapter-consolidation-and-index-race-continuation-2026-11-05",
       "result": "Parent full/final common-port and indexed-race acceptance, browser on identical application source and semantic order/projection/precommit/retry controls. Baseline/current UTC fixtures and diagnostic corrections explicit; broader portable helpers and milestones remain open."
     },
     {
@@ -627,7 +627,7 @@
       "work": "ST-VIEWS-PROFILE",
       "stage": "local-accepted",
       "commit": "0c98ad06",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-independent-v1-evaluator-continuation-2026-11-05",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-independent-v1-evaluator-continuation-2026-11-05",
       "result": "Agent full/default-browser plus parent archived36 and v1 trigger/closed-service controls. Test-only v1 configurators preserve reply/delete/no-op differences and live handoff; production routes/subscriber unchanged. Shared-frame inventory is read-derived, not runtime acceptance."
     },
     {
@@ -635,7 +635,7 @@
       "work": "T30-WIRING",
       "stage": "integrated-accepted",
       "commit": "3d5eac19",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-optional-local-data-token-authority-2026-11-05",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-optional-local-data-token-authority-2026-11-05",
       "result": "Adopted owner-authority contract; actual API local Ed25519 verification checks current PostgreSQL session/key/grants per operation. R48 owns full/browser and semantic controls; human issuer/refresh, full catalogue, proposed-grant ceilings and production provider/key operations remain incomplete."
     },
     {
@@ -643,7 +643,7 @@
       "work": "ARCH-DERIVED-FRAME",
       "stage": "integrated-accepted",
       "commit": "1c55098a",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-frame-acquisition-and-concurrent-read-characterization-2026-11-05",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-frame-acquisition-and-concurrent-read-characterization-2026-11-05",
       "result": "Actual Mongo/PG views, tenant snapshot and resident acquisition retain measured bounds/future/statistics/typed-union/private-cache differences. Held HTTP reads return old entries/new treatments despite an atomic independent writer commit; semantic controls cover clinical values, tenant/partial-read refusal and no read egress. Final cumulative full7076/80pending/0failure and browser684 pass; no shared implementation, atomic revision or milestone promotion."
     },
     {
@@ -651,7 +651,7 @@
       "work": "ST-VIEWS-PROFILE",
       "stage": "local-accepted",
       "commit": "5173864d",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-independent-evaluator-frame-characterization-2026-11-05",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-independent-evaluator-frame-characterization-2026-11-05",
       "result": "Agent full6690/3pending/0failure and default-browser684; parent archived38 and independently repeated clinical/retention semantic controls. Actual held rows yield A/B, then real trigger B/B; failed materialization retains previous time/properties and recovers. Teardown proves no late fake-provider delivery only, not cancellation/internal handoff absence. Runtime/subscriber unchanged; no REST join."
     },
     {
@@ -659,7 +659,7 @@
       "work": "ST-PG",
       "stage": "integrated-accepted",
       "commit": "33870764",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-settings-differential-and-serial-recovery-2026-11-06",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-settings-differential-and-serial-recovery-2026-11-06",
       "result": "Root FF exact tested tree; full7089/80pending/0failure, browser684 and final prcheckOK. Archived12, sortcap/predicate/projection semantic failures and restored12. Global PG sort cap4→5 only; regex/dotted refusal and resource/client/replica limits explicit. A/C/D/clock not joined; no milestone promotion."
     },
     {
@@ -667,7 +667,7 @@
       "work": "ARCH-DERIVED-FRAME",
       "stage": "local-accepted",
       "commit": "e5fe0b5e",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-private-acquisition-and-pending-composition-2026-11-06",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-private-acquisition-and-pending-composition-2026-11-06",
       "result": "Native fresh full7080/80pending/0failure; same-head prior browser684, final prcheckOK. Acquisition14/concurrency4 and six semantic controls/restored14/4; caller4/reused-target2fail/restored4. RootB+A c7778436 incorporated, combined full PENDING. No atomic revision or independent profile runtime acceptance."
     },
     {
@@ -675,7 +675,7 @@
       "work": "MT-CONFIG-MIN",
       "stage": "local-accepted",
       "commit": "17f9a457",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-selected-owner-policy-and-pending-composition-2026-11-06",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-selected-owner-policy-and-pending-composition-2026-11-06",
       "result": "Native full7127/80pending/0failure/browser684/finalprcheckOK; static32 positive, actualDB22 and four guard controls, parent archived22/four0-1semantic/restored22. Explicit ownerPolicy transaction REST37 subset only. RootB+A+C4a15802c incorporated, combined fullPENDING; no listener, complete owner lifecycle or milestone promotion."
     },
     {
@@ -683,7 +683,7 @@
       "work": "TEN-LAB",
       "stage": "integrated-accepted",
       "commit": "35903069",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-cumulative-settings-acquisition-and-owner-policy-2026-11-06",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-cumulative-settings-acquisition-and-owner-policy-2026-11-06",
       "result": "Local cumulative B338+A e5+C17f full7144/80pending/0failure/browser684/settings12/finalprcheckOK; test-only normalization final fix. Successful captured cleanup verified absent/219preserved. Native R51-R53 unchanged; no clock/profile2ee join, production owner/listener enablement, stronger snapshot or milestone promotion."
     },
     {
@@ -691,7 +691,7 @@
       "work": "ST-VIEWS-PROFILE",
       "stage": "local-accepted",
       "commit": "2ee8b493",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-independent-private-acquisition-profile-2026-11-06",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-independent-private-acquisition-profile-2026-11-06",
       "result": "Independent full6690/3pending/0failure/browser684, archive38/three semantic trigger-clinical-retention controls/restored38, finalprcheckOK. Helper matches accepted REST; evaluateCycle/physical subscriber retained. REST359/profile2ee not merged, no runtime-role/notification policy or milestone promotion."
     },
     {
@@ -699,7 +699,7 @@
       "work": "TEN-LAB",
       "stage": "integrated-accepted",
       "commit": "d89a44e1",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-coherent-ci-client-batch-and-m0-foundations-2026-11-06",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-coherent-ci-client-batch-and-m0-foundations-2026-11-06",
       "result": "R60 owns the exact-head corpus/prcheck and product-identical ancestor regression/client/pooler captures. M0 promoted; bounded client lab complete. Failed provisioner capture and original safety guard preserved. M1–M6 remain open; no release or default enablement."
     },
     {
@@ -707,7 +707,7 @@
       "work": "MT-RUNTIME-PLAN",
       "stage": "integrated-accepted",
       "commit": "83582e87",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-bounded-owner-reader-and-recovery-batch-2026-11-06",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-bounded-owner-reader-and-recovery-batch-2026-11-06",
       "result": "Fresh871 full7226/99pending/0failure, browser684, corpus460/1benchmarkpending/0failure, defaultclients82/82 and pooler9+4. Archived owner12 and replay7 semantic red/restored. Source-runner-only835 preserves product/test identity and passes finalprcheck. No activation or M1–M6 promotion. Historical reader-mode acceptance retained; maintainer subsequently withdrew the option for backward incompatibility. Removed in local candidate; comprehensive verification pending."
     },
     {
@@ -715,7 +715,7 @@
       "work": "MT-RUNTIME-PLAN",
       "stage": "local-accepted",
       "commit": "1990f453",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#accepted-bounded-clinical-projection-controls-2026-11-06",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#accepted-bounded-clinical-projection-controls-2026-11-06",
       "result": "Native identity111vs222 and missing123 assertions fail after independent physical inputs; fresh restoration7/0/0. Dormant constructor only; R66 socket failure retained. No whole1990/full-batch, live role, notification/ack or M5 promotion."
     },
     {
@@ -723,7 +723,7 @@
       "work": "MT-RUNTIME-PLAN",
       "stage": "local-accepted",
       "commit": "12919f55",
-      "evidence": "../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md#measured-fresh-schema-socket-data-controls-2026-11-06",
+      "evidence": "multitenant-delivery-roadmap-2026-11-02.md#measured-fresh-schema-socket-data-controls-2026-11-06",
       "result": "Canonical actual Mongo/PG pattern parity, reverse-lexical multiple match and reached commit/abort markers; early-ack and role physical controls red/restored4. Matrix3 at identical-product0d628 remains attributed there. Dormant fresh-schema prototype; no populated/import/downgrade, production transport/rollout or milestone promotion."
     },
     {
@@ -731,7 +731,7 @@
       "work": "TEN-LAB",
       "stage": "integrated-accepted",
       "commit": "74d7b3fc",
-      "evidence": "../../archive/tenancy/preview-integration-runs-2026-11-03-to-07.md#r72---admitted-entries-and-owner-configuration-completion-batch-2026-11-06",
+      "evidence": "preview-integration-runs-2026-11-03-to-07.md#r72---admitted-entries-and-owner-configuration-completion-batch-2026-11-06",
       "result": "Coherent full/browser/all40 enabled corpus/finalprcheck acceptance, current actor/policy/presentation native controls and real client/pooler proofs. M1–M4 promoted at adopted scope; exact74d7/7015 attribution preserved. M5/M6 remain open."
     },
     {
@@ -763,7 +763,7 @@
       "work": "MT-RUNTIME-PLAN",
       "stage": "integrated-accepted",
       "commit": "f0fac99a",
-      "evidence": "../../archive/tenancy/preview-integration-runs-2026-11-03-to-07.md#r73---durable-runtime-and-bounded-operations-batch-2026-11-07",
+      "evidence": "preview-integration-runs-2026-11-03-to-07.md#r73---durable-runtime-and-bounded-operations-batch-2026-11-07",
       "result": "Complete full suite, entire default browser and all45 enabled corpus suites pass; only declared pending cases, final prcheck unchanged. Explicit family disposition promotes M5 reference; M6 blocked. Later publication/CI is recorded below; this checkpoint retains its executed scope. Earlier failure/cleanup receipts remain attributed to their captures."
     },
     {

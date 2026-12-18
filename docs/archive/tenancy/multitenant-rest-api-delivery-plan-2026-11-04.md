@@ -1,6 +1,6 @@
 # Multitenant REST v1–v3: design and parallel implementation plan
 
-*Current-use guide, 2026-11-06: Use the [dashboard](../../30-design/tenancy/multitenant-delivery-dashboard.md) for acceptance and the [batching plan §5](../../30-design/tenancy/multitenant-integration-batching-plan-2026-11-06.md#5-current-completion-schedule-adopted-2026-11-06) for current sequencing. This page retains the route/domain design and original implementation packets; its original heads and next steps describe that dispatch.*
+*Current-use guide, 2026-11-06: Use the [dashboard](multitenant-delivery-dashboard-2026-11-10.md) for acceptance and the [batching plan §5](multitenant-integration-batching-plan-2026-11-06.md#5-current-completion-schedule-adopted-2026-11-06) for current sequencing. This page retains the route/domain design and original implementation packets; its original heads and next steps describe that dispatch.*
 
 **2026-11-04 · Contributor-facing proposal · implementation delivery, not REST readiness.**
 
@@ -9,7 +9,7 @@ surfaces below. Implement by **collection/domain across versions**, reusing ship
 query construction and write rules. Do not build three new APIs or wait for a universal
 framework, production registry, owner lifecycle or a chain of administrative packets.
 
-Current delivery status lives in the [dashboard](../../30-design/tenancy/multitenant-delivery-dashboard.md)
+Current delivery status lives in the [dashboard](multitenant-delivery-dashboard-2026-11-10.md)
 and [release acceptance record](../../30-design/remedial/rc-16.0.0-integration-record.md).
 The [November 5 priority packets and compatibility matrix](multitenant-delivery-roadmap-2026-11-02.md#prioritized-rest-and-compatibility-execution-2026-11-05)
 sequence current administration, wider REST and parallel historical/current
