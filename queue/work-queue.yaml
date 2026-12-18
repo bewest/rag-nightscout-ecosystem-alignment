@@ -29498,8 +29498,8 @@ items:
     repo: cgm-remote-monitor
     branch: claude/ui-display-settings-fold-20261218
     base: claude/stock-serving-pr-mt-fold-20261218@7b080310d
-    state: ready-to-push
-    pr: []
+    state: merged-upstream
+    pr: [8994]
     ships_to_operators_today: false
     blast_radius: >
       lib/server/serve/ui.js render settings and ui-registry.js config parsing (the deployment `theme`
@@ -29525,6 +29525,10 @@ items:
         kind: static
         describe: >
           the fix commit carries the forward migration 0009 (red on the folded base 7b080310d, which has no 0009)
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 5a57584e4 official/dev
+        kind: static
+        describe: >
+          the fix commit is in official/dev, which it reached through the merge of #8994 (8921ebaa2)
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
@@ -29542,6 +29546,7 @@ items:
       HANDOFF-UI-V1-FOLD-20261218.md): BF-262 is now 5a57584e4 on claude/ui-display-settings-fold-20261218,
       on the folded merge 7b080310d; 296c71218 and the retire branch d1de2c2ce are superseded, not to be pushed.
       2026-12-18 (maintainer ruling B3): the instrument is now a runnable gate, tools/queue/gates/bfq262-serve-ui.sh; control = the fix's test file on base code 7b080310d (4 failing); the existence check is kept as the second gate.
+      2026-12-18: merged to dev with #8994 (merge 8921ebaa2, 19:02:41Z; `merge-base --is-ancestor 5a57584e4` is yes for 8921ebaa2 and no for the merges of #8989, #8991, #8992 and #8993); not released. Migration 0009 is in dev.
 
   - id: CONVERGE-RULES
     title: "Storage backend rules converge: failed activity DELETE answered, only stored writes announced, device-status errors kept (BF-255, BF-256, BF-257)"
@@ -29580,27 +29585,28 @@ items:
       shipping release. The multitenant rules stay with the pile.
 
   - id: PR-MT-DELIVERY
-    title: "PR-MT delivery - the multitenant pull request #8994 from stock-image serving to merge"
+    title: "PR-MT delivery - the multitenant series #8989, #8991, #8992, #8993 and #8994, merged as one GitHub stack"
     parcel: tenancy
     repo: cgm-remote-monitor
     branch: claude/cut-pr-mt-20261217
     base: official/dev
-    state: in-progress
-    pr: [8994]
+    state: merged-upstream
+    pr: [8989, 8991, 8992, 8993, 8994]
     ships_to_operators_today: false
     blast_radius: >
       The cut-plan series (docs/30-design/tenancy/cut-plan.md): PR-MT carries the multitenant roles, the
-      storage and registry libraries and lib/legacy-move; operators of a single site see nothing.
+      storage and registry libraries and lib/legacy-move. A single site notices only the changes listed in
+      cut-plan section 6 (write contract, storage seam, optional OIDC sign-in).
     review: maintainer
     operator_visible: ""
-    semver: n/a
-    semver_reason: unreleased multitenant preview
+    semver: major
+    semver_reason: part of 16.0.0 (maintainer, 2026-12-18); multitenant roles are described as alpha/beta in its release notes
     gates:
-      - no-gate: >
-          The remaining steps are measured by campaigns whose raw output stays outside Git (AGENTS.md), and the
-          branch is not on official yet, so no command here can fail on the delivery as a whole. Each step's
-          evidence is an execution-log row and a local handoff (see notes). The pushed-branch and merged
-          facts are read from `git ls-remote official` by the maintainer at push and merge time.
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 8921ebaa2 official/dev
+        kind: static
+        describe: >
+          the series' last merge, #8994's 8921ebaa2, is in official/dev; the five merges are one first-parent
+          chain, so it contains #8989's ef3e6a7a4, #8991's e294caf48, #8992's 351af752d and #8993's 17738c545
     blocks_on: []
     evidence:
       - docs/30-design/tenancy/execution-log.md
@@ -29617,3 +29623,9 @@ items:
       (5) the parity tests branch claude/mt-parity-tests-20261218 6ffd34946, to be pushed (on #8994).
       (6) merge of #8994. Local handoffs are in /mnt/data/nightscout-workspace/artifacts/handoffs/. Status
       words: nothing here is merged until the maintainer merges; never released with this item.
+      2026-12-18: all five PRs merged 19:02:37Z to 19:02:41Z as GitHub stack 8998 (`gh pr view <n> --json
+      state,mergedAt,mergeCommit`): #8989 ef3e6a7a4 (into dev), #8991 e294caf48, #8992 351af752d, #8993 17738c545,
+      #8994 8921ebaa2. `official/dev` 8921ebaa2; its tree 252f01a32 equals the tested #8994 head bfbe811da's tree
+      (`git rev-parse <commit>^{tree}`). Steps (1) to (6) above are done or superseded; merged is not released.
+      16.0.0 carries the series (releases/cgm-remote-monitor-16.0.0/decisions.md); items 1, 4 and 5 of its path to the
+      tag run again on the merged tree.

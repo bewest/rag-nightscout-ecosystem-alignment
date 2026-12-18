@@ -1,6 +1,6 @@
 # cgm-remote-monitor 16.0.0 — path to the tag
 
-*Contributor-facing, 2026-12-16. Reconciles the maintainers' v16 release plan (the README of the
+*Contributor-facing, 2026-12-16; candidate and items 1, 4, 5 updated 2026-12-18. Reconciles the maintainers' v16 release plan (the README of the
 private Nightscout release project, edited 2026-12-16) with these records, at Andy Low's request.
 The plan stays the working list; this page records what is done, what blocks the tag, what may
 join if it is ready, and what waits. Advisory identifiers, reports and disclosure stay in the
@@ -15,7 +15,7 @@ Current state: [candidate](contents.md#candidate) · [release notes](release-not
 | | |
 |---|---|
 | Published release | v15.0.9 (`c6a0d8ed`); no 16.0.0 tag exists |
-| Candidate | `official/dev`; see [contents](contents.md#candidate) for the exact commit, size and suite run |
+| Candidate | `official/dev` `8921ebaa2` (2026-12-18), the merge of the multitenant series' last PR #8994; its tree equals the tested #8994 head `bfbe811da`. Items 1, 4 and 5 below run again on it; the `7c1ba8c08` figures in [contents](contents.md#candidate) are not figures of this tree |
 | Staging | [#8824](https://github.com/nightscout/cgm-remote-monitor/pull/8824), `dev` to `master`, follows `dev`; body names 16.0.0; `BLOCKED`, `REVIEW_REQUIRED` |
 | Freeze | Feature freeze in force (plan). Only fixes for regressions, safety or the release checks below enter; the maintainer admitted the display settings (#8986, [decision](decisions.md)) |
 
@@ -46,11 +46,11 @@ record (plan §12). None is met by elapsed time on `dev`.
 
 | # | Item | State 2026-12-16 | Plan § |
 |---|---|---|---|
-| 1 | **Freeze the candidate tree.** Re-run the full suite after any change; the staging merge's checks green | full suite on the candidate (R29); #8824 checks passed on it | 12 |
+| 1 | **Freeze the candidate tree.** Re-run the full suite after any change; the staging merge's checks green | **re-run on `8921ebaa2` (2026-12-18):** the series merged after R29 (`7c1ba8c08`); #8994's head `fca0d0f1a` passed `test:all` and the series was rolled onto later `dev` heads, but no full suite, CI record or #8824 check is recorded for `8921ebaa2` | 12 |
 | 2 | **Extended CI** on the candidate: all Node and MongoDB pairs, browsers on three engines, both images, Windows, npm 12 | `dev`'s `main.yml` accepts `workflow_dispatch` with `extended`; no dispatched run found. A maintainer starts it (`gh workflow run main.yml --ref dev -f extended=true`) | 8 |
 | 3 | **Security sign-off**: disposition, affected and fixed versions, credits, operator guidance (including 15.0.9 sites) and coordinated disclosure | code and tests in `dev`; sign-off pending, private | 1–2 |
-| 4 | **Image**: the candidate's `dev` image and both platform digests recorded; the pruned image starts and serves an authenticated report | met on `7c1ba8c08`: digests recorded in contents; the image starts, reports 16.0.0, refuses unauthenticated reads under `denied` and serves an authenticated report's data ([R30](../../docs/30-design/remedial/rc-16.0.0-integration-record.md#r30---image-and-database-rehearsal-on-7c1ba8c08-2026-12-17)); re-check on the final candidate if it moves | 8, 12 |
-| 5 | **Database upgrade and rollback rehearsal** on disposable copies: empty install, existing 5.0 and 6.0 data, app-only upgrade, the Compose 5.0 to 6.0 step; application rollback separate from database recovery | partial: `tools/rehearse-database-upgrade.py` passed by hand on `7c1ba8c08` (standalone 5.0.32 to 8.0.29, backup restore on 5.0 and 8.0, synthetic data; [R30](../../docs/30-design/remedial/rc-16.0.0-integration-record.md#r30---image-and-database-rehearsal-on-7c1ba8c08-2026-12-17)). Open: empty install, app-only upgrade from the v15.0.9 image, application rollback to v15.0.9 on upgraded data, the Compose 5.0 to 6.0 step | 10 |
+| 4 | **Image**: the candidate's `dev` image and both platform digests recorded; the pruned image starts and serves an authenticated report | **re-run on `8921ebaa2` (2026-12-18):** the series changes the image's start path (the stock image now runs the multitenant roles too); met earlier on `7c1ba8c08`: digests recorded in contents; the image starts, reports 16.0.0, refuses unauthenticated reads under `denied` and serves an authenticated report's data ([R30](../../docs/30-design/remedial/rc-16.0.0-integration-record.md#r30---image-and-database-rehearsal-on-7c1ba8c08-2026-12-17)); re-check on the final candidate if it moves | 8, 12 |
+| 5 | **Database upgrade and rollback rehearsal** on disposable copies: empty install, existing 5.0 and 6.0 data, app-only upgrade, the Compose 5.0 to 6.0 step; application rollback separate from database recovery | **re-run on `8921ebaa2` (2026-12-18)**; partial on `7c1ba8c08`: `tools/rehearse-database-upgrade.py` passed by hand on `7c1ba8c08` (standalone 5.0.32 to 8.0.29, backup restore on 5.0 and 8.0, synthetic data; [R30](../../docs/30-design/remedial/rc-16.0.0-integration-record.md#r30---image-and-database-rehearsal-on-7c1ba8c08-2026-12-17)). Open: empty install, app-only upgrade from the v15.0.9 image, application rollback to v15.0.9 on upgraded data, the Compose 5.0 to 6.0 step | 10 |
 | 5a | **Upgrade guide and changelog match #8986**: `docs/upgrade-to-v16.md:151` says `THEME=default` selects Classic and `CHANGELOG.md:34-37` describes the Modern/Classic default; since #8986, `default` maps to `immersive` and `2014` is the original page | fixed on branch `docs/v16-theme-guidance` (`e25a09134`, on `d3b96f551` after #8996, with an operator rewrite of the upgrade guide and a new integrations page; not pushed). Merging it moves the candidate: full suite again (item 1) | 12 |
 | 6 | **Live alarms on physical devices**: Pushover and APNs send, acknowledge, cancel; high and low snoozes in both orders; escalation, expiry, reconnect; pump suspension alert (`RT-16-LIVE-ALARMS`) | open | 7 |
 | 7 | **Uploaders end to end**: AAPS on a phone (offline queue, retries, meals, renewal, the #8978 recovery), Loop and Trio upload freshness and retries; Dexcom Share and CareLink through Connect | open | 4, 5, 11 |
@@ -77,7 +77,7 @@ Small changes that fix a regression or a user-visible defect without widening sc
 | Item | Decision |
 |---|---|
 | PR-D, one write contract for API v1, v3 and sockets | *Superseded 2026-12-18 ([decision](decisions.md)): joins 16.0.0 with the stack.* Was 16.1.0 (plan §4), after migration guidance with real client formats |
-| Multitenant roles (#8898) | *Superseded 2026-12-18 ([decision](decisions.md)): the series A → D → E → F → PR-MT joins 16.0.0, multitenant roles described as alpha/beta; BF-263 after the release.* Was outside 16.0.0 (plan §3); tracked in `docs/30-design/tenancy/` |
+| Multitenant roles (#8898) | *Superseded 2026-12-18 ([decision](decisions.md)): the series A → D → E → F → PR-MT joins 16.0.0, multitenant roles described as alpha/beta; BF-263 after the release. Merged 2026-12-18 as #8989, #8991, #8992, #8993 and #8994 (`8921ebaa2`); #8898 is closed with links.* Was outside 16.0.0 (plan §3); tracked in `docs/30-design/tenancy/` |
 | BF-248 for a tied group larger than the requested page | not legitimate traffic (500+ records in one millisecond); #8978's notice and repair cover invalid data; no contract change (maintainer, 2026-12-16) |
 | Multi-insulin (#8261), week-to-week report (#8897), chart gestures (#8916), dark report styling (#8918), Svelte reports (#8979) | features, outside the freeze (plan §11) |
 | Food sync (#8922), records without units (#8533) | separate review unless a regression is confirmed |
@@ -100,3 +100,12 @@ Where the plan and these records differ, and which is current. Read 2026-12-16 a
 | BF-244 check includes 415 for unsupported encodings | the register records 400 and 413 (read from #8944) | verify 415 on the candidate |
 | Local counts of 7,038 to 7,095 tests | these records count `npm test` (6,815 on `04b9e2cf4`); the plan counts the seven CI tiers | different selections, no conflict |
 | Candidate | these records name a candidate commit; the plan holds #8824 for sign-off at `dev` | same intent; the candidate is the `dev` commit tested |
+
+## Maintainer actions after the series merge, 2026-12-18
+
+| Action | Where |
+|---|---|
+| Re-run items 1, 4 and 5 on `official/dev` `8921ebaa2`: full suite, image and both digests, the database upgrade and rollback rehearsal | this page; record in the [integration record](../../docs/30-design/remedial/rc-16.0.0-integration-record.md) |
+| Update the private release plan §3 and §4, which still place PR-D and multitenant later | the private release project README |
+| Rebase the item 5a docs branch (`docs/v16-theme-guidance`) on `8921ebaa2`; merging it moves the candidate again | item 5a |
+| Close #8898 (the pile) with links to the five PRs and the equivalence record ([C7(12)](../../docs/30-design/tenancy/contracts.md#c7-round-process)) | a draft comment is in the local handoffs, `PR-COMMENT-8898-close-DRAFT-20261218.md`; it is not posted |

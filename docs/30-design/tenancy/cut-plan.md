@@ -5,7 +5,7 @@
 (alignment `22caf3b680`). Replaces the UPSTREAM-PLAN-H notes (stood down 2026-12-02). A plan for the maintainer, not a
 ruling: every recommendation below waits for the decisions in [section 8](#8-decisions-for-the-maintainer).*
 
-*Status: **executed; the series is open upstream.** The plan below is the record of how it was cut.*
+*Status: **executed; the series is merged to `official/dev` (2026-12-18, `8921ebaa2`), not released.** The plan below is the record of how it was cut.*
 
 *Sources: pile core `claude/freeze-20261205` @ `0918c35bc` (FREEZE-EXIT has not moved it), `official/dev` @ `79144cbd0`
 (`git ls-remote official refs/heads/dev`), deploy `b2c8b88` (not read: nothing in the cut changes it). Labels:
@@ -17,26 +17,35 @@ still `79144cbd0`): section 1 re-measured; X-1, X-2, the schema reduction and M-
 section 6 re-read against the candidate. Sections 2 and 3 keep their `0918c35bc` measurements, with notes where X-2
 moved them; the S0 projection re-measures section 2.*
 
-## The series as opened
+## The series as opened and merged
 
 Matched by branch with `gh pr view <n> --json headRefName,baseRefName,state`; heads from `git ls-remote official`
-(2026-12-18). GitHub stack 8998 holds exactly the five open slices, A at position 1 to PR-MT at 5, with base `dev` at
+(2026-12-18). GitHub stack 8998 held exactly the five slices, A at position 1 to PR-MT at 5, with base `dev` at
 `87128c87e` (`gh api repos/nightscout/cgm-remote-monitor/pulls/<n>` `.stack`, 2026-12-18); the release PR #8824
 (`dev` → `master`) is in no stack (the earlier stack 8995 had it beneath slice A). The series' final tree is PR-MT's.
 
-| plan slice | PR | official branch | base | state | head |
-|---|---|---|---|---|---|
-| PR-A socket handlers and settings parsing | #8989 | `claude/cut-a-20261217` | `dev` | open | `da2e3919c` |
-| PR-D one clinical write contract | #8991 | `claude/cut-d-20261217` | A | open | `c09aa9ecf` |
-| PR-E storage port seam | #8992 | `claude/cut-e-20261217` | D | open | `5938971c4` |
-| PR-F optional single-site OIDC | #8993 | `claude/cut-f-20261217` | E | open | `c6f91c9ba` |
-| PR-G test tiers | #8990 | `claude/cut-g-20261217` | `dev` | merged | `6a207f207` |
-| PR-MT multitenant roles on PostgreSQL | #8994 | `claude/cut-pr-mt-20261217` | F | open | `5e4019ebf` |
-| PR-B, PR-C, PR-H | — | — | — | left the series: their pieces reached `dev` through the 16.0.0 train | — |
+**Merged 2026-12-18 as one GitHub stack, 19:02:37Z to 19:02:41Z** (`gh pr view <n> --json state,mergedAt,mergeCommit`,
+2026-12-18). The merges are one first-parent chain on `dev`, in stack order. `official/dev` is `8921ebaa2`
+(`git rev-parse --short=9 official/dev`); its tree `252f01a32` equals the tree of the tested PR-MT head `bfbe811da`
+(`git rev-parse <commit>^{tree}`). The columns "base" and "head" below are as opened, then the head at merge.
+
+| plan slice | PR | official branch | base | state | head at merge | merge commit |
+|---|---|---|---|---|---|---|
+| PR-A socket handlers and settings parsing | #8989 | `claude/cut-a-20261217` | `dev` | merged | `3d145834e` | `ef3e6a7a4` |
+| PR-D one clinical write contract | #8991 | `claude/cut-d-20261217` | A | merged | `c781392eb` | `e294caf48` |
+| PR-E storage port seam | #8992 | `claude/cut-e-20261217` | D | merged | `0a934327b` | `351af752d` |
+| PR-F optional single-site OIDC | #8993 | `claude/cut-f-20261217` | E | merged | `e24686391` | `17738c545` |
+| PR-G test tiers | #8990 | `claude/cut-g-20261217` | `dev` | merged (earlier, with the 16.0.0 train) | `6a207f207` | `7134dadf6` |
+| PR-MT multitenant roles on PostgreSQL | #8994 | `claude/cut-pr-mt-20261217` | F | merged | `bfbe811da` | `8921ebaa2` |
+| PR-B, PR-C, PR-H | — | — | — | left the series: their pieces reached `dev` through the 16.0.0 train | — | — |
+
+Heads as first opened (2026-12-18 morning, before the two merge-forwards of `dev`): A `da2e3919c`, D `c09aa9ecf`, E
+`5938971c4`, F `c6f91c9ba`, PR-MT `5e4019ebf`. Merged is not released: no 16.0.0 tag exists; the series reaches
+operators with that release (decision in [16.0.0 decisions](../../../releases/cgm-remote-monitor-16.0.0/decisions.md)).
+Item `PR-MT-DELIVERY` in the queue holds the series' state.
 
 PR-MT also carries the core change of the [serving image](contracts.md#c7-12-serving-image) rule (option A: `ui` and
-`socket-edge` as core roles, the migration loader's default). #8898 remains the pile, closed with links once the series
-reaches equivalence ([C7(12)](contracts.md#c7-round-process)).
+`socket-edge` as core roles, the migration loader's default). #8898 remains the pile, to be closed with links to the five merged PRs and the equivalence record (`HANDOFF-EQUIVALENCE-20261217.md`, local; [C7(12)](contracts.md#c7-round-process)); the closing comment is a draft until the maintainer posts it.
 
 ## 1. Scale of the pile (measured, `git diff --numstat 79144cbd0 79a96ca3a`, 2026-12-14)
 

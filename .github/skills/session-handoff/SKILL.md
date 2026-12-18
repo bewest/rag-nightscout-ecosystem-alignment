@@ -26,9 +26,9 @@ coordination contract in `AGENTS.md` and the applicable batch plan.
 ## 1. Record the programme state (tracked)
 
 Append a dated Update table to `releases/<product>-<version>/contents.md` and any decision rows to
-`decisions.md` (the `release-record` skill). Multitenant work instead appends to
-`docs/30-design/tenancy/execution-log.md` and `docs/30-design/tenancy/multitenancy-decisions.md`
-("Programme decisions after D23"); a release directory carries only what that release ships. Hashes come from `git log` run now, not from a brief.
+`decisions.md` (the `release-record` skill). Multitenant implementation and capacity work
+appends to `docs/30-design/tenancy/execution-log.md`; a release directory carries only what that release ships
+(since 2026-12-18 that includes the 16.0.0 multitenant roles' release-facing items). Hashes come from `git log` run now, not from a brief.
 
 ## 2. Write the lane handoff (local)
 

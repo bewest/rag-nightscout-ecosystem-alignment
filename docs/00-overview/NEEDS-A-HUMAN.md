@@ -15,7 +15,7 @@ source head and gates before acting.*
 
 <!-- BEGIN GENERATED: needs-a-human -->
 
-### Maintainer &mdash; 10 items
+### Maintainer &mdash; 9 items
 
 | id | claimed state | what it is | PR |
 |---|---|---|---|
@@ -27,7 +27,6 @@ source head and gates before acting.*
 | `DEPENDABOT-CONFIG` | `needs-decision` | Dependabot runs with no configuration: security PRs target master, and alerts co | &mdash; |
 | `MOD-UNITS-CANONICAL` | `needs-decision` | Canonical units at write: spelling only (N1) or mg/dL plus the original (N2), an | &mdash; |
 | `MOD-WRITE-VALIDATION-READ` | `needs-decision` | Flag stored records that break a write-validation rule on API v3 reads (read-sid | &mdash; |
-| `BFQ-262` | `ready-to-push` | BF-262 - the multitenant page server renders each tenant's pages with that tenan | &mdash; |
 | `WS-LAB` | `ready-to-push` | tools/lab/proxy-trust - socket.io (WebSocket) cells on the AR chain (W0-W3) | &mdash; |
 
 ### SAFETY reviewer &mdash; 1 item
@@ -55,16 +54,21 @@ partial fix can merge while the item remains open. Use the
 
 ## Release and multitenant decisions
 
-For the closing single-tenant release, use the [16.0.0 decisions](../../releases/cgm-remote-monitor-16.0.0/decisions.md)
+For the 16.0.0 release, use the [16.0.0 decisions](../../releases/cgm-remote-monitor-16.0.0/decisions.md)
 and [testing notes](../../releases/cgm-remote-monitor-16.0.0/testing-notes.md). Record live
 alarm delivery, real-rig/cohort and rollback observations against the exact candidate;
-`official/dev` has moved past the named candidate `7c1ba8c08`, and the records say which commit is
+`official/dev` is `8921ebaa2` (2026-12-18), past the earlier candidate `7c1ba8c08`, and the records say which commit is
 measured.
 The maintainer coordinates private pre-tag work and staging.
 
-For the multitenant series (#8995), check the measured head and remaining evidence in the
-[execution log](../30-design/tenancy/execution-log.md) before requesting review
-or proposing publication. Adopted choices are indexed in the
+The multitenant series (#8989, #8991, #8992, #8993, #8994) merged to `dev` on 2026-12-18 (`8921ebaa2`, not released). Maintainer actions now:
+
+1. Re-run path-to-tag items 1, 4 and 5 on `official/dev` `8921ebaa2` ([path to the tag](../../releases/cgm-remote-monitor-16.0.0/path-to-tag.md#maintainer-actions-after-the-series-merge-2026-12-18)).
+2. Update the private release plan §3 and §4 (they still place PR-D and multitenant later).
+3. Close #8898 (the pile) with links to the five PRs and the equivalence record ([C7(12)](../30-design/tenancy/contracts.md#c7-round-process)); a draft comment is in the local handoffs.
+
+For the series' measurements, see the
+[execution log](../30-design/tenancy/execution-log.md). Adopted choices are indexed in the
 [decisions in force](../30-design/tenancy/decisions-in-force.md).
 
 ## Checking this page against the gates

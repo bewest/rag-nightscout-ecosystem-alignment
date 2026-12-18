@@ -2,9 +2,19 @@
 
 <a id="candidate"></a>
 
-## Candidate, 2026-12-16
+## Candidate, 2026-12-18
 
-The single-tenant 16.0.0 candidate is `official/dev` at
+**The candidate is now `official/dev` `8921ebaa2`** (`git rev-parse --short=9 official/dev`, 2026-12-18), the merge of
+#8994, the last of the multitenant series (#8989, #8991, #8992, #8993, #8994; merged as one GitHub stack, 19:02:37Z to
+19:02:41Z; [section below](#merged-after-85ae1bf4d-the-multitenant-series-2026-12-18)). Its tree `252f01a32` equals the
+tree of the tested #8994 head `bfbe811da`. Every figure in this section's table is a figure of the earlier single-tenant
+candidate `7c1ba8c08` and is **not measured on `8921ebaa2`**: path-to-tag items 1 (frozen candidate and full suite), 4
+(image and digests) and 5 (database upgrade and rollback rehearsal) run again on it, and 5a's docs branch must be rebased
+on it ([path to the tag](path-to-tag.md)). Merged is not released: no 16.0.0 tag exists.
+
+### The earlier single-tenant candidate, 2026-12-16
+
+The single-tenant 16.0.0 candidate was `official/dev` at
 `7c1ba8c08b2c15621cf2a0f4b7e0bf4f503d06dd` ([#8988](https://github.com/nightscout/cgm-remote-monitor/pull/8988), maintainer, 2026-12-16). It is
 the [November 24 candidate](#closing-candidate-2026-11-24) `79144cbd0` plus 30 first-parent
 merges, listed below; the interim candidates `168837929` (#8969), `04b9e2cf4` (#8981), `897934347`
@@ -21,7 +31,39 @@ tag exists. [Candidate diff](https://github.com/nightscout/cgm-remote-monitor/co
 | Pre-tag acceptance (reproduced queue verdicts) | `make queue-status ID="RT-16-RELEASE RT-16-LIVE-ALARMS RT-16-RIG-SOAK BFQ-72 BFQ-161"`: PASS for BFQ-72 and BFQ-161 (merged in #8955); UNMEASURED for the release, live alarms and real-rig soak. The full list is in [path to the tag](path-to-tag.md#critical-path-required-before-the-tag) |
 | History sync | BF-248 is closed for legitimate traffic ([decision](decisions.md), [register](../../docs/30-design/remedial/nightscout-backfix-register.md)) |
 
-### Merged after `7c1ba8c08`, not yet measured (2026-12-18)
+<a id="merged-after-85ae1bf4d-the-multitenant-series-2026-12-18"></a>
+
+### Merged after `85ae1bf4d`: the multitenant series (2026-12-18)
+
+`git log --first-parent --reverse 85ae1bf4d..official/dev` lists ten merges; `official/dev` is `8921ebaa2`. Reproduced
+from `git log` and `gh pr view <n> --json state,mergedAt,mergeCommit`; no suite, CI or image figure for `8921ebaa2` is
+recorded here yet.
+
+| PR | merge | what (the merge's own subject, or the cut plan's name for the slice) |
+|---|---|---|
+| #9009 | `4860dac79` | Document the v16 display migration, report checks and hosted readiness |
+| #9008 | `11ae569fe` | Docker image: build the browser bundle for the browsers in .browserslistrc (BF-261) |
+| #9010 | `bc74c071c` | Keep sign-in delays bounded for clients behind shared proxies |
+| #9011 | `bb5a1eea8` | Keep IOB unavailable when treatment history contains no insulin |
+| #9013 | `87128c87e` | Fix v16 authentication hardening across replicas; the `dev` the stack was rolled onto |
+| #8989 | `ef3e6a7a4` | PR-A: socket write handlers and settings parsing moved out of `websocket.js` and `env.js` |
+| #8991 | `e294caf48` | PR-D: one clinical write contract on API v1, v3 and the socket |
+| #8992 | `351af752d` | PR-E: storage port seam (`lib/storage/ports.js`, MongoDB adapter chosen at boot) |
+| #8993 | `17738c545` | PR-F: optional single-site OIDC sign-in (`ENABLE=oidc`) |
+| #8994 | `8921ebaa2` | PR-MT: multitenant roles on PostgreSQL, `ui` and `socket-edge` as core roles, BF-262 and migration `0009` |
+
+`git diff --shortstat 87128c87e official/dev`: 1,199 files, +157,259/−1,870 (68 non-merge commits, 139 in all). The
+series is described by the [cut plan](../../docs/30-design/tenancy/cut-plan.md#the-series-as-opened-and-merged); each
+change a single site notices is in its [section 6](../../docs/30-design/tenancy/cut-plan.md#6-changes-a-single-site-notices)
+and goes into the release notes. Multitenant roles are described as alpha/beta ([decision](decisions.md)); migrations are
+forward-only from this release (C3(7)). The tested trees: #8994's head `fca0d0f1a` ran `test:all` exit 0 and a kind C5(1)
+shake-out, `bfbe811da` is the head merged (execution log rows of 2026-12-18; the equivalence of the series to the pile,
+`HANDOFF-EQUIVALENCE-20261217.md`, local). Register ids carried: BF-262 (`merged`; `5a57584e4` is in `8921ebaa2` and in no
+earlier merge of the series). BF-228 to BF-240 are recorded in the register as fixed on pile branches whose commits are not
+ancestors of `official/dev`; whether each reached `dev` through #8994 is not established here and their status words are
+unchanged. BF-263 (no failed sign-in delay on the multitenant API) stays open, after the release.
+
+### Merged after `7c1ba8c08`, before the series (2026-12-18)
 
 `official/dev` is `85ae1bf4d` (`git ls-remote official dev`, 2026-12-18). `git log --first-parent 7c1ba8c08..official/dev` lists 13 merges, oldest first. Every figure above is a `7c1ba8c08` figure; none of these has a full-suite run, CI record or image digest here, and which commit is the candidate is the maintainer's decision ([path to the tag](path-to-tag.md)).
 
@@ -178,8 +220,8 @@ Local lane handoff: `/mnt/data/nightscout-workspace/artifacts/handoffs/HANDOFF-r
 | 2026-11-03 | #8899 merged at 22:52:32Z as `official/dev` `4a482627bfdafb1fef8dcbe0ac6c484811cae563` (head `75fb4cdfd8fca37d83dab7d2bc3cc2fed37b45ed`); the D21 CLI naming amendment is in the candidate, not released. | Replaces the unavailable `nightscout serve` namespace with `nightscout multitenant`; enables no roles and preserves `single` and legacy start paths. Reproduced on the PR head: full non-browser `npm run test:all` 6652 passing / 3 pending / 0 failing on Node 22.23.4 and disposable MongoDB 8.0.34; targeted CLI/listener/headless suites 46/0; changed-file ESLint 0 errors, 6 warnings; red no-alias control. Reproduced: merged tree equals the tested PR head (`git diff --exit-code 75fb4cdf 4a482627`). Read-derived: pre-merge test/build/CodeQL checks passed, browser and maintained-MongoDB checks were still pending; merged-head CI and CodeQL were in progress at capture. See [R21](../../docs/30-design/remedial/rc-16.0.0-integration-record.md#r21---d21-cli-profile-naming-on-75fb4cdf-2026-11-03) and R22. Release-level acceptance remains pending. |
 
 
-**Multitenant updates moved, 2026-11-17.** 16.0.0 ships no multitenant role; the
-multitenant update tables that were here now live in the
+**Multitenant updates moved, 2026-11-17.** 16.0.0 ships multitenant roles (alpha/beta) since 2026-12-18
+([decisions](decisions.md)); the multitenant update tables that were here now live in the
 [multitenant execution log](../../docs/30-design/tenancy/execution-log.md), unchanged.
 Append new multitenant updates there, not here.
 
@@ -775,7 +817,7 @@ and the queue):
 | controller registration S0, S1, S2, S5, off by default | **draft #8857** | head `5f6c1275`; `BEHIND` current `dev` `497d08c9`; PR checks on this head are green | rebase/resolve against current `dev`, settle D-REG-FLAG (where the catalogue lives), then rerun the entry-bar checks | `HUB-REG-CRM` |
 | ST-HARNESS: a backend-selectable test harness | not started | — | plan item, after `write(intent)` | — |
 | ST-EVENT and ST-VIEWS, if they clear the bar | ST-VIEWS: **draft #8875** (`a0470a72`, not wired in) | — | ST-EVENT: D-EVENT deferred 2026-10-27, research continuing. ST-VIEWS: wiring is the maintainer's call, with alarm cohort checks; the alarms are safety-relevant. *Later* 2026-10-30: proposed to the maintainer, not decided: use the views only under `serve` (multitenant alpha) and leave `single` on the resident path, deciding a single-tenant switch from evidence. The maintainer asked for that evidence from labs: a time-stepped replay lab (minute by minute over days of the corpus and synthetic fixtures, with acks, snoozes, two uploaders and the lookback edges, a resident-vs-resident noise floor and the drop-query and tamper controls) is being built by an agent of session -49 on local `lab/views-replay` | — |
-| multitenant items (tenant configuration, resolution, tenant-scoped credentials, PostgreSQL) | — | — | optional for 16.0.0: they may ship dormant, labelled alpha behind `serve` (which refuses every role today), or not ship | — |
+| multitenant items (tenant configuration, resolution, tenant-scoped credentials, PostgreSQL) | — | — | *Superseded 2026-12-18 ([decisions](decisions.md)): the series #8989 to #8994 is merged and ships in 16.0.0 as alpha/beta.* Was: optional for 16.0.0, dormant behind `serve` or not shipped | — |
 | BF-72 and BF-161 through their private advisory process | private, no public PR | both refreshed fixes contain public dev `61eb3733` | **Current 2026-11-01: BLOCKED.** Combined focused tests passed 402; full-suite MongoDB validation is inconclusive and private PR targeting rejected an invalid base. No merge/publication. Dated older branch evidence below is historical. | `BFQ-72`, `BFQ-161` |
 | Crowdin translations | `crowdin_incoming`, **#8855** (sulkaharo) | `6a2e84ab` (updated 2026-10-29 20:31Z): 33 files, +1448/−491 | open; `mergeable` reads `UNKNOWN`; not examined; §1a row 3a, low risk | — |
 | `master` protection and the staging PR #8824 | repository settings | #8824 at `991b0654` | `master` still requires `Run Tests (22, 4.4)`, which no workflow on `dev` emits; the decided change (only *Tests pass* and one approval) is owed, then #8824 merges and the tag is cut | `RT-16-RELEASE` |

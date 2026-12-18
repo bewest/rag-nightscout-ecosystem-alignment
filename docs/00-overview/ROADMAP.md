@@ -57,14 +57,13 @@ predecessor. Higher waves follow their latest open predecessor.
 
 ## 3. Multitenant
 
-Multitenant development proceeds independently of the 16.0.0 release. Use the
+Multitenant roles ship in 16.0.0 as alpha/beta (maintainer, 2026-12-18). Use the
 [component contracts](../30-design/tenancy/contracts.md) for current rules and the
 [decisions in force](../30-design/tenancy/decisions-in-force.md) for role ownership,
 writer-driven updates, storage and restore policy. The [execution log](../30-design/tenancy/execution-log.md)
 identifies which changes joined each candidate and what its tests measured. The work is now the
-PR series #8995 (#8824 to #8994), with the stock core image running every serving process
-(decision option A, 2026-12-17). The path is STOCK-SERVING-DEPLOY, a prepaid 200-tenant shake-out
-and a paid 3k confirm; the 5k to 10k benchmark is tracked separately.
+PR series #8989, #8991, #8992, #8993 and #8994, merged to `dev` on 2026-12-18 (`8921ebaa2`, not released), with the stock core image
+running every serving process (decision option A, 2026-12-17). Next: BF-263 after the release; the 5k to 10k benchmark is tracked separately.
 
 For a capacity claim, match the application, deployment and harness to the run,
 then read its workload, completed interval, connector results and recovery evidence.
@@ -78,7 +77,6 @@ remaining admission criteria.
 |---:|---|---|---|---|
 | 1 | `A7A-7` | §7a item 7 - the clock question | `unsettled` | &mdash; |
 | 1 | `ARCH-SQLITE-SPIKE` | Deferred low priority: hypothetical SQLite and cell adapter probe | `not-started` | &mdash; |
-| 1 | `BFQ-262` | BF-262 - the multitenant page server renders each tenant's pages with that tenan | `ready-to-push` | &mdash; |
 | 1 | `BFQ-263` | BF-263 - the multitenant API delays the next sign-in after a failed one, as a si | `not-started` | &mdash; |
 | 1 | `BFQ-CAP02` | CAP-02 - no importer, and no Mongo to PostgreSQL loader | `in-progress` | &mdash; |
 | 1 | `DEPLOY-IDP-PROFILE` | M6c: Authentik identity-provider profile over HTTPS with synthetic people | `not-started` | &mdash; |
@@ -100,7 +98,6 @@ remaining admission criteria.
 | 1 | `MT-R4-V3-DEFAULT-SORT` | Round 4: v3 search without a sort orders by the collection's date field, both mo | `not-started` | &mdash; |
 | 1 | `MT-R4-WAL` | Round 4 (WV): write-ahead-log volume attributed per request and tenant-day; stat | `not-started` | &mdash; |
 | 1 | `PERF-IMAGE-DIGEST-CACHE` | Remote and capacity run bundles reference image exports by digest instead of sav | `not-started` | &mdash; |
-| 1 | `PR-MT-DELIVERY` | PR-MT delivery - the multitenant pull request #8994 from stock-image serving to  | `in-progress` | &mdash; |
 | 1 | `T31-REM` | T3.1 remainder - per-tenant signing key replaces the install-wide one | `blocked` | &mdash; |
 | 1 | `T33-REM` | T3.3 remainder - the shared enclave, and language/levels per tenant | `blocked` | &mdash; |
 | 1 | `T43` | T4.3 - ns-realtime, LISTEN per served tenant | `not-started` | &mdash; |

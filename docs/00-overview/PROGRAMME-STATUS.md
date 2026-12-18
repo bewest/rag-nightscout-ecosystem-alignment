@@ -1,6 +1,6 @@
 # Programme status — cgm-remote-monitor
 
-*Contributor guide, updated 2026-12-18. The release contents identify the single-tenant candidate on
+*Contributor guide, updated 2026-12-18. The release contents identify the 16.0.0 candidate on
 `official/dev`. The tenancy execution log records the separate multitenant candidates. Tables on
 this page come from the [work queue](../../queue/README.md).*
 
@@ -8,9 +8,9 @@ this page come from the [work queue](../../queue/README.md).*
 
 | Work | Where it stands | Where to review it |
 |---|---|---|
-| Single-tenant release | The 16.0.0 candidate named in the release records is `official/dev` `7c1ba8c08` (2026-12-16), feature freeze in force; the maintainer admitted the display settings (#8986). Full suite on `7c1ba8c08` 7013/2/0 (R29; a `7c1ba8c08` figure only); CI and the `dev` image passed there. `official/dev` has since moved to `85ae1bf4d` (2026-12-18) with 13 first-parent merges (#8996, #8997, #8916, #8999, #9000, #8990, #8917, #9001, #9004, #9002, #8897, #9006, #9007), not yet measured; the [contents](../../releases/cgm-remote-monitor-16.0.0/contents.md) lists them. The upgrade guide and changelog still describe the theme default before #8986 (path item 5a). The [path to the tag](../../releases/cgm-remote-monitor-16.0.0/path-to-tag.md) lists the twelve critical-path checks (extended CI, security sign-off, image digests, database and rollback rehearsal, live alarms, uploaders, access, reports, hosting, canary, merge and publish), the stretch items and what waits for 16.1.0. | [16.0.0 contents](../../releases/cgm-remote-monitor-16.0.0/contents.md) · [testing notes](../../releases/cgm-remote-monitor-16.0.0/testing-notes.md) |
+| 16.0.0 release | The 16.0.0 candidate is `official/dev` `8921ebaa2` (2026-12-18), the merge of the multitenant series (#8989, #8991, #8992, #8993, #8994, merged as one GitHub stack; not released). Its tree equals the tested #8994 head `bfbe811da`. The figures that follow are for the earlier candidate `7c1ba8c08` (2026-12-16) and are not measured on `8921ebaa2`; path items 1, 4 and 5 run again on it. Feature freeze in force; the maintainer admitted the display settings (#8986). Full suite on `7c1ba8c08` 7013/2/0 (R29; a `7c1ba8c08` figure only); CI and the `dev` image passed there. `official/dev` moved to `85ae1bf4d` (2026-12-18) with 13 first-parent merges (#8996, #8997, #8916, #8999, #9000, #8990, #8917, #9001, #9004, #9002, #8897, #9006, #9007), not yet measured; the [contents](../../releases/cgm-remote-monitor-16.0.0/contents.md) lists them. The upgrade guide and changelog still describe the theme default before #8986 (path item 5a). The [path to the tag](../../releases/cgm-remote-monitor-16.0.0/path-to-tag.md) lists the twelve critical-path checks (extended CI, security sign-off, image digests, database and rollback rehearsal, live alarms, uploaders, access, reports, hosting, canary, merge and publish), the stretch items and what waits for 16.1.0. | [16.0.0 contents](../../releases/cgm-remote-monitor-16.0.0/contents.md) · [testing notes](../../releases/cgm-remote-monitor-16.0.0/testing-notes.md) |
 | Remedial | `v15.0.9` is the shipping tag. Check the affected version and the fix location on each defect before describing operator exposure. | [Backfix register](../30-design/remedial/nightscout-backfix-register.md) · [15.0.9 contents](../../releases/cgm-remote-monitor-15.0.9/contents.md) |
-| Multitenant development | The work is a stack of GitHub PRs, #8995: #8824 → #8989 → #8991 → #8992 → #8993 → #8994 (#8990 merged to `dev`). #8994 was measured at `fca0d0f1a`: full suite exit 0, kind C5(1) PASS, Gate 1 111/114 with the 3 profile `mills` differences dispositioned. Its head `5e4019ebf` is 30 commits later and not yet measured. A paid 24 h soak is running on `420f91b11` with deploy `8bfd04e`. The decision of 2026-12-17 (option A, `b69536e018`) is that the stock core image runs every serving process; the order is STOCK-SERVING-DEPLOY, then the prepaid 200-tenant shake-out, then the paid 3k confirm. Multitenant roles are outside the 16.0.0 release. | [Component contracts](../30-design/tenancy/contracts.md) · [decisions in force](../30-design/tenancy/decisions-in-force.md) · [execution log](../30-design/tenancy/execution-log.md) |
+| Multitenant development | The series #8989, #8991, #8992, #8993 and #8994 is merged to `dev` (2026-12-18, `8921ebaa2`), ships in 16.0.0 as alpha/beta roles (maintainer decision, 2026-12-18) and is not released. The merged head `bfbe811da` has a tree equal to #8994's tested head; measured before the merge on `fca0d0f1a`: full suite exit 0, kind C5(1) PASS, Gate 1 111/114 with the 3 profile `mills` differences dispositioned, and on `5a57584e4` a prepaid 200 and a paid 3k C5(1) PASS (execution log). The 24 h soak on `420f91b11` ended C5(1) UNMEASURED (controller out of memory after the drain). BF-263 (multitenant sign-in delay) is open, after the release. #8898 (the pile) is closed with links by the maintainer. | [Component contracts](../30-design/tenancy/contracts.md) · [decisions in force](../30-design/tenancy/decisions-in-force.md) · [execution log](../30-design/tenancy/execution-log.md) |
 
 <!-- BEGIN GENERATED: horizons -->
 
@@ -18,8 +18,8 @@ this page come from the [work queue](../../queue/README.md).*
 |---|---|---:|---:|---:|
 | **Remedial** | `phase0`, `register-open`, `docs-truth` | 223 | 39 | 6 |
 | **Modernization** | `release-train` | 55 | 8 | 2 |
-| **Multitenant** | `tenancy`, `platform` | 183 | 40 | 3 |
-| | **total** | **463** | **87** | **11** |
+| **Multitenant** | `tenancy`, `platform` | 183 | 40 | 2 |
+| | **total** | **463** | **87** | **10** |
 
 <!-- END GENERATED: horizons -->
 
@@ -179,7 +179,7 @@ An item marked `in-flight-upstream` has been handed to upstream. An item marked
 | `phase0` | 3 |  |  |  |  |  |  | 18 |  | 1 |  |  |  | **22** |
 | `release-train` | 8 | 2 | 1 |  |  |  | 22 | 15 | 2 | 1 |  |  | 4 | **55** |
 | `register-open` | 29 | 4 | 1 | 1 | 3 |  | 75 | 58 | 5 | 1 |  | 5 |  | **182** |
-| `tenancy` | 32 | 5 |  | 1 | 6 |  | 6 |  |  | 10 | 1 | 77 | 7 | **145** |
+| `tenancy` | 32 | 4 |  |  | 6 |  | 8 |  |  | 10 | 1 | 77 | 7 | **145** |
 | `docs-truth` | 7 |  | 1 |  |  |  |  |  |  | 11 |  |  |  | **19** |
 | `backfix2` |  |  |  |  |  |  |  | 2 |  |  |  |  |  | **2** |
 | `platform` | 8 | 2 |  |  |  | 1 | 2 |  |  | 25 |  |  |  | **38** |

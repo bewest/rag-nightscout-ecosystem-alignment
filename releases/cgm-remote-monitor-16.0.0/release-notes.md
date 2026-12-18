@@ -4,6 +4,10 @@
 candidate is `7c1ba8c08` on `dev`. The published release is **v15.0.9**.
 The security fixes are merged on `dev`; final acceptance and staging review remain open.
 [Candidate and what merged into it](contents.md#candidate)
+**Updated 2026-12-18:** the multitenant series (#8989, #8991, #8992, #8993, #8994)
+joined 16.0.0 by maintainer decision and merged into `dev` as `8921ebaa2`, so the
+candidate moves and its acceptance runs again on the merged tree. The sections
+below on refused uploads, optional OIDC sign-in and multitenant roles describe it.
 
 Nightscout 16 modernizes both the backend and frontend: shared storage and write
 contracts, more consistent record identity and re-send handling, refreshed
@@ -15,6 +19,9 @@ Nightscout 16 is designed to preserve interoperability with existing clients
 without coordinated client upgrades. New item-result replies are opt-in.
 Identity, re-send, deletion and unit-handling fixes have documented behavior
 changes; non-default strict/rejection settings need separate client checks.
+Some record shapes that were never supported are now refused for every site
+([see below](#some-uploads-are-now-refused-or-stored-differently)); check
+home-made scripts and older app versions before upgrading.
 This is not a guarantee that every future client feature works on older servers.
 
 **Nightscout is not a medical device and nothing here is medical advice.**
@@ -108,6 +115,69 @@ Operators and app authors should read the
 [compatibility boundaries](../../docs/10-domain/nightscout-v16-ecosystem-deep-dive.md#compatibility-without-synchronized-client-releases)
 before choosing non-default write settings. There is no single setting that
 restores every 15.0.9 behavior.
+
+### Some uploads are now refused or stored differently
+
+Nightscout now applies one rule to the time and number fields of every record,
+whether an app sends it through API v1, API v3 or a live (socket) connection.
+Before, most of these values were stored exactly as sent. This applies to every
+site; there is no setting to turn it off.
+
+**Refused** (the record is not stored):
+
+- A list or a group of values where one value belongs, for example in `sgv`,
+  `insulin`, `carbs`, `duration`, `type`, `eventType`, `enteredBy` or `device`.
+  Fields meant to hold structured data (such as a loop's predictions, bolus
+  calculator details or a profile's settings) are unchanged.
+- Text that is not a number in a number field, such as `"abc"` in `carbs`.
+- A time in `created_at`, `dateString` or `sysTime` that is not a full date and
+  time with an explicit time-zone offset (`Z`, or for example `+01:00`). A time
+  without an offset, or a date with no time, is refused.
+- A `date` or `mills` that is not a number of milliseconds (API v3 still
+  converts the date formats it documents), or a profile `startDate` that is not
+  a readable date.
+- A glucose entry whose `dateString` and `date` are one second or more apart.
+- A treatment sent through API v1 with an empty or `null` `created_at`. Before,
+  Nightscout stamped it with the current time; a treatment with no `created_at`
+  at all still gets the current time.
+
+**Stored differently:**
+
+- A number sent as text, such as `"1.5"`, is stored as the number 1.5, and apps
+  reading it back get a number. For example a profile's `mills` is now returned
+  as a number where it was returned as text.
+- An empty value, `false` or `null` in a number field is left out instead of
+  being stored.
+- `created_at`, `dateString` and `sysTime` are stored in UTC (universal time);
+  the time-zone offset is kept in `utcOffset`, so local times still display
+  correctly. The moment in time does not change.
+- The API documentation now lists `sgv` (the glucose value) as a number.
+
+**Who is affected.** The maintainers checked the
+[survey of what current open-source Nightscout apps send](../../conformance/client-corpus/README.md)
+and found that the current open-source uploaders do not send these shapes. That
+check reads each app's source code; it is not a test of every app against a
+server. **Home-made scripts, older app versions, spreadsheets or other
+integrations that write to Nightscout may be affected.**
+
+**What you would notice.** A refused record is simply missing: a glucose reading
+does not appear on the dashboard, in reports or on follower apps, or a
+treatment (insulin, carbs, a temporary target) does not appear, and insulin and
+carbs on board calculated by Nightscout can show less than was really given or eaten. **Alarms that depend on a missing
+reading or treatment do not sound on Nightscout or on follower apps that read
+from it.** The app that sent it is answered with HTTP 400 and a message naming the
+field, for example `record: created_at must be an ISO 8601 date string with an
+explicit UTC offset`. When an API v1 upload of several records has only some of
+them refused, the answer is still HTTP 200 (success), with a `Warning` header and
+a `refused` member on each refused record, so **many apps will not report an
+error at all.**
+
+**What to do.** Before upgrading, list everything that uploads to your site and
+make sure each app is a current version. Test any home-made script or other
+integration on a test site first. After upgrading, check that new readings and
+treatments from every source appear, and look in each app's log or upload status
+for HTTP 400 errors. If something is missing, update or fix the uploader;
+uploads that were refused are not stored and must be sent again.
 
 ### Uploads, searches and live connections have new limits
 
@@ -238,6 +308,25 @@ use defaults** returns to the site's settings. `SHOW_SECONDS` remains optional.
   removes the overlapping black rings from connected readings in the OpenAPS
   view and keeps the hover details. [Merged report changes](https://github.com/nightscout/cgm-remote-monitor/pull/8907)
 
+### Optional sign-in through an identity provider (OIDC)
+
+A site can now let people sign in through an identity provider: a separate
+sign-in service, such as one an organisation already uses, that confirms who
+someone is. Nightscout talks to it with the standard called OpenID Connect
+(OIDC). The site's own list then says which roles each signed-in person gets,
+so people do not need the API secret or a shared token to use the site.
+
+**It is off unless you turn it on.** Without `oidc` in `ENABLE`, nothing changes
+and no provider is needed. Your API secret and existing tokens keep working
+either way. To turn it on, add `oidc` to `ENABLE` and set the `OIDC_` settings
+described in `lib/human-session/README.md` in the release: the provider's
+address and client registration, the site's own HTTPS address, a cookie key,
+a signing key, and the list of people with their roles. A person who is not on
+the list is refused unless you set `OIDC_FALLBACK_ROLES`. **If the settings are
+incomplete or wrong, the site does not start and shows the boot error page**
+until they are fixed. Try it on a test site first, and keep a way to sign in
+with your API secret.
+
 ## Notes for people running sites and writing apps
 
 Legacy API v1 replies remain the default. Requesting
@@ -271,10 +360,51 @@ data. Normal write logs use summaries. Do not publish raw diagnostic logs or tok
 The image command is `nightscout single`; SIGTERM/SIGINT now stop connections
 cleanly. Under `restart: on-failure`, a SIGTERM not originating from `docker stop`
 now exits successfully and can leave the container stopped. Custom entrypoints
-must not prepend `node` to `nightscout single`. The command name for future
-multitenant roles is `nightscout multitenant` (renamed from the reserved
-`nightscout serve`; update experimental invocations); no multitenant role is enabled
-in 16.0.0. This is not a production multitenancy release.
+must not prepend `node` to `nightscout single`.
+
+**A single site runs as before, apart from the changes listed in these notes.**
+The multitenant series moved code a single site uses into shared modules: the
+live-connection write handlers, the settings parser, and one storage interface
+with MongoDB behind it. In a side-by-side comparison of 114 recorded requests
+against `dev` without the series, 111 answers were identical; the 3 that differ
+are the profile `mills` value now returned as a number (see
+[refused or stored differently](#some-uploads-are-now-refused-or-stored-differently)).
+That comparison ran on the series before its last update to the current `dev`;
+it runs again on the release tree.
+
+For app authors, the clinical-field rule in detail: a refused item on an API v1
+batch gets the existing refused slot (`refused: { status: 400, message, rules }`
+with rule `clinical-field`); the whole request answers 400 only when every item
+is refused. API v3 answers 400 for the record. A live-connection `dbAdd` or
+`dbUpdate` answers the refused slot in its callback. An entry `date` with a
+fraction of a millisecond is stored as sent and accepted as an API v3 search
+bound. A client-sent `utcOffset` is kept on API v3 and the socket; on API v1 it
+is derived from the record's time text, as in 15.0.9, and a derived offset is
+never `-0`.
+
+**Multitenant roles (alpha/beta).** 16.0.0 includes `nightscout multitenant
+<role>`: one installation serving many separate Nightscout sites ("tenants"),
+each with its own data and settings, for organisations that run sites for many
+people. It stores data in PostgreSQL (a database server different from
+MongoDB; tested with PostgreSQL 16) and needs its own deployment and
+configuration: see "Multitenant roles" in the release's `README.md`, which
+links the settings reference and the API preview contract.
+Nothing runs unless you start a role and configure it; a role with a missing or
+refused setting exits without starting, and never falls back to a single site
+or to MongoDB. **These roles are alpha/beta: not yet recommended for sites
+people rely on for alarms.** Their database layout is set by numbered
+migrations (`nightscout migrate up`); later releases change it only by adding
+forward migrations, with no step that undoes one: back up a multitenant database
+before upgrading it, because going back to an older release means restoring
+that backup. A single site does not use PostgreSQL and is not affected by this.
+
+Every installation, single sites included, now installs the libraries the new
+features need: `pg` and `pg-copy-streams` (PostgreSQL), `@prometheus-io/client`
+(metrics), `openid-client` and `jose` (OIDC sign-in); `csv-parse` moves from the
+development to the runtime dependencies. A source install gets them from
+`npm ci` as usual; the Docker image already contains them. `nightscout help` lists new commands for multitenant operators: `admin`,
+`legacy-catchup`, `load`, `compare` and `migrate` (PostgreSQL only), and
+`healthcheck` gains `--endpoint` and `--socket`.
 
 ## Known issues and release acceptance still open
 
@@ -299,6 +429,12 @@ other connected apps also see the reissued treatments as updates. The upgrade
 guide gives the steps. Live Pushover/APNs, cohort outcomes,
 upgrade/rollback and final-candidate quiet-period acceptance are not closed by
 24-48 hours of informal use alone.
+
+**Multitenant roles do not yet slow down failed sign-ins (BF-263).** A single
+site makes a client wait after a wrong API secret or token; the multitenant API
+answers every failed attempt at once. This is to be fixed after the release, by
+maintainer decision. It does not affect single sites. An organisation trying the
+multitenant roles should limit sign-in attempts at the proxy in front of them.
 
 The [backfix register](../../docs/30-design/remedial/nightscout-backfix-register.md) records outstanding defects. Draft proposals
 for controller registration, nonresident profiles, APNs background pushes and

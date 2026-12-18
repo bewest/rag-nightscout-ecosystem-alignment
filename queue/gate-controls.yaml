@@ -2936,3 +2936,18 @@ controls:
     control: git -C externals/cgm-remote-monitor-official cat-file -e 7b080310d:migrations/postgres/0009_ui_display_settings.sql
     control-kind: static
     proves: The folded base has no migration 0009.
+
+  - gate: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 5a57584e4 official/dev
+    cwd: .
+    control: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 5a57584e4 87128c87e
+    positive-control: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 5a57584e4 official/dev
+    proves: >
+      2026-12-18: BF-262's fix commit is in official/dev through #8994's merge (exit 0) and is not in the
+      pre-merge dev 87128c87e (exit 1).
+
+  - gate: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 8921ebaa2 official/dev
+    cwd: .
+    control: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 8921ebaa2 87128c87e
+    positive-control: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 8921ebaa2 official/dev
+    proves: >
+      2026-12-18: the series' last merge is in official/dev (exit 0) and not in the pre-merge dev 87128c87e (exit 1).
