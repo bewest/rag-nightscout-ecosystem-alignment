@@ -39,9 +39,6 @@
     "apiReplicas": 2,
     "edge": {
      "port": 8080,
-     "rolePeers": [
-      "10.244.0.0/16"
-     ],
      "serviceType": "ClusterIP",
      "workerConnections": 16384,
      "workerProcesses": 8
