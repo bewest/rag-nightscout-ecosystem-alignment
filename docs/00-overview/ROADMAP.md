@@ -7,7 +7,9 @@
 <a id="1-1509-is-released-the-next-development-cycle"></a>
 <a id="1-1600-the-development-cycle-after-1509"></a>
 
-## 1. Close the single-tenant 16.0.0 candidate
+<a id="1-close-the-single-tenant-1600-candidate"></a>
+
+## 1. Close the 16.0.0 candidate
 
 1. Identify the exact `official/dev` commit and image under test in the [release contents](../../releases/cgm-remote-monitor-16.0.0/contents.md). The [release decisions](../../releases/cgm-remote-monitor-16.0.0/decisions.md) define its scope.
 2. Record the final-tree checks and the remaining live alarm, rig/cohort and rollback observations against that build. The [testing notes](../../releases/cgm-remote-monitor-16.0.0/testing-notes.md) give the evidence to capture. The [integration record](../30-design/remedial/rc-16.0.0-integration-record.md) identifies the builds covered by earlier runs.

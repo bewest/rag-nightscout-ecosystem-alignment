@@ -303,11 +303,11 @@ home and leaves this list.*
     campaign controller then ran out of memory after the drain, so C5(1) is `UNMEASURED`
     ([execution log](execution-log.md) row "phase C"). The C7 limit "no multi-day soak has passed on this candidate
     line" stands. A controller fix is briefed locally (`BRIEF-CONTROLLER-POSTDRAIN-MEMORY-20261218.md`).
-  - *Trade-off:* about $52–55 and a day of run time, against shipping alpha/beta roles with the limit stated.
+  - *Trade-off:* about $52–55 and a day of run time, against shipping beta roles with the limit stated.
   - *What people notice:* nothing on a single site. Operators read the stated limit.
   - *Measured or read:* the load, restarts and hourly signals were measured. The verdict is missing.
   - *Mode:* multitenant only.
-  - *Recommendation:* carry the limit for 16.0.0, since the roles are alpha/beta. Rerun once the controller fix
+  - *Recommendation:* carry the limit for 16.0.0, since the roles are beta. Rerun once the controller fix
     merges and before a first operator goes to production.
 
 **Deferred at E6, not questions.** These are stated limits that close from measurement or from the first operator,

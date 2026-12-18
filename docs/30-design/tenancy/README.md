@@ -2,7 +2,7 @@
 
 *Living contributor and operator index. Architecture and planning references checked against the [component contracts](contracts.md), 2026-11-30; release status checked 2026-12-18.*
 
-**Release status (2026-12-18).** The multitenant roles are **merged** to `official/dev` at `8921ebaa2` (#8989, #8991–#8994) and ship in 16.0.0 as **alpha/beta**. A single site changes only as the [cut plan §6](cut-plan.md#6-changes-a-single-site-notices) lists. Schema changes are forward-only from this merge ([C3(7)](contracts.md#c3-storage-catalogue)). [What ships and how it is labelled](single-and-multitenant-architecture.md#what-ships-in-1600) · [open design questions](decisions-in-force.md#open-design-questions-2026-12-18)
+**Release status (2026-12-18).** The multitenant roles are **merged** to `official/dev` at `8921ebaa2` (#8989, #8991–#8994) and ship in 16.0.0 as **beta**. A single site changes only as the [cut plan §6](cut-plan.md#6-changes-a-single-site-notices) lists. Schema changes are forward-only from this merge ([C3(7)](contracts.md#c3-storage-catalogue)). [What ships and how it is labelled](single-and-multitenant-architecture.md#what-ships-in-1600) · [open design questions](decisions-in-force.md#open-design-questions-2026-12-18)
 
 Start with the [runtime topology](runtime-topology.md). Follow one accepted upload to the evaluator and its followers, then see how changing replica counts affects delivery. For table ownership and restore boundaries, see the [database diagrams](../../../site/pages/multitenant-database-design.html) and [SQL guide](sql-and-migration-architecture.md).
 

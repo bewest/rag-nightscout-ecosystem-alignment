@@ -77,7 +77,7 @@ Multitenant design questions left after the merge, one topic each (full question
 
 - **Q-DI-1:** should a single site's API v3 search with no sort order by date first, as multitenant does? ([question](../30-design/tenancy/decisions-in-force.md#q-single-site-v3-default-order))
 - **Q-DI-2:** ratify the legacy-move route contract (roadmap §4.5), or keep it proposed? ([question](../30-design/tenancy/decisions-in-force.md#q-legacy-route-contract))
-- **Q-DI-3:** for a 24 h C5(1) verdict on the merged tree, rerun the paid soak (about $52–55) or carry the limit for alpha/beta? ([question](../30-design/tenancy/decisions-in-force.md#q-soak-verdict))
+- **Q-DI-3:** for a 24 h C5(1) verdict on the merged tree, rerun the paid soak (about $52–55) or carry the limit for beta? ([question](../30-design/tenancy/decisions-in-force.md#q-soak-verdict))
 
 For the series' measurements, see the
 [execution log](../30-design/tenancy/execution-log.md). Adopted choices are indexed in the

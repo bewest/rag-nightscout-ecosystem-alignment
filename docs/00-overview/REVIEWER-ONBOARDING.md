@@ -8,7 +8,7 @@ records, source comparisons and test harnesses. The application lives in
 
 | If you are reviewing | Start with | What to establish |
 |---|---|---|
-| The single-tenant 16.0.0 candidate (`7c1ba8c08` and the merges since) | [Release contents](../../releases/cgm-remote-monitor-16.0.0/contents.md) and [testing notes](../../releases/cgm-remote-monitor-16.0.0/testing-notes.md) | Which commit and image were tested, which clients and upgrade paths were exercised, and which observations the releaser still needs. |
+| The 16.0.0 candidate (single site, plus OIDC sign-in and the multitenant roles as beta) | [Release contents](../../releases/cgm-remote-monitor-16.0.0/contents.md) and [testing notes](../../releases/cgm-remote-monitor-16.0.0/testing-notes.md) | Which commit and image were tested, which clients and upgrade paths were exercised, and which observations the releaser still needs. |
 | A defect or fix | [Backfix register](../30-design/remedial/nightscout-backfix-register.md) and [reviewer packets](../../reports/reviewer-packets/README.md) | Which versions exhibit the defect, how it was established, where the fix landed and whether it reached a shipping tag. |
 | Multitenant support | [Tenancy reading guide](../30-design/tenancy/README.md), [decisions in force](../30-design/tenancy/decisions-in-force.md) and [execution log](../30-design/tenancy/execution-log.md) | Which candidate implements the behaviour and which deployment, workload and failure conditions its evidence covers. This work has its own acceptance criteria. |
 
