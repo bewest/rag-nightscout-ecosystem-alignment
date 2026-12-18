@@ -47,14 +47,48 @@ class Instr(unittest.TestCase):
         self.put('statements.jsonl', '\n'.join(json.dumps(r) for r in (stmt(990, 0, 0), stmt(1070, 8, 1000))))
         got = k_instr.restart_segment(self.load)
         self.assertEqual((got['typedRefusals'], got['uncertainWrites'], got['unexpectedHttp']['count']), (1, 2, 3))
-        self.assertEqual((got['evaluatorCatchup']['clearAfterRestartSeconds'], got['evaluatorCatchup']['maxPending']), (40.0, 5))
+        self.assertEqual(got['roles']['api']['replacedPods'], 2)
+        self.assertEqual(got['evaluatorCatchup']['verdict'], 'UNMEASURED')   # no evaluator restart in this record, so no anchor
         self.assertEqual(got['pages']['pagesTotal'], 3000)   # three statements, 1000 pages each in the segment sample pair
         self.assertEqual(got['roles']['api']['replacedPods'], 2)
 
+    def backlog(self, rows, roles=({'role': 'api', 'settledSeconds': 10.0}, {'role': 'evaluator', 'settledSeconds': 100.0})):
+        self.put('catchup-backlog.jsonl', '\n'.join(json.dumps(dict(zip(('readAtMs', 'pending', 'overdue', 'oldestPendingAgeMs'), r)))
+                                                    for r in rows))
+        return k_instr.backlog_clear(self.load / 'catchup-backlog.jsonl', {'restartStartedAt': 1000.0, 'roles': list(roles)})
+
+    def test_catchup_clears_when_back_inside_the_runs_own_pre_restart_range_counted_from_the_evaluator_restart(self):
+        # evaluator roll starts at 1010 (restart start + api settle); pre-restart maximum pending 2, oldest 500 ms
+        got = self.backlog([(900000, 0, 0, 0), (960000, 2, 0, 500), (1020000, 30, 0, 6000), (1050000, 3, 0, 400),
+                            (1080000, 2, 0, 500), (1110000, 0, 0, 0)])
+        self.assertEqual((got['cleared'], got['clearAfterEvaluatorRestartSeconds']), (True, 70.0))
+        self.assertEqual(got['steadyBeforeRestart'], {'samples': 2, 'maxPending': 2, 'maxOldestPendingAgeMs': 500})
+        self.assertEqual((got['maxPending'], got['maxOldestPendingAgeMs']), (30, 6000))   # whole-segment maxima unchanged
+
+    def test_a_sample_before_the_evaluator_restart_never_counts_and_an_exactly_zero_sample_is_not_required(self):
+        got = self.backlog([(960000, 1, 0, 100), (1000000, 0, 0, 0), (1020000, 9, 0, 3000), (1070000, 1, 0, 100)])
+        self.assertEqual(got['clearAfterEvaluatorRestartSeconds'], 60.0)
+
     def test_an_uncleared_backlog_is_reported_as_not_cleared_never_zero(self):
-        self.put('catchup-backlog.jsonl', json.dumps({'readAtMs': 1070000, 'pending': 3, 'overdue': 0, 'oldestPendingAgeMs': 9}))
-        got = k_instr.backlog_clear(self.load / 'catchup-backlog.jsonl', 1000.0, 1060.0)
-        self.assertEqual((got['cleared'], got['clearAfterRestartSeconds']), (False, None))
+        got = self.backlog([(960000, 1, 0, 10), (1070000, 3, 0, 9)])
+        self.assertEqual((got['cleared'], got['clearAfterEvaluatorRestartSeconds']), (False, None))
+
+    def test_without_pre_restart_samples_or_an_evaluator_restart_the_signal_is_unmeasured(self):
+        self.assertEqual(self.backlog([(1070000, 0, 0, 0)])['verdict'], 'UNMEASURED')
+        self.assertEqual(self.backlog([(960000, 0, 0, 0), (1070000, 0, 0, 0)], roles=({'role': 'api', 'settledSeconds': 1},))['verdict'],
+                         'UNMEASURED')
+        self.assertEqual(self.backlog([(960000, 0, 0, 0), (1070000, 0, 0, 0)],
+                                      roles=({'role': 'api', 'settledSeconds': None}, {'role': 'evaluator'}))['verdict'], 'UNMEASURED')
+
+    def test_the_two_paid_3k_runs_drain_the_same_after_the_evaluator_restart(self):
+        # reduced copies of the 2026-12-18 and 2026-12-14 runs; the old first-pending-zero-after-the-whole-restart signal read
+        # 717.2 s and 147.1 s on these, a sampling artefact
+        base = Path(__file__).parent / 'testdata-backlog-clear'
+        got = {}
+        for name in ('ssc3k', 'rqc3k'):
+            doc = json.loads((base / name / 'rolling-restart.json').read_text())
+            got[name] = k_instr.backlog_clear(base / name / 'catchup-backlog.jsonl', doc)['clearAfterEvaluatorRestartSeconds']
+        self.assertEqual(got, {'ssc3k': 299.4, 'rqc3k': 295.2})
 
     def test_evaluator_p95_names_the_level_per_slice(self):
         band = lambda s: {'5s': {'within': 1, 'share': s}}

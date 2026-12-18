@@ -1,0 +1,26 @@
+{
+ "restartStartedAt": 1797580392.2865543,
+ "restartEndedAt": 1797581473.7865891,
+ "roles": [
+  {
+   "role": "api",
+   "status": "SETTLED",
+   "settledSeconds": 19.53
+  },
+  {
+   "role": "evaluator",
+   "status": "SETTLED",
+   "settledSeconds": 161.845
+  },
+  {
+   "role": "connector",
+   "status": "SETTLED",
+   "settledSeconds": 21.105
+  },
+  {
+   "role": "realtime",
+   "status": "SETTLED",
+   "settledSeconds": 871.11
+  }
+ ]
+}
