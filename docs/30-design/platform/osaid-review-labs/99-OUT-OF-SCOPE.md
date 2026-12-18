@@ -6,9 +6,9 @@
 
 `tools/mt-bench/*`, `tools/lab/multitenant-rest-preview/` and `tools/review/freeze-suite.sh` stay out.
 
-- The upstream plan is deferred until the multitenant requirements are evidenced (alignment
+- *(Superseded 2026-12-18: the multitenant series merged to `dev` for 16.0.0 as alpha/beta roles, [decision](../../../../releases/cgm-remote-monitor-16.0.0/decisions.md); the harnesses below stay out for the reason given in the next bullet.)* The upstream plan was deferred until the multitenant requirements are evidenced (alignment
   `b1a3d51a24`, 2026-12-02).
-- Multitenant work stays out of releases until a release ships a multitenant role (AGENTS.md §2).
+- *(Superseded 2026-12-18: 16.0.0 ships the multitenant roles as alpha/beta; release-facing items now go in `releases/cgm-remote-monitor-16.0.0/`, AGENTS.md §2.)* Multitenant work stayed out of releases until a release shipped a multitenant role.
   A PR-testing service for `nightscout/cgm-remote-monitor` tests what operators install.
 - Whole-system multitenant runs belong on the Kubernetes test venue, not GitHub-hosted runners
   (tenancy contract C7(4)).

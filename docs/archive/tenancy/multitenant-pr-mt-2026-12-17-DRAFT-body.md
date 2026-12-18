@@ -1,3 +1,5 @@
+> **Archived 2026-12-18.** #8994 merged to `dev` (`8921ebaa2`); the body posted on GitHub is the record. Current state: [cut plan](../../30-design/tenancy/cut-plan.md#the-series-as-opened).
+
 > **DRAFT, not sent.** Base: slice F (`claude/cut-f-20261217`), with slice G merged; the merge commit empties when G lands in `dev`.
 
 ### Multitenant roles on PostgreSQL

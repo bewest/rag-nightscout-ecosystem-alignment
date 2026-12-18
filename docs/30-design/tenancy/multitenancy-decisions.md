@@ -365,7 +365,7 @@ monitor. Current work follows the dashboard, completion schedule and queue.
 ## Programme decisions after D23
 
 *Moved 2026-11-17 from the [16.0.0 release decisions](../../../releases/cgm-remote-monitor-16.0.0/decisions.md),
-which ships no multitenant role. Rows are unchanged: dates, owners, anchor ids and wording are as
+which then shipped no multitenant role (since 2026-12-18 16.0.0 ships them as alpha/beta, [decision](../../../releases/cgm-remote-monitor-16.0.0/decisions.md)). Rows are unchanged: dates, owners, anchor ids and wording are as
 recorded. New multitenant decisions are appended at the end of this section, one row each,
 stated as they stand.*
 

@@ -49,7 +49,7 @@ rollback and the obsolete `master` required-check gate remain outstanding.
 See [the readiness record](../../docs/10-domain/nightscout-rc-readiness-2026-11-01.md).
 
 
-**Multitenant decisions moved, 2026-11-17.** 16.0.0 ships no multitenant role, so the
+**Multitenant decisions moved, 2026-11-17.** 16.0.0 then shipped no multitenant role (since 2026-12-18 it ships them as alpha/beta; see the decision above), so the
 multitenant rows that were here now live in
 [multitenancy decisions](../../docs/30-design/tenancy/multitenancy-decisions.md#programme-decisions-after-d23)
 with unchanged anchor ids. Record new multitenant decisions there, not here.
