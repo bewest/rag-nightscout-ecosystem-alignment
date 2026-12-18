@@ -29458,8 +29458,8 @@ items:
     title: "BF-263 - the multitenant API delays the next sign-in after a failed one, as a single site does"
     parcel: tenancy
     repo: cgm-remote-monitor
-    branch: null
-    base: official/claude/cut-pr-mt-20261217
+    branch: claude/mt-failed-auth-delay-20261218
+    base: official/dev@8921ebaa2
     state: not-started
     pr: []
     ships_to_operators_today: false
@@ -29478,11 +29478,11 @@ items:
     gates:
       - run: >
           git -C externals/cgm-remote-monitor-official grep -q -E "delaylist|authFailDelay"
-          official/claude/cut-pr-mt-20261217 -- lib/tenant-authorization lib/server/tenant-app lib/server/serve/preview-api.js
+          official/dev -- lib/tenant-authorization lib/server/tenant-app lib/server/serve/preview-api.js
         kind: static
         describe: >
           the multitenant authorization path uses the failed-sign-in delay (red on 90ec9056b, where no file on
-          that path references it). A presence check only; the fix lane adds a test that fails with the delay
+          that path references it; also red on official/dev 8921ebaa2, the merged stack). A presence check only; the fix lane adds a test that fails with the delay
           removed and repoints this gate at it.
     blocks_on: []
     evidence:

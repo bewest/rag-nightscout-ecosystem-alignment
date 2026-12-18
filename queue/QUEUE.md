@@ -9144,7 +9144,7 @@ alarm-readiness items, and the seam branch refresh.
 | `MT-R6-D2` | Round 6 device-status seal operations | `closed` | `-` | n/a | 0 run + 1 no-gate |
 | `MT-R6-SCALING` | Round 6 benchmark: 5k to 10k with K doubled | `closed` | `-` | n/a | 0 run + 1 no-gate |
 | `MT-R6-MEASUREMENT-FOLLOWUP` | Round 6 measurement and gate follow-up | `closed` | `-` | n/a | 0 run + 1 no-gate |
-| `BFQ-263` | BF-263 - the multitenant API delays the next sign-in after a failed one, as a single site does | `not-started` | `-` | patch | 1 run |
+| `BFQ-263` | BF-263 - the multitenant API delays the next sign-in after a failed one, as a single site does | `not-started` | `claude/mt-failed-auth-delay-20261218` | patch | 1 run |
 | `BFQ-262` | BF-262 - the multitenant page server renders each tenant's pages with that tenant's display settings, as a single site does | `merged-upstream` | `claude/ui-display-settings-fold-20261218` | patch | 3 run |
 | `PR-MT-DELIVERY` | PR-MT delivery - the multitenant series #8989, #8991, #8992, #8993 and #8994, merged as one GitHub stack | `merged-upstream` | `claude/cut-pr-mt-20261217` | major | 1 run |
 
@@ -13593,8 +13593,8 @@ alarm-readiness items, and the seam branch refresh.
 |---|---|
 | state (claimed) | `not-started` |
 | repo | `cgm-remote-monitor` |
-| branch | `-` |
-| base | `official/claude/cut-pr-mt-20261217` |
+| branch | `claude/mt-failed-auth-delay-20261218` |
+| base | `official/dev@8921ebaa2` |
 | worktree | `-` |
 | semver | `patch` |
 | review | maintainer |
@@ -13609,8 +13609,8 @@ alarm-readiness items, and the seam branch refresh.
 
 **Gates.**
 
-- `[static]` `git -C externals/cgm-remote-monitor-official grep -q -E "delaylist|authFailDelay" official/claude/cut-pr-mt-20261217 -- lib/tenant-authorization lib/server/tenant-app lib/server/serve/preview-api.js`
-  - the multitenant authorization path uses the failed-sign-in delay (red on 90ec9056b, where no file on that path references it). A presence check only; the fix lane adds a test that fails with the delay removed and repoints this gate at it.
+- `[static]` `git -C externals/cgm-remote-monitor-official grep -q -E "delaylist|authFailDelay" official/dev -- lib/tenant-authorization lib/server/tenant-app lib/server/serve/preview-api.js`
+  - the multitenant authorization path uses the failed-sign-in delay (red on 90ec9056b, where no file on that path references it; also red on official/dev 8921ebaa2, the merged stack). A presence check only; the fix lane adds a test that fails with the delay removed and repoints this gate at it.
 
 **Evidence.**
 
