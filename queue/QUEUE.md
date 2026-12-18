@@ -41,18 +41,18 @@ A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It r
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 90 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, MT-R6-D1, MT-R6-D2, MT-R6-SCALING, MT-R6-MEASUREMENT-FOLLOWUP |
-| `in-progress` | 43 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, ARCH-SEAM-CONTRACT, ARCH-SEAM-COMPOSE, ARCH-SEAM-CONSOLIDATE, ST-VIEWS-PROFILE, ARCH-DERIVED-FRAME, MT-ENDPOINT-TRANSPORT, MT-API-FIXED-ROSTER, DEPLOY-TREE-HOME, DEPLOY-VAULT-AGENT, MT-BENCH-BASELINE, MT-REALTIME-SHARDING, MT-SCALE-UNBOUND, MT-EVALUATOR-PARTITION, DEPLOY-K8S-BINDING, MT-CAPACITY-FIXES, MT-TENANT-REGISTRY, MT-TENANT-LIVE-ADD, MT-REALTIME-SOCKET-CAP, MT-AUTHZ-COST, MT-D6-SLOT-READER, LMOVE-CRED-IMPORT, LMOVE-CONTROLLER, LMOVE-COMPARATOR, LMOVE-EDGE-REF, LMOVE-SETTINGS, LMOVE-VENDOR-SOURCES, MT-R4-EV-FRAME, MT-R4-EV-DS-COPY, MT-R4-EV-SWITCHES, MT-R5-DELTA, MT-R5-K5-HARNESS |
+| `not-started` | 86 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE |
+| `in-progress` | 34 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, ARCH-SEAM-CONTRACT, ARCH-SEAM-COMPOSE, ARCH-SEAM-CONSOLIDATE, ST-VIEWS-PROFILE, ARCH-DERIVED-FRAME, MT-ENDPOINT-TRANSPORT, MT-API-FIXED-ROSTER, DEPLOY-TREE-HOME, DEPLOY-VAULT-AGENT, MT-BENCH-BASELINE, MT-SCALE-UNBOUND, DEPLOY-K8S-BINDING, MT-CAPACITY-FIXES, MT-TENANT-REGISTRY, MT-AUTHZ-COST, LMOVE-CRED-IMPORT, LMOVE-CONTROLLER, LMOVE-COMPARATOR, LMOVE-EDGE-REF, LMOVE-SETTINGS, LMOVE-VENDOR-SOURCES, MT-R4-EV-FRAME |
 | `gate-not-met` | 3 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR |
 | `ready-to-push` | 3 | WS-LAB, BFQ-261, BFQ-262 |
-| `blocked` | 11 | T31-REM, T33-REM, A7A-GATE, ID-VALIDATE, ID-V1-LOOKUP, BFQ-52, BFQ-66, BFQ-154, BFQ-164, MT-R5-K5, MT-R5-PAID-3K |
-| `in-flight-upstream` | 24 | LOOP-UPSTREAM-CARB-EDIT, MT-OIDC-NATIVE, MT-M6A-JOIN, MT-M6B-JOIN, MT-OIDC-SINGLE-PROVISION, MT-OWNERSHIP-OPS, MT-ADMIN-ROLE-OWNERSHIP, MT-ROOT-ADMIN-PARITY, MT-INTERNAL-LISTENER, MT-ACTIVITY-ELIGIBILITY, MT-EXPORT-EXPIRY, MT-ADMIN-LIFECYCLE-FIT, MT-CONSUMER-STALE-RESELECT, MT-TENANT-EXTENDED-SETTINGS, MT-BATCH-JOIN-1110, MT-OWNER-LAST-GUARD, MT-KEY-RETENTION, MT-VAULT-TOKEN-FILE, MT-POOL-PRIMITIVE, MT-CONNECTOR-REVERSE, MT-PERF-DB, MT-PERF-REALTIME, MT-PERF-EVALUATOR, MT-EVAL-COST |
+| `blocked` | 9 | T31-REM, T33-REM, A7A-GATE, ID-VALIDATE, ID-V1-LOOKUP, BFQ-52, BFQ-66, BFQ-154, BFQ-164 |
+| `in-flight-upstream` | 1 | LOOP-UPSTREAM-CARB-EDIT |
 | `merged-upstream` | 104 | BFQ-177, RT-D3-SUITE, RT-REBASE, RT-TEST-TIERS, RT-CI-DIAGONAL, RT-CI-WEBKIT-REPORTS, RT-CI-FLAKES-8DBB60C2, RT-BOOT-INDEX-AWAIT, RT-CONNECT-TEARDOWN, RT-1, RT-2, RT-3, RT-5, ID-SIMPLE-MATCH, BFQ-09, WRITE-CONTRACT, ARCH-8854, WC-STEP-PATCH, ID-FIRST-MATCH, BFQ-72, BFQ-46, BFQ-92, BFQ-93, BFQ-158, RT-CONNECT-PIN-CUTS, RT-NODE-FLOOR-TESTED, BFQ-137, BFQ-145, RT-PR-8730, BFQ-152, BFQ-156, BFQ-157, BFQ-159, BFQ-160, BFQ-161, BFQ-163, BFQ-165, BFQ-166, BFQ-167, BFQ-169, BFQ-170, BFQ-172, BFQ-173, BFQ-174, BFQ-176, BFQ-179, BFQ-180, BFQ-182, BFQ-183, BFQ-185, BFQ-186, BFQ-190, BFQ-201, BFQ-202, BFQ-203, BFQ-204, BFQ-205, BFQ-206, BFQ-207, BFQ-209, BFQ-211, BFQ-213, BFQ-214, BFQ-217, BFQ-223, BFQ-224, BFQ-225, BFQ-226, BFQ-219, BFQ-220, BFQ-221, BFQ-222, BFQ-192, BFQ-193, BFQ-194, BFQ-200, BFQ-195, MOD-WRITE-VALIDATION, ST-FILTER-READS, ST-WRITES, ST-COUNT-ONEPATH, PLAT-ENTRY, PLAT-SERVE, DEV-LINT-OVERLAY-REGEX, UI-DRAWER-RESIZE, UI-STALE-SECRET-HASH, BFQ-227, RT-CI-FIXTURES-8896, BFQ-241, BFQ-242, BFQ-243, BFQ-244, BFQ-245, BFQ-246, BFQ-248, BFQ-247, ADV-SOCKET-READONLY, ADV-STATUS-SECRETS, ADV-SOCKET-AUTHORITY, ADV-DDATA-SCOPE, ADV-PUSHOVER-LOGS, BFQ-258, BFQ-259, BFQ-260 |
 | `released` | 93 | P0-A, P0-B, P0-C, P0-J, P0-C-REMEDIATE, P0-D, P0-E, P0-F, P0-G, P0-H, P0-I, P0-K, P0-CONNECT-ROLE, BFQ-91, P0-PIN, P0-LOCK, P0-PUBLISH, P0-T01, RT-COUNT0, RT-MONGO-FLOOR, RT-COUNT-COMPAT, RT-TRUST-ONE-SOURCE, RT-LOOP-REMOTE-ADDRESS, RT-0, RT-4, BFQ-10, BFQ-04, BFQ-69, BFQ-40, BFQ-87, BFQ-47, BFQ-90, BFQ-94, FU-RESIDUALS, ADV-RETRO, ADV-ALARM, BF2-AUTH, BF2-BACKPORT, BF2-OPS, BFQ-103, BFQ-106, BFQ-107, BFQ-108, BFQ-97, BFQ-98, BFQ-99, BFQ-100, BFQ-101, BFQ-102, BFQ-109, BFQ-110, BFQ-111, BFQ-112, BFQ-113, BFQ-115, BFQ-116, BFQ-117, BFQ-114, RT-PR-8419, RT-PR-8530, BFQ-118, BFQ-119, BFQ-120, BFQ-121, BFQ-122, BFQ-123, BFQ-124, BFQ-125, BFQ-126, BFQ-127, BFQ-128, BFQ-136, BFQ-80, BFQ-147, RT-PR-8778, RT-PR-8788, RT-PR-8790, BFQ-151, BFQ-73, BFQ-153, BFQ-155, BFQ-CONFIG-DOCS, BFQ-162, BFQ-168, RT-PR-8815, RT-PR-8781, BFQ-134, BFQ-129, BFQ-130, BFQ-131, BFQ-133, BFQ-142, BFQ-146 |
 | `needs-decision` | 7 | BFQ-ENV, BFQ-95, ADV-XSS-META, ADV-CONFIG, DEPENDABOT-CONFIG, MOD-WRITE-VALIDATION-READ, MOD-UNITS-CANONICAL |
 | `done` | 49 | TEN-LAB, P0-TAG, T30-SCHEMA-CRED, MIG-VV, T30-ORY-PROOF, ID-DUP-MEASURE, DOC-VIEWS, DOC-LINKS, RT-SOAK, DOCS-TESTFLIGHT-APPLE, DOCS-REMOTE-PATHS, DOCS-DATA-RIGHTS-LAW, DOCS-VENDOR-FACTS, DOCS-REMOTE-FOLLOWUP, DOCS-INTEROP-MATRIX, DOCS-G7-SLOTS, DOCS-RECORD-IDENTITY, LOOP-ID-RECORDS, SCHEMA-REG-EXT, SPEC-REG-NEGOTIATE, SPEC-REG-DECISIONS, SPEC-REG-INSTANCE, SPEC-REG-QUIRKS, SPEC-REG-AMEND, SPEC-REG-AMEND-2, SPEC-REG-COMMANDS, SPEC-STPA-PLATFORM, SPEC-PLANS, SPEC-COMPAT-APPS, SPEC-DEV-GUIDES, SPEC-CMD-DELIVERY, LAB-HUB-ACTIVE-STATE, LOOP-ID-REPLY, LOOP-ID-V3-IMMUTABLE, SPEC-ID, SPEC-REGISTRATION, SPEC-STATE-INTENT, SPEC-SYNC-TRANSPORT, SPEC-AUTHORITY, SPEC-RECORDS, SPEC-ACTIVE-STATE, SCHEMA-INTENT-GAPS, QC-MATRIX-WIRE-ATTRIBUTION, M4-CLIENT-LAB, MT-DOC-DEPLOY, MT-DOC-REALTIME, MT-DOC-SQL, MT-CONNECTOR-SYNC, CONVERGE-RULES |
 | `unsettled` | 1 | A7A-7 |
-| `closed` | 22 | ST-PG, MT-CONFIG-MIN, MT-SECRETS-CONTRACT, TEN-RESOLVE, MT-RUNTIME-PLAN, MT-IDENTITY-PLAN, T30-RESEARCH, T30-AUTH, T30-SCHEMA-CONFIG, MIG-RUNNER, T30-WIRING, T30-TENANT-ADMIN, T32-REM, SEAM-REFRESH, BFQ-71, BFQ-41, BFQ-175, BFQ-210, BFQ-141, MT-BENCH-CONTRAST, MT-R4-DS-ID-LOOKUP, MT-R4-DS-HISTORY |
+| `closed` | 60 | ST-PG, MT-CONFIG-MIN, MT-SECRETS-CONTRACT, TEN-RESOLVE, MT-RUNTIME-PLAN, MT-IDENTITY-PLAN, T30-RESEARCH, T30-AUTH, T30-SCHEMA-CONFIG, MIG-RUNNER, T30-WIRING, T30-TENANT-ADMIN, T32-REM, SEAM-REFRESH, BFQ-71, BFQ-41, BFQ-175, BFQ-210, BFQ-141, MT-OIDC-NATIVE, MT-M6A-JOIN, MT-M6B-JOIN, MT-OIDC-SINGLE-PROVISION, MT-OWNERSHIP-OPS, MT-ADMIN-ROLE-OWNERSHIP, MT-ROOT-ADMIN-PARITY, MT-INTERNAL-LISTENER, MT-ACTIVITY-ELIGIBILITY, MT-EXPORT-EXPIRY, MT-ADMIN-LIFECYCLE-FIT, MT-CONSUMER-STALE-RESELECT, MT-TENANT-EXTENDED-SETTINGS, MT-BATCH-JOIN-1110, MT-OWNER-LAST-GUARD, MT-KEY-RETENTION, MT-VAULT-TOKEN-FILE, MT-BENCH-CONTRAST, MT-REALTIME-SHARDING, MT-EVALUATOR-PARTITION, MT-POOL-PRIMITIVE, MT-CONNECTOR-REVERSE, MT-PERF-DB, MT-PERF-REALTIME, MT-PERF-EVALUATOR, MT-TENANT-LIVE-ADD, MT-REALTIME-SOCKET-CAP, MT-EVAL-COST, MT-D6-SLOT-READER, MT-R4-DS-ID-LOOKUP, MT-R4-DS-HISTORY, MT-R4-EV-DS-COPY, MT-R4-EV-SWITCHES, MT-R5-DELTA, MT-R5-K5-HARNESS, MT-R5-K5, MT-R5-PAID-3K, MT-R6-D1, MT-R6-D2, MT-R6-SCALING, MT-R6-MEASUREMENT-FOLLOWUP |
 | `answered` | 11 | RT-D3, RT-VERSION, RT-PROPAGATION, ARCH-8854-FAILED, ID-FORMAT-DECISION, ID-CLIENT-OID-DECISION, ID-ABSENT-DECISION, ID-DELETE-REUSE-DECISION, ID-SCOPE-DECISION, ID-V3-IMMUTABLE-DECISION, MT-R4-PAID-3K-APPROVAL |
 
 ### Reaches an operator on today's release
@@ -9072,47 +9072,47 @@ alarm-readiness items, and the seam branch refresh.
 | `MT-DOC-SQL` | SQL tables, migrations and recovery architecture | `done` | `codex/m6-deployment-docs-20261107` | n/a | 1 run |
 | `MT-ENDPOINT-TRANSPORT` | Component-private UDS/HTTP API composition and deployment acceptance | `in-progress` | `workspace/api-replicas-20261112` | minor | 2 run + 1 no-gate |
 | `MT-API-FIXED-ROSTER` | Independent API scaling with a fixed restore participant roster | `in-progress` | `workspace/api-replicas-20261112` | minor | 0 run + 2 no-gate |
-| `MT-OIDC-NATIVE` | M6a: run the nine-stage owner/OIDC native matrix through a disposable harness | `in-flight-upstream` | `codex/oidc-native-harness-20261109` | n/a | 1 run |
-| `MT-M6A-JOIN` | M6a: join the accepted owner/OIDC candidate to #8898 and run the final campaign | `in-flight-upstream` | `codex/m6a-join-20261109` | minor | 1 run |
-| `MT-M6B-JOIN` | Join M6b ownership/retention, single-site OIDC provisioning, listener composition and CodeQL 150 into #8898 | `in-flight-upstream` | `codex/m6b-join-20261110` | minor | 1 run |
-| `MT-OIDC-SINGLE-PROVISION` | Single-site OIDC: declarative identity-to-role list and a role for signed-in strangers | `in-flight-upstream` | `codex/oidc-single-provision-20261110` | minor | 1 run |
-| `MT-OWNERSHIP-OPS` | M6b: operator-assisted ownership add, transfer and recovery | `in-flight-upstream` | `codex/ownership-ops-20261110` | minor | 1 run |
-| `MT-ADMIN-ROLE-OWNERSHIP` | M6b: compose ownership operations into the multitenant admin role with an ownership_operator identity | `in-flight-upstream` | `codex/ownership-role-20261110` | n/a | 1 run |
-| `MT-ROOT-ADMIN-PARITY` | Multitenant tenant API_SECRET gets single-site admin parity: subjects, roles, admin tools | `in-flight-upstream` | `codex/root-admin-parity-20261110` | n/a | 1 run |
-| `MT-INTERNAL-LISTENER` | Internal listener: one serve.internal per role (Ory pattern, socket default) and graceful shutdown with a deadline | `in-flight-upstream` | `codex/internal-listener-20261110` | n/a | 1 run |
-| `MT-ACTIVITY-ELIGIBILITY` | Pause/suspend drive worker eligibility; evaluator stops while paused; owner may pause | `in-flight-upstream` | `codex/activity-eligibility-20261110` | n/a | 1 run |
-| `MT-EXPORT-EXPIRY` | Key destruction removes the export artifact file in the same audited step | `in-flight-upstream` | `codex/export-expiry-20261110` | n/a | 1 run |
-| `MT-ADMIN-LIFECYCLE-FIT` | Restore census accepts non-clinical identities; ownership refuses on non-active tenants; admin plane rule allows same address on a different port | `in-flight-upstream` | `codex/admin-lifecycle-20261110` | n/a | 1 run |
+| `MT-OIDC-NATIVE` | M6a: run the nine-stage owner/OIDC native matrix through a disposable harness | `closed` | `codex/oidc-native-harness-20261109` | n/a | 1 run |
+| `MT-M6A-JOIN` | M6a: join the accepted owner/OIDC candidate to #8898 and run the final campaign | `closed` | `codex/m6a-join-20261109` | minor | 1 run |
+| `MT-M6B-JOIN` | Join M6b ownership/retention, single-site OIDC provisioning, listener composition and CodeQL 150 into #8898 | `closed` | `codex/m6b-join-20261110` | minor | 1 run |
+| `MT-OIDC-SINGLE-PROVISION` | Single-site OIDC: declarative identity-to-role list and a role for signed-in strangers | `closed` | `codex/oidc-single-provision-20261110` | minor | 1 run |
+| `MT-OWNERSHIP-OPS` | M6b: operator-assisted ownership add, transfer and recovery | `closed` | `codex/ownership-ops-20261110` | minor | 1 run |
+| `MT-ADMIN-ROLE-OWNERSHIP` | M6b: compose ownership operations into the multitenant admin role with an ownership_operator identity | `closed` | `codex/ownership-role-20261110` | n/a | 1 run |
+| `MT-ROOT-ADMIN-PARITY` | Multitenant tenant API_SECRET gets single-site admin parity: subjects, roles, admin tools | `closed` | `codex/root-admin-parity-20261110` | n/a | 1 run |
+| `MT-INTERNAL-LISTENER` | Internal listener: one serve.internal per role (Ory pattern, socket default) and graceful shutdown with a deadline | `closed` | `codex/internal-listener-20261110` | n/a | 1 run |
+| `MT-ACTIVITY-ELIGIBILITY` | Pause/suspend drive worker eligibility; evaluator stops while paused; owner may pause | `closed` | `codex/activity-eligibility-20261110` | n/a | 1 run |
+| `MT-EXPORT-EXPIRY` | Key destruction removes the export artifact file in the same audited step | `closed` | `codex/export-expiry-20261110` | n/a | 1 run |
+| `MT-ADMIN-LIFECYCLE-FIT` | Restore census accepts non-clinical identities; ownership refuses on non-active tenants; admin plane rule allows same address on a different port | `closed` | `codex/admin-lifecycle-20261110` | n/a | 1 run |
 | `DEPLOY-TREE-HOME` | Move the Compose deploy tree to nightscout-deploy; core keeps the test fixture; operator-facing README | `in-progress` | `docs/operator-readme-20261110` | n/a | 0 run + 1 no-gate |
-| `MT-CONSUMER-STALE-RESELECT` | Alarm consumer survives evaluator timer publications during selection (BF-231) | `in-flight-upstream` | `codex/consumer-refusal-20261110` | n/a | 1 run |
-| `MT-TENANT-EXTENDED-SETTINGS` | Tenant environment carries plugin extended settings so the stale-data alarm can be enabled (BF-232) | `in-flight-upstream` | `codex/tenant-extended-settings-20261110` | n/a | 1 run |
-| `MT-BATCH-JOIN-1110` | Join the 2026-11-10 decision batch (eight lanes) onto #8898 and run full acceptance | `in-flight-upstream` | `codex/batch-join-20261110` | n/a | 1 run |
-| `MT-OWNER-LAST-GUARD` | M6b follow-up: refuse revoking the last usable owner's subject (BF-229) | `in-flight-upstream` | `codex/m6b-followups-20261110` | n/a | 1 run |
-| `MT-KEY-RETENTION` | M6b: 30-day retained-key destruction and after-window refusal | `in-flight-upstream` | `codex/key-retention-20261110` | minor | 1 run |
-| `MT-VAULT-TOKEN-FILE` | M6c: read the Vault token from a sink file per call (Vault Agent compatibility) | `in-flight-upstream` | `codex/vault-token-file-20261109` | minor | 1 run |
+| `MT-CONSUMER-STALE-RESELECT` | Alarm consumer survives evaluator timer publications during selection (BF-231) | `closed` | `codex/consumer-refusal-20261110` | n/a | 1 run |
+| `MT-TENANT-EXTENDED-SETTINGS` | Tenant environment carries plugin extended settings so the stale-data alarm can be enabled (BF-232) | `closed` | `codex/tenant-extended-settings-20261110` | n/a | 1 run |
+| `MT-BATCH-JOIN-1110` | Join the 2026-11-10 decision batch (eight lanes) onto #8898 and run full acceptance | `closed` | `codex/batch-join-20261110` | n/a | 1 run |
+| `MT-OWNER-LAST-GUARD` | M6b follow-up: refuse revoking the last usable owner's subject (BF-229) | `closed` | `codex/m6b-followups-20261110` | n/a | 1 run |
+| `MT-KEY-RETENTION` | M6b: 30-day retained-key destruction and after-window refusal | `closed` | `codex/key-retention-20261110` | minor | 1 run |
+| `MT-VAULT-TOKEN-FILE` | M6c: read the Vault token from a sink file per call (Vault Agent compatibility) | `closed` | `codex/vault-token-file-20261109` | minor | 1 run |
 | `DEPLOY-VAULT-AGENT` | M6c: Vault Agent sidecar in the Compose binding (auto-auth, sink, renewal) | `in-progress` | `codex/m7-join-20261112` | n/a | 1 run + 1 no-gate |
 | `DEPLOY-IDP-PROFILE` | M6c: Authentik identity-provider profile over HTTPS with synthetic people | `not-started` | `main` | n/a | 0 run + 1 no-gate |
 | `DEPLOY-TRUST-PROBES` | M6c: live spoof, conflict and outage probes against the Compose edge and Vault; trust record | `not-started` | `main` | n/a | 0 run + 1 no-gate |
 | `MT-CONNECTOR-SYNC` | M6d: nightscout-connect pulls from a tenant with a pre-issued reader credential | `done` | `main` | n/a | 1 run |
 | `MT-BENCH-BASELINE` | M7: benchmark the one-host reference and publish the numbers | `in-progress` | `main` | n/a | 0 run + 1 no-gate |
 | `MT-BENCH-CONTRAST` | M7: contrast the multitenant cohort with existing deployment shapes at equal load | `closed` | `main` | n/a | 0 run + 1 no-gate |
-| `MT-REALTIME-SHARDING` | M7: realtime tenant sharding, controlled ownership moves and recovery | `in-progress` | `codex/m7-join-20261111` | minor | 0 run + 1 no-gate |
+| `MT-REALTIME-SHARDING` | M7: realtime tenant sharding, controlled ownership moves and recovery | `closed` | `codex/m7-join-20261111` | minor | 0 run + 1 no-gate |
 | `MT-SCALE-UNBOUND` | M7: prove each component scales horizontally or vertically as intended, with no hidden binding | `in-progress` | `codex/m7-join-20261111` | n/a | 0 run + 1 no-gate |
-| `MT-EVALUATOR-PARTITION` | M7: evaluator partitioning by member count and ordinal, with a pool-membership table | `in-progress` | `codex/evaluator-partition-20261110` | minor | 0 run + 1 no-gate |
+| `MT-EVALUATOR-PARTITION` | M7: evaluator partitioning by member count and ordinal, with a pool-membership table | `closed` | `codex/evaluator-partition-20261110` | minor | 0 run + 1 no-gate |
 | `MT-ANDROID-LAB` | M7: Android emulator acceptance for the pinned uploader and follower shapes | `not-started` | `main` | n/a | 0 run + 1 no-gate |
 | `DEPLOY-K8S-BINDING` | M7: Kubernetes binding (one Pod per cohort, private socket volume, no-overlap update) | `in-progress` | `main` | n/a | 0 run + 1 no-gate |
-| `MT-POOL-PRIMITIVE` | Shared pool-membership primitive (pool kind, member count, ordinal, ring slice) for evaluator and vcpool | `in-flight-upstream` | `codex/pool-primitive-20261110` | n/a | 0 run + 1 no-gate |
-| `MT-CONNECTOR-REVERSE` | M6d: tenant-side Nightscout connector (vcpool) pulls a family's existing site into the tenant | `in-flight-upstream` | `codex/connector-reverse-20261110` | n/a | 0 run + 1 no-gate |
-| `MT-PERF-DB` | Restore-fence epoch admission, bounded startup warm, pool configuration, serve-then-warm readiness | `in-flight-upstream` | `codex/perf-db-20261110` | n/a | 0 run + 1 no-gate |
-| `MT-PERF-REALTIME` | Realtime publishes on change; event-driven authorization; queued connects under pool pressure | `in-flight-upstream` | `codex/perf-realtime-20261110` | n/a | 0 run + 1 no-gate |
-| `MT-PERF-EVALUATOR` | Evaluator works on change: per-member change query and due-time timers replace the per-tenant poll | `in-flight-upstream` | `codex/perf-evaluator-20261110` | n/a | 0 run + 1 no-gate |
+| `MT-POOL-PRIMITIVE` | Shared pool-membership primitive (pool kind, member count, ordinal, ring slice) for evaluator and vcpool | `closed` | `codex/pool-primitive-20261110` | n/a | 0 run + 1 no-gate |
+| `MT-CONNECTOR-REVERSE` | M6d: tenant-side Nightscout connector (vcpool) pulls a family's existing site into the tenant | `closed` | `codex/connector-reverse-20261110` | n/a | 0 run + 1 no-gate |
+| `MT-PERF-DB` | Restore-fence epoch admission, bounded startup warm, pool configuration, serve-then-warm readiness | `closed` | `codex/perf-db-20261110` | n/a | 0 run + 1 no-gate |
+| `MT-PERF-REALTIME` | Realtime publishes on change; event-driven authorization; queued connects under pool pressure | `closed` | `codex/perf-realtime-20261110` | n/a | 0 run + 1 no-gate |
+| `MT-PERF-EVALUATOR` | Evaluator works on change: per-member change query and due-time timers replace the per-tenant poll | `closed` | `codex/perf-evaluator-20261110` | n/a | 0 run + 1 no-gate |
 | `MT-CAPACITY-FIXES` | Capacity campaign fixes: operator-set config size cap, realtime warm retry, bootstrap error detail, nginx re-resolve, start ordering | `in-progress` | `workspace/capacity-fixes-20261111` | n/a | 0 run + 1 no-gate |
 | `MT-TENANT-REGISTRY` | Tenant registry in PostgreSQL; provisioning separated from bootstrap and lab priming | `in-progress` | `workspace/tenant-registry-20261111` | n/a | 0 run + 1 no-gate |
-| `MT-TENANT-LIVE-ADD` | Running evaluator and realtime pick up newly provisioned tenants without a restart | `in-progress` | `codex/m7-join-20261111` | n/a | 0 run + 1 no-gate |
-| `MT-REALTIME-SOCKET-CAP` | Realtime: remove the per-process socket cap, add disconnect cause codes, an unauthorized-socket deadline, and edge flood limits | `in-progress` | `workspace/realtime-cap-20261112` | n/a | 0 run + 1 no-gate |
+| `MT-TENANT-LIVE-ADD` | Running evaluator and realtime pick up newly provisioned tenants without a restart | `closed` | `codex/m7-join-20261111` | n/a | 0 run + 1 no-gate |
+| `MT-REALTIME-SOCKET-CAP` | Realtime: remove the per-process socket cap, add disconnect cause codes, an unauthorized-socket deadline, and edge flood limits | `closed` | `workspace/realtime-cap-20261112` | n/a | 0 run + 1 no-gate |
 | `MT-AUTHZ-COST` | API authorization cost: permission snapshot, batched audit, bounded lifetime sessions and signature-proof reuse | `in-progress` | `codex/m7-join-20261111` | n/a | 0 run + 1 no-gate |
-| `MT-EVAL-COST` | Evaluator per-evaluation cost: no per-cycle copies, dates parsed once, kept working set, in-process view reads with total order | `in-flight-upstream` | `codex/eval-cost-20261111` | n/a | 0 run + 1 no-gate |
-| `MT-D6-SLOT-READER` | D6: qualify default stream-fed clinical materialization and output recovery | `in-progress` | `codex/streamlined-runtime-20261116` | n/a | 0 run + 1 no-gate |
+| `MT-EVAL-COST` | Evaluator per-evaluation cost: no per-cycle copies, dates parsed once, kept working set, in-process view reads with total order | `closed` | `codex/eval-cost-20261111` | n/a | 0 run + 1 no-gate |
+| `MT-D6-SLOT-READER` | D6: qualify default stream-fed clinical materialization and output recovery | `closed` | `codex/streamlined-runtime-20261116` | n/a | 0 run + 1 no-gate |
 | `PERF-IMAGE-DIGEST-CACHE` | Remote and capacity run bundles reference image exports by digest instead of saving a copy per run | `not-started` | `claude/deploy-candidate-fixture-20261119` | n/a | 0 run + 1 no-gate |
 | `LMOVE-CRED-IMPORT` | Legacy move: import a site's root secret, subjects with their original _id, and roles unchanged | `in-progress` | `claude/lmove-cred-20261127` | n/a | 0 run + 1 no-gate |
 | `LMOVE-CONTROLLER` | Legacy move: per-tenant migration record and controller verbs over internal HTTP, with a thin CLI | `in-progress` | `claude/lmove-controller-20261127` | n/a | 0 run + 1 no-gate |
@@ -9125,8 +9125,8 @@ alarm-readiness items, and the seam branch refresh.
 | `MT-R4-V3-DEFAULT-SORT` | Round 4: v3 search without a sort orders by the collection's date field, both modes | `not-started` | `claude/v3-default-sort-date-field` | minor | 0 run + 1 no-gate |
 | `MT-R4-DS-HISTORY` | Round 4: v3 device-status /history bounded by the page, from the epoch and after a restore | `closed` | `claude/round4-devicestatus-history` | n/a | 0 run + 1 no-gate |
 | `MT-R4-EV-FRAME` | Round 4 (C1): the evaluator keeps only the output frame's hash after the durable commit | `in-progress` | `claude/round4-evaluator-memory-20261129` | n/a | 0 run + 1 no-gate |
-| `MT-R4-EV-DS-COPY` | Round 4 (C2): one copy of each device status in the evaluator's resident window | `in-progress` | `claude/round4-evaluator-memory-20261129` | n/a | 0 run + 1 no-gate |
-| `MT-R4-EV-SWITCHES` | Round 4: the four evaluator performance switches become the only path | `in-progress` | `claude/round4-evaluator-memory-20261129` | n/a | 0 run + 1 no-gate |
+| `MT-R4-EV-DS-COPY` | Round 4 (C2): one copy of each device status in the evaluator's resident window | `closed` | `claude/round4-evaluator-memory-20261129` | n/a | 0 run + 1 no-gate |
+| `MT-R4-EV-SWITCHES` | Round 4: the four evaluator performance switches become the only path | `closed` | `claude/round4-evaluator-memory-20261129` | n/a | 0 run + 1 no-gate |
 | `MT-R4-LATE-STAMP` | Round 4: NS_CLOCK_LATE_STAMP measured against chunked batches, then deleted or adopted | `not-started` | `claude/round4-evaluator-memory` | n/a | 0 run + 1 no-gate |
 | `MT-R4-EV-PLAN` | Round 4 (C3): evaluator memory planned from median use and the live set | `not-started` | `claude/round4-evaluator-plan` | n/a | 0 run + 1 no-gate |
 | `MT-R4-LABEL-DICT` | Round 4 (S4a, P1): tenant-leading unique b-tree on storage_labels; intern with plain predicates | `not-started` | `claude/round4-storage` | n/a | 0 run + 1 no-gate |
@@ -9136,14 +9136,14 @@ alarm-readiness items, and the seam branch refresh.
 | `MT-R4-RETIRED-NAMES` | Round 4 (PR-code): product dead code removed; a smoke check keeps retired names out | `not-started` | `claude/round4-dead-code` | n/a | 0 run + 1 no-gate |
 | `MT-R4-PAID-3K-APPROVAL` | Round 4 to track 2: approve the shape of the paid 3k readiness run (venue, budget ceiling, stop point) | `answered` | `-` | n/a | 0 run + 1 no-gate |
 | `MT-R4-POOL-RETIRE` | Round 4 (C7(1), C7(4)): retire the pool topology end to end, the intakeProfile path in core and deploy | `not-started` | `claude/round4-pool-retire` | n/a | 0 run + 1 no-gate |
-| `MT-R5-DELTA` | Round 5 delta: joined candidate, one combined review | `in-progress` | `-` | n/a | 0 run + 1 no-gate |
-| `MT-R5-K5-HARNESS` | Round 5 K5 harness signals and workload mix | `in-progress` | `-` | n/a | 0 run + 1 no-gate |
-| `MT-R5-K5` | Round 5 local K5 and the paid readiness plan | `blocked` | `-` | n/a | 0 run + 1 no-gate |
-| `MT-R5-PAID-3K` | Round 5 paid readiness and performance/data-volume closure | `blocked` | `-` | n/a | 0 run + 1 no-gate |
-| `MT-R6-D1` | Round 6 range slices, evaluator read policy and HOT completions | `not-started` | `-` | n/a | 0 run + 1 no-gate |
-| `MT-R6-D2` | Round 6 device-status seal operations | `not-started` | `-` | n/a | 0 run + 1 no-gate |
-| `MT-R6-SCALING` | Round 6 benchmark: 5k to 10k with K doubled | `not-started` | `-` | n/a | 0 run + 1 no-gate |
-| `MT-R6-MEASUREMENT-FOLLOWUP` | Round 6 measurement and gate follow-up | `not-started` | `-` | n/a | 0 run + 1 no-gate |
+| `MT-R5-DELTA` | Round 5 delta: joined candidate, one combined review | `closed` | `-` | n/a | 0 run + 1 no-gate |
+| `MT-R5-K5-HARNESS` | Round 5 K5 harness signals and workload mix | `closed` | `-` | n/a | 0 run + 1 no-gate |
+| `MT-R5-K5` | Round 5 local K5 and the paid readiness plan | `closed` | `-` | n/a | 0 run + 1 no-gate |
+| `MT-R5-PAID-3K` | Round 5 paid readiness and performance/data-volume closure | `closed` | `-` | n/a | 0 run + 1 no-gate |
+| `MT-R6-D1` | Round 6 range slices, evaluator read policy and HOT completions | `closed` | `-` | n/a | 0 run + 1 no-gate |
+| `MT-R6-D2` | Round 6 device-status seal operations | `closed` | `-` | n/a | 0 run + 1 no-gate |
+| `MT-R6-SCALING` | Round 6 benchmark: 5k to 10k with K doubled | `closed` | `-` | n/a | 0 run + 1 no-gate |
+| `MT-R6-MEASUREMENT-FOLLOWUP` | Round 6 measurement and gate follow-up | `closed` | `-` | n/a | 0 run + 1 no-gate |
 | `BFQ-262` | BF-262 - the multitenant page server renders each tenant's pages with that tenant's display settings, as a single site does | `ready-to-push` | `claude/ui-display-settings-20261218` | patch | 1 run + 1 no-gate |
 
 ### `ST-PG` &mdash; Current-dev PostgreSQL entries adapter and real RLS proof
@@ -11395,7 +11395,7 @@ alarm-readiness items, and the seam branch refresh.
 
 | | |
 |---|---|
-| state (claimed) | `in-flight-upstream` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/oidc-native-harness-20261109` |
 | base | `workspace/multitenant-20261102@ed2ced00c80bd0a6a7d75f834d2c6e2af8c71364` |
@@ -11420,13 +11420,13 @@ alarm-readiness items, and the seam branch refresh.
 - `reports/tenancy/shared-oidc-sessions-2026-11-07/README.md`
 - `docs/30-design/tenancy/owner-authority.md`
 
-**Notes.** Decision 2026-11-09: disposable harness, not a grant ceremony. Source is complete and frozen (194 explicit-file checks, independent crypto audit). The nine stages declare 960s active + 135s teardown. Local resources present on 2026-11-09: Docker 29.1.3, postgres 16-alpine and hashicorp/vault images at the compose.yaml digests, mongo 7/8 images, Google Chrome, Node 22, oref0 at the pinned commit. 2026-11-09 RUN (reproduced): all nine stages PASS on postgres 16.15, mongo 7.0.43, Vault 2.2.1; zero leftover schemas/collections/mounts; three authored mutants executed red then restored green. Infrastructure findings: Vault 2.x answers 200 with metadata on Transit key creation where the probe expected 204 (test instrument fixed in 2151cc5b on the candidate branch, source-owner review); the retired driver never passed the consume callback the sixth vault check needs, so the prepared matrix could not have gone green as written; the settings-reader fixture lacked SELECT on schema_migrations (fixture fixed). UNMEASURED: full/browser/corpus/prcheck on the branch (MT-M6A-JOIN), real provider interop, 17 of 20 authored mutants (runnable via run.sh --control). Next step is the join; `ready-to-push` here means the gate passes and the branch is local. 2026-11-18 (groom, reproduced): branch head 3b09131e is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor- official). The work is on #8898, so in-flight-upstream stands; acceptance is the one campaign on the frozen candidate (decision restore-candidate-frozen).
+**Notes.** Decision 2026-11-09: disposable harness, not a grant ceremony. Source is complete and frozen (194 explicit-file checks, independent crypto audit). The nine stages declare 960s active + 135s teardown. Local resources present on 2026-11-09: Docker 29.1.3, postgres 16-alpine and hashicorp/vault images at the compose.yaml digests, mongo 7/8 images, Google Chrome, Node 22, oref0 at the pinned commit. 2026-11-09 RUN (reproduced): all nine stages PASS on postgres 16.15, mongo 7.0.43, Vault 2.2.1; zero leftover schemas/collections/mounts; three authored mutants executed red then restored green. Infrastructure findings: Vault 2.x answers 200 with metadata on Transit key creation where the probe expected 204 (test instrument fixed in 2151cc5b on the candidate branch, source-owner review); the retired driver never passed the consume callback the sixth vault check needs, so the prepared matrix could not have gone green as written; the settings-reader fixture lacked SELECT on schema_migrations (fixture fixed). UNMEASURED: full/browser/corpus/prcheck on the branch (MT-M6A-JOIN), real provider interop, 17 of 20 authored mutants (runnable via run.sh --control). Next step is the join; `ready-to-push` here means the gate passes and the branch is local. 2026-11-18 (groom, reproduced): branch head 3b09131e is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor- official). The work is on #8898, so in-flight-upstream stands; acceptance is the one campaign on the frozen candidate (decision restore-candidate-frozen). 2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the cut series. This lane's commits reached pile #8898 and are carried by the series (contracts C7(12); stack #8995, with PR-MT #8994 holding the multitenant tree); the slice that carries it is not placed here. The series PRs are open: nothing in this item is merged to dev or released. Further work on it happens in the series, not on this branch.
 
 ### `MT-M6A-JOIN` &mdash; M6a: join the accepted owner/OIDC candidate to #8898 and run the final campaign
 
 | | |
 |---|---|
-| state (claimed) | `in-flight-upstream` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/m6a-join-20261109` |
 | base | `official/dev@4a482627bfdafb1fef8dcbe0ac6c484811cae563` |
@@ -11450,13 +11450,13 @@ alarm-readiness items, and the seam branch refresh.
 
 - `reports/tenancy/operation-window-acceptance-2026-11-07/README.md`
 
-**Notes.** Owns the coherent join that closes M6a. Taking the PR out of draft, review and merge remain the maintainer's actions. Also joins codex/vault-token- file-20261109 and gives the three OIDC-branch getToken sites (human- session/access-config.js, serve/owner-credential-config.js, secrets/vault- access-signing.js) the same tokenFile shape. 2026-11-09 (reproduced): head 74036ba6, a fast-forward of the PR branch from ed2ced00 (40 commits, 143 files). Repairs: D23 socket delegation via a beforeWrite hook; human_session family admitted to the lifecycle catalogue; two date-pinned test time bombs; OIDC browser discovery made opt-in by a page-server hint so default-off sites start exactly as on ed2; owner capability test expectations and grants. 2026-11-09: maintainer accepted opt-in discovery and permitted owner DELETE, and pushed 74036ba6 to workspace/multitenant-20261102 (PR #8898, draft). CI on that head: tests, no-database, npm, Docker green; browser, maintained-MongoDB and multitenant corpus jobs were still running when read; CodeQL failed on alerts 150/154/155. Follow-up 0fc5abf9 (local, unpushed): non-string access tokens find no subject (test red without the guard with "accessToken.split is not a function", green with it); IPC dispatch requires a function. Focused: authorization reload 4/0, realtime-preview 24/0, security/api.security/api.unauthorized 40/0, lint clean, write-intent clean, prcheck OK. 2026-11-10 (reproduced): joined the internal service API refactor dc795bd1 (fast-forward over 0fc5abf9; decision internal-service-contracts). Full acceptance on dc795bd1: unit 3072, dom 205, dependency 368/2, core 319, harness 99, integration 3618/534, stress 18, browser 686, corpus 537/1, all 0 failing; OIDC matrix 9/9 with 3/3 controls; new response-schema break-it red (listener 200 instead of 503; client "Missing expected rejection.") then green; prcheck OK. Evidence reports/tenancy/m6a-join-2026-11-09/dc795bd1-acceptance/. Ready for the maintainer to push dc795bd1 to #8898. 2026-11-10 (read from official and gh): maintainer pushed dc795bd1 to workspace/multitenant-20261102. Every CI job on that head is green, CodeQL included: alert 155 fixed, 154 dismissed (used in tests), 150 still open at the new line lib/authorization/storage.js:395 (the accessToken.length loop). Fix 7b30a6f2 joins under MT-M6B-JOIN. 2026-11-18 (groom, reproduced): branch head dc795bd1 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor-official). The work is on #8898, so in-flight- upstream stands; acceptance is the one campaign on the frozen candidate (decision restore-candidate-frozen).
+**Notes.** Owns the coherent join that closes M6a. Taking the PR out of draft, review and merge remain the maintainer's actions. Also joins codex/vault-token- file-20261109 and gives the three OIDC-branch getToken sites (human- session/access-config.js, serve/owner-credential-config.js, secrets/vault- access-signing.js) the same tokenFile shape. 2026-11-09 (reproduced): head 74036ba6, a fast-forward of the PR branch from ed2ced00 (40 commits, 143 files). Repairs: D23 socket delegation via a beforeWrite hook; human_session family admitted to the lifecycle catalogue; two date-pinned test time bombs; OIDC browser discovery made opt-in by a page-server hint so default-off sites start exactly as on ed2; owner capability test expectations and grants. 2026-11-09: maintainer accepted opt-in discovery and permitted owner DELETE, and pushed 74036ba6 to workspace/multitenant-20261102 (PR #8898, draft). CI on that head: tests, no-database, npm, Docker green; browser, maintained-MongoDB and multitenant corpus jobs were still running when read; CodeQL failed on alerts 150/154/155. Follow-up 0fc5abf9 (local, unpushed): non-string access tokens find no subject (test red without the guard with "accessToken.split is not a function", green with it); IPC dispatch requires a function. Focused: authorization reload 4/0, realtime-preview 24/0, security/api.security/api.unauthorized 40/0, lint clean, write-intent clean, prcheck OK. 2026-11-10 (reproduced): joined the internal service API refactor dc795bd1 (fast-forward over 0fc5abf9; decision internal-service-contracts). Full acceptance on dc795bd1: unit 3072, dom 205, dependency 368/2, core 319, harness 99, integration 3618/534, stress 18, browser 686, corpus 537/1, all 0 failing; OIDC matrix 9/9 with 3/3 controls; new response-schema break-it red (listener 200 instead of 503; client "Missing expected rejection.") then green; prcheck OK. Evidence reports/tenancy/m6a-join-2026-11-09/dc795bd1-acceptance/. Ready for the maintainer to push dc795bd1 to #8898. 2026-11-10 (read from official and gh): maintainer pushed dc795bd1 to workspace/multitenant-20261102. Every CI job on that head is green, CodeQL included: alert 155 fixed, 154 dismissed (used in tests), 150 still open at the new line lib/authorization/storage.js:395 (the accessToken.length loop). Fix 7b30a6f2 joins under MT-M6B-JOIN. 2026-11-18 (groom, reproduced): branch head dc795bd1 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor-official). The work is on #8898, so in-flight- upstream stands; acceptance is the one campaign on the frozen candidate (decision restore-candidate-frozen). 2026-12-18 (queue sweep, maintainer- approved): closed, superseded by the cut series. This lane's commits reached pile #8898 and are carried by the series (contracts C7(12); stack #8995, with PR-MT #8994 holding the multitenant tree); the slice that carries it is not placed here. The series PRs are open: nothing in this item is merged to dev or released. Further work on it happens in the series, not on this branch.
 
 ### `MT-M6B-JOIN` &mdash; Join M6b ownership/retention, single-site OIDC provisioning, listener composition and CodeQL 150 into #8898
 
 | | |
 |---|---|
-| state (claimed) | `in-flight-upstream` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/m6b-join-20261110` |
 | base | `codex/m6a-join-20261109@dc795bd1515f11808a8d0732f2be9925cb2ffcd1` |
@@ -11484,13 +11484,13 @@ alarm-readiness items, and the seam branch refresh.
 - `reports/tenancy/ownership-ops-2026-11-10/README.md`
 - `reports/tenancy/oidc-single-provision-2026-11-10/README.md`
 
-**Notes.** Coordinator-owned join. Push of the accepted head and taking #8898 out of draft remain the maintainer's. 2026-11-10: lanes MT-KEY-RETENTION, MT- OWNERSHIP-OPS, MT-OIDC-SINGLE-PROVISION and the listener-composition part of MT-ENDPOINT-TRANSPORT ship through this push. Lane unit ablations were run in the lanes, not repeated on the joined head. 2026-11-10 (read from GitHub at 21:0xZ): maintainer pushed b70ad83f to #8898; all 16 CI jobs green including CodeQL and the multitenant opt-in corpus; no open code-scanning alerts on the PR (150 fixed). 2026-11-18 (groom, reproduced): branch head b70ad83f is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge- base --is-ancestor` in externals/cgm-remote-monitor-official). The work is on #8898, so in-flight-upstream stands; acceptance is the one campaign on the frozen candidate (decision restore-candidate-frozen).
+**Notes.** Coordinator-owned join. Push of the accepted head and taking #8898 out of draft remain the maintainer's. 2026-11-10: lanes MT-KEY-RETENTION, MT- OWNERSHIP-OPS, MT-OIDC-SINGLE-PROVISION and the listener-composition part of MT-ENDPOINT-TRANSPORT ship through this push. Lane unit ablations were run in the lanes, not repeated on the joined head. 2026-11-10 (read from GitHub at 21:0xZ): maintainer pushed b70ad83f to #8898; all 16 CI jobs green including CodeQL and the multitenant opt-in corpus; no open code-scanning alerts on the PR (150 fixed). 2026-11-18 (groom, reproduced): branch head b70ad83f is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge- base --is-ancestor` in externals/cgm-remote-monitor-official). The work is on #8898, so in-flight-upstream stands; acceptance is the one campaign on the frozen candidate (decision restore-candidate-frozen). 2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the cut series. This lane's commits reached pile #8898 and are carried by the series (contracts C7(12); stack #8995, with PR-MT #8994 holding the multitenant tree); the slice that carries it is not placed here. The series PRs are open: nothing in this item is merged to dev or released. Further work on it happens in the series, not on this branch.
 
 ### `MT-OIDC-SINGLE-PROVISION` &mdash; Single-site OIDC: declarative identity-to-role list and a role for signed-in strangers
 
 | | |
 |---|---|
-| state (claimed) | `in-flight-upstream` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/oidc-single-provision-20261110` |
 | base | `codex/m6a-join-20261109@dc795bd1515f11808a8d0732f2be9925cb2ffcd1` |
@@ -11514,13 +11514,13 @@ alarm-readiness items, and the seam branch refresh.
 
 - `releases/cgm-remote-monitor-16.0.0/decisions.md`
 
-**Notes.** Design points to settle in the lane: key the list on issuer + provider subject, and accept email only when the same issuer marks it verified (emails can be reassigned). Single-site OIDC currently also needs a Vault Transit signer (OIDC_ACCESS_CONFIG vault block is required), a heavy dependency for one site; a local signing-key option belongs in the same lane. 2026-11-09 (read-derived, 0fc5abf9): the single-site Mongo store keeps a permissionGroups snapshot on each principal (lib/human-session/mongo.js:70-73), so roles edited in the admin UI do not govern a signed-in person; the PostgreSQL path joins current subject roles. The only signer is Vault Transit (access-config.js:73); the access tokens are Ed25519, which node:crypto signs locally. Proposed shape: config inline in an env value or by a *_FILE path (as LOOP_APNS_KEY carries a key inline); single-site signs with a local Ed25519 key and derives issuer, audiences and kid; a principal binds to an existing auth subject and takes that subject's current roles; the env/file list seeds those bindings at boot the way default roles are seeded, with the database as the home. 2026-11-10 (reproduced in lane): 4b81f59d on dc795bd1. OIDC_ACCESS_CONFIG inline or _FILE (both refuse); single-site local Ed25519 signer (OIDC_ACCESS_SIGNING_KEY[_FILE]) with HKDF-derived purpose keys, Vault optional for single-site, refused in multitenant; principals bind to an auth subject and read current roles per operation (stored permissionGroups ignored); OIDC_IDENTITIES[_FILE] keyed on issuer+subject or issuer-verified email; OIDC_FALLBACK_ROLES for unlisted people. Maintainer 2026-11-10: the list is authoritative at each start (decision single-site-oidc-list- authoritative). Joined into MT-M6B-JOIN. 2026-11-10: ships in #8898 at b70ad83f (MT-M6B-JOIN); CI green. 2026-11-18 (groom, reproduced): branch head 4b81f59d is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor-official). The work is on #8898, so in-flight-upstream stands; acceptance is the one campaign on the frozen candidate (decision restore-candidate-frozen).
+**Notes.** Design points to settle in the lane: key the list on issuer + provider subject, and accept email only when the same issuer marks it verified (emails can be reassigned). Single-site OIDC currently also needs a Vault Transit signer (OIDC_ACCESS_CONFIG vault block is required), a heavy dependency for one site; a local signing-key option belongs in the same lane. 2026-11-09 (read-derived, 0fc5abf9): the single-site Mongo store keeps a permissionGroups snapshot on each principal (lib/human-session/mongo.js:70-73), so roles edited in the admin UI do not govern a signed-in person; the PostgreSQL path joins current subject roles. The only signer is Vault Transit (access-config.js:73); the access tokens are Ed25519, which node:crypto signs locally. Proposed shape: config inline in an env value or by a *_FILE path (as LOOP_APNS_KEY carries a key inline); single-site signs with a local Ed25519 key and derives issuer, audiences and kid; a principal binds to an existing auth subject and takes that subject's current roles; the env/file list seeds those bindings at boot the way default roles are seeded, with the database as the home. 2026-11-10 (reproduced in lane): 4b81f59d on dc795bd1. OIDC_ACCESS_CONFIG inline or _FILE (both refuse); single-site local Ed25519 signer (OIDC_ACCESS_SIGNING_KEY[_FILE]) with HKDF-derived purpose keys, Vault optional for single-site, refused in multitenant; principals bind to an auth subject and read current roles per operation (stored permissionGroups ignored); OIDC_IDENTITIES[_FILE] keyed on issuer+subject or issuer-verified email; OIDC_FALLBACK_ROLES for unlisted people. Maintainer 2026-11-10: the list is authoritative at each start (decision single-site-oidc-list- authoritative). Joined into MT-M6B-JOIN. 2026-11-10: ships in #8898 at b70ad83f (MT-M6B-JOIN); CI green. 2026-11-18 (groom, reproduced): branch head 4b81f59d is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor-official). The work is on #8898, so in-flight-upstream stands; acceptance is the one campaign on the frozen candidate (decision restore-candidate-frozen). 2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the cut series. This lane's commits reached pile #8898 and are carried by the series (contracts C7(12); stack #8995, with PR-MT #8994 holding the multitenant tree); the slice that carries it is not placed here. The series PRs are open: nothing in this item is merged to dev or released. Further work on it happens in the series, not on this branch.
 
 ### `MT-OWNERSHIP-OPS` &mdash; M6b: operator-assisted ownership add, transfer and recovery
 
 | | |
 |---|---|
-| state (claimed) | `in-flight-upstream` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/ownership-ops-20261110` |
 | base | `codex/m6a-join-20261109@dc795bd1515f11808a8d0732f2be9925cb2ffcd1` |
@@ -11544,13 +11544,13 @@ alarm-readiness items, and the seam branch refresh.
 
 - `releases/cgm-remote-monitor-16.0.0/decisions.md`
 
-**Notes.** Adopted policy: preview-operator-assisted-ownership (2026-11-07). Self-service co-owner/transfer is not a preview gate. 2026-11-10 (reproduced in lane): 6ee8fb04 on dc795bd1. ownership-operations v1 private contract (list/add/transfer/recover) with expectedOwners optimistic check, in- transaction operator authority, separate operator database identity, authorization migration 0006 (audit outcome/detail columns). Race: two transfers, one applied and one OWNERSHIP_CONFLICT, both audited. Foreign authority: no effect. Not yet composed into the admin role and no operator identity in deploy/multitenant/config.js. Read-derived: subject-admin remove() can delete the last owner subject; legacy subject-admin writers without ownerPolicy do not serialize with ownership changes. Joined into MT-M6B-JOIN. 2026-11-10: ships in #8898 at b70ad83f (MT-M6B-JOIN); CI green. 2026-11-18 (groom, reproduced): branch head 6ee8fb04 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor-official). The work is on #8898, so in-flight- upstream stands; acceptance is the one campaign on the frozen candidate (decision restore-candidate-frozen).
+**Notes.** Adopted policy: preview-operator-assisted-ownership (2026-11-07). Self-service co-owner/transfer is not a preview gate. 2026-11-10 (reproduced in lane): 6ee8fb04 on dc795bd1. ownership-operations v1 private contract (list/add/transfer/recover) with expectedOwners optimistic check, in- transaction operator authority, separate operator database identity, authorization migration 0006 (audit outcome/detail columns). Race: two transfers, one applied and one OWNERSHIP_CONFLICT, both audited. Foreign authority: no effect. Not yet composed into the admin role and no operator identity in deploy/multitenant/config.js. Read-derived: subject-admin remove() can delete the last owner subject; legacy subject-admin writers without ownerPolicy do not serialize with ownership changes. Joined into MT-M6B-JOIN. 2026-11-10: ships in #8898 at b70ad83f (MT-M6B-JOIN); CI green. 2026-11-18 (groom, reproduced): branch head 6ee8fb04 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor-official). The work is on #8898, so in-flight- upstream stands; acceptance is the one campaign on the frozen candidate (decision restore-candidate-frozen). 2026-12-18 (queue sweep, maintainer- approved): closed, superseded by the cut series. This lane's commits reached pile #8898 and are carried by the series (contracts C7(12); stack #8995, with PR-MT #8994 holding the multitenant tree); the slice that carries it is not placed here. The series PRs are open: nothing in this item is merged to dev or released. Further work on it happens in the series, not on this branch.
 
 ### `MT-ADMIN-ROLE-OWNERSHIP` &mdash; M6b: compose ownership operations into the multitenant admin role with an ownership_operator identity
 
 | | |
 |---|---|
-| state (claimed) | `in-flight-upstream` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/ownership-role-20261110` |
 | base | `official/workspace/multitenant-20261102@b70ad83fa4cdaeb7e6023137a05bd811d7db606a` |
@@ -11574,13 +11574,13 @@ alarm-readiness items, and the seam branch refresh.
 
 - `reports/tenancy/ownership-role-2026-11-10/README.md`
 
-**Notes.** 2026-11-10 (reproduced in lane): three commits on b70ad83f. Decision inputs (read-derived): default admin bind vs plane rule; restore cohort census refuses while admin is connected; no lifecycle fence on ownership changes. 2026-11-10: joined into codex/batch-join-20261110 16a1fc2d (MT-BATCH- JOIN-1110), accepted, not pushed. 2026-11-18 (groom, reproduced): branch head 1376c294 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor-official). The work is on #8898, so in-flight-upstream stands; acceptance is the one campaign on the frozen candidate (decision restore-candidate-frozen).
+**Notes.** 2026-11-10 (reproduced in lane): three commits on b70ad83f. Decision inputs (read-derived): default admin bind vs plane rule; restore cohort census refuses while admin is connected; no lifecycle fence on ownership changes. 2026-11-10: joined into codex/batch-join-20261110 16a1fc2d (MT-BATCH- JOIN-1110), accepted, not pushed. 2026-11-18 (groom, reproduced): branch head 1376c294 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor-official). The work is on #8898, so in-flight-upstream stands; acceptance is the one campaign on the frozen candidate (decision restore-candidate-frozen). 2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the cut series. This lane's commits reached pile #8898 and are carried by the series (contracts C7(12); stack #8995, with PR-MT #8994 holding the multitenant tree); the slice that carries it is not placed here. The series PRs are open: nothing in this item is merged to dev or released. Further work on it happens in the series, not on this branch.
 
 ### `MT-ROOT-ADMIN-PARITY` &mdash; Multitenant tenant API_SECRET gets single-site admin parity: subjects, roles, admin tools
 
 | | |
 |---|---|
-| state (claimed) | `in-flight-upstream` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/root-admin-parity-20261110` |
 | base | `codex/m6b-followups-20261110@65657a62a1e26dde9e245f9a7651d2593da0208a` |
@@ -11605,13 +11605,13 @@ alarm-readiness items, and the seam branch refresh.
 - `releases/cgm-remote-monitor-16.0.0/decisions.md`
 - `reports/tenancy/root-admin-parity-2026-11-10/README.md`
 
-**Notes.** Decisions tenant-root-single-site-parity and root-may-edit-owner-subjects (2026-11-10). 2026-11-10 (reproduced in lane): cfae532c on 65657a62. /api/v2/authorization subjects (list/create/edit/delete) and roles (list/create) for the tenant root secret on DATA; role edit/delete return 501; store refuses construction without ownerPolicy; new nsdemo_root_writer identity. Not run: preview API boot with subjectAdmin on real PostgreSQL and Vault; browser admin page. 2026-11-10 second pass (reproduced): 165c13bf. Role edit; rename 400 ROLE_RENAME_REFUSED; delete of a held role 409 SUBJECT_ADMIN_ROLE_IN_USE; catalogue default '*'; admin-role subjects use the admin tools with their own token under single-site permissions (admin:api:subjects:*, admin:api:roles:*). Migration 0007_root_role_administration is provisional (allocate at the join). owner- subject-policy 38/0, focused unit 220/0; controls C1-C8. Owner and root share one catalogue (policy row digest), so the demo gives owners '*' too. 2026-11-10: joined into codex/batch-join-20261110 16a1fc2d (MT-BATCH- JOIN-1110), accepted, not pushed. 2026-11-18 (groom, reproduced): branch head 165c13bf is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor-official). The work is on #8898, so in-flight-upstream stands; acceptance is the one campaign on the frozen candidate (decision restore-candidate-frozen).
+**Notes.** Decisions tenant-root-single-site-parity and root-may-edit-owner-subjects (2026-11-10). 2026-11-10 (reproduced in lane): cfae532c on 65657a62. /api/v2/authorization subjects (list/create/edit/delete) and roles (list/create) for the tenant root secret on DATA; role edit/delete return 501; store refuses construction without ownerPolicy; new nsdemo_root_writer identity. Not run: preview API boot with subjectAdmin on real PostgreSQL and Vault; browser admin page. 2026-11-10 second pass (reproduced): 165c13bf. Role edit; rename 400 ROLE_RENAME_REFUSED; delete of a held role 409 SUBJECT_ADMIN_ROLE_IN_USE; catalogue default '*'; admin-role subjects use the admin tools with their own token under single-site permissions (admin:api:subjects:*, admin:api:roles:*). Migration 0007_root_role_administration is provisional (allocate at the join). owner- subject-policy 38/0, focused unit 220/0; controls C1-C8. Owner and root share one catalogue (policy row digest), so the demo gives owners '*' too. 2026-11-10: joined into codex/batch-join-20261110 16a1fc2d (MT-BATCH- JOIN-1110), accepted, not pushed. 2026-11-18 (groom, reproduced): branch head 165c13bf is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor-official). The work is on #8898, so in-flight-upstream stands; acceptance is the one campaign on the frozen candidate (decision restore-candidate-frozen). 2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the cut series. This lane's commits reached pile #8898 and are carried by the series (contracts C7(12); stack #8995, with PR-MT #8994 holding the multitenant tree); the slice that carries it is not placed here. The series PRs are open: nothing in this item is merged to dev or released. Further work on it happens in the series, not on this branch.
 
 ### `MT-INTERNAL-LISTENER` &mdash; Internal listener: one serve.internal per role (Ory pattern, socket default) and graceful shutdown with a deadline
 
 | | |
 |---|---|
-| state (claimed) | `in-flight-upstream` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/internal-listener-20261110` |
 | base | `official/workspace/multitenant-20261102@b70ad83fa4cdaeb7e6023137a05bd811d7db606a` |
@@ -11636,13 +11636,13 @@ alarm-readiness items, and the seam branch refresh.
 - `releases/cgm-remote-monitor-16.0.0/decisions.md`
 - `reports/tenancy/internal-listener-2026-11-10/README.md`
 
-**Notes.** Decisions internal-listener-ory-pattern and internal-listener-graceful- shutdown (2026-11-10). 2026-11-10 (reproduced in lane): 78ecba76 on b70ad83f. serve.internal {socket}|{host,port}, NS_SERVE_INTERNAL_*, socket default <runtime>/<roles>.sock; peers NS_<ROLE>_INTERNAL_URL|SOCKET defaulting to sockets; contracts fixed per role in internal-listener.js; endpoint-config.js and openControl removed. Join: ownership-operations must be added to OWNED/plan() for admin. 2026-11-10: joined into codex/batch-join-20261110 16a1fc2d (MT-BATCH-JOIN-1110), accepted, not pushed. 2026-11-18 (groom, reproduced): branch head 78ecba76 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm- remote-monitor-official). The work is on #8898, so in-flight-upstream stands; acceptance is the one campaign on the frozen candidate (decision restore- candidate-frozen).
+**Notes.** Decisions internal-listener-ory-pattern and internal-listener-graceful- shutdown (2026-11-10). 2026-11-10 (reproduced in lane): 78ecba76 on b70ad83f. serve.internal {socket}|{host,port}, NS_SERVE_INTERNAL_*, socket default <runtime>/<roles>.sock; peers NS_<ROLE>_INTERNAL_URL|SOCKET defaulting to sockets; contracts fixed per role in internal-listener.js; endpoint-config.js and openControl removed. Join: ownership-operations must be added to OWNED/plan() for admin. 2026-11-10: joined into codex/batch-join-20261110 16a1fc2d (MT-BATCH-JOIN-1110), accepted, not pushed. 2026-11-18 (groom, reproduced): branch head 78ecba76 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm- remote-monitor-official). The work is on #8898, so in-flight-upstream stands; acceptance is the one campaign on the frozen candidate (decision restore- candidate-frozen). 2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the cut series. This lane's commits reached pile #8898 and are carried by the series (contracts C7(12); stack #8995, with PR-MT #8994 holding the multitenant tree); the slice that carries it is not placed here. The series PRs are open: nothing in this item is merged to dev or released. Further work on it happens in the series, not on this branch.
 
 ### `MT-ACTIVITY-ELIGIBILITY` &mdash; Pause/suspend drive worker eligibility; evaluator stops while paused; owner may pause
 
 | | |
 |---|---|
-| state (claimed) | `in-flight-upstream` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/activity-eligibility-20261110` |
 | base | `official/workspace/multitenant-20261102@b70ad83fa4cdaeb7e6023137a05bd811d7db606a` |
@@ -11667,13 +11667,13 @@ alarm-readiness items, and the seam branch refresh.
 - `releases/cgm-remote-monitor-16.0.0/decisions.md`
 - `reports/tenancy/activity-eligibility-2026-11-10/README.md`
 
-**Notes.** Decisions activity-is-pause-suspend and owner-may-pause (2026-11-10). Owner- facing text says alarms stop while paused. 2026-11-10 (reproduced in lane): 8f3e3c60 on b70ad83f. New lib/tenant-activity (migration 0001, paused/suspended flags, audit); evaluator and realtime consumers skip ineligible tenants; owner pause/unpause routes with audit. Not wired: API ingest/serving refusal under suspend, read blocking under pause, socket disconnect on suspend; owner-facing suspend text currently overstates (says uploads stop). 2026-11-10 second pass (reproduced): 07981b55. Suspend refuses uploads and reads (423 TENANT_SUSPENDED) and disconnects sockets; pause refuses reads/UI (423 TENANT_PAUSED), admits uploads and the credential exchange; activity tables moved to the lifecycle catalogue as migration 0007_tenant_activity with backfill (number provisional; export-expiry adds 0006, root-admin-parity an authorization 0007); provisioning writes the row in the tenant's transaction; unreadable row stops only that tenant (measured: B kept delivering); deletion request pauses, cancel restores, execution suspends. Native 33 passing; nine controls. Open: 423 vs 503 for refused uploads; deploy wiring and grants; full API/realtime role runs with activity selected; per-request read cost. 2026-11-10: joined into codex/batch- join-20261110 16a1fc2d (MT-BATCH-JOIN-1110), accepted, not pushed. 2026-11-18 (groom, reproduced): branch head 07981b55 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor-official). The work is on #8898, so in-flight- upstream stands; acceptance is the one campaign on the frozen candidate (decision restore-candidate-frozen).
+**Notes.** Decisions activity-is-pause-suspend and owner-may-pause (2026-11-10). Owner- facing text says alarms stop while paused. 2026-11-10 (reproduced in lane): 8f3e3c60 on b70ad83f. New lib/tenant-activity (migration 0001, paused/suspended flags, audit); evaluator and realtime consumers skip ineligible tenants; owner pause/unpause routes with audit. Not wired: API ingest/serving refusal under suspend, read blocking under pause, socket disconnect on suspend; owner-facing suspend text currently overstates (says uploads stop). 2026-11-10 second pass (reproduced): 07981b55. Suspend refuses uploads and reads (423 TENANT_SUSPENDED) and disconnects sockets; pause refuses reads/UI (423 TENANT_PAUSED), admits uploads and the credential exchange; activity tables moved to the lifecycle catalogue as migration 0007_tenant_activity with backfill (number provisional; export-expiry adds 0006, root-admin-parity an authorization 0007); provisioning writes the row in the tenant's transaction; unreadable row stops only that tenant (measured: B kept delivering); deletion request pauses, cancel restores, execution suspends. Native 33 passing; nine controls. Open: 423 vs 503 for refused uploads; deploy wiring and grants; full API/realtime role runs with activity selected; per-request read cost. 2026-11-10: joined into codex/batch- join-20261110 16a1fc2d (MT-BATCH-JOIN-1110), accepted, not pushed. 2026-11-18 (groom, reproduced): branch head 07981b55 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor-official). The work is on #8898, so in-flight- upstream stands; acceptance is the one campaign on the frozen candidate (decision restore-candidate-frozen). 2026-12-18 (queue sweep, maintainer- approved): closed, superseded by the cut series. This lane's commits reached pile #8898 and are carried by the series (contracts C7(12); stack #8995, with PR-MT #8994 holding the multitenant tree); the slice that carries it is not placed here. The series PRs are open: nothing in this item is merged to dev or released. Further work on it happens in the series, not on this branch.
 
 ### `MT-EXPORT-EXPIRY` &mdash; Key destruction removes the export artifact file in the same audited step
 
 | | |
 |---|---|
-| state (claimed) | `in-flight-upstream` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/export-expiry-20261110` |
 | base | `official/workspace/multitenant-20261102@b70ad83fa4cdaeb7e6023137a05bd811d7db606a` |
@@ -11698,13 +11698,13 @@ alarm-readiness items, and the seam branch refresh.
 - `releases/cgm-remote-monitor-16.0.0/decisions.md`
 - `reports/tenancy/export-expiry-2026-11-10/README.md`
 
-**Notes.** Decision key-destruction-removes-export (2026-11-10). 2026-11-10 (reproduced in lane): 701eba6f on b70ad83f. Migration 0006 adds artifact_removal (removed/absent/failed) and its code; destroy refuses without a remover. Partial failure: keys always destroyable, file outcome audited. Open: retry a failed removal on repeat destroy (built: no); interrupted-after-removal records absent. Join note: production wiring must pass removeArtifact; operator role needs UPDATE on the two new columns; other lifecycle migrations renumber after 0006. 2026-11-10: joined into codex/batch-join-20261110 16a1fc2d (MT-BATCH-JOIN-1110), accepted, not pushed. 2026-11-18 (groom, reproduced): branch head 701eba6f is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm- remote-monitor-official). The work is on #8898, so in-flight-upstream stands; acceptance is the one campaign on the frozen candidate (decision restore- candidate-frozen).
+**Notes.** Decision key-destruction-removes-export (2026-11-10). 2026-11-10 (reproduced in lane): 701eba6f on b70ad83f. Migration 0006 adds artifact_removal (removed/absent/failed) and its code; destroy refuses without a remover. Partial failure: keys always destroyable, file outcome audited. Open: retry a failed removal on repeat destroy (built: no); interrupted-after-removal records absent. Join note: production wiring must pass removeArtifact; operator role needs UPDATE on the two new columns; other lifecycle migrations renumber after 0006. 2026-11-10: joined into codex/batch-join-20261110 16a1fc2d (MT-BATCH-JOIN-1110), accepted, not pushed. 2026-11-18 (groom, reproduced): branch head 701eba6f is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm- remote-monitor-official). The work is on #8898, so in-flight-upstream stands; acceptance is the one campaign on the frozen candidate (decision restore- candidate-frozen). 2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the cut series. This lane's commits reached pile #8898 and are carried by the series (contracts C7(12); stack #8995, with PR-MT #8994 holding the multitenant tree); the slice that carries it is not placed here. The series PRs are open: nothing in this item is merged to dev or released. Further work on it happens in the series, not on this branch.
 
 ### `MT-ADMIN-LIFECYCLE-FIT` &mdash; Restore census accepts non-clinical identities; ownership refuses on non-active tenants; admin plane rule allows same address on a different port
 
 | | |
 |---|---|
-| state (claimed) | `in-flight-upstream` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/admin-lifecycle-20261110` |
 | base | `codex/ownership-role-20261110@1376c2946ce71078b477d4e0f2e4d428f29778ed` |
@@ -11730,7 +11730,7 @@ alarm-readiness items, and the seam branch refresh.
 - `releases/cgm-remote-monitor-16.0.0/decisions.md`
 - `reports/tenancy/admin-lifecycle-2026-11-10/README.md`
 
-**Notes.** Decisions restore-census-and-ownership-phase and admin-plane-same-address- different-port (2026-11-10). 2026-11-10 (reproduced in lane): 26b5349d on 1376c294. Census exempts backends whose identity holds no privilege on CLINICAL tables (lib/tenant-lifecycle/clinical-catalogue.js), checked in the census SQL; ownership refuses OWNERSHIP_TENANT_INACTIVE via tenantPhase (window lock held shared). Not run: clinical logical restore with admin connected. 2026-11-10 second pass (reproduced): 9ef3ffa4. Census also refuses non-participants that can write the insertion-ordinal or write-clock tables (controls K1-K4). Clinical logical restore with admin connected is blocked by BF-230 (driver omits ledgerNamespace; operator lacks the key-retention grant); a probe with both fixed ran to activated. Fix routed to this lane. 2026-11-10 third pass (reproduced): 66655756 fixes BF-230 (565a96aa operator column grant, ports to nightscout-deploy); native fit suite 6 passing, focused family 228/0. Join note: the example in lib/tenant-lifecycle/README.md calls importArtifact without ledgerNamespace (the export-expiry lane also edits that README); fix at the join. 2026-11-10: joined into codex/batch-join-20261110 16a1fc2d (MT-BATCH-JOIN-1110), accepted, not pushed. 2026-11-18 (groom, reproduced): branch head 66655756 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm- remote-monitor-official). The work is on #8898, so in-flight-upstream stands; acceptance is the one campaign on the frozen candidate (decision restore- candidate-frozen).
+**Notes.** Decisions restore-census-and-ownership-phase and admin-plane-same-address- different-port (2026-11-10). 2026-11-10 (reproduced in lane): 26b5349d on 1376c294. Census exempts backends whose identity holds no privilege on CLINICAL tables (lib/tenant-lifecycle/clinical-catalogue.js), checked in the census SQL; ownership refuses OWNERSHIP_TENANT_INACTIVE via tenantPhase (window lock held shared). Not run: clinical logical restore with admin connected. 2026-11-10 second pass (reproduced): 9ef3ffa4. Census also refuses non-participants that can write the insertion-ordinal or write-clock tables (controls K1-K4). Clinical logical restore with admin connected is blocked by BF-230 (driver omits ledgerNamespace; operator lacks the key-retention grant); a probe with both fixed ran to activated. Fix routed to this lane. 2026-11-10 third pass (reproduced): 66655756 fixes BF-230 (565a96aa operator column grant, ports to nightscout-deploy); native fit suite 6 passing, focused family 228/0. Join note: the example in lib/tenant-lifecycle/README.md calls importArtifact without ledgerNamespace (the export-expiry lane also edits that README); fix at the join. 2026-11-10: joined into codex/batch-join-20261110 16a1fc2d (MT-BATCH-JOIN-1110), accepted, not pushed. 2026-11-18 (groom, reproduced): branch head 66655756 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm- remote-monitor-official). The work is on #8898, so in-flight-upstream stands; acceptance is the one campaign on the frozen candidate (decision restore- candidate-frozen). 2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the cut series. This lane's commits reached pile #8898 and are carried by the series (contracts C7(12); stack #8995, with PR-MT #8994 holding the multitenant tree); the slice that carries it is not placed here. The series PRs are open: nothing in this item is merged to dev or released. Further work on it happens in the series, not on this branch.
 
 ### `DEPLOY-TREE-HOME` &mdash; Move the Compose deploy tree to nightscout-deploy; core keeps the test fixture; operator-facing README
 
@@ -11765,7 +11765,7 @@ alarm-readiness items, and the seam branch refresh.
 
 | | |
 |---|---|
-| state (claimed) | `in-flight-upstream` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/consumer-refusal-20261110` |
 | base | `official/workspace/multitenant-20261102@b70ad83fa4cdaeb7e6023137a05bd811d7db606a` |
@@ -11790,13 +11790,13 @@ alarm-readiness items, and the seam branch refresh.
 
 - `reports/tenancy/consumer-refusal-2026-11-10/README.md`
 
-**Notes.** 2026-11-10 (reproduced): 1adb17f8 on b70ad83f. Open: the outputRevision freshness-gate path (component.js:38-43) needs a maintainer decision (wake the consumer on timer publications, or compare effects). 2026-11-10 second pass (reproduced): 956d0940. Revision only on content change (digest of checkpoint, progress, emitted, requested, properties); alarm repeat on the tenant heartbeat (60 s default) with ack/snooze silence and outbox suppression unchanged; targeted wake. Deployed intervals: deliveries per active alarm 60/min -> 1/min, selections 360 -> 125/min, 0 refusals; 150 ms churn 8/8 delivered. Repeat covers any requested notification, as single-site processing does. Handed to the batch join. 2026-11-10: joined into codex/batch- join-20261110 16a1fc2d (MT-BATCH-JOIN-1110), accepted, not pushed. 2026-11-18 (groom, reproduced): branch head 956d0940 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor-official). The work is on #8898, so in-flight- upstream stands; acceptance is the one campaign on the frozen candidate (decision restore-candidate-frozen).
+**Notes.** 2026-11-10 (reproduced): 1adb17f8 on b70ad83f. Open: the outputRevision freshness-gate path (component.js:38-43) needs a maintainer decision (wake the consumer on timer publications, or compare effects). 2026-11-10 second pass (reproduced): 956d0940. Revision only on content change (digest of checkpoint, progress, emitted, requested, properties); alarm repeat on the tenant heartbeat (60 s default) with ack/snooze silence and outbox suppression unchanged; targeted wake. Deployed intervals: deliveries per active alarm 60/min -> 1/min, selections 360 -> 125/min, 0 refusals; 150 ms churn 8/8 delivered. Repeat covers any requested notification, as single-site processing does. Handed to the batch join. 2026-11-10: joined into codex/batch- join-20261110 16a1fc2d (MT-BATCH-JOIN-1110), accepted, not pushed. 2026-11-18 (groom, reproduced): branch head 956d0940 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor-official). The work is on #8898, so in-flight- upstream stands; acceptance is the one campaign on the frozen candidate (decision restore-candidate-frozen). 2026-12-18 (queue sweep, maintainer- approved): closed, superseded by the cut series. This lane's commits reached pile #8898 and are carried by the series (contracts C7(12); stack #8995, with PR-MT #8994 holding the multitenant tree); the slice that carries it is not placed here. The series PRs are open: nothing in this item is merged to dev or released. Further work on it happens in the series, not on this branch.
 
 ### `MT-TENANT-EXTENDED-SETTINGS` &mdash; Tenant environment carries plugin extended settings so the stale-data alarm can be enabled (BF-232)
 
 | | |
 |---|---|
-| state (claimed) | `in-flight-upstream` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/tenant-extended-settings-20261110` |
 | base | `official/workspace/multitenant-20261102@b70ad83fa4cdaeb7e6023137a05bd811d7db606a` |
@@ -11820,13 +11820,13 @@ alarm-readiness items, and the seam branch refresh.
 
 - `reports/tenancy/tenant-extended-settings-2026-11-10/README.md`
 
-**Notes.** Read-derived 2026-11-10. Survey every plugin's extended-settings reads first. 2026-11-10 (reproduced): 2f1ae027 on b70ad83f; joins the next batch. Open: owner editing of plugin alert enables after the first preview (documents settle only the first preview); devicestatus.advanced defaults true on a single site but is unset for a tenant (read-derived, env.js:396 vs receiveddata.js:159). 2026-11-10: joined into codex/batch-join-20261110 16a1fc2d (MT-BATCH-JOIN-1110), accepted, not pushed. 2026-11-18 (groom, reproduced): branch head 2f1ae027 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm- remote-monitor-official). The work is on #8898, so in-flight-upstream stands; acceptance is the one campaign on the frozen candidate (decision restore- candidate-frozen).
+**Notes.** Read-derived 2026-11-10. Survey every plugin's extended-settings reads first. 2026-11-10 (reproduced): 2f1ae027 on b70ad83f; joins the next batch. Open: owner editing of plugin alert enables after the first preview (documents settle only the first preview); devicestatus.advanced defaults true on a single site but is unset for a tenant (read-derived, env.js:396 vs receiveddata.js:159). 2026-11-10: joined into codex/batch-join-20261110 16a1fc2d (MT-BATCH-JOIN-1110), accepted, not pushed. 2026-11-18 (groom, reproduced): branch head 2f1ae027 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm- remote-monitor-official). The work is on #8898, so in-flight-upstream stands; acceptance is the one campaign on the frozen candidate (decision restore- candidate-frozen). 2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the cut series. This lane's commits reached pile #8898 and are carried by the series (contracts C7(12); stack #8995, with PR-MT #8994 holding the multitenant tree); the slice that carries it is not placed here. The series PRs are open: nothing in this item is merged to dev or released. Further work on it happens in the series, not on this branch.
 
 ### `MT-BATCH-JOIN-1110` &mdash; Join the 2026-11-10 decision batch (eight lanes) onto #8898 and run full acceptance
 
 | | |
 |---|---|
-| state (claimed) | `in-flight-upstream` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/batch-join-20261110` |
 | base | `official/workspace/multitenant-20261102@b70ad83fa4cdaeb7e6023137a05bd811d7db606a` |
@@ -11850,13 +11850,13 @@ alarm-readiness items, and the seam branch refresh.
 
 - `reports/tenancy/batch-join-2026-11-10/16a1fc2d-acceptance/README.md`
 
-**Notes.** 2026-11-10: accepted, not pushed. Frozen 3cd1c487: unit 3167, dom 205, dependency 368/2, core 319, harness 99, integration 3643/593, stress 18, browser 686, corpus 596/1 (54 suites), OIDC matrix 9/9 with three controls. Final 16a1fc2d adds BF-232 (environment.js only; production bundle byte- identical): unit 3176, the other tiers re-run, 18 environment-reaching corpus suites 160/1. Open follow-ups: activity selections and grants in the demo config; export-expiry removeArtifact production wiring; API ingest refusal and socket disconnect under suspend are wired in core but not in the deploy demo. 2026-11-18 (groom, reproduced): branch head 16a1fc2d is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor-official). The work is on #8898, so in-flight- upstream stands; acceptance is the one campaign on the frozen candidate (decision restore-candidate-frozen).
+**Notes.** 2026-11-10: accepted, not pushed. Frozen 3cd1c487: unit 3167, dom 205, dependency 368/2, core 319, harness 99, integration 3643/593, stress 18, browser 686, corpus 596/1 (54 suites), OIDC matrix 9/9 with three controls. Final 16a1fc2d adds BF-232 (environment.js only; production bundle byte- identical): unit 3176, the other tiers re-run, 18 environment-reaching corpus suites 160/1. Open follow-ups: activity selections and grants in the demo config; export-expiry removeArtifact production wiring; API ingest refusal and socket disconnect under suspend are wired in core but not in the deploy demo. 2026-11-18 (groom, reproduced): branch head 16a1fc2d is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor-official). The work is on #8898, so in-flight- upstream stands; acceptance is the one campaign on the frozen candidate (decision restore-candidate-frozen). 2026-12-18 (queue sweep, maintainer- approved): closed, superseded by the cut series. This lane's commits reached pile #8898 and are carried by the series (contracts C7(12); stack #8995, with PR-MT #8994 holding the multitenant tree); the slice that carries it is not placed here. The series PRs are open: nothing in this item is merged to dev or released. Further work on it happens in the series, not on this branch.
 
 ### `MT-OWNER-LAST-GUARD` &mdash; M6b follow-up: refuse revoking the last usable owner's subject (BF-229)
 
 | | |
 |---|---|
-| state (claimed) | `in-flight-upstream` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/m6b-followups-20261110` |
 | base | `official/workspace/multitenant-20261102@b70ad83fa4cdaeb7e6023137a05bd811d7db606a` |
@@ -11881,13 +11881,13 @@ alarm-readiness items, and the seam branch refresh.
 
 - `reports/tenancy/m6b-followups-2026-11-10/README.md`
 
-**Notes.** 2026-11-10 (reproduced in lane): 65657a62 on b70ad83f. Joins the next #8898 candidate with the internal-listener reshape, deploy-tree move and ownership- in-admin-role lane. Two related decision questions from the same lane (legacy multi-mode writer without ownerPolicy; export-artifact expiry) are with the maintainer. 2026-11-10: joined into codex/batch-join-20261110 16a1fc2d (MT- BATCH-JOIN-1110), accepted, not pushed. 2026-11-18 (groom, reproduced): branch head 65657a62 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor- official). The work is on #8898, so in-flight-upstream stands; acceptance is the one campaign on the frozen candidate (decision restore-candidate-frozen).
+**Notes.** 2026-11-10 (reproduced in lane): 65657a62 on b70ad83f. Joins the next #8898 candidate with the internal-listener reshape, deploy-tree move and ownership- in-admin-role lane. Two related decision questions from the same lane (legacy multi-mode writer without ownerPolicy; export-artifact expiry) are with the maintainer. 2026-11-10: joined into codex/batch-join-20261110 16a1fc2d (MT- BATCH-JOIN-1110), accepted, not pushed. 2026-11-18 (groom, reproduced): branch head 65657a62 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor- official). The work is on #8898, so in-flight-upstream stands; acceptance is the one campaign on the frozen candidate (decision restore-candidate-frozen). 2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the cut series. This lane's commits reached pile #8898 and are carried by the series (contracts C7(12); stack #8995, with PR-MT #8994 holding the multitenant tree); the slice that carries it is not placed here. The series PRs are open: nothing in this item is merged to dev or released. Further work on it happens in the series, not on this branch.
 
 ### `MT-KEY-RETENTION` &mdash; M6b: 30-day retained-key destruction and after-window refusal
 
 | | |
 |---|---|
-| state (claimed) | `in-flight-upstream` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/key-retention-20261110` |
 | base | `codex/m6a-join-20261109@dc795bd1515f11808a8d0732f2be9925cb2ffcd1` |
@@ -11912,13 +11912,13 @@ alarm-readiness items, and the seam branch refresh.
 
 - `releases/cgm-remote-monitor-16.0.0/decisions.md`
 
-**Notes.** Builds on the export/delete work recorded 2026-11-06 (HANDOFF-tenant-export- delete). 2026-11-10 (reproduced in lane): ed46cc43 on dc795bd1. Deletion refuses an artifact missing a key reference (LIFECYCLE_KEY_REFERENCE_MISSING) before any secret/audit row goes; 30-day retention record (lifecycle migration 0005); restore refused after the window or after destroy; operator destroy needs the exact intent string and an ended window, Vault key confirmed 404. Four ablations red then green. Also fixed a defect in the dc795bd1 tree: the ceremony ledger check admitted two of six lifecycle tables, so every ceremony call refused on a fully migrated namespace (LIFECYCLE_RELATION_UNADMITTED, reproduced natively; never released). Joined into MT-M6B-JOIN. Open for the maintainer: early destroy refused by design; export-file expiry not automated. 2026-11-10: ships in #8898 at b70ad83f (MT-M6B-JOIN); CI green. 2026-11-18 (groom, reproduced): branch head ed46cc43 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor-official). The work is on #8898, so in-flight- upstream stands; acceptance is the one campaign on the frozen candidate (decision restore-candidate-frozen).
+**Notes.** Builds on the export/delete work recorded 2026-11-06 (HANDOFF-tenant-export- delete). 2026-11-10 (reproduced in lane): ed46cc43 on dc795bd1. Deletion refuses an artifact missing a key reference (LIFECYCLE_KEY_REFERENCE_MISSING) before any secret/audit row goes; 30-day retention record (lifecycle migration 0005); restore refused after the window or after destroy; operator destroy needs the exact intent string and an ended window, Vault key confirmed 404. Four ablations red then green. Also fixed a defect in the dc795bd1 tree: the ceremony ledger check admitted two of six lifecycle tables, so every ceremony call refused on a fully migrated namespace (LIFECYCLE_RELATION_UNADMITTED, reproduced natively; never released). Joined into MT-M6B-JOIN. Open for the maintainer: early destroy refused by design; export-file expiry not automated. 2026-11-10: ships in #8898 at b70ad83f (MT-M6B-JOIN); CI green. 2026-11-18 (groom, reproduced): branch head ed46cc43 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor-official). The work is on #8898, so in-flight- upstream stands; acceptance is the one campaign on the frozen candidate (decision restore-candidate-frozen). 2026-12-18 (queue sweep, maintainer- approved): closed, superseded by the cut series. This lane's commits reached pile #8898 and are carried by the series (contracts C7(12); stack #8995, with PR-MT #8994 holding the multitenant tree); the slice that carries it is not placed here. The series PRs are open: nothing in this item is merged to dev or released. Further work on it happens in the series, not on this branch.
 
 ### `MT-VAULT-TOKEN-FILE` &mdash; M6c: read the Vault token from a sink file per call (Vault Agent compatibility)
 
 | | |
 |---|---|
-| state (claimed) | `in-flight-upstream` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/vault-token-file-20261109` |
 | base | `workspace/multitenant-20261102@ed2ced00c80bd0a6a7d75f834d2c6e2af8c71364` |
@@ -11941,7 +11941,7 @@ alarm-readiness items, and the seam branch refresh.
 
 - `releases/cgm-remote-monitor-16.0.0/decisions.md`
 
-**Notes.** Decision vault-agent-sidecar (2026-11-09). Small core change; the sidecar is DEPLOY-VAULT-AGENT. 2026-11-09 (reproduced): implemented at the one getToken site that exists at ed2 (lib/server/serve/preview-config.js); the other three sites named in the brief live on the owner/OIDC candidate branch and get the same shape at MT-M6A-JOIN. test:affected on mongo:7: unit 191 / harness 27 / integration 24 passing, 0 failing. Report reports/tenancy/vault- agent-2026-11-09/. 2026-11-10: 0c547958 is an ancestor of dc795bd1 (git merge- base --is-ancestor), which the maintainer pushed to #8898; this item ships with the M6a bundle and needs no separate push. 2026-11-18 (groom, reproduced): branch head 0c547958 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm- remote-monitor-official). The work is on #8898, so in-flight-upstream stands; acceptance is the one campaign on the frozen candidate (decision restore- candidate-frozen).
+**Notes.** Decision vault-agent-sidecar (2026-11-09). Small core change; the sidecar is DEPLOY-VAULT-AGENT. 2026-11-09 (reproduced): implemented at the one getToken site that exists at ed2 (lib/server/serve/preview-config.js); the other three sites named in the brief live on the owner/OIDC candidate branch and get the same shape at MT-M6A-JOIN. test:affected on mongo:7: unit 191 / harness 27 / integration 24 passing, 0 failing. Report reports/tenancy/vault- agent-2026-11-09/. 2026-11-10: 0c547958 is an ancestor of dc795bd1 (git merge- base --is-ancestor), which the maintainer pushed to #8898; this item ships with the M6a bundle and needs no separate push. 2026-11-18 (groom, reproduced): branch head 0c547958 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm- remote-monitor-official). The work is on #8898, so in-flight-upstream stands; acceptance is the one campaign on the frozen candidate (decision restore- candidate-frozen). 2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the cut series. This lane's commits reached pile #8898 and are carried by the series (contracts C7(12); stack #8995, with PR-MT #8994 holding the multitenant tree); the slice that carries it is not placed here. The series PRs are open: nothing in this item is merged to dev or released. Further work on it happens in the series, not on this branch.
 
 ### `DEPLOY-VAULT-AGENT` &mdash; M6c: Vault Agent sidecar in the Compose binding (auto-auth, sink, renewal)
 
@@ -12139,7 +12139,7 @@ alarm-readiness items, and the seam branch refresh.
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/m7-join-20261111` |
 | base | `codex/m6a-join-20261109@dc795bd1515f11808a8d0732f2be9925cb2ffcd1` |
@@ -12176,7 +12176,7 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/tenancy/runtime-topology.md`
 - `docs/30-design/tenancy/selectable-endpoints-and-api-scaling-plan.md`
 
-**Notes.** 2026-11-12 final application batch: core9db/deploymentd76/image293 is locally accepted after CoreH full/default-browser/enabled-corpus execution, current readiness/clinical/TIME/export, scoped older proof reuse and final prcheck. Actual capacity and production M7 remain unmeasured; the linked receipt claims acceptance only. Earlier failed and unmeasured episodes retain their outcomes. 2026-11-12: original core leaf 079a3b4c9a6ece9610b32025a0826f756fbb23f0 joined. Stable logical mapping, owner-incarnation admission, separate backend and routed generations, checkpoint continuity and controlled old-owner-stop moves are implemented. Paired ff515/cf5 native controlled moves now pass, with stopped old-owner exclusion, warm checkpoint admission and unrelated B progress; original publisher failure remains unclassified. Full/corpus acceptance passes Core H; horizontal capacity remains a coordinator gate. A tenant is bounded by one owner; automatic uncertain-owner failover, durable missed-viewer alarm replay and connection-sharded hot tenants remain separate.
+**Notes.** 2026-11-12 final application batch: core9db/deploymentd76/image293 is locally accepted after CoreH full/default-browser/enabled-corpus execution, current readiness/clinical/TIME/export, scoped older proof reuse and final prcheck. Actual capacity and production M7 remain unmeasured; the linked receipt claims acceptance only. Earlier failed and unmeasured episodes retain their outcomes. 2026-11-12: original core leaf 079a3b4c9a6ece9610b32025a0826f756fbb23f0 joined. Stable logical mapping, owner-incarnation admission, separate backend and routed generations, checkpoint continuity and controlled old-owner-stop moves are implemented. Paired ff515/cf5 native controlled moves now pass, with stopped old-owner exclusion, warm checkpoint admission and unrelated B progress; original publisher failure remains unclassified. Full/corpus acceptance passes Core H; horizontal capacity remains a coordinator gate. A tenant is bounded by one owner; automatic uncertain-owner failover, durable missed-viewer alarm replay and connection-sharded hot tenants remain separate. 2026-12-18 (queue sweep, maintainer-approved): closed, retired by decision. Decisions in force list realtime-controlled-moves, realtime-shard-rule and realtime-automatic-recovery as superseded by static-hash-ownership (and k1-per-role-deployments): dynamic placement, map moves and peer takeover retire; contracts C2 consolidates static-hash-ownership and realtime-move- alarm-parity.
 
 ### `MT-SCALE-UNBOUND` &mdash; M7: prove each component scales horizontally or vertically as intended, with no hidden binding
 
@@ -12233,7 +12233,7 @@ alarm-readiness items, and the seam branch refresh.
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/evaluator-partition-20261110` |
 | base | `workspace/multitenant-20261102@ed2ced00c80bd0a6a7d75f834d2c6e2af8c71364` |
@@ -12284,7 +12284,7 @@ alarm-readiness items, and the seam branch refresh.
 - `releases/cgm-remote-monitor-16.0.0/decisions.md`
 - `docs/30-design/tenancy/runtime-topology.md`
 
-**Notes.** 2026-11-12 final application batch: core9db/deploymentd76/image293 is locally accepted after CoreH full/default-browser/enabled-corpus execution, current readiness/clinical/TIME/export, scoped older proof reuse and final prcheck. Actual capacity and production M7 remain unmeasured; the linked receipt claims acceptance only. Earlier failed and unmeasured episodes retain their outcomes. 2026-11-12: BF-238 scheduling, BF-239 repeat-clock preservation and BF-240 empty inspection are fixed locally; original/red and repaired native controls retain their exact source scopes. Earlier cd462/0f paired clinical and realtime proofs pass; later 47b/be952 stock/clinical and strict native TIME pass before the unclassified publisher failure. Source2d adds six read-only clinical-job flags; capability4/profile3 idle safety can honestly report no exercised TIME while preserving strict native TIME/load/recovery requirements and bounded observers. Actual2d/dcc first quiet capture passes with zeroTIME/timeWitnessfalse; subsequent stock/restore continuity fails with three B TENANT_WARMING responses, cause unclassified. Later clinical/TIME/realtime movement did not run. The repaired exact API/tenant barrier and subsequent ff515/cf5 stock, restore, clinical handoff, strict TIME and realtime movement now pass. Fresh minimal761/315 clinical/TIME proof passes at its own image; unchanged older criteria retain original attribution. CoreG passes eight default tiers but corpus838/1pending/1failure blocks source acceptance. Optional HTTP benchmark pending is not performance evidence. Comprehensive acceptance now passes Core H; actual capacity remains open, without stitching failed campaign counts. No cadence/seed/plugin/traffic change, blind phase extension or fake work witness. Member-level configured/observed/progress v2 metadata is independent of per-tenant durable leases; inspection does not drive work. Other actors retain their own ownership and maintenance contracts.
+**Notes.** 2026-11-12 final application batch: core9db/deploymentd76/image293 is locally accepted after CoreH full/default-browser/enabled-corpus execution, current readiness/clinical/TIME/export, scoped older proof reuse and final prcheck. Actual capacity and production M7 remain unmeasured; the linked receipt claims acceptance only. Earlier failed and unmeasured episodes retain their outcomes. 2026-11-12: BF-238 scheduling, BF-239 repeat-clock preservation and BF-240 empty inspection are fixed locally; original/red and repaired native controls retain their exact source scopes. Earlier cd462/0f paired clinical and realtime proofs pass; later 47b/be952 stock/clinical and strict native TIME pass before the unclassified publisher failure. Source2d adds six read-only clinical-job flags; capability4/profile3 idle safety can honestly report no exercised TIME while preserving strict native TIME/load/recovery requirements and bounded observers. Actual2d/dcc first quiet capture passes with zeroTIME/timeWitnessfalse; subsequent stock/restore continuity fails with three B TENANT_WARMING responses, cause unclassified. Later clinical/TIME/realtime movement did not run. The repaired exact API/tenant barrier and subsequent ff515/cf5 stock, restore, clinical handoff, strict TIME and realtime movement now pass. Fresh minimal761/315 clinical/TIME proof passes at its own image; unchanged older criteria retain original attribution. CoreG passes eight default tiers but corpus838/1pending/1failure blocks source acceptance. Optional HTTP benchmark pending is not performance evidence. Comprehensive acceptance now passes Core H; actual capacity remains open, without stitching failed campaign counts. No cadence/seed/plugin/traffic change, blind phase extension or fake work witness. Member-level configured/observed/progress v2 metadata is independent of per-tenant durable leases; inspection does not drive work. Other actors retain their own ownership and maintenance contracts. 2026-12-18 (queue sweep, maintainer- approved): closed, retired by decision. Decisions in force list evaluator- partition-now as superseded by static-hash-ownership and legacy-topology- retirement (pool partition flag topology retires); contracts C2 consolidates static-hash-ownership. Work that remains is the series'.
 
 ### `MT-ANDROID-LAB` &mdash; M7: Android emulator acceptance for the pinned uploader and follower shapes
 
@@ -12348,7 +12348,7 @@ alarm-readiness items, and the seam branch refresh.
 
 | | |
 |---|---|
-| state (claimed) | `in-flight-upstream` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/pool-primitive-20261110` |
 | base | `official/workspace/multitenant-20261102@16a1fc2d45e59602eb6ec3e3bf6f506f35bcc5b1` |
@@ -12370,13 +12370,13 @@ alarm-readiness items, and the seam branch refresh.
 
 - `releases/cgm-remote-monitor-16.0.0/decisions.md`
 
-**Notes.** 2026-11-10: decided (decisions.md#pool-primitive-shared), built now ahead of M7. 2026-11-18 (groom, reproduced): branch head 5a789903 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor-official). The commits are already on #8898, so the next step is no longer a human push: ready-to-push -> in-flight-upstream. The gate's "frozen-head acceptance at the next #8898 batch join" is now the one campaign on the frozen candidate (decision restore-candidate-frozen).
+**Notes.** 2026-11-10: decided (decisions.md#pool-primitive-shared), built now ahead of M7. 2026-11-18 (groom, reproduced): branch head 5a789903 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor-official). The commits are already on #8898, so the next step is no longer a human push: ready-to-push -> in-flight-upstream. The gate's "frozen-head acceptance at the next #8898 batch join" is now the one campaign on the frozen candidate (decision restore-candidate-frozen). 2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the cut series. This lane's commits reached pile #8898 and are carried by the series (contracts C7(12); stack #8995, with PR-MT #8994 holding the multitenant tree); the slice that carries it is not placed here. The series PRs are open: nothing in this item is merged to dev or released. Further work on it happens in the series, not on this branch.
 
 ### `MT-CONNECTOR-REVERSE` &mdash; M6d: tenant-side Nightscout connector (vcpool) pulls a family's existing site into the tenant
 
 | | |
 |---|---|
-| state (claimed) | `in-flight-upstream` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/connector-reverse-20261110` |
 | base | `official/workspace/multitenant-20261102@16a1fc2d45e59602eb6ec3e3bf6f506f35bcc5b1` |
@@ -12399,13 +12399,13 @@ alarm-readiness items, and the seam branch refresh.
 
 - `releases/cgm-remote-monitor-16.0.0/decisions.md`
 
-**Notes.** 2026-11-10: partitioning decided (decisions.md#pool-primitive-shared); egress capacity is a deployment constraint (decisions.md#vcpool-egress-capacity). 2026-11-18 (groom, reproduced): branch head 1792063a is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor-official). The commits are already on #8898, so the next step is no longer a human push: ready-to-push -> in-flight-upstream. The gate's "frozen-head acceptance at the next #8898 batch join" is now the one campaign on the frozen candidate (decision restore-candidate-frozen).
+**Notes.** 2026-11-10: partitioning decided (decisions.md#pool-primitive-shared); egress capacity is a deployment constraint (decisions.md#vcpool-egress-capacity). 2026-11-18 (groom, reproduced): branch head 1792063a is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor-official). The commits are already on #8898, so the next step is no longer a human push: ready-to-push -> in-flight-upstream. The gate's "frozen-head acceptance at the next #8898 batch join" is now the one campaign on the frozen candidate (decision restore-candidate-frozen). 2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the cut series. This lane's commits reached pile #8898 and are carried by the series (contracts C7(12); stack #8995, with PR-MT #8994 holding the multitenant tree); the slice that carries it is not placed here. The series PRs are open: nothing in this item is merged to dev or released. Further work on it happens in the series, not on this branch.
 
 ### `MT-PERF-DB` &mdash; Restore-fence epoch admission, bounded startup warm, pool configuration, serve-then-warm readiness
 
 | | |
 |---|---|
-| state (claimed) | `in-flight-upstream` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/perf-db-20261110` |
 | base | `official/workspace/multitenant-20261102@16a1fc2d45e59602eb6ec3e3bf6f506f35bcc5b1` |
@@ -12428,13 +12428,13 @@ alarm-readiness items, and the seam branch refresh.
 
 - `reports/tenancy/perf-db-2026-11-10/README.md`
 
-**Notes.** 2026-11-10: 1,000 tenants start (baseline failed at 100). Resumed for readiness-serve-then-warm and admission-epoch-everywhere. 2026-11-18 (groom, reproduced): branch head 471e51a9 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm- remote-monitor-official). The commits are already on #8898, so the next step is no longer a human push: ready-to-push -> in-flight-upstream. The gate's "frozen-head acceptance at the next #8898 batch join" is now the one campaign on the frozen candidate (decision restore-candidate-frozen).
+**Notes.** 2026-11-10: 1,000 tenants start (baseline failed at 100). Resumed for readiness-serve-then-warm and admission-epoch-everywhere. 2026-11-18 (groom, reproduced): branch head 471e51a9 is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm- remote-monitor-official). The commits are already on #8898, so the next step is no longer a human push: ready-to-push -> in-flight-upstream. The gate's "frozen-head acceptance at the next #8898 batch join" is now the one campaign on the frozen candidate (decision restore-candidate-frozen). 2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the cut series. This lane's commits reached pile #8898 and are carried by the series (contracts C7(12); stack #8995, with PR-MT #8994 holding the multitenant tree); the slice that carries it is not placed here. The series PRs are open: nothing in this item is merged to dev or released. Further work on it happens in the series, not on this branch.
 
 ### `MT-PERF-REALTIME` &mdash; Realtime publishes on change; event-driven authorization; queued connects under pool pressure
 
 | | |
 |---|---|
-| state (claimed) | `in-flight-upstream` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/perf-realtime-20261110` |
 | base | `official/workspace/multitenant-20261102@16a1fc2d45e59602eb6ec3e3bf6f506f35bcc5b1` |
@@ -12458,13 +12458,13 @@ alarm-readiness items, and the seam branch refresh.
 
 - `reports/tenancy/perf-realtime-2026-11-10/README.md`
 
-**Notes.** 2026-11-10: lane head 6f31c94b; idle frames 20 to 0 per socket-minute, realtime DB-ms 1,307 to 8 per minute at 1x20. BF-233 open. 2026-11-18 (groom, reproduced): branch head eacd6a3b is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm- remote-monitor-official). The commits are already on #8898, so the next step is no longer a human push: ready-to-push -> in-flight-upstream. The gate's "frozen-head acceptance at the next #8898 batch join" is now the one campaign on the frozen candidate (decision restore-candidate-frozen).
+**Notes.** 2026-11-10: lane head 6f31c94b; idle frames 20 to 0 per socket-minute, realtime DB-ms 1,307 to 8 per minute at 1x20. BF-233 open. 2026-11-18 (groom, reproduced): branch head eacd6a3b is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm- remote-monitor-official). The commits are already on #8898, so the next step is no longer a human push: ready-to-push -> in-flight-upstream. The gate's "frozen-head acceptance at the next #8898 batch join" is now the one campaign on the frozen candidate (decision restore-candidate-frozen). 2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the cut series. This lane's commits reached pile #8898 and are carried by the series (contracts C7(12); stack #8995, with PR-MT #8994 holding the multitenant tree); the slice that carries it is not placed here. The series PRs are open: nothing in this item is merged to dev or released. Further work on it happens in the series, not on this branch.
 
 ### `MT-PERF-EVALUATOR` &mdash; Evaluator works on change: per-member change query and due-time timers replace the per-tenant poll
 
 | | |
 |---|---|
-| state (claimed) | `in-flight-upstream` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/perf-evaluator-20261110` |
 | base | `official/workspace/multitenant-20261102@16a1fc2d45e59602eb6ec3e3bf6f506f35bcc5b1` |
@@ -12487,7 +12487,7 @@ alarm-readiness items, and the seam branch refresh.
 
 - `releases/cgm-remote-monitor-16.0.0/decisions.md`
 
-**Notes.** 2026-11-10: lane running. 2026-11-18 (groom, reproduced): branch head 9c46b95e is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge- base --is-ancestor` in externals/cgm-remote-monitor-official). The commits are already on #8898, so the next step is no longer a human push: ready-to-push -> in-flight-upstream. The gate's "frozen-head acceptance at the next #8898 batch join" is now the one campaign on the frozen candidate (decision restore- candidate-frozen).
+**Notes.** 2026-11-10: lane running. 2026-11-18 (groom, reproduced): branch head 9c46b95e is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge- base --is-ancestor` in externals/cgm-remote-monitor-official). The commits are already on #8898, so the next step is no longer a human push: ready-to-push -> in-flight-upstream. The gate's "frozen-head acceptance at the next #8898 batch join" is now the one campaign on the frozen candidate (decision restore- candidate-frozen). 2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the cut series. This lane's commits reached pile #8898 and are carried by the series (contracts C7(12); stack #8995, with PR-MT #8994 holding the multitenant tree); the slice that carries it is not placed here. The series PRs are open: nothing in this item is merged to dev or released. Further work on it happens in the series, not on this branch.
 
 ### `MT-CAPACITY-FIXES` &mdash; Capacity campaign fixes: operator-set config size cap, realtime warm retry, bootstrap error detail, nginx re-resolve, start ordering
 
@@ -12554,7 +12554,7 @@ alarm-readiness items, and the seam branch refresh.
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/m7-join-20261111` |
 | base | `workspace/capacity-fixes-20261111@5c60aec669362b032a10d6dd7ac368e9c61e8003` |
@@ -12577,13 +12577,13 @@ alarm-readiness items, and the seam branch refresh.
 
 - `reports/tenancy/live-add-and-config-feed-2026-11-12/README.md`
 
-**Notes.** 2026-11-12: original leaf d20354797e368b03af171f4417ead60a6282d098 joined. Dynamic staged admission, bounded bursts, failure retry and paused/suspended deferred admission/resume are implemented. Native synthetic clinical/runtime output proof and frozen-roster control are linked; final joined acceptance remains with the coordinator.
+**Notes.** 2026-11-12: original leaf d20354797e368b03af171f4417ead60a6282d098 joined. Dynamic staged admission, bounded bursts, failure retry and paused/suspended deferred admission/resume are implemented. Native synthetic clinical/runtime output proof and frozen-roster control are linked; final joined acceptance remains with the coordinator. 2026-12-18 (queue sweep, maintainer-approved): closed, absorbed. Contracts C2 consolidates the tenant-live-add decision; the behaviour is a contract clause and any remaining work is the series'.
 
 ### `MT-REALTIME-SOCKET-CAP` &mdash; Realtime: remove the per-process socket cap, add disconnect cause codes, an unauthorized-socket deadline, and edge flood limits
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `workspace/realtime-cap-20261112` |
 | base | `workspace/capacity-fixes-20261111@5c60aec669362b032a10d6dd7ac368e9c61e8003` |
@@ -12606,7 +12606,7 @@ alarm-readiness items, and the seam branch refresh.
 - `reports/tenancy/m7-join-2026-11-11/README.md`
 - `reports/tenancy/realtime-restart-disconnect-2026-11-11/README.md`
 
-**Notes.** 2026-11-11: decided; start after the quiet capacity window. 2026-11-12: in progress on workspace/realtime-cap-20261112 (worktree externals/work/crm- realtime-cap-20261112); also carries realtime's stat-keyed config cache.
+**Notes.** 2026-11-11: decided; start after the quiet capacity window. 2026-11-12: in progress on workspace/realtime-cap-20261112 (worktree externals/work/crm- realtime-cap-20261112); also carries realtime's stat-keyed config cache. 2026-12-18 (queue sweep, maintainer-approved): closed, absorbed. Contracts C2 consolidates realtime-no-socket-cap; the behaviour is a contract clause and any remaining work is the series'.
 
 ### `MT-AUTHZ-COST` &mdash; API authorization cost: permission snapshot, batched audit, bounded lifetime sessions and signature-proof reuse
 
@@ -12644,7 +12644,7 @@ alarm-readiness items, and the seam branch refresh.
 
 | | |
 |---|---|
-| state (claimed) | `in-flight-upstream` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/eval-cost-20261111` |
 | base | `official/workspace/multitenant-20261102@16a1fc2d45e59602eb6ec3e3bf6f506f35bcc5b1` |
@@ -12667,13 +12667,13 @@ alarm-readiness items, and the seam branch refresh.
 
 - `reports/tenancy/eval-cost-2026-11-11/README.md`
 
-**Notes.** 2026-11-11: head 745c7f4e. Time-only cycle 19.5 to 4.6 CPU-ms and 44 to 0 statements; acquisition 32.0 to 14.3 CPU-ms. Tie reads: MongoDB matches the ordinal order on 400 of 402, PostgreSQL's previous order on 0. 2026-11-18 (groom, reproduced): branch head 745c7f4e is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor-official). The commits are already on #8898, so the next step is no longer a human push: ready-to-push -> in-flight-upstream. The gate's "frozen-head acceptance at the next #8898 batch join" is now the one campaign on the frozen candidate (decision restore-candidate-frozen).
+**Notes.** 2026-11-11: head 745c7f4e. Time-only cycle 19.5 to 4.6 CPU-ms and 44 to 0 statements; acquisition 32.0 to 14.3 CPU-ms. Tie reads: MongoDB matches the ordinal order on 400 of 402, PostgreSQL's previous order on 0. 2026-11-18 (groom, reproduced): branch head 745c7f4e is an ancestor of draft PR #8898 head 6e193b3e (open, draft; read from GitHub 2026-11-18) and of the frozen restore candidate, core bbc99a85 (`git merge-base --is-ancestor` in externals/cgm-remote-monitor-official). The commits are already on #8898, so the next step is no longer a human push: ready-to-push -> in-flight-upstream. The gate's "frozen-head acceptance at the next #8898 batch join" is now the one campaign on the frozen candidate (decision restore-candidate-frozen). 2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the cut series. This lane's commits reached pile #8898 and are carried by the series (contracts C7(12); stack #8995, with PR-MT #8994 holding the multitenant tree); the slice that carries it is not placed here. The series PRs are open: nothing in this item is merged to dev or released. Further work on it happens in the series, not on this branch.
 
 ### `MT-D6-SLOT-READER` &mdash; D6: qualify default stream-fed clinical materialization and output recovery
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/streamlined-runtime-20261116` |
 | base | `codex/streaming-closure-20261116@58fb8444910559ee86c7a1970971090ade7ae67f` |
@@ -12700,7 +12700,7 @@ alarm-readiness items, and the seam branch refresh.
 - `reports/tenancy/m7-join-2026-11-11/README.md`
 - `reports/tenancy/capacity-2026-11-11/README.md`
 
-**Notes.** 2026-11-13: event-driven reset (release decisions event-driven-reset). One capability owner and one successor M7 coordinator; old polling tuning and paid retry are stopped. Maintained upstream CDC is evaluated before more custom transport. Proposed model: evaluator owns raw changes and durable due state; realtime consumes durable output/alarm and viewer/auth lifecycle, initially co-located as useful. Existing acquired-input checkpoints do not prove clinical completion. Prototype and delivery guarantees retain their exact measured scope; this item remains in-progress, not production accepted. The pgstream-flow report records final v1.6.0 local positives and deliberate red controls on frozen aba583199e9ab8a4bb907adc46dc9262a3dcedf5. Notifier liveness, schema/control routing, actual process recovery, overlapping- owner/restore fencing, authority lifecycle and WAL-cap recovery remain open. Same capability lane owns actual evaluator/realtime integration under the communication guide criteria: durable receipt/completion, notifier health, schema/control routing, OS-process restart and stale-owner fencing, with matching deploy wiring. Internal clinical/config/output payloads are allowed within the trusted worker boundary; no sanitized-marker infrastructure is required solely for internal isolation. Fresh execution uses the same lane handoff and one owner; coordinator owns the final joined freeze. 2026-11-16: the stream-fed target now joins bounded engine-sufficient clinical history and an independent raw mutation tail in the existing checkpoint machinery. Warm reads stay read-only; raw client publication keeps current operation/authority/restore fences. Completed output omits duplicate clinical rows. Receipt pruning follows completed engine time, not the logical write stamp; exact bounded transitions remove redundant copying and serialization. The pgstream-idiomatic report's streamlined-runtime section records source/image, focused/default-client/operator recovery evidence, retained failed campaigns and the selected final freeze. Original failed operating captures retain their scope. Future observation measures durable completion/due outcomes rather than forcing stable RAM generations or TIME counters. This item remains in-progress with no read-only gate: functional qualification or offered load does not establish capacity or a release. Runtime owns source/deploy/image/full acceptance and canonical records; performance owns every entered operating experiment and resource cleanup. Independent scoped discovery with truthful source acceptance PENDING does not wait for unrelated full acceptance or optional metrics.
+**Notes.** 2026-11-13: event-driven reset (release decisions event-driven-reset). One capability owner and one successor M7 coordinator; old polling tuning and paid retry are stopped. Maintained upstream CDC is evaluated before more custom transport. Proposed model: evaluator owns raw changes and durable due state; realtime consumes durable output/alarm and viewer/auth lifecycle, initially co-located as useful. Existing acquired-input checkpoints do not prove clinical completion. Prototype and delivery guarantees retain their exact measured scope; this item remains in-progress, not production accepted. The pgstream-flow report records final v1.6.0 local positives and deliberate red controls on frozen aba583199e9ab8a4bb907adc46dc9262a3dcedf5. Notifier liveness, schema/control routing, actual process recovery, overlapping- owner/restore fencing, authority lifecycle and WAL-cap recovery remain open. Same capability lane owns actual evaluator/realtime integration under the communication guide criteria: durable receipt/completion, notifier health, schema/control routing, OS-process restart and stale-owner fencing, with matching deploy wiring. Internal clinical/config/output payloads are allowed within the trusted worker boundary; no sanitized-marker infrastructure is required solely for internal isolation. Fresh execution uses the same lane handoff and one owner; coordinator owns the final joined freeze. 2026-11-16: the stream-fed target now joins bounded engine-sufficient clinical history and an independent raw mutation tail in the existing checkpoint machinery. Warm reads stay read-only; raw client publication keeps current operation/authority/restore fences. Completed output omits duplicate clinical rows. Receipt pruning follows completed engine time, not the logical write stamp; exact bounded transitions remove redundant copying and serialization. The pgstream-idiomatic report's streamlined-runtime section records source/image, focused/default-client/operator recovery evidence, retained failed campaigns and the selected final freeze. Original failed operating captures retain their scope. Future observation measures durable completion/due outcomes rather than forcing stable RAM generations or TIME counters. This item remains in-progress with no read-only gate: functional qualification or offered load does not establish capacity or a release. Runtime owns source/deploy/image/full acceptance and canonical records; performance owns every entered operating experiment and resource cleanup. Independent scoped discovery with truthful source acceptance PENDING does not wait for unrelated full acceptance or optional metrics. 2026-12-18 (queue sweep, maintainer-approved): closed, retired by decision. d6 sql-reader and slot transport rows are listed as superseded (event-driven-reset, then writer- driven-transport-direction; pgstream retired 2026-11-21); contracts C2 consolidates d6 with its transport marked superseded.
 
 ### `PERF-IMAGE-DIGEST-CACHE` &mdash; Remote and capacity run bundles reference image exports by digest instead of saving a copy per run
 
@@ -13042,7 +13042,7 @@ alarm-readiness items, and the seam branch refresh.
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/round4-evaluator-memory-20261129` |
 | base | `claude/round3-phase2-20261128@38be3da67e4ab9294c3813b9a13b876c3cf5685a` |
@@ -13064,13 +13064,13 @@ alarm-readiness items, and the seam branch refresh.
 
 - `docs/30-design/tenancy/multitenancy-decisions.md`
 
-**Notes.** Status 2026-11-29: Part (a) built at c0c460d82 (local, not pushed); joins at the S4a integration step (C7(1)). evaluator-memory-round4. Part (a) built on claude/round4-evaluator-memory-20261129 c0c460d82 (lane EV4, local). Part (b) not built (maintainer 2026-11-29): the census found a routine in-window deleter, the nightscout-connect Glooko checkpoint (corpus connect-glooko- checkpoint-delete-devicestatus). Basis EM section 4 C2 (0.4-0.8 MiB per looping resident, read-derived).
+**Notes.** Status 2026-11-29: Part (a) built at c0c460d82 (local, not pushed); joins at the S4a integration step (C7(1)). evaluator-memory-round4. Part (a) built on claude/round4-evaluator-memory-20261129 c0c460d82 (lane EV4, local). Part (b) not built (maintainer 2026-11-29): the census found a routine in-window deleter, the nightscout-connect Glooko checkpoint (corpus connect-glooko- checkpoint-delete-devicestatus). Basis EM section 4 C2 (0.4-0.8 MiB per looping resident, read-derived). 2026-12-18 (queue sweep, maintainer- approved): closed, absorbed. Contracts C8(3): one copy per device-status row in the resident window; the fitted-status variant (part b) is not built because the Glooko checkpoint deletes inside the window. C8 consolidates evaluator-memory-round4.
 
 ### `MT-R4-EV-SWITCHES` &mdash; Round 4: the four evaluator performance switches become the only path
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/round4-evaluator-memory-20261129` |
 | base | `claude/round3-phase2-20261128@38be3da67e4ab9294c3813b9a13b876c3cf5685a` |
@@ -13092,7 +13092,7 @@ alarm-readiness items, and the seam branch refresh.
 
 - `docs/30-design/tenancy/multitenancy-decisions.md`
 
-**Notes.** Status 2026-11-29: Built at 150d0412d, the branch head (local, not pushed); joins at the S4a integration step (C7(1)). evaluator-switches-adopted. Lane EV4 phase 2 (local brief). NS_EVALUATOR_RESIDENT_MAX stays; its value comes from MT-R4-EV-PLAN.
+**Notes.** Status 2026-11-29: Built at 150d0412d, the branch head (local, not pushed); joins at the S4a integration step (C7(1)). evaluator-switches-adopted. Lane EV4 phase 2 (local brief). NS_EVALUATOR_RESIDENT_MAX stays; its value comes from MT-R4-EV-PLAN. 2026-12-18 (queue sweep, maintainer-approved): closed, absorbed. Contracts C8(2): the resident working set, encode delta, window levers and canonical prepass are the only path and their switches are deleted; C8 consolidates evaluator-switches-adopted (mechanism half).
 
 ### `MT-R4-LATE-STAMP` &mdash; Round 4: NS_CLOCK_LATE_STAMP measured against chunked batches, then deleted or adopted
 
@@ -13354,7 +13354,7 @@ alarm-readiness items, and the seam branch refresh.
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `-` |
 | base | `main@c2bdf6bc6f` |
@@ -13377,13 +13377,13 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/tenancy/contracts.md`
 - `docs/30-design/tenancy/execution-log.md`
 
-**Notes.** Contracts: C2(1), C2(5), C3(2), C5(6), C7(3). Lane detail is kept in local handoffs. Phase 5 is complete in the integration lane; the final delta pins are recorded in the execution log when the review closes. Joined lanes are not inferred from brief wording.
+**Notes.** Contracts: C2(1), C2(5), C3(2), C5(6), C7(3). Lane detail is kept in local handoffs. Phase 5 is complete in the integration lane; the final delta pins are recorded in the execution log when the review closes. Joined lanes are not inferred from brief wording. 2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the design exit (contracts C7(11), E1-E6, E6 ratified 2026-12-15) and the series requalification (execution-log rows 'Requalification of the series tree, phase B: deploy plain-Jsonnet address check, kind C5(1) PASS, 3k dry run ACCEPT (2026-12-17)' and "Kind C5(1) shake- out on #8994's head (2026-12-18)"). The paid 3k run after series equivalence (C7(12)) is a new campaign and is not tracked by this item.
 
 ### `MT-R5-K5-HARNESS` &mdash; Round 5 K5 harness signals and workload mix
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `-` |
 | base | `main@c2bdf6bc6f` |
@@ -13406,13 +13406,13 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/tenancy/contracts.md`
 - `docs/30-design/tenancy/execution-log.md`
 
-**Notes.** Contracts: C5(2), C5(3), C5(5), C7(3). WM measured the H5 fixture's phase spread (2,879 distinct over 2,990 tenants) and left generation and restore unchanged.
+**Notes.** Contracts: C5(2), C5(3), C5(5), C7(3). WM measured the H5 fixture's phase spread (2,879 distinct over 2,990 tenants) and left generation and restore unchanged. 2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the design exit (contracts C7(11), E1-E6, E6 ratified 2026-12-15) and the series requalification (execution-log rows 'Requalification of the series tree, phase B: deploy plain-Jsonnet address check, kind C5(1) PASS, 3k dry run ACCEPT (2026-12-17)' and "Kind C5(1) shake-out on #8994's head (2026-12-18)"). The paid 3k run after series equivalence (C7(12)) is a new campaign and is not tracked by this item.
 
 ### `MT-R5-K5` &mdash; Round 5 local K5 and the paid readiness plan
 
 | | |
 |---|---|
-| state (claimed) | `blocked` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `-` |
 | base | `main@c2bdf6bc6f` |
@@ -13436,13 +13436,13 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/tenancy/contracts.md`
 - `docs/30-design/tenancy/execution-log.md`
 
-**Notes.** Contracts: C5(1) to C5(6), C7(3). Waits for the delta and harness dispositions, the H5-delta image digests and the WM cluster handover. Reuses the H5 3k fixture when catalogue, encoder and restore match; the cold copy serves exploratory repeats. K5 is local and submits the measured plan for approval under C5(4).
+**Notes.** Contracts: C5(1) to C5(6), C7(3). Waits for the delta and harness dispositions, the H5-delta image digests and the WM cluster handover. Reuses the H5 3k fixture when catalogue, encoder and restore match; the cold copy serves exploratory repeats. K5 is local and submits the measured plan for approval under C5(4). 2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the design exit (contracts C7(11), E1-E6, E6 ratified 2026-12-15) and the series requalification (execution-log rows 'Requalification of the series tree, phase B: deploy plain-Jsonnet address check, kind C5(1) PASS, 3k dry run ACCEPT (2026-12-17)' and "Kind C5(1) shake- out on #8994's head (2026-12-18)"). The paid 3k run after series equivalence (C7(12)) is a new campaign and is not tracked by this item.
 
 ### `MT-R5-PAID-3K` &mdash; Round 5 paid readiness and performance/data-volume closure
 
 | | |
 |---|---|
-| state (claimed) | `blocked` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `-` |
 | base | `main@c2bdf6bc6f` |
@@ -13466,13 +13466,13 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/tenancy/contracts.md`
 - `docs/30-design/tenancy/execution-log.md`
 
-**Notes.** Contracts: C5(4), C5(5). Waits for K5 and the approved measured plan; budget approval is recorded in MT-R4-PAID-3K-APPROVAL.
+**Notes.** Contracts: C5(4), C5(5). Waits for K5 and the approved measured plan; budget approval is recorded in MT-R4-PAID-3K-APPROVAL. 2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the design exit (contracts C7(11), E1-E6, E6 ratified 2026-12-15) and the series requalification (execution-log rows 'Requalification of the series tree, phase B: deploy plain-Jsonnet address check, kind C5(1) PASS, 3k dry run ACCEPT (2026-12-17)' and "Kind C5(1) shake-out on #8994's head (2026-12-18)"). The paid 3k run after series equivalence (C7(12)) is a new campaign and is not tracked by this item.
 
 ### `MT-R6-D1` &mdash; Round 6 range slices, evaluator read policy and HOT completions
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `-` |
 | base | `main@c2bdf6bc6f` |
@@ -13495,13 +13495,13 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/tenancy/contracts.md`
 - `docs/30-design/tenancy/execution-log.md`
 
-**Notes.** Contracts: C2(2), C3(1) and Open, C6(3), C6(4). Joins first at the round-6 catalogue cut, separate from the round-5 delta. No implementation or merge state is recorded here.
+**Notes.** Contracts: C2(2), C3(1) and Open, C6(3), C6(4). Joins first at the round-6 catalogue cut, separate from the round-5 delta. No implementation or merge state is recorded here. 2026-12-18 (queue sweep, maintainer-approved): closed. The round-6 rulings are in the contracts (see the clauses named in this item) and the design exit C7(11) closed the round (E6 ratified 2026-12-15); the 10k repeat is the public benchmark, not an exit criterion. Remaining implementation and qualification belong to the series (C7(12), stack #8995, PR-MT #8994), whose requalification is in the execution log (rows of 2026-12-17 and 2026-12-18).
 
 ### `MT-R6-D2` &mdash; Round 6 device-status seal operations
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `-` |
 | base | `main@c2bdf6bc6f` |
@@ -13525,13 +13525,13 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/tenancy/contracts.md`
 - `docs/30-design/tenancy/execution-log.md`
 
-**Notes.** Contract: C1(3). Follows D1 into the round-6 cut. No implementation or merge state is recorded here.
+**Notes.** Contract: C1(3). Follows D1 into the round-6 cut. No implementation or merge state is recorded here. 2026-12-18 (queue sweep, maintainer-approved): closed. The round-6 rulings are in the contracts (see the clauses named in this item) and the design exit C7(11) closed the round (E6 ratified 2026-12-15); the 10k repeat is the public benchmark, not an exit criterion. Remaining implementation and qualification belong to the series (C7(12), stack #8995, PR-MT #8994), whose requalification is in the execution log (rows of 2026-12-17 and 2026-12-18).
 
 ### `MT-R6-SCALING` &mdash; Round 6 benchmark: 5k to 10k with K doubled
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `-` |
 | base | `main@c2bdf6bc6f` |
@@ -13554,13 +13554,13 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/tenancy/contracts.md`
 - `docs/30-design/tenancy/execution-log.md`
 
-**Notes.** Contracts: C5(3), C5(4). Qualifying evidence is separate from paid readiness and from the rolling-restart segment in K5.
+**Notes.** Contracts: C5(3), C5(4). Qualifying evidence is separate from paid readiness and from the rolling-restart segment in K5. 2026-12-18 (queue sweep, maintainer-approved): closed. The round-6 rulings are in the contracts (see the clauses named in this item) and the design exit C7(11) closed the round (E6 ratified 2026-12-15); the 10k repeat is the public benchmark, not an exit criterion. Remaining implementation and qualification belong to the series (C7(12), stack #8995, PR-MT #8994), whose requalification is in the execution log (rows of 2026-12-17 and 2026-12-18).
 
 ### `MT-R6-MEASUREMENT-FOLLOWUP` &mdash; Round 6 measurement and gate follow-up
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `-` |
 | base | `main@c2bdf6bc6f` |
@@ -13583,7 +13583,7 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/tenancy/contracts.md`
 - `docs/30-design/tenancy/execution-log.md`
 
-**Notes.** Contracts: C5(1), C5(2). Recorded as the round-6 list in the execution log.
+**Notes.** Contracts: C5(1), C5(2). Recorded as the round-6 list in the execution log. 2026-12-18 (queue sweep, maintainer-approved): closed. The round-6 rulings are in the contracts (see the clauses named in this item) and the design exit C7(11) closed the round (E6 ratified 2026-12-15); the 10k repeat is the public benchmark, not an exit criterion. Remaining implementation and qualification belong to the series (C7(12), stack #8995, PR-MT #8994), whose requalification is in the execution log (rows of 2026-12-17 and 2026-12-18).
 
 ### `BFQ-262` &mdash; BF-262 - the multitenant page server renders each tenant's pages with that tenant's display settings, as a single site does
 
