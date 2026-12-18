@@ -9144,7 +9144,7 @@ alarm-readiness items, and the seam branch refresh.
 | `MT-R6-D2` | Round 6 device-status seal operations | `closed` | `-` | n/a | 0 run + 1 no-gate |
 | `MT-R6-SCALING` | Round 6 benchmark: 5k to 10k with K doubled | `closed` | `-` | n/a | 0 run + 1 no-gate |
 | `MT-R6-MEASUREMENT-FOLLOWUP` | Round 6 measurement and gate follow-up | `closed` | `-` | n/a | 0 run + 1 no-gate |
-| `BFQ-262` | BF-262 - the multitenant page server renders each tenant's pages with that tenant's display settings, as a single site does | `ready-to-push` | `claude/ui-display-settings-20261218` | patch | 1 run + 1 no-gate |
+| `BFQ-262` | BF-262 - the multitenant page server renders each tenant's pages with that tenant's display settings, as a single site does | `ready-to-push` | `claude/ui-display-settings-fold-20261218` | patch | 1 run + 1 no-gate |
 
 ### `ST-PG` &mdash; Current-dev PostgreSQL entries adapter and real RLS proof
 
@@ -13591,8 +13591,8 @@ alarm-readiness items, and the seam branch refresh.
 |---|---|
 | state (claimed) | `ready-to-push` |
 | repo | `cgm-remote-monitor` |
-| branch | `claude/ui-display-settings-20261218` |
-| base | `claude/stock-serving-pr-mt-20261218@3f66c984d` |
+| branch | `claude/ui-display-settings-fold-20261218` |
+| base | `claude/stock-serving-pr-mt-fold-20261218@7b080310d` |
 | worktree | `-` |
 | semver | `patch` |
 | review | maintainer |
@@ -13607,15 +13607,15 @@ alarm-readiness items, and the seam branch refresh.
 
 **Gates.**
 
-- `[static]` `git -C externals/cgm-remote-monitor-official cat-file -e 296c71218:migrations/postgres/0009_ui_display_settings.sql`
-  - the fix commit carries the forward migration 0009 (red on 3f66c984d, which has no 0009)
+- `[static]` `git -C externals/cgm-remote-monitor-official cat-file -e 5a57584e4:migrations/postgres/0009_ui_display_settings.sql`
+  - the fix commit carries the forward migration 0009 (red on the folded base 7b080310d, which has no 0009)
 - **NO GATE** &mdash; The instrument is the ui role test rendering `/` for tenants whose THEME is immersive, reserved and 2014 and whose PALETTE is high-contrast, comparing the <html> class and viewport with a single site's render (tests/serve-ui.test.js "BF-262"; red on 3f66c984d, 19 passing on the fix). Run in the lane's own containers; outputs stay outside Git.
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-17: filed from lane STOCK-SERVING-CORE's reading (ui moved into core at f68a48aff); reproduced at the template level. Open question for the fix lane: where the ui reads a tenant's THEME, PALETTE and READINGS (the api's status settings path or the tenant settings store), without giving the ui more database access than it has. 2026-12-17: maintainer asked for the fix now; lane UI-DISPLAY-SETTINGS dispatched (local brief BRIEF-UI-DISPLAY- SETTINGS-20261218.md); the prepaid shake-out folds it in if complete before its build. 2026-12-17: fixed on claude/ui-display-settings-20261218 296c71218 (local HANDOFF-UI-DISPLAY-SETTINGS-20261218.md). Migration 0009 (two column grants to nightscout_ui) is the forward-only migration C3(7) requires for a measured correctness defect after the freeze. Remaining: merge into the stack and the prepaid shake-out.
+**Notes.** 2026-12-17: filed from lane STOCK-SERVING-CORE's reading (ui moved into core at f68a48aff); reproduced at the template level. Open question for the fix lane: where the ui reads a tenant's THEME, PALETTE and READINGS (the api's status settings path or the tenant settings store), without giving the ui more database access than it has. 2026-12-17: maintainer asked for the fix now; lane UI-DISPLAY-SETTINGS dispatched (local brief BRIEF-UI-DISPLAY- SETTINGS-20261218.md); the prepaid shake-out folds it in if complete before its build. 2026-12-17: fixed on claude/ui-display-settings-20261218 296c71218 (local HANDOFF-UI-DISPLAY-SETTINGS-20261218.md). Migration 0009 (two column grants to nightscout_ui) is the forward-only migration C3(7) requires for a measured correctness defect after the freeze. Remaining: merge into the stack and the prepaid shake-out. 2026-12-18: the unpushed stack was folded so version 1 of the ui config never enters core (local HANDOFF- UI-V1-FOLD-20261218.md): BF-262 is now 5a57584e4 on claude/ui-display- settings-fold-20261218, on the folded merge 7b080310d; 296c71218 and the retire branch d1de2c2ce are superseded, not to be pushed.
 
 ---
 
