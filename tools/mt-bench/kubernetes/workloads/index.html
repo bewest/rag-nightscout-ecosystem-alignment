@@ -4176,21 +4176,21 @@ read back; they are not assumed empty or production-sized.</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/653a16079f900dfeac8afd02be1ec4455f00ab1b/tools/mt-bench/kubernetes/workloads/small.json">small.json</a></td>
+<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/e894831a1b268827dff5448cffdd83cae8a95106/tools/mt-bench/kubernetes/workloads/small.json">small.json</a></td>
 <td>22 s / 1 request/s</td>
 <td>22 s per tenant</td>
 <td>300 s globally</td>
 <td>Small-path diagnostic and native generator shape control</td>
 </tr>
 <tr>
-<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/653a16079f900dfeac8afd02be1ec4455f00ab1b/tools/mt-bench/kubernetes/workloads/representative-mix.json">representative-mix.json</a></td>
+<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/e894831a1b268827dff5448cffdd83cae8a95106/tools/mt-bench/kubernetes/workloads/representative-mix.json">representative-mix.json</a></td>
 <td>330 s / 1 request/s</td>
 <td>22 s per tenant</td>
 <td>300 s globally</td>
 <td>Selected request mix across a nominal five-minute wall-clock interval; ordinary ingestion remains accelerated</td>
 </tr>
 <tr>
-<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/653a16079f900dfeac8afd02be1ec4455f00ab1b/tools/mt-bench/kubernetes/workloads/stress-discovery.json">stress-discovery.json</a></td>
+<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/e894831a1b268827dff5448cffdd83cae8a95106/tools/mt-bench/kubernetes/workloads/stress-discovery.json">stress-discovery.json</a></td>
 <td>22 s / 10 requests/s</td>
 <td>2.2 s per tenant</td>
 <td>1 s globally</td>
@@ -4215,19 +4215,19 @@ adapter; it does not round a fractional aggregate rate to an integer.</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/653a16079f900dfeac8afd02be1ec4455f00ab1b/tools/mt-bench/kubernetes/workloads/realistic-500.json">realistic-500.json</a></td>
+<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/e894831a1b268827dff5448cffdd83cae8a95106/tools/mt-bench/kubernetes/workloads/realistic-500.json">realistic-500.json</a></td>
 <td style="text-align: right;">500 / 50</td>
 <td style="text-align: right;">6.9444</td>
 <td style="text-align: right;">1,800 s</td>
 </tr>
 <tr>
-<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/653a16079f900dfeac8afd02be1ec4455f00ab1b/tools/mt-bench/kubernetes/workloads/realistic-1000.json">realistic-1000.json</a></td>
+<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/e894831a1b268827dff5448cffdd83cae8a95106/tools/mt-bench/kubernetes/workloads/realistic-1000.json">realistic-1000.json</a></td>
 <td style="text-align: right;">1,000 / 100</td>
 <td style="text-align: right;">13.8889</td>
 <td style="text-align: right;">1,800 s</td>
 </tr>
 <tr>
-<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/653a16079f900dfeac8afd02be1ec4455f00ab1b/tools/mt-bench/kubernetes/workloads/realistic-3000.json">realistic-3000.json</a></td>
+<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/e894831a1b268827dff5448cffdd83cae8a95106/tools/mt-bench/kubernetes/workloads/realistic-3000.json">realistic-3000.json</a></td>
 <td style="text-align: right;">3,000 / 300</td>
 <td style="text-align: right;">41.6667</td>
 <td style="text-align: right;">1,800 s</td>
@@ -4439,7 +4439,7 @@ entries window through its work deadline. Choose a new shared anchor and fresh f
 pair ages out. Physical footprint, ordinary request count, acknowledgement latency and clinical
 completion remain measurements for the selected candidate.</p>
 <h2 id="client-mix-client-mix-v1">Client mix (client-mix-v1)<a class="headerlink" href="#client-mix-client-mix-v1" title="Permanent link">&para;</a></h2>
-<p><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/653a16079f900dfeac8afd02be1ec4455f00ab1b/tools/mt-bench/kubernetes/workloads/client-mix-v1.json">client-mix-v1.json</a> is the round-5 client mix as data: per class (<code>v3_last_modified</code>, <code>v3_history</code>,
+<p><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/e894831a1b268827dff5448cffdd83cae8a95106/tools/mt-bench/kubernetes/workloads/client-mix-v1.json">client-mix-v1.json</a> is the round-5 client mix as data: per class (<code>v3_last_modified</code>, <code>v3_history</code>,
 <code>range_read</code>, <code>backlog</code>) the family, ops with path templates, spans, counts, limits, the nominal rate, a <code>label</code> and the
 <code>sources</code>. <strong><code>sourced</code></strong> means a corpus record id or an AID-model line (<code>aid §n</code>); <strong><code>assumed</code></strong> means no corpus or census rate.
 Shapes are sourced; every rate in the file is assumed, and none is measured. Select it with <code>workload.clientMix:
