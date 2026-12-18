@@ -48,6 +48,14 @@ maintainer
 
 ## What was measured
 
+**`tools/queue/gates/bfq262-serve-ui.sh 5a57584e4`** &nbsp;·&nbsp; kind: `unit`
+
+`npx mocha tests/serve-ui.test.js -g "BF-262"` on a git archive of the fix
+commit, own npm ci, dead Mongo port: the four BF-262 tests (THEME
+immersive/reserved/2014 and PALETTE high-contrast render as a single site
+does, settings read afresh per page, 503 when unreadable, retired `theme`
+refused) pass
+
 **`git -C externals/cgm-remote-monitor-official cat-file -e 5a57584e4:migrations/postgres/0009_ui_display_setting`** &nbsp;·&nbsp; kind: `static`
 
 the fix commit carries the forward migration 0009 (red on the folded base
@@ -55,13 +63,7 @@ the fix commit carries the forward migration 0009 (red on the folded base
 
 ## What these gates do NOT prove
 
-*Each of these is the author recording, at the time, a property they could not measure. This is the reviewer's worklist.*
-
-- The instrument is the ui role test rendering `/` for tenants whose THEME
-  is immersive, reserved and 2014 and whose PALETTE is high-contrast,
-  comparing the <html> class and viewport with a single site's render
-  (tests/serve-ui.test.js "BF-262"; red on 3f66c984d, 19 passing on the
-  fix). Run in the lane's own containers; outputs stay outside Git.
+*No `no-gate:` markers on this item — every declared property has a runnable measurement. That is rare in this manifest and worth confirming rather than assuming.*
 
 ## Evidence
 
@@ -84,7 +86,10 @@ and the prepaid shake-out. 2026-12-18: the unpushed stack was folded so
 version 1 of the ui config never enters core (local HANDOFF-
 UI-V1-FOLD-20261218.md): BF-262 is now 5a57584e4 on claude/ui-display-
 settings-fold-20261218, on the folded merge 7b080310d; 296c71218 and the
-retire branch d1de2c2ce are superseded, not to be pushed.
+retire branch d1de2c2ce are superseded, not to be pushed. 2026-12-18
+(maintainer ruling B3): the instrument is now a runnable gate,
+tools/queue/gates/bfq262-serve-ui.sh; control = the fix's test file on base
+code 7b080310d (4 failing); the existence check is kept as the second gate.
 
 ---
 

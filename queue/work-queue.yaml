@@ -25357,7 +25357,7 @@ items:
     branch: codex/seam-contract-20261105
     base: CRM-R41@94c57f1f
     worktree: externals/work/crm-codex-seam-contract-20261105
-    state: in-progress
+    state: closed
     blast_radius: >
       Storage identity/query/projection/result/error capabilities, tenant binding and
       owned commit boundaries; preserve shipping handlers and approved quirks.
@@ -25388,6 +25388,7 @@ items:
       write-contract amendments preserve dated captures and distinguish actual
       capabilities. Full portability/schema/error/retry review remains open;
       production composition/consolidation is next, not implemented by this slice.
+      2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: #8992 storage seam; derived output in C2/C8.
 
   - id: ARCH-SEAM-COMPOSE
     title: 'First: separate domain definitions from backend and HTTP bindings'
@@ -25396,7 +25397,7 @@ items:
     branch: codex/rest-compose-integration-20261105
     base: PR8898@d4570e58
     worktree: externals/work/crm-codex-compose-integration-20261105
-    state: in-progress
+    state: closed
     blast_radius: >
       Tenant domain catalogue, PG factory/schema/readiness composition and storage
       failure taxonomy versus version-specific HTTP rendering.
@@ -25426,6 +25427,7 @@ items:
       measure incomplete-port/catalogue refusal and unavailable503 versus internal500.
       Full cumulative acceptance is recorded separately; current Mongo defaults,
       transaction ownership and submitted-validation provenance are preserved.
+      2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: #8992 storage seam; derived output in C2/C8.
 
   - id: ARCH-SEAM-CONSOLIDATE
     title: 'Next: consolidate proven common adapter mechanics'
@@ -25434,7 +25436,7 @@ items:
     branch: codex/pg-consolidation-integration-20261105
     base: PR8898@bc4ee1a9
     worktree: externals/work/crm-codex-pg-consolidation-integration-20261105
-    state: in-progress
+    state: closed
     blast_radius: >
       PG entries/general-collection projection/filter/transaction/event helpers and
       incremental extraction of portable identity/result compatibility utilities.
@@ -25465,6 +25467,7 @@ items:
       pre-commit event controls fail semantically. Explicit UTC fixtures preserve
       source-specific IDs and the existing negative-zero capability boundary.
       Independent translators, natural order and query/write policy remain explicit.
+      2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: #8992 storage seam; derived output in C2/C8.
 
   - id: ST-VIEWS-PROFILE
     title: 'Next: refresh and integrate PR 8891 single nonresident profile'
@@ -25474,7 +25477,7 @@ items:
     pr: [8891]
     base: official/dev@4a482627; PROFILE-R50@5173864d; REST-R54@35903069 separate
     worktree: externals/work/crm-codex-private-acquisition-profile-prep-20261106
-    state: in-progress
+    state: closed
     blast_radius: >
       Existing feat/views-profile prototype, explicit opt-in boot, evaluator
       trigger/timer, retained properties, notification handoff and owned shutdown.
@@ -25515,6 +25518,7 @@ items:
       no late fake-provider delivery, not DB cancellation or absent internal handoff.
       Physical subscriber, executable routes, full writers/alarms, live stats/cost
       and release placement remain open; no automatic REST join or new RC tag gate.
+      2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: #8992 storage seam; derived output in C2/C8.
 
   - id: ARCH-DERIVED-FRAME
     title: 'Next join: shared bounded frames and derived calculations'
@@ -25523,7 +25527,7 @@ items:
     branch: codex/serial-integration-20261106
     base: REST-R54@35903069; PROFILE-R55@2ee8b493 (separate branches)
     worktree: externals/work/crm-codex-serial-integration-20261106
-    state: in-progress
+    state: closed
     blast_radius: >
       Shipping computed views, tenant snapshot/property composition and independent
       nonresident evaluator; explicit bounds/frame/statistics/error/lifecycle policy.
@@ -25577,6 +25581,7 @@ items:
       typed-union and statistics/error differences remain explicit. Private
       materialization now sits behind those policies while keeping HTTP all-or-error
       and evaluator retained-result/notification ownership separate. No M5/M6 promotion.
+      2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: #8992 storage seam; derived output in C2/C8.
 
   - id: ARCH-SQLITE-SPIKE
     title: 'Deferred low priority: hypothetical SQLite and cell adapter probe'
@@ -25773,7 +25778,7 @@ items:
     branch: workspace/api-replicas-20261112
     worktree: externals/work/crm-api-replicas-20261112
     base: workspace/capacity-fixes-20261111@5c60aec669362b032a10d6dd7ac368e9c61e8003
-    state: in-progress
+    state: closed
     blast_radius: >
       Shared internal service transport, schemas, named clients and consuming-role
       UDS/HTTP endpoint configuration exist in joined dc795bd1. Remaining scope:
@@ -25850,6 +25855,7 @@ items:
       2026-11-12: remainder (real-role replicas, drain, deployment binding) taken with MT-API-FIXED-ROSTER
       on workspace/api-replicas-20261112 (worktree externals/work/crm-api-replicas-20261112, base 5c60aec6);
       the listener-composition history stays on codex/listener-composition-20261110.
+      2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: the series (PR-MT #8994); bench evidence tools/mt-bench/api-replicas/.
   - id: MT-API-FIXED-ROSTER
     title: "Independent API scaling with a fixed restore participant roster"
     parcel: tenancy
@@ -25857,7 +25863,7 @@ items:
     branch: workspace/api-replicas-20261112
     worktree: externals/work/crm-api-replicas-20261112
     base: workspace/capacity-fixes-20261111@5c60aec669362b032a10d6dd7ac368e9c61e8003
-    state: in-progress
+    state: closed
     blast_radius: >
       Explicit API replica composition and service-vs-instance addressing;
       current authority, per-instance admission, drain and invalidation; native
@@ -25913,6 +25919,7 @@ items:
       2026-11-12: started on workspace/api-replicas-20261112 (worktree
       externals/work/crm-api-replicas-20261112, base 5c60aec6), one lane with the
       MT-ENDPOINT-TRANSPORT remainder; follows decisions.md#authorize-cost-first.
+      2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: the series (PR-MT #8994); bench evidence tools/mt-bench/api-replicas/.
 
   # ---- 2026-11-09 restructure: M6 split into M6a-M6d and M7; one capability per item, one gate each.
   # Release decisions "Plan restructuring and process simplification (2026-11-09)".
@@ -26476,7 +26483,7 @@ items:
     branch: docs/operator-readme-20261110
     worktree: ../nightscout-deploy-readme-wt
     base: main@cda3826
-    state: in-progress
+    state: closed
     blast_radius: >
       nightscout-deploy README rewritten for operators (what runs, how, pinned core commit; stubs say not started); #8898 drops or shrinks deploy/multitenant to the fixture its tests boot; port e6f6e248 grants as an overlay.
     review: maintainer
@@ -26500,6 +26507,7 @@ items:
       tenant-admin exits 1 on the mixed base (read-derived cause). Fix is one final re-import from the joined #8898
       candidate, after which the deploy repo is canonical and core keeps the fixture (core half, at the join).
       2026-11-18 (groom, reproduced): the deploy half 9387428 is on nightscout-deploy main (ancestor of origin/main), so nothing is left to push there. The core half is on the frozen restore candidate, core bbc99a85, whose deploy/ holds only deploy/multitenant/README.md with plans under tests/fixtures, while #8898 head 6e193b3e still carries deploy/multitenant/{config,demo,health,restore}.js (git ls-tree). ready-to-push -> in-progress until the candidate reaches #8898; decision core-static-plan-retired applies.
+      2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: published github.com/nightscout/nightscout-deploy main 3da4316 (git ls-remote origin refs/heads/main, 2026-12-18), operator README branch merged into it; core keeps only the deploy/multitenant fixture its tests boot.
 
   - id: MT-CONSUMER-STALE-RESELECT
     title: "Alarm consumer survives evaluator timer publications during selection (BF-231)"
@@ -26765,7 +26773,7 @@ items:
     repo: nightscout-deploy
     branch: codex/m7-join-20261112
     base: main@75f0f61
-    state: in-progress
+    state: closed
     blast_radius: >
       Opt-in registry/static Compose overlay with one AppRole and a constant-size
       Transit path-pattern policy per deployment. Agent owns auto-auth, sink renewal
@@ -26811,6 +26819,7 @@ items:
       serving tokens remain bounded. Final combined acceptance is open.
       Decision vault-one-approle-per-deployment: tenant separation at Vault is not
       a goal; no service-login or renewal loop is added to core.
+      2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: nightscout-deploy (Vault Agent binding, bindings/compose/vault-agent).
 
   - id: DEPLOY-IDP-PROFILE
     title: "M6c: Authentik identity-provider profile over HTTPS with synthetic people"
@@ -26912,7 +26921,7 @@ items:
     repo: rag-nightscout-ecosystem-alignment
     branch: main
     base: main@2ea470f16
-    state: in-progress
+    state: closed
     blast_radius: >
       Measure the accepted Compose reference with the fixed normal synthetic
       remote-pilot workload at 500, 750 and 1000 tenants, API1/RT1/EV1, Vault
@@ -26979,6 +26988,7 @@ items:
       No pool/database limits, seed, workload, cadence or oracle are retuned to pass.
       Maintainer 2026-11-09: benchmark observations first, set limits afterwards;
       retain useful failed levels and controller/watchdog/independent cleanup.
+      2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: C5 ladder and the series.
 
   - id: MT-BENCH-CONTRAST
     title: "M7: contrast the multitenant cohort with existing deployment shapes at equal load"
@@ -27099,7 +27109,7 @@ items:
     repo: cgm-remote-monitor
     branch: codex/m7-join-20261111
     base: workspace/multitenant-20261102@ed2ced00c80bd0a6a7d75f834d2c6e2af8c71364
-    state: in-progress
+    state: closed
     blast_radius: >
       Under the baseline workload: API replicas 1 -> 2 -> 4 behind the edge (throughput
       must rise near-linearly until PG saturates; restore still addresses every
@@ -27181,6 +27191,7 @@ items:
       correctness capability; vertical baselines can run before it. Listener
       composition and a metrics route are not
       themselves evidence of capacity or fault tolerance.
+      2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: C5 ladder and the series.
 
   - id: MT-EVALUATOR-PARTITION
     title: "M7: evaluator partitioning by member count and ordinal, with a pool-membership table"
@@ -27321,7 +27332,7 @@ items:
     repo: nightscout-deploy
     branch: main
     base: main@75f0f61
-    state: in-progress
+    state: closed
     blast_radius: >
       bindings/kubernetes: ordinary resources only; equivalence table against the
       public-name contract; no autoscaling or dynamic membership.
@@ -27345,6 +27356,7 @@ items:
       binding in parallel with the Compose baseline (decisions.md#tanka-binding-parallel);
       the trust-probe prerequisite applies to the equivalence claim, not to starting
       the Jsonnet tree on a local cluster.
+      2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: nightscout-deploy (Kubernetes binding, 687f960 and 8bfd04e).
 
   - id: MT-POOL-PRIMITIVE
     title: "Shared pool-membership primitive (pool kind, member count, ordinal, ring slice) for evaluator and vcpool"
@@ -27516,7 +27528,7 @@ items:
     repo: cgm-remote-monitor
     branch: workspace/capacity-fixes-20261111
     base: workspace/multitenant-20261102@0392acf9
-    state: in-progress
+    state: closed
     blast_radius: >
       Multitenant preview only. Core: one bounded, operator-set size cap for role config files, with distinct
       refusal errors; realtime startup warm retries an api that is not ready. nightscout-deploy
@@ -27541,6 +27553,7 @@ items:
       BF-236 cache freshness/current-bound repairs are joined; final acceptance remains open.
       Core 5517cb6c (MULTITENANT_CONFIG_MAX_BYTES, distinct CONFIG_FILE_* refusals, SOCKET_IPC_NOT_READY and the realtime
       warm retry NS_TENANT_WARM_RETRY_MS); deploy 4ebd7ef4. Open: deploy load-env.js bound, edge waits on api and realtime only.
+      2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: C5 ladder and the series.
 
   - id: MT-TENANT-REGISTRY
     title: "Tenant registry in PostgreSQL; provisioning separated from bootstrap and lab priming"
@@ -27548,7 +27561,7 @@ items:
     repo: cgm-remote-monitor
     branch: workspace/tenant-registry-20261111
     base: workspace/multitenant-20261102@0392acf9
-    state: in-progress
+    state: closed
     blast_radius: >
       Multitenant only. Replaces the static tenant list in role configs (decisions.md#tenant-registry,
       decisions.md#provisioning-split).
@@ -27570,6 +27583,7 @@ items:
       Step (a) at f5c4c0c3 (8 commits): registry, cached resolver, provisioning library, admin /v1/tenants and
       `nightscout admin provision`, api/tenant-admin/admin/evaluator in registry mode, isolation tests, docs. Before the
       join: resolve loader conflicts with MT-CAPACITY-FIXES; gaps before default listed in the record.
+      2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: C5 ladder and the series (lib/tenant-registry).
 
   - id: MT-TENANT-LIVE-ADD
     title: "Running evaluator and realtime pick up newly provisioned tenants without a restart"
@@ -27637,7 +27651,7 @@ items:
     repo: cgm-remote-monitor
     branch: codex/m7-join-20261111
     base: workspace/capacity-fixes-20261111@5c60aec669362b032a10d6dd7ac368e9c61e8003
-    state: in-progress
+    state: closed
     blast_radius: >
       Multitenant api request and socket-authorization path (decisions.md#authorize-cost-first); authorization decisions
       must be unchanged.
@@ -27665,6 +27679,7 @@ items:
       Broader decision caching/cross-socket sharing deferred pending measured residual
       cost and a compatible freshness/issuance contract (authorize-cost-first).
       Research continues; no joined capacity gain or whole milestone closure claimed.
+      2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: C2(6) stated limit (no authorization cache); bench evidence tools/mt-bench/authz-cost/.
   - id: MT-EVAL-COST
     title: "Evaluator per-evaluation cost: no per-cycle copies, dates parsed once, kept working set, in-process view reads with total order"
     parcel: tenancy
@@ -28152,7 +28167,7 @@ items:
     repo: cgm-remote-monitor
     branch: claude/lmove-cred-20261127
     base: claude/lean-join-20261126@57ce4490f
-    state: in-progress
+    state: closed
     blast_radius: >
       Multitenant provisioning and subject admin only: a trusted import path that accepts supplied subject ids
       (today generated at lib/tenant-registry/provision.js:485-486 and lib/subject-admin/postgres.js:131),
@@ -28177,6 +28192,7 @@ items:
       2026-11-27: fixed on branch claude/lmove-cred-20261127 (79eb45131..45c83ce9d, not pushed); its gate is green in the lane (tests/legacy-move-credential-import.integration.test.js, red before green, reproduced in lane containers). Awaits the legacy-move integration join.
       Decision legacy-move-credentials (2026-11-27). Lane brief: local
       artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-C.
+      2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: #8994 (lib/legacy-move, cut-plan bundle 6).
 
   - id: LMOVE-CONTROLLER
     title: "Legacy move: per-tenant migration record and controller verbs over internal HTTP, with a thin CLI"
@@ -28184,7 +28200,7 @@ items:
     repo: cgm-remote-monitor
     branch: claude/lmove-controller-20261127
     base: claude/lean-join-20261126@57ce4490f
-    state: in-progress
+    state: closed
     blast_radius: >
       Multitenant admin role: one migration record table, internal HTTP operations for enroll, load, follow,
       compare, flip, suspend, rollback, retire and status, and a CLI over them. Orchestrates the existing tenant
@@ -28208,6 +28224,7 @@ items:
       2026-11-27: fixed on branch claude/lmove-controller-20261127 (c2e68c78f..202285a62, not pushed); its gate is green in the lane (the legacy-move controller tests (R1b-R5), red before green, reproduced in lane containers). Awaits the legacy-move integration join.
       Owns the record schema, the one interface shared by the other legacy move lanes. Lane brief: local
       artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-K.
+      2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: #8994 (lib/legacy-move, cut-plan bundle 6).
 
   - id: LMOVE-COMPARATOR
     title: "Legacy move: read-only comparator of two Nightscout sites, with a repair verb"
@@ -28215,7 +28232,7 @@ items:
     repo: cgm-remote-monitor
     branch: claude/lmove-compare-20261127
     base: claude/lean-join-20261126@57ce4490f
-    state: in-progress
+    state: closed
     blast_radius: >
       A read-only tool shipped in the image: reads two sites over REST (entries, treatments, devicestatus,
       profile, food, activity, settings) and the evaluator outputs, reports differences per collection and
@@ -28237,6 +28254,7 @@ items:
       2026-11-27 later: LM-K2 makes the comparator never compare delivery settings (5e568127a) and, in its follow-up, count null carbs/insulin from REST as absent.
       2026-11-27: fixed on branch claude/lmove-compare-20261127 (57ce4490f..67b6f5575, not pushed); its gate is green in the lane (tests/legacy-move-comparator{,.integration}.test.js, red before green, reproduced in lane containers). Awaits the legacy-move integration join.
       Lane brief: local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-D.
+      2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: #8994 (lib/legacy-move, cut-plan bundle 6).
 
   - id: LMOVE-EDGE-REF
     title: "Legacy move: route contract and a reference edge adapter in nightscout-deploy"
@@ -28244,7 +28262,7 @@ items:
     repo: nightscout-deploy
     branch: claude/lmove-edge-20261127
     base: main@56dddb0
-    state: in-progress
+    state: closed
     blast_radius: >
       nightscout-deploy only: an edge that routes each public hostname to its legacy upstream or the
       multitenant Service from the desired state the controller publishes, passes the public host to
@@ -28266,6 +28284,7 @@ items:
       2026-11-27: fixed on branch claude/lmove-edge-20261127 (56dddb0..d82a1f2, not pushed); its gate is green in the lane (edge/route-edge tests, red before green, reproduced in lane containers). Awaits the legacy-move integration join.
       Provider-specific adapters are private and outside this queue. Lane brief: local
       artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-E.
+      2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: nightscout-deploy edge/.
 
   - id: LMOVE-SETTINGS
     title: "Legacy move: carry a site's settings, clinical at enroll and notification delivery at the flip"
@@ -28273,7 +28292,7 @@ items:
     repo: cgm-remote-monitor
     branch: claude/lmove-settings-20261127
     base: claude/lean-join-20261126@57ce4490f
-    state: in-progress
+    state: closed
     blast_radius: >
       Multitenant settings: a map of every legacy environment setting to its multitenant home under d22 (or no
       home), and an import behind the controller's settings port (applyClinical, applyDelivery, removeDelivery).
@@ -28297,6 +28316,7 @@ items:
       2026-11-27: fixed on branch claude/lmove-settings-20261127 (2dff93a55..1f6a64004, not pushed); its gate is green in the lane (tests/legacy-move-settings.integration.test.js, red before green, reproduced in lane containers). Awaits the legacy-move integration join.
       Report-first: settings with no multitenant home come back as maintainer decisions. Overlaps
       MT-TENANT-EXTENDED-SETTINGS. Lane brief: local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-S.
+      2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: #8994 (lib/legacy-move, cut-plan bundle 6).
 
   - id: LMOVE-VENDOR-SOURCES
     title: "Legacy move: the connector pool admits nightscout-connect's vendor sources (Share, LibreLinkUp, CareLink, Glooko)"
@@ -28304,7 +28324,7 @@ items:
     repo: cgm-remote-monitor
     branch: claude/lmove-vendor-20261127
     base: claude/lean-join-20261126@57ce4490f
-    state: in-progress
+    state: closed
     blast_radius: >
       Multitenant connector pool only: lib/tenant-connector accepts CONNECT_SOURCE values other than nightscout
       (today config.js:109-119 refuses them), with per-tenant source secrets through the secrets component and the
@@ -28330,6 +28350,7 @@ items:
       2026-11-27: fixed on branch claude/lmove-vendor-20261127 (57ce4490f..91e3d9c2e, not pushed); its gate is green in the lane (tests/tenant-connector-vendor.test.js, red before green, reproduced in lane containers). Awaits the legacy-move integration join.
       Critical path for the legacy move: many sites use vendor connectors (maintainer, 2026-11-27). Lane brief:
       local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-V.
+      2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: #8994 (lib/legacy-move, cut-plan bundle 6).
 
   - id: MT-R4-SCAN-COUNTER
     title: "Round 4: count every ruled fallback scan on the multitenant serving path, by reason"
@@ -28485,7 +28506,7 @@ items:
     repo: cgm-remote-monitor
     branch: claude/round4-evaluator-memory-20261129
     base: claude/round3-phase2-20261128@38be3da67e4ab9294c3813b9a13b876c3cf5685a
-    state: in-progress
+    state: closed
     blast_radius: >
       lib/pgstream/typed-checkpoint.js (stored output, content digest, frame_at, retained/deliveryRetained, physical(),
       delivery branch) and tenant-projection-evaluator.js (includeFrame, frameText, kept). Amended 2026-11-29 by
@@ -28508,6 +28529,7 @@ items:
     notes: >
       Status 2026-11-29: C1 built on claude/round4-evaluator-memory-20261129 33080ae25 (lane EV4, local, not pushed); it now needs rework under realtime-window-read-ordered (contracts C2(2), C8(1)): the frame leaves the stored output and the digest in EV4 phase B, landing with MT-R4-RT-WINDOW. evaluator-memory-round4 (maintainer, 2026-11-29). Lane EV4, local BRIEF-EV4-evaluator-memory-20261129.md; basis
       EM section 4 C1 (read-derived, 0.3-0.5 MiB per resident).
+      2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: C8(1).
 
   - id: MT-R4-EV-DS-COPY
     title: "Round 4 (C2): one copy of each device status in the evaluator's resident window"
@@ -29452,16 +29474,17 @@ items:
       Multitenant-only role, not released; restores single-site behaviour.
     register: [BF-262]
     gates:
+      - run: tools/queue/gates/bfq262-serve-ui.sh 5a57584e4
+        kind: unit
+        describe: >
+          `npx mocha tests/serve-ui.test.js -g "BF-262"` on a git archive of the fix commit, own npm ci, dead
+          Mongo port: the four BF-262 tests (THEME immersive/reserved/2014 and PALETTE high-contrast render as a
+          single site does, settings read afresh per page, 503 when unreadable, retired `theme` refused) pass
       - run: >
           git -C externals/cgm-remote-monitor-official cat-file -e 5a57584e4:migrations/postgres/0009_ui_display_settings.sql
         kind: static
         describe: >
           the fix commit carries the forward migration 0009 (red on the folded base 7b080310d, which has no 0009)
-      - no-gate: >
-          The instrument is the ui role test rendering `/` for tenants whose THEME is immersive, reserved
-          and 2014 and whose PALETTE is high-contrast, comparing the <html> class and viewport with a
-          single site's render (tests/serve-ui.test.js "BF-262"; red on 3f66c984d, 19 passing on the
-          fix). Run in the lane's own containers; outputs stay outside Git.
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
@@ -29478,6 +29501,7 @@ items:
       2026-12-18: the unpushed stack was folded so version 1 of the ui config never enters core (local
       HANDOFF-UI-V1-FOLD-20261218.md): BF-262 is now 5a57584e4 on claude/ui-display-settings-fold-20261218,
       on the folded merge 7b080310d; 296c71218 and the retire branch d1de2c2ce are superseded, not to be pushed.
+      2026-12-18 (maintainer ruling B3): the instrument is now a runnable gate, tools/queue/gates/bfq262-serve-ui.sh; control = the fix's test file on base code 7b080310d (4 failing); the existence check is kept as the second gate.
 
   - id: CONVERGE-RULES
     title: "Storage backend rules converge: failed activity DELETE answered, only stored writes announced, device-status errors kept (BF-255, BF-256, BF-257)"
@@ -29514,3 +29538,42 @@ items:
       BF-257), ports of this lane's commits, in batch #8969 as 168837929. #8942's head adds a
       server log line behind each generic Storage Error reply. Not released: 15.0.9 is the
       shipping release. The multitenant rules stay with the pile.
+
+  - id: PR-MT-DELIVERY
+    title: "PR-MT delivery - the multitenant pull request #8994 from stock-image serving to merge"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: claude/cut-pr-mt-20261217
+    base: official/dev
+    state: in-progress
+    pr: [8994]
+    ships_to_operators_today: false
+    blast_radius: >
+      The cut-plan series (docs/30-design/tenancy/cut-plan.md): PR-MT carries the multitenant roles, the
+      storage and registry libraries and lib/legacy-move; operators of a single site see nothing.
+    review: maintainer
+    operator_visible: ""
+    semver: n/a
+    semver_reason: unreleased multitenant preview
+    gates:
+      - no-gate: >
+          The remaining steps are measured by campaigns whose raw output stays outside Git (AGENTS.md), and the
+          branch is not on official yet, so no command here can fail on the delivery as a whole. Each step's
+          evidence is an execution-log row and a local handoff (see notes). The pushed-branch and merged
+          facts are read from `git ls-remote official` by the maintainer at push and merge time.
+    blocks_on: []
+    evidence:
+      - docs/30-design/tenancy/execution-log.md
+      - docs/30-design/tenancy/cut-plan.md
+    notes: >
+      2026-12-18 (maintainer ruling B2, replaces per-lane items; umbrella only). Branch head at filing:
+      official/claude/cut-pr-mt-20261217 5a57584e4 (git rev-parse, 2026-12-18). Remaining steps, in order:
+      (1) STOCK-SERVING: the core branch is to be pushed by the maintainer; the deploy binding is done and the
+      kind C5(1) run PASSed (execution log 9627828b8c); local HANDOFF-STOCK-SERVING-CORE-20261218.md,
+      HANDOFF-STOCK-SERVING-DEPLOY-20261218.md, HANDOFF-STOCK-SERVING-SHAKEOUT-20261218.md.
+      (2) the prepaid 200-tenant shake-out on the stock image.
+      (3) the paid 3k confirm on the stock image, $15 ceiling.
+      (4) the series soak, REQUAL-SERIES phase C (local HANDOFF-REQUAL-SERIES-20261217.md).
+      (5) the parity tests branch claude/mt-parity-tests-20261218 6ffd34946, to be pushed (on #8994).
+      (6) merge of #8994. Local handoffs are in /mnt/data/nightscout-workspace/artifacts/handoffs/. Status
+      words: nothing here is merged until the maintainer merges; never released with this item.

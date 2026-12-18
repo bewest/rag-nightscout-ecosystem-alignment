@@ -2922,3 +2922,17 @@ controls:
     control: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 2079501a 5376e6a7
     control-kind: static
     proves: The earlier merge includes fix B. Only the later compatibility merge adds fix C.
+
+  - gate: tools/queue/gates/bfq262-serve-ui.sh 5a57584e4
+    cwd: .
+    control: tools/queue/gates/bfq262-serve-ui.sh 7b080310d 5a57584e4
+    control-kind: unit
+    proves: >
+      The same BF-262 tests (the fix commit's tests/serve-ui.test.js) run on the folded base 7b080310d, which
+      lacks the fix, fail 4 of 4 (2026-12-18, measured). The bare base, which has no BF-262 tests, fails on
+      mocha's --fail-zero.
+
+  - gate: git -C externals/cgm-remote-monitor-official cat-file -e 5a57584e4:migrations/postgres/0009_ui_display_settings.sql
+    control: git -C externals/cgm-remote-monitor-official cat-file -e 7b080310d:migrations/postgres/0009_ui_display_settings.sql
+    control-kind: static
+    proves: The folded base has no migration 0009.

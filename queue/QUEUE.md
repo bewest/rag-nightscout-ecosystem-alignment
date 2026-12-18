@@ -31,18 +31,18 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 
 | | count |
 |---|---|
-| items | 461 |
-| runnable gates | 481 |
+| items | 462 |
+| runnable gates | 482 |
 | explicit `no-gate:` markers | 455 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 455 of the 936 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 455 of the 937 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
 | state | n | ids |
 |---|---|---|
 | `not-started` | 86 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE |
-| `in-progress` | 34 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, ARCH-SEAM-CONTRACT, ARCH-SEAM-COMPOSE, ARCH-SEAM-CONSOLIDATE, ST-VIEWS-PROFILE, ARCH-DERIVED-FRAME, MT-ENDPOINT-TRANSPORT, MT-API-FIXED-ROSTER, DEPLOY-TREE-HOME, DEPLOY-VAULT-AGENT, MT-BENCH-BASELINE, MT-SCALE-UNBOUND, DEPLOY-K8S-BINDING, MT-CAPACITY-FIXES, MT-TENANT-REGISTRY, MT-AUTHZ-COST, LMOVE-CRED-IMPORT, LMOVE-CONTROLLER, LMOVE-COMPARATOR, LMOVE-EDGE-REF, LMOVE-SETTINGS, LMOVE-VENDOR-SOURCES, MT-R4-EV-FRAME |
+| `in-progress` | 13 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, PR-MT-DELIVERY |
 | `gate-not-met` | 3 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR |
 | `ready-to-push` | 2 | WS-LAB, BFQ-262 |
 | `blocked` | 9 | T31-REM, T33-REM, A7A-GATE, ID-VALIDATE, ID-V1-LOOKUP, BFQ-52, BFQ-66, BFQ-154, BFQ-164 |
@@ -52,7 +52,7 @@ A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It r
 | `needs-decision` | 7 | BFQ-ENV, BFQ-95, ADV-XSS-META, ADV-CONFIG, DEPENDABOT-CONFIG, MOD-WRITE-VALIDATION-READ, MOD-UNITS-CANONICAL |
 | `done` | 49 | TEN-LAB, P0-TAG, T30-SCHEMA-CRED, MIG-VV, T30-ORY-PROOF, ID-DUP-MEASURE, DOC-VIEWS, DOC-LINKS, RT-SOAK, DOCS-TESTFLIGHT-APPLE, DOCS-REMOTE-PATHS, DOCS-DATA-RIGHTS-LAW, DOCS-VENDOR-FACTS, DOCS-REMOTE-FOLLOWUP, DOCS-INTEROP-MATRIX, DOCS-G7-SLOTS, DOCS-RECORD-IDENTITY, LOOP-ID-RECORDS, SCHEMA-REG-EXT, SPEC-REG-NEGOTIATE, SPEC-REG-DECISIONS, SPEC-REG-INSTANCE, SPEC-REG-QUIRKS, SPEC-REG-AMEND, SPEC-REG-AMEND-2, SPEC-REG-COMMANDS, SPEC-STPA-PLATFORM, SPEC-PLANS, SPEC-COMPAT-APPS, SPEC-DEV-GUIDES, SPEC-CMD-DELIVERY, LAB-HUB-ACTIVE-STATE, LOOP-ID-REPLY, LOOP-ID-V3-IMMUTABLE, SPEC-ID, SPEC-REGISTRATION, SPEC-STATE-INTENT, SPEC-SYNC-TRANSPORT, SPEC-AUTHORITY, SPEC-RECORDS, SPEC-ACTIVE-STATE, SCHEMA-INTENT-GAPS, QC-MATRIX-WIRE-ATTRIBUTION, M4-CLIENT-LAB, MT-DOC-DEPLOY, MT-DOC-REALTIME, MT-DOC-SQL, MT-CONNECTOR-SYNC, CONVERGE-RULES |
 | `unsettled` | 1 | A7A-7 |
-| `closed` | 60 | ST-PG, MT-CONFIG-MIN, MT-SECRETS-CONTRACT, TEN-RESOLVE, MT-RUNTIME-PLAN, MT-IDENTITY-PLAN, T30-RESEARCH, T30-AUTH, T30-SCHEMA-CONFIG, MIG-RUNNER, T30-WIRING, T30-TENANT-ADMIN, T32-REM, SEAM-REFRESH, BFQ-71, BFQ-41, BFQ-175, BFQ-210, BFQ-141, MT-OIDC-NATIVE, MT-M6A-JOIN, MT-M6B-JOIN, MT-OIDC-SINGLE-PROVISION, MT-OWNERSHIP-OPS, MT-ADMIN-ROLE-OWNERSHIP, MT-ROOT-ADMIN-PARITY, MT-INTERNAL-LISTENER, MT-ACTIVITY-ELIGIBILITY, MT-EXPORT-EXPIRY, MT-ADMIN-LIFECYCLE-FIT, MT-CONSUMER-STALE-RESELECT, MT-TENANT-EXTENDED-SETTINGS, MT-BATCH-JOIN-1110, MT-OWNER-LAST-GUARD, MT-KEY-RETENTION, MT-VAULT-TOKEN-FILE, MT-BENCH-CONTRAST, MT-REALTIME-SHARDING, MT-EVALUATOR-PARTITION, MT-POOL-PRIMITIVE, MT-CONNECTOR-REVERSE, MT-PERF-DB, MT-PERF-REALTIME, MT-PERF-EVALUATOR, MT-TENANT-LIVE-ADD, MT-REALTIME-SOCKET-CAP, MT-EVAL-COST, MT-D6-SLOT-READER, MT-R4-DS-ID-LOOKUP, MT-R4-DS-HISTORY, MT-R4-EV-DS-COPY, MT-R4-EV-SWITCHES, MT-R5-DELTA, MT-R5-K5-HARNESS, MT-R5-K5, MT-R5-PAID-3K, MT-R6-D1, MT-R6-D2, MT-R6-SCALING, MT-R6-MEASUREMENT-FOLLOWUP |
+| `closed` | 82 | ST-PG, MT-CONFIG-MIN, MT-SECRETS-CONTRACT, TEN-RESOLVE, MT-RUNTIME-PLAN, MT-IDENTITY-PLAN, T30-RESEARCH, T30-AUTH, T30-SCHEMA-CONFIG, MIG-RUNNER, T30-WIRING, T30-TENANT-ADMIN, T32-REM, SEAM-REFRESH, BFQ-71, BFQ-41, BFQ-175, BFQ-210, BFQ-141, ARCH-SEAM-CONTRACT, ARCH-SEAM-COMPOSE, ARCH-SEAM-CONSOLIDATE, ST-VIEWS-PROFILE, ARCH-DERIVED-FRAME, MT-ENDPOINT-TRANSPORT, MT-API-FIXED-ROSTER, MT-OIDC-NATIVE, MT-M6A-JOIN, MT-M6B-JOIN, MT-OIDC-SINGLE-PROVISION, MT-OWNERSHIP-OPS, MT-ADMIN-ROLE-OWNERSHIP, MT-ROOT-ADMIN-PARITY, MT-INTERNAL-LISTENER, MT-ACTIVITY-ELIGIBILITY, MT-EXPORT-EXPIRY, MT-ADMIN-LIFECYCLE-FIT, DEPLOY-TREE-HOME, MT-CONSUMER-STALE-RESELECT, MT-TENANT-EXTENDED-SETTINGS, MT-BATCH-JOIN-1110, MT-OWNER-LAST-GUARD, MT-KEY-RETENTION, MT-VAULT-TOKEN-FILE, DEPLOY-VAULT-AGENT, MT-BENCH-BASELINE, MT-BENCH-CONTRAST, MT-REALTIME-SHARDING, MT-SCALE-UNBOUND, MT-EVALUATOR-PARTITION, DEPLOY-K8S-BINDING, MT-POOL-PRIMITIVE, MT-CONNECTOR-REVERSE, MT-PERF-DB, MT-PERF-REALTIME, MT-PERF-EVALUATOR, MT-CAPACITY-FIXES, MT-TENANT-REGISTRY, MT-TENANT-LIVE-ADD, MT-REALTIME-SOCKET-CAP, MT-AUTHZ-COST, MT-EVAL-COST, MT-D6-SLOT-READER, LMOVE-CRED-IMPORT, LMOVE-CONTROLLER, LMOVE-COMPARATOR, LMOVE-EDGE-REF, LMOVE-SETTINGS, LMOVE-VENDOR-SOURCES, MT-R4-DS-ID-LOOKUP, MT-R4-DS-HISTORY, MT-R4-EV-FRAME, MT-R4-EV-DS-COPY, MT-R4-EV-SWITCHES, MT-R5-DELTA, MT-R5-K5-HARNESS, MT-R5-K5, MT-R5-PAID-3K, MT-R6-D1, MT-R6-D2, MT-R6-SCALING, MT-R6-MEASUREMENT-FOLLOWUP |
 | `answered` | 11 | RT-D3, RT-VERSION, RT-PROPAGATION, ARCH-8854-FAILED, ID-FORMAT-DECISION, ID-CLIENT-OID-DECISION, ID-ABSENT-DECISION, ID-DELETE-REUSE-DECISION, ID-SCOPE-DECISION, ID-V3-IMMUTABLE-DECISION, MT-R4-PAID-3K-APPROVAL |
 
 ### Reaches an operator on today's release
@@ -8995,7 +8995,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 ## Multitenancy programme
 
-`parcel: tenancy` &mdash; 143 items
+`parcel: tenancy` &mdash; 144 items
 
 T3.0 and the DONE-EXCEPT remainders it amends, T4.3, T4.4, the four open §7a
 alarm-readiness items, and the seam branch refresh.
@@ -9060,18 +9060,18 @@ alarm-readiness items, and the seam branch refresh.
 | `ST-FILTER-READS` | Storage interface, first PR: the filter tree and interface methods under API v3's adapter (ST-FILTER), and API v1 reads through them (ST-READS), with no v1 answer changed | `merged-upstream` | `feat/storage-filter` | patch | 1 run + 1 no-gate |
 | `ST-WRITES` | Storage interface, second PR: API v1, authorization storage and socket writes through the interface, each labelled by source; #8854's boundary check fails a write that skips the interface | `merged-upstream` | `feat/storage-writes` | patch | 1 run + 1 no-gate |
 | `ST-COUNT-ONEPATH` | API v1 count only through the storage interface: lib/server/aggregate.js loses its constructor pipeline hook and no-store path | `merged-upstream` | `feat/storage-count-onepath` | patch | 2 run |
-| `ARCH-SEAM-CONTRACT` | First: portable storage and commit contract characterization | `in-progress` | `codex/seam-contract-20261105` | n/a | 1 run + 1 no-gate |
-| `ARCH-SEAM-COMPOSE` | First: separate domain definitions from backend and HTTP bindings | `in-progress` | `codex/rest-compose-integration-20261105` | n/a | 1 run + 1 no-gate |
-| `ARCH-SEAM-CONSOLIDATE` | Next: consolidate proven common adapter mechanics | `in-progress` | `codex/pg-consolidation-integration-20261105` | n/a | 1 run + 1 no-gate |
-| `ST-VIEWS-PROFILE` | Next: refresh and integrate PR 8891 single nonresident profile | `in-progress` | `codex/private-acquisition-profile-prep-20261106` | n/a | 1 run + 1 no-gate |
-| `ARCH-DERIVED-FRAME` | Next join: shared bounded frames and derived calculations | `in-progress` | `codex/serial-integration-20261106` | n/a | 2 run + 1 no-gate |
+| `ARCH-SEAM-CONTRACT` | First: portable storage and commit contract characterization | `closed` | `codex/seam-contract-20261105` | n/a | 1 run + 1 no-gate |
+| `ARCH-SEAM-COMPOSE` | First: separate domain definitions from backend and HTTP bindings | `closed` | `codex/rest-compose-integration-20261105` | n/a | 1 run + 1 no-gate |
+| `ARCH-SEAM-CONSOLIDATE` | Next: consolidate proven common adapter mechanics | `closed` | `codex/pg-consolidation-integration-20261105` | n/a | 1 run + 1 no-gate |
+| `ST-VIEWS-PROFILE` | Next: refresh and integrate PR 8891 single nonresident profile | `closed` | `codex/private-acquisition-profile-prep-20261106` | n/a | 1 run + 1 no-gate |
+| `ARCH-DERIVED-FRAME` | Next join: shared bounded frames and derived calculations | `closed` | `codex/serial-integration-20261106` | n/a | 2 run + 1 no-gate |
 | `ARCH-SQLITE-SPIKE` | Deferred low priority: hypothetical SQLite and cell adapter probe | `not-started` | `-` | n/a | 0 run + 1 no-gate |
 | `M4-CLIENT-LAB` | M4 client-binary lab: real pinned clients against the multitenant preview and single-site Mongo | `done` | `main` | n/a | 1 run + 1 no-gate |
 | `MT-DOC-DEPLOY` | Deployment scenarios, rig testing and topology diagrams | `done` | `codex/m6-deployment-docs-20261107` | n/a | 1 run |
 | `MT-DOC-REALTIME` | Evaluator and realtime communication architecture | `done` | `codex/m6-deployment-docs-20261107` | n/a | 1 run |
 | `MT-DOC-SQL` | SQL tables, migrations and recovery architecture | `done` | `codex/m6-deployment-docs-20261107` | n/a | 1 run |
-| `MT-ENDPOINT-TRANSPORT` | Component-private UDS/HTTP API composition and deployment acceptance | `in-progress` | `workspace/api-replicas-20261112` | minor | 2 run + 1 no-gate |
-| `MT-API-FIXED-ROSTER` | Independent API scaling with a fixed restore participant roster | `in-progress` | `workspace/api-replicas-20261112` | minor | 0 run + 2 no-gate |
+| `MT-ENDPOINT-TRANSPORT` | Component-private UDS/HTTP API composition and deployment acceptance | `closed` | `workspace/api-replicas-20261112` | minor | 2 run + 1 no-gate |
+| `MT-API-FIXED-ROSTER` | Independent API scaling with a fixed restore participant roster | `closed` | `workspace/api-replicas-20261112` | minor | 0 run + 2 no-gate |
 | `MT-OIDC-NATIVE` | M6a: run the nine-stage owner/OIDC native matrix through a disposable harness | `closed` | `codex/oidc-native-harness-20261109` | n/a | 1 run |
 | `MT-M6A-JOIN` | M6a: join the accepted owner/OIDC candidate to #8898 and run the final campaign | `closed` | `codex/m6a-join-20261109` | minor | 1 run |
 | `MT-M6B-JOIN` | Join M6b ownership/retention, single-site OIDC provisioning, listener composition and CodeQL 150 into #8898 | `closed` | `codex/m6b-join-20261110` | minor | 1 run |
@@ -9083,48 +9083,48 @@ alarm-readiness items, and the seam branch refresh.
 | `MT-ACTIVITY-ELIGIBILITY` | Pause/suspend drive worker eligibility; evaluator stops while paused; owner may pause | `closed` | `codex/activity-eligibility-20261110` | n/a | 1 run |
 | `MT-EXPORT-EXPIRY` | Key destruction removes the export artifact file in the same audited step | `closed` | `codex/export-expiry-20261110` | n/a | 1 run |
 | `MT-ADMIN-LIFECYCLE-FIT` | Restore census accepts non-clinical identities; ownership refuses on non-active tenants; admin plane rule allows same address on a different port | `closed` | `codex/admin-lifecycle-20261110` | n/a | 1 run |
-| `DEPLOY-TREE-HOME` | Move the Compose deploy tree to nightscout-deploy; core keeps the test fixture; operator-facing README | `in-progress` | `docs/operator-readme-20261110` | n/a | 0 run + 1 no-gate |
+| `DEPLOY-TREE-HOME` | Move the Compose deploy tree to nightscout-deploy; core keeps the test fixture; operator-facing README | `closed` | `docs/operator-readme-20261110` | n/a | 0 run + 1 no-gate |
 | `MT-CONSUMER-STALE-RESELECT` | Alarm consumer survives evaluator timer publications during selection (BF-231) | `closed` | `codex/consumer-refusal-20261110` | n/a | 1 run |
 | `MT-TENANT-EXTENDED-SETTINGS` | Tenant environment carries plugin extended settings so the stale-data alarm can be enabled (BF-232) | `closed` | `codex/tenant-extended-settings-20261110` | n/a | 1 run |
 | `MT-BATCH-JOIN-1110` | Join the 2026-11-10 decision batch (eight lanes) onto #8898 and run full acceptance | `closed` | `codex/batch-join-20261110` | n/a | 1 run |
 | `MT-OWNER-LAST-GUARD` | M6b follow-up: refuse revoking the last usable owner's subject (BF-229) | `closed` | `codex/m6b-followups-20261110` | n/a | 1 run |
 | `MT-KEY-RETENTION` | M6b: 30-day retained-key destruction and after-window refusal | `closed` | `codex/key-retention-20261110` | minor | 1 run |
 | `MT-VAULT-TOKEN-FILE` | M6c: read the Vault token from a sink file per call (Vault Agent compatibility) | `closed` | `codex/vault-token-file-20261109` | minor | 1 run |
-| `DEPLOY-VAULT-AGENT` | M6c: Vault Agent sidecar in the Compose binding (auto-auth, sink, renewal) | `in-progress` | `codex/m7-join-20261112` | n/a | 1 run + 1 no-gate |
+| `DEPLOY-VAULT-AGENT` | M6c: Vault Agent sidecar in the Compose binding (auto-auth, sink, renewal) | `closed` | `codex/m7-join-20261112` | n/a | 1 run + 1 no-gate |
 | `DEPLOY-IDP-PROFILE` | M6c: Authentik identity-provider profile over HTTPS with synthetic people | `not-started` | `main` | n/a | 0 run + 1 no-gate |
 | `DEPLOY-TRUST-PROBES` | M6c: live spoof, conflict and outage probes against the Compose edge and Vault; trust record | `not-started` | `main` | n/a | 0 run + 1 no-gate |
 | `MT-CONNECTOR-SYNC` | M6d: nightscout-connect pulls from a tenant with a pre-issued reader credential | `done` | `main` | n/a | 1 run |
-| `MT-BENCH-BASELINE` | M7: benchmark the one-host reference and publish the numbers | `in-progress` | `main` | n/a | 0 run + 1 no-gate |
+| `MT-BENCH-BASELINE` | M7: benchmark the one-host reference and publish the numbers | `closed` | `main` | n/a | 0 run + 1 no-gate |
 | `MT-BENCH-CONTRAST` | M7: contrast the multitenant cohort with existing deployment shapes at equal load | `closed` | `main` | n/a | 0 run + 1 no-gate |
 | `MT-REALTIME-SHARDING` | M7: realtime tenant sharding, controlled ownership moves and recovery | `closed` | `codex/m7-join-20261111` | minor | 0 run + 1 no-gate |
-| `MT-SCALE-UNBOUND` | M7: prove each component scales horizontally or vertically as intended, with no hidden binding | `in-progress` | `codex/m7-join-20261111` | n/a | 0 run + 1 no-gate |
+| `MT-SCALE-UNBOUND` | M7: prove each component scales horizontally or vertically as intended, with no hidden binding | `closed` | `codex/m7-join-20261111` | n/a | 0 run + 1 no-gate |
 | `MT-EVALUATOR-PARTITION` | M7: evaluator partitioning by member count and ordinal, with a pool-membership table | `closed` | `codex/evaluator-partition-20261110` | minor | 0 run + 1 no-gate |
 | `MT-ANDROID-LAB` | M7: Android emulator acceptance for the pinned uploader and follower shapes | `not-started` | `main` | n/a | 0 run + 1 no-gate |
-| `DEPLOY-K8S-BINDING` | M7: Kubernetes binding (one Pod per cohort, private socket volume, no-overlap update) | `in-progress` | `main` | n/a | 0 run + 1 no-gate |
+| `DEPLOY-K8S-BINDING` | M7: Kubernetes binding (one Pod per cohort, private socket volume, no-overlap update) | `closed` | `main` | n/a | 0 run + 1 no-gate |
 | `MT-POOL-PRIMITIVE` | Shared pool-membership primitive (pool kind, member count, ordinal, ring slice) for evaluator and vcpool | `closed` | `codex/pool-primitive-20261110` | n/a | 0 run + 1 no-gate |
 | `MT-CONNECTOR-REVERSE` | M6d: tenant-side Nightscout connector (vcpool) pulls a family's existing site into the tenant | `closed` | `codex/connector-reverse-20261110` | n/a | 0 run + 1 no-gate |
 | `MT-PERF-DB` | Restore-fence epoch admission, bounded startup warm, pool configuration, serve-then-warm readiness | `closed` | `codex/perf-db-20261110` | n/a | 0 run + 1 no-gate |
 | `MT-PERF-REALTIME` | Realtime publishes on change; event-driven authorization; queued connects under pool pressure | `closed` | `codex/perf-realtime-20261110` | n/a | 0 run + 1 no-gate |
 | `MT-PERF-EVALUATOR` | Evaluator works on change: per-member change query and due-time timers replace the per-tenant poll | `closed` | `codex/perf-evaluator-20261110` | n/a | 0 run + 1 no-gate |
-| `MT-CAPACITY-FIXES` | Capacity campaign fixes: operator-set config size cap, realtime warm retry, bootstrap error detail, nginx re-resolve, start ordering | `in-progress` | `workspace/capacity-fixes-20261111` | n/a | 0 run + 1 no-gate |
-| `MT-TENANT-REGISTRY` | Tenant registry in PostgreSQL; provisioning separated from bootstrap and lab priming | `in-progress` | `workspace/tenant-registry-20261111` | n/a | 0 run + 1 no-gate |
+| `MT-CAPACITY-FIXES` | Capacity campaign fixes: operator-set config size cap, realtime warm retry, bootstrap error detail, nginx re-resolve, start ordering | `closed` | `workspace/capacity-fixes-20261111` | n/a | 0 run + 1 no-gate |
+| `MT-TENANT-REGISTRY` | Tenant registry in PostgreSQL; provisioning separated from bootstrap and lab priming | `closed` | `workspace/tenant-registry-20261111` | n/a | 0 run + 1 no-gate |
 | `MT-TENANT-LIVE-ADD` | Running evaluator and realtime pick up newly provisioned tenants without a restart | `closed` | `codex/m7-join-20261111` | n/a | 0 run + 1 no-gate |
 | `MT-REALTIME-SOCKET-CAP` | Realtime: remove the per-process socket cap, add disconnect cause codes, an unauthorized-socket deadline, and edge flood limits | `closed` | `workspace/realtime-cap-20261112` | n/a | 0 run + 1 no-gate |
-| `MT-AUTHZ-COST` | API authorization cost: permission snapshot, batched audit, bounded lifetime sessions and signature-proof reuse | `in-progress` | `codex/m7-join-20261111` | n/a | 0 run + 1 no-gate |
+| `MT-AUTHZ-COST` | API authorization cost: permission snapshot, batched audit, bounded lifetime sessions and signature-proof reuse | `closed` | `codex/m7-join-20261111` | n/a | 0 run + 1 no-gate |
 | `MT-EVAL-COST` | Evaluator per-evaluation cost: no per-cycle copies, dates parsed once, kept working set, in-process view reads with total order | `closed` | `codex/eval-cost-20261111` | n/a | 0 run + 1 no-gate |
 | `MT-D6-SLOT-READER` | D6: qualify default stream-fed clinical materialization and output recovery | `closed` | `codex/streamlined-runtime-20261116` | n/a | 0 run + 1 no-gate |
 | `PERF-IMAGE-DIGEST-CACHE` | Remote and capacity run bundles reference image exports by digest instead of saving a copy per run | `not-started` | `claude/deploy-candidate-fixture-20261119` | n/a | 0 run + 1 no-gate |
-| `LMOVE-CRED-IMPORT` | Legacy move: import a site's root secret, subjects with their original _id, and roles unchanged | `in-progress` | `claude/lmove-cred-20261127` | n/a | 0 run + 1 no-gate |
-| `LMOVE-CONTROLLER` | Legacy move: per-tenant migration record and controller verbs over internal HTTP, with a thin CLI | `in-progress` | `claude/lmove-controller-20261127` | n/a | 0 run + 1 no-gate |
-| `LMOVE-COMPARATOR` | Legacy move: read-only comparator of two Nightscout sites, with a repair verb | `in-progress` | `claude/lmove-compare-20261127` | n/a | 0 run + 1 no-gate |
-| `LMOVE-EDGE-REF` | Legacy move: route contract and a reference edge adapter in nightscout-deploy | `in-progress` | `claude/lmove-edge-20261127` | n/a | 0 run + 1 no-gate |
-| `LMOVE-SETTINGS` | Legacy move: carry a site's settings, clinical at enroll and notification delivery at the flip | `in-progress` | `claude/lmove-settings-20261127` | n/a | 0 run + 1 no-gate |
-| `LMOVE-VENDOR-SOURCES` | Legacy move: the connector pool admits nightscout-connect's vendor sources (Share, LibreLinkUp, CareLink, Glooko) | `in-progress` | `claude/lmove-vendor-20261127` | n/a | 0 run + 1 no-gate |
+| `LMOVE-CRED-IMPORT` | Legacy move: import a site's root secret, subjects with their original _id, and roles unchanged | `closed` | `claude/lmove-cred-20261127` | n/a | 0 run + 1 no-gate |
+| `LMOVE-CONTROLLER` | Legacy move: per-tenant migration record and controller verbs over internal HTTP, with a thin CLI | `closed` | `claude/lmove-controller-20261127` | n/a | 0 run + 1 no-gate |
+| `LMOVE-COMPARATOR` | Legacy move: read-only comparator of two Nightscout sites, with a repair verb | `closed` | `claude/lmove-compare-20261127` | n/a | 0 run + 1 no-gate |
+| `LMOVE-EDGE-REF` | Legacy move: route contract and a reference edge adapter in nightscout-deploy | `closed` | `claude/lmove-edge-20261127` | n/a | 0 run + 1 no-gate |
+| `LMOVE-SETTINGS` | Legacy move: carry a site's settings, clinical at enroll and notification delivery at the flip | `closed` | `claude/lmove-settings-20261127` | n/a | 0 run + 1 no-gate |
+| `LMOVE-VENDOR-SOURCES` | Legacy move: the connector pool admits nightscout-connect's vendor sources (Share, LibreLinkUp, CareLink, Glooko) | `closed` | `claude/lmove-vendor-20261127` | n/a | 0 run + 1 no-gate |
 | `MT-R4-SCAN-COUNTER` | Round 4: count every ruled fallback scan on the multitenant serving path, by reason | `not-started` | `claude/round4-scan-counter` | n/a | 0 run + 1 no-gate |
 | `MT-R4-DS-ID-LOOKUP` | Round 4, conditional on MT-R4-SCAN-COUNTER: device-status identity lookup without depth-growing scans (definer lookup over GIN first, key table as fallback) | `closed` | `claude/round4-devicestatus-id-lookup` | n/a | 0 run + 1 no-gate |
 | `MT-R4-V3-DEFAULT-SORT` | Round 4: v3 search without a sort orders by the collection's date field, both modes | `not-started` | `claude/v3-default-sort-date-field` | minor | 0 run + 1 no-gate |
 | `MT-R4-DS-HISTORY` | Round 4: v3 device-status /history bounded by the page, from the epoch and after a restore | `closed` | `claude/round4-devicestatus-history` | n/a | 0 run + 1 no-gate |
-| `MT-R4-EV-FRAME` | Round 4 (C1): the evaluator keeps only the output frame's hash after the durable commit | `in-progress` | `claude/round4-evaluator-memory-20261129` | n/a | 0 run + 1 no-gate |
+| `MT-R4-EV-FRAME` | Round 4 (C1): the evaluator keeps only the output frame's hash after the durable commit | `closed` | `claude/round4-evaluator-memory-20261129` | n/a | 0 run + 1 no-gate |
 | `MT-R4-EV-DS-COPY` | Round 4 (C2): one copy of each device status in the evaluator's resident window | `closed` | `claude/round4-evaluator-memory-20261129` | n/a | 0 run + 1 no-gate |
 | `MT-R4-EV-SWITCHES` | Round 4: the four evaluator performance switches become the only path | `closed` | `claude/round4-evaluator-memory-20261129` | n/a | 0 run + 1 no-gate |
 | `MT-R4-LATE-STAMP` | Round 4: NS_CLOCK_LATE_STAMP measured against chunked batches, then deleted or adopted | `not-started` | `claude/round4-evaluator-memory` | n/a | 0 run + 1 no-gate |
@@ -9144,7 +9144,8 @@ alarm-readiness items, and the seam branch refresh.
 | `MT-R6-D2` | Round 6 device-status seal operations | `closed` | `-` | n/a | 0 run + 1 no-gate |
 | `MT-R6-SCALING` | Round 6 benchmark: 5k to 10k with K doubled | `closed` | `-` | n/a | 0 run + 1 no-gate |
 | `MT-R6-MEASUREMENT-FOLLOWUP` | Round 6 measurement and gate follow-up | `closed` | `-` | n/a | 0 run + 1 no-gate |
-| `BFQ-262` | BF-262 - the multitenant page server renders each tenant's pages with that tenant's display settings, as a single site does | `ready-to-push` | `claude/ui-display-settings-fold-20261218` | patch | 1 run + 1 no-gate |
+| `BFQ-262` | BF-262 - the multitenant page server renders each tenant's pages with that tenant's display settings, as a single site does | `ready-to-push` | `claude/ui-display-settings-fold-20261218` | patch | 2 run |
+| `PR-MT-DELIVERY` | PR-MT delivery - the multitenant pull request #8994 from stock-image serving to merge | `in-progress` | `claude/cut-pr-mt-20261217` | n/a | 0 run + 1 no-gate |
 
 ### `ST-PG` &mdash; Current-dev PostgreSQL entries adapter and real RLS proof
 
@@ -11003,7 +11004,7 @@ alarm-readiness items, and the seam branch refresh.
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/seam-contract-20261105` |
 | base | `CRM-R41@94c57f1f` |
@@ -11029,13 +11030,13 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/remedial/rc-16.0.0-integration-record.md`
 - `docs/archive/tenancy/architecture-seams-execution-plan-2026-11-05.md`
 
-**Notes.** R42 accepts the bounded real Mongo/PG lower/preview corpus on d4570e58, with archived projection/binding/outcome controls. Current interface and write- contract amendments preserve dated captures and distinguish actual capabilities. Full portability/schema/error/retry review remains open; production composition/consolidation is next, not implemented by this slice.
+**Notes.** R42 accepts the bounded real Mongo/PG lower/preview corpus on d4570e58, with archived projection/binding/outcome controls. Current interface and write- contract amendments preserve dated captures and distinguish actual capabilities. Full portability/schema/error/retry review remains open; production composition/consolidation is next, not implemented by this slice. 2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: #8992 storage seam; derived output in C2/C8.
 
 ### `ARCH-SEAM-COMPOSE` &mdash; First: separate domain definitions from backend and HTTP bindings
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/rest-compose-integration-20261105` |
 | base | `PR8898@d4570e58` |
@@ -11060,13 +11061,13 @@ alarm-readiness items, and the seam branch refresh.
 
 - `docs/archive/tenancy/architecture-seams-execution-plan-2026-11-05.md`
 
-**Notes.** Local cumulative composition separates domain metadata from explicit PG factories/catalogues/readiness and extracts cause-chain dependency recognition below version-specific HTTP rendering. Runtime tests and scratch-only controls measure incomplete-port/catalogue refusal and unavailable503 versus internal500. Full cumulative acceptance is recorded separately; current Mongo defaults, transaction ownership and submitted-validation provenance are preserved.
+**Notes.** Local cumulative composition separates domain metadata from explicit PG factories/catalogues/readiness and extracts cause-chain dependency recognition below version-specific HTTP rendering. Runtime tests and scratch-only controls measure incomplete-port/catalogue refusal and unavailable503 versus internal500. Full cumulative acceptance is recorded separately; current Mongo defaults, transaction ownership and submitted-validation provenance are preserved. 2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: #8992 storage seam; derived output in C2/C8.
 
 ### `ARCH-SEAM-CONSOLIDATE` &mdash; Next: consolidate proven common adapter mechanics
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/pg-consolidation-integration-20261105` |
 | base | `PR8898@bc4ee1a9` |
@@ -11091,13 +11092,13 @@ alarm-readiness items, and the seam branch refresh.
 
 - `docs/archive/tenancy/architecture-seams-execution-plan-2026-11-05.md`
 
-**Notes.** Local cumulative extraction shares only identical projection, findOneFilter and after-owned-transaction event/settle mechanics. Expanded real-port corpus also runs on the unchanged baseline; shared ordering, projection and false pre-commit event controls fail semantically. Explicit UTC fixtures preserve source-specific IDs and the existing negative-zero capability boundary. Independent translators, natural order and query/write policy remain explicit.
+**Notes.** Local cumulative extraction shares only identical projection, findOneFilter and after-owned-transaction event/settle mechanics. Expanded real-port corpus also runs on the unchanged baseline; shared ordering, projection and false pre-commit event controls fail semantically. Explicit UTC fixtures preserve source-specific IDs and the existing negative-zero capability boundary. Independent translators, natural order and query/write policy remain explicit. 2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: #8992 storage seam; derived output in C2/C8.
 
 ### `ST-VIEWS-PROFILE` &mdash; Next: refresh and integrate PR 8891 single nonresident profile
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/private-acquisition-profile-prep-20261106` |
 | base | `official/dev@4a482627; PROFILE-R50@5173864d; REST-R54@35903069 separate` |
@@ -11124,13 +11125,13 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/remedial/rc-16.0.0-integration-record.md`
 - `docs/archive/tenancy/architecture-seams-execution-plan-2026-11-05.md`
 
-**Notes.** R55 independent2ee8b493 accepts private acquisition helper integration; full6690/3pending/0failure, browser684, archive38/http+clinical+retention semantic controls/restored38 and finalprcheckOK. Fourth declaredv1-closed control on2ee UNMEASURED/prior517historical. REST359 separate, not merged. R50 independent5173864d adds actual Mongo read barriers and raw concurrent writes: retained A/B then next actual trigger B/B; callback fault after real rows preserves the prior cycle and the next trigger recovers. Teardown proves no late fake-provider delivery, not DB cancellation or absent internal handoff. Physical subscriber, executable routes, full writers/alarms, live stats/cost and release placement remain open; no automatic REST join or new RC tag gate.
+**Notes.** R55 independent2ee8b493 accepts private acquisition helper integration; full6690/3pending/0failure, browser684, archive38/http+clinical+retention semantic controls/restored38 and finalprcheckOK. Fourth declaredv1-closed control on2ee UNMEASURED/prior517historical. REST359 separate, not merged. R50 independent5173864d adds actual Mongo read barriers and raw concurrent writes: retained A/B then next actual trigger B/B; callback fault after real rows preserves the prior cycle and the next trigger recovers. Teardown proves no late fake-provider delivery, not DB cancellation or absent internal handoff. Physical subscriber, executable routes, full writers/alarms, live stats/cost and release placement remain open; no automatic REST join or new RC tag gate. 2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: #8992 storage seam; derived output in C2/C8.
 
 ### `ARCH-DERIVED-FRAME` &mdash; Next join: shared bounded frames and derived calculations
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/serial-integration-20261106` |
 | base | `REST-R54@35903069; PROFILE-R55@2ee8b493 (separate branches)` |
@@ -11160,7 +11161,7 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/archive/tenancy/architecture-seams-execution-plan-2026-11-05.md`
 - `docs/30-design/remedial/rc-16.0.0-integration-record.md`
 
-**Notes.** The 2026-11-07 bounded f0 characterization records selected current-property agreement, distinct realtime frame work, actual instrumented query/CPU costs, six intended controls/restorations and independent physical closure. It recommends scoped reuse and projection-cost investigation; publication, distributed ownership and operating budgets remain unmeasured. The 2026-11-07 derived-output-boundary follow-up specifies read-derived evaluator/realtime/HTTP distinctions and ordered characterization, output identity/freshness decision and conditional runtime-ownership work. It adopts no publication service, changes no serving dependency and claims no new runtime measurement; MT-RUNTIME-PLAN owns any distributed handoff. R54 local cumulative35903069 B338+A e5+C17f accepted full7144/80pending/0failure, browser684/settings12/freshprcheckOK; native gate captures retain their pins. No clock/profile2ee join, milestone promotion or expanded production scope. R52 nativee5fe0b5e accepted full7080/80pending/0failure, prior browser684, final prcheckOK; acquisition14/concurrency4+six semantic controls/restorations. R54 cumulative35903069 accepts B+A+C composition. Independent profile2ee8b493 accepted in R55 on its own branch; no REST/profile merge. Actual tenant HTTP reads observe old entries/new treatments across an atomic independent writer commit; tenant B stays unchanged. Bounds, future- record, typed-union and statistics/error differences remain explicit. Private materialization now sits behind those policies while keeping HTTP all-or-error and evaluator retained-result/notification ownership separate. No M5/M6 promotion.
+**Notes.** The 2026-11-07 bounded f0 characterization records selected current-property agreement, distinct realtime frame work, actual instrumented query/CPU costs, six intended controls/restorations and independent physical closure. It recommends scoped reuse and projection-cost investigation; publication, distributed ownership and operating budgets remain unmeasured. The 2026-11-07 derived-output-boundary follow-up specifies read-derived evaluator/realtime/HTTP distinctions and ordered characterization, output identity/freshness decision and conditional runtime-ownership work. It adopts no publication service, changes no serving dependency and claims no new runtime measurement; MT-RUNTIME-PLAN owns any distributed handoff. R54 local cumulative35903069 B338+A e5+C17f accepted full7144/80pending/0failure, browser684/settings12/freshprcheckOK; native gate captures retain their pins. No clock/profile2ee join, milestone promotion or expanded production scope. R52 nativee5fe0b5e accepted full7080/80pending/0failure, prior browser684, final prcheckOK; acquisition14/concurrency4+six semantic controls/restorations. R54 cumulative35903069 accepts B+A+C composition. Independent profile2ee8b493 accepted in R55 on its own branch; no REST/profile merge. Actual tenant HTTP reads observe old entries/new treatments across an atomic independent writer commit; tenant B stays unchanged. Bounds, future- record, typed-union and statistics/error differences remain explicit. Private materialization now sits behind those policies while keeping HTTP all-or-error and evaluator retained-result/notification ownership separate. No M5/M6 promotion. 2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: #8992 storage seam; derived output in C2/C8.
 
 ### `ARCH-SQLITE-SPIKE` &mdash; Deferred low priority: hypothetical SQLite and cell adapter probe
 
@@ -11321,7 +11322,7 @@ alarm-readiness items, and the seam branch refresh.
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `workspace/api-replicas-20261112` |
 | base | `workspace/capacity-fixes-20261111@5c60aec669362b032a10d6dd7ac368e9c61e8003` |
@@ -11354,13 +11355,13 @@ alarm-readiness items, and the seam branch refresh.
 - `reports/tenancy/internal-service-api-2026-11-09/README.md`
 - `docs/archive/tenancy/execution-log-2026-11-03-to-2026-11-13.md#dc795bd1-acceptance`
 
-**Notes.** 2026-11-10 reconciliation: source implementation exists and is incorporated in the joined dc795bd1 candidate; its recorded regression/browser/corpus/OIDC acceptance retains that executed source and instrument. Documentation-only descendant 692bd507 clarifies private application versus lifecycle purpose. One contract/listener is the current implementation, not an architectural requirement to create a socket for every module. Remaining work is owned by one endpoint/composition capability lane with its helper/fixtures/controls. Confirm actual current source and task openness before implementation. An optional edge decision adapter needs a selected status/metadata/header contract; it is not a mandatory dependency of transport acceptance. No production admission, multi-host restore, capacity or milestone promotion. 2026-11-10 (reproduced): listener composition d69b873a joined into the accepted M6b candidate b70ad83f (MT-M6B-JOIN). No internal path, header or schema changed; a response whose media type only starts with application/json is now refused by the client. Current source includes graceful response drain and its early-drop semantic control; actual serving-replica maintenance acceptance remains open. 2026-11-10: listener composition ships in #8898 at b70ad83f (CI green); real-role deployment and the shared-listener configuration shape remain. 2026-11-12: remainder (real-role replicas, drain, deployment binding) taken with MT-API-FIXED-ROSTER on workspace/api- replicas-20261112 (worktree externals/work/crm-api-replicas-20261112, base 5c60aec6); the listener-composition history stays on codex/listener- composition-20261110.
+**Notes.** 2026-11-10 reconciliation: source implementation exists and is incorporated in the joined dc795bd1 candidate; its recorded regression/browser/corpus/OIDC acceptance retains that executed source and instrument. Documentation-only descendant 692bd507 clarifies private application versus lifecycle purpose. One contract/listener is the current implementation, not an architectural requirement to create a socket for every module. Remaining work is owned by one endpoint/composition capability lane with its helper/fixtures/controls. Confirm actual current source and task openness before implementation. An optional edge decision adapter needs a selected status/metadata/header contract; it is not a mandatory dependency of transport acceptance. No production admission, multi-host restore, capacity or milestone promotion. 2026-11-10 (reproduced): listener composition d69b873a joined into the accepted M6b candidate b70ad83f (MT-M6B-JOIN). No internal path, header or schema changed; a response whose media type only starts with application/json is now refused by the client. Current source includes graceful response drain and its early-drop semantic control; actual serving-replica maintenance acceptance remains open. 2026-11-10: listener composition ships in #8898 at b70ad83f (CI green); real-role deployment and the shared-listener configuration shape remain. 2026-11-12: remainder (real-role replicas, drain, deployment binding) taken with MT-API-FIXED-ROSTER on workspace/api- replicas-20261112 (worktree externals/work/crm-api-replicas-20261112, base 5c60aec6); the listener-composition history stays on codex/listener- composition-20261110. 2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: the series (PR-MT #8994); bench evidence tools/mt-bench/api-replicas/.
 
 ### `MT-API-FIXED-ROSTER` &mdash; Independent API scaling with a fixed restore participant roster
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `workspace/api-replicas-20261112` |
 | base | `workspace/capacity-fixes-20261111@5c60aec669362b032a10d6dd7ac368e9c61e8003` |
@@ -11389,7 +11390,7 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/tenancy/runtime-topology.md`
 - `reports/tenancy/operation-window-acceptance-2026-11-07/README.md`
 
-**Notes.** Fixed-roster configuration and client implementation are incorporated locally; actual serving-replica acceptance remains open. It consumes the incorporated dc795bd1 transport/schema foundation and remaining endpoint/composition/deployment acceptance. One complete API capability owner integrates with the endpoint lane and existing coordinator. Fixed-roster APIs need no evaluator producer lease. Consume platform/config inventory as a supplied roster; do not build a parallel membership service or custom evaluator scheduler. Application service routing and exact per-instance lifecycle addressing stay distinct even when contracts share a component- private port. APIs consume shared operation admission and local invalidation, not a restore orchestrator in every replica. Broader inactive-resource policy stays with TEN-RESOLVE; these endpoint/API gates preserve current maintenance semantics. Evaluator remains one active owner; partitioning/replication, realtime replication, dynamic membership/autoscaling, transaction poolers, Kubernetes proof and Jsonnet are outside this capability. No parent milestone promotion. 2026-11-12: started on workspace/api-replicas-20261112 (worktree externals/work/crm-api-replicas-20261112, base 5c60aec6), one lane with the MT-ENDPOINT-TRANSPORT remainder; follows decisions.md#authorize-cost-first.
+**Notes.** Fixed-roster configuration and client implementation are incorporated locally; actual serving-replica acceptance remains open. It consumes the incorporated dc795bd1 transport/schema foundation and remaining endpoint/composition/deployment acceptance. One complete API capability owner integrates with the endpoint lane and existing coordinator. Fixed-roster APIs need no evaluator producer lease. Consume platform/config inventory as a supplied roster; do not build a parallel membership service or custom evaluator scheduler. Application service routing and exact per-instance lifecycle addressing stay distinct even when contracts share a component- private port. APIs consume shared operation admission and local invalidation, not a restore orchestrator in every replica. Broader inactive-resource policy stays with TEN-RESOLVE; these endpoint/API gates preserve current maintenance semantics. Evaluator remains one active owner; partitioning/replication, realtime replication, dynamic membership/autoscaling, transaction poolers, Kubernetes proof and Jsonnet are outside this capability. No parent milestone promotion. 2026-11-12: started on workspace/api-replicas-20261112 (worktree externals/work/crm-api-replicas-20261112, base 5c60aec6), one lane with the MT-ENDPOINT-TRANSPORT remainder; follows decisions.md#authorize-cost-first. 2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: the series (PR-MT #8994); bench evidence tools/mt-bench/api- replicas/.
 
 ### `MT-OIDC-NATIVE` &mdash; M6a: run the nine-stage owner/OIDC native matrix through a disposable harness
 
@@ -11736,7 +11737,7 @@ alarm-readiness items, and the seam branch refresh.
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `nightscout-deploy` |
 | branch | `docs/operator-readme-20261110` |
 | base | `main@cda3826` |
@@ -11759,7 +11760,7 @@ alarm-readiness items, and the seam branch refresh.
 
 - `releases/cgm-remote-monitor-16.0.0/decisions.md`
 
-**Notes.** Decisions deploy-tree-home-now and deploy-repo-readme (2026-11-10). 2026-11-10 (deploy-repo half, measured in lane): branch docs/operator-readme-20261110 9387428 on cda3826, unpushed. Operator README, shorter roadmap, tightened placeholders; ownership-admin Compose overlay (one-shot step after the imported bootstrap creates <prefix>_ownership_operator with the six grant statements of core e6f6e248; admin service on a private address, no published port). Grant statements identical to core (6/6); Compose run showed the exact privilege set and listOwners listed; dropping the audit INSERT made admin exit 1. Mismatch: the imported tree is core ed2ced00 while core is 61 commits newer; its health.js requires a removed module and tenant-admin exits 1 on the mixed base (read-derived cause). Fix is one final re-import from the joined #8898 candidate, after which the deploy repo is canonical and core keeps the fixture (core half, at the join). 2026-11-18 (groom, reproduced): the deploy half 9387428 is on nightscout-deploy main (ancestor of origin/main), so nothing is left to push there. The core half is on the frozen restore candidate, core bbc99a85, whose deploy/ holds only deploy/multitenant/README.md with plans under tests/fixtures, while #8898 head 6e193b3e still carries deploy/multitenant/{config,demo,health,restore}.js (git ls-tree). ready-to-push -> in-progress until the candidate reaches #8898; decision core-static-plan-retired applies.
+**Notes.** Decisions deploy-tree-home-now and deploy-repo-readme (2026-11-10). 2026-11-10 (deploy-repo half, measured in lane): branch docs/operator-readme-20261110 9387428 on cda3826, unpushed. Operator README, shorter roadmap, tightened placeholders; ownership-admin Compose overlay (one-shot step after the imported bootstrap creates <prefix>_ownership_operator with the six grant statements of core e6f6e248; admin service on a private address, no published port). Grant statements identical to core (6/6); Compose run showed the exact privilege set and listOwners listed; dropping the audit INSERT made admin exit 1. Mismatch: the imported tree is core ed2ced00 while core is 61 commits newer; its health.js requires a removed module and tenant-admin exits 1 on the mixed base (read-derived cause). Fix is one final re-import from the joined #8898 candidate, after which the deploy repo is canonical and core keeps the fixture (core half, at the join). 2026-11-18 (groom, reproduced): the deploy half 9387428 is on nightscout-deploy main (ancestor of origin/main), so nothing is left to push there. The core half is on the frozen restore candidate, core bbc99a85, whose deploy/ holds only deploy/multitenant/README.md with plans under tests/fixtures, while #8898 head 6e193b3e still carries deploy/multitenant/{config,demo,health,restore}.js (git ls-tree). ready-to-push -> in-progress until the candidate reaches #8898; decision core-static-plan-retired applies. 2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: published github.com/nightscout/nightscout-deploy main 3da4316 (git ls-remote origin refs/heads/main, 2026-12-18), operator README branch merged into it; core keeps only the deploy/multitenant fixture its tests boot.
 
 ### `MT-CONSUMER-STALE-RESELECT` &mdash; Alarm consumer survives evaluator timer publications during selection (BF-231)
 
@@ -11947,7 +11948,7 @@ alarm-readiness items, and the seam branch refresh.
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `nightscout-deploy` |
 | branch | `codex/m7-join-20261112` |
 | base | `main@75f0f61` |
@@ -11973,7 +11974,7 @@ alarm-readiness items, and the seam branch refresh.
 - `reports/tenancy/vault-agent-registry-2026-11-12/README.md`
 - `docs/archive/tenancy/claimed-public-names-and-deploy-companion-2026-11-09.md`
 
-**Notes.** 2026-11-12: original delivery fa558353154c875312da984926a4efd83dfcbef6 is joined into local deployment eea9b6cac96d42b48237c00c226394f9bfe37cfb. Native pair d50502bb6126bda2bb0af384569e1d95de114f2f/43cd1e6a85e9b60a5b1b174a840609ce 938169f6 proves renewal, max-TTL reauthentication, no-fallback expiry/outage refusal and explicit recovery; production bytes are identical in delivery. Coordinator verifies all artifact/source digests, 44 actual API observations and 28 joined focused checks. The prior policy union is replaced, not treated as current capacity evidence. Machine secret-id is consumed, reusable and nonexpiring; serving tokens remain bounded. Final combined acceptance is open. Decision vault-one-approle-per-deployment: tenant separation at Vault is not a goal; no service-login or renewal loop is added to core.
+**Notes.** 2026-11-12: original delivery fa558353154c875312da984926a4efd83dfcbef6 is joined into local deployment eea9b6cac96d42b48237c00c226394f9bfe37cfb. Native pair d50502bb6126bda2bb0af384569e1d95de114f2f/43cd1e6a85e9b60a5b1b174a840609ce 938169f6 proves renewal, max-TTL reauthentication, no-fallback expiry/outage refusal and explicit recovery; production bytes are identical in delivery. Coordinator verifies all artifact/source digests, 44 actual API observations and 28 joined focused checks. The prior policy union is replaced, not treated as current capacity evidence. Machine secret-id is consumed, reusable and nonexpiring; serving tokens remain bounded. Final combined acceptance is open. Decision vault-one-approle-per-deployment: tenant separation at Vault is not a goal; no service-login or renewal loop is added to core. 2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: nightscout-deploy (Vault Agent binding, bindings/compose/vault-agent).
 
 ### `DEPLOY-IDP-PROFILE` &mdash; M6c: Authentik identity-provider profile over HTTPS with synthetic people
 
@@ -12067,7 +12068,7 @@ alarm-readiness items, and the seam branch refresh.
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `rag-nightscout-ecosystem-alignment` |
 | branch | `main` |
 | base | `main@2ea470f16` |
@@ -12104,7 +12105,7 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/archive/tenancy/durable-event-delivery-contract-2026-11-06.md`
 - `docs/archive/tenancy/m5-m6-decision-list.md`
 
-**Notes.** 2026-11-12: core9db/deploymentd76/image293 remains locally accepted only at the linked functional receipt scope. Actual complete capacity and production M7 remain UNMEASURED. A refuses image-store identity before startup; B stops at readiness without raw refused rows. C passes readiness and idle phases, then the original module2 observer refuses already credited TIME at its final read boundary. The C record owns exact predicates and partial resource measurements; load/recovery/750/1000 are unrun. Captures, commands, failure states and verified cleanup stay immutable. The separately versioned module3 repair requires positive completed TIME after every earlier observed opportunity; final-only/uncompleted demand and all other safety refusals remain. Existing AFTER bookends are attempted in finally, retaining primary failure. External generation delegates that same helper without changing phase lengths. New instrument/native qualification is distinct from the older source observations, with no relabeling. The two-tenant startup census keeps immediate-post-health connection-budget admission open. A settled-startup witness is functional setup, not its fix. The next matched acquisition remains held for the repaired45-file instrument witness and scoped functional-reuse review. Core/settings-lifecycle changes remain a separate candidate pending one joined application acceptance; they do not silently change the reference image or workload. External-generator source and genuine offline bundle preparation are joined; actual remote installation and transport are unmeasured. Preserve observer- change limits and require a bounded separate smoke before capacity use. No pool/database limits, seed, workload, cadence or oracle are retuned to pass. Maintainer 2026-11-09: benchmark observations first, set limits afterwards; retain useful failed levels and controller/watchdog/independent cleanup.
+**Notes.** 2026-11-12: core9db/deploymentd76/image293 remains locally accepted only at the linked functional receipt scope. Actual complete capacity and production M7 remain UNMEASURED. A refuses image-store identity before startup; B stops at readiness without raw refused rows. C passes readiness and idle phases, then the original module2 observer refuses already credited TIME at its final read boundary. The C record owns exact predicates and partial resource measurements; load/recovery/750/1000 are unrun. Captures, commands, failure states and verified cleanup stay immutable. The separately versioned module3 repair requires positive completed TIME after every earlier observed opportunity; final-only/uncompleted demand and all other safety refusals remain. Existing AFTER bookends are attempted in finally, retaining primary failure. External generation delegates that same helper without changing phase lengths. New instrument/native qualification is distinct from the older source observations, with no relabeling. The two-tenant startup census keeps immediate-post-health connection-budget admission open. A settled-startup witness is functional setup, not its fix. The next matched acquisition remains held for the repaired45-file instrument witness and scoped functional-reuse review. Core/settings-lifecycle changes remain a separate candidate pending one joined application acceptance; they do not silently change the reference image or workload. External-generator source and genuine offline bundle preparation are joined; actual remote installation and transport are unmeasured. Preserve observer- change limits and require a bounded separate smoke before capacity use. No pool/database limits, seed, workload, cadence or oracle are retuned to pass. Maintainer 2026-11-09: benchmark observations first, set limits afterwards; retain useful failed levels and controller/watchdog/independent cleanup. 2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: C5 ladder and the series.
 
 ### `MT-BENCH-CONTRAST` &mdash; M7: contrast the multitenant cohort with existing deployment shapes at equal load
 
@@ -12182,7 +12183,7 @@ alarm-readiness items, and the seam branch refresh.
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/m7-join-20261111` |
 | base | `workspace/multitenant-20261102@ed2ced00c80bd0a6a7d75f834d2c6e2af8c71364` |
@@ -12227,7 +12228,7 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/tenancy/runtime-topology.md`
 - `docs/30-design/tenancy/selectable-endpoints-and-api-scaling-plan.md`
 
-**Notes.** 2026-11-12 startup connection-budget/admission finding remains open at the linked two-tenant census scope. Its settled-startup follow-up cannot stand in for component-load or cold-restart admission proof. 2026-11-12 final application batch: core9db/deploymentd76/image293 is locally accepted after CoreH full/default-browser/enabled-corpus execution, current readiness/clinical/TIME/export, scoped older proof reuse and final prcheck. Actual capacity and production M7 remain unmeasured; the linked receipt claims acceptance only. Earlier failed and unmeasured episodes retain their outcomes. 2026-11-12: source correctness, profile provenance and receipt instruments are active; actual joined scaling is UNMEASURED. The default Vault-server profile cannot substitute for an explicitly selected Agent profile. Current capacity startup/frame/SQL observations do not establish continued evaluator computation; BF-238 repair and the bounded successful-completion oracle precede new capacity runs. Idle safety now separates honest quiet observation from strict native TIME support; native stock/readiness, controlled realtime movement and clinical/TIME criteria now pass at their exact linked source pairs. CoreG passes eight default tiers but its corpus fails one permission- fixture assertion. Core9db fixes only that fixture with reproduced real-CLI red/restored controls; final source acceptance now passes Core H and the reviewed receipt. E/F/G failures retain independent outcome and cleanup scopes. Exact tested-image adoption is required for remote capacity. Component profiles remain distinct from the API-only replica comparison. Post-baseline scale-envelope planning is tracked in docs/30-design/tenancy/runtime- topology.md#scale-envelopes-and-fleet-planning; it adds no gate or prerequisite to current acceptance or the pilot. Maintainer 2026-11-09: the architecture must allow scaling different components horizontally or vertically as planned, without binding. This item is the proof; findings become BF- entries or design changes, not waivers. Read-derived at dc795bd1: realtime protocol current-authority calls occur inside recipient fanout loops. Measure request amplification, latency, outage/recovery and healthy-tenant effects before changing caching or revocation semantics. Realtime horizontal measurement consumes the sharding correctness capability; vertical baselines can run before it. Listener composition and a metrics route are not themselves evidence of capacity or fault tolerance.
+**Notes.** 2026-11-12 startup connection-budget/admission finding remains open at the linked two-tenant census scope. Its settled-startup follow-up cannot stand in for component-load or cold-restart admission proof. 2026-11-12 final application batch: core9db/deploymentd76/image293 is locally accepted after CoreH full/default-browser/enabled-corpus execution, current readiness/clinical/TIME/export, scoped older proof reuse and final prcheck. Actual capacity and production M7 remain unmeasured; the linked receipt claims acceptance only. Earlier failed and unmeasured episodes retain their outcomes. 2026-11-12: source correctness, profile provenance and receipt instruments are active; actual joined scaling is UNMEASURED. The default Vault-server profile cannot substitute for an explicitly selected Agent profile. Current capacity startup/frame/SQL observations do not establish continued evaluator computation; BF-238 repair and the bounded successful-completion oracle precede new capacity runs. Idle safety now separates honest quiet observation from strict native TIME support; native stock/readiness, controlled realtime movement and clinical/TIME criteria now pass at their exact linked source pairs. CoreG passes eight default tiers but its corpus fails one permission- fixture assertion. Core9db fixes only that fixture with reproduced real-CLI red/restored controls; final source acceptance now passes Core H and the reviewed receipt. E/F/G failures retain independent outcome and cleanup scopes. Exact tested-image adoption is required for remote capacity. Component profiles remain distinct from the API-only replica comparison. Post-baseline scale-envelope planning is tracked in docs/30-design/tenancy/runtime- topology.md#scale-envelopes-and-fleet-planning; it adds no gate or prerequisite to current acceptance or the pilot. Maintainer 2026-11-09: the architecture must allow scaling different components horizontally or vertically as planned, without binding. This item is the proof; findings become BF- entries or design changes, not waivers. Read-derived at dc795bd1: realtime protocol current-authority calls occur inside recipient fanout loops. Measure request amplification, latency, outage/recovery and healthy-tenant effects before changing caching or revocation semantics. Realtime horizontal measurement consumes the sharding correctness capability; vertical baselines can run before it. Listener composition and a metrics route are not themselves evidence of capacity or fault tolerance. 2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: C5 ladder and the series.
 
 ### `MT-EVALUATOR-PARTITION` &mdash; M7: evaluator partitioning by member count and ordinal, with a pool-membership table
 
@@ -12319,7 +12320,7 @@ alarm-readiness items, and the seam branch refresh.
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `nightscout-deploy` |
 | branch | `main` |
 | base | `main@75f0f61` |
@@ -12342,7 +12343,7 @@ alarm-readiness items, and the seam branch refresh.
 
 - `docs/30-design/tenancy/deployment-bindings-and-public-names.md`
 
-**Notes.** Deploy roadmap wave 4. 2026-11-10: maintainer allows a Tanka-style Jsonnet binding in parallel with the Compose baseline (decisions.md#tanka-binding- parallel); the trust-probe prerequisite applies to the equivalence claim, not to starting the Jsonnet tree on a local cluster.
+**Notes.** Deploy roadmap wave 4. 2026-11-10: maintainer allows a Tanka-style Jsonnet binding in parallel with the Compose baseline (decisions.md#tanka-binding- parallel); the trust-probe prerequisite applies to the equivalence claim, not to starting the Jsonnet tree on a local cluster. 2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: nightscout-deploy (Kubernetes binding, 687f960 and 8bfd04e).
 
 ### `MT-POOL-PRIMITIVE` &mdash; Shared pool-membership primitive (pool kind, member count, ordinal, ring slice) for evaluator and vcpool
 
@@ -12493,7 +12494,7 @@ alarm-readiness items, and the seam branch refresh.
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `workspace/capacity-fixes-20261111` |
 | base | `workspace/multitenant-20261102@0392acf9` |
@@ -12518,13 +12519,13 @@ alarm-readiness items, and the seam branch refresh.
 - `reports/tenancy/capacity-fixes-2026-11-11/README.md`
 - `reports/tenancy/deploy-capacity-fixes-2026-11-11/README.md`
 
-**Notes.** 2026-11-11: the 3,000-tenant bootstrap was refused by the 1 MiB config cap (decisions.md#tenant-registry). BF-236 cache freshness/current-bound repairs are joined; final acceptance remains open. Core 5517cb6c (MULTITENANT_CONFIG_MAX_BYTES, distinct CONFIG_FILE_* refusals, SOCKET_IPC_NOT_READY and the realtime warm retry NS_TENANT_WARM_RETRY_MS); deploy 4ebd7ef4. Open: deploy load-env.js bound, edge waits on api and realtime only.
+**Notes.** 2026-11-11: the 3,000-tenant bootstrap was refused by the 1 MiB config cap (decisions.md#tenant-registry). BF-236 cache freshness/current-bound repairs are joined; final acceptance remains open. Core 5517cb6c (MULTITENANT_CONFIG_MAX_BYTES, distinct CONFIG_FILE_* refusals, SOCKET_IPC_NOT_READY and the realtime warm retry NS_TENANT_WARM_RETRY_MS); deploy 4ebd7ef4. Open: deploy load-env.js bound, edge waits on api and realtime only. 2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: C5 ladder and the series.
 
 ### `MT-TENANT-REGISTRY` &mdash; Tenant registry in PostgreSQL; provisioning separated from bootstrap and lab priming
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `workspace/tenant-registry-20261111` |
 | base | `workspace/multitenant-20261102@0392acf9` |
@@ -12548,7 +12549,7 @@ alarm-readiness items, and the seam branch refresh.
 - `reports/tenancy/tenant-registry-2026-11-11/README.md`
 - `reports/tenancy/registry-connector-2026-11-12/README.md`
 
-**Notes.** 2026-11-11: decided; start after the quiet-machine capacity window, or run without heavy suites during it. Step (a) at f5c4c0c3 (8 commits): registry, cached resolver, provisioning library, admin /v1/tenants and `nightscout admin provision`, api/tenant-admin/admin/evaluator in registry mode, isolation tests, docs. Before the join: resolve loader conflicts with MT-CAPACITY-FIXES; gaps before default listed in the record.
+**Notes.** 2026-11-11: decided; start after the quiet-machine capacity window, or run without heavy suites during it. Step (a) at f5c4c0c3 (8 commits): registry, cached resolver, provisioning library, admin /v1/tenants and `nightscout admin provision`, api/tenant-admin/admin/evaluator in registry mode, isolation tests, docs. Before the join: resolve loader conflicts with MT-CAPACITY-FIXES; gaps before default listed in the record. 2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: C5 ladder and the series (lib/tenant-registry).
 
 ### `MT-TENANT-LIVE-ADD` &mdash; Running evaluator and realtime pick up newly provisioned tenants without a restart
 
@@ -12612,7 +12613,7 @@ alarm-readiness items, and the seam branch refresh.
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `codex/m7-join-20261111` |
 | base | `workspace/capacity-fixes-20261111@5c60aec669362b032a10d6dd7ac368e9c61e8003` |
@@ -12638,7 +12639,7 @@ alarm-readiness items, and the seam branch refresh.
 - `reports/tenancy/operation-lifetime-2026-11-12/report.md`
 - `reports/tenancy/m7-core-acceptance-2026-11-12/first-unit-campaign/README.md`
 
-**Notes.** 2026-11-12: joined permission snapshot/audit, actual API authority, bounded lifetime sessions and positive Ed25519 proof reuse. Fresh key, claims and DB authority checks remain mandatory; legacy DATA retains Vault verification. Broader decision caching/cross-socket sharing deferred pending measured residual cost and a compatible freshness/issuance contract (authorize-cost- first). Research continues; no joined capacity gain or whole milestone closure claimed.
+**Notes.** 2026-11-12: joined permission snapshot/audit, actual API authority, bounded lifetime sessions and positive Ed25519 proof reuse. Fresh key, claims and DB authority checks remain mandatory; legacy DATA retains Vault verification. Broader decision caching/cross-socket sharing deferred pending measured residual cost and a compatible freshness/issuance contract (authorize-cost- first). Research continues; no joined capacity gain or whole milestone closure claimed. 2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: C2(6) stated limit (no authorization cache); bench evidence tools/mt-bench/authz-cost/.
 
 ### `MT-EVAL-COST` &mdash; Evaluator per-evaluation cost: no per-cycle copies, dates parsed once, kept working set, in-process view reads with total order
 
@@ -12730,7 +12731,7 @@ alarm-readiness items, and the seam branch refresh.
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/lmove-cred-20261127` |
 | base | `claude/lean-join-20261126@57ce4490f` |
@@ -12753,13 +12754,13 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md`
 - `docs/30-design/tenancy/multitenancy-decisions.md`
 
-**Notes.** 2026-11-27: fixed on branch claude/lmove-cred-20261127 (79eb45131..45c83ce9d, not pushed); its gate is green in the lane (tests/legacy-move-credential- import.integration.test.js, red before green, reproduced in lane containers). Awaits the legacy-move integration join. Decision legacy-move-credentials (2026-11-27). Lane brief: local artifacts/handoffs/BRIEF-legacy-move- lanes-20261127.md, lane LM-C.
+**Notes.** 2026-11-27: fixed on branch claude/lmove-cred-20261127 (79eb45131..45c83ce9d, not pushed); its gate is green in the lane (tests/legacy-move-credential- import.integration.test.js, red before green, reproduced in lane containers). Awaits the legacy-move integration join. Decision legacy-move-credentials (2026-11-27). Lane brief: local artifacts/handoffs/BRIEF-legacy-move- lanes-20261127.md, lane LM-C. 2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: #8994 (lib/legacy-move, cut- plan bundle 6).
 
 ### `LMOVE-CONTROLLER` &mdash; Legacy move: per-tenant migration record and controller verbs over internal HTTP, with a thin CLI
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/lmove-controller-20261127` |
 | base | `claude/lean-join-20261126@57ce4490f` |
@@ -12781,13 +12782,13 @@ alarm-readiness items, and the seam branch refresh.
 
 - `docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md`
 
-**Notes.** 2026-11-27 later: superseded in design by roadmap 4.10. LM-K2 (claude/lmove- steps-20261127 @ 27691bd69, on the join b7b7c3123) makes the steps independent with a runbook; its follow-up adds the connector subject, the flip order, generation advance in load and status --tsv. 2026-11-27: fixed on branch claude/lmove-controller-20261127 (c2e68c78f..202285a62, not pushed); its gate is green in the lane (the legacy-move controller tests (R1b-R5), red before green, reproduced in lane containers). Awaits the legacy-move integration join. Owns the record schema, the one interface shared by the other legacy move lanes. Lane brief: local artifacts/handoffs/BRIEF-legacy-move- lanes-20261127.md, lane LM-K.
+**Notes.** 2026-11-27 later: superseded in design by roadmap 4.10. LM-K2 (claude/lmove- steps-20261127 @ 27691bd69, on the join b7b7c3123) makes the steps independent with a runbook; its follow-up adds the connector subject, the flip order, generation advance in load and status --tsv. 2026-11-27: fixed on branch claude/lmove-controller-20261127 (c2e68c78f..202285a62, not pushed); its gate is green in the lane (the legacy-move controller tests (R1b-R5), red before green, reproduced in lane containers). Awaits the legacy-move integration join. Owns the record schema, the one interface shared by the other legacy move lanes. Lane brief: local artifacts/handoffs/BRIEF-legacy-move- lanes-20261127.md, lane LM-K. 2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: #8994 (lib/legacy-move, cut- plan bundle 6).
 
 ### `LMOVE-COMPARATOR` &mdash; Legacy move: read-only comparator of two Nightscout sites, with a repair verb
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/lmove-compare-20261127` |
 | base | `claude/lean-join-20261126@57ce4490f` |
@@ -12810,13 +12811,13 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md`
 - `docs/40-migration/mongodb-to-postgres-hosted-2026-09-15.md`
 
-**Notes.** 2026-11-27 later: LM-K2 makes the comparator never compare delivery settings (5e568127a) and, in its follow-up, count null carbs/insulin from REST as absent. 2026-11-27: fixed on branch claude/lmove-compare-20261127 (57ce4490f..67b6f5575, not pushed); its gate is green in the lane (tests/legacy-move-comparator{,.integration}.test.js, red before green, reproduced in lane containers). Awaits the legacy-move integration join. Lane brief: local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-D.
+**Notes.** 2026-11-27 later: LM-K2 makes the comparator never compare delivery settings (5e568127a) and, in its follow-up, count null carbs/insulin from REST as absent. 2026-11-27: fixed on branch claude/lmove-compare-20261127 (57ce4490f..67b6f5575, not pushed); its gate is green in the lane (tests/legacy-move-comparator{,.integration}.test.js, red before green, reproduced in lane containers). Awaits the legacy-move integration join. Lane brief: local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-D. 2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: #8994 (lib/legacy-move, cut-plan bundle 6).
 
 ### `LMOVE-EDGE-REF` &mdash; Legacy move: route contract and a reference edge adapter in nightscout-deploy
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `nightscout-deploy` |
 | branch | `claude/lmove-edge-20261127` |
 | base | `main@56dddb0` |
@@ -12838,13 +12839,13 @@ alarm-readiness items, and the seam branch refresh.
 
 - `docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md`
 
-**Notes.** 2026-11-27: fixed on branch claude/lmove-edge-20261127 (56dddb0..d82a1f2, not pushed); its gate is green in the lane (edge/route-edge tests, red before green, reproduced in lane containers). Awaits the legacy-move integration join. Provider-specific adapters are private and outside this queue. Lane brief: local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-E.
+**Notes.** 2026-11-27: fixed on branch claude/lmove-edge-20261127 (56dddb0..d82a1f2, not pushed); its gate is green in the lane (edge/route-edge tests, red before green, reproduced in lane containers). Awaits the legacy-move integration join. Provider-specific adapters are private and outside this queue. Lane brief: local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-E. 2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: nightscout-deploy edge/.
 
 ### `LMOVE-SETTINGS` &mdash; Legacy move: carry a site's settings, clinical at enroll and notification delivery at the flip
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/lmove-settings-20261127` |
 | base | `claude/lean-join-20261126@57ce4490f` |
@@ -12866,13 +12867,13 @@ alarm-readiness items, and the seam branch refresh.
 
 - `docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md`
 
-**Notes.** 2026-11-27: fixed on branch claude/lmove-settings-20261127 (2dff93a55..1f6a64004, not pushed); its gate is green in the lane (tests/legacy-move-settings.integration.test.js, red before green, reproduced in lane containers). Awaits the legacy-move integration join. Report-first: settings with no multitenant home come back as maintainer decisions. Overlaps MT-TENANT-EXTENDED-SETTINGS. Lane brief: local artifacts/handoffs/BRIEF- legacy-move-lanes-20261127.md, lane LM-S.
+**Notes.** 2026-11-27: fixed on branch claude/lmove-settings-20261127 (2dff93a55..1f6a64004, not pushed); its gate is green in the lane (tests/legacy-move-settings.integration.test.js, red before green, reproduced in lane containers). Awaits the legacy-move integration join. Report-first: settings with no multitenant home come back as maintainer decisions. Overlaps MT-TENANT-EXTENDED-SETTINGS. Lane brief: local artifacts/handoffs/BRIEF- legacy-move-lanes-20261127.md, lane LM-S. 2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: #8994 (lib/legacy- move, cut-plan bundle 6).
 
 ### `LMOVE-VENDOR-SOURCES` &mdash; Legacy move: the connector pool admits nightscout-connect's vendor sources (Share, LibreLinkUp, CareLink, Glooko)
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/lmove-vendor-20261127` |
 | base | `claude/lean-join-20261126@57ce4490f` |
@@ -12894,7 +12895,7 @@ alarm-readiness items, and the seam branch refresh.
 
 - `docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.md`
 
-**Notes.** 2026-11-27 later: pacing and outcome telemetry a8810843b; LM-K2 (27691bd69) runs the vendor source named in the tenant environment, so delivery-on starts polling. 2026-11-27: fixed on branch claude/lmove-vendor-20261127 (57ce4490f..91e3d9c2e, not pushed); its gate is green in the lane (tests/tenant-connector-vendor.test.js, red before green, reproduced in lane containers). Awaits the legacy-move integration join. Critical path for the legacy move: many sites use vendor connectors (maintainer, 2026-11-27). Lane brief: local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-V.
+**Notes.** 2026-11-27 later: pacing and outcome telemetry a8810843b; LM-K2 (27691bd69) runs the vendor source named in the tenant environment, so delivery-on starts polling. 2026-11-27: fixed on branch claude/lmove-vendor-20261127 (57ce4490f..91e3d9c2e, not pushed); its gate is green in the lane (tests/tenant-connector-vendor.test.js, red before green, reproduced in lane containers). Awaits the legacy-move integration join. Critical path for the legacy move: many sites use vendor connectors (maintainer, 2026-11-27). Lane brief: local artifacts/handoffs/BRIEF-legacy-move-lanes-20261127.md, lane LM-V. 2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: #8994 (lib/legacy-move, cut-plan bundle 6).
 
 ### `MT-R4-SCAN-COUNTER` &mdash; Round 4: count every ruled fallback scan on the multitenant serving path, by reason
 
@@ -13014,7 +13015,7 @@ alarm-readiness items, and the seam branch refresh.
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `closed` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/round4-evaluator-memory-20261129` |
 | base | `claude/round3-phase2-20261128@38be3da67e4ab9294c3813b9a13b876c3cf5685a` |
@@ -13036,7 +13037,7 @@ alarm-readiness items, and the seam branch refresh.
 
 - `docs/30-design/tenancy/multitenancy-decisions.md`
 
-**Notes.** Status 2026-11-29: C1 built on claude/round4-evaluator-memory-20261129 33080ae25 (lane EV4, local, not pushed); it now needs rework under realtime- window-read-ordered (contracts C2(2), C8(1)): the frame leaves the stored output and the digest in EV4 phase B, landing with MT-R4-RT-WINDOW. evaluator- memory-round4 (maintainer, 2026-11-29). Lane EV4, local BRIEF-EV4-evaluator- memory-20261129.md; basis EM section 4 C1 (read-derived, 0.3-0.5 MiB per resident).
+**Notes.** Status 2026-11-29: C1 built on claude/round4-evaluator-memory-20261129 33080ae25 (lane EV4, local, not pushed); it now needs rework under realtime- window-read-ordered (contracts C2(2), C8(1)): the frame leaves the stored output and the digest in EV4 phase B, landing with MT-R4-RT-WINDOW. evaluator- memory-round4 (maintainer, 2026-11-29). Lane EV4, local BRIEF-EV4-evaluator- memory-20261129.md; basis EM section 4 C1 (read-derived, 0.3-0.5 MiB per resident). 2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: C8(1).
 
 ### `MT-R4-EV-DS-COPY` &mdash; Round 4 (C2): one copy of each device status in the evaluator's resident window
 
@@ -13607,15 +13608,46 @@ alarm-readiness items, and the seam branch refresh.
 
 **Gates.**
 
+- `[unit]` `tools/queue/gates/bfq262-serve-ui.sh 5a57584e4`
+  - `npx mocha tests/serve-ui.test.js -g "BF-262"` on a git archive of the fix commit, own npm ci, dead Mongo port: the four BF-262 tests (THEME immersive/reserved/2014 and PALETTE high-contrast render as a single site does, settings read afresh per page, 503 when unreadable, retired `theme` refused) pass
 - `[static]` `git -C externals/cgm-remote-monitor-official cat-file -e 5a57584e4:migrations/postgres/0009_ui_display_settings.sql`
   - the fix commit carries the forward migration 0009 (red on the folded base 7b080310d, which has no 0009)
-- **NO GATE** &mdash; The instrument is the ui role test rendering `/` for tenants whose THEME is immersive, reserved and 2014 and whose PALETTE is high-contrast, comparing the <html> class and viewport with a single site's render (tests/serve-ui.test.js "BF-262"; red on 3f66c984d, 19 passing on the fix). Run in the lane's own containers; outputs stay outside Git.
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-17: filed from lane STOCK-SERVING-CORE's reading (ui moved into core at f68a48aff); reproduced at the template level. Open question for the fix lane: where the ui reads a tenant's THEME, PALETTE and READINGS (the api's status settings path or the tenant settings store), without giving the ui more database access than it has. 2026-12-17: maintainer asked for the fix now; lane UI-DISPLAY-SETTINGS dispatched (local brief BRIEF-UI-DISPLAY- SETTINGS-20261218.md); the prepaid shake-out folds it in if complete before its build. 2026-12-17: fixed on claude/ui-display-settings-20261218 296c71218 (local HANDOFF-UI-DISPLAY-SETTINGS-20261218.md). Migration 0009 (two column grants to nightscout_ui) is the forward-only migration C3(7) requires for a measured correctness defect after the freeze. Remaining: merge into the stack and the prepaid shake-out. 2026-12-18: the unpushed stack was folded so version 1 of the ui config never enters core (local HANDOFF- UI-V1-FOLD-20261218.md): BF-262 is now 5a57584e4 on claude/ui-display- settings-fold-20261218, on the folded merge 7b080310d; 296c71218 and the retire branch d1de2c2ce are superseded, not to be pushed.
+**Notes.** 2026-12-17: filed from lane STOCK-SERVING-CORE's reading (ui moved into core at f68a48aff); reproduced at the template level. Open question for the fix lane: where the ui reads a tenant's THEME, PALETTE and READINGS (the api's status settings path or the tenant settings store), without giving the ui more database access than it has. 2026-12-17: maintainer asked for the fix now; lane UI-DISPLAY-SETTINGS dispatched (local brief BRIEF-UI-DISPLAY- SETTINGS-20261218.md); the prepaid shake-out folds it in if complete before its build. 2026-12-17: fixed on claude/ui-display-settings-20261218 296c71218 (local HANDOFF-UI-DISPLAY-SETTINGS-20261218.md). Migration 0009 (two column grants to nightscout_ui) is the forward-only migration C3(7) requires for a measured correctness defect after the freeze. Remaining: merge into the stack and the prepaid shake-out. 2026-12-18: the unpushed stack was folded so version 1 of the ui config never enters core (local HANDOFF- UI-V1-FOLD-20261218.md): BF-262 is now 5a57584e4 on claude/ui-display- settings-fold-20261218, on the folded merge 7b080310d; 296c71218 and the retire branch d1de2c2ce are superseded, not to be pushed. 2026-12-18 (maintainer ruling B3): the instrument is now a runnable gate, tools/queue/gates/bfq262-serve-ui.sh; control = the fix's test file on base code 7b080310d (4 failing); the existence check is kept as the second gate.
+
+### `PR-MT-DELIVERY` &mdash; PR-MT delivery - the multitenant pull request #8994 from stock-image serving to merge
+
+| | |
+|---|---|
+| state (claimed) | `in-progress` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/cut-pr-mt-20261217` |
+| base | `official/dev` |
+| worktree | `-` |
+| semver | `n/a` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+
+**Blast radius.** The cut-plan series (docs/30-design/tenancy/cut-plan.md): PR-MT carries the multitenant roles, the storage and registry libraries and lib/legacy-move; operators of a single site see nothing.
+
+**What an operator sees.** _Nothing. No operator-visible change._
+
+**Why `n/a`.** unreleased multitenant preview
+
+**Gates.**
+
+- **NO GATE** &mdash; The remaining steps are measured by campaigns whose raw output stays outside Git (AGENTS.md), and the branch is not on official yet, so no command here can fail on the delivery as a whole. Each step's evidence is an execution-log row and a local handoff (see notes). The pushed-branch and merged facts are read from `git ls-remote official` by the maintainer at push and merge time.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/execution-log.md`
+- `docs/30-design/tenancy/cut-plan.md`
+
+**Notes.** 2026-12-18 (maintainer ruling B2, replaces per-lane items; umbrella only). Branch head at filing: official/claude/cut-pr-mt-20261217 5a57584e4 (git rev- parse, 2026-12-18). Remaining steps, in order: (1) STOCK-SERVING: the core branch is to be pushed by the maintainer; the deploy binding is done and the kind C5(1) run PASSed (execution log 9627828b8c); local HANDOFF-STOCK-SERVING- CORE-20261218.md, HANDOFF-STOCK-SERVING-DEPLOY-20261218.md, HANDOFF-STOCK- SERVING-SHAKEOUT-20261218.md. (2) the prepaid 200-tenant shake-out on the stock image. (3) the paid 3k confirm on the stock image, $15 ceiling. (4) the series soak, REQUAL-SERIES phase C (local HANDOFF-REQUAL-SERIES-20261217.md). (5) the parity tests branch claude/mt-parity-tests-20261218 6ffd34946, to be pushed (on #8994). (6) merge of #8994. Local handoffs are in /mnt/data/nightscout-workspace/artifacts/handoffs/. Status words: nothing here is merged until the maintainer merges; never released with this item.
 
 ---
 

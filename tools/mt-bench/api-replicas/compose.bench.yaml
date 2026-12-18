@@ -1,0 +1,7 @@
+# api replicas bench overlay (tools/mt-bench/api-replicas): PostgreSQL loads pg_stat_statements, and
+# max_connections is raised for R api replicas, each with its own pools (RP_PG_MAX_CONNECTIONS,
+# default 300; the reference default is 100). Serving images unchanged.
+services:
+  postgres:
+    command: [postgres, -c, shared_preload_libraries=pg_stat_statements, -c, pg_stat_statements.track=top,
+              -c, "max_connections=${RP_PG_MAX_CONNECTIONS:-300}", -c, track_io_timing=on]
