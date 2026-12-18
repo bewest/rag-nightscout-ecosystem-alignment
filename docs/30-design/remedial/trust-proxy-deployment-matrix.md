@@ -334,8 +334,9 @@ collapse.
 
 **The client header's own condition.** `TRUST_PROXY_CLIENT_HEADER` is safe only where the platform
 *overwrites* the header on every request. A platform that passes a caller's copy through lets callers
-choose their address. It is refused at startup with `TRUST_PROXY` unset, because the legacy mode trusts
-every peer. Each platform row names the header only after a one-request check: send a forged header and
+choose their address. With `TRUST_PROXY` unset, setting the header implies `private`, so the legacy mode, which
+trusts every peer, is never used with it (maintainer, 2026-12-18). With `false` or an invalid name it is ignored
+with a warning, and Nightscout still starts. Each platform row names the header only after a one-request check: send a forged header and
 see that it is replaced.
 
 **Decisions (maintainer, 2026-12-18).** One keyword, `private`; no `internal` synonym. Multitenant roles
