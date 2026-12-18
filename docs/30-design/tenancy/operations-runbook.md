@@ -208,16 +208,20 @@ Basis: [roadmap sections 4.6, 4.7 and 4.10](legacy-migration-roadmap-2026-11-27.
 [switchover-duplicate-not-missing](decisions-in-force.md#switchover-duplicate-not-missing). Each step is one
 idempotent call on one tenant, `nightscout admin migrate <step>`, that prints its receipt as one JSON line and exits
 non-zero when refused; ordering is this page's job. Three controls stay independent: the tenant's activity
-(active, paused, suspended) belongs to the operator and is carried over, never toggled, by a switch; the legacy
+(active, paused, suspended) belongs to the operator and no migration step sets or changes it; the legacy
 worker (its Deployment replicas) belongs to the provider; the route (hostname to backend) belongs to the edge.
 
-**Shadow.** `enroll` (provision, import credentials and clinical settings, carry the activity state), `load` (bulk
+**Shadow.** `enroll` (provision, import credentials and clinical settings; the tenant starts active), `load` (bulk
 history), `follow-on` (the tenant's `vcpool` connector pulls the legacy site). Clients stay on the legacy route, so
 only the connector and the comparator reach the shadow tenant, on the internal address. A load whose receipt is not
 `ok:true` blocks `delivery-on` and `route-multitenant` ([wave1-clean-sources-only](multitenancy-decisions.md#wave1-clean-sources-only));
-fix the listed refusals and load again. Staff-picked sites go first, then waves.
+fix the listed refusals and load again. Staff-picked sites go first, then waves. A site the provider had stopped
+(for example for billing) is suspended through the admin API before `route-multitenant`, like any tenant; the
+route keeps clients on the legacy site until then.
 
-**Flip.** The clean period is a setting, default 24 hours; a red comparison or an unhealthy component restarts it.
+**Flip.** Wait for a few hours of clean comparisons before step 1. This is the operator's step, not a setting the
+software enforces; a red comparison or an unhealthy component starts the wait again. Step 1's comparison is the
+check that blocks a bad switch.
 1. `compare`, which must be clean, with alarm states matching and follower lag low.
 2. `delivery-on`. The multitenant side is now active; nothing is routed to it yet.
 3. `route-multitenant`, then check that the hostname answers from multitenant.
