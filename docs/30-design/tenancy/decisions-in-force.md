@@ -8,7 +8,7 @@ Since 2026-11-29 the decisions are held as eight [component contracts](contracts
 
 - [C1 device-status stream](contracts.md#c1-devicestatus-stream) — the two-tier hot and sealed device-status layout, its identity and day bounds.
 - [C2 evaluator output and realtime delivery](contracts.md#c2-evaluator-realtime) — the api as sole writer, the evaluator's checkpoint, realtime built from a window read, alarm idempotence.
-- [C3 storage catalogue invariants](contracts.md#c3-storage-catalogue) — one layout per collection, leakproof lookups, the per-round schema freeze, machinery admission.
+- [C3 storage catalogue invariants](contracts.md#c3-storage-catalogue) — one layout per collection, leakproof lookups, machinery admission, the squashed baseline and forward-only migrations (C3(7)).
 - [C4 record identity and the write contract](contracts.md#c4-record-identity-writes) — identifiers, resend and duplicate rules, normalization, chunked batch writes, the write clock.
 - [C5 capacity, latency and sizing](contracts.md#c5-capacity-latency) — the product-property gates, latency as a reported signal, K sizing, readiness and benchmark cases.
 - [C6 tenancy security and isolation](contracts.md#c6-isolation) — roles, RLS bindings, definer lookups, restore under a generation fence.
