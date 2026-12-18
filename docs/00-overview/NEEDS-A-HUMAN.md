@@ -67,6 +67,13 @@ The multitenant series (#8989, #8991, #8992, #8993, #8994) merged to `dev` on 20
 2. Update the private release plan §3 and §4 (they still place PR-D and multitenant later).
 3. Close #8898 (the pile) with links to the five PRs and the equivalence record ([C7(12)](../30-design/tenancy/contracts.md#c7-round-process)); a draft comment is in the local handoffs.
 
+Multitenant design questions left after the merge, one topic each (full questions in the
+[decisions in force](../30-design/tenancy/decisions-in-force.md#open-design-questions-2026-12-18)):
+
+- **Q-DI-1:** should a single site's API v3 search with no sort order by date first, as multitenant does? ([question](../30-design/tenancy/decisions-in-force.md#q-single-site-v3-default-order))
+- **Q-DI-2:** ratify the legacy-move route contract (roadmap §4.5), or keep it proposed? ([question](../30-design/tenancy/decisions-in-force.md#q-legacy-route-contract))
+- **Q-DI-3:** for a 24 h C5(1) verdict on the merged tree, rerun the paid soak (about $52–55) or carry the limit for alpha/beta? ([question](../30-design/tenancy/decisions-in-force.md#q-soak-verdict))
+
 For the series' measurements, see the
 [execution log](../30-design/tenancy/execution-log.md). Adopted choices are indexed in the
 [decisions in force](../30-design/tenancy/decisions-in-force.md).

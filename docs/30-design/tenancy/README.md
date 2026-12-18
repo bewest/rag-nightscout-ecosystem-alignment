@@ -1,6 +1,8 @@
 # Tenancy: what to read and maintain
 
-*Living contributor and operator index. Architecture and planning references checked against the [component contracts](contracts.md), 2026-11-30.*
+*Living contributor and operator index. Architecture and planning references checked against the [component contracts](contracts.md), 2026-11-30; release status checked 2026-12-18.*
+
+**Release status (2026-12-18).** The multitenant roles are **merged** to `official/dev` at `8921ebaa2` (#8989, #8991–#8994) and ship in 16.0.0 as **alpha/beta**. A single site changes only as the [cut plan §6](cut-plan.md#6-changes-a-single-site-notices) lists. Schema changes are forward-only from this merge ([C3(7)](contracts.md#c3-storage-catalogue)). [What ships and how it is labelled](single-and-multitenant-architecture.md#what-ships-in-1600) · [open design questions](decisions-in-force.md#open-design-questions-2026-12-18)
 
 Start with the [runtime topology](runtime-topology.md). Follow one accepted upload to the evaluator and its followers, then see how changing replica counts affects delivery. For table ownership and restore boundaries, see the [database diagrams](../../../site/pages/multitenant-database-design.html) and [SQL guide](sql-and-migration-architecture.md).
 
@@ -18,10 +20,11 @@ The [component contracts](contracts.md) own the rules in force. Use the [decisio
 
 | Document | Owns |
 |---|---|
+| [Decisions in force](decisions-in-force.md) | The index of rules outside the contracts, and the [open design questions after the 16.0.0 merge](decisions-in-force.md#open-design-questions-2026-12-18). |
 | [Tenancy decisions](multitenancy-decisions.md#1-decisions) | Decision history with the original evidence and supersessions. |
 | [Exit ratification, 2026-12-14](exit-ratification-2026-12-14.md) | The E6 packet the maintainer ratified on 2026-12-15: each open item closed or deferred, with the PR's stated limits. |
 | [Stock image boundary, 2026-12-18](stock-image-boundary-question-2026-12-18.md) | The question, trade-off and measurements behind option A, now [C7(12) serving image](contracts.md#c7-12-serving-image). |
-| [Cut plan](cut-plan.md) | The PR series from the pile to `official/dev`: inventory, slices, decisions M-1..M-9, and the series as opened. |
+| [Cut plan](cut-plan.md) | The PR series from the pile to `official/dev`: inventory, slices, decisions M-1..M-9, and the series as opened and merged (2026-12-18, `8921ebaa2`). |
 | [Owner authority](owner-authority.md) | Owner, root (`API_SECRET`) and admin-tool authority, the headless owner surface and configuration reads, token verification, shared optional OIDC and management lifetimes. |
 | [Write contract §9](write-contract-spec-2026-10-07.md#9-current-shared-intent-and-backend-capabilities-2026-11-05) | November 5 write-intent reference and its earlier baseline. |
 | [Storage seam §11](nightscout-storage-seam-interface-2026-09-14.md#11-current-admitted-ports-and-independent-scopes-2026-11-05) | November 5 port inventory and its earlier seam census. |

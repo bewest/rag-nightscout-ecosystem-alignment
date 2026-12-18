@@ -110,7 +110,7 @@ credential import is one trusted step with a gate that can fail: an access token
 authenticates on the migrated tenant as the same subject with the same permissions. Red controls are
 a changed subject id and a changed root secret.
 
-**Built 2026-11-27 (lane LM-C, core `claude/lmove-cred-20261127` @ `79eb45131`, not merged):**
+**Built 2026-11-27 (lane LM-C, core `claude/lmove-cred-20261127` @ `79eb45131`; that commit is not an ancestor of `official/dev`, but the import it built is merged in recut form at `8921ebaa2`: `lib/tenant-registry/rest.js:198`, `tests/legacy-move-credential-import.integration.test.js`):**
 `POST /v1/tenants/{id}/credential-import`, one transaction, rerun-safe.
 - **Reproduced on PostgreSQL 16.15 with the real api role:** tokens derived by the shipping code
   authenticate as the same subject with the same permissions through the token exchange, the `?token=`
@@ -321,7 +321,7 @@ empty in registry mode reproduced) found the following:
   cohort by filtering on them. Tenants whose needs are not yet served wait in the list.
 - **The migration list is a query.** It is generated from the provider's active tenant configuration,
   so it contains only active sites. No enroll check is needed.
-- **Default alarms (proposed).** A default multitenant tenant has neither `ar2` nor `simplealarms`
+- **Default alarms (resolved 2026-12-18 by [per-tenant-environment](decisions-in-force.md#per-tenant-environment): alarm parity).** A default multitenant tenant has neither `ar2` nor `simplealarms`
   enabled, so it raises no BG high or low alarm. A single site derives one from `ALARM_TYPES`
   (`lib/settings.js:247-275`: `simple` when a threshold is set, else `predict`). The gap comes from
   multitenant not running the single-site parser. The per-tenant environment closes it, and its gate
@@ -471,7 +471,7 @@ nightscout-deploy, for labs and small operators. A provider replaces it with an 
 front end: an nginx upstream lookup, a backend-selection service or a Kubernetes Service. The
 contract, its tests and the reference are public. Provider-specific adapters are not.
 
-Properties the contract must keep (proposed):
+Properties the contract must keep (proposed; ratification is [Q-DI-2](decisions-in-force.md#q-legacy-route-contract)):
 
 - **Per-hostname, atomic:** a flip changes one tenant and never touches another tenant's route.
 - **Sockets:** existing socket.io connections to the old side are closed at the flip, so clients
@@ -559,9 +559,9 @@ Asked 2026-11-27.
 | # | question | answer |
 |---|---|---|
 | 1 | Carry the root secret, subject ids and roles unchanged? | **Yes**, [legacy-move-credentials](multitenancy-decisions.md#legacy-move-credentials) |
-| 2 | Loader source? | **Open.** A provider can grant a cluster-wide role, per-tenant database credentials or REST. Section 4.1 proposes all three as adapters behind one producer interface, with per-tenant credentials as the default |
-| 3 | Rollback mechanism? | **Open.** It must be easy to operate and build confidence, and reverse sync and export replay are both acceptable. Section 4.3 proposes reverse follow as the rollback and export replay as its repair |
-| 4 | Who owns the per-tenant route? | **Open, under research.** It depends on how a provider's existing edge selects a tenant's backend. Section 4.5 proposes a contract with a simple reference implementation in nightscout-deploy, which a provider can replace with its own layers behind the same facade. Provider-specific findings stay in local handoffs, outside this public repository |
+| 2 | Loader source? | **Resolved 2026-11-27** by [legacy-move-archive-contract](multitenancy-decisions.md#legacy-move-archive-contract) (a portable per-tenant archive; the REST adapter retired). *Asked as:* a provider can grant a cluster-wide role, per-tenant database credentials or REST. Section 4.1 proposes all three as adapters behind one producer interface, with per-tenant credentials as the default |
+| 3 | Rollback mechanism? | **Resolved 2026-11-27** by section 4.6 (one catch-up, then route back; no continuous reverse follow), ordered by [switchover-duplicate-not-missing](decisions-in-force.md#switchover-duplicate-not-missing) (2026-12-18). *Asked as:* it must be easy to operate and build confidence, and reverse sync and export replay are both acceptable. Section 4.3 proposes reverse follow as the rollback and export replay as its repair |
+| 4 | Who owns the per-tenant route? | **The controller's route step is merged; the adapter properties of section 4.5 await ratification** ([Q-DI-2](decisions-in-force.md#q-legacy-route-contract), 2026-12-18). *Asked as:* it depends on how a provider's existing edge selects a tenant's backend. Section 4.5 proposes a contract with a simple reference implementation in nightscout-deploy, which a provider can replace with its own layers behind the same facade. Provider-specific findings stay in local handoffs, outside this public repository |
 
 Next questions, one at a time, after the routing research:
 

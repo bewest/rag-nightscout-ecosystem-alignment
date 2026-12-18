@@ -31,7 +31,7 @@ How to read it:
   per tenant (§3), because each pod caches a service for every tenant it meets and the edge sends every tenant to every
   pod. Planned per pod: 393 MiB (1k), 689 (3k), 985 (5k), 1,725 (10k), 3,205 (20k); it was a fixed 1,011 MiB working
   set and 1,408 Mi request (as authored in the runs). The deploy request now follows the same line (branch
-  `claude/api-memory-sizing-20261205`, not merged). Node counts are unchanged from 1k to 10k; 20k needs one more node.
+  `claude/api-memory-sizing-20261205`, in nightscout-deploy `main` at `3b11335`, read 2026-12-18). Node counts are unchanged from 1k to 10k; 20k needs one more node.
   The 20k row is also above core's api tenant cache cap (10,000 per pod, `NS_POOL_API_TENANT_CACHE_MAX`): at the
   default the cache evicts and rebuilds instead of growing, so that row assumes the cap is raised (**R**).
 - **Load per tenant** is the runs' nominal mix, taken at its highest across the three points (**M**): 11.8 writes/s and

@@ -190,7 +190,7 @@ UNMEASURED by a harness limit, and the 10,000-tenant figure comes from a reconst
 
 ## Migration-rule transition
 
-Migrations are forward-only. The baseline is `migrations/postgres/0001`–`0008`; every later schema change is the next numbered plain SQL migration, tested from the previous catalogue, and nothing is changed in place. The migration Job runs the stock core image (`nightscout migrate up`), and the roles' schema check runs before serving. The legacy history loader defaults to the stock image's in-process `nightscout load` under the migration login ([C7(12) serving image](contracts.md#c7-12-serving-image)). The November 23 source reading and transition proposal are [retained with their original assumptions](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/454705a16c/docs/30-design/tenancy/operations-runbook.md#migration-rule-transition). [C3(7–8)](contracts.md#c3-storage-catalogue) · [Deployment and startup decisions](decisions-in-force.md#platformapplication-boundary-startup-and-simplification)
+Migrations are forward-only. The baseline is `migrations/postgres/0001`–`0008`; every later schema change is the next numbered plain SQL migration, tested from the previous catalogue, and nothing is changed in place. `official/dev` `8921ebaa2` holds `0001`–`0010`, and the next change is `0011`. The forward-only rule applies to multitenant PostgreSQL only: going back to an older release means restoring a backup taken before the upgrade. The migration Job runs the stock core image (`nightscout migrate up`), and the roles' schema check runs before serving. The legacy history loader defaults to the stock image's in-process `nightscout load` under the migration login ([C7(12) serving image](contracts.md#c7-12-serving-image)). The November 23 source reading and transition proposal are [retained with their original assumptions](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/454705a16c/docs/30-design/tenancy/operations-runbook.md#migration-rule-transition). [C3(7–8)](contracts.md#c3-storage-catalogue) · [Deployment and startup decisions](decisions-in-force.md#platformapplication-boundary-startup-and-simplification)
 
 Read-derived operational steps for the deployment:
 
@@ -219,7 +219,7 @@ fix the listed refusals and load again. Staff-picked sites go first, then waves.
 (for example for billing) is suspended by the operator before `route-multitenant`, like any tenant:
 `nightscout admin suspend --id <tenant>` (admin API `POST /v1/tenants/{id}/activity/suspend`); the route keeps
 clients on the legacy site until then. A suspended tenant's reads and uploads are refused with 423; owners cannot
-lift a suspension, and nothing lifts the suspension of a confirmed deletion. (Fixed on #8994 at `a3a130d11`, not merged.)
+lift a suspension, and nothing lifts the suspension of a confirmed deletion. (Merged: `a3a130d11` is in `official/dev` `8921ebaa2`.)
 
 **Flip.** Wait for a few hours of clean comparisons before step 1. This is the operator's step, not a setting the
 software enforces; a red comparison or an unhealthy component starts the wait again. Step 1's comparison is the

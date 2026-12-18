@@ -3,8 +3,8 @@
 *Contributor-facing living contract. Adopted by the maintainer in the owner-authority
 chat, 2026-11-05; current with the release decisions of 2026-11-10. Supplement to execution-plan D17/D22; this is the home of the owner
 authority and local-verification amendment. Implementation acceptance is separate.
-Delivery: optional single-site OIDC is PR #8993 (slice F); the multitenant owner and operator planes and multitenant
-OIDC are in PR-MT #8994 ([cut plan](cut-plan.md#the-series-as-opened)).*
+Delivery: optional single-site OIDC (#8993, slice F) and the multitenant owner and operator planes and multitenant
+OIDC (PR-MT #8994) are merged to `official/dev` `8921ebaa2` (2026-12-18), not yet released ([cut plan](cut-plan.md#the-series-as-opened)).*
 
 ## Authority and storage boundaries
 
@@ -91,11 +91,11 @@ setting's effective value, its source (code default, operator default, bound or 
 value and why it is ignored or refused, and never a raw secret. A change is typed, validated, conditional on the
 version the owner read, attributed in the audit record, and reaches running roles without a restart.
 
-Limit: `DISPLAY_UNITS` and `SHOW_SECONDS` are exercised end to end (R72); every other owner-writable name shares the typed validation path (`resolveEffectiveSettings`) and is covered by a catalogue-wide validation test (`tests/owner-settings-catalogue.test.js`, reproduced; on #8994 at `a3a130d11` (from `6ffd34946`), not merged). The catalogue checks strings and numbers by type only, as a single site accepts any value from its environment.
+Limit: `DISPLAY_UNITS` and `SHOW_SECONDS` are exercised end to end (R72); every other owner-writable name shares the typed validation path (`resolveEffectiveSettings`) and is covered by a catalogue-wide validation test (`tests/owner-settings-catalogue.test.js`, reproduced; merged, `a3a130d11` (from `6ffd34946`) is in `official/dev` `8921ebaa2`). The catalogue checks strings and numbers by type only, as a single site accepts any value from its environment.
 
 ## Proposed-grant enforcement
 
-The owner policy (`lib/subject-admin/owner-policy.js` on PR-MT #8994) checks every proposed role and grant against
+The owner policy (`lib/subject-admin/owner-policy.js` at `official/dev` `8921ebaa2`) checks every proposed role and grant against
 the project catalogue, the operator's tenant ceiling and the acting owner's current delegation, inside the mutation
 transaction, after share-locking the tenant's authorization config, owner policy and actor rows. Permissions are Shiro
 strings, wildcards included, and containment is by Shiro implication; the fixed list of terminal operations in that
@@ -230,7 +230,7 @@ operation across workers; unavailable current authority refuses even with an
 unexpired token. No grace extension or Nightscout-owned refresh system is added.
 Provider logout propagation, qualifying idle activity, concurrent renewal and
 browser transport have adopted contracts. Upstream logout cannot take immediate
-local effect until it is known locally. Human login and sessions ship as optional single-site OIDC in #8993 and as multitenant OIDC in PR-MT #8994; the
+local effect until it is known locally. Human login and sessions ship as optional single-site OIDC (#8993) and as multitenant OIDC (PR-MT #8994), both merged 2026-12-18; the
 November joined acceptance records are
 ([M6a](../../../reports/tenancy/m6a-join-2026-11-09/README.md),
 [M6b](../../../reports/tenancy/m6b-join-2026-11-10/b70ad83f-acceptance/README.md));

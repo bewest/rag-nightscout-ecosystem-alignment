@@ -1,6 +1,6 @@
 # Decision question: what the stock image must run before the multitenant merge (2026-12-18)
 
-*Contributor-facing. Status: **decided 2026-12-17 (maintainer): option A.** Lanes STOCK-SERVING-CORE, STOCK-SERVING-DEPLOY and STOCK-SERVING-SHAKEOUT carry it out (local briefs under `artifacts/handoffs/`). One topic: the boundary between core
+*Contributor-facing. Status: **decided 2026-12-17 (maintainer): option A.** Lanes STOCK-SERVING-CORE, STOCK-SERVING-DEPLOY and STOCK-SERVING-SHAKEOUT carried it out (local briefs under `artifacts/handoffs/`); the core part merged with #8994 (`official/dev` `8921ebaa2`, 2026-12-18). One topic: the boundary between core
 (cgm-remote-monitor, its stock image) and nightscout-deploy for multitenant serving processes.*
 
 ## Question
@@ -13,7 +13,7 @@ core before #8994 merges?
 
 Every kind, prepaid and paid run so far used the deploy overlay image
 (nightscout-deploy `bindings/compose/multitenant/Dockerfile`), never the stock image. The missing
-`migrations/` in the stock image (fixed on `claude/stock-image-migrations-20261218` @ `000ff674e`, not pushed)
+`migrations/` in the stock image (`claude/stock-image-migrations-20261218` @ `000ff674e`; merged, an ancestor of `official/dev` `8921ebaa2`)
 went unseen for that reason.
 
 | process | where it lives | used by the binding | in core? |

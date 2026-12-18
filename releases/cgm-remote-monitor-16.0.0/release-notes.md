@@ -319,7 +319,8 @@ so people do not need the API secret or a shared token to use the site.
 **It is off unless you turn it on.** Without `oidc` in `ENABLE`, nothing changes
 and no provider is needed. Your API secret and existing tokens keep working
 either way. To turn it on, add `oidc` to `ENABLE` and set the `OIDC_` settings
-described in `lib/human-session/README.md` in the release: the provider's
+described in `lib/human-session/README.md` in the source code (read it on GitHub; the Docker image does not
+include it): the provider's
 address and client registration, the site's own HTTPS address, a cookie key,
 a signing key, and the list of people with their roles. A person who is not on
 the list is refused unless you set `OIDC_FALLBACK_ROLES`. **If the settings are
@@ -392,7 +393,9 @@ links the settings reference and the API preview contract.
 Nothing runs unless you start a role and configure it; a role with a missing or
 refused setting exits without starting, and never falls back to a single site
 or to MongoDB. **These roles are alpha/beta: not yet recommended for sites
-people rely on for alarms.** Their database layout is set by numbered
+people rely on for alarms.** In particular, a multitenant site sends no push alarms: Pushover, IFTTT Maker and
+Loop notification settings are not offered per site, so alarms show only on open Nightscout pages and follower
+apps that raise their own. Their database layout is set by numbered
 migrations (`nightscout migrate up`); later releases change it only by adding
 forward migrations, with no step that undoes one: back up a multitenant database
 before upgrading it, because going back to an older release means restoring
@@ -401,10 +404,13 @@ that backup. A single site does not use PostgreSQL and is not affected by this.
 Every installation, single sites included, now installs the libraries the new
 features need: `pg` and `pg-copy-streams` (PostgreSQL), `@prometheus-io/client`
 (metrics), `openid-client` and `jose` (OIDC sign-in); `csv-parse` moves from the
-development to the runtime dependencies. A source install gets them from
+development to the runtime dependencies. With what these libraries bring in, 22 packages are added to the
+install (about 9 MB); none changes the version of a package already installed, and `npm audit --omit=dev` reports
+no known vulnerabilities. A source install gets them from
 `npm ci` as usual; the Docker image already contains them. `nightscout help` lists new commands for multitenant operators: `admin`,
 `legacy-catchup`, `load`, `compare` and `migrate` (PostgreSQL only), and
-`healthcheck` gains `--endpoint` and `--socket`.
+`healthcheck` accepts `--endpoint` and `--socket` (not yet listed in `nightscout help`). On a single site
+without PostgreSQL these commands stop with a usage or configuration error and touch no database.
 
 ## Known issues and release acceptance still open
 

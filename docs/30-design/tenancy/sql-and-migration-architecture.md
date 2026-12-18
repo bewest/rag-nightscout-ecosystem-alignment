@@ -1,12 +1,12 @@
 # SQL, migrations and tenant recovery architecture
 
-*Living contributor reference. The storage design is read-derived from the [component contracts](contracts.md) at alignment `ffaaf008c6` (2026-11-30). The table names below were checked against `migrations/postgres/` on PR-MT #8994 (`claude/cut-pr-mt-20261217` @ `5e4019ebf`). [Programme status](../../00-overview/PROGRAMME-STATUS.md) owns qualification.*
+*Living contributor reference. The storage design is read-derived from the [component contracts](contracts.md) at alignment `ffaaf008c6` (2026-11-30). The table names below were checked against `migrations/postgres/` on PR-MT #8994 (`claude/cut-pr-mt-20261217` @ `5e4019ebf`), merged to `official/dev` as `8921ebaa2` (2026-12-18). [Programme status](../../00-overview/PROGRAMME-STATUS.md) owns qualification.*
 
 Start with [How multitenant Nightscout works](runtime-topology.md) for the path from an upload to a follower. This reference covers the PostgreSQL rows each component can read or write, which state survives a tenant restore, and when a catalogue change takes effect. The [database and component ownership page](../../../site/pages/multitenant-database-design.html) renders the ownership tables and diagrams.
 
 ## Supported database ownership contract
 
-Nightscout owns one PostgreSQL schema, `nightscout`, created by numbered plain SQL migrations (`migrations/postgres/0001`–`0008` is the baseline). Several trusted application processes share it. Each clinical writer goes through the tenant-aware API. Provisioning, migration and lifecycle tools use separate contracts and scoped credentials. External direct SQL writes are unsupported. Single-site Nightscout keeps its MongoDB store. [C2(1,4)](contracts.md#c2-evaluator-realtime) · [C6(1–7)](contracts.md#c6-isolation)
+Nightscout owns one PostgreSQL schema, `nightscout`, created by numbered plain SQL migrations (`migrations/postgres/0001`–`0008` is the baseline; `official/dev` `8921ebaa2` adds the forward migrations `0009` and `0010`, and no merged file is edited, [C3(7)](contracts.md#c3-storage-catalogue)). Several trusted application processes share it. Each clinical writer goes through the tenant-aware API. Provisioning, migration and lifecycle tools use separate contracts and scoped credentials. External direct SQL writes are unsupported. Single-site Nightscout keeps its MongoDB store. [C2(1,4)](contracts.md#c2-evaluator-realtime) · [C6(1–7)](contracts.md#c6-isolation)
 
 ## Logical API, workers and admission
 
