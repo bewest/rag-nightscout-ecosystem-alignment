@@ -127,8 +127,9 @@ The forward constraints are two mature backends behind one interface (D2–D4), 
 For multitenant status and sequencing, use the
 [multitenant execution log](../tenancy/execution-log.md).
 It owns M0-M6 prerequisites, parallel lanes, bounded slices and current
-acceptance. The [roadmap](../tenancy/multitenant-delivery-roadmap.md)
-defines milestone criteria and boundaries. The integration record and named reports
+acceptance. [C7(11) and C7(12)](../tenancy/contracts.md#c7-round-process) replaced the
+milestone criteria with the design exit and the cut series; the
+[archived roadmap](../../archive/tenancy/multitenant-delivery-roadmap-2026-12-18.md) keeps them. The integration record and named reports
 retain execution evidence. This map summarizes their bounded implications.
 
 Read a node's reference and remaining scope before treating its color as a verdict.

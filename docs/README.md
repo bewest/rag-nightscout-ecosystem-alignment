@@ -117,10 +117,11 @@ Documentation follows source code analysis → research synthesis → domain und
 
 **Current discussion proposals**:
 
-- [Multitenant delivery roadmap](30-design/tenancy/multitenant-delivery-roadmap.md)
-  — Adopted storage-first integration sequence, headless owner API and tenant
-  configuration, early Vault feasibility, continuous v1/v3/socket/evaluator
-  acceptance and parallel next-generation contracts. Celld is out of scope.
+- [Multitenant cut plan](30-design/tenancy/cut-plan.md#the-series-as-opened)
+  — The PR series that carries multitenant Nightscout to `official/dev`, under the
+  [component contracts](30-design/tenancy/contracts.md); progress in the
+  [execution log](30-design/tenancy/execution-log.md). The November delivery roadmap
+  is [archived](archive/tenancy/multitenant-delivery-roadmap-2026-12-18.md).
 
 - [Nightscout modernization review and proposed next steps](60-research/modernization/nightscout-modernization-next-steps-2026-09-09.md)
   — Joint modernization review first, followed by proposed Connect, XState,

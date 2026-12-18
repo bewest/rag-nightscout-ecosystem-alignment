@@ -4,7 +4,7 @@ This document is an index of gaps organized by domain.
 
 ## Hosted-tenancy integration follow-up (2026-11-02)
 
-The maintainer's [delivery roadmap](../docs/30-design/tenancy/multitenant-delivery-roadmap.md)
+The maintainer's [delivery roadmap](../docs/archive/tenancy/multitenant-delivery-roadmap-2026-12-18.md)
 removes Celld from scope and adopts storage-first/current-dev integration,
 headless owner API with UI deferred, operator-only provisioning, legacy
 per-tenant credentials and a reviewed settings subset. Early Vault feasibility

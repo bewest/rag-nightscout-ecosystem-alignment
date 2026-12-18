@@ -2,7 +2,7 @@
 
 > **Archived execution journal, captured 2026-11-06.** This preserves the original
 > narrative and evidence; its status and next-step wording is historical.
-> Current rules: [delivery roadmap](../../30-design/tenancy/multitenant-delivery-roadmap.md).
+> Current rules: [component contracts](../../30-design/tenancy/contracts.md) and [decisions in force](../../30-design/tenancy/decisions-in-force.md); the later [delivery roadmap](multitenant-delivery-roadmap-2026-12-18.md) is archived too.
 > [Archive scope and retention](README.md). Only links were relocated below this notice.
 
 **Adopted direction, 2026-11-02.** One local upstream integration branch,

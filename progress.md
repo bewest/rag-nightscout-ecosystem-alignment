@@ -260,7 +260,7 @@ integration branch; **no upstream push or hosted enablement**.
 |-------------|----------|--------------|
 | Explicit PG operator runner | Local upstream `68828b8d`; `lib/migrations/`, `nightscout migrate` | Umzug 3.8.3, pinned-client advisory lock, atomic SQL/ledger, read-only status/check; no production catalogue or boot hook. |
 | Entries read/filter subset | Local upstream `7d4f3872`; `lib/storage/postgres-{filter,entries-read}.js` | Actual tenant-bound connection/typed identities; six real PG/MongoDB differential checks plus four refusal/parameterization checks. |
-| Decisions, gates and limits | [Delivery roadmap](docs/30-design/tenancy/multitenant-delivery-roadmap.md), `queue/work-queue.yaml` | MIG-RUNNER now in progress, not complete; next-operation current authorization selected across workers, failing closed when unavailable. |
+| Decisions, gates and limits | [Delivery roadmap](docs/archive/tenancy/multitenant-delivery-roadmap-2026-12-18.md), `queue/work-queue.yaml` | MIG-RUNNER now in progress, not complete; next-operation current authorization selected across workers, failing closed when unavailable. |
 
 **Validation:** **145 passing, no pending** across 12 focused upstream files
 with owned disposable PostgreSQL/MongoDB and project hooks. Migration-only run:
@@ -292,7 +292,7 @@ No upstream push or hosted backend enablement.
 |-------------|----------|--------------|
 | Current-connection pooler/DDL lab | `tools/lab/postgres-foundation/{harness.js,results.json}` | 9 checks on PostgreSQL 16.15/PgBouncer 1.25.2; two clients share one backend across 24 interleaved tenant transactions; actual binding mutation leaks to an unbound client. |
 | Typed identity primitive | Local upstream `6b1bf889`; `tools/lab/postgres-foundation/generated/` | Historical JSON serialization collapses ObjectId/string copies; opt-in typed key plus actual codec pass 4 PG checks, including kind-flattening control. |
-| Decisions and remaining acceptance | `docs/30-design/tenancy/multitenant-delivery-roadmap.md` | Owner grants/bounded token lifetimes included under pinned floors; explicit operator-run hosted migrations; recommend Vault-facing adapter next. |
+| Decisions and remaining acceptance | `docs/archive/tenancy/multitenant-delivery-roadmap-2026-12-18.md` | Owner grants/bounded token lifetimes included under pinned floors; explicit operator-run hosted migrations; recommend Vault-facing adapter next. |
 
 **Validation:** 65 focused upstream checks, ESLint and test-tier classification
 pass; 291 schema-pipeline tests pass. A first regression invocation omitted
@@ -313,7 +313,7 @@ normal generated files and single-site behavior remain unchanged.
 ## Multitenancy Priorities and Celld Assessment (2026-11-02)
 
 **Subsequent maintainer decisions and execution:** Celld removed from scope.
-Adopted [the multitenant delivery roadmap](docs/30-design/tenancy/multitenant-delivery-roadmap.md):
+Adopted [the multitenant delivery roadmap](docs/archive/tenancy/multitenant-delivery-roadmap-2026-12-18.md):
 storage first, one local upstream integration branch; headless owner API,
 UI deferred; operator-only provisioning; legacy per-tenant credentials; small
 reviewed config catalogue; human identity separately planned; registration/

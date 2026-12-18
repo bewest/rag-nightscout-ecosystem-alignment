@@ -22,7 +22,7 @@ reference-role/browser consumers, with accepted final comprehensive verification
 Publication and remote CI retain their separate records; production/default
 admission and live provider/device delivery are not implied.
 
-Reuse the [recorded proof gates](multitenant-delivery-roadmap.md#current-bounded-proof-and-remaining-admission)
+Reuse the [recorded proof gates](../../archive/tenancy/multitenant-delivery-roadmap-2026-12-18.md#current-bounded-proof-and-remaining-admission)
 for source-identical evidence instead of repeating native cases for documentation
 changes. New source behavior still needs affected checks and an appropriate joined
 verification. Do not silently add later provider, capacity or multi-node work to
@@ -39,7 +39,7 @@ single-site provisioning work (M6b) have joined acceptance records
 publication state and the remaining boundaries are in the
 [release contents](../../../releases/cgm-remote-monitor-16.0.0/contents.md). The
 [completion schedule](../../archive/tenancy/multitenant-integration-batching-plan-2026-11-06.md#5-current-completion-schedule-adopted-2026-11-06)
-owns assignments; the [roadmap acceptance families](multitenant-delivery-roadmap.md#m5m6-acceptance-families)
+owns assignments; the [roadmap acceptance families](../../archive/tenancy/multitenant-delivery-roadmap-2026-12-18.md#m5m6-acceptance-families)
 own observable completion. Prefer a minimal working base with explicit later
 enhancements; that preference grants no production permission or criterion waiver.
 

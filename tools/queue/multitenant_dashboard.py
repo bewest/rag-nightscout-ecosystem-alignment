@@ -12,7 +12,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 STATUS = ROOT / "docs/archive/tenancy/multitenant-delivery-status-2026-11-10.json"
 OUTPUT = ROOT / "docs/archive/tenancy/multitenant-delivery-dashboard-2026-11-10.md"
-ROADMAP = "multitenant-delivery-roadmap.md"
+ROADMAP = "multitenant-delivery-roadmap-2026-12-18.md"
 PROGRAMME_STATUS = "../../00-overview/PROGRAMME-STATUS.md#the-three-horizons"
 ROUND_PROCESS = "contracts.md#c7-round-process"
 EXECUTION_LOG = "execution-log.md"

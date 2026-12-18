@@ -34,6 +34,11 @@ Single-tenant MongoDB and legacy token behavior remain supported. New multitenan
 token semantics do not silently change legacy issuance or refuse existing clients.
 Management credentials are a distinct audience/purpose from data credentials.
 
+Each tenant keeps its legacy hashed `api-secret` header, subject tokens and socket secret forms. A role resolves the
+tenant before it verifies a credential; there is no process-wide multitenant root secret. A data credential never
+implies owner management or delegation authority. Audit records name the verified subject or root principal, never an
+inferred person.
+
 ## Owner permissions and ceilings
 
 Owner is an explicit tenant relationship, separate from legacy data wildcards.
@@ -41,7 +46,7 @@ Initial capabilities cover reading effective configuration/provenance, changing
 permitted settings, managing uploader/follower credentials and grants, configuring
 enabled integrations, export and deletion requests. Operator provisioning,
 suspension, policy changes and execution of lifecycle deletion remain on the private
-operator plane. The [preview deletion ceremony](multitenancy-decisions.md#preview-deletion-confirmation)
+operator plane; there is no public signup. The [preview deletion ceremony](multitenancy-decisions.md#preview-deletion-confirmation)
 requires an explicit request/operator confirmation, permits cancellation before
 execution starts and imposes no mandatory waiting period. Current authority and
 verified artifact/recovery prerequisites still apply. Controller commands require their own reviewed authority.
@@ -70,6 +75,21 @@ delegation authority and current policy together inside the mutation transaction
 The existing operation/target-only callback is insufficient for this ceiling.
 Permission spellings and complete role catalogue remain design outputs; the adopted
 capability groups do not pretend those implementation details are complete.
+
+## Owner surface and configuration
+
+The owner surface is a headless, documented, versioned API on `tenant-admin`; its conformance does not depend on any
+vendor UI. A first-party owner UI is deferred. A vendor UI applies the same validation and floors and never puts an
+all-tenant service credential on the owner's request path.
+
+Effective configuration follows [D22](multitenancy-decisions.md#d22): code floors, then operator defaults, bounds and
+pins, then permitted owner values. The owner-writable names are the [projected display
+catalogue](multitenancy-decisions.md#owner-settings-projected-catalogue) plus the plugin `enable` list, with
+[bounded alarm thresholds](multitenancy-decisions.md#owner-alarm-thresholds); any other name refuses by name. Role
+deployment values stay in the environment, and credentials are not settings. A configuration read returns each
+setting's effective value, its source (code default, operator default, bound or pin, or owner value), the stored owner
+value and why it is ignored or refused, and never a raw secret. A change is typed, validated, conditional on the
+version the owner read, attributed in the audit record, and reaches running roles without a restart.
 
 ## Proposed-grant enforcement
 

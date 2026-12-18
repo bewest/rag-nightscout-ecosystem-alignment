@@ -59,7 +59,6 @@ orders:
     - owner-authority.md
     - m5-m6-decision-list.md
     - multitenancy-decisions.md
-    - multitenant-delivery-roadmap.md
     - production-critical-path.md
     - selectable-endpoints-and-api-scaling-plan.md
     - deployment-bindings-and-public-names.md

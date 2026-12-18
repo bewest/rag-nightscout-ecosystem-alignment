@@ -7,7 +7,7 @@ its read-derived M0–M3 gap review against R24–R55. Accepted M0–M5 criteria
 *What this is: a **read-derived review**, batch B4 of the
 [integration batching plan](multitenant-integration-batching-plan-2026-11-06.md).
 It maps every criterion in the "Acceptance before promotion" column of the
-[roadmap's section 4 table](../../30-design/tenancy/multitenant-delivery-roadmap.md#milestones-and-continuous-integration)
+[roadmap's section 4 table](multitenant-delivery-roadmap-2026-12-18.md#milestones-and-continuous-integration)
 for M0, M1, M2 and M3 to the evidence in the
 [RC 16.0.0 integration record](../../30-design/remedial/rc-16.0.0-integration-record.md)
 entries R24–R55 and the

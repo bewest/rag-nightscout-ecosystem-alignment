@@ -1,21 +1,31 @@
 # Multitenant delivery roadmap
 
-*Living contributor roadmap. This page defines delivery boundaries and the criteria used for milestone promotion. The dated results below identify the candidate each campaign exercised.*
+> **Archived 2026-12-18, captured from alignment `9627828b8c`.** The M0–M7 milestone ladder and the November campaigns
+> are history: [C7(11)](../../30-design/tenancy/contracts.md#c7-round-process) (design exit, ratified 2026-12-15) and
+> [C7(12)](../../30-design/tenancy/contracts.md#c7-round-process) (the cut series) replaced them. Its current design
+> statements moved to [owner authority](../../30-design/tenancy/owner-authority.md#owner-surface-and-configuration),
+> the [SQL guide](../../30-design/tenancy/sql-and-migration-architecture.md#upgrade-and-readiness-sequence),
+> [deployment bindings](../../30-design/tenancy/deployment-bindings-and-public-names.md#public-name-tenant-identity-and-access-policy)
+> and [single and multitenant architecture](../../30-design/tenancy/single-and-multitenant-architecture.md#how-compatibility-is-compared).
+> Current status: the [execution log](../../30-design/tenancy/execution-log.md) and the
+> [cut plan](../../30-design/tenancy/cut-plan.md#the-series-as-opened).
+
+*Contributor roadmap as it stood when archived. It defined delivery boundaries and the criteria used for milestone promotion. The dated results below identify the candidate each campaign exercised.*
 
 ## Reading and execution order
 
 | Question | Record to use |
 |---|---|
 | What is being qualified now, and what follows it? | [Programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons) identifies the candidate and sequence. The [queue](../../../queue/work-queue.yaml) owns individual claims and prerequisites. Use `make queue-status` for measured gate results. |
-| How do changes reach a candidate? | [C7(1–4,7)](contracts.md#c7-round-process) defines lane ownership, integration, testing and when to seek a ruling. Each lane runs affected tests. A lane that predicts a cost reduction measures that quantity on the workload that exposed it and checks output equivalence where behavior could change. One integrator joins the changes for one full suite and campaign at the freeze. The [execution log](execution-log.md) records round-specific review and sequencing rulings. |
-| What counts as completion? | The [milestone criteria](#milestones-and-continuous-integration) define the scope. A promotion records a verdict against each applicable criterion on the named candidate. The [dashboard](../../archive/tenancy/multitenant-delivery-dashboard-2026-11-10.md) retains dated promotions and their evidence. [Production admission](production-critical-path.md) also requires qualification of the intended deployment and workload under [C5](contracts.md#c5-capacity-latency). |
+| How do changes reach a candidate? | [C7(1–4,7)](../../30-design/tenancy/contracts.md#c7-round-process) defines lane ownership, integration, testing and when to seek a ruling. Each lane runs affected tests. A lane that predicts a cost reduction measures that quantity on the workload that exposed it and checks output equivalence where behavior could change. One integrator joins the changes for one full suite and campaign at the freeze. The [execution log](../../30-design/tenancy/execution-log.md) records round-specific review and sequencing rulings. |
+| What counts as completion? | The [milestone criteria](#milestones-and-continuous-integration) define the scope. A promotion records a verdict against each applicable criterion on the named candidate. The [dashboard](multitenant-delivery-dashboard-2026-11-10.md) retains dated promotions and their evidence. [Production admission](../../30-design/tenancy/production-critical-path.md) also requires qualification of the intended deployment and workload under [C5](../../30-design/tenancy/contracts.md#c5-capacity-latency). |
 
 <a id="current-implementation-and-remaining-qualification"></a>
 ## Implementation and qualification
 
-The [runtime topology](runtime-topology.md) explains where roles run. The [communication guide](evaluator-realtime-communication.md) follows an accepted write through evaluator work and follower delivery. Use the [component contracts](contracts.md) for the behavior the candidate must satisfy and the [decisions in force](decisions-in-force.md) for topics outside those contracts.
+The [runtime topology](../../30-design/tenancy/runtime-topology.md) explains where roles run. The [communication guide](../../30-design/tenancy/evaluator-realtime-communication.md) follows an accepted write through evaluator work and follower delivery. Use the [component contracts](../../30-design/tenancy/contracts.md) for the behavior the candidate must satisfy and the [decisions in force](../../30-design/tenancy/decisions-in-force.md) for topics outside those contracts.
 
-The [November pgstream qualification](../../../reports/tenancy/pgstream-idiomatic-2026-11-14/README.md#streamlined-runtime-integration--2026-11-16) and the [candidate 5 connector discovery](execution-log.md#candidate-5-qualification-and-nominal-discovery) are measurements of their named sources and workloads. Later readiness rounds have their own candidate and evidence in [programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons).
+The [November pgstream qualification](../../../reports/tenancy/pgstream-idiomatic-2026-11-14/README.md#streamlined-runtime-integration--2026-11-16) and the [candidate 5 connector discovery](../../30-design/tenancy/execution-log.md#candidate-5-qualification-and-nominal-discovery) are measurements of their named sources and workloads. Later readiness rounds have their own candidate and evidence in [programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons).
 
 ## Supported boundary and owner journeys
 
@@ -31,9 +41,9 @@ dormant slice remains separate from enabling its roles.
 Initial lifecycle operations are private-operator actions: provision, suspend,
 export and delete, without public signup. An owner may export or request deletion;
 the operator authorizes and executes deletion. A request never bypasses
-confirmation, retention or recovery policy. The [preview deletion ceremony](multitenancy-decisions.md#preview-deletion-confirmation)
+confirmation, retention or recovery policy. The [preview deletion ceremony](../../30-design/tenancy/multitenancy-decisions.md#preview-deletion-confirmation)
 requires explicit operator confirmation, allows cancellation before execution starts,
-and imposes no mandatory waiting period. [Ownership changes are operator-assisted](multitenancy-decisions.md#preview-operator-assisted-ownership)
+and imposes no mandatory waiting period. [Ownership changes are operator-assisted](../../30-design/tenancy/multitenancy-decisions.md#preview-operator-assisted-ownership)
 for the first preview; self-service co-owner addition and transfer follow separately.
 Operator execution still preserves last-owner protection and owner-secret boundaries.
 
@@ -51,7 +61,7 @@ own contracts. Their later runtime is not implied by a configuration API.
 
 ## Configuration, authority and secrets
 
-[Owner authority](owner-authority.md), including its [shared OIDC integration](owner-authority.md#shared-oidc-integration), owns management authority, delegation,
+[Owner authority](../../30-design/tenancy/owner-authority.md), including its [shared OIDC integration](../../30-design/tenancy/owner-authority.md#shared-oidc-integration), owns management authority, delegation,
 session/reauthentication and local-verification amendments. Preserve D22's order:
 code floors, then operator defaults/bounds/pins, then permitted owner values.
 Refuse unsupported names explicitly; role deployment values stay in the
@@ -73,19 +83,19 @@ owner management or delegation authority. Audit records name the verified
 subject/root principal rather than inventing a human identity. Human login uses
 an interchangeable reviewed identity provider, not a new password/recovery system.
 
-The [promotion decisions](multitenancy-decisions.md#multitenant-promotion-bars-2026-11-06)
+The [promotion decisions](../../30-design/tenancy/multitenancy-decisions.md#multitenant-promotion-bars-2026-11-06)
 drop the incompatible optional subject-reader clamping mode. Any replacement must
 preserve existing tenant-root credentials. Proposed-grant management enforcement
 and full lifecycle authority are separate contracts.
 
-The deployment supplies a signing secret. Roles derive signing keys by tenant, purpose and version. PostgreSQL holds current versions, authority and sessions. The per-tenant Vault Transit data key protects recoverable secrets, including connector credentials. Token issuance requires the signing secret and current authority. Custody, rotation and recovery of the data key remain part of the deployment trust and lifecycle criteria. [Signing decision](multitenancy-decisions.md#deployment-signing-secret) · [Deployment admission](multitenancy-decisions.md#deployment-admission-probes-and-trust-record)
+The deployment supplies a signing secret. Roles derive signing keys by tenant, purpose and version. PostgreSQL holds current versions, authority and sessions. The per-tenant Vault Transit data key protects recoverable secrets, including connector credentials. Token issuance requires the signing secret and current authority. Custody, rotation and recovery of the data key remain part of the deployment trust and lifecycle criteria. [Signing decision](../../30-design/tenancy/multitenancy-decisions.md#deployment-signing-secret) · [Deployment admission](../../30-design/tenancy/multitenancy-decisions.md#deployment-admission-probes-and-trust-record)
 
 ## Tenant identity, migrations and import
 
 Keep permanent or disposable public aliases, durable DNS-friendly internal names and stable
 tenant IDs distinct. Deployment-owned mapping binds internal name to ID; alias
 rotation does not recreate a tenant or transfer credentials/data. DNS discovery
-is not authority. The [public-name binding contract](deployment-bindings-and-public-names.md#public-name-tenant-identity-and-access-policy)
+is not authority. The [public-name binding contract](../../30-design/tenancy/deployment-bindings-and-public-names.md#public-name-tenant-identity-and-access-policy)
 adds explicit authentication/anonymous/group-policy requirements for shareable
 addresses; their concrete policy and schedule semantics still need acceptance.
 Preserve direct-alias mode and make canonical ingress explicit:
@@ -96,7 +106,7 @@ consistency require explicit contracts before operator-writer admission. Consul,
 Kubernetes and vendor discovery are optional adapters, not dependencies adopted
 by this roadmap. Public domains, certificates and private edge implementation
 remain deployment concerns. The reference deployment [trusts its edge by immediate
-peer address, one list for tenant selection and client IP](multitenancy-decisions.md#deployment-ingress-peer-list-trust).
+peer address, one list for tenant selection and client IP](../../30-design/tenancy/multitenancy-decisions.md#deployment-ingress-peer-list-trust).
 
 Multitenant schema migration is **explicit operator execution**. Serving checks
 compatibility read-only and refuses stale/unsafe schema; it never migrates at
@@ -115,20 +125,20 @@ and refuse ambiguous repeated textual IDs; accept JSONB logical equality without
 claiming BSON field-order fidelity. This importer is not a raw backup.
 `nightscout-connect` remains the separate ongoing synchronization path.
 
-Apply the [restore identity and cloning decision](multitenancy-decisions.md#restore-identity-and-cloning).
+Apply the [restore identity and cloning decision](../../30-design/tenancy/multitenancy-decisions.md#restore-identity-and-cloning).
 Operational restore labs retain original-tenant bindings. Clinical API population
 and synchronization do not migrate credential authority. Cloning implementation
 and native acceptance remain UNMEASURED.
 
 ## Milestones and continuous integration
 
-[R72](../remedial/rc-16.0.0-integration-record.md#r72---admitted-entries-and-owner-configuration-completion-batch-2026-11-06)
+[R72](../../30-design/remedial/rc-16.0.0-integration-record.md#r72---admitted-entries-and-owner-configuration-completion-batch-2026-11-06)
 records M0–M4; R73 records functional M5. The later
 [operation-window family](../../../reports/tenancy/operation-window-acceptance-2026-11-07/README.md)
-records restore/restart and packaged reference acceptance; the [execution log](execution-log.md)
-records dated milestone claims. The [November batching plan](../../archive/tenancy/multitenant-integration-batching-plan-2026-11-06.md#5-current-completion-schedule-adopted-2026-11-06) shows how these milestones were grouped for delivery. The criteria below retain their adopted scope.
+records restore/restart and packaged reference acceptance; the [execution log](../../30-design/tenancy/execution-log.md)
+records dated milestone claims. The [November batching plan](multitenant-integration-batching-plan-2026-11-06.md#5-current-completion-schedule-adopted-2026-11-06) shows how these milestones were grouped for delivery. The criteria below retain their adopted scope.
 
-The [release promotion decisions](multitenancy-decisions.md#multitenant-promotion-bars-2026-11-06)
+The [release promotion decisions](../../30-design/tenancy/multitenancy-decisions.md#multitenant-promotion-bars-2026-11-06)
 fix the scope of these bars. In particular, M2 is its table cell; human
 issuer/refresh, existing-grant clamping, full lifecycle and production-resolution
 trust belong to M6. Numeric resource/performance budgets are deferred to C;
@@ -147,25 +157,25 @@ an intentional PG-only difference. No threshold is invented by a passing lab.
 | M6b: lifecycle and keys | M6a | Operator-assisted ownership add/transfer/recovery (tenant-bound, audited, no orphan, no silent replacement); retained-key destruction after the 30-day window and after-window refusal; export/delete ceremony as adopted. One SQL/HTTP family each, each with a red control. |
 | M6c: deployment trust (nightscout-deploy) | M6a; core `tokenFile` change | Vault Agent sidecar with auto-auth, sink and renewal; Authentik profile over HTTPS with synthetic people; live spoof, host/selector conflict and outage probes against the Compose edge and Vault; written trust record from the template. Admission is per deployment by record plus probes. |
 | M6d: connector sync | M6a | nightscout-connect pulls from a tenant with a pre-issued reader credential; independent stored/history outcomes; revocation stops the pull. Outbound first; inbound tenant-side connector is a later contract. |
-| M7: production readiness | M6a–M6d | Measure the declared workload, interference, clinical deadlines, current authority, datastore health and recovery on a named deployment. Evaluate API replicas, static evaluator/realtime slices and the dedicated primary at actual load. Include applicable Android/client, binding and operational trust evidence. Preserve the original discovery and acceptance verdicts. Promote only after the deployment satisfies its [production criteria](production-critical-path.md). [Test tiers](multitenancy-decisions.md#capacity-test-tiers) · [Product outcomes](multitenancy-decisions.md#four-product-failures) |
+| M7: production readiness | M6a–M6d | Measure the declared workload, interference, clinical deadlines, current authority, datastore health and recovery on a named deployment. Evaluate API replicas, static evaluator/realtime slices and the dedicated primary at actual load. Include applicable Android/client, binding and operational trust evidence. Preserve the original discovery and acceptance verdicts. Promote only after the deployment satisfies its [production criteria](../../30-design/tenancy/production-critical-path.md). [Test tiers](../../30-design/tenancy/multitenancy-decisions.md#capacity-test-tiers) · [Product outcomes](../../30-design/tenancy/multitenancy-decisions.md#four-product-failures) |
 
-M6 was split into M6a–M6d and M7 on 2026-11-09 ([decision](multitenancy-decisions.md#m6-split-and-queue-collapse)). The acceptance families below keep their text; the family-to-milestone mapping is: bounded owner API → M6a; operator-assisted ownership, lifecycle and trust (keys, deletion) → M6b; deployment trust rows → M6c; operations and clients → M7 (Android) with populated backup/restore retained in M6b; operating envelope and final review → M7.
+M6 was split into M6a–M6d and M7 on 2026-11-09 ([decision](../../30-design/tenancy/multitenancy-decisions.md#m6-split-and-queue-collapse)). The acceptance families below keep their text; the family-to-milestone mapping is: bounded owner API → M6a; operator-assisted ownership, lifecycle and trust (keys, deletion) → M6b; deployment trust rows → M6c; operations and clients → M7 (Android) with populated backup/restore retained in M6b; operating envelope and final review → M7.
 
 CI is cumulative: keep default single/Mongo tests green and run explicit PG suites
-as they become applicable. Publish pending/unsupported inventory. Isolation coverage exercises own-tenant behavior and foreign-tenant refusal. [C7(4)](contracts.md#c7-round-process) governs when to run a break-it control. The coordinator evaluates the whole milestone against its criteria.
+as they become applicable. Publish pending/unsupported inventory. Isolation coverage exercises own-tenant behavior and foreign-tenant refusal. [C7(4)](../../30-design/tenancy/contracts.md#c7-round-process) governs when to run a break-it control. The coordinator evaluates the whole milestone against its criteria.
 
-The November M5 reference exercised commit ordering, missed wakes, snapshot reconciliation, crash recovery and socket write forwarding. The [B7 source and acceptance contract](durable-event-delivery-contract-2026-11-06.md) retains the transport assumptions used for that campaign. For the current writer-driven path, use [C2](contracts.md#c2-evaluator-realtime) for evaluator and realtime behavior and [C5(1–2)](contracts.md#c5-capacity-latency) for the clinical deadline on each enabled follower path and the latency objectives.
+The November M5 reference exercised commit ordering, missed wakes, snapshot reconciliation, crash recovery and socket write forwarding. The [B7 source and acceptance contract](../../30-design/tenancy/durable-event-delivery-contract-2026-11-06.md) retains the transport assumptions used for that campaign. For the current writer-driven path, use [C2](../../30-design/tenancy/contracts.md#c2-evaluator-realtime) for evaluator and realtime behavior and [C5(1–2)](../../30-design/tenancy/contracts.md#c5-capacity-latency) for the clinical deadline on each enabled follower path and the latency objectives.
 
 For deletion, the adopted retention decision keeps Transit keys and the export
 artifact for a 30-day window, then an operator destroys the keys. The artifact
 must contain every ciphertext/key reference before secret/audit rows are removed.
-The decision is in the [promotion record](multitenancy-decisions.md#multitenant-promotion-bars-2026-11-06);
+The decision is in the [promotion record](../../30-design/tenancy/multitenancy-decisions.md#multitenant-promotion-bars-2026-11-06);
 implementation and destroy/after-window refusal evidence remain separate.
 
 <a id="current-bounded-proof-and-remaining-admission"></a>
 ## November reference campaigns and their limits
 
-[R73](../remedial/rc-16.0.0-integration-record.md#r73-durable-runtime-operations-batch) accepts the functional M5 reference on one host and records its final
+[R73](../../30-design/remedial/rc-16.0.0-integration-record.md#r73-durable-runtime-operations-batch) accepts the functional M5 reference on one host and records its final
 comprehensive verification. These synthetic native records retain their declared
 executed heads; runnable RECORDED-EVIDENCE gates replay archived physical
 observations, not a fresh current-HEAD campaign. The later accepted ed2 reference is published on draft
@@ -183,11 +193,11 @@ is distinct from dev merge, release and production/default admission.
 | [M6b joined candidate](../../../reports/tenancy/m6b-join-2026-11-10/b70ad83f-acceptance/README.md) | Listener composition, key retention, operator-assisted ownership and single-site OIDC provisioning on one frozen head. Ownership in a serving role, real role processes over Compose and the production key custodian remain open. |
 | [Vault Agent sidecar](../../../reports/tenancy/vault-agent-2026-11-09/README.md), [connector sync](../../../reports/tenancy/connector-sync-2026-11-10/README.md) | M6c Vault connectivity and the M6d outbound connector lab. Identity-provider profile, live trust probes and the remaining connector scope are open queue items. |
 
-The [November 10 decision index](m5-m6-decision-list.md) records the policy and remaining work at that join. The [execution log](execution-log.md) records later candidate results. For present planning use [programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons) and the [queue](../../../queue/work-queue.yaml).
+The [November 10 decision index](../../30-design/tenancy/m5-m6-decision-list.md) records the policy and remaining work at that join. The [execution log](../../30-design/tenancy/execution-log.md) records later candidate results. For present planning use [programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons) and the [queue](../../../queue/work-queue.yaml).
 
 ## M5/M6 acceptance families
 
-These are the acceptance families for the M5/M6 reference. Implementation-specific checks describe the November candidate. Current implementations use the [component contracts](contracts.md) for the mechanisms that satisfy those product outcomes. The coordinator records actual source,
+These are the acceptance families for the M5/M6 reference. Implementation-specific checks describe the November candidate. Current implementations use the [component contracts](../../30-design/tenancy/contracts.md) for the mechanisms that satisfy those product outcomes. The coordinator records actual source,
 command, control, artifact and verdict per family on the assembled candidate.
 A deferred enhancement is named explicitly; it does not silently lower another bar.
 
@@ -197,16 +207,16 @@ A deferred enhancement is named explicitly; it does not silently lower another b
 | M5 evaluator recovery | The actual evaluator consumes recovered inputs. Acquisition or commit failure preserves last good state; downstream clinical failure may leave newer committed inputs while retaining the prior clinical result/time. A later cycle retries computation even at an unchanged floor. Settings/plugin-version changes cannot reuse an incompatible result. Do not claim atomic input-plus-clinical-output persistence. |
 | M5 live reference | Separate roles on one machine exercise subscription startup races, missed/duplicate wakes, process death/restart and explicit scheduling. Time-only alarm ticks and current-state reconciliation are distinct work. A transport wake is not delivery evidence; a checkpoint lock is not a multi-node lease. |
 | M5 socket compatibility and authority | Actual D23 API forwarding preserves namespace, source, replies and ack/no-ack retry behavior; realtime has no storage-write authority. Current authorization covers operations, reconnect and protected delivery. Tenant rooms/caches and settings invalidation remain isolated. |
-| M5 durable alarm state | Apply the [adopted tenant-wide group/level suppression contract](multitenancy-decisions.md#tenant-wide-alarm-suppression): API-persisted state and original expiry survive restart, active-window repeats do not extend suppression, and existing default/level effects remain. No indefinite post-expiry deduplication is inferred from the unchanged client protocol. Exercise persistence failure and restart boundaries against actual client behavior. Live external notification delivery remains a separate gate; enabled durable request handoff needs its own crash/retry oracle. |
-| M5 durable notification handoff | Apply the [durable request/retry decision](multitenancy-decisions.md#durable-notification-requests-and-retries): tenant-bound intent persisted before dispatch, stable identity across restart/ambiguous retry, no new ordinary/alarm request from a failed clinical cycle. Independently committed authorized ACK/snooze controls may produce a control-clear. Verify joined notification consumers for ordinary alarm, snooze/repeat window, restart, ambiguous acceptance, foreign authority/configuration and shutdown. Preserve normal dedup/suppression and single behavior. Distinguish possible duplicate external effects from duplicate clinical records; uploader compatibility is not notification acceptance. Live provider/device delivery remains separate. |
-| M6 bounded owner API | Implement the [adopted first-preview catalogue and refusals](multitenancy-decisions.md#first-preview-owner-surface-2026-11-07): projected display settings, bounded owner thresholds, single-tenant-equivalent credentials (wildcards accepted as single tenant does) under the ceiling, no owner integrations. Shared optional OIDC/provider-backed renewal provides equivalent single/multitenant human authentication with separate authority adapters; single opt-in prefers `ENABLE=oidc`. Human issuer/renewal implements adopted lifetimes, current authority, reauthentication and cross-worker revocation through synthetic identities. Enabled/disabled parity and legacy-client controls are required. Apply the [adopted session contracts](multitenancy-decisions.md#m6-human-session-effects-2026-11-07): management-only idle scope, local-first logout, fenced renewal, cookie-default dual transport; outage behavior follows the provider-outage row. Operator-provisioned credentials alone do not close human identity. |
+| M5 durable alarm state | Apply the [adopted tenant-wide group/level suppression contract](../../30-design/tenancy/multitenancy-decisions.md#tenant-wide-alarm-suppression): API-persisted state and original expiry survive restart, active-window repeats do not extend suppression, and existing default/level effects remain. No indefinite post-expiry deduplication is inferred from the unchanged client protocol. Exercise persistence failure and restart boundaries against actual client behavior. Live external notification delivery remains a separate gate; enabled durable request handoff needs its own crash/retry oracle. |
+| M5 durable notification handoff | Apply the [durable request/retry decision](../../30-design/tenancy/multitenancy-decisions.md#durable-notification-requests-and-retries): tenant-bound intent persisted before dispatch, stable identity across restart/ambiguous retry, no new ordinary/alarm request from a failed clinical cycle. Independently committed authorized ACK/snooze controls may produce a control-clear. Verify joined notification consumers for ordinary alarm, snooze/repeat window, restart, ambiguous acceptance, foreign authority/configuration and shutdown. Preserve normal dedup/suppression and single behavior. Distinguish possible duplicate external effects from duplicate clinical records; uploader compatibility is not notification acceptance. Live provider/device delivery remains separate. |
+| M6 bounded owner API | Implement the [adopted first-preview catalogue and refusals](../../30-design/tenancy/multitenancy-decisions.md#first-preview-owner-surface-2026-11-07): projected display settings, bounded owner thresholds, single-tenant-equivalent credentials (wildcards accepted as single tenant does) under the ceiling, no owner integrations. Shared optional OIDC/provider-backed renewal provides equivalent single/multitenant human authentication with separate authority adapters; single opt-in prefers `ENABLE=oidc`. Human issuer/renewal implements adopted lifetimes, current authority, reauthentication and cross-worker revocation through synthetic identities. Enabled/disabled parity and legacy-client controls are required. Apply the [adopted session contracts](../../30-design/tenancy/multitenancy-decisions.md#m6-human-session-effects-2026-11-07): management-only idle scope, local-first logout, fenced renewal, cookie-default dual transport; outage behavior follows the provider-outage row. Operator-provisioned credentials alone do not close human identity. |
 | M6 operator-assisted ownership | Private-operator addition/transfer/recovery is tenant-bound, explicit and audited. Concurrent changes cannot orphan a tenant or silently replace an owner; unauthorized operations have no effect. Recovery grants no automatic secret reveal. Self-service co-owner/transfer is not a preview gate. |
-| M6 lifecycle and trust | Provision/suspend/export/delete and restore respect current authority and trusted tenant resolution. Artifact fidelity is independently checked; capture required ciphertext/key references before deletion. Exercise retained-key recovery, operator destruction and after-window refusal. Same-ID restore and new-secret cloning remain distinct. Apply the [adopted request/operator-confirmation/cancellation/no-wait policy](multitenancy-decisions.md#preview-deletion-confirmation). Verify confirmation bound to tenant/request/artifact; committed cancellation prevents execution, and cancellation/execution cannot both win. Refused or interrupted execution cannot leave partial deletion. |
+| M6 lifecycle and trust | Provision/suspend/export/delete and restore respect current authority and trusted tenant resolution. Artifact fidelity is independently checked; capture required ciphertext/key references before deletion. Exercise retained-key recovery, operator destruction and after-window refusal. Same-ID restore and new-secret cloning remain distinct. Apply the [adopted request/operator-confirmation/cancellation/no-wait policy](../../30-design/tenancy/multitenancy-decisions.md#preview-deletion-confirmation). Verify confirmation bound to tenant/request/artifact; committed cancellation prevents execution, and cancellation/execution cannot both win. Refused or interrupted execution cannot leave partial deletion. |
 | M6 operations and clients | Populated backup/restore and upgrade/rollback cover interruption, supported schema/catalogue and failure recovery on the assembled tree. Retain the Android emulator acceptance and the explicit iOS/all-client exclusions. A representative entries/clock lab does not cover the whole catalogue. |
 | M6 operating envelope and final review | Declare synthetic workload and freshness/recovery expectations, then measure shared-pool/hot-tenant interference, row/byte limits, scan cadence, latency and egress refusal before approving bounds. Complete the final criterion matrix and review. Functional passes do not establish capacity. |
 
 The accepted M5 reference does not select a live external notification provider
-or promise retained every-transition history; the [first-preview channel decision](multitenancy-decisions.md#first-preview-no-push-provider)
+or promise retained every-transition history; the [first-preview channel decision](../../30-design/tenancy/multitenancy-decisions.md#first-preview-no-push-provider)
 admits no push provider and makes Nightscout-to-Nightscout synchronization the first external channel. Multi-node failover,
 every-transition history and self-service ownership are separate enhancements.
 Real identities/data, production/default role enablement and release admission keep
@@ -240,6 +250,6 @@ The hub observes/routes; the AID controller owns dosing decisions/reconciliation
 
 ## Retained execution evidence
 
-The [archived delivery journal](../../archive/tenancy/multitenant-delivery-roadmap-2026-11-02.md)
+The [archived delivery journal](multitenant-delivery-roadmap-2026-11-02.md)
 retains the original dispatches, acceptance commands, failed experiments, controls,
-capacity holds and source-scoped checkpoints. Subsequent multitenant measurements belong in the [execution log](execution-log.md). The [programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons) links the current qualification sequence.
+capacity holds and source-scoped checkpoints. Subsequent multitenant measurements belong in the [execution log](../../30-design/tenancy/execution-log.md). The [programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons) links the current qualification sequence.

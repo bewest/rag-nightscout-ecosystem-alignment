@@ -9292,7 +9292,7 @@ alarm-readiness items, and the seam branch refresh.
 
 - `reports/tenancy/m6-ops-2026-11-07/postgres/README.md`
 - `docs/30-design/remedial/rc-16.0.0-integration-record.md`
-- `docs/30-design/tenancy/multitenant-delivery-roadmap.md`
+- `docs/archive/tenancy/multitenant-delivery-roadmap-2026-12-18.md`
 - `docs/30-design/tenancy/tenant-admission-and-activity.md`
 - `reports/tenancy/operation-window-acceptance-2026-11-07/README.md`
 
@@ -9366,7 +9366,7 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/remedial/rc-16.0.0-integration-record.md`
 - `reports/tenancy/m6-operation-window-2026-11-07/README.md`
 - `docs/30-design/tenancy/architecture-seams-execution-plan-2026-11-05.md`
-- `docs/30-design/tenancy/multitenant-delivery-roadmap.md`
+- `docs/archive/tenancy/multitenant-delivery-roadmap-2026-12-18.md`
 
 **Notes.** R73 keeps actual PostgreSQL f4e3/353 and joined-role b6bb executions distinct. Durable same-identity retry, original suppression expiry, private plugin ACK, current recipient/config authority, cold committed control clears and unchanged client behavior are measured under the declared synthetic reference boundary. A failed clinical cycle cannot create an ordinary clinical request; independently authorized committed controls can still create clear requests. Native six-domain DATA comparisons preserve producer identity/time/reply semantics. Recorded gates replace old leaf reruns; R62/R67/R68 retain their original historical attribution. The joined R73 criterion disposition promotes the functional one-host M5 reference, not a component gate alone. This broader parent remains in progress; default role/provider enablement, clinical/device delivery, capacity and M6 are separate. Closed 2026-11-09 as superseded (release decisions, "Plan restructuring"): the accepted scope is carried by draft #8898 and the coherent join is MT-M6A-JOIN; remaining scope moved to MT-M6A-JOIN; provider/device delivery stays out of the preview (first-channel decision). Gates and evidence retained.
 

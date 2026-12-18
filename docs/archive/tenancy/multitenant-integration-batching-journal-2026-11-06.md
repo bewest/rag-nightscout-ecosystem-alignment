@@ -14,7 +14,7 @@ Item states, gates and
 blockers live in [the work queue](../../../queue/work-queue.yaml); acceptance
 evidence lives in the [integration record](../../30-design/remedial/rc-16.0.0-integration-record.md)
 and the [working dashboard](multitenant-delivery-dashboard-2026-11-10.md). This plan
-supplements the [REST delivery roadmap](../../30-design/tenancy/multitenant-delivery-roadmap.md)
+supplements the [REST delivery roadmap](multitenant-delivery-roadmap-2026-12-18.md)
 and the [architecture seams plan](../../30-design/tenancy/architecture-seams-execution-plan-2026-11-05.md)
 without changing release placement or promoting M0–M6.*
 
@@ -54,7 +54,7 @@ below remain the plan; this section governs task size, test timing and reporting
 [R72](../../30-design/remedial/rc-16.0.0-integration-record.md#r72---admitted-entries-and-owner-configuration-completion-batch-2026-11-06)
 closes the adopted M1/M2 criteria, then M3/M4 on the same coherent campaign.
 The next completion path is M5 durable runtime and M6 operations. B/M5 runtime and C operations continue as parallel capabilities.
-Use the [current roadmap](../../30-design/tenancy/multitenant-delivery-roadmap.md#milestones-and-continuous-integration)
+Use the [current roadmap](multitenant-delivery-roadmap-2026-12-18.md#milestones-and-continuous-integration)
 for scope; resource budgets, human identity or other explicitly deferred C/M6 work
 must not become invented prerequisites to earlier milestones. Current ownership
 and executed evidence remain in the dashboard, release records and local handoffs.
@@ -250,7 +250,7 @@ focused checks and authored red/restored controls. Final full acceptance belongs
 to the exact assembled head; ancestry alone never transfers a control result.
 
 Use the [current decision list](../../30-design/tenancy/m5-m6-decision-list.md) and the roadmap's
-[M5/M6 acceptance families](../../30-design/tenancy/multitenant-delivery-roadmap.md#m5m6-acceptance-families)
+[M5/M6 acceptance families](multitenant-delivery-roadmap-2026-12-18.md#m5m6-acceptance-families)
 for the remaining preview contracts. Snapshot reconciliation is adopted and
 unblocked; operator-assisted ownership changes suffice initially. Keep focused
 implementation/native capability checks moving before one coherent batch acceptance.

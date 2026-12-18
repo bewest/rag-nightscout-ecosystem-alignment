@@ -42,7 +42,7 @@ Anchors verified before writing:
 The [release decisions](../../30-design/tenancy/multitenancy-decisions.md#runnable-preview-and-parallel-crud-delivery-2026-11-04)
 authorize a bounded runnable preview and entries CRUD in parallel. They do not authorize
 an all-REST capability claim. Candidate 16.0.0 release acceptance is a separate process.
-The [delivery roadmap](../../30-design/tenancy/multitenant-delivery-roadmap.md),
+The [delivery roadmap](multitenant-delivery-roadmap-2026-12-18.md),
 [execution plan](../../30-design/tenancy/multitenancy-decisions.md),
 [storage seam](../../30-design/tenancy/nightscout-storage-seam-interface-2026-09-14.md) and
 [write contract](../../30-design/tenancy/write-contract-spec-2026-10-07.md) supply prior art. Historical census

@@ -22,7 +22,7 @@ The [component contracts](contracts.md) own the rules in force. Use the [decisio
 | [Exit ratification, 2026-12-14](exit-ratification-2026-12-14.md) | The E6 packet the maintainer ratified on 2026-12-15: each open item closed or deferred, with the PR's stated limits. |
 | [Stock image boundary, 2026-12-18](stock-image-boundary-question-2026-12-18.md) | The question, trade-off and measurements behind option A, now [C7(12) serving image](contracts.md#c7-12-serving-image). |
 | [Cut plan](cut-plan.md) | The PR series from the pile to `official/dev`: inventory, slices, decisions M-1..M-9, and the series as opened. |
-| [Owner authority](owner-authority.md) | Owner, root (`API_SECRET`) and admin-tool authority, token verification, shared optional OIDC and management lifetimes. |
+| [Owner authority](owner-authority.md) | Owner, root (`API_SECRET`) and admin-tool authority, the headless owner surface and configuration reads, token verification, shared optional OIDC and management lifetimes. |
 | [Tenant admission and activity](tenant-admission-and-activity.md) | The REST component boundary, restore-aware APIs and the adopted pause/suspend activity policy with its acceptance criteria. |
 | [M5/M6 decision index](m5-m6-decision-list.md) | The November 10 M5/M6 decision round and what each question became. |
 | [Durable event contract](durable-event-delivery-contract-2026-11-06.md#11-maintainer-acceptance-and-experiments) | B7 consumer, checkpoint and recovery rules and the experiment contract. |
@@ -34,7 +34,7 @@ The [component contracts](contracts.md) own the rules in force. Use the [decisio
 
 | Document | Owns |
 |---|---|
-| [Single and multitenant architecture](single-and-multitenant-architecture.md) | Mode comparison, compatibility and the [source-pinned service and restore reference](single-and-multitenant-architecture.md#current-service-composition-and-restore-integration-2026-11-07). |
+| [Single and multitenant architecture](single-and-multitenant-architecture.md) | Mode comparison, [how compatibility is compared](single-and-multitenant-architecture.md#how-compatibility-is-compared) and the [source-pinned service and restore reference](single-and-multitenant-architecture.md#current-service-composition-and-restore-integration-2026-11-07). |
 | [Runtime topology](runtime-topology.md) | Reusable roles, scale envelopes, private APIs and the [logical REST/worker map](runtime-topology.md#logical-rest-cohesion-and-worker-placement). |
 | [Private API composition and scaling plan](selectable-endpoints-and-api-scaling-plan.md) | Private listener addressing, role boundaries and the retained November 10 transport evidence. |
 | [Realtime sharding plan](realtime-sharding-plan.md) | Static hash ownership, reconnect behavior and the retained fixed-roster move evidence. |
@@ -51,7 +51,7 @@ The [component contracts](contracts.md) own the rules in force. Use the [decisio
 | `nightscout-deploy` (sibling repository) | Configuration, the Compose and Kubernetes bindings, the edge, identity-provider profiles, Vault Agent sidecars and a tooling image built from the stock core image, which runs every serving process ([C7(12) serving image](contracts.md#c7-12-serving-image)); see the [scope split](claimed-public-names-and-deploy-companion-2026-11-09.md#2-scope-split-core-sibling-repository-hoster-private). |
 | [Resource model](resource-model.md) | Proposed: per-role CPU and memory from the 3k, 5k and 10k runs, their fits, PostgreSQL memory, and the sizing and cost table for 1k–20k. |
 | [Operations runbook](operations-runbook.md) | Restart, node loss, whole-installation rollback, tenant restore and the limits of the synthetic recovery drill. |
-| [Deployment and rig testing](deployment-and-rig-testing.md) | Fault domains, the ed2 Compose runbook, client and rig setup, restore/restart scenarios. |
+| [Deployment and rig testing](deployment-and-rig-testing.md) | Which experiment answers which question, concurrent experiments, where a restriction comes from, and fault domains. The November ed2 Compose runbook is [archived](../../archive/tenancy/ed2-compose-runbook-2026-11-07.md). |
 | [Deployment bindings and public names](deployment-bindings-and-public-names.md) | Kubernetes/Jsonnet resource translation, public-name lifetimes, transports and load-herd experiments. |
 
 ## Dispatch-era plans still cited by release records
@@ -76,10 +76,10 @@ heads and "next" statements describe the original dispatch. Current runs and lan
 ## Keeping this path useful
 
 Correct a rule in its decision or contract home and record acceptance in the
-[execution log](execution-log.md) and the applicable status source. Do not append execution journals to the
-roadmap or the decision reference. When a document here is superseded, follow
+[execution log](execution-log.md) and the applicable status source. Do not append execution journals to a
+living guide or the decision reference. When a document here is superseded, follow
 [document control](../../00-overview/DOCUMENT-CONTROL.md#35-changing-a-document):
 move it to the archive with a retention note and an index row, and repoint every
 inbound link. Correspondence drafts belong to their owning session and are
-outside this index. Superseded plans, proposals, snapshots and drafts are indexed in the
+outside this index. The November delivery roadmap, superseded plans, proposals, snapshots and drafts are indexed in the
 [tenancy archive](../../archive/tenancy/README.md).

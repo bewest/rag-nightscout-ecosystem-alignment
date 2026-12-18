@@ -502,7 +502,7 @@ items:
     evidence:
       - reports/tenancy/m6-ops-2026-11-07/postgres/README.md
       - docs/30-design/remedial/rc-16.0.0-integration-record.md
-      - docs/30-design/tenancy/multitenant-delivery-roadmap.md
+      - docs/archive/tenancy/multitenant-delivery-roadmap-2026-12-18.md
       - docs/30-design/tenancy/tenant-admission-and-activity.md
       - reports/tenancy/operation-window-acceptance-2026-11-07/README.md
     notes: >
@@ -609,7 +609,7 @@ items:
       - docs/30-design/remedial/rc-16.0.0-integration-record.md
       - reports/tenancy/m6-operation-window-2026-11-07/README.md
       - docs/30-design/tenancy/architecture-seams-execution-plan-2026-11-05.md
-      - docs/30-design/tenancy/multitenant-delivery-roadmap.md
+      - docs/archive/tenancy/multitenant-delivery-roadmap-2026-12-18.md
     notes: >
       R73 keeps actual PostgreSQL f4e3/353 and joined-role b6bb executions distinct.
       Durable same-identity retry, original suppression expiry, private plugin ACK,

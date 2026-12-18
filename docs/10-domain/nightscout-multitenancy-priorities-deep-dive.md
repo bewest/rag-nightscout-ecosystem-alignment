@@ -8,7 +8,7 @@ the local `official/dev` ref at `61eb37335954ae42c91345a0823bd67331025165`.
 No database, Celld fleet, client or failure experiment was run for this assessment.
 
 **Maintainer follow-up:** Celld is now out of scope. The adopted
-[delivery roadmap](../30-design/tenancy/multitenant-delivery-roadmap.md)
+[delivery roadmap](../archive/tenancy/multitenant-delivery-roadmap-2026-12-18.md)
 supersedes the experimental recommendations below: storage first, one local
 integration branch, headless owner API with UI deferred, operator-only lifecycle,
 legacy per-tenant credentials, a reviewed settings subset and early Vault

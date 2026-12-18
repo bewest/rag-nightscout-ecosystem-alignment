@@ -2,7 +2,7 @@
 
 *Contributor-facing historical plan. Adopted 2026-11-06 and refreshed 2026-11-15. It records how the November A/B/C batches were joined and which evidence each milestone required. The [batching journal](multitenant-integration-batching-journal-2026-11-06.md) retains the original dispatch and captured results.*
 
-For current work, start at [programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons). [C7](../../30-design/tenancy/contracts.md#c7-round-process) governs integration and testing, including targeted effect tests, controls for new kept gates and one full campaign on the freeze. The [execution log](../../30-design/tenancy/execution-log.md) records round-specific rulings and results, the [queue](../../../queue/work-queue.yaml) owns work-item claims and the [roadmap](../../30-design/tenancy/multitenant-delivery-roadmap.md#milestones-and-continuous-integration) owns promotion criteria. The procedures and assignments below describe the November batches.
+For current work, start at [programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons). [C7](../../30-design/tenancy/contracts.md#c7-round-process) governs integration and testing, including targeted effect tests, controls for new kept gates and one full campaign on the freeze. The [execution log](../../30-design/tenancy/execution-log.md) records round-specific rulings and results, the [queue](../../../queue/work-queue.yaml) owns work-item claims and the [roadmap](multitenant-delivery-roadmap-2026-12-18.md#milestones-and-continuous-integration) owns promotion criteria. The procedures and assignments below describe the November batches.
 
 ## Completion-focused coordination
 
@@ -124,7 +124,7 @@ The A/B/C table records which capabilities joined each November batch and what r
 ### 2026-11-09: M6 split and capability items
 
 Stage C above is now four milestones and a production milestone, M6a–M6d and M7
-([roadmap](../../30-design/tenancy/multitenant-delivery-roadmap.md#milestones-and-continuous-integration),
+([roadmap](multitenant-delivery-roadmap-2026-12-18.md#milestones-and-continuous-integration),
 [decision](../../30-design/tenancy/multitenancy-decisions.md#m6-split-and-queue-collapse)).
 Each has one to four queue items with one gate each; the
 [dashboard](multitenant-delivery-dashboard-2026-11-10.md) lists them with their claimed state.
@@ -136,7 +136,7 @@ required.
 
 The coordinator records actual source, instrument, command/selector, artifact,
 control and verdict for each applicable
-[roadmap acceptance family](../../30-design/tenancy/multitenant-delivery-roadmap.md#m5m6-acceptance-families).
+[roadmap acceptance family](multitenant-delivery-roadmap-2026-12-18.md#m5m6-acceptance-families).
 Name the carried evidence, changed input and why reuse is valid for each retained
 criterion. Record explicit deferrals before milestone promotion. A count, a
 waiver inferred from a prototype, or an incorporated source change cannot replace

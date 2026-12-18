@@ -32,7 +32,7 @@ A synthetic rig answers a specific question on named images, resources and workl
 
 ## Public name, tenant identity and access policy
 
-The trusted edge maps the requested host to an alias in the PostgreSQL registry. Clinical records, history, credentials and grants belong to the stable tenant ID. A public rename therefore changes the route a person uses while preserving their site's identity. Unknown or conflicting identity inputs refuse. Qualify trusted forwarding, TLS, client address handling and socket upgrades at the actual edge. [Registry, ingress and provisioning decisions](decisions-in-force.md#tenant-registry-resolution-ingress-and-provisioning) · [C6(2,7)](contracts.md#c6-isolation)
+The trusted edge maps the requested host to an alias in the PostgreSQL registry. Clinical records, history, credentials and grants belong to the stable tenant ID. A public rename therefore changes the route a person uses while preserving their site's identity. Unknown or conflicting identity inputs refuse. Discovery systems such as DNS, Consul or Kubernetes are optional adapters; a discovered name is never tenant authority. Qualify trusted forwarding, TLS, client address handling and socket upgrades at the actual edge. [Registry, ingress and provisioning decisions](decisions-in-force.md#tenant-registry-resolution-ingress-and-provisioning) · [C6(2,7)](contracts.md#c6-isolation)
 
 ### Authenticated sharing and group policies
 

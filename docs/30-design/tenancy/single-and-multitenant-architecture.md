@@ -13,6 +13,22 @@
 
 [C2(1–10), delivery](contracts.md#c2-evaluator-realtime) · [C4(1–8), write compatibility](contracts.md#c4-record-identity-writes) · [C6(1–7), authority and recovery](contracts.md#c6-isolation)
 
+The supported combinations are `single` on MongoDB and the multitenant roles on PostgreSQL with RLS ([d1](multitenancy-decisions.md#d1), [d4](multitenancy-decisions.md#d4)). Single-site PostgreSQL, multitenant MongoDB and SQLite are not supported deployments.
+
+<a id="how-compatibility-is-compared"></a>
+## How compatibility is compared
+
+Compatibility means what the client corpus sends and relies on: inside the corpus both modes match a single site, and behaviour outside it is unspecified ([C4](contracts.md#c4-record-identity-writes)). Compare adjacent builds directly, never by a chain of inferences:
+
+| Comparison | What it shows |
+|---|---|
+| Released single site against current dev | Intended corrections and preserved client quirks, each recorded in the release decisions or the backfix register. |
+| Current dev against the PR in single mode | Regressions in the shared seam and composition, independent of PostgreSQL differences. |
+| The PR in single mode against the PR in multitenant mode | Admitted routes, stored outcomes, identity, isolation and current authority. |
+| A pinned client workflow against each applicable endpoint | Handshake, read, write, retry, refusal, defaults, ordering, batches and delete and history behaviour. |
+
+Each case names its client or source pin, endpoint and settings, expected observable behaviour and the basis for any intended change. Compare logical contents, status and headers, identity, per-item replies and history, keeping omitted, null, zero and false distinct. JSONB logical equality is accepted; BSON field order is not claimed. A PostgreSQL sort over more than five keys refuses as unsupported, an intentional PostgreSQL-only difference ([promotion decisions](multitenancy-decisions.md#multitenant-promotion-bars-2026-11-06); `MAX_SORT_KEYS` in `lib/storage/postgres-filter.js:61` on PR-MT `5e4019ebf`, read-derived).
+
 ## What the write seam made possible
 
 Storage reads and write intents accept a backend supplied by the application. Version-specific handlers can therefore share normalization, response shapes and resend rules. Running `single` still uses MongoDB and its resident clinical runtime. In multitenant mode, shared handler code receives a tenant-specific context and a PostgreSQL transaction. Compatibility covers the operations and outcomes that clients actually use. For example, a supported resend needs to find the same logical record, and a client's v3 history cursor must see later committed changes. [C4(3–8)](contracts.md#c4-record-identity-writes)

@@ -39,7 +39,7 @@ the independent evaluator's retained-cycle policy (R50, R55, seams plan).
   trigger. T4.1 (same plan, Phase 4) **reproduced** 200/200 rows delivered after
   a stopped reader returned, 0 on re-consume, and a 0.000000% notification-queue
   gauge with reader-emitted `NOTIFY` against 0.019073% from a trigger.
-- The [roadmap](multitenant-delivery-roadmap.md) §4 names this
+- The [roadmap](../../archive/tenancy/multitenant-delivery-roadmap-2026-12-18.md) §4 names this
   reconciliation as a design task, and its MT-RUNTIME-PLAN packet asks for
   durable checkpoint ownership, commit coupling, ordering, duplicates, hard and
   soft deletes, configuration invalidation and restart boundaries, with
@@ -464,5 +464,5 @@ choices remain revisitable when experiments refute their assumptions.
 - [clock proof plan](../../archive/tenancy/postgres-tenant-clock-proof-2026-11-06.md); [lower-port proof](../../../reports/tenancy/tenant-commit-clock-lower-proof-2026-11-06.md); [HTTP fixed recovery](../../../reports/tenancy/tenant-clock-http-fixed-recovery-2026-11-06.md); [backend-abort diagnostic](../../../reports/tenancy/tenant-clock-http-backend-abort-diagnostic-2026-11-06.md)
 - [integration record](../remedial/rc-16.0.0-integration-record.md) R48, R49, R50, R51, R55
 - [seams plan](architecture-seams-execution-plan-2026-11-05.md) "Shared frame join and multitenant recovery", "Shared-frame inventory", "Reproduced frame acquisition and concurrent reads"
-- [roadmap](multitenant-delivery-roadmap.md) §4 and the MT-RUNTIME-PLAN packet; [batching plan](../../archive/tenancy/multitenant-integration-batching-plan-2026-11-06.md) B2 and B7
+- [roadmap](../../archive/tenancy/multitenant-delivery-roadmap-2026-12-18.md) §4 and the MT-RUNTIME-PLAN packet; [batching plan](../../archive/tenancy/multitenant-integration-batching-plan-2026-11-06.md) B2 and B7
 - CRM `35903069`: `lib/storage/write-intent.js`, `lib/storage/postgres-intent-common.js`, `lib/storage/postgres-connection.js`, `lib/storage/postgres-entries-intent.js:56`, `lib/storage/postgres-collection-intent.js:114`, `lib/storage/PORT-CONTRACT.md`, `lib/notifications.js`, `lib/server/bootevent.js`, `lib/server/websocket.js`, `lib/server/serve/roles.js`

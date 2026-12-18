@@ -4,7 +4,7 @@ This document is an index of requirements organized by domain.
 
 ## Hosted-tenancy experiment verification (2026-11-02)
 
-The adopted [delivery roadmap](../docs/30-design/tenancy/multitenant-delivery-roadmap.md)
+The adopted [delivery roadmap](../docs/archive/tenancy/multitenant-delivery-roadmap-2026-12-18.md)
 adds milestone-specific checks under the existing decisions, not new protocol
 IDs. Preserve legacy per-tenant header/token/socket forms. Owner configuration
 uses the supported headless API and project floors even when a vendor supplies

@@ -156,7 +156,7 @@
         "MT-API-FIXED-ROSTER",
         "DEPLOY-K8S-BINDING"
       ],
-      "gate": "The November 10 work list below includes the retired single-site contrast. Current M7 criteria follow the [roadmap](../../30-design/tenancy/multitenant-delivery-roadmap.md#milestones-and-continuous-integration) and [production guide](../../30-design/tenancy/production-critical-path.md). Measure the selected deployment, including tenant isolation, accepted writes, clinical deadlines, datastore health and restart recovery. Source qualification and nominal discovery have separate verdicts. M7 precedes operator admission."
+      "gate": "The November 10 work list below includes the retired single-site contrast. Current M7 criteria follow the [roadmap](multitenant-delivery-roadmap-2026-12-18.md#milestones-and-continuous-integration) and [production guide](../../30-design/tenancy/production-critical-path.md). Measure the selected deployment, including tenant isolation, accepted writes, clinical deadlines, datastore health and restart recovery. Source qualification and nominal discovery have separate verdicts. M7 precedes operator admission."
     }
   ],
   "work": [

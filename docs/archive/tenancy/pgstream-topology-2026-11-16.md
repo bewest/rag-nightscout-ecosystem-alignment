@@ -281,7 +281,7 @@ Reuse the same API, evaluator, realtime, PostgreSQL and change-feed components
 across qualified profiles. Experimental rigs isolate variables; they are not
 production recipes. Fleet routing, placement, cross-database tenant moves and
 control-plane recovery are additional responsibilities: adding replicas does
-not implement them. The existing [deployment/fault-domain guide](../../30-design/tenancy/deployment-and-rig-testing.md#deployment-choices-and-fault-domains)
+not implement them. The existing [deployment/fault-domain guide](ed2-compose-runbook-2026-11-07.md#deployment-choices-and-fault-domains)
 keeps per-tenant cells distinct from shared-cohort and multi-host choices.
 
 | Envelope | Evidence needed | Next bounded proof and owner |
