@@ -23,6 +23,7 @@ repository.
 |---|---|---|---|
 | [`ADV-CONFIG`](adv-config.md) | #8746 | `needs-decision` | The readable-by-world warning, the careportal role, and the two settings behind both (BF-77, BF-78, BF-81) |
 | [`BFQ-ENV`](bfq-env-bf-16-0-0-boot-resilience.md) | #8849 | `needs-decision` | BF-48, BF-49, BF-50, BF-51 - four ways the configuration surface lies |
+| [`BFQ-275`](bfq-275-codex-bf275-v1-timestamp-digits.md) | #9017 | `in-flight-upstream` | BF-275 - xDrip+ treatments with non-Latin digit times are refused |
 | [`ADV-XSS-META`](adv-xss-meta.md) | &mdash; | `needs-decision` | GHSA-5mrq + GHSA-mjp4 - both closed in 15.0.8; metadata is wrong (BF-73, BF-74) |
 | [`BFQ-264`](bfq-264.md) | &mdash; | `needs-decision` | BF-264 - records 15.0.9 accepted are refused by 16.0.0: decide the migration path for copying data from an older site |
 | [`BFQ-268`](bfq-268.md) | &mdash; | `needs-decision` | BF-268 - the multitenant admin plane has no credential and no Host check |

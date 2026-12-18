@@ -8,7 +8,7 @@ handoff, and becomes an amendment to a clause. A lane never edits this file.*
 
 *Status: **C1–C8 ratified 2026-12-15 as the frozen design** (maintainer, [E6 packet](exit-ratification-2026-12-14.md), as
 recommended). The code they describe is **merged**: `official/dev` `8921ebaa2` (2026-12-18, #8989 and #8991–#8994),
-not yet released. 16.0.0 ships the multitenant roles as alpha/beta
+not yet released. 16.0.0 ships the multitenant roles as beta
 ([release decision](../../../releases/cgm-remote-monitor-16.0.0/decisions.md)). A clause that misstates the code is a defect: report it to the contracts owner. Multitenant only unless a
 clause says otherwise; single-site MongoDB behaviour is unchanged except for the listed
 [changes a single site notices](cut-plan.md#6-changes-a-single-site-notices). Each contract's **Limits** are stated limits of the merged code.

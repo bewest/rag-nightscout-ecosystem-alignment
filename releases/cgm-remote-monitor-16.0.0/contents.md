@@ -4,7 +4,12 @@
 
 ## Candidate, 2026-12-18
 
-**The candidate is now `official/dev` `8921ebaa2`** (`git rev-parse --short=9 official/dev`, 2026-12-18), the merge of
+**`official/dev` moved to `87a0c701f` on 2026-12-18** with [#9016](https://github.com/nightscout/cgm-remote-monitor/pull/9016):
+it removes the shared sign-in quota (part of #9013) and the shared alarm snoozes (#8501, with `ALARM_SNOOZE_SHARING`),
+and adds `TRUST_PROXY=private` and `TRUST_PROXY_CLIENT_HEADER`. CI passed on it (push run 50396237129 and #8824's
+checks, read-derived); image digests are in [path to the tag](path-to-tag.md), item 4. The text below describes `8921ebaa2`.
+
+**The candidate was `official/dev` `8921ebaa2`** (`git rev-parse --short=9 official/dev`, 2026-12-18), the merge of
 #8994, the last of the multitenant series (#8989, #8991, #8992, #8993, #8994; merged as one GitHub stack, 19:02:37Z to
 19:02:41Z; [section below](#merged-after-85ae1bf4d-the-multitenant-series-2026-12-18)). Its tree `252f01a32` equals the
 tree of the tested #8994 head `bfbe811da`. Every figure in this section's table is a figure of the earlier single-tenant
@@ -55,7 +60,7 @@ recorded here yet.
 `git diff --shortstat 87128c87e official/dev`: 1,199 files, +157,259/−1,870 (68 non-merge commits, 139 in all). The
 series is described by the [cut plan](../../docs/30-design/tenancy/cut-plan.md#the-series-as-opened-and-merged); each
 change a single site notices is in its [section 6](../../docs/30-design/tenancy/cut-plan.md#6-changes-a-single-site-notices)
-and goes into the release notes. Multitenant roles are described as alpha/beta ([decision](decisions.md)); migrations are
+and goes into the release notes. Multitenant roles are described as beta ([decision](decisions.md)); migrations are
 forward-only from this release (C3(7)). The tested trees: #8994's head `fca0d0f1a` ran `test:all` exit 0 and a kind C5(1)
 shake-out, `bfbe811da` is the head merged (execution log rows of 2026-12-18; the equivalence of the series to the pile,
 `HANDOFF-EQUIVALENCE-20261217.md`, local). Register ids carried: BF-262 (`merged`; `5a57584e4` is in `8921ebaa2` and in no
@@ -1024,6 +1029,13 @@ error about the `axios` override on `master`, and that nine COB, IAGE and SAGE t
 Europe/London DST fall-back hour and pass in UTC; neither was measured here.
 
 ## Testing so far
+
+### Update, 2026-12-18
+
+| Candidate | Result | Evidence |
+| --- | --- | --- |
+| `8921ebaa2` | BF-275 reproduced on Android API 33 and through treatment PUT and activity POST on private MongoDB 7.0.50. | Lane detail `/mnt/data/nightscout-workspace/artifacts/handoffs/HANDOFF-BF275-ANDROID-20261218.md` (local) |
+| `f543cf857` (local BF-275 branch) | Independent private MongoDB 7.0.50 replay passed 23 checks with the default and 23 with the opt-out. The default stores Arabic-Indic and Persian samples at the original instant. Both settings refuse missing and invalid offsets. The full suite on private MongoDB 8.0.40 reported 9,742 passing and 1,128 pending. PR preflight passed. | `/mnt/data/nightscout-workspace/artifacts/bf275-delivery/acceptance.md`, `full-mongo.log` and `prcheck.log` in the same directory (local) |
 
 The runs are in the
 [16.0.0 integration record](../../docs/30-design/remedial/rc-16.0.0-integration-record.md), the same

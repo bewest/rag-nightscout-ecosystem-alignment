@@ -1,13 +1,9 @@
 # Nightscout 16.0.0 - release notes (DRAFT)
 
-**Draft for maintainer review, 2026-12-16.** The single-tenant 16.0.0
-candidate is `7c1ba8c08` on `dev`. The published release is **v15.0.9**.
+**Draft for maintainer review, 2026-12-18.** The 16.0.0
+candidate is `87a0c701f` on `dev`. The published release is **v15.0.9**.
 The security fixes are merged on `dev`; final acceptance and staging review remain open.
 [Candidate and what merged into it](contents.md#candidate)
-**Updated 2026-12-18:** the multitenant series (#8989, #8991, #8992, #8993, #8994)
-joined 16.0.0 by maintainer decision and merged into `dev` as `8921ebaa2`, so the
-candidate moves and its acceptance runs again on the merged tree. The sections
-below on refused uploads, optional OIDC sign-in and multitenant roles describe it.
 
 Nightscout 16 modernizes both the backend and frontend: shared storage and write
 contracts, more consistent record identity and re-send handling, refreshed
@@ -29,6 +25,20 @@ These notes complement the generated changelog, which records what merged.
 The [technical contents](contents.md) carry the full compatibility and known-defect
 record. Final notes must be reconciled against the actual release tree, not
 assumed complete from this draft.
+
+## Two beta features, off unless you turn them on
+
+Nightscout 16 includes two **beta** features: [sign-in through an identity
+provider (OIDC)](#optional-sign-in-through-an-identity-provider-oidc-beta) and the
+[multitenant roles](#notes-for-people-running-sites-and-writing-apps). They are
+included so that people can preview them and send feedback. You do not need either
+one to upgrade. Their settings and behaviour may change in a later release, so try
+them on a test site, not your only site.
+
+Building them meant reorganising code that **every** site uses, such as the write
+paths and storage. That code is not optional, and using it on ordinary sites is
+how the project gains confidence in it. Check your uploads, displays and
+alarms after upgrading even if you leave both beta features off.
 
 ## Read this before upgrading
 
@@ -78,9 +88,9 @@ than the time configured for that alarm. A dashboard that can only snooze
 itself says so, because other devices may still sound. After upgrading,
 snooze a high, then check a low still sounds, and the reverse. A pump suspension or
 an urgent stale-data alert is now sent even when the pump reports no battery
-or reservoir level; before, that notification could be dropped. Sites that run
-more than one Nightscout process can share snoozes between them with
-`ALARM_SNOOZE_SHARING=on` on every process; it is off unless you turn it on.
+or reservoir level; before, that notification could be dropped.
+Run one Nightscout process per site: alarm state and snoozes are not shared
+between processes.
 
 The Bolus Wizard Preview and Careportal Bolus Wizard correct mixed display/profile
 unit handling, and the calculator uses the profile selected by its caller.
@@ -266,7 +276,10 @@ uploads that were refused are not stored and must be sent again.
   changes the number. **If your site is behind a proxy, check `TRUST_PROXY`
   first:** if Nightscout sees every visitor as the proxy's address, they all
   share one limit, and displays or follower apps that check status may stop
-  updating for up to a minute.
+  updating for up to a minute. New in 16: `TRUST_PROXY=private` trusts proxies on
+  private networks without counting hops, and `TRUST_PROXY_CLIENT_HEADER` names
+  the header your platform writes the visitor's address into. Use the header
+  only if your platform replaces a copy sent by the visitor.
 - **Malformed requests.** Some requests that caused a server error (HTTP 500)
   now answer HTTP 400 with the reason, for example an unsupported sort order, a
   record field whose name starts with `$`, several records sent where one is
@@ -347,8 +360,9 @@ use defaults** returns to the site's settings. `SHOW_SECONDS` remains optional.
   removes the overlapping black rings from connected readings in the OpenAPS
   view and keeps the hover details. [Merged report changes](https://github.com/nightscout/cgm-remote-monitor/pull/8907)
 
-### Optional sign-in through an identity provider (OIDC)
+### Optional sign-in through an identity provider (OIDC), beta
 
+**This is a beta feature, included for preview and feedback.**
 A site can now let people sign in through an identity provider: a separate
 sign-in service, such as one an organisation already uses, that confirms who
 someone is. Nightscout talks to it with the standard called OpenID Connect
@@ -358,7 +372,7 @@ so people do not need the API secret or a shared token to use the site.
 **It is off unless you turn it on.** Without `oidc` in `ENABLE`, nothing changes
 and no provider is needed. Your API secret and existing tokens keep working
 either way. To turn it on, add `oidc` to `ENABLE` and set the `OIDC_` settings
-described in `lib/human-session/README.md` in the source code (read it on GitHub; the Docker image does not
+described in `docs/oidc-sign-in.md` (read it on GitHub; the Docker image does not
 include it): the provider's
 address and client registration, the site's own HTTPS address, a cookie key,
 a signing key, and the list of people with their roles. A person who is not on
@@ -432,7 +446,7 @@ bound. A client-sent `utcOffset` is kept on API v3 and the socket; on API v1 it
 is derived from the record's time text, as in 15.0.9, and a derived offset is
 never `-0`.
 
-**Multitenant roles (alpha/beta).** 16.0.0 includes `nightscout multitenant
+**Multitenant roles (beta).** 16.0.0 includes `nightscout multitenant
 <role>`: one installation serving many separate Nightscout sites ("tenants"),
 each with its own data and settings, for organisations that run sites for many
 people. It stores data in PostgreSQL (a database server different from
@@ -441,7 +455,7 @@ configuration: see "Multitenant roles" in the release's `README.md`, which
 links the settings reference and the API preview contract.
 Nothing runs unless you start a role and configure it; a role with a missing or
 refused setting exits without starting, and never falls back to a single site
-or to MongoDB. **These roles are alpha/beta: not yet recommended for sites
+or to MongoDB. **These roles are beta, included for preview and feedback: not yet recommended for sites
 people rely on for alarms.** In particular, a multitenant site sends no push alarms: Pushover, IFTTT Maker and
 Loop notification settings are not offered per site, so alarms show only on open Nightscout pages and follower
 apps that raise their own. Their database layout is set by numbered
@@ -510,8 +524,10 @@ who obtains a backup (BF-271); `TRUST_PROXY=true` is accepted (BF-272); minor
 hardening notes (BF-273). From the check of client apps' source code (see
 [client impact](client-impact-8921ebaa2.md)): xDrip+ treatments from phones whose language writes
 non-Latin digits (for example Persian or Arabic) may be refused, so insulin and carbs from those phones would be
-missing on Nightscout and insulin and carbs on board would read low (BF-275; refusal reproduced, the phone's
-output not yet confirmed on Android); about 1 DiaBLE reading in 2,000 is refused at a time-rounding boundary
+missing on Nightscout and insulin and carbs on board would read low. The BF-275 fix planned for 16.0.0 (#9017, not merged)
+accepts Arabic-Indic and Persian digits in API v1 treatment and activity timestamps with an explicit offset.
+Set `V1_LOCALIZED_TIMESTAMP_DIGITS=false` to require ASCII digits on those writes.
+About 1 DiaBLE reading in 2,000 is refused at a time-rounding boundary
 (BF-276); records stored by the connector running inside Nightscout are not normalised the way API writes are
 (BF-274).
 

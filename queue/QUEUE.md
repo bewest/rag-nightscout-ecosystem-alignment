@@ -41,12 +41,12 @@ A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It r
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 96 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-274, BFQ-275, BFQ-276, BFQ-265, BFQ-266, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273 |
+| `not-started` | 95 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-274, BFQ-276, BFQ-265, BFQ-266, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273 |
 | `in-progress` | 13 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263 |
 | `gate-not-met` | 3 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR |
 | `ready-to-push` | 1 | WS-LAB |
 | `blocked` | 9 | T31-REM, T33-REM, A7A-GATE, ID-VALIDATE, ID-V1-LOOKUP, BFQ-52, BFQ-66, BFQ-154, BFQ-164 |
-| `in-flight-upstream` | 1 | LOOP-UPSTREAM-CARB-EDIT |
+| `in-flight-upstream` | 2 | LOOP-UPSTREAM-CARB-EDIT, BFQ-275 |
 | `merged-upstream` | 107 | BFQ-177, RT-D3-SUITE, RT-REBASE, RT-TEST-TIERS, RT-CI-DIAGONAL, RT-CI-WEBKIT-REPORTS, RT-CI-FLAKES-8DBB60C2, RT-BOOT-INDEX-AWAIT, RT-CONNECT-TEARDOWN, RT-1, RT-2, RT-3, RT-5, ID-SIMPLE-MATCH, BFQ-09, WRITE-CONTRACT, ARCH-8854, WC-STEP-PATCH, ID-FIRST-MATCH, BFQ-72, BFQ-46, BFQ-92, BFQ-93, BFQ-158, RT-CONNECT-PIN-CUTS, RT-NODE-FLOOR-TESTED, BFQ-137, BFQ-145, RT-PR-8730, BFQ-152, BFQ-156, BFQ-157, BFQ-159, BFQ-160, BFQ-161, BFQ-163, BFQ-165, BFQ-166, BFQ-167, BFQ-169, BFQ-170, BFQ-172, BFQ-173, BFQ-174, BFQ-176, BFQ-179, BFQ-180, BFQ-182, BFQ-183, BFQ-185, BFQ-186, BFQ-190, BFQ-201, BFQ-202, BFQ-203, BFQ-204, BFQ-205, BFQ-206, BFQ-207, BFQ-209, BFQ-211, BFQ-213, BFQ-214, BFQ-217, BFQ-223, BFQ-224, BFQ-225, BFQ-226, BFQ-219, BFQ-220, BFQ-221, BFQ-222, BFQ-192, BFQ-193, BFQ-194, BFQ-200, BFQ-195, MOD-WRITE-VALIDATION, ST-FILTER-READS, ST-WRITES, ST-COUNT-ONEPATH, PLAT-ENTRY, PLAT-SERVE, DEV-LINT-OVERLAY-REGEX, UI-DRAWER-RESIZE, UI-STALE-SECRET-HASH, BFQ-227, RT-CI-FIXTURES-8896, BFQ-241, BFQ-242, BFQ-243, BFQ-244, BFQ-245, BFQ-246, BFQ-248, BFQ-247, ADV-SOCKET-READONLY, ADV-STATUS-SECRETS, ADV-SOCKET-AUTHORITY, ADV-DDATA-SCOPE, ADV-PUSHOVER-LOGS, BFQ-258, BFQ-259, BFQ-260, BFQ-261, BFQ-262, PR-MT-DELIVERY |
 | `released` | 93 | P0-A, P0-B, P0-C, P0-J, P0-C-REMEDIATE, P0-D, P0-E, P0-F, P0-G, P0-H, P0-I, P0-K, P0-CONNECT-ROLE, BFQ-91, P0-PIN, P0-LOCK, P0-PUBLISH, P0-T01, RT-COUNT0, RT-MONGO-FLOOR, RT-COUNT-COMPAT, RT-TRUST-ONE-SOURCE, RT-LOOP-REMOTE-ADDRESS, RT-0, RT-4, BFQ-10, BFQ-04, BFQ-69, BFQ-40, BFQ-87, BFQ-47, BFQ-90, BFQ-94, FU-RESIDUALS, ADV-RETRO, ADV-ALARM, BF2-AUTH, BF2-BACKPORT, BF2-OPS, BFQ-103, BFQ-106, BFQ-107, BFQ-108, BFQ-97, BFQ-98, BFQ-99, BFQ-100, BFQ-101, BFQ-102, BFQ-109, BFQ-110, BFQ-111, BFQ-112, BFQ-113, BFQ-115, BFQ-116, BFQ-117, BFQ-114, RT-PR-8419, RT-PR-8530, BFQ-118, BFQ-119, BFQ-120, BFQ-121, BFQ-122, BFQ-123, BFQ-124, BFQ-125, BFQ-126, BFQ-127, BFQ-128, BFQ-136, BFQ-80, BFQ-147, RT-PR-8778, RT-PR-8788, RT-PR-8790, BFQ-151, BFQ-73, BFQ-153, BFQ-155, BFQ-CONFIG-DOCS, BFQ-162, BFQ-168, RT-PR-8815, RT-PR-8781, BFQ-134, BFQ-129, BFQ-130, BFQ-131, BFQ-133, BFQ-142, BFQ-146 |
 | `needs-decision` | 10 | BFQ-ENV, BFQ-95, ADV-XSS-META, ADV-CONFIG, DEPENDABOT-CONFIG, MOD-WRITE-VALIDATION-READ, MOD-UNITS-CANONICAL, BFQ-264, BFQ-268, BFQ-269 |
@@ -1110,7 +1110,7 @@ that costs.
 | `RT-CI-FIXTURES-8896` | 16.0.0 CI hygiene - entries fixture identity and ready index comparison | `merged-upstream` | `official/dev` | n/a | 1 run + 1 no-gate |
 | `BFQ-264` | BF-264 - records 15.0.9 accepted are refused by 16.0.0: decide the migration path for copying data from an older site | `needs-decision` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-274` | BF-274 - Nightscout's own connector writes bypass the clinical-field rule | `not-started` | `-` | patch | 0 run + 1 no-gate |
-| `BFQ-275` | BF-275 - xDrip+ treatments with non-Latin digit times are refused | `not-started` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-275` | BF-275 - xDrip+ treatments with non-Latin digit times are refused | `in-flight-upstream` | `codex/bf275-v1-timestamp-digits` | patch | 0 run + 1 no-gate |
 | `BFQ-276` | BF-276 - DiaBLE entries at a .9995 s fraction are refused | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-265` | BF-265 - the treatments partial-refusal warning names WRITE_VALIDATION for a clinical-field refusal | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-266` | BF-266 - OIDC_FALLBACK_ROLES accepts admin-level roles with no refusal or warning | `not-started` | `-` | patch | 0 run + 1 no-gate |
@@ -2930,17 +2930,17 @@ that costs.
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `in-flight-upstream` |
 | repo | `cgm-remote-monitor` |
-| branch | `-` |
+| branch | `codex/bf275-v1-timestamp-digits` |
 | base | `official/dev@8921ebaa2` |
-| worktree | `externals/cgm-remote-monitor-official` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/bf275-v1-timestamp-digits` |
 | semver | `patch` |
 | review | maintainer |
 | ships to operators today | no (pre-release) |
 | register | `BF-275` |
 
-**Blast radius.** lib/server/clinical-fields.js time parsing (digit normalisation) or an upstream xDrip+ change.
+**Blast radius.** API v1 treatment and activity created_at digit normalisation, with a deployment-wide opt-out.
 
 **What an operator sees.** xDrip+ treatments from phones in some languages are stored instead of refused.
 
@@ -2948,13 +2948,13 @@ that costs.
 
 **Gates.**
 
-- **NO GATE** &mdash; A v1 treatments PUT with Persian-digit time text is the gate to write with the fix (red on 8921ebaa2); none exists yet, and the Android output is unconfirmed.
+- **NO GATE** &mdash; The product branch carries private MongoDB HTTP tests for treatment PUT and activity POST. The alignment queue has no runner for this product branch; CI runs them on #9017.
 
 **Evidence.**
 
-- `releases/cgm-remote-monitor-16.0.0/client-impact-8921ebaa2.md`
+- `releases/cgm-remote-monitor-16.0.0/contents.md`
 
-**Notes.** 2026-12-18: filed from the RC 16.0.0 client cross-reference. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+**Notes.** 2026-12-18: reproduced on Android API 33 and against the RC baseline; independent HTTP and storage replay passed on the branch, now open as #9017. See the release testing record for full-suite and PR-check results.
 
 ### `BFQ-276` &mdash; BF-276 - DiaBLE entries at a .9995 s fraction are refused
 

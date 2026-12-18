@@ -15,10 +15,11 @@ source head and gates before acting.*
 
 <!-- BEGIN GENERATED: needs-a-human -->
 
-### Maintainer &mdash; 12 items
+### Maintainer &mdash; 13 items
 
 | id | claimed state | what it is | PR |
 |---|---|---|---|
+| `BFQ-275` | `in-flight-upstream` | BF-275 - xDrip+ treatments with non-Latin digit times are refused | #9017 |
 | `LOOP-UPSTREAM-CARB-EDIT` | `in-flight-upstream` | Loop 3.14.9 drops a carb edit when the record's _id is no longer in its 24 h cac | &mdash; |
 | `ADV-CONFIG` | `needs-decision` | The readable-by-world warning, the careportal role, and the two settings behind  | #8746 |
 | `ADV-XSS-META` | `needs-decision` | GHSA-5mrq + GHSA-mjp4 - both closed in 15.0.8; metadata is wrong (BF-73, BF-74) | &mdash; |
@@ -52,6 +53,7 @@ partial fix can merge while the item remains open. Use the
 
 | PR | id | branch | what it fixes | who should review |
 |---|---|---|---|---|
+| **#9017** | `BFQ-275` | `codex/bf275-v1-timestamp-digits` | BF-275 - xDrip+ treatments with non-Latin digit times are re | Maintainer |
 
 <!-- END GENERATED: open-prs -->
 
@@ -60,13 +62,13 @@ partial fix can merge while the item remains open. Use the
 For the 16.0.0 release, use the [16.0.0 decisions](../../releases/cgm-remote-monitor-16.0.0/decisions.md)
 and [testing notes](../../releases/cgm-remote-monitor-16.0.0/testing-notes.md). Record live
 alarm delivery, real-rig/cohort and rollback observations against the exact candidate;
-`official/dev` is `8921ebaa2` (2026-12-18), past the earlier candidate `7c1ba8c08`, and the records say which commit is
+`official/dev` is `87a0c701f` (2026-12-18), not frozen, and the records say which commit is
 measured.
 The maintainer coordinates private pre-tag work and staging.
 
 The multitenant series (#8989, #8991, #8992, #8993, #8994) merged to `dev` on 2026-12-18 (`8921ebaa2`, not released). Maintainer actions now:
 
-1. Re-run path-to-tag items 1, 4 and 5 on `official/dev` `8921ebaa2` ([path to the tag](../../releases/cgm-remote-monitor-16.0.0/path-to-tag.md#maintainer-actions-after-the-series-merge-2026-12-18)).
+1. Merge #9017 and the beta docs branch, freeze, then run path-to-tag items 1, 2, 4 and 5 once on the frozen tree ([path to the tag](../../releases/cgm-remote-monitor-16.0.0/path-to-tag.md#maintainer-actions-after-the-series-merge-2026-12-18)).
 2. Update the private release plan §3 and §4 (they still place PR-D and multitenant later).
 3. Close #8898 (the pile) with links to the five PRs and the equivalence record ([C7(12)](../30-design/tenancy/contracts.md#c7-round-process)); a draft comment is in the local handoffs.
 

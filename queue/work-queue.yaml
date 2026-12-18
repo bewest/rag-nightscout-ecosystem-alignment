@@ -29698,14 +29698,14 @@ items:
     title: "BF-275 - xDrip+ treatments with non-Latin digit times are refused"
     parcel: release-train
     repo: cgm-remote-monitor
-    branch: ""
+    branch: codex/bf275-v1-timestamp-digits
     base: official/dev@8921ebaa2
-    worktree: externals/cgm-remote-monitor-official
-    state: not-started
-    pr: []
+    worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/bf275-v1-timestamp-digits
+    state: in-flight-upstream
+    pr: [9017]
     ships_to_operators_today: false
     blast_radius: >
-      lib/server/clinical-fields.js time parsing (digit normalisation) or an upstream xDrip+ change.
+      API v1 treatment and activity created_at digit normalisation, with a deployment-wide opt-out.
     review: maintainer
     operator_visible: >
       xDrip+ treatments from phones in some languages are stored instead of refused.
@@ -29715,12 +29715,12 @@ items:
     register: [BF-275]
     gates:
       - no-gate: >
-          A v1 treatments PUT with Persian-digit time text is the gate to write with the fix (red on 8921ebaa2); none exists yet, and the Android output is unconfirmed.
+          The product branch carries private MongoDB HTTP tests for treatment PUT and activity POST. The alignment queue has no runner for this product branch; CI runs them on #9017.
     blocks_on: []
     evidence:
-      - releases/cgm-remote-monitor-16.0.0/client-impact-8921ebaa2.md
+      - releases/cgm-remote-monitor-16.0.0/contents.md
     notes: >
-      2026-12-18: filed from the RC 16.0.0 client cross-reference. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+      2026-12-18: reproduced on Android API 33 and against the RC baseline; independent HTTP and storage replay passed on the branch, now open as #9017. See the release testing record for full-suite and PR-check results.
 
   - id: BFQ-276
     title: "BF-276 - DiaBLE entries at a .9995 s fraction are refused"

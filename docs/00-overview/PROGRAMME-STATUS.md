@@ -8,18 +8,18 @@ this page come from the [work queue](../../queue/README.md).*
 
 | Work | Where it stands | Where to review it |
 |---|---|---|
-| 16.0.0 release | The 16.0.0 candidate is `official/dev` `8921ebaa2` (2026-12-18), the merge of the multitenant series (#8989, #8991, #8992, #8993, #8994, merged as one GitHub stack; not released). Its tree equals the tested #8994 head `bfbe811da`. The figures that follow are for the earlier candidate `7c1ba8c08` (2026-12-16) and are not measured on `8921ebaa2`; path items 1, 4 and 5 run again on it. Feature freeze in force; the maintainer admitted the display settings (#8986). Full suite on `7c1ba8c08` 7013/2/0 (R29; a `7c1ba8c08` figure only); CI and the `dev` image passed there. `official/dev` moved to `85ae1bf4d` (2026-12-18) with 13 first-parent merges (#8996, #8997, #8916, #8999, #9000, #8990, #8917, #9001, #9004, #9002, #8897, #9006, #9007), not yet measured; the [contents](../../releases/cgm-remote-monitor-16.0.0/contents.md) lists them. The upgrade guide and changelog still describe the theme default before #8986 (path item 5a). The [path to the tag](../../releases/cgm-remote-monitor-16.0.0/path-to-tag.md) lists the twelve critical-path checks (extended CI, security sign-off, image digests, database and rollback rehearsal, live alarms, uploaders, access, reports, hosting, canary, merge and publish), the stretch items and what waits for 16.1.0. | [16.0.0 contents](../../releases/cgm-remote-monitor-16.0.0/contents.md) · [testing notes](../../releases/cgm-remote-monitor-16.0.0/testing-notes.md) |
+| 16.0.0 release | `official/dev` is `87a0c701f` (2026-12-18): the multitenant series plus #9016; merged, not released. CI and #8824's checks passed on it. The tree is not frozen: #9017 (BF-275) and the beta docs branch are to merge, and #9012, #9014 and #9015 wait for 16.0.x. Canary sites report no noticeable change so far for Loop, or for Trio as far as seen (maintainer, 2026-12-18). OIDC sign-in and the multitenant roles ship as beta. The [path to the tag](../../releases/cgm-remote-monitor-16.0.0/path-to-tag.md) lists what is open, including extended CI, the rollback rehearsal, live alarms, uploaders, access, reports, hosting and the canary. | [16.0.0 contents](../../releases/cgm-remote-monitor-16.0.0/contents.md) · [testing notes](../../releases/cgm-remote-monitor-16.0.0/testing-notes.md) |
 | Remedial | `v15.0.9` is the shipping tag. Check the affected version and the fix location on each defect before describing operator exposure. | [Backfix register](../30-design/remedial/nightscout-backfix-register.md) · [15.0.9 contents](../../releases/cgm-remote-monitor-15.0.9/contents.md) |
-| Multitenant development | The series #8989, #8991, #8992, #8993 and #8994 is merged to `dev` (2026-12-18, `8921ebaa2`), ships in 16.0.0 as alpha/beta roles (maintainer decision, 2026-12-18) and is not released. The merged head `bfbe811da` has a tree equal to #8994's tested head; measured before the merge on `fca0d0f1a`: full suite exit 0, kind C5(1) PASS, Gate 1 111/114 with the 3 profile `mills` differences dispositioned, and on `5a57584e4` a prepaid 200 and a paid 3k C5(1) PASS (execution log). The 24 h soak on `420f91b11` ended C5(1) UNMEASURED (controller out of memory after the drain). BF-263 (multitenant sign-in delay) is open, after the release. #8898 (the pile) is closed with links by the maintainer. | [Component contracts](../30-design/tenancy/contracts.md) · [decisions in force](../30-design/tenancy/decisions-in-force.md) · [execution log](../30-design/tenancy/execution-log.md) |
+| Multitenant development | The series #8989, #8991, #8992, #8993 and #8994 is merged to `dev` (2026-12-18, `8921ebaa2`), ships in 16.0.0 as beta roles (maintainer decision, 2026-12-18) and is not released. The merged head `bfbe811da` has a tree equal to #8994's tested head; measured before the merge on `fca0d0f1a`: full suite exit 0, kind C5(1) PASS, Gate 1 111/114 with the 3 profile `mills` differences dispositioned, and on `5a57584e4` a prepaid 200 and a paid 3k C5(1) PASS (execution log). The 24 h soak on `420f91b11` ended C5(1) UNMEASURED (controller out of memory after the drain). BF-263 (multitenant sign-in delay) is open, after the release. #8898 (the pile) is closed with links by the maintainer. | [Component contracts](../30-design/tenancy/contracts.md) · [decisions in force](../30-design/tenancy/decisions-in-force.md) · [execution log](../30-design/tenancy/execution-log.md) |
 
 <!-- BEGIN GENERATED: horizons -->
 
 | horizon | parcels | items | claimed `not-started` | claimed waiting on a person |
 |---|---|---:|---:|---:|
 | **Remedial** | `phase0`, `register-open`, `docs-truth` | 223 | 39 | 6 |
-| **Modernization** | `release-train` | 62 | 14 | 3 |
+| **Modernization** | `release-train` | 62 | 13 | 4 |
 | **Multitenant** | `tenancy`, `platform` | 189 | 43 | 4 |
-| | **total** | **476** | **96** | **13** |
+| | **total** | **476** | **95** | **14** |
 
 <!-- END GENERATED: horizons -->
 
@@ -177,7 +177,7 @@ An item marked `in-flight-upstream` has been handed to upstream. An item marked
 | parcel | `not-started` | `in-progress` | `gate-not-met` | `ready-to-push` | `blocked` | `in-flight-upstream` | `merged-upstream` | `released` | `needs-decision` | `done` | `unsettled` | `closed` | `answered` | total |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `phase0` | 3 |  |  |  |  |  |  | 18 |  | 1 |  |  |  | **22** |
-| `release-train` | 14 | 2 | 1 |  |  |  | 22 | 15 | 3 | 1 |  |  | 4 | **62** |
+| `release-train` | 13 | 2 | 1 |  |  | 1 | 22 | 15 | 3 | 1 |  |  | 4 | **62** |
 | `register-open` | 29 | 4 | 1 | 1 | 3 |  | 75 | 58 | 5 | 1 |  | 5 |  | **182** |
 | `tenancy` | 35 | 5 |  |  | 6 |  | 8 |  | 2 | 10 | 1 | 77 | 7 | **151** |
 | `docs-truth` | 7 |  | 1 |  |  |  |  |  |  | 11 |  |  |  | **19** |

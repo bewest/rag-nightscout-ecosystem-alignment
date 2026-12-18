@@ -1,7 +1,7 @@
 # Nightscout 16.0.0 — testing notes for the release candidate
 
-**Working cohort guide, 2026-12-16.** The single-tenant candidate is
-`official/dev` at `7c1ba8c08b2c15621cf2a0f4b7e0bf4f503d06dd`. Record the
+**Working cohort guide, 2026-12-18.** The candidate is
+`official/dev` at `87a0c701fdf40d0758c73f1e6c80ba385e4d2f84`, until the tree is frozen. Record the
 exact build each tester ran. The November 2 maintainer report described
 24–48 hours or more of informal testing across earlier builds.
 [Candidate and acceptance status](contents.md#candidate)
@@ -25,11 +25,20 @@ that did not arrive or stop as expected. Include app/server versions, display
 units, approximate observation interval and what happened, without personal
 records, credentials or screenshots containing health data.
 
-Check your usual phone and desktop views. A browser with no saved theme uses Modern
+Check your usual phone and desktop views. A browser with no saved theme uses Immersive
 when the site has no configured theme. Confirm that a saved choice such as Classic
 survives an upgrade. Keep independent device alerts enabled; do not rely on
 an experimental Nightscout build as your only alarm source. This is not dosing
 advice. Do not create test treatments on an active-care site.
+
+### Beta features
+
+OIDC sign-in and the multitenant roles are beta and off by default. Test them only
+on a test site, and report them separately from ordinary-site results. For
+OIDC, record the provider, sign-in and sign-out, refusal of a person who is not on the
+list, and that uploaders and followers kept working with their own tokens. The
+shared code behind them runs on every site, so ordinary-site testing with both
+features off is the more important result.
 
 ## Part 2: operators and app authors
 

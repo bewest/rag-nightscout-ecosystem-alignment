@@ -24,6 +24,18 @@ and list each change a single site notices ([cut plan §6](../../docs/30-design/
 Merging moves the candidate: path-to-tag items 1, 4 and 5 run again on the merged tree. The maintainers' private
 release plan (§3, §4) still places PR-D and multitenant later until it is updated.
 
+**OIDC sign-in and the multitenant roles are beta, 2026-12-18 (maintainer).** 16.0.0 includes both for preview and
+feedback, and to gain confidence in the refactored code. Release notes and operator docs call both beta; this replaces
+the "alpha/beta" wording above. Both stay off unless an operator turns them on. The refactored shared code (write
+paths, storage seam, settings parser) runs on every site and is not beta-gated, so single-site acceptance covers it
+([path to the tag](path-to-tag.md)).
+
+**#9012, #9014 and #9015 wait for 16.0.x, 2026-12-18 (maintainer).** They add new behaviour and complexity during the
+freeze. [What is worth returning to](path-to-tag.md#held-for-160x-9012-9014-and-9015). Record-keeping does not block the
+tag; the [critical path](path-to-tag.md#critical-path-required-before-the-tag) checks do.
+
+**Localized xDrip+ timestamps, 2026-12-18 (maintainer).** BF-275 belongs in 16.0.0. The Android reproduction qualifies the earlier client-compatibility finding above. API v1 treatment and activity writes translate Arabic-Indic and Persian digits in `created_at` before validating the explicit offset. `V1_LOCALIZED_TIMESTAMP_DIGITS=false` opts out deployment-wide. The upstream xDrip+ change uses ASCII digits for the ISO wire timestamp. See [candidate testing](contents.md#testing-so-far).
+
 **Maintainer decision, November 2: #8829 is not a release blocker**; it works
 in many DIY and production/service environments and neither maintainer
 reproduced the reported failure. Keep the environment-specific report open as
