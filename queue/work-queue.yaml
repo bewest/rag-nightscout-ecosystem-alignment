@@ -29253,6 +29253,41 @@ items:
       carries it; the multitenant stack inherits it through dev (its stock image drops the .dockerignore
       line already but still lacks the COPY; lane STOCK-SERVING-CORE adds it).
 
+  - id: BFQ-262
+    title: "BF-262 - the multitenant page server renders each tenant's pages with that tenant's display settings, as a single site does"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: claude/stock-serving-pr-mt-20261218
+    base: claude/stock-serving-pr-mt-20261218@3f66c984d
+    state: not-started
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      lib/server/serve/ui.js render settings and ui-registry.js config parsing (the deployment `theme`
+      field); the ui role's tests; the deploy binding's UI_PUBLIC_CONFIG rendering drops `theme`.
+    review: maintainer
+    operator_visible: >
+      A multitenant tenant's pages open with the tenant's own theme, colour palette and reading style
+      from the first paint, including the Classic (2014) page's layout, as on a single site. The ui
+      config loses its `theme` field.
+    semver: patch
+    semver_reason: >
+      Multitenant-only role, not released; restores single-site behaviour.
+    register: [BF-262]
+    gates:
+      - no-gate: >
+          Not started. The instrument is a ui role test rendering `/` for tenants whose THEME is
+          immersive, reserved and 2014 and whose PALETTE is high-contrast, comparing the <html> class
+          and viewport with a single site's render of the same settings (red on 3f66c984d).
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-17: filed from lane STOCK-SERVING-CORE's reading (ui moved into core at f68a48aff);
+      reproduced at the template level. Open question for the fix lane: where the ui reads a tenant's
+      THEME, PALETTE and READINGS (the api's status settings path or the tenant settings store), without
+      giving the ui more database access than it has.
+
   - id: CONVERGE-RULES
     title: "Storage backend rules converge: failed activity DELETE answered, only stored writes announced, device-status errors kept (BF-255, BF-256, BF-257)"
     parcel: register-open
