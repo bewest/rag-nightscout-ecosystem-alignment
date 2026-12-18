@@ -11,6 +11,19 @@ and the interim `f3a36584d`, `168837929`, `04b9e2cf4`, `897934347` and `285e944a
 [path to the tag](path-to-tag.md), reconciled with the maintainers' release plan.
 The [staging PR](https://github.com/nightscout/cgm-remote-monitor/pull/8824) still requires review.
 
+**The multitenant stack joins 16.0.0, 2026-12-18 (maintainer).** The series A → D → E → F → PR-MT (#8989, #8991,
+#8992, #8993, #8994; [cut plan](../../docs/30-design/tenancy/cut-plan.md#the-series-as-opened)) is merged into the
+candidate, on a risk and benefit judgement: the single-site benefits (one write rule on API v1, v3 and the socket,
+the storage seam, optional OIDC sign-in) outweigh the cost, and production use builds confidence in the refactored
+code. It replaces the earlier placement of PR-D in 16.1.0 and of multitenant outside 16.0.0 ([path to the
+tag](path-to-tag.md#next-release-or-out-of-scope)). Basis: PR-D refuses only shapes that were never supported, and the
+[client corpus](../../conformance/client-corpus/README.md) shows the current open-source uploaders unaffected
+(maintainer); forward-only schema migrations from this release are accepted (C3(7)); BF-263 (no failed sign-in delay
+on the multitenant API) is addressed after the release. Release notes describe the multitenant roles as alpha/beta,
+and list each change a single site notices ([cut plan §6](../../docs/30-design/tenancy/cut-plan.md#6-changes-a-single-site-notices)).
+Merging moves the candidate: path-to-tag items 1, 4 and 5 run again on the merged tree. The maintainers' private
+release plan (§3, §4) still places PR-D and multitenant later until it is updated.
+
 **Maintainer decision, November 2: #8829 is not a release blocker**; it works
 in many DIY and production/service environments and neither maintainer
 reproduced the reported failure. Keep the environment-specific report open as

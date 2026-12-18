@@ -76,8 +76,8 @@ Small changes that fix a regression or a user-visible defect without widening sc
 
 | Item | Decision |
 |---|---|
-| PR-D, one write contract for API v1, v3 and sockets | 16.1.0 (plan §4), after migration guidance with real client formats |
-| Multitenant roles (#8898) | outside 16.0.0 (plan §3); tracked in `docs/30-design/tenancy/` |
+| PR-D, one write contract for API v1, v3 and sockets | *Superseded 2026-12-18 ([decision](decisions.md)): joins 16.0.0 with the stack.* Was 16.1.0 (plan §4), after migration guidance with real client formats |
+| Multitenant roles (#8898) | *Superseded 2026-12-18 ([decision](decisions.md)): the series A → D → E → F → PR-MT joins 16.0.0, multitenant roles described as alpha/beta; BF-263 after the release.* Was outside 16.0.0 (plan §3); tracked in `docs/30-design/tenancy/` |
 | BF-248 for a tied group larger than the requested page | not legitimate traffic (500+ records in one millisecond); #8978's notice and repair cover invalid data; no contract change (maintainer, 2026-12-16) |
 | Multi-insulin (#8261), week-to-week report (#8897), chart gestures (#8916), dark report styling (#8918), Svelte reports (#8979) | features, outside the freeze (plan §11) |
 | Food sync (#8922), records without units (#8533) | separate review unless a regression is confirmed |
