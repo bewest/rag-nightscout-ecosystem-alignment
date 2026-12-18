@@ -219,8 +219,7 @@ fix the listed refusals and load again. Staff-picked sites go first, then waves.
 (for example for billing) is suspended by the operator before `route-multitenant`, like any tenant:
 `nightscout admin suspend --id <tenant>` (admin API `POST /v1/tenants/{id}/activity/suspend`); the route keeps
 clients on the legacy site until then. A suspended tenant's reads and uploads are refused with 423; owners cannot
-lift a suspension, and nothing lifts the suspension of a confirmed deletion. (Fixed on #8994's branch
-`claude/operator-suspend-20261218`, not yet pushed.)
+lift a suspension, and nothing lifts the suspension of a confirmed deletion. (Fixed on #8994 at `a3a130d11`, not merged.)
 
 **Flip.** Wait for a few hours of clean comparisons before step 1. This is the operator's step, not a setting the
 software enforces; a red comparison or an unhealthy component starts the wait again. Step 1's comparison is the
