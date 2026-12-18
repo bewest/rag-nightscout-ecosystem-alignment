@@ -129,10 +129,15 @@ site; there is no setting to turn it off.
   `insulin`, `carbs`, `duration`, `type`, `eventType`, `enteredBy` or `device`.
   Fields meant to hold structured data (such as a loop's predictions, bolus
   calculator details or a profile's settings) are unchanged.
-- Text that is not a number in a number field, such as `"abc"` in `carbs`.
+- Text that is not a number in a number field (a field the API documentation
+  declares as a number, for example `sgv`, `carbs`, `insulin` or `mills`), such
+  as `"abc"` in `carbs`. Fields it does not declare as numbers are not checked:
+  a device status `uploaderBattery` of `"80"` stays text.
 - A time in `created_at`, `dateString` or `sysTime` that is not a full date and
-  time with an explicit time-zone offset (`Z`, or for example `+01:00`). A time
-  without an offset, or a date with no time, is refused.
+  time with an explicit time-zone offset (`Z`, or for example `+01:00`; `+0100`
+  without the colon is also accepted, as is a space instead of `T` between the
+  date and the time). A time without an offset, or a date with no time, is
+  refused.
 - A `date` or `mills` that is not a number of milliseconds (API v3 still
   converts the date formats it documents), or a profile `startDate` that is not
   a readable date.
@@ -141,18 +146,37 @@ site; there is no setting to turn it off.
   through any API (v1, v3 or a live connection). Before, Nightscout stamped it
   with the current time; a record with no `created_at` at all still gets the
   current time.
+- A `created_at` sent as a number instead of date-and-time text (for example
+  `1734451200000`, milliseconds since 1970). 15.0.9 converted it on API v1;
+  16.0.0 refuses it.
+- An `_id` sent as an object (for example `{"$oid": "..."}`) on API v1 entries
+  and treatments. The other collections, API v3 and the live connection already
+  refused it.
 
 **Stored differently:**
 
-- A number sent as text, such as `"1.5"`, is stored as the number 1.5, and apps
-  reading it back get a number. For example a profile's `mills` is now returned
-  as a number where it was returned as text.
+Measured on API v1, 15.0.9 already stored `created_at`, `dateString` and
+`sysTime` in UTC (universal time) with the offset kept in `utcOffset`, already
+left an empty value, `false` or `null` out of a treatment's `insulin`, and
+already turned a treatment `carbs` of `"15"` into 15. What is new in 16.0.0:
+
+- A number sent as text, such as `"1.5"`, is stored as the number 1.5 in every
+  write path, and apps reading it back get a number. Before, entries (`sgv`,
+  `date`), profiles and API v3 treatments stored the text. For example a
+  profile's `mills` is now returned as a number where it was returned as text.
+  The rule covers fields the API documentation declares as numbers.
 - An empty value, `false` or `null` in a number field is left out instead of
-  being stored.
-- `created_at`, `dateString` and `sysTime` are stored in UTC (universal time);
-  the time-zone offset is kept in `utcOffset`, so local times still display
-  correctly. The moment in time does not change.
+  being stored, through API v1, v3 and the socket (API v1 treatments already did this for
+  `insulin`).
+- Times are stored in UTC through API v1, v3 and the socket, with the offset kept in
+  `utcOffset`, so local times still display correctly. The moment in time does
+  not change. A `utcOffset` worked out by Nightscout is now `0`, not `-0`.
 - The API documentation now lists `sgv` (the glucose value) as a number.
+
+The rule applies to records sent to Nightscout over its APIs and live
+connections. Data written by Nightscout's own built-in connectors running inside
+it (the nightscout-connect plugin, the Share bridge and the MiniMed Connect
+plugin) is not checked (BF-274).
 
 **Who is affected.** The maintainers checked the
 [survey of what current open-source Nightscout apps send](../../conformance/client-corpus/README.md)
@@ -179,7 +203,7 @@ site through the API, for example a time with no offset, a number in `created_at
 an empty `created_at`, or a value such as `6,8` in a glucose field. This matters
 for any tool that reads an old site and re-sends its records over the API, including the
 nightscout-connect `nightscout` source when it runs as a separate program. The same source running inside
-Nightscout (as a plugin) is not refused. A refused record in a
+Nightscout (as a plugin, like the bundled Share bridge and MiniMed Connect plugin) is not refused. A refused record in a
 mixed batch can be dropped without an error showing in the app. To move a whole
 site, restore a database dump (`mongodump` and `mongorestore`) instead of
 sending the records through the API; that route does not apply this rule. If you
@@ -392,8 +416,11 @@ with MongoDB behind it. In a side-by-side comparison of 114 recorded requests
 against `dev` without the series, 111 answers were identical; the 3 that differ
 are the profile `mills` value now returned as a number (see
 [refused or stored differently](#some-uploads-are-now-refused-or-stored-differently)).
-That comparison ran on the series before its last update to the current `dev`;
-it runs again on the release tree.
+Re-measured on the candidate `8921ebaa2`: Gate 1 answers 3 of 114 requests
+differently (the profile `mills` as a number), the same against 15.0.9 and
+against `dev` before the merge; in the write matrix the series changed 2 of
+4,916 cells (the `{"$oid": ...}` refusal above); no regression was found
+([differential-8921ebaa2.md](differential-8921ebaa2.md)).
 
 For app authors, the clinical-field rule in detail: a refused item on an API v1
 batch gets the existing refused slot (`refused: { status: 400, message, rules }`

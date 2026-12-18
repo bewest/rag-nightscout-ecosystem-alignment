@@ -148,7 +148,36 @@
       "deletions": 1870
     }
   },
-  "rerun_8921": null,
+  "rerun_8921": {
+    "title": "Write-contract matrix, 15.0.9 to 8921ebaa2: 2,805 differing cells by class",
+    "description": "Cells per class (a intended change, b intended refusal, d bug eliminated; c, e, f none), from differential-8921ebaa2.md.",
+    "classes": [
+      {
+        "label": "(a) intended supported change",
+        "count": 2570
+      },
+      {
+        "label": "(b) intended refusal",
+        "count": 128
+      },
+      {
+        "label": "(c) quirk retained (difference)",
+        "count": 0
+      },
+      {
+        "label": "(d) bug eliminated",
+        "count": 107
+      },
+      {
+        "label": "(e) remaining bug",
+        "count": 0
+      },
+      {
+        "label": "(f) regression",
+        "count": 0
+      }
+    ]
+  },
   "matrix": {
     "runs": [
       {

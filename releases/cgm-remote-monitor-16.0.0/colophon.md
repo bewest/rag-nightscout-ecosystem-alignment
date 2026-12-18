@@ -123,9 +123,13 @@ time fields as ISO text and records an explicit offset for 1 of 19 time-field us
 covered by the corpus**; the maintainer's basis for it is in [decisions](decisions.md). The corpus reads source;
 it does not run clients, and it does not cover home-made scripts or older app versions.
 
-**Re-run on `8921ebaa2` (in progress).** A lab lane is re-running Gate 1 and the write-contract matrix on `8921ebaa2`
-against v15.0.9 and against `87128c87e`. Its results will be recorded in
-`differential-8921ebaa2.md`, a new file in this release directory; no figure from it is stated here.
+**Re-run on `8921ebaa2` (measured 2026-12-18, synthetic data, single site).** Gate 1 answered 3 of 114 requests
+differently (profile `mills` as a number), identically against v15.0.9 and against pre-merge `dev` `87128c87e`. In the
+write matrix (4,916 cells per tree) the series moved 2 cells against `87128c87e` (the `{"$oid"}` refusal on API v1
+entries and treatments); against v15.0.9, 2,805 of 4,910 cells differ, by class shown below. A 41-request lab of
+field and time formats found no regression; one remaining issue (a misleading `Warning` header on refused API v1
+treatments) was reproduced. Details and limits: [differential-8921ebaa2.md](differential-8921ebaa2.md); client
+shapes: [client-impact-8921ebaa2.md](client-impact-8921ebaa2.md).
 
 <!-- chart: rerun-classes -->
 

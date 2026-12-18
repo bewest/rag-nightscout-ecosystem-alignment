@@ -1,0 +1,220 @@
+{
+ "trees": {
+  "v15.0.9": "c6a0d8ed6",
+  "pre-merge dev": "87128c87e",
+  "candidate": "8921ebaa2"
+ },
+ "environment": {
+  "node": "v22.24.0",
+  "mongodb_http_and_request_labs": "8.0.34",
+  "mongodb_matrix": "7.0.50",
+  "measured": "2026-12-18"
+ },
+ "corpus_commit": "284c4f3100",
+ "classes": {
+  "a": "intended supported change",
+  "b": "intended refusal of an unsupported shape",
+  "c": "quirk retained deliberately",
+  "d": "bug eliminated",
+  "e": "remaining bug or issue",
+  "f": "regression"
+ },
+ "comparisons": {
+  "pre-merge dev->candidate": {
+   "requests": 114,
+   "identical": 111,
+   "differ": 3,
+   "uses": 96,
+   "uses_with_request": 84,
+   "mongo": "8.0.34",
+   "by_class": {
+    "a": 3,
+    "b": 0,
+    "c": 0,
+    "d": 0,
+    "e": 0,
+    "f": 0
+   },
+   "differences": [
+    {
+     "request": "nightscoutkit-profile-write#64 POST /api/v1/profile",
+     "first_diff": "$[0].mills",
+     "class": "a",
+     "basis": "release notes \"Stored differently\" (profile mills); cut-plan \u00a76.1"
+    },
+    {
+     "request": "state profile v1",
+     "first_diff": "$[2].mills",
+     "class": "a",
+     "basis": "release notes \"Stored differently\" (profile mills); cut-plan \u00a76.1"
+    },
+    {
+     "request": "state profile v3",
+     "first_diff": "$.result[4].mills",
+     "class": "a",
+     "basis": "release notes \"Stored differently\" (profile mills); cut-plan \u00a76.1"
+    }
+   ],
+   "skipped_uses": [
+    {
+     "use": "aaps-v1-socket-writes",
+     "transport": "socket",
+     "reason": "no METHOD /api path in endpoint"
+    },
+    {
+     "use": "ns-dataloader-entries",
+     "transport": "internal",
+     "reason": "no METHOD /api path in endpoint"
+    },
+    {
+     "use": "ns-dataloader-treatments",
+     "transport": "internal",
+     "reason": "no METHOD /api path in endpoint"
+    },
+    {
+     "use": "ns-dataloader-devicestatus",
+     "transport": "internal",
+     "reason": "no METHOD /api path in endpoint"
+    },
+    {
+     "use": "ns-dataloader-activity-profile-food",
+     "transport": "internal",
+     "reason": "no METHOD /api path in endpoint"
+    },
+    {
+     "use": "ns-client-socket-edits",
+     "transport": "socket",
+     "reason": "no METHOD /api path in endpoint"
+    },
+    {
+     "use": "ns-client-loadretro",
+     "transport": "socket",
+     "reason": "no METHOD /api path in endpoint"
+    },
+    {
+     "use": "glupredkit-reads",
+     "transport": "v1",
+     "reason": "no endpoint (census-only)"
+    },
+    {
+     "use": "glycemicgpt-reads",
+     "transport": "v1",
+     "reason": "no endpoint (census-only)"
+    },
+    {
+     "use": "cgmsim-lib-reads",
+     "transport": "v1",
+     "reason": "no endpoint (census-only)"
+    },
+    {
+     "use": "oref-digital-twin-reads",
+     "transport": "v1",
+     "reason": "no endpoint (census-only)"
+    },
+    {
+     "use": "nightscout-cgm-skill-reads",
+     "transport": "v1",
+     "reason": "no endpoint (census-only)"
+    }
+   ]
+  },
+  "v15.0.9->candidate": {
+   "requests": 114,
+   "identical": 111,
+   "differ": 3,
+   "uses": 96,
+   "uses_with_request": 84,
+   "mongo": "8.0.34",
+   "by_class": {
+    "a": 3,
+    "b": 0,
+    "c": 0,
+    "d": 0,
+    "e": 0,
+    "f": 0
+   },
+   "differences": [
+    {
+     "request": "nightscoutkit-profile-write#64 POST /api/v1/profile",
+     "first_diff": "$[0].mills",
+     "class": "a",
+     "basis": "release notes \"Stored differently\" (profile mills); cut-plan \u00a76.1"
+    },
+    {
+     "request": "state profile v1",
+     "first_diff": "$[2].mills",
+     "class": "a",
+     "basis": "release notes \"Stored differently\" (profile mills); cut-plan \u00a76.1"
+    },
+    {
+     "request": "state profile v3",
+     "first_diff": "$.result[4].mills",
+     "class": "a",
+     "basis": "release notes \"Stored differently\" (profile mills); cut-plan \u00a76.1"
+    }
+   ],
+   "skipped_uses": [
+    {
+     "use": "aaps-v1-socket-writes",
+     "transport": "socket",
+     "reason": "no METHOD /api path in endpoint"
+    },
+    {
+     "use": "ns-dataloader-entries",
+     "transport": "internal",
+     "reason": "no METHOD /api path in endpoint"
+    },
+    {
+     "use": "ns-dataloader-treatments",
+     "transport": "internal",
+     "reason": "no METHOD /api path in endpoint"
+    },
+    {
+     "use": "ns-dataloader-devicestatus",
+     "transport": "internal",
+     "reason": "no METHOD /api path in endpoint"
+    },
+    {
+     "use": "ns-dataloader-activity-profile-food",
+     "transport": "internal",
+     "reason": "no METHOD /api path in endpoint"
+    },
+    {
+     "use": "ns-client-socket-edits",
+     "transport": "socket",
+     "reason": "no METHOD /api path in endpoint"
+    },
+    {
+     "use": "ns-client-loadretro",
+     "transport": "socket",
+     "reason": "no METHOD /api path in endpoint"
+    },
+    {
+     "use": "glupredkit-reads",
+     "transport": "v1",
+     "reason": "no endpoint (census-only)"
+    },
+    {
+     "use": "glycemicgpt-reads",
+     "transport": "v1",
+     "reason": "no endpoint (census-only)"
+    },
+    {
+     "use": "cgmsim-lib-reads",
+     "transport": "v1",
+     "reason": "no endpoint (census-only)"
+    },
+    {
+     "use": "oref-digital-twin-reads",
+     "transport": "v1",
+     "reason": "no endpoint (census-only)"
+    },
+    {
+     "use": "nightscout-cgm-skill-reads",
+     "transport": "v1",
+     "reason": "no endpoint (census-only)"
+    }
+   ]
+  }
+ }
+}

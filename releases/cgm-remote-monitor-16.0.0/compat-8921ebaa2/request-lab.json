@@ -1,0 +1,484 @@
+{
+ "trees": {
+  "v15.0.9": "c6a0d8ed6",
+  "pre-merge dev": "87128c87e",
+  "candidate": "8921ebaa2"
+ },
+ "environment": {
+  "node": "v22.24.0",
+  "mongodb_http_and_request_labs": "8.0.34",
+  "mongodb_matrix": "7.0.50",
+  "measured": "2026-12-18"
+ },
+ "requests": 41,
+ "by_class_vs_v1509": {
+  "identical": 21,
+  "b": 13,
+  "a": 6,
+  "d": 1
+ },
+ "by_class_vs_premerge_dev": {
+  "identical": 21,
+  "b": 13,
+  "a": 6,
+  "e": 1
+ },
+ "remaining_issue": {
+  "id": "E1",
+  "mechanism": "lib/api/treatments/index.js:190-201 validationWarning names WRITE_VALIDATION for clinical-field refusals",
+  "reproduced": "8 of 8 refused API v1 treatment cases"
+ },
+ "cases": [
+  {
+   "case": "e-z",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 200
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "identical",
+   "class_vs_premerge_dev": "identical"
+  },
+  {
+   "case": "e-xdrip-nocolon",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 200
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "identical",
+   "class_vs_premerge_dev": "identical"
+  },
+  {
+   "case": "e-colon",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 200
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "identical",
+   "class_vs_premerge_dev": "identical"
+  },
+  {
+   "case": "e-ist",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 200
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "identical",
+   "class_vs_premerge_dev": "identical"
+  },
+  {
+   "case": "e-nooffset",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 400
+   },
+   "candidate_warning": "299 - \"1 of 1 entries refused; see the refused member of each\"",
+   "class_vs_v1509": "b",
+   "class_vs_premerge_dev": "b"
+  },
+  {
+   "case": "e-space-offset",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 200
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "identical",
+   "class_vs_premerge_dev": "identical"
+  },
+  {
+   "case": "e-dateonly",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 400
+   },
+   "candidate_warning": "299 - \"1 of 1 entries refused; see the refused member of each\"",
+   "class_vs_v1509": "b",
+   "class_vs_premerge_dev": "b"
+  },
+  {
+   "case": "e-nodatestring",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 200
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "a",
+   "class_vs_premerge_dev": "a"
+  },
+  {
+   "case": "e-mismatch2s",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 400
+   },
+   "candidate_warning": "299 - \"1 of 1 entries refused; see the refused member of each\"",
+   "class_vs_v1509": "b",
+   "class_vs_premerge_dev": "b"
+  },
+  {
+   "case": "e-sgv-text",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 200
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "a",
+   "class_vs_premerge_dev": "a"
+  },
+  {
+   "case": "e-sgv-array",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 400
+   },
+   "candidate_warning": "299 - \"1 of 1 entries refused; see the refused member of each\"",
+   "class_vs_v1509": "b",
+   "class_vs_premerge_dev": "b"
+  },
+  {
+   "case": "e-date-text",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 200
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "a",
+   "class_vs_premerge_dev": "a"
+  },
+  {
+   "case": "e-date-frac",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 200
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "identical",
+   "class_vs_premerge_dev": "identical"
+  },
+  {
+   "case": "e-rfc2822",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 400
+   },
+   "candidate_warning": "299 - \"1 of 1 entries refused; see the refused member of each\"",
+   "class_vs_v1509": "b",
+   "class_vs_premerge_dev": "b"
+  },
+  {
+   "case": "e-noms-z",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 200
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "identical",
+   "class_vs_premerge_dev": "identical"
+  },
+  {
+   "case": "t-z",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 200
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "identical",
+   "class_vs_premerge_dev": "identical"
+  },
+  {
+   "case": "t-nocolon",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 200
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "identical",
+   "class_vs_premerge_dev": "identical"
+  },
+  {
+   "case": "t-nooffset",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 400
+   },
+   "candidate_warning": "299 - \"1 of 1 treatments refused by WRITE_VALIDATION; see the refused member of each\"",
+   "class_vs_v1509": "b",
+   "class_vs_premerge_dev": "b"
+  },
+  {
+   "case": "t-noms-nooffset",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 400
+   },
+   "candidate_warning": "299 - \"1 of 1 treatments refused by WRITE_VALIDATION; see the refused member of each\"",
+   "class_vs_v1509": "b",
+   "class_vs_premerge_dev": "b"
+  },
+  {
+   "case": "t-empty-created",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 400
+   },
+   "candidate_warning": "299 - \"1 of 1 treatments refused by WRITE_VALIDATION; see the refused member of each\"",
+   "class_vs_v1509": "b",
+   "class_vs_premerge_dev": "b"
+  },
+  {
+   "case": "t-null-created",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 400
+   },
+   "candidate_warning": "299 - \"1 of 1 treatments refused by WRITE_VALIDATION; see the refused member of each\"",
+   "class_vs_v1509": "b",
+   "class_vs_premerge_dev": "b"
+  },
+  {
+   "case": "t-absent-created",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 200
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "identical",
+   "class_vs_premerge_dev": "identical"
+  },
+  {
+   "case": "t-epoch-created",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 400
+   },
+   "candidate_warning": "299 - \"1 of 1 treatments refused by WRITE_VALIDATION; see the refused member of each\"",
+   "class_vs_v1509": "b",
+   "class_vs_premerge_dev": "b"
+  },
+  {
+   "case": "t-carbs-text",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 200
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "identical",
+   "class_vs_premerge_dev": "identical"
+  },
+  {
+   "case": "t-carbs-abc",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 400
+   },
+   "candidate_warning": "299 - \"1 of 1 treatments refused by WRITE_VALIDATION; see the refused member of each\"",
+   "class_vs_v1509": "b",
+   "class_vs_premerge_dev": "b"
+  },
+  {
+   "case": "t-insulin-empty",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 200
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "identical",
+   "class_vs_premerge_dev": "identical"
+  },
+  {
+   "case": "t-insulin-null",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 200
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "identical",
+   "class_vs_premerge_dev": "identical"
+  },
+  {
+   "case": "t-insulin-false",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 200
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "identical",
+   "class_vs_premerge_dev": "identical"
+  },
+  {
+   "case": "t-duration-text",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 200
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "identical",
+   "class_vs_premerge_dev": "identical"
+  },
+  {
+   "case": "t-notes-array",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 400
+   },
+   "candidate_warning": "299 - \"1 of 1 treatments refused by WRITE_VALIDATION; see the refused member of each\"",
+   "class_vs_v1509": "b",
+   "class_vs_premerge_dev": "b"
+  },
+  {
+   "case": "t-eventtype-array",
+   "status": {
+    "v1509": 500,
+    "dev87128": 400,
+    "cand8921": 400
+   },
+   "candidate_warning": "299 - \"1 of 1 treatments refused by WRITE_VALIDATION; see the refused member of each\"",
+   "class_vs_v1509": "d",
+   "class_vs_premerge_dev": "e"
+  },
+  {
+   "case": "t-utcoffset-given",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 200
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "identical",
+   "class_vs_premerge_dev": "identical"
+  },
+  {
+   "case": "t-utcoffset-minuszero",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 200
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "identical",
+   "class_vs_premerge_dev": "identical"
+  },
+  {
+   "case": "v3-t-z",
+   "status": {
+    "v1509": 201,
+    "dev87128": 201,
+    "cand8921": 201
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "a",
+   "class_vs_premerge_dev": "a"
+  },
+  {
+   "case": "v3-t-date-iso",
+   "status": {
+    "v1509": 201,
+    "dev87128": 201,
+    "cand8921": 201
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "identical",
+   "class_vs_premerge_dev": "identical"
+  },
+  {
+   "case": "v3-t-date-nocolon",
+   "status": {
+    "v1509": 201,
+    "dev87128": 201,
+    "cand8921": 201
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "identical",
+   "class_vs_premerge_dev": "identical"
+  },
+  {
+   "case": "v3-t-created-nooffset",
+   "status": {
+    "v1509": 201,
+    "dev87128": 201,
+    "cand8921": 400
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "b",
+   "class_vs_premerge_dev": "b"
+  },
+  {
+   "case": "v3-t-carbs-text",
+   "status": {
+    "v1509": 201,
+    "dev87128": 201,
+    "cand8921": 201
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "a",
+   "class_vs_premerge_dev": "a"
+  },
+  {
+   "case": "p-mills-text",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 200
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "a",
+   "class_vs_premerge_dev": "a"
+  },
+  {
+   "case": "ds-loop",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 200
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "identical",
+   "class_vs_premerge_dev": "identical"
+  },
+  {
+   "case": "ds-uploaderbattery-text",
+   "status": {
+    "v1509": 200,
+    "dev87128": 200,
+    "cand8921": 200
+   },
+   "candidate_warning": null,
+   "class_vs_v1509": "identical",
+   "class_vs_premerge_dev": "identical"
+  }
+ ]
+}
