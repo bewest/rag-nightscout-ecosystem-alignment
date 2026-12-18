@@ -16,9 +16,9 @@ input/output audit is accepted. Scale-out by more processes is a multitenant con
 [component contracts](../tenancy/contracts.md) (decisions outside them:
 [decisions-in-force](../tenancy/decisions-in-force.md)). This brief does not restate them.
 
-Context only: a separate lane is reverting PR #9013's MongoDB-shared peer delay
-(`lib/authorization/shared-peer-delay.js`), the one place the single-tenant code on `official/dev`
-tries to coordinate replicas through the database.
+Two mechanisms on `official/dev` coordinated replicas of one site through MongoDB. Both are being
+removed (maintainer, 2026-12-18) and are listed in [section 5](#5-removed-mechanisms-to-reconsider-under-an-accepted-design)
+for reconsideration under an accepted design.
 
 ## 2. What this brief is for
 
@@ -73,18 +73,40 @@ section 1. Each is read-derived (grep for `replica`, `processes`, `multiple inst
 | `lib/authorization/shared-peer-delay.js` (whole file) and its call sites `lib/authorization/delaylist.js:120-138`, `lib/authorization/index.js:272,323` | database-shared peer delay (the file under revert; see section 1) |
 | `lib/shared-snoozes.js`, `lib/storage/alarmStorage.js`, `lib/notifications.js:23,42,215,239,310`, `lib/server/bootevent.js:328-335`, `lib/server/env.js:207` | opt-in shared alarm snoozes (#8501) |
 
+The rows for `shared-peer-delay.js`, `ALARM_SNOOZE_SHARING` and the snooze sharing code go with the two removals in
+section 5, and so do `upgrade-to-v16.md:23` and `:249-251`. `architecture-overview.md:343` ("No clustering support out of box")
+is accurate and stays.
+
 Not replica claims, and left alone: MongoDB replica-set text in `README.md:823`, `docs/runtime-upgrade.md`,
 `docs/test-specs/mongodb-replica-set.md` (database topology, not Nightscout processes).
 
-## 5. What an accepted design would have to contain
+## 5. Removed mechanisms to reconsider under an accepted design
+
+The maintainer ruled on 2026-12-18 that single-site code does not coordinate replicas until a design
+covering section 3 is accepted. Two mechanisms on `official/dev` were removed under that rule. Neither
+was ever released (both merged after `v15.0.9`). Restoring either, in its old form or a new one, is a
+work item of the design, never a separate change.
+
+| Mechanism | Where it was | What it added | Why it came, and what it left uncovered |
+|---|---|---|---|
+| Shared failed-sign-in delay and proxy quota (#9013, merged as `87128c87e`) | `lib/authorization/shared-peer-delay.js`; call sites in `lib/authorization/{delaylist,index,endpoints}.js`, `lib/api3/security.js` | Collection `<prefix>failed_peers` with a TTL index; a read on each sign-in and a write after each failure, at the default `TRUST_PROXY`; HTTP 429 with `Retry-After: 60` after 300 attempts a minute from one network peer; a 600-a-minute limit per process on the token exchange | No issue or decision named; it reversed #9010's "local to each process; limit at the ingress". Reproduced on `87128c87e`: after failed guesses from other clients through the same proxy, a valid API secret was refused. Removed on branch `claude/revert-shared-peer-quota-20261218` (`b3d063e0a`), which keeps #9013's single-string credential check and its token-exchange delay. |
+| Shared alarm snoozes (#8501, merged as `66df81dc4`) | `lib/shared-snoozes.js`, `lib/storage/alarmStorage.js`; wiring in `lib/notifications.js`, `lib/server/bootevent.js`, `lib/server/env.js`, the ack routes in `lib/api/notifications-api.js` and `lib/api3/alarmSocket.js` | Collection `alarmsnooze` (`MONGO_ALARMSNOOZE_COLLECTION`) with a TTL index; settings `ALARM_SNOOZE_SHARING` (off by default) and `ALARM_REFRESH_TIMEOUT_MS`; an asynchronous acknowledgement that could answer HTTP 503; alarm emission deferred behind a database read | Issue #8194: a site run as several Cloud Run instances re-sounded an alarm acknowledged on another instance; the reporter found one instance stops it. Uncovered by its own account: Pushover receipts stay with the sending process (census row 6), the receiving process must have the alarm active (row 5), and rows 3, 4 and 8 still diverge. Removed on branch `claude/revert-snooze-sharing-20261218` (`76a1894e2`), which keeps the high/low snooze changes merged before it. |
+
+Operators who run more than one instance today, such as an autoscaling platform, should limit the site
+to one instance. That is the supported topology and what stopped the #8194 symptom.
+
+## 6. What an accepted design would have to contain
 
 A proposal that the maintainer could accept lists, for the single-site case: the inputs and outputs
 of every row above; which rows need a shared store, which need one writer, which need affinity;
 the key distribution for row 1; the rollout and rollback path for an existing one-process
 install, whose behaviour must not change; and the measurements that show N replicas behave like one.
+It also says, for each mechanism in section 5, whether it returns in its old form, returns changed, or
+is replaced.
 It stays separate from the multitenant designs linked in section 1, which already answer many rows for
 a different topology.
 
-## 6. Not in this document
+## 7. Not in this document
 
-No option is recommended; no code, queue item, register entry or release record follows from it.
+No option is recommended. Apart from the two removals in section 5, no code, queue item, register
+entry or release record follows from it.
