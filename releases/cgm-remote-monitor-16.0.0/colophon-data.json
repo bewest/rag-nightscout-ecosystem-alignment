@@ -1,34 +1,272 @@
 {
-  "measured": "2026-11-01",
+  "measured": "2026-11-01 (November write matrix); 2026-12-18 (series sizes, release-train size, corpus coverage)",
+  "train": {
+    "source": "docs/30-design/remedial/rc-16.0.0-integration-record.md R25-R29 (reproduced, npm test, MongoDB 8.0.34, Node 24.24.0)",
+    "runs": [
+      {
+        "label": "R25 · d6f11efd0 (#8969 batch)",
+        "passing": 6685,
+        "pending": 2,
+        "failing": 0
+      },
+      {
+        "label": "R26 · 04b9e2cf4",
+        "passing": 6815,
+        "pending": 2,
+        "failing": 0
+      },
+      {
+        "label": "R27 · 897934347",
+        "passing": 6822,
+        "pending": 2,
+        "failing": 0
+      },
+      {
+        "label": "R28 · 285e944a8",
+        "passing": 6826,
+        "pending": 2,
+        "failing": 0
+      },
+      {
+        "label": "R29 · 7c1ba8c08",
+        "passing": 7013,
+        "pending": 2,
+        "failing": 0
+      }
+    ]
+  },
+  "series": {
+    "source": "git -C externals/cgm-remote-monitor-official diff --shortstat <first parent> <merge>, and --numstat grouped by top-level path, 2026-12-18",
+    "categories": [
+      {
+        "id": "tests",
+        "label": "tests/",
+        "color": "var(--s3)"
+      },
+      {
+        "id": "lib",
+        "label": "lib/ (product code)",
+        "color": "var(--s1)"
+      },
+      {
+        "id": "migrations",
+        "label": "migrations/",
+        "color": "var(--s5)"
+      },
+      {
+        "id": "docs",
+        "label": "docs/ and *.md",
+        "color": "var(--s2)"
+      },
+      {
+        "id": "other",
+        "label": "scripts, CI, packaging",
+        "color": "var(--s4)"
+      }
+    ],
+    "slices": [
+      {
+        "label": "PR-A #8989",
+        "merge": "ef3e6a7a4",
+        "parent": "87128c87e",
+        "files": 8,
+        "insertions": 1156,
+        "deletions": 925,
+        "added": {
+          "tests": 61,
+          "lib": 997,
+          "migrations": 0,
+          "docs": 0,
+          "other": 98
+        }
+      },
+      {
+        "label": "PR-D #8991",
+        "merge": "e294caf48",
+        "parent": "ef3e6a7a4",
+        "files": 57,
+        "insertions": 1697,
+        "deletions": 270,
+        "added": {
+          "tests": 1226,
+          "lib": 470,
+          "migrations": 0,
+          "docs": 1,
+          "other": 0
+        }
+      },
+      {
+        "label": "PR-E #8992",
+        "merge": "351af752d",
+        "parent": "e294caf48",
+        "files": 94,
+        "insertions": 1740,
+        "deletions": 342,
+        "added": {
+          "tests": 704,
+          "lib": 1036,
+          "migrations": 0,
+          "docs": 0,
+          "other": 0
+        }
+      },
+      {
+        "label": "PR-F #8993",
+        "merge": "17738c545",
+        "parent": "351af752d",
+        "files": 56,
+        "insertions": 5325,
+        "deletions": 42,
+        "added": {
+          "tests": 3008,
+          "lib": 2277,
+          "migrations": 0,
+          "docs": 0,
+          "other": 40
+        }
+      },
+      {
+        "label": "PR-MT #8994",
+        "merge": "8921ebaa2",
+        "parent": "17738c545",
+        "files": 1039,
+        "insertions": 147465,
+        "deletions": 415,
+        "added": {
+          "tests": 90212,
+          "lib": 48758,
+          "migrations": 2190,
+          "docs": 4128,
+          "other": 2177
+        }
+      }
+    ],
+    "total": {
+      "range": "87128c87e..8921ebaa2",
+      "files": 1199,
+      "insertions": 157259,
+      "deletions": 1870
+    }
+  },
+  "rerun_8921": null,
   "matrix": {
     "runs": [
-      {"tree": "v15.0.9", "run": 1, "cells": 4916},
-      {"tree": "v15.0.9", "run": 2, "cells": 4916},
-      {"tree": "merged dev, index off", "run": 1, "cells": 4916},
-      {"tree": "merged dev, index off", "run": 2, "cells": 4916}
+      {
+        "tree": "v15.0.9",
+        "run": 1,
+        "cells": 4916
+      },
+      {
+        "tree": "v15.0.9",
+        "run": 2,
+        "cells": 4916
+      },
+      {
+        "tree": "merged dev, index off",
+        "run": 1,
+        "cells": 4916
+      },
+      {
+        "tree": "merged dev, index off",
+        "run": 2,
+        "cells": 4916
+      }
     ],
     "origin_split": [
-      {"label": "Only by pre-identity dev", "cells": 347},
-      {"label": "Only after pre-identity dev", "cells": 2107},
-      {"label": "Changed in both intervals", "cells": 349}
+      {
+        "label": "Only by pre-identity dev",
+        "cells": 347
+      },
+      {
+        "label": "Only after pre-identity dev",
+        "cells": 2107
+      },
+      {
+        "label": "Changed in both intervals",
+        "cells": 349
+      }
     ],
     "groups": [
-      {"label": "Identifier format", "cells": 1886, "status": "Decided"},
-      {"label": "Duplicate avoided", "cells": 407, "status": "Decided"},
-      {"label": "API v3 client _id refused", "cells": 100, "status": "Decided"},
-      {"label": "Reply only", "cells": 59, "status": "Decided"},
-      {"label": "New profile, identifier dropped", "cells": 57, "status": "Decided"},
-      {"label": "Shared identifier pick", "cells": 48, "status": "Decided"},
-      {"label": "Deleted stays deleted", "cells": 28, "status": "Decided"},
-      {"label": "Refused where stored", "cells": 26, "status": "Decided"},
-      {"label": "No new record beside a deleted one", "cells": 21, "status": "Decided"},
-      {"label": "Socket re-send now written", "cells": 11, "status": "Decided"},
-      {"label": "New record beside a deleted one", "cells": 6, "status": "Decided"},
-      {"label": "Error now answered", "cells": 64, "status": "Bug fix"},
-      {"label": "Error becomes refusal", "cells": 20, "status": "Bug fix"},
-      {"label": "Temporary Target units", "cells": 12, "status": "Bug fix"},
-      {"label": "Socket batches", "cells": 9, "status": "Bug fix"},
-      {"label": "Write path only", "cells": 49, "status": "No value change"}
+      {
+        "label": "Identifier format",
+        "cells": 1886,
+        "status": "Decided"
+      },
+      {
+        "label": "Duplicate avoided",
+        "cells": 407,
+        "status": "Decided"
+      },
+      {
+        "label": "API v3 client _id refused",
+        "cells": 100,
+        "status": "Decided"
+      },
+      {
+        "label": "Reply only",
+        "cells": 59,
+        "status": "Decided"
+      },
+      {
+        "label": "New profile, identifier dropped",
+        "cells": 57,
+        "status": "Decided"
+      },
+      {
+        "label": "Shared identifier pick",
+        "cells": 48,
+        "status": "Decided"
+      },
+      {
+        "label": "Deleted stays deleted",
+        "cells": 28,
+        "status": "Decided"
+      },
+      {
+        "label": "Refused where stored",
+        "cells": 26,
+        "status": "Decided"
+      },
+      {
+        "label": "No new record beside a deleted one",
+        "cells": 21,
+        "status": "Decided"
+      },
+      {
+        "label": "Socket re-send now written",
+        "cells": 11,
+        "status": "Decided"
+      },
+      {
+        "label": "New record beside a deleted one",
+        "cells": 6,
+        "status": "Decided"
+      },
+      {
+        "label": "Error now answered",
+        "cells": 64,
+        "status": "Bug fix"
+      },
+      {
+        "label": "Error becomes refusal",
+        "cells": 20,
+        "status": "Bug fix"
+      },
+      {
+        "label": "Temporary Target units",
+        "cells": 12,
+        "status": "Bug fix"
+      },
+      {
+        "label": "Socket batches",
+        "cells": 9,
+        "status": "Bug fix"
+      },
+      {
+        "label": "Write path only",
+        "cells": 49,
+        "status": "No value change"
+      }
     ]
   },
   "client_impact": {
@@ -39,61 +277,184 @@
       "read_matches": 109
     },
     "groups": [
-      {"label": "Identifier format", "clients": 0, "status": "Decided"},
-      {"label": "Duplicate avoided", "clients": 4, "status": "Decided"},
-      {"label": "API v3 client _id refused", "clients": 1, "status": "Decided"},
-      {"label": "Reply only", "clients": 11, "status": "Decided"},
-      {"label": "New profile, identifier dropped", "clients": 3, "status": "Decided"},
-      {"label": "Shared identifier pick", "clients": 1, "status": "Decided"},
-      {"label": "Deleted stays deleted", "clients": 3, "status": "Decided"},
-      {"label": "Refused where stored", "clients": 0, "status": "Decided"},
-      {"label": "No new record beside a deleted one", "clients": 1, "status": "Decided"},
-      {"label": "Socket re-send now written", "clients": 1, "status": "Decided"},
-      {"label": "New record beside a deleted one", "clients": 3, "status": "Decided"},
-      {"label": "Error now answered", "clients": 5, "status": "Bug fix"},
-      {"label": "Error becomes refusal", "clients": 0, "status": "Bug fix"},
-      {"label": "Temporary Target units", "clients": 5, "status": "Bug fix"},
-      {"label": "Socket batches", "clients": 1, "status": "Bug fix"},
-      {"label": "Write path only", "clients": 12, "status": "No value change"}
+      {
+        "label": "Identifier format",
+        "clients": 0,
+        "status": "Decided"
+      },
+      {
+        "label": "Duplicate avoided",
+        "clients": 4,
+        "status": "Decided"
+      },
+      {
+        "label": "API v3 client _id refused",
+        "clients": 1,
+        "status": "Decided"
+      },
+      {
+        "label": "Reply only",
+        "clients": 11,
+        "status": "Decided"
+      },
+      {
+        "label": "New profile, identifier dropped",
+        "clients": 3,
+        "status": "Decided"
+      },
+      {
+        "label": "Shared identifier pick",
+        "clients": 1,
+        "status": "Decided"
+      },
+      {
+        "label": "Deleted stays deleted",
+        "clients": 3,
+        "status": "Decided"
+      },
+      {
+        "label": "Refused where stored",
+        "clients": 0,
+        "status": "Decided"
+      },
+      {
+        "label": "No new record beside a deleted one",
+        "clients": 1,
+        "status": "Decided"
+      },
+      {
+        "label": "Socket re-send now written",
+        "clients": 1,
+        "status": "Decided"
+      },
+      {
+        "label": "New record beside a deleted one",
+        "clients": 3,
+        "status": "Decided"
+      },
+      {
+        "label": "Error now answered",
+        "clients": 5,
+        "status": "Bug fix"
+      },
+      {
+        "label": "Error becomes refusal",
+        "clients": 0,
+        "status": "Bug fix"
+      },
+      {
+        "label": "Temporary Target units",
+        "clients": 5,
+        "status": "Bug fix"
+      },
+      {
+        "label": "Socket batches",
+        "clients": 1,
+        "status": "Bug fix"
+      },
+      {
+        "label": "Write path only",
+        "clients": 12,
+        "status": "No value change"
+      }
     ]
   },
   "readiness": {
+    "as_of": "2026-12-18",
+    "source": "releases/cgm-remote-monitor-16.0.0/path-to-tag.md",
     "gates": [
       {
         "status": "complete",
-        "gate": "Fresh 15.0.9-to-merged-dev write matrix",
-        "evidence": "4,916 cells per run; both endpoints repeat with 0 differences outside cache/wire; 2,803 changed cells, 0 unexplained and 0 defect-classified."
+        "gate": "Areas listed as Complete in path to the tag",
+        "evidence": "Runtime floors and dependency targets, MongoDB 4.4 identifier index, every private report with code and tests on dev, uploads, treatments, reports, display settings, access, alarms, history sync, documentation, CI; full suite and lint on each single-tenant candidate R25-R29."
       },
       {
         "status": "complete",
-        "gate": "Default identifier-index startup and batch races",
-        "evidence": "Separate --batch --no-idf matrix: 3,443 cells per off/try lane on MongoDB 5.0.32 and 8.0.34; same 33 expected differences, zero invalid cells, remaining differences cache-only; 929/929 wire frames attributed."
-      },
-      {
-        "status": "complete",
-        "gate": "Post-merge CI on nightscout/cgm-remote-monitor#8894",
-        "evidence": "PR #8896 stabilized the cache-order and startup-state tests. Required checks and both post-merge workflows (41333677576 and 41333672054) passed on the November 1 dev head 61eb3733."
+        "gate": "Multitenant series merged to dev",
+        "evidence": "#8989, #8991, #8992, #8993, #8994 merged 2026-12-18 19:02:37Z-19:02:41Z; official/dev 8921ebaa2, tree 252f01a32 equal to the tested #8994 head bfbe811da. Merged, not released."
       },
       {
         "status": "pending",
-        "gate": "Candidate entry bar (not a pre-tag prerequisite): nightscout/cgm-remote-monitor#8857",
-        "evidence": "November 2: draft, mergeable, head 5f6c1275. Current-base validation and D-REG-FLAG disposition remain candidate work, assigned to another session; old green checks do not automatically admit it to v16."
-      },
-      {
-        "status": "blocked",
-        "gate": "Staging to master: nightscout/cgm-remote-monitor#8824",
-        "evidence": "November 2: PR open and BLOCKED at 61eb3733. The absent 4.4 requirement is removed; required Run Tests (22, 6) and (24, 6) are present and green, with one approving review required. The recorded Tests pass policy remains distinct from the observed setting; staging review/policy work continues."
-      },
-      {
-        "status": "blocked",
-        "gate": "Private BF-72/BF-161 integration and final-tree validation",
-        "evidence": "Previously inspected prepared fixes contain dev 61eb3733; 402 focused tests passed, full-suite acceptance inconclusive, no private PR at that inspection. Authorized private integration, final-tree checks and coordinated disclosure remain pre-tag work in another session. No new private inspection, merge or publication claimed."
+        "gate": "1. Freeze the candidate tree and re-run the full suite",
+        "evidence": "Re-run on 8921ebaa2. No full suite, CI record or #8824 check is recorded for 8921ebaa2; #8994's earlier head fca0d0f1a passed test:all."
       },
       {
         "status": "pending",
-        "gate": "Cohort underway; final-candidate and operational acceptance",
-        "evidence": "November 2 maintainer report: multiple testers running over 24-48 hours; contributed patches were tested before submission and are high-confidence. Live testers will supply further outcomes. No named RC or exact new per-cohort pass rows recorded here. Separate sessions own live Pushover/APNs, cohort and upgrade/rollback execution. Release notes and cohort guide are now drafts; final-tree approval remains pending. Issue 8829 is explicitly nonblocking, not a release dependency."
+        "gate": "2. Extended CI on the candidate",
+        "evidence": "main.yml accepts workflow_dispatch with extended; no dispatched run found."
+      },
+      {
+        "status": "pending",
+        "gate": "3. Security sign-off",
+        "evidence": "Code and tests on dev; sign-off and coordinated disclosure pending, private."
+      },
+      {
+        "status": "pending",
+        "gate": "4. Image and both platform digests",
+        "evidence": "Met on 7c1ba8c08 (R30); re-run on 8921ebaa2, whose stock image now also runs the multitenant roles."
+      },
+      {
+        "status": "pending",
+        "gate": "5. Database upgrade and rollback rehearsal",
+        "evidence": "Partial on 7c1ba8c08 (R30: standalone 5.0.32 to 8.0.29, backup restores); re-run on 8921ebaa2; empty install, app-only upgrade from v15.0.9, rollback to v15.0.9 and the Compose 5.0 to 6.0 step open."
+      },
+      {
+        "status": "pending",
+        "gate": "5a. Upgrade guide and changelog match #8986",
+        "evidence": "Fixed on branch docs/v16-theme-guidance (e25a09134), not pushed; merging it moves the candidate."
+      },
+      {
+        "status": "pending",
+        "gate": "6-10. Live alarms, uploaders end to end, access, report correctness, hosting",
+        "evidence": "Open (path to the tag items 6 to 10)."
+      },
+      {
+        "status": "blocked",
+        "gate": "11. Staging and canary",
+        "evidence": "After items 1-10."
+      },
+      {
+        "status": "blocked",
+        "gate": "12. Merge #8824 and publish v16.0.0",
+        "evidence": "After item 11. No 16.0.0 tag exists."
       }
     ]
-  }
+  },
+  "readiness_2026_11_02": [
+    {
+      "status": "complete",
+      "gate": "Fresh 15.0.9-to-merged-dev write matrix",
+      "evidence": "4,916 cells per run; both endpoints repeat with 0 differences outside cache/wire; 2,803 changed cells, 0 unexplained and 0 defect-classified."
+    },
+    {
+      "status": "complete",
+      "gate": "Default identifier-index startup and batch races",
+      "evidence": "Separate --batch --no-idf matrix: 3,443 cells per off/try lane on MongoDB 5.0.32 and 8.0.34; same 33 expected differences, zero invalid cells, remaining differences cache-only; 929/929 wire frames attributed."
+    },
+    {
+      "status": "complete",
+      "gate": "Post-merge CI on nightscout/cgm-remote-monitor#8894",
+      "evidence": "PR #8896 stabilized the cache-order and startup-state tests. Required checks and both post-merge workflows (41333677576 and 41333672054) passed on the November 1 dev head 61eb3733."
+    },
+    {
+      "status": "pending",
+      "gate": "Candidate entry bar (not a pre-tag prerequisite): nightscout/cgm-remote-monitor#8857",
+      "evidence": "November 2: draft, mergeable, head 5f6c1275. Current-base validation and D-REG-FLAG disposition remain candidate work, assigned to another session; old green checks do not automatically admit it to v16."
+    },
+    {
+      "status": "blocked",
+      "gate": "Staging to master: nightscout/cgm-remote-monitor#8824",
+      "evidence": "November 2: PR open and BLOCKED at 61eb3733. The absent 4.4 requirement is removed; required Run Tests (22, 6) and (24, 6) are present and green, with one approving review required. The recorded Tests pass policy remains distinct from the observed setting; staging review/policy work continues."
+    },
+    {
+      "status": "blocked",
+      "gate": "Private BF-72/BF-161 integration and final-tree validation",
+      "evidence": "Previously inspected prepared fixes contain dev 61eb3733; 402 focused tests passed, full-suite acceptance inconclusive, no private PR at that inspection. Authorized private integration, final-tree checks and coordinated disclosure remain pre-tag work in another session. No new private inspection, merge or publication claimed."
+    },
+    {
+      "status": "pending",
+      "gate": "Cohort underway; final-candidate and operational acceptance",
+      "evidence": "November 2 maintainer report: multiple testers running over 24-48 hours; contributed patches were tested before submission and are high-confidence. Live testers will supply further outcomes. No named RC or exact new per-cohort pass rows recorded here. Separate sessions own live Pushover/APNs, cohort and upgrade/rollback execution. Release notes and cohort guide are now drafts; final-tree approval remains pending. Issue 8829 is explicitly nonblocking, not a release dependency."
+    }
+  ]
 }

@@ -81,11 +81,27 @@ miss rolls to 16.1.0, or to 17.0.0 if it changes a default.
   - The write rule (ID-Q5) still refuses to create a second record with a stored identifier.
   - `require` refuses to start until the index exists. `off` skips building it but leaves any existing index enforced; `drop` removes the index at boot, then runs as `off`.
   - An operator-run tool reports duplicate groups and resolves them by the P4 pick.
-- **The closing 16.0.0 candidate is single-tenant.** It includes the reserved CLI namespace. Multitenant roles follow their own qualification and release decisions.
+- *Superseded 2026-12-18 ([decision](../../../releases/cgm-remote-monitor-16.0.0/decisions.md)): the multitenant series joins 16.0.0 and the roles ship as alpha/beta; see §1b.* **The closing 16.0.0 candidate is single-tenant.** It includes the reserved CLI namespace. Multitenant roles follow their own qualification and release decisions.
 
 Feasibility, from the 7 days to 2026-10-30: 53 PRs merged into `dev`, and 14 of this plan's 36 items went
 to done. Build speed is not the limit. Time on `dev`, cohort checks and review are, so items land in
 priority order and early, and the tag is gated by the bar, not by a date.
+
+## 1b. After the series merge (2026-12-18)
+
+The maintainer merged the series #8989 (PR-A), #8991 (PR-D), #8992 (PR-E), #8993 (PR-F) and #8994 (PR-MT) into `dev`
+on 2026-12-18; `official/dev` is `8921ebaa2`, the 16.0.0 candidate. Merged, not released. What each track now has
+on `dev`, and what stays ahead:
+
+| track | on `dev` with the series | ahead |
+|---|---|---|
+| Storage | PR-D's one clinical write contract on v1, v3 and the socket; PR-E's storage port seam (MongoDB adapter chosen at boot); PR-MT's PostgreSQL adapter for multitenant roles | forward-only PostgreSQL migrations after the `0001`–`0008` baseline ([C3(7)](../tenancy/contracts.md#c3-storage-catalogue)) |
+| Identity | identifier-first matching and the unique identifier index (November); PR-F's optional single-site OIDC sign-in | |
+| Registration | unchanged: controller registration (#8857) is a draft; API v4 is [proposed](../../../site/pages/api-nightscout-v4-proposed.html) | REG-S0 to REG-S5 |
+| Tenancy | `nightscout multitenant <role>` on the stock image, alpha/beta | BF-263; the boundaries in the [production critical path](../tenancy/production-critical-path.md) |
+
+The [16.0.0 colophon](../../../releases/cgm-remote-monitor-16.0.0/colophon.md) gives the series' sizes, the evidence
+ladder and the forward-compatibility table; the [cut plan](../tenancy/cut-plan.md) records how the series was cut.
 
 ## 1a. Priority and merge order (2026-10-29)
 
@@ -265,7 +281,7 @@ contains later tenancy policies; this map does not create a second decision log.
 - **Red controls.** Every new test is shown failing against the code it guards before the change, with the original symptom.
 - **Conformance.** The registration and identity cases in `specs/sync/conformance/` run against a booted server by a harness in this repository (D12), reported case by case as passed, mapped or not applicable.
 - **Agents.** Agents build slices in their own worktrees, run the checks and hand back a branch, a PR body and the push commands. They never push. Maintainers push, open, review and merge.
-- **Releases.** #8865 (one executable, the image's start and stop, the boot split; `multitenant` is the current namespace after #8899; the explicitly configured separate-process Compose preview is implemented in #8898) merged into 16.0.0 on 2026-10-30. Since 2026-10-30 every single-tenant item of this plan targets 16.0.0 through the entry bar (§1); a miss merges after the tag, one theme per minor; the 16.0.0 quiet period starts when its merge list is closed, not on a date. The closing candidate ships only the single-tenant role.
+- **Releases.** #8865 (one executable, the image's start and stop, the boot split; `multitenant` is the current namespace after #8899; the explicitly configured separate-process Compose preview is implemented in #8898) merged into 16.0.0 on 2026-10-30. Since 2026-10-30 every single-tenant item of this plan targets 16.0.0 through the entry bar (§1); a miss merges after the tag, one theme per minor; the 16.0.0 quiet period starts when its merge list is closed, not on a date. The closing candidate shipped only the single-tenant role until 2026-12-18, when the multitenant series joined 16.0.0 (§1b).
 - **Records.** Each landed slice updates its queue item (`queue/work-queue.yaml`) and this plan's data file, and the page is re-rendered.
 
 ## 7. Sources

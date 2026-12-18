@@ -1,5 +1,5 @@
 {
- "measured": "Read-derived. The single-site release evidence at official/dev 79144cbd0 retains its November 24 scope. The multitenant sections follow the November 30 component contracts. Each experiment applies to its recorded candidate, deployment and workload.",
+ "measured": "Read-derived. The single-site release evidence at official/dev 79144cbd0 retains its November 24 scope; the multitenant series merged to official/dev 8921ebaa2 on 2026-12-18 (16.0.0 candidate, not released). The multitenant sections follow the component contracts. Each experiment applies to its recorded candidate, deployment and workload.",
  "tracks": [
   {
    "id": "storage",
@@ -1331,6 +1331,46 @@
     }
    ],
    "check": "Check durable evaluator output and each enabled follower path under ordinary traffic and through restart. Use deployment-specific workload and recovery evidence for admission."
+  },
+  {
+   "id": "SERIES-16",
+   "track": "tenancy",
+   "phase": "dev",
+   "state": "done",
+   "short": "Series merged to dev",
+   "title": "PR-A, PR-D, PR-E, PR-F and PR-MT merged to dev as one stack; multitenant roles ship in 16.0.0 as alpha/beta",
+   "ref": "#8989, #8991, #8992, #8993, #8994; merged 2026-12-18, official/dev 8921ebaa2 (not released)",
+   "ref_href": "https://github.com/nightscout/cgm-remote-monitor/pull/8994",
+   "where": "lib/server/clinical-fields.js, lib/storage/ports.js, lib/human-session/, lib/tenant-*, migrations/postgres/",
+   "check": "test:all exit 0 on #8994 head fca0d0f1a; Gate 1 111 of 114 (profile mills); path-to-tag items 1, 4 and 5 re-run on 8921ebaa2",
+   "depends": [
+    "PLAT-SERVE",
+    "ST-PG"
+   ],
+   "spec": [
+    {
+     "label": "cut plan",
+     "href": "../tenancy/cut-plan.md"
+    },
+    {
+     "label": "16.0.0 colophon",
+     "href": "../../../releases/cgm-remote-monitor-16.0.0/colophon.md"
+    }
+   ]
+  },
+  {
+   "id": "BF-263",
+   "track": "tenancy",
+   "phase": "multi",
+   "state": "planned",
+   "short": "Failed sign-in delay (multitenant)",
+   "title": "The multitenant API answers every failed sign-in at once; a delay like a single site's, after the release (maintainer, 2026-12-18)",
+   "ref": "BF-263, open",
+   "where": "lib/server/serve/, lib/authorization/",
+   "check": "queue BFQ-263",
+   "depends": [
+    "SERIES-16"
+   ]
   }
  ],
  "decisions": [

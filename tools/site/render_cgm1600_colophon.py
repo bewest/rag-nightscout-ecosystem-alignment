@@ -111,6 +111,89 @@ def bar_chart(key: str, title: str, description: str, rows, value_key: str) -> s
     )
 
 
+def share_chart(key: str, title: str, description: str, series) -> str:
+    """Proportional stacked bars: each row's added lines split by path category."""
+    width, left, right, row_height = 860, 150, 150, 34
+    cats = series["categories"]
+    rows = series["slices"]
+    height = 70 + row_height * len(rows)
+    plot_width = width - left - right
+    parts = []
+    for index, row in enumerate(rows):
+        y = 22 + index * row_height
+        total = sum(row["added"].values()) or 1
+        x = left
+        parts.append(
+            f'<text class="lab" x="{left - 10}" y="{y + 15}" text-anchor="end">{esc(row["label"])}</text>'
+        )
+        for cat in cats:
+            value = row["added"].get(cat["id"], 0)
+            w = plot_width * value / total
+            if w > 0:
+                parts.append(
+                    f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="21" fill="{cat["color"]}">'
+                    f'<title>{esc(row["label"])}: {esc(cat["label"])} +{value:,} lines</title></rect>'
+                )
+            x += w
+        parts.append(
+            f'<text class="ax" x="{left + plot_width + 8}" y="{y + 15}">'
+            f'{row["files"]:,} files, +{row["insertions"]:,}/\u2212{row["deletions"]:,}</text>'
+        )
+    ly = 30 + row_height * len(rows)
+    lx = left
+    for cat in cats:
+        parts.append(
+            f'<rect x="{lx}" y="{ly}" width="12" height="12" fill="{cat["color"]}"></rect>'
+            f'<text class="ax" x="{lx + 16}" y="{ly + 11}">{esc(cat["label"])}</text>'
+        )
+        lx += 30 + 7 * len(cat["label"])
+    svg = (
+        f'<svg role="img" aria-labelledby="{key}-title {key}-desc" viewBox="0 0 {width} {height}" '
+        f'width="100%" height="{height}"><title id="{key}-title">{esc(title)}</title>'
+        f'<desc id="{key}-desc">{esc(description)}</desc>' + "".join(parts) + "</svg>"
+    )
+    headers = ["Slice", "Merge", "Files", "Insertions", "Deletions"] + [c["label"] for c in cats]
+    body = [
+        [r["label"], r["merge"], r["files"], r["insertions"], r["deletions"]]
+        + [r["added"].get(c["id"], 0) for c in cats]
+        for r in rows
+    ]
+    return (
+        f'<figure class="viz"><figcaption><strong>{esc(title)}</strong>'
+        f"<span>{esc(description)}</span></figcaption>{svg}" + table(headers, body) + "</figure>"
+    )
+
+
+def gate_table(title: str, note: str, gates) -> str:
+    readiness = "".join(
+        f'<tr><td><span class="gate {esc(g["status"])}">{esc(g["status"])}</span></td>'
+        f"<td>{esc(g['gate'])}</td><td>{esc(g['evidence'])}</td></tr>"
+        for g in gates
+    )
+    return (
+        f'<figure class="viz"><figcaption><strong>{esc(title)}</strong>'
+        f"<span>{esc(note)}</span>"
+        f"</figcaption><div class=\"tw\"><table><thead><tr><th>Status</th><th>Gate</th><th>Evidence</th>"
+        f"</tr></thead><tbody>{readiness}</tbody></table></div></figure>"
+    )
+
+
+def rerun_figure(rerun) -> str:
+    if not rerun:
+        return (
+            '<figure class="viz"><figcaption><strong>Write and HTTP differential on 8921ebaa2</strong>'
+            "<span>Re-run in progress; no counts are recorded in this colophon yet. Its results go in "
+            "differential-8921ebaa2.md in the 16.0.0 release directory.</span></figcaption></figure>"
+        )
+    return bar_chart(
+        "rerun-classes",
+        rerun.get("title", "Differential on 8921ebaa2 by class"),
+        rerun.get("description", "Responses or cells per class, from differential-8921ebaa2.md."),
+        rerun["classes"],
+        "count",
+    )
+
+
 def figures(data):
     matrix = data["matrix"]
     runs = bar_chart(
@@ -141,23 +224,39 @@ def figures(data):
         data["client_impact"]["groups"],
         "clients",
     )
-    readiness = "".join(
-        f'<tr><td><span class="gate {esc(g["status"])}">{esc(g["status"])}</span></td>'
-        f"<td>{esc(g['gate'])}</td><td>{esc(g['evidence'])}</td></tr>"
-        for g in data["readiness"]["gates"]
+    train = bar_chart(
+        "train-tests",
+        "npm test passing on each recorded candidate run",
+        "Reproduced runs R25 to R29 (MongoDB 8.0.34, Node 24.24.0); each had 2 pending and 0 failing. "
+        "Each bar is a different tree, so growth is new tests, not a re-count.",
+        data["train"]["runs"],
+        "passing",
     )
-    gate_table = (
-        '<figure class="viz"><figcaption><strong>Release gates</strong>'
-        '<span>Readiness is determined by evidence and scope, not by the number of merged changes.</span>'
-        f"</figcaption><div class=\"tw\"><table><thead><tr><th>Status</th><th>Gate</th><th>Evidence</th>"
-        f"</tr></thead><tbody>{readiness}</tbody></table></div></figure>"
+    series = share_chart(
+        "series-share",
+        "What each merge of the multitenant series added, by path",
+        "Each bar is 100% of the lines that merge added, split by top-level path; the totals at the right "
+        "are git diff --shortstat between the merge and its first parent.",
+        data["series"],
     )
     return {
+        "train-tests": train,
+        "series-share": series,
+        "rerun-classes": rerun_figure(data.get("rerun_8921")),
         "matrix-runs": runs,
         "origin-split": origin,
         "changed-groups": outcomes,
         "client-shapes": clients,
-        "release-gates": gate_table,
+        "release-gates": gate_table(
+            "Release gates, " + data["readiness"]["as_of"],
+            "From path to the tag; readiness is decided by evidence on the candidate tree, not by elapsed time on dev.",
+            data["readiness"]["gates"],
+        ),
+        "release-gates-2026-11-02": gate_table(
+            "Release gates at the November 2 review (historical)",
+            "As recorded on 2026-11-02; superseded by the table above.",
+            data["readiness_2026_11_02"],
+        ),
     }
 
 
