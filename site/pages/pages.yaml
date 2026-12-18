@@ -25,7 +25,7 @@ pages:
       - tools/site/render_database.py
       - docs/30-design/tenancy/contracts.md
       - docs/30-design/tenancy/decisions-in-force.md
-    source_commit: 7ade4ac8516ff6c42442acb84a6f53abce7ff261
+    source_commit: 69f424ae76bbfa0675a1ad2f79e004aa75a7ee6b
     render: tools/site/render_database.py
   nightscout-ecosystem-programme.html:
     kind: living
@@ -59,7 +59,7 @@ pages:
   nightscout-next-gen-platform.html:
     kind: living
     sources: [docs/30-design/platform/next-gen-platform-plan.md, docs/30-design/platform/next-gen-platform-plan.json]
-    source_commit: be44900b49
+    source_commit: 69f424ae76
     render: tools/site/render_nextgen.py
   api-aid-commands-2025.html:
     kind: living
