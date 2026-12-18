@@ -2414,7 +2414,7 @@
 
 
 <h1 id="roadmap-for-cgm-remote-monitor">Roadmap for cgm-remote-monitor<a class="headerlink" href="#roadmap-for-cgm-remote-monitor" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-17 at <code>be44900b4</code>.</em></p>
+<p><em>Living document, last changed 2026-12-17 at <code>938c881c8</code>.</em></p>
 <p><em>Contributor guide, updated 2026-12-18. Use this page for work order,
 <a href="PROGRAMME-STATUS.html">programme status</a> for the current state and
 <a href="NEEDS-A-HUMAN.html">review routing</a> for decisions.</em></p>
@@ -2604,9 +2604,9 @@ remaining admission criteria.</p>
 </tr>
 <tr>
 <td style="text-align: right;">1</td>
-<td><code>ARCH-SEAM-CONTRACT</code></td>
-<td>First: portable storage and commit contract characterization</td>
-<td><code>in-progress</code></td>
+<td><code>ARCH-SQLITE-SPIKE</code></td>
+<td>Deferred low priority: hypothetical SQLite and cell adapter probe</td>
+<td><code>not-started</code></td>
 <td>&mdash;</td>
 </tr>
 <tr>
@@ -2632,16 +2632,9 @@ remaining admission criteria.</p>
 </tr>
 <tr>
 <td style="text-align: right;">1</td>
-<td><code>DEPLOY-TREE-HOME</code></td>
-<td>Move the Compose deploy tree to nightscout-deploy; core keeps the test fixture;</td>
-<td><code>in-progress</code></td>
-<td>&mdash;</td>
-</tr>
-<tr>
-<td style="text-align: right;">1</td>
-<td><code>DEPLOY-VAULT-AGENT</code></td>
-<td>M6c: Vault Agent sidecar in the Compose binding (auto-auth, sink, renewal)</td>
-<td><code>in-progress</code></td>
+<td><code>DEPLOY-TRUST-PROBES</code></td>
+<td>M6c: live spoof, conflict and outage probes against the Compose edge and Vault;</td>
+<td><code>not-started</code></td>
 <td>&mdash;</td>
 </tr>
 <tr>
@@ -2695,86 +2688,9 @@ remaining admission criteria.</p>
 </tr>
 <tr>
 <td style="text-align: right;">1</td>
-<td><code>LMOVE-COMPARATOR</code></td>
-<td>Legacy move: read-only comparator of two Nightscout sites, with a repair verb</td>
-<td><code>in-progress</code></td>
-<td>&mdash;</td>
-</tr>
-<tr>
-<td style="text-align: right;">1</td>
-<td><code>LMOVE-CONTROLLER</code></td>
-<td>Legacy move: per-tenant migration record and controller verbs over internal HTTP</td>
-<td><code>in-progress</code></td>
-<td>&mdash;</td>
-</tr>
-<tr>
-<td style="text-align: right;">1</td>
-<td><code>LMOVE-CRED-IMPORT</code></td>
-<td>Legacy move: import a site's root secret, subjects with their original _id, and</td>
-<td><code>in-progress</code></td>
-<td>&mdash;</td>
-</tr>
-<tr>
-<td style="text-align: right;">1</td>
-<td><code>LMOVE-EDGE-REF</code></td>
-<td>Legacy move: route contract and a reference edge adapter in nightscout-deploy</td>
-<td><code>in-progress</code></td>
-<td>&mdash;</td>
-</tr>
-<tr>
-<td style="text-align: right;">1</td>
-<td><code>LMOVE-SETTINGS</code></td>
-<td>Legacy move: carry a site's settings, clinical at enroll and notification delive</td>
-<td><code>in-progress</code></td>
-<td>&mdash;</td>
-</tr>
-<tr>
-<td style="text-align: right;">1</td>
-<td><code>LMOVE-VENDOR-SOURCES</code></td>
-<td>Legacy move: the connector pool admits nightscout-connect's vendor sources (Shar</td>
-<td><code>in-progress</code></td>
-<td>&mdash;</td>
-</tr>
-<tr>
-<td style="text-align: right;">1</td>
 <td><code>MT-ANDROID-LAB</code></td>
 <td>M7: Android emulator acceptance for the pinned uploader and follower shapes</td>
 <td><code>not-started</code></td>
-<td>&mdash;</td>
-</tr>
-<tr>
-<td style="text-align: right;">1</td>
-<td><code>MT-AUTHZ-COST</code></td>
-<td>API authorization cost: permission snapshot, batched audit, bounded lifetime ses</td>
-<td><code>in-progress</code></td>
-<td>&mdash;</td>
-</tr>
-<tr>
-<td style="text-align: right;">1</td>
-<td><code>MT-BENCH-BASELINE</code></td>
-<td>M7: benchmark the one-host reference and publish the numbers</td>
-<td><code>in-progress</code></td>
-<td>&mdash;</td>
-</tr>
-<tr>
-<td style="text-align: right;">1</td>
-<td><code>MT-CAPACITY-FIXES</code></td>
-<td>Capacity campaign fixes: operator-set config size cap, realtime warm retry, boot</td>
-<td><code>in-progress</code></td>
-<td>&mdash;</td>
-</tr>
-<tr>
-<td style="text-align: right;">1</td>
-<td><code>MT-ENDPOINT-TRANSPORT</code></td>
-<td>Component-private UDS/HTTP API composition and deployment acceptance</td>
-<td><code>in-progress</code></td>
-<td>&mdash;</td>
-</tr>
-<tr>
-<td style="text-align: right;">1</td>
-<td><code>MT-R4-EV-FRAME</code></td>
-<td>Round 4 (C1): the evaluator keeps only the output frame's hash after the durable</td>
-<td><code>in-progress</code></td>
 <td>&mdash;</td>
 </tr>
 <tr>
@@ -2835,13 +2751,6 @@ remaining admission criteria.</p>
 </tr>
 <tr>
 <td style="text-align: right;">1</td>
-<td><code>MT-TENANT-REGISTRY</code></td>
-<td>Tenant registry in PostgreSQL; provisioning separated from bootstrap and lab pri</td>
-<td><code>in-progress</code></td>
-<td>&mdash;</td>
-</tr>
-<tr>
-<td style="text-align: right;">1</td>
 <td><code>PERF-IMAGE-DIGEST-CACHE</code></td>
 <td>Remote and capacity run bundles reference image exports by digest instead of sav</td>
 <td><code>not-started</code></td>
@@ -2849,8 +2758,8 @@ remaining admission criteria.</p>
 </tr>
 <tr>
 <td style="text-align: right;">1</td>
-<td><code>ST-VIEWS-PROFILE</code></td>
-<td>Next: refresh and integrate PR 8891 single nonresident profile</td>
+<td><code>PR-MT-DELIVERY</code></td>
+<td>PR-MT delivery - the multitenant pull request #8994 from stock-image serving to</td>
 <td><code>in-progress</code></td>
 <td>&mdash;</td>
 </tr>
@@ -2961,20 +2870,6 @@ remaining admission criteria.</p>
 </tr>
 <tr>
 <td style="text-align: right;">2</td>
-<td><code>ARCH-DERIVED-FRAME</code></td>
-<td>Next join: shared bounded frames and derived calculations</td>
-<td><code>in-progress</code></td>
-<td><code>ARCH-SEAM-CONTRACT</code>, <code>ST-VIEWS-PROFILE</code></td>
-</tr>
-<tr>
-<td style="text-align: right;">2</td>
-<td><code>ARCH-SEAM-COMPOSE</code></td>
-<td>First: separate domain definitions from backend and HTTP bindings</td>
-<td><code>in-progress</code></td>
-<td><code>ARCH-SEAM-CONTRACT</code></td>
-</tr>
-<tr>
-<td style="text-align: right;">2</td>
 <td><code>BFQ-66</code></td>
 <td>BF-66 - the deployment's own tokens fail its own tenant check</td>
 <td><code>blocked</code></td>
@@ -2982,24 +2877,10 @@ remaining admission criteria.</p>
 </tr>
 <tr>
 <td style="text-align: right;">2</td>
-<td><code>DEPLOY-TRUST-PROBES</code></td>
-<td>M6c: live spoof, conflict and outage probes against the Compose edge and Vault;</td>
-<td><code>not-started</code></td>
-<td><code>DEPLOY-VAULT-AGENT</code></td>
-</tr>
-<tr>
-<td style="text-align: right;">2</td>
 <td><code>ID-UNIQUE-INDEX</code></td>
 <td>Partial unique index on identifier, retry-as-update on duplicate key, start-up s</td>
 <td><code>in-progress</code></td>
 <td><code>ID-VALIDATE</code></td>
-</tr>
-<tr>
-<td style="text-align: right;">2</td>
-<td><code>MT-API-FIXED-ROSTER</code></td>
-<td>Independent API scaling with a fixed restore participant roster</td>
-<td><code>in-progress</code></td>
-<td><code>MT-ENDPOINT-TRANSPORT</code></td>
 </tr>
 <tr>
 <td style="text-align: right;">2</td>
@@ -3017,38 +2898,10 @@ remaining admission criteria.</p>
 </tr>
 <tr>
 <td style="text-align: right;">3</td>
-<td><code>ARCH-SEAM-CONSOLIDATE</code></td>
-<td>Next: consolidate proven common adapter mechanics</td>
-<td><code>in-progress</code></td>
-<td><code>ARCH-SEAM-CONTRACT</code>, <code>ARCH-SEAM-COMPOSE</code></td>
-</tr>
-<tr>
-<td style="text-align: right;">3</td>
-<td><code>DEPLOY-K8S-BINDING</code></td>
-<td>M7: Kubernetes binding (one Pod per cohort, private socket volume, no-overlap up</td>
-<td><code>in-progress</code></td>
-<td><code>DEPLOY-TRUST-PROBES</code></td>
-</tr>
-<tr>
-<td style="text-align: right;">3</td>
 <td><code>MT-R4-RT-WINDOW</code></td>
 <td>Round 4 (RT4): realtime builds the browser frame from its own window read, sent</td>
 <td><code>not-started</code></td>
 <td><code>MT-R4-NODE-REBUILD</code></td>
-</tr>
-<tr>
-<td style="text-align: right;">3</td>
-<td><code>MT-SCALE-UNBOUND</code></td>
-<td>M7: prove each component scales horizontally or vertically as intended, with no</td>
-<td><code>in-progress</code></td>
-<td><code>MT-BENCH-BASELINE</code>, <code>MT-API-FIXED-ROSTER</code></td>
-</tr>
-<tr>
-<td style="text-align: right;">4</td>
-<td><code>ARCH-SQLITE-SPIKE</code></td>
-<td>Deferred low priority: hypothetical SQLite and cell adapter probe</td>
-<td><code>not-started</code></td>
-<td><code>ARCH-SEAM-CONSOLIDATE</code>, <code>ARCH-DERIVED-FRAME</code></td>
 </tr>
 </tbody>
 </table>

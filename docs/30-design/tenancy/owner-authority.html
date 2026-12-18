@@ -2583,8 +2583,6 @@
       
         
       
-        
-      
     
     
     
@@ -3209,34 +3207,6 @@
     
   
     E6 ratification packet: open items in C1–C8 at the frozen candidate
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="fixture-gap-fill-proposal-2026-11-25.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Fill a fixture's time gap at restore instead of snapshotting continuations
   
 
     
@@ -5592,7 +5562,7 @@
 
 
 <h1 id="tenant-owner-authority-and-token-verification">Tenant owner authority and token verification<a class="headerlink" href="#tenant-owner-authority-and-token-verification" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-17 at <code>69f424ae7</code>.</em></p>
+<p><em>Living document, last changed 2026-12-17 at <code>f9d920a0c</code>.</em></p>
 <p><em>Contributor-facing living contract. Adopted by the maintainer in the owner-authority
 chat, 2026-11-05; current with the release decisions of 2026-11-10. Supplement to execution-plan D17/D22; this is the home of the owner
 authority and local-verification amendment. Implementation acceptance is separate.
@@ -5695,6 +5665,7 @@ deployment values stay in the environment, and credentials are not settings. A c
 setting's effective value, its source (code default, operator default, bound or pin, or owner value), the stored owner
 value and why it is ignored or refused, and never a raw secret. A change is typed, validated, conditional on the
 version the owner read, attributed in the audit record, and reaches running roles without a restart.</p>
+<p>Limit: <code>DISPLAY_UNITS</code> and <code>SHOW_SECONDS</code> are exercised end to end (R72); every other owner-writable name shares the typed validation path (<code>resolveEffectiveSettings</code>) and is covered by a catalogue-wide validation test (<code>tests/owner-settings-catalogue.test.js</code>, reproduced; fixed on <code>claude/mt-parity-tests-20261218</code> <code>6ffd34946</code> on #8994, not yet pushed). The catalogue checks strings and numbers by type only, as a single site accepts any value from its environment.</p>
 <h2 id="proposed-grant-enforcement">Proposed-grant enforcement<a class="headerlink" href="#proposed-grant-enforcement" title="Permanent link">&para;</a></h2>
 <p>The owner policy (<code>lib/subject-admin/owner-policy.js</code> on PR-MT #8994) checks every proposed role and grant against
 the project catalogue, the operator's tenant ceiling and the acting owner's current delegation, inside the mutation

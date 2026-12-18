@@ -2583,8 +2583,6 @@
       
         
       
-        
-      
     
     
     
@@ -3314,34 +3312,6 @@
     
   
     E6 ratification packet: open items in C1–C8 at the frozen candidate
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="fixture-gap-fill-proposal-2026-11-25.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Fill a fixture's time gap at restore instead of snapshotting continuations
   
 
     
@@ -5802,7 +5772,7 @@
 
 
 <h1 id="multitenant-decisions-in-force">Multitenant decisions in force<a class="headerlink" href="#multitenant-decisions-in-force" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-17 at <code>022c20691</code>.</em></p>
+<p><em>Living document, last changed 2026-12-18 at <code>09aa4d2a1</code>.</em></p>
 <p><em>Contributor-facing living index, read-derived. The <a href="contracts.html">component contracts</a> hold consolidated rulings. The remaining <a href="multitenancy-decisions.html">decision rows</a> hold their policy and evidence. <a href="../../00-overview/PROGRAMME-STATUS.html">Programme status</a> links current execution and qualification.</em></p>
 <h2 id="component-contracts-read-these-first">Component contracts (read these first)<a class="headerlink" href="#component-contracts-read-these-first" title="Permanent link">&para;</a></h2>
 <p>Since 2026-11-29 the decisions are held as eight <a href="contracts.html">component contracts</a>. A row consolidated into a contract is cited through the contract; it is listed here only through that contract, and the row keeps its history and evidence.</p>
@@ -5822,6 +5792,8 @@
 <ul>
 <li><strong>Design exit, 2026-12-15:</strong> the maintainer ratified C1–C8 as the frozen design (E6); the design and implementation phase is closed and the cut began. <a href="contracts.html#c7-round-process">C7(11)</a> · <a href="exit-ratification-2026-12-14.html">exit ratification</a> · <a href="execution-log.html">execution log</a> row "E6 ratified; the design and implementation phase is closed (2026-12-15)".</li>
 <li><strong>Rulings, 2026-12-16:</strong> admin, tenant-admin and vcpool run the api's Vault Agent sidecar, no core change; the series goes upstream as stacked PRs A → D → E → F plus G, merged from the bottom, and PR-MT is one PR reviewed by commit (<a href="contracts.html#c7-round-process">C7(12)</a>, <a href="cut-plan.html">cut plan</a>); migrations are forward-only from PR-MT's opening (<a href="contracts.html#c3-storage-catalogue">C3(7)</a>); multitenant alarms and acks follow the single-site model, retried notifications keep emission order (<a href="contracts.html#c2-evaluator-realtime">C2(8)</a>). <a href="execution-log.html">Execution log</a> rows dated 2026-12-16.</li>
+<li><a id="per-tenant-environment"></a><strong>per-tenant-environment, 2026-12-18</strong> (maintainer; stands from the 2026-11-27 ruling, <a href="legacy-migration-roadmap-2026-11-27.html#48-settings-cohorts-and-signals-maintainer-2026-11-27">roadmap section 4.8</a>): each tenant stores what its legacy environment held, minus deployment-level names, with secrets in the secrets component. The api and the evaluator run the single-site settings parser on that document per tenant, and provisioning validates it at enroll. <strong>Alarm parity:</strong> a default tenant raises the same alarms as a default single site (<code>ALARM_TYPES</code> gives <code>ar2</code> or <code>simplealarms</code> as on a single site). <strong>Precedence:</strong> an owner value or an operator pin always applies; an operator default applies only where the tenant document is silent for that setting; a code default never overrides either (the parse already holds the single-site default). <strong>Reads with</strong> <a href="multitenancy-decisions.html#d22">d22</a> (code floors, operator defaults, bounds and pins, owner values) and <a href="multitenancy-decisions.html#owner-settings-projected-catalogue">owner-settings-projected-catalogue</a>: the document is the tenant's own baseline, so it outranks an operator default; the owner still writes only the catalogue names, and the floors still bound anonymous access. Mechanism, read-derived on #8994 (<code>official/claude/cut-pr-mt-20261217</code> at <code>5a57584e41</code>): <code>lib/server/tenant-app/environment.js:152-159</code> (the parse and the layering), <code>lib/tenant-environment/names.js:33-40</code> (deployment, root, access, delivery and secret classes), <code>lib/tenant-registry/provision.js:114-136</code> (enroll validation). Parity is reproduced by <code>tests/tenant-alarm-parity.test.js</code> (seven environments, alarm configuration and the alarms raised over synthetic histories; red when <code>ALARM_TYPES</code> is dropped from the tenant parse), fixed on <code>claude/mt-parity-tests-20261218</code> <code>6ffd34946</code> on #8994, not yet pushed.</li>
+<li><a id="switchover-duplicate-not-missing"></a><strong>switchover-duplicate-not-missing, 2026-12-18</strong> (maintainer; basis <a href="legacy-migration-roadmap-2026-11-27.html">roadmap sections 4.6, 4.7, 4.10 and questions 6 and 7</a>, which stand): during a switchover both sides may alarm for minutes; a duplicate alarm is accepted and a missing alarm never is. So the flip makes the new side active before it routes to it and deactivates the old side last; rollback mirrors it. The current operator procedure is <a href="operations-runbook.html#switching-a-site-from-a-legacy-deployment">Switching a site from a legacy deployment</a>; the three independent controls (activity, legacy worker, route) and independent idempotent steps composed by the platform stand. <em>Amended 2026-12-18 (maintainer):</em> the clean period before a switch is a few hours of clean comparisons, an operator step rather than a setting (the switch's own final comparison is the check); <code>enroll</code> takes no activity state, every tenant starts active, and the operator suspends a stopped site through the admin API before routing to it (<code>POST /v1/tenants/{id}/activity/{suspend|unsuspend|pause|unpause}</code>, <code>nightscout admin suspend</code>; no verb lifts the suspension of a confirmed deletion, per tenant-deletion-irreversible). Fixed on #8994's branch <code>claude/operator-suspend-20261218</code>, not yet pushed.</li>
 <li><strong>Serving image, 2026-12-17:</strong> <a href="#stock-image-serves-every-role">stock-image-serves-every-role</a> (<a href="contracts.html#c7-12-serving-image">C7(12)</a>).</li>
 <li><a href="multitenancy-decisions.html#wave1-clean-sources-only">wave1-clean-sources-only</a> — <strong>2026-11-28</strong>: first staff wave moves clean, complete sources only; the platform refuses delivery and routing on a red load.</li>
 <li><a href="multitenancy-decisions.html#migration-translation-bounded">migration-translation-bounded</a> — <strong>2026-11-28</strong>: B1, translate what writers and clients produce, refuse and list the rest; numeric <code>_id</code> stays refused.</li>
@@ -5832,12 +5804,7 @@
 <p><a href="multitenancy-decisions.html#batch-partial-commit">batch-partial-commit</a> (partly in C1, C4) — <strong>2026-11-28</strong>: entries and treatments arrays chunk; device status stays one transaction; partial commit answers <code>STORAGE_COMMIT_UNKNOWN</code>.</p>
 </li>
 <li><a href="multitenancy-decisions.html#legacy-move-identity-rules">legacy-move-identity-rules</a> — <strong>2026-11-28</strong>: derived stable ObjectIds, merge in staging, refuse missing clinical collections, list missing others.</li>
-<li><a href="multitenancy-decisions.html#performance-track-first">performance-track-first</a> — <em>amended 2026-11-28 by round4-storage-before-track2: after K, round-4 storage runs before track 2.</em> <strong>2026-11-28</strong>: track 1 (storage, operational fixes, freeze, 3k nominal run with followers and a rolling restart, volume report, sizing model) before track 2 (migration, cohort load, operations).</li>
 <li><a href="multitenancy-decisions.html#connector-nightscout-source-single-site-parity">connector-nightscout-source-single-site-parity</a> — <strong>2026-11-28</strong>: a Nightscout source in a tenant's settings runs in the connector pool as on a single site, its API secret in the tenant's Vault (not started).</li>
-<li><a href="multitenancy-decisions.html#round4-storage-before-track2">round4-storage-before-track2</a> — <em>amended 2026-11-29 by round4-storage-scope and devicestatus-id-lookup-not-built.</em> <strong>2026-11-28</strong>: after K, round-4 storage (device-status id lookup, v3 date sort, <code>/history</code>, the not-started storage removals) precedes lane M and the cohort load; Codex DI retired.</li>
-<li><a href="multitenancy-decisions.html#round4-storage-scope">round4-storage-scope</a> (partly in C3, C7) — <em>amended 2026-11-29 by cohort-independent-statements and round4-storage-split.</em> <strong>2026-11-29</strong>: one layout per collection, documents rebuilt in Node, v3 default sort, bounded device-status <code>/history</code>, scan counter, pool-topology catalogue removal; lane M declares its catalogue needs before the freeze.</li>
-<li><a href="multitenancy-decisions.html#evaluator-switches-adopted">evaluator-switches-adopted</a> (partly in C7, C8) — <strong>2026-11-29</strong>: round 4 makes the resident working set, encode-delta, window levers and canonical prepass the only path (off-paths and differentials deleted; <code>NS_EVALUATOR_RESIDENT_MAX</code> stays as the memory bound); <code>NS_CLOCK_LATE_STAMP</code> is deleted if chunked batches already bound the clock hold, else adopted.</li>
-<li><a href="multitenancy-decisions.html#round4-storage-split">round4-storage-split</a> (partly in C3, C7) — <strong>2026-11-29</strong>: S4a owns the catalogue and integrates round 4; S4b the Node rebuild; S4c bounded reads and the scan counter; one freeze; pruning and a retired-names smoke check are part of the round.</li>
 <li><a href="multitenancy-decisions.html#devicestatus-stream-contract">devicestatus-stream-contract</a> — <strong>2026-11-29, ratified</strong>: device status is a two-tier per-tenant stream: hot rows (edits in place), immutable sealed tenant-days (whole-day rewrite), identity per day, time- or cursor-bounded reads, hinted by-id access with a counted fallback; consolidates five device-status rows.</li>
 </ul>
 <h3 id="data-model-storage-and-isolation">Data model, storage and isolation<a class="headerlink" href="#data-model-storage-and-isolation" title="Permanent link">&para;</a></h3>
@@ -6339,6 +6306,31 @@
 <td><a href="multitenancy-decisions.html#treatments-nsclient-id-day-bound">treatments-nsclient-id-day-bound</a></td>
 <td><a href="multitenancy-decisions.html#nsclient-id-resend-removed">nsclient-id-resend-removed</a></td>
 <td>superseded for multitenant; single site keeps it; row stays in place</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#performance-track-first">performance-track-first</a></td>
+<td><a href="contracts.html#c7-round-process">C7(11)</a>, <a href="contracts.html#c7-round-process">C7(12)</a>, <a href="contracts.html#c8-evaluator-memory">C8</a></td>
+<td>round 4 closed under C7(11) and the design exit; the cut series and C8 hold what stands (maintainer, 2026-12-18); the decision text stays in the history file</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#round4-storage-before-track2">round4-storage-before-track2</a></td>
+<td><a href="contracts.html#c7-round-process">C7(11)</a>, <a href="contracts.html#c7-round-process">C7(12)</a>, <a href="contracts.html#c8-evaluator-memory">C8</a></td>
+<td>round 4 closed under C7(11) and the design exit; the cut series and C8 hold what stands (maintainer, 2026-12-18); the decision text stays in the history file</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#round4-storage-scope">round4-storage-scope</a></td>
+<td><a href="contracts.html#c7-round-process">C7(11)</a>, <a href="contracts.html#c7-round-process">C7(12)</a>, <a href="contracts.html#c8-evaluator-memory">C8</a></td>
+<td>round 4 closed under C7(11) and the design exit; the cut series and C8 hold what stands (maintainer, 2026-12-18); the decision text stays in the history file</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#round4-storage-split">round4-storage-split</a></td>
+<td><a href="contracts.html#c7-round-process">C7(11)</a>, <a href="contracts.html#c7-round-process">C7(12)</a>, <a href="contracts.html#c8-evaluator-memory">C8</a></td>
+<td>round 4 closed under C7(11) and the design exit; the cut series and C8 hold what stands (maintainer, 2026-12-18); the decision text stays in the history file</td>
+</tr>
+<tr>
+<td><a href="multitenancy-decisions.html#evaluator-switches-adopted">evaluator-switches-adopted</a></td>
+<td><a href="contracts.html#c7-round-process">C7(11)</a>, <a href="contracts.html#c7-round-process">C7(12)</a>, <a href="contracts.html#c8-evaluator-memory">C8</a></td>
+<td>round 4 closed under C7(11) and the design exit; the cut series and C8 hold what stands (maintainer, 2026-12-18); the decision text stays in the history file</td>
 </tr>
 </tbody>
 </table>

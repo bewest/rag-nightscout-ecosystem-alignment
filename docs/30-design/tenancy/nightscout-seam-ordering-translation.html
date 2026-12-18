@@ -2583,8 +2583,6 @@
       
         
       
-        
-      
     
     
     
@@ -3074,34 +3072,6 @@
     
   
     E6 ratification packet: open items in C1–C8 at the frozen candidate
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="fixture-gap-fill-proposal-2026-11-25.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Fill a fixture's time gap at restore instead of snapshotting continuations
   
 
     
@@ -5631,7 +5601,7 @@
 (<code>externals/work/crm-seam</code> @ <code>81a1f6ce</code>); not implemented beyond what §5 marks done. Decisions it
 assumes: D3, D4, D8 — <a href="multitenancy-decisions.html#1-decisions">execution plan §1</a>.
 Evidence: <a href="../../60-research/tenancy/seam-ordering-and-pagination-2026-09-14.html">ordering and pagination</a> ·
-<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/65b8b2c60248e31c4f0648ed7fc0f0dbec93fbb4/tools/qc/order-arm.js"><code>tools/qc/order-arm.js</code></a></p>
+<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/ec2f663719400367bac5594bbd437f3046633eae/tools/qc/order-arm.js"><code>tools/qc/order-arm.js</code></a></p>
 <p>The filter got an AST. Ordering did not, and T2.5 landed a PostgreSQL backend without one — it
 has an <code>orderBy</code> in <code>lib/api3/storage/pgCollection/sql.js</code> that solves one of the three
 sub-problems correctly and records a second as a known difference. This is the missing design:
@@ -5718,7 +5688,7 @@ in that set. From the emitted DDL:</p>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">       </span><span class="k">THEN</span><span class="w"> </span><span class="p">(</span><span class="n">doc</span><span class="w"> </span><span class="o">#&gt;&gt;</span><span class="w"> </span><span class="s1">'{sgv}'</span><span class="p">)::</span><span class="nb">numeric</span><span class="w"> </span><span class="k">END</span><span class="p">)</span><span class="w"> </span><span class="n">STORED</span>
 </code></pre></div>
 <p><code>orderBy</code> sorts on that column whenever one exists. Measured against <code>mongod</code> 7 with
-<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/65b8b2c60248e31c4f0648ed7fc0f0dbec93fbb4/tools/qc/typeguard-arm.js"><code>tools/qc/typeguard-arm.js</code></a>:</p>
+<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/ec2f663719400367bac5594bbd437f3046633eae/tools/qc/typeguard-arm.js"><code>tools/qc/typeguard-arm.js</code></a>:</p>
 <p><strong>On single-typed data it matches mongod exactly, ascending and descending.</strong> That is the first
 translation of the five to do so, and the guard is what earns it — without it a mixed column
 raises 22P02 (divergence class D).</p>

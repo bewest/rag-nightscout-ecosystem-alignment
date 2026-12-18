@@ -1755,6 +1755,8 @@
       
         
       
+        
+      
     
     
     
@@ -1958,6 +1960,64 @@
   
   
   
+    <a href="../../contrast/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    contrast/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
     <a href="../../evaluator-smoke/index.html" class="md-nav__link">
       
   
@@ -2075,7 +2135,7 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_9_6" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_9_7" checked>
         
           
           <div class="md-nav__link md-nav__container">
@@ -2097,14 +2157,14 @@
             </a>
             
               
-              <label class="md-nav__link " for="__nav_8_9_6" id="__nav_8_9_6_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_8_9_7" id="__nav_8_9_7_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_8_9_6_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_8_9_6">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_8_9_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8_9_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2144,7 +2204,7 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_9_6_2" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_9_7_2" checked>
         
           
           <div class="md-nav__link md-nav__container">
@@ -2167,8 +2227,8 @@
             
           </div>
         
-        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_8_9_6_2_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_8_9_6_2">
+        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_8_9_7_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8_9_7_2">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4107,7 +4167,7 @@ image's encoder, and the key records the ledger's <code>schema_migrations</code>
 <h2 id="shapes-one-description-for-a-test-fixture-and-a-capacity-fixture">Shapes (one description for a test fixture and a capacity fixture)<a class="headerlink" href="#shapes-one-description-for-a-test-fixture-and-a-capacity-fixture" title="Permanent link">&para;</a></h2>
 <p><code>spec.json</code> is written by hand today; a shape writes it. A shape is groups of sites (controller kind, count or share, depth
 with <code>0d</code> for an empty site, <code>gaps</code>, <code>lastReading</code>, <code>gapDomains</code>, <code>profile</code>), with times relative to the load. The format and
-its rules are the docstring of <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/65b8b2c60248e31c4f0648ed7fc0f0dbec93fbb4/tools/mt-bench/m7-joined/shape.py"><code>m7-joined/shape.py</code></a>; the presets <code>fixture20</code>, <code>fixture200</code> and
+its rules are the docstring of <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/ec2f663719400367bac5594bbd437f3046633eae/tools/mt-bench/m7-joined/shape.py"><code>m7-joined/shape.py</code></a>; the presets <code>fixture20</code>, <code>fixture200</code> and
 <code>fixture3k</code> (today's specs, roster sizes and tenant sets) are data in <code>m7-joined/shapes/</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>python3<span class="w"> </span>tools/mt-bench/m7-joined/shape.py<span class="w"> </span>fixture20<span class="w"> </span>--anchor<span class="w"> </span><span class="s2">"</span><span class="nv">$ANCHOR</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span>shape.json<span class="w">   </span><span class="c1"># {spec, tenants, sets}</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>jq<span class="w"> </span>.spec<span class="w"> </span>shape.json<span class="w"> </span>&gt;<span class="w"> </span>spec.json<span class="p">;</span><span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="nv">FIXTURE_SETS</span><span class="o">=</span><span class="s2">"</span><span class="k">$(</span>jq<span class="w"> </span>-c<span class="w"> </span>.sets<span class="w"> </span>shape.json<span class="k">)</span><span class="s2">"</span>

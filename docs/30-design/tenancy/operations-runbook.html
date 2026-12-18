@@ -2583,8 +2583,6 @@
       
         
       
-        
-      
     
     
     
@@ -3094,34 +3092,6 @@
   
   
     <li class="md-nav__item">
-      <a href="fixture-gap-fill-proposal-2026-11-25.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Fill a fixture's time gap at restore instead of snapshotting continuations
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="legacy-migration-roadmap-2026-11-27.html" class="md-nav__link">
         
   
@@ -3498,6 +3468,17 @@
     <span class="md-ellipsis">
       
         Migration-rule transition
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#switching-a-site-from-a-legacy-deployment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Switching a site from a legacy deployment
       
     </span>
   </a>
@@ -5708,6 +5689,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#switching-a-site-from-a-legacy-deployment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Switching a site from a legacy deployment
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -5726,7 +5718,7 @@
 
 
 <h1 id="multitenant-operations-runbook-warm-up-plan-and-migration-rule-transition">Multitenant operations runbook, warm-up plan and migration-rule transition<a class="headerlink" href="#multitenant-operations-runbook-warm-up-plan-and-migration-rule-transition" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-17 at <code>e4a818fec</code>.</em></p>
+<p><em>Living document, last changed 2026-12-18 at <code>09aa4d2a1</code>.</em></p>
 <p><em>Living contributor- and operator-facing draft. Procedures are read-derived from the <a href="contracts.html">component contracts</a>. The November 23 synthetic recovery drill retains its original scope. The alert names below come from deploy <code>claude/deploy-readiness-20261215</code> (<code>observability/alerts/multitenant.rules.yml</code>, checked against core <code>79a96ca3a</code>). <a href="../../00-overview/PROGRAMME-STATUS.html">Programme status</a> links the accepted deployment evidence.</em></p>
 <p>Operator-facing safety note: Nightscout is a secondary display. Operators must tell people who rely on
 alarms that during any restart, failover or restore on this page alarms and displayed values can be late
@@ -5945,6 +5937,42 @@ UNMEASURED by a harness limit, and the 10,000-tenant figure comes from a reconst
 <li>Run the migration Job from the stock image of the target version and check the new schema version before rolling the roles. Test each forward migration from the previously released catalogue. For rolling compatibility, add schema before its first use and remove obsolete schema only after the old version has retired. Rehearse an interrupted migration and rollback on the intended binding. <a href="decisions-in-force.html#platformapplication-boundary-startup-and-simplification">Upgrade decisions</a> <a href="contracts.html#c3-storage-catalogue">C3(7)</a></li>
 <li>Verify tenant health, isolation and client readback after the change. Rebuild synthetic fixtures for the catalogue and use the fixture equivalence and materialization rules for qualification. <a href="contracts.html#c3-storage-catalogue">C3(8)</a> · <a href="contracts.html#c5-capacity-latency">C5(5)</a></li>
 </ol>
+<h2 id="switching-a-site-from-a-legacy-deployment">Switching a site from a legacy deployment<a class="headerlink" href="#switching-a-site-from-a-legacy-deployment" title="Permanent link">&para;</a></h2>
+<p>Operator-facing caveat: during a switch both the old and the new side can alarm for a few minutes, so a person may
+get a duplicate alarm. That is accepted; a missing alarm is not. Tell the people on the site that their own device
+alarms remain the primary protection while it runs.</p>
+<p>Basis: <a href="legacy-migration-roadmap-2026-11-27.html">roadmap sections 4.6, 4.7 and 4.10</a> and the row
+<a href="decisions-in-force.html#switchover-duplicate-not-missing">switchover-duplicate-not-missing</a>. Each step is one
+idempotent call on one tenant, <code>nightscout admin migrate &lt;step&gt;</code>, that prints its receipt as one JSON line and exits
+non-zero when refused; ordering is this page's job. Three controls stay independent: the tenant's activity
+(active, paused, suspended) belongs to the operator and no migration step sets or changes it; the legacy
+worker (its Deployment replicas) belongs to the provider; the route (hostname to backend) belongs to the edge.</p>
+<p><strong>Shadow.</strong> <code>enroll</code> (provision, import credentials and clinical settings; the tenant starts active), <code>load</code> (bulk
+history), <code>follow-on</code> (the tenant's <code>vcpool</code> connector pulls the legacy site). Clients stay on the legacy route, so
+only the connector and the comparator reach the shadow tenant, on the internal address. A load whose receipt is not
+<code>ok:true</code> blocks <code>delivery-on</code> and <code>route-multitenant</code> (<a href="multitenancy-decisions.html#wave1-clean-sources-only">wave1-clean-sources-only</a>);
+fix the listed refusals and load again. Staff-picked sites go first, then waves. A site the provider had stopped
+(for example for billing) is suspended by the operator before <code>route-multitenant</code>, like any tenant:
+<code>nightscout admin suspend --id &lt;tenant&gt;</code> (admin API <code>POST /v1/tenants/{id}/activity/suspend</code>); the route keeps
+clients on the legacy site until then. A suspended tenant's reads and uploads are refused with 423; owners cannot
+lift a suspension, and nothing lifts the suspension of a confirmed deletion. (Fixed on #8994's branch
+<code>claude/operator-suspend-20261218</code>, not yet pushed.)</p>
+<p><strong>Flip.</strong> Wait for a few hours of clean comparisons before step 1. This is the operator's step, not a setting the
+software enforces; a red comparison or an unhealthy component starts the wait again. Step 1's comparison is the
+check that blocks a bad switch.
+1. <code>compare</code>, which must be clean, with alarm states matching and follower lag low.
+2. <code>delivery-on</code>. The multitenant side is now active; nothing is routed to it yet.
+3. <code>route-multitenant</code>, then check that the hostname answers from multitenant.
+4. <code>legacy-inactive</code>. Both sides may alarm between steps 2 and 4.
+5. <code>follow-off</code>.</p>
+<p>Run <code>status</code> between steps: it shows the active side, whether delivery is on for each side, follower lag and the
+last comparison, so "delivery on both sides" is visible.</p>
+<p><strong>Rollback</strong>, inside the rollback window (24 to 72 hours): <code>legacy-active</code>, <code>catch-up</code> (copies multitenant writes
+to legacy once), <code>route-legacy</code> and check, then <code>delivery-off</code>. Rollback ends there; to shadow again run <code>follow-on</code>.</p>
+<p><strong>Retire.</strong> After the window, <code>retire</code> removes the legacy configuration and data. Check <code>status</code> first: the
+edge decides where the hostname routes, and <code>status</code> flags a route to an inactive legacy side.</p>
+<p><strong>Batches.</strong> Collect tenants into a file, run one step per tenant with <code>xargs -P N</code>, read <code>status --tsv</code>, validate,
+then take the next batch.</p>
 
 
 

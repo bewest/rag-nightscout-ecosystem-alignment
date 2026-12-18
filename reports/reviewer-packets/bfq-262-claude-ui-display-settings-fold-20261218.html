@@ -3698,7 +3698,7 @@
 
 
 
-<p><em>Living document, last changed 2026-12-17 at <code>bda06c080</code>.</em></p>
+<p><em>Living document, last changed 2026-12-17 at <code>938c881c8</code>.</em></p>
 <!--
   ============================================================================
   GENERATED FILE - MUST NOT BE HAND-EDITED.
@@ -3765,18 +3765,17 @@ field.</p>
 <h2 id="who-should-review-this-and-why">Who should review this, and why<a class="headerlink" href="#who-should-review-this-and-why" title="Permanent link">&para;</a></h2>
 <p>maintainer</p>
 <h2 id="what-was-measured">What was measured<a class="headerlink" href="#what-was-measured" title="Permanent link">&para;</a></h2>
+<p><strong><code>tools/queue/gates/bfq262-serve-ui.sh 5a57584e4</code></strong> &nbsp;·&nbsp; kind: <code>unit</code></p>
+<p><code>npx mocha tests/serve-ui.test.js -g "BF-262"</code> on a git archive of the fix
+commit, own npm ci, dead Mongo port: the four BF-262 tests (THEME
+immersive/reserved/2014 and PALETTE high-contrast render as a single site
+does, settings read afresh per page, 503 when unreadable, retired <code>theme</code>
+refused) pass</p>
 <p><strong><code>git -C externals/cgm-remote-monitor-official cat-file -e 5a57584e4:migrations/postgres/0009_ui_display_setting</code></strong> &nbsp;·&nbsp; kind: <code>static</code></p>
 <p>the fix commit carries the forward migration 0009 (red on the folded base
 7b080310d, which has no 0009)</p>
 <h2 id="what-these-gates-do-not-prove">What these gates do NOT prove<a class="headerlink" href="#what-these-gates-do-not-prove" title="Permanent link">&para;</a></h2>
-<p><em>Each of these is the author recording, at the time, a property they could not measure. This is the reviewer's worklist.</em></p>
-<ul>
-<li>The instrument is the ui role test rendering <code>/</code> for tenants whose THEME
-  is immersive, reserved and 2014 and whose PALETTE is high-contrast,
-  comparing the <html> class and viewport with a single site's render
-  (tests/serve-ui.test.js "BF-262"; red on 3f66c984d, 19 passing on the
-  fix). Run in the lane's own containers; outputs stay outside Git.</li>
-</ul>
+<p><em>No <code>no-gate:</code> markers on this item — every declared property has a runnable measurement. That is rare in this manifest and worth confirming rather than assuming.</em></p>
 <h2 id="evidence">Evidence<a class="headerlink" href="#evidence" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../docs/30-design/remedial/nightscout-backfix-register.html"><code>docs/30-design/remedial/nightscout-backfix-register.md</code></a></li>
@@ -3797,7 +3796,10 @@ and the prepaid shake-out. 2026-12-18: the unpushed stack was folded so
 version 1 of the ui config never enters core (local HANDOFF-
 UI-V1-FOLD-20261218.md): BF-262 is now 5a57584e4 on claude/ui-display-
 settings-fold-20261218, on the folded merge 7b080310d; 296c71218 and the
-retire branch d1de2c2ce are superseded, not to be pushed.</p>
+retire branch d1de2c2ce are superseded, not to be pushed. 2026-12-18
+(maintainer ruling B3): the instrument is now a runnable gate,
+tools/queue/gates/bfq262-serve-ui.sh; control = the fix's test file on base
+code 7b080310d (4 failing); the existence check is kept as the second gate.</p>
 <hr />
 <h2 id="before-you-approve">Before you approve<a class="headerlink" href="#before-you-approve" title="Permanent link">&para;</a></h2>
 <ul class="task-list">

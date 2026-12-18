@@ -1373,10 +1373,6 @@
          <lastmod>2026-12-18</lastmod>
     </url>
     <url>
-         <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/30-design/tenancy/fixture-gap-fill-proposal-2026-11-25.html</loc>
-         <lastmod>2026-12-18</lastmod>
-    </url>
-    <url>
          <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/30-design/tenancy/legacy-migration-roadmap-2026-11-27.html</loc>
          <lastmod>2026-12-18</lastmod>
     </url>
@@ -4097,6 +4093,10 @@
          <lastmod>2026-12-18</lastmod>
     </url>
     <url>
+         <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/archive/tenancy/fixture-gap-fill-proposal-2026-11-25.html</loc>
+         <lastmod>2026-12-18</lastmod>
+    </url>
+    <url>
          <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/archive/tenancy/k1-capacity-test-plan-2026-11-19.html</loc>
          <lastmod>2026-12-18</lastmod>
     </url>
@@ -4133,6 +4133,14 @@
          <lastmod>2026-12-18</lastmod>
     </url>
     <url>
+         <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/archive/tenancy/multitenant-draft-pr-body-2026-11-02.html</loc>
+         <lastmod>2026-12-18</lastmod>
+    </url>
+    <url>
+         <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/archive/tenancy/multitenant-draft-pr-handoff-2026-11-02.html</loc>
+         <lastmod>2026-12-18</lastmod>
+    </url>
+    <url>
          <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/archive/tenancy/multitenant-integration-batching-journal-2026-11-06.html</loc>
          <lastmod>2026-12-18</lastmod>
     </url>
@@ -4142,6 +4150,14 @@
     </url>
     <url>
          <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/archive/tenancy/multitenant-open-decisions-2026-11-06.html</loc>
+         <lastmod>2026-12-18</lastmod>
+    </url>
+    <url>
+         <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/archive/tenancy/multitenant-pr-8898-2026-12-03-DRAFT-body.html</loc>
+         <lastmod>2026-12-18</lastmod>
+    </url>
+    <url>
+         <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/archive/tenancy/multitenant-pr-8898-2026-12-03-DRAFT-comment.html</loc>
          <lastmod>2026-12-18</lastmod>
     </url>
     <url>
@@ -4158,6 +4174,10 @@
     </url>
     <url>
          <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/archive/tenancy/multitenant-pr-8898-2026-12-15-DRAFT-comment.html</loc>
+         <lastmod>2026-12-18</lastmod>
+    </url>
+    <url>
+         <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/archive/tenancy/multitenant-pr-8898-round-2026-11-22-DRAFT.html</loc>
          <lastmod>2026-12-18</lastmod>
     </url>
     <url>
@@ -7418,6 +7438,10 @@
     </url>
     <url>
          <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/tools/mt-bench/compose-baseline/index.html</loc>
+         <lastmod>2026-12-18</lastmod>
+    </url>
+    <url>
+         <loc>https://bewest.github.io/rag-nightscout-ecosystem-alignment/tools/mt-bench/contrast/index.html</loc>
          <lastmod>2026-12-18</lastmod>
     </url>
     <url>
