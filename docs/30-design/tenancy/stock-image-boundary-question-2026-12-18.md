@@ -1,6 +1,6 @@
 # Decision question: what the stock image must run before the multitenant merge (2026-12-18)
 
-*Contributor-facing. Status: **open**, waiting on the maintainer. One topic: the boundary between core
+*Contributor-facing. Status: **decided 2026-12-17 (maintainer): option A.** Lanes STOCK-SERVING-CORE, STOCK-SERVING-DEPLOY and STOCK-SERVING-SHAKEOUT carry it out (local briefs under `artifacts/handoffs/`). One topic: the boundary between core
 (cgm-remote-monitor, its stock image) and nightscout-deploy for multitenant serving processes.*
 
 ## Question
@@ -27,7 +27,7 @@ went unseen for that reason.
 
 ## Options
 
-- **A (recommended): serving in core, tooling in deploy.** Add `ui` and `socket-edge` as core roles
+- **A (recommended; decided): serving in core, tooling in deploy.** Add `ui` and `socket-edge` as core roles
   (`nightscout multitenant ui|socket-edge`), and give `NS_MIGRATION_LOADER` an in-process default that runs
   `nightscout load` as the migration login. The deploy binding runs the stock image for every serving container;
   its own code becomes a tooling image built `FROM` the stock image (bootstrap, primer, connector entry), plus

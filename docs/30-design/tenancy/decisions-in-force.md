@@ -63,6 +63,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 
 ### Platform/application boundary, startup and simplification
 
+- [stock-image-serves-every-role](stock-image-boundary-question-2026-12-18.md) — **2026-12-17**, option A: the stock image runs every multitenant serving process (`ui` and `socket-edge` become core roles; the migration loader gets an in-process default); nightscout-deploy keeps configuration, the nginx edge and a tooling image built `FROM` the stock image (bootstrap, primer, connector entry).
 - [platform-verification-removal](multitenancy-decisions.md#platform-verification-removal) — No configuration-digest certificate and no per-tenant verified floor; migration Job plus schema check; a range of single-concern health endpoints.
 - [config-few-dozen-env](multitenancy-decisions.md#config-few-dozen-env) — A few dozen environment settings (about 74 is fine) plus minimal PostgreSQL bookkeeping; per-role JSON documents retire.
 - [provisioning-secrets-in](multitenancy-decisions.md#provisioning-secrets-in) — Secrets flow into Jobs and roles, never out of a Pod; one apply converges.
