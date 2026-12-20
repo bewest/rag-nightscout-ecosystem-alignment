@@ -67,6 +67,31 @@ Leftover bridge settings stop the site with a page naming replacements.
 Dexcom Share is supported through Nightscout Connect; confirm your source's
 replacement and configuration before upgrading.
 
+Nightscout Connect (nightscout-connect 0.1.1) changes what happens when a
+source cannot sign in or is set up wrongly:
+
+- **Dexcom Share stops after three refused sign-ins**, or at once if Dexcom
+  says the account is locked, and logs one line saying so. It no longer keeps
+  trying all day, which could lock your Dexcom account. It does not start again
+  by itself: until you correct the user name or password and restart the site,
+  no new glucose readings arrive in Nightscout. Check your Dexcom Share details
+  before upgrading, and keep another way to see glucose, such as the Dexcom app.
+- Sites that still use the old bridge settings now apply
+  `CONNECT_START_JITTER_MS` and `CONNECT_INTERVAL_JITTER_MS` if you set them, so
+  many sites restarted together no longer all sign in at the same moment.
+- **Glooko:** a `CONNECT_GLOOKO_TIMEZONE_OFFSET` that is not a number of hours
+  (for example `PST`) now stops the Glooko import with a message, instead of
+  storing every record at the wrong time. Set `CONNECT_GLOOKO_TIMEZONE` (for
+  example `America/Los_Angeles`, which follows daylight saving time) or a number
+  such as `-8`. Glooko users whose sensor uploads a reading every minute now
+  receive data.
+- Reading another Nightscout site (`CONNECT_SOURCE=nightscout` with its API
+  secret): the secret is no longer sent on to a different address when the
+  source site redirects. If you think it may have been exposed, change the
+  source site's `API_SECRET`.
+- Dexcom Share and Nightscout-site requests now give up after 30 seconds instead
+  of waiting indefinitely, so a stuck connection no longer stops the feed.
+
 Source installs need development dependencies to build browser bundles:
 `npm ci --include=dev`, then `npm prune --omit=dev --ignore-scripts` after
 the build. An initial production-only install no longer builds the browser

@@ -4,6 +4,18 @@
 
 ## Candidate, 2026-12-18
 
+**`official/dev` moved to `647768306` on 2026-12-20** with [#9025](https://github.com/nightscout/cgm-remote-monitor/pull/9025),
+the ninth first-parent merge after `87a0c701f` (`git log --first-parent 87a0c701f..official/dev`: #9018, #9020, #9021,
+#9022, #9023, #9024, #9017, #9019, #9025). Only #9025 is described here; no suite, CI or image figure is recorded for
+`647768306`, so path-to-tag items 1, 2 and 4 run on the frozen tree.
+
+| #9025, merged 2026-12-20 (merge `647768306`, head `4aa4c6448`) | |
+|---|---|
+| Carries | `56fa2f696`: bridge sites honour `CONNECT_START_JITTER_MS` and `CONNECT_INTERVAL_JITTER_MS` (BF-282). `129a1c91c`: `nightscout-connect` pinned exactly `0.1.1` (`package.json` and two lockfile lines; integrity matches npm; the `axios` 1.20.0 override unchanged) |
+| nightscout-connect 0.1.1 | Published to npm 2026-12-20 with provenance, from `88787c3` (tag `v0.1.1`, `main`; nightscout-connect [#86](https://github.com/nightscout/nightscout-connect/pull/86) and [#81](https://github.com/nightscout/nightscout-connect/pull/81)). Dexcom Share stops after three refused sign-ins (BF-277); the Nightscout source keeps `API-SECRET` on its own origin (BF-278); request timeouts for Dexcom and the Nightscout source (BF-279); Glooko refuses a non-numeric offset (BF-280) and reads more than 4 recent CGM pages ([#84](https://github.com/nightscout/nightscout-connect/pull/84) by l4zs, BF-281). The published tarball contains all four source changes (read by `grep`, not run) |
+| Measured (reproduced) | On the branch with `official/dev` `31b41e897` merged: `npm test` 9747 passing, 0 failing, 1129 pending (MongoDB 8.0.40, Node 22.24.0); `npm run test:connect` 352/352; 12 Connect and bridge test files passing; `tests/bridge-connect-compat.test.js` fails 3 tests without `56fa2f696`. Connector suite at `f14f4a5`: 352/352 |
+| Left | The BF-278 advisory is drafted, not published. nightscout-connect `dev` still declares `0.1.1` (the 0.1.2 start PR is not opened), and npm's `next` tag still names `0.1.0-dev.3` |
+
 **`official/dev` moved to `87a0c701f` on 2026-12-18** with [#9016](https://github.com/nightscout/cgm-remote-monitor/pull/9016):
 it removes the shared sign-in quota (part of #9013) and the shared alarm snoozes (#8501, with `ALARM_SNOOZE_SHARING`),
 and adds `TRUST_PROXY=private` and `TRUST_PROXY_CLIENT_HEADER`. CI passed on it (push run 50396237129 and #8824's
@@ -304,7 +316,7 @@ a formal named-RC announcement is not yet issued.
 | `package.json` version | `16.0.0` — `git show official/dev:package.json \| grep '"version"'` |
 | `engines.node` | `^22.23.4 \|\| ^24.22.1 \|\| >=26.12.1` (AndyLow91's `6a146a4c`, "require Node Brotli security patches"; supersedes the decided `^22.12 \|\| >=24`) |
 | Docker base image | `node:24.22.1-alpine` for builder and runtime (`32489dc5`); the runtime stage deletes the image's global `npm` and `npx` (`Dockerfile` on `dev`) |
-| Connector pin | `nightscout-connect` exactly `0.1.0`, as in 15.0.9 (`git show official/dev:package.json`) |
+| Connector pin | `nightscout-connect` exactly `0.1.1` since #9025 (2026-12-20); 15.0.9 pins `0.1.0` (`git show official/dev:package.json`) |
 | MongoDB | driver `mongodb` `^7.6.0` (cut 3); the README states 5.0 through 8.0 as supported and 4.4 and earlier as unsupported (`README.md:157-158` on `dev`); driver 7 starts on 4.4 and refuses 3.6, 4.0 and 4.2, which get the boot error page (BF-182; decisions). Docker Compose starts `mongo:6.0.27` (`docker-compose.yml:12`; 15.0.9: `mongo:5.0.32`) |
 | Web framework | `express` `^5.2.1`, `helmet` `^8.3.0` (cut 5; `package.json` on `dev`); 15.0.9 locks `express` 4.22.2 |
 | Staging PR, 2026-10-30 | #8824: open, head `991b0654` (`MERGEABLE`, `BLOCKED`, `REVIEW_REQUIRED`, read 2026-10-30 about 02:30Z). `master`'s protection is unchanged: required checks `Run Tests (22, 6)`, `Run Tests (22, 4.4)` and `Run Tests (24, 6)` and one approving review (`gh api repos/nightscout/cgm-remote-monitor/branches/master/protection`), so #8824 still cannot meet it; the decided change to require only *Tests pass* is still owed ([Open items](#open-items-a-releaser-must-settle)) |
