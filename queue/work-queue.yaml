@@ -29499,6 +29499,10 @@ items:
       2026-12-18: scope widened by the RC 16.0.0 security review (read-derived): the token exchange route, the
       admin-tools routes and the realtime socket sign-in are also undelayed credential checks; whether this branch
       covers the first two was not checked. The socket part is the open item already recorded above.
+      2026-12-21: 16.0.0 ships without BF-263 (release decision 2026-12-18); candidate 813db2c64 is soaking, so the
+      PR targets dev for 16.0.x. Before the PR: merge official/dev 813db2c64 (tests/tiers.json conflicts) and pass
+      trustProxyClientHeader (TRUST_PROXY_CLIENT_HEADER, added on dev by #9016) to clientIPFor in failed-auth-delay.js.
+      The branch already covers the token exchange and admin-tools routes (read from its diff).
 
   - id: BFQ-262
     title: "BF-262 - the multitenant page server renders each tenant's pages with that tenant's display settings, as a single site does"
