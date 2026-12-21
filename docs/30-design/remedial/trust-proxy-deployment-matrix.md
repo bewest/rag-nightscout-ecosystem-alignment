@@ -1,7 +1,8 @@
 # `TRUST_PROXY` deployment matrix
 
-*Contributor-facing reference. Current state as of 2026-12-18. Code anchor: cgm-remote-monitor
-`1446117de` on `claude/one-process-per-site-20261218` (PR #9016); files `lib/server/client-ip.js`,
+*Contributor-facing reference. Current state as of 2026-12-21. Code anchor: cgm-remote-monitor dev
+`813db2c64` (#9016 merged as `87a0c701f`), plus `434237e4c` on `claude/client-header-followup-20261221`
+(not pushed); files `lib/server/client-ip.js`,
 `lib/authorization/delaylist.js`, `lib/server/serve/peer-trust.js`, `lib/server/tenant-app/environment.js`.*
 
 **Status.**
@@ -9,8 +10,9 @@
 | What | Status |
 |---|---|
 | `TRUST_PROXY` unset (legacy), `false`, hop count, `true`, address list, port stripping | **released** in 15.0.9 (2026-10-21) |
-| `TRUST_PROXY=private`, `TRUST_PROXY_CLIENT_HEADER`, the unset-mode observation notice, link-local and CGNAT in `private` | **fixed** on #9016's branch for 16.0.0; not merged |
-| Unset as the default | stays the default in 16.0.0; `private` is the candidate default for a later major release, with a `legacy` escape hatch |
+| `TRUST_PROXY=private`, `TRUST_PROXY_CLIENT_HEADER`, the unset-mode observation notice, link-local and CGNAT in `private` | **merged** in `dev` for 16.0.0 (#9016, 2026-12-18) |
+| `TRUST_PROXY=legacy` (the unset rule chosen explicitly, no notice; refused by multitenant roles), the private-peer notice announcing the change, the startup line naming the header only when it is read | **fixed** on `claude/client-header-followup-20261221` for 16.0.0; not pushed |
+| The default with `TRUST_PROXY` unset | **Decided** (maintainer, 2026-12-21): unset keeps the legacy rule in 16.0.0. In the release after 16.0.0, a request whose peer is in the `private` ranges resolves as `private` does; a request from any other peer keeps the legacy rule; https detection is unchanged. `legacy` keeps today's rule for every peer. Not yet built. Before it ships: a one-request probe on Heroku, Render, Railway, Fly, Azure and Cloud Run, recording the peer address and forwarded headers |
 
 Operator-facing versions: the cgm-remote-monitor proxy guide `docs/proposals/trusted-proxy-migration.md`,
 the README `TRUST_PROXY` and `TRUST_PROXY_CLIENT_HEADER` entries, and `docs/upgrade-to-v16.md` ("Check
@@ -63,17 +65,18 @@ every earlier release, including https detection behind any proxy.
 "Peer" is the address of the TCP connection Nightscout accepted; "chain" is the `X-Forwarded-For` list, left
 to right. One policy, compiled from `TRUST_PROXY` in `client-ip.js`, serves every consumer: Express (`trust
 proxy`: https detection, hostname), authorization, API v3, the alarm, storage and main sockets, notifications
-and the status rate limit. Values are case-insensitive for `true` and `private`.
+and the status rate limit. Values are case-insensitive for `true`, `private` and `legacy`.
 
 | `TRUST_PROXY` | Client address | `X-Forwarded-Proto` believed | Startup log (once) |
 |---|---|---|---|
 | unset / empty (legacy) | From forwarding headers any caller can set, by the `forwarded-for` package as on every earlier release: `Fastly-Client-IP`, `X-Forwarded-For`, `Z-Forwarded-For`, `Forwarded` (bare address), `X-Real-IP`; first family present wins, its first entry is the client | from any peer | warning: `SECURITY: TRUST_PROXY is not set. Forwarded client addresses are unverified. …`; plus the observation notice below |
+| `legacy` (on the follow-up branch for 16.0.0) | As unset, for every peer, including after the default changes | as unset | warning: `SECURITY: TRUST_PROXY=legacy keeps the rule used when TRUST_PROXY is unset. …`; no later notices. Multitenant roles refuse it |
 | `false` | The peer. Behind a proxy, every client shares the proxy's address | never; only a TLS socket is https | info: `… as resolved through TRUST_PROXY=false.` |
 | `private` (may be listed with addresses, `private,203.0.113.7`) | Walks the chain right to left past peers in loopback (127/8, ::1), RFC 1918 (10/8, 172.16/12, 192.168/16), IPv6 ULA fc00::/7, link-local (169.254/16, fe80::/10), CGNAT 100.64/10 and any listed address; the first address outside them. A public peer is not trusted: the address is the peer | only from a trusted peer | info: `… as resolved through TRUST_PROXY=private: proxies on loopback and private networks are trusted, and the address is the right-most X-Forwarded-For entry outside them. Every host on those networks can act as a proxy.` |
 | address / CIDR list | Walks right to left past listed addresses; the first unlisted one. If the peer is not listed, the peer | only when the peer is listed | info: `… as resolved through TRUST_PROXY=<value>.` |
 | `n` (1, 2, …) | The chain entry added by the proxy `n` hops away. If the chain is shorter than `n`, the left-most entry, which the caller may have supplied | yes | info: `… TRUST_PROXY=1: the X-Forwarded-For entry added by the proxy 1 hop from Nightscout.` |
 | `true` | The left-most chain entry | yes | warning: `SECURITY: … TRUST_PROXY=true trusts every proxy hop, so that address is the left-most X-Forwarded-For entry. …` |
-| anything else: `0`, negative, fraction, a hop count mixed with addresses or with `private`, `loopback`/`linklocal`/`uniquelocal`, `internal`, a malformed entry | Nightscout does not start: `TRUST_PROXY must be false, true, a whole number of proxy hops (1 or more), or a comma-separated list of proxy IP addresses or CIDRs, which may include private`, plus the specific problem | — | — |
+| anything else: `0`, negative, fraction, a hop count mixed with addresses or with `private`, `loopback`/`linklocal`/`uniquelocal`, `internal`, a malformed entry | Nightscout does not start: `TRUST_PROXY must be false, true, legacy, a whole number of proxy hops (1 or more), or a comma-separated list of proxy IP addresses or CIDRs, which may include private`, plus the specific problem | — | — |
 
 Properties every row depends on:
 
