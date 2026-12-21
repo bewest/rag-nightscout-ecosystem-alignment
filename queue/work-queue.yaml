@@ -29503,6 +29503,9 @@ items:
       PR targets dev for 16.0.x. Before the PR: merge official/dev 813db2c64 (tests/tiers.json conflicts) and pass
       trustProxyClientHeader (TRUST_PROXY_CLIENT_HEADER, added on dev by #9016) to clientIPFor in failed-auth-delay.js.
       The branch already covers the token exchange and admin-tools routes (read from its diff).
+      2026-12-21 (maintainer): realtime applies the delay to socket authorize itself, per process, keyed per tenant on
+      its own TRUST_PROXY client address; the private authorizeSocket contract is unchanged. The PR may follow the
+      16.0.0 release (multitenant is beta). Lane MT-FAILED-AUTH-DELAY-REFRESH refreshes the branch and adds it.
 
   - id: BFQ-262
     title: "BF-262 - the multitenant page server renders each tenant's pages with that tenant's display settings, as a single site does"
