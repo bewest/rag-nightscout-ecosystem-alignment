@@ -1,6 +1,6 @@
 cgm-remote-monitor 16.0.0 — tag body pending
 
-DRAFT preparation note, 2026-12-16. The candidate is dev 647768306,
+DRAFT preparation note, 2026-12-16; candidate updated 2026-12-21. The candidate is dev 813db2c64,
 not frozen; it and the outstanding acceptance are recorded in contents.md. The maintainer will
 finalize the annotated tag body against the approved tree and release notes.
 The reusable tag-body template is in ../_template/tag-message.txt.

@@ -2,12 +2,26 @@
 
 <a id="candidate"></a>
 
-## Candidate, 2026-12-18
+## Candidate, 2026-12-21
 
-**`official/dev` moved to `647768306` on 2026-12-20** with [#9025](https://github.com/nightscout/cgm-remote-monitor/pull/9025),
-the ninth first-parent merge after `87a0c701f` (`git log --first-parent 87a0c701f..official/dev`: #9018, #9020, #9021,
-#9022, #9023, #9024, #9017, #9019, #9025). Only #9025 is described here; no suite, CI or image figure is recorded for
-`647768306`, so path-to-tag items 1, 2 and 4 run on the frozen tree.
+**`official/dev` is `813db2c64`** (2026-12-21 17:37Z, the merge of [#9026](https://github.com/nightscout/cgm-remote-monitor/pull/9026)),
+the tenth first-parent merge after `87a0c701f` (`git log --first-parent 87a0c701f..official/dev`). Not frozen; merged is
+not released. CI passed on `647768306` and the extended workflow on `31b41e897`; on `813db2c64` CI was running when read
+([path to the tag](path-to-tag.md), items 1, 2 and 4). Merges, PR numbers and heads from `gh pr view <n> --json
+mergeCommit,headRefOid,mergedAt` (reproduced); the "what" column is read from each PR's description, not run here.
+
+| PR | merge | merged (UTC) | what |
+|---|---|---|---|
+| #9018 | `6ace5b038` | 2026-12-19 | Multitenant: token exchange writes no secret-audit row; the connector pool decrypts a source's secrets when it builds the connector, not on every poll (the 24 h 3k soak wrote about 37,000 audit rows an hour) |
+| #9020 | `6b49ae5f6` | 2026-12-19 | Tests only: plugin tests read the clock per test, not at file load; a backend-selection environment leak between tests removed |
+| #9021 | `4a9cfba1c` | 2026-12-20 | API v1 entries: when a later entry in the same upload moves a reading by identifier, the reply names the right reading for the earlier slot. No register id; the PR reports both cases failing on `dev` `6b49ae5f6` |
+| #9022 | `c3fd9b556` | 2026-12-20 | API v1 entries: with `WRITE_RESEND` set to acknowledge or refuse, a re-send in the same upload no longer overwrites the first reading. Default mode unchanged. No register id; reproduced on `6b49ae5f6` per the PR |
+| #9023 | `0ef552007` | 2026-12-20 | Reports: a day with 1,000 or more treatments is fetched again with room for 10,000, so older boluses and temporary basals are not dropped from totals; above 10,000 the report names the day and stops |
+| #9024 | `7a2673ff0` | 2026-12-20 | Day to Day and Week to Week: combo bolus totals integrate the extended rate over its duration instead of adding U and U/h (a 4 U bolus split over 30 minutes showed 6 U). Presentation only; IOB and dosing unchanged |
+| #9017 | `3f5e0414b` | 2026-12-20 | BF-275: API v1 treatment and activity times with Arabic-Indic or Persian digits and an explicit offset are accepted; `V1_LOCALIZED_TIMESTAMP_DIGITS=false` requires ASCII digits |
+| #9019 | `31b41e897` | 2026-12-20 | Operator documentation labels OIDC sign-in and the multitenant roles as beta (path-to-tag item 5b) |
+| #9025 | `647768306` | 2026-12-20 | Bridge-site jitter (BF-282) and nightscout-connect `0.1.1`; detail below |
+| #9026 | `813db2c64` | 2026-12-21 | Single sites may mount a stable per-site session signing key (`JWT_SIGNING_KEY_FILE`), so an image swap no longer ends browser sessions; a configured but unusable key stops startup. Browser renewals are coalesced, back off on temporary failures and stop retrying a refused session. Fixed `auth_event` log categories. Without the setting a site keeps its installation key, as before. 17 files, +492/−52; the PR reports 237 focused tests on Node 24 and MongoDB 8 |
 
 | #9025, merged 2026-12-20 (merge `647768306`, head `4aa4c6448`) | |
 |---|---|

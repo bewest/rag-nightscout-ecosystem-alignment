@@ -4097,10 +4097,10 @@ items:
       here. Do not mark this gate complete from elapsed cohort time.
 
       2026-12-16: #8976 (5e3b5bf3b) makes high and low snoozes independent and bounds each
-      acknowledgement by the configured duration; #8501 (66df81dc4) adds opt-in snooze sharing
-      across processes (ALARM_SNOOZE_SHARING, off by default). The live check covers both
-      directions, escalation, expiry and reconnect on the build under test, and a two-process
-      site with sharing on if that setup is offered.
+      acknowledgement by the configured duration. #8501's opt-in snooze sharing
+      (ALARM_SNOOZE_SHARING) was removed by #9016 (87a0c701f, 2026-12-18), so the two-process
+      sharing case no longer applies. The live check covers both directions, escalation, expiry
+      and reconnect on the build under test.
 
   - id: RT-CI-WEBKIT-REPORTS
     title: "WebKit's cached-bundle startup test still fails on dev after bdd569a3: report requests cancelled 'due to access control checks'"
@@ -29701,7 +29701,7 @@ items:
     branch: codex/bf275-v1-timestamp-digits
     base: official/dev@8921ebaa2
     worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/bf275-v1-timestamp-digits
-    state: in-flight-upstream
+    state: merged-upstream
     pr: [9017]
     ships_to_operators_today: false
     blast_radius: >
@@ -29721,6 +29721,7 @@ items:
       - releases/cgm-remote-monitor-16.0.0/contents.md
     notes: >
       2026-12-18: reproduced on Android API 33 and against the RC baseline; independent HTTP and storage replay passed on the branch, now open as #9017. See the release testing record for full-suite and PR-check results.
+      2026-12-20: #9017 merged to dev (merge 3f5e0414b, head 316c24422; gh pr view), not released.
 
   - id: BFQ-276
     title: "BF-276 - DiaBLE entries at a .9995 s fraction are refused"

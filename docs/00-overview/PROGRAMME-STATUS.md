@@ -1,6 +1,6 @@
 # Programme status — cgm-remote-monitor
 
-*Contributor guide, updated 2026-12-18. The release contents identify the 16.0.0 candidate on
+*Contributor guide, updated 2026-12-21. The release contents identify the 16.0.0 candidate on
 `official/dev`. The tenancy execution log records the separate multitenant candidates. Tables on
 this page come from the [work queue](../../queue/README.md).*
 
@@ -8,7 +8,7 @@ this page come from the [work queue](../../queue/README.md).*
 
 | Work | Where it stands | Where to review it |
 |---|---|---|
-| 16.0.0 release | `official/dev` is `87a0c701f` (2026-12-18): the multitenant series plus #9016; merged, not released. CI and #8824's checks passed on it. The tree is not frozen: #9017 (BF-275) and the beta docs branch are to merge, and #9012, #9014 and #9015 wait for 16.0.x. Canary sites report no noticeable change so far for Loop, or for Trio as far as seen (maintainer, 2026-12-18). OIDC sign-in and the multitenant roles ship as beta. The [path to the tag](../../releases/cgm-remote-monitor-16.0.0/path-to-tag.md) lists what is open, including extended CI, the rollback rehearsal, live alarms, uploaders, access, reports, hosting and the canary. | [16.0.0 contents](../../releases/cgm-remote-monitor-16.0.0/contents.md) · [testing notes](../../releases/cgm-remote-monitor-16.0.0/testing-notes.md) |
+| 16.0.0 release | `official/dev` is `813db2c64` (2026-12-21): the multitenant series, #9016 and ten later merges (#9017 BF-275, the beta docs #9019, the connector 0.1.1 pin #9025, the session signing key #9026, and report and v1 batch fixes); merged, not released. CI passed on `647768306` and the extended CI on `31b41e897`; on `813db2c64` it was running when read. #8824 is approved by a maintainer and waits on its checks. The tree is not frozen; #9012, #9014 and #9015 wait for 16.0.x. Canary sites report no noticeable change so far for Loop, or for Trio as far as seen (maintainer, 2026-12-18). OIDC sign-in and the multitenant roles ship as beta. The [path to the tag](../../releases/cgm-remote-monitor-16.0.0/path-to-tag.md) lists what is open, including extended CI, the rollback rehearsal, live alarms, uploaders, access, reports, hosting and the canary. | [16.0.0 contents](../../releases/cgm-remote-monitor-16.0.0/contents.md) · [testing notes](../../releases/cgm-remote-monitor-16.0.0/testing-notes.md) |
 | Remedial | `v15.0.9` is the shipping tag. Check the affected version and the fix location on each defect before describing operator exposure. | [Backfix register](../30-design/remedial/nightscout-backfix-register.md) · [15.0.9 contents](../../releases/cgm-remote-monitor-15.0.9/contents.md) |
 | Multitenant development | The series #8989, #8991, #8992, #8993 and #8994 is merged to `dev` (2026-12-18, `8921ebaa2`), ships in 16.0.0 as beta roles (maintainer decision, 2026-12-18) and is not released. The merged head `bfbe811da` has a tree equal to #8994's tested head; measured before the merge on `fca0d0f1a`: full suite exit 0, kind C5(1) PASS, Gate 1 111/114 with the 3 profile `mills` differences dispositioned, and on `5a57584e4` a prepaid 200 and a paid 3k C5(1) PASS (execution log). The 24 h soak on `420f91b11` ended C5(1) UNMEASURED (controller out of memory after the drain). BF-263 (multitenant sign-in delay) is open, after the release. #8898 (the pile) is closed with links by the maintainer. | [Component contracts](../30-design/tenancy/contracts.md) · [decisions in force](../30-design/tenancy/decisions-in-force.md) · [execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md) |
 
@@ -17,9 +17,9 @@ this page come from the [work queue](../../queue/README.md).*
 | horizon | parcels | items | claimed `not-started` | claimed waiting on a person |
 |---|---|---:|---:|---:|
 | **Remedial** | `phase0`, `register-open`, `docs-truth` | 223 | 39 | 6 |
-| **Modernization** | `release-train` | 62 | 13 | 4 |
+| **Modernization** | `release-train` | 62 | 13 | 3 |
 | **Multitenant** | `tenancy`, `platform` | 189 | 43 | 4 |
-| | **total** | **476** | **95** | **14** |
+| | **total** | **476** | **95** | **13** |
 
 <!-- END GENERATED: horizons -->
 
@@ -177,7 +177,7 @@ An item marked `in-flight-upstream` has been handed to upstream. An item marked
 | parcel | `not-started` | `in-progress` | `gate-not-met` | `ready-to-push` | `blocked` | `in-flight-upstream` | `merged-upstream` | `released` | `needs-decision` | `done` | `unsettled` | `closed` | `answered` | total |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `phase0` | 3 |  |  |  |  |  |  | 18 |  | 1 |  |  |  | **22** |
-| `release-train` | 13 | 2 | 1 |  |  | 1 | 22 | 15 | 3 | 1 |  |  | 4 | **62** |
+| `release-train` | 13 | 2 | 1 |  |  |  | 23 | 15 | 3 | 1 |  |  | 4 | **62** |
 | `register-open` | 29 | 4 | 1 | 1 | 3 |  | 75 | 58 | 5 | 1 |  | 5 |  | **182** |
 | `tenancy` | 35 | 5 |  |  | 6 |  | 8 |  | 2 | 10 | 1 | 77 | 7 | **151** |
 | `docs-truth` | 7 |  | 1 |  |  |  |  |  |  | 11 |  |  |  | **19** |

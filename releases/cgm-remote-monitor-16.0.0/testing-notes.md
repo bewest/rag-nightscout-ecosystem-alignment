@@ -1,7 +1,7 @@
 # Nightscout 16.0.0 — testing notes for the release candidate
 
-**Working cohort guide, 2026-12-18.** The candidate is
-`official/dev` at `87a0c701fdf40d0758c73f1e6c80ba385e4d2f84`, until the tree is frozen. Record the
+**Working cohort guide, 2026-12-18; candidate updated 2026-12-21.** The candidate is
+`official/dev` at `813db2c64d4fb15d21ea217129688a7d8d963965`, until the tree is frozen. Record the
 exact build each tester ran. The November 2 maintainer report described
 24–48 hours or more of informal testing across earlier builds.
 [Candidate and acceptance status](contents.md#candidate)

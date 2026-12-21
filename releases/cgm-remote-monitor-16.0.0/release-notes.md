@@ -1,7 +1,7 @@
 # Nightscout 16.0.0 - release notes (DRAFT)
 
-**Draft for maintainer review, 2026-12-18.** The 16.0.0
-candidate is `87a0c701f` on `dev`. The published release is **v15.0.9**.
+**Draft for maintainer review, 2026-12-18; updated 2026-12-21.** `dev` is at `813db2c64`;
+the commit to be tagged is not yet fixed. The published release is **v15.0.9**.
 The security fixes are merged on `dev`; final acceptance and staging review remain open.
 [Candidate and what merged into it](contents.md#candidate)
 
@@ -384,6 +384,18 @@ use defaults** returns to the site's settings. `SHOW_SECONDS` remains optional.
   missing data and explains how it selects readings for the chart. Day to Day
   removes the overlapping black rings from connected readings in the OpenAPS
   view and keeps the hover details. [Merged report changes](https://github.com/nightscout/cgm-remote-monitor/pull/8907)
+- **Insulin totals on busy days.** Reports used to read at most 1,000
+  treatments per day, so on a day with more, older boluses and temporary
+  basals could be left out of the totals without warning. They now read up to
+  10,000; above that the report says which day it cannot show instead of
+  showing a wrong total.
+- **Combo (extended) boluses in Day to Day and Week to Week.** The immediate
+  part was added to the extended rate as if both were units, so a 4 U bolus
+  split over 30 minutes showed 6 U. The extended part is now counted over the
+  time it runs, split across days where it crosses midnight. This changes what
+  the reports show only; insulin on board and the Bolus Wizard are unchanged.
+  Totals for those days will differ from 15.0.9: the new figure is the
+  corrected one.
 
 ### Optional sign-in through an identity provider (OIDC), beta
 
@@ -439,6 +451,22 @@ granted for one collection, for example `{"entries":"r","treatments":"cr"}`.
 An expired token still gets HTTP 401, but renewing it no longer records a
 failed sign-in or adds a delay, so AAPS and other clients no longer cause false
 failed-login notices.
+
+**Staying signed in across upgrades.** Each installation makes its own key for
+signing browser sessions, so replacing the image could end everyone's browser
+session, and the dashboard kept retrying the refused session. A single site can
+now set `JWT_SIGNING_KEY_FILE` to a file holding a random key of its own
+(different for each site, mounted read-only on every copy of the site). Keep
+it the same across upgrades and rollbacks. Without it nothing changes. The
+first time you set it, when you change the key, or when you roll back to an
+image using another key, everyone signs in again. If the file is set but cannot
+be used, the site does not start, and the error does not show the key. A
+refused browser session now stops retrying and asks you to sign in. After
+setting or changing the key, check that your phone apps and uploaders still
+send data.
+
+With `WRITE_RESEND` set to acknowledge or refuse (not the default), a reading
+sent twice in the same upload no longer overwrites the first one.
 
 `DEBUG_LOGGING=true` includes uploaded records in logs, which can contain health
 data. Normal write logs use summaries. Do not publish raw diagnostic logs or tokens.
@@ -549,7 +577,7 @@ who obtains a backup (BF-271); `TRUST_PROXY=true` is accepted (BF-272); minor
 hardening notes (BF-273). From the check of client apps' source code (see
 [client impact](client-impact-8921ebaa2.md)): xDrip+ treatments from phones whose language writes
 non-Latin digits (for example Persian or Arabic) may be refused, so insulin and carbs from those phones would be
-missing on Nightscout and insulin and carbs on board would read low. The BF-275 fix planned for 16.0.0 (#9017, not merged)
+missing on Nightscout and insulin and carbs on board would read low. The BF-275 fix (#9017, merged 2026-12-20)
 accepts Arabic-Indic and Persian digits in API v1 treatment and activity timestamps with an explicit offset.
 Set `V1_LOCALIZED_TIMESTAMP_DIGITS=false` to require ASCII digits on those writes.
 About 1 DiaBLE reading in 2,000 is refused at a time-rounding boundary

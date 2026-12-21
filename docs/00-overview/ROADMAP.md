@@ -46,7 +46,6 @@ predecessor. Higher waves follow their latest open predecessor.
 | 1 | `BFQ-266` | BF-266 - OIDC_FALLBACK_ROLES accepts admin-level roles with no refusal or warnin | `not-started` | &mdash; |
 | 1 | `BFQ-267` | BF-267 - single-site OIDC hardening: secrets copied into extended settings, no r | `not-started` | &mdash; |
 | 1 | `BFQ-274` | BF-274 - Nightscout's own connector writes bypass the clinical-field rule | `not-started` | &mdash; |
-| 1 | `BFQ-275` | BF-275 - xDrip+ treatments with non-Latin digit times are refused | `in-flight-upstream` | &mdash; |
 | 1 | `BFQ-276` | BF-276 - DiaBLE entries at a .9995 s fraction are refused | `not-started` | &mdash; |
 | 1 | `MOD-UNITS-CANONICAL` | Canonical units at write: spelling only (N1) or mg/dL plus the original (N2), an | `needs-decision` | &mdash; |
 | 1 | `MOD-WRITE-VALIDATION-READ` | Flag stored records that break a write-validation rule on API v3 reads (read-sid | `needs-decision` | &mdash; |
