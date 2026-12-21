@@ -3233,7 +3233,7 @@
 
 
 
-<p><em>Living document, last changed 2026-12-21 at <code>ed03a9c0c</code>.</em></p>
+<p><em>Living document, last changed 2026-12-21 at <code>3a7b312a5</code>.</em></p>
 <!--
   ============================================================================
   GENERATED FILE - MUST NOT BE HAND-EDITED.
@@ -31164,7 +31164,7 @@ alarm-readiness items, and the seam branch refresh.</p>
 </tr>
 <tr>
 <td>base</td>
-<td><code>official/dev@8921ebaa2</code></td>
+<td><code>official/dev@813db2c64</code></td>
 </tr>
 <tr>
 <td>worktree</td>
@@ -31200,7 +31200,7 @@ alarm-readiness items, and the seam branch refresh.</p>
 <ul>
 <li><code>docs/30-design/remedial/nightscout-backfix-register.md</code></li>
 </ul>
-<p><strong>Notes.</strong> 2026-12-18: filed from lane MT-SUITE-ROLLED's reading of 90ec9056b. Waits for the second roll-forward onto dev 87128c87e, then builds on that head. 2026-12-18: #9013's shared-peer delay is removed (maintainer); the fix does not depend on it. 2026-12-18: api paths fixed on claude/mt-failed-auth- delay-20261218 642a6797b (lane MT-FAILED-AUTH-DELAY; red/green integration test in tests/multitenant-preview-process.integration.test.js; 24 multitenant opt-in files 275 passing, 23 unit files 220 passing, prcheck OK). Not pushed. Open: realtime socket authorize is not delayed (private authorizeSocket body has no client address); needs a maintainer choice between realtime applying the delay itself and the private contract carrying the address. 2026-12-18: scope widened by the RC 16.0.0 security review (read-derived): the token exchange route, the admin-tools routes and the realtime socket sign-in are also undelayed credential checks; whether this branch covers the first two was not checked. The socket part is the open item already recorded above. 2026-12-21: 16.0.0 ships without BF-263 (release decision 2026-12-18); candidate 813db2c64 is soaking, so the PR targets dev for 16.0.x. Before the PR: merge official/dev 813db2c64 (tests/tiers.json conflicts) and pass trustProxyClientHeader (TRUST_PROXY_CLIENT_HEADER, added on dev by #9016) to clientIPFor in failed-auth-delay.js. The branch already covers the token exchange and admin-tools routes (read from its diff). 2026-12-21 (maintainer): realtime applies the delay to socket authorize itself, per process, keyed per tenant on its own TRUST_PROXY client address; the private authorizeSocket contract is unchanged. The PR may follow the 16.0.0 release (multitenant is beta). Lane MT-FAILED-AUTH-DELAY-REFRESH refreshes the branch and adds it.</p>
+<p><strong>Notes.</strong> 2026-12-18: filed from lane MT-SUITE-ROLLED's reading of 90ec9056b. Waits for the second roll-forward onto dev 87128c87e, then builds on that head. 2026-12-18: #9013's shared-peer delay is removed (maintainer); the fix does not depend on it. 2026-12-18: api paths fixed on claude/mt-failed-auth- delay-20261218 642a6797b (lane MT-FAILED-AUTH-DELAY; red/green integration test in tests/multitenant-preview-process.integration.test.js; 24 multitenant opt-in files 275 passing, 23 unit files 220 passing, prcheck OK). Not pushed. Open: realtime socket authorize is not delayed (private authorizeSocket body has no client address); needs a maintainer choice between realtime applying the delay itself and the private contract carrying the address. 2026-12-18: scope widened by the RC 16.0.0 security review (read-derived): the token exchange route, the admin-tools routes and the realtime socket sign-in are also undelayed credential checks; whether this branch covers the first two was not checked. The socket part is the open item already recorded above. 2026-12-21: 16.0.0 ships without BF-263 (release decision 2026-12-18); candidate 813db2c64 is soaking, so the PR targets dev for 16.0.x. Before the PR: merge official/dev 813db2c64 (tests/tiers.json conflicts) and pass trustProxyClientHeader (TRUST_PROXY_CLIENT_HEADER, added on dev by #9016) to clientIPFor in failed-auth-delay.js. The branch already covers the token exchange and admin-tools routes (read from its diff). 2026-12-21 (maintainer): realtime applies the delay to socket authorize itself, per process, keyed per tenant on its own TRUST_PROXY client address; the private authorizeSocket contract is unchanged. The PR may follow the 16.0.0 release (multitenant is beta). Lane MT-FAILED-AUTH-DELAY-REFRESH refreshes the branch and adds it. 2026-12-21: lane MT-FAILED-AUTH-DELAY-REFRESH: branch 4fa195b65 on official/dev 813db2c64 (4 commits, not pushed): dev merged, TRUST_PROXY_CLIENT_HEADER passed, realtime socket sign-ins delayed (tests/realtime-failed-auth-delay.test.js red/green). 62 unit files 601 passing, 36 multitenant opt-in files 388 passing, prcheck OK. Push after the 16.0.0 tag.</p>
 <h3 id="bfq-262--bf-262---the-multitenant-page-server-renders-each-tenants-pages-with-that-tenants-display-settings-as-a-single-site-does"><code>BFQ-262</code> &mdash; BF-262 - the multitenant page server renders each tenant's pages with that tenant's display settings, as a single site does<a class="headerlink" href="#bfq-262--bf-262---the-multitenant-page-server-renders-each-tenants-pages-with-that-tenants-display-settings-as-a-single-site-does" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
