@@ -16,7 +16,7 @@
         <link rel="prev" href="evaluator-realtime-reference-2026-11-16.html">
       
       
-        <link rel="next" href="execution-log-2026-11-03-to-2026-11-13.html">
+        <link rel="next" href="fixture-gap-fill-proposal-2026-11-25.html">
       
       
         
@@ -3067,8 +3067,6 @@
       
         
       
-        
-      
     
     
     
@@ -3572,34 +3570,6 @@
   
 </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="execution-log-2026-11-03-to-2026-11-13.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Multitenant execution log, 2026-11-03 to 2026-11-13 (archived)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -6214,7 +6184,7 @@ processes, or separating the roles the evaluator combines today. Several options
 worth doing under any of the others.</p>
 <h2 id="evidence-so-far">Evidence so far<a class="headerlink" href="#evidence-so-far" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Measured, 2026-11-19.</strong> See the <a href="../../30-design/tenancy/execution-log.html#update--concurrent-k1-kubernetes-points-and-first-bend-at-1000-tenants-2026-11-19">execution log</a>
+<li><strong>Measured, 2026-11-19.</strong> See the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#update--concurrent-k1-kubernetes-points-and-first-bend-at-1000-tenants-2026-11-19">execution log</a>
   for the setup and denominators.</li>
 <li>On Kubernetes at 1,000 tenants, every point up to 86.81 req/s passed. At 90 req/s both runs
     failed the 120 s clinical deadline, while HTTP p95 stayed below 83 ms.</li>
@@ -6435,7 +6405,7 @@ evaluator uses today.</p>
 </ol>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p><strong>2026-11-19, Kubernetes, 1,000 tenants, core <code>6da24edbb7</code></strong> (detail in the
-<a href="../../30-design/tenancy/execution-log.html#update--k1-kubernetes-repeats-cpu-model-dependence-and-the-first-evaluator-profile-2026-11-19">execution log</a>):</p>
+<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#update--k1-kubernetes-repeats-cpu-model-dependence-and-the-first-evaluator-profile-2026-11-19">execution log</a>):</p>
 <ol>
 <li><strong>Thread split — measured.</strong> The evaluator's main thread ran at 96–97% on Xeon 8168 nodes and
    85–88% on Xeon 8358 nodes at 83–90 req/s; GC threads about 2% each. The ceiling is single-core
@@ -6517,7 +6487,7 @@ identifier <code>evaluator-profile-20261119</code>).</strong></p>
     enabling K evaluators without slot coupling. A singleton intake would reach roughly 500–800
     writes/s on today's code, extrapolated linearly.</p>
 <p><strong>K=2 against K=1 (2026-11-19, Kubernetes, Xeon 8168, option C as patched; detail in the
-<a href="../../30-design/tenancy/execution-log.html#update--evaluator-k2-against-k1-at-1000-tenants-on-kubernetes-2026-11-19">execution log</a>).</strong></p>
+<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#update--evaluator-k2-against-k1-at-1000-tenants-on-kubernetes-2026-11-19">execution log</a>).</strong></p>
 <ul>
 <li><strong>Stall reality — measured.</strong> At 90 req/s K=2 brings durable p95 from 51.84 s to 12.65 s (one
   pair). At 120 req/s it reduces late outputs from 103 to 25 and 32 but still fails the clinical

@@ -1239,6 +1239,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Next release or out of scope">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#held-for-160x-9012-9014-and-9015" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Held for 16.0.x: #9012, #9014 and #9015
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1253,10 +1270,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#maintainer-actions-after-the-series-merge-2026-12-18" class="md-nav__link">
+  <a href="#maintainer-actions-2026-12-21" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Maintainer actions after the series merge, 2026-12-18
+        Maintainer actions, 2026-12-21
       
     </span>
   </a>
@@ -2435,6 +2452,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Next release or out of scope">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#held-for-160x-9012-9014-and-9015" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Held for 16.0.x: #9012, #9014 and #9015
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2449,10 +2483,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#maintainer-actions-after-the-series-merge-2026-12-18" class="md-nav__link">
+  <a href="#maintainer-actions-2026-12-21" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Maintainer actions after the series merge, 2026-12-18
+        Maintainer actions, 2026-12-21
       
     </span>
   </a>
@@ -2477,8 +2511,8 @@
 
 
 <h1 id="cgm-remote-monitor-1600--path-to-the-tag">cgm-remote-monitor 16.0.0 — path to the tag<a class="headerlink" href="#cgm-remote-monitor-1600--path-to-the-tag" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-18 at <code>63a70e3e5</code>.</em></p>
-<p><em>Contributor-facing, 2026-12-16; candidate and items 1, 4, 5 updated 2026-12-18. Reconciles the maintainers' v16 release plan (the README of the
+<p><em>Living document, last changed 2026-12-21 at <code>900598367</code>.</em></p>
+<p><em>Contributor-facing, 2026-12-16; candidate and items 1, 2, 4, 5 updated 2026-12-18; candidate, staging, CI and items 1, 2, 4, 5, 5b reconciled with GitHub 2026-12-21. Reconciles the maintainers' v16 release plan (the README of the
 private Nightscout release project, edited 2026-12-16) with these records, at Andy Low's request.
 The plan stays the working list; this page records what is done, what blocks the tag, what may
 join if it is ready, and what waits. Advisory identifiers, reports and disclosure stay in the
@@ -2501,15 +2535,15 @@ used here.</em></p>
 </tr>
 <tr>
 <td>Candidate</td>
-<td><code>official/dev</code> <code>8921ebaa2</code> (2026-12-18), the merge of the multitenant series' last PR #8994; its tree equals the tested #8994 head <code>bfbe811da</code>. Items 1, 4 and 5 below run again on it; the <code>7c1ba8c08</code> figures in <a href="contents.html#candidate">contents</a> are not figures of this tree</td>
+<td><code>official/dev</code> <code>813db2c64</code> (2026-12-21 17:37Z), the merge of <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9026">#9026</a> (single-site sessions kept across upgrades with <code>JWT_SIGNING_KEY_FILE</code>; refused browser renewals recovered). Since <code>87a0c701f</code> it gained ten merges: #9018, #9020 to #9024, #9017 (BF-275), #9019 (item 5b), #9025 and #9026 (<a href="contents.html#candidate">contents</a>). Not frozen. Its CI was running at 17:45Z (push run 50859921756); the previous head <code>647768306</code> passed CI (push run 50677795788, pull-request run 50677804516)</td>
 </tr>
 <tr>
 <td>Staging</td>
-<td><a href="https://github.com/nightscout/cgm-remote-monitor/pull/8824">#8824</a>, <code>dev</code> to <code>master</code>, follows <code>dev</code>; body names 16.0.0; <code>BLOCKED</code>, <code>REVIEW_REQUIRED</code></td>
+<td><a href="https://github.com/nightscout/cgm-remote-monitor/pull/8824">#8824</a>, <code>dev</code> to <code>master</code>, follows <code>dev</code> (head <code>813db2c64</code>); body names 16.0.0. Approved by a maintainer 2026-12-20; <code>BLOCKED</code> while its checks run on <code>813db2c64</code> (read 2026-12-21 about 17:45Z)</td>
 </tr>
 <tr>
 <td>Freeze</td>
-<td>Feature freeze in force (plan). Only fixes for regressions, safety or the release checks below enter; the maintainer admitted the display settings (#8986, <a href="decisions.html">decision</a>)</td>
+<td>Feature freeze in force (plan). Only fixes for regressions, safety or the release checks below enter; the maintainer admitted the display settings (#8986, <a href="decisions.html">decision</a>), and merged #9018 to #9026 after the series (each is a fix or a release check except #9026's new optional <code>JWT_SIGNING_KEY_FILE</code>)</td>
 </tr>
 </tbody>
 </table>
@@ -2570,7 +2604,7 @@ used here.</em></p>
 </tr>
 <tr>
 <td>Alarms</td>
-<td>Independent high and low snoozes bounded by configured times; opt-in shared snoozes; pump-suspension and stale-data alerts no longer dropped when readings are missing</td>
+<td>Independent high and low snoozes bounded by configured times (the opt-in shared snoozes, #8501, were removed by #9016); pump-suspension and stale-data alerts no longer dropped when readings are missing</td>
 <td>#8976, #8501, #8983</td>
 </tr>
 <tr>
@@ -2601,14 +2635,16 @@ used here.</em></p>
 </tbody>
 </table>
 <h2 id="critical-path-required-before-the-tag">Critical path: required before the tag<a class="headerlink" href="#critical-path-required-before-the-tag" title="Permanent link">&para;</a></h2>
-<p>Each item needs an owner, a date, the build it ran on and its evidence in the private release
-record (plan §12). None is met by elapsed time on <code>dev</code>.</p>
+<p>Each item needs the build it ran on and who checked it. None is met by elapsed time on <code>dev</code>.</p>
+<p><strong>Records do not block the tag.</strong> Only the checks in this table do. One line in the State column
+(who, build, result) is enough to close an item. A merge that changes only documentation needs green CI,
+not a repeat of the other items. Colophon, site pages and generated views are brought up to date after the tag if needed.</p>
 <table>
 <thead>
 <tr>
 <th>#</th>
 <th>Item</th>
-<th>State 2026-12-16</th>
+<th>State (2026-12-18; items 1, 2, 4, 5, 5b 2026-12-21)</th>
 <th>Plan §</th>
 </tr>
 </thead>
@@ -2616,13 +2652,13 @@ record (plan §12). None is met by elapsed time on <code>dev</code>.</p>
 <tr>
 <td>1</td>
 <td><strong>Freeze the candidate tree.</strong> Re-run the full suite after any change; the staging merge's checks green</td>
-<td><strong>re-run on <code>8921ebaa2</code> (2026-12-18):</strong> the series merged after R29 (<code>7c1ba8c08</code>); #8994's head <code>fca0d0f1a</code> passed <code>test:all</code> and the series was rolled onto later <code>dev</code> heads, but no full suite, CI record or #8824 check is recorded for <code>8921ebaa2</code></td>
+<td><strong>Open: the candidate is <code>813db2c64</code> (2026-12-21), not frozen.</strong> Every merge the 2026-12-18 list named is in: #9017 (BF-275), item 5b (#9019), then #9025 and #9026. CI passed on <code>647768306</code> (push run <a href="https://github.com/nightscout/cgm-remote-monitor/actions/runs/50677795788">50677795788</a>, read-derived); on <code>813db2c64</code> it was running. #9012, #9014 and #9015 <a href="#held-for-160x-9012-9014-and-9015">wait for 16.0.x</a></td>
 <td>12</td>
 </tr>
 <tr>
 <td>2</td>
 <td><strong>Extended CI</strong> on the candidate: all Node and MongoDB pairs, browsers on three engines, both images, Windows, npm 12</td>
-<td><code>dev</code>'s <code>main.yml</code> accepts <code>workflow_dispatch</code> with <code>extended</code>; no dispatched run found. A maintainer starts it (<code>gh workflow run main.yml --ref dev -f extended=true</code>)</td>
+<td><strong>passed on <code>31b41e897</code></strong>, the merge of #9019 (dispatched run <a href="https://github.com/nightscout/cgm-remote-monitor/actions/runs/50667895216">50667895216</a>, 2026-12-20: 45 jobs passed, 3 skipped, including the multitenant opt-in corpus, Windows and npm 12; read-derived from <code>gh run view</code>). That tree has the multitenant series, #9016 and BF-275; #9025 (connector pin) and #9026 (session key, browser renewal and its browser tests) came after it. Open only if the frozen tree is not <code>31b41e897</code>: a maintainer starts it once on that tree (<code>gh workflow run main.yml --ref dev -f extended=true</code>)</td>
 <td>8</td>
 </tr>
 <tr>
@@ -2634,19 +2670,25 @@ record (plan §12). None is met by elapsed time on <code>dev</code>.</p>
 <tr>
 <td>4</td>
 <td><strong>Image</strong>: the candidate's <code>dev</code> image and both platform digests recorded; the pruned image starts and serves an authenticated report</td>
-<td><strong>re-run on <code>8921ebaa2</code> (2026-12-18):</strong> the series changes the image's start path (the stock image now runs the multitenant roles too); met earlier on <code>7c1ba8c08</code>: digests recorded in contents; the image starts, reports 16.0.0, refuses unauthenticated reads under <code>denied</code> and serves an authenticated report's data (<a href="../../docs/30-design/remedial/rc-16.0.0-integration-record.html#r30---image-and-database-rehearsal-on-7c1ba8c08-2026-12-17">R30</a>); re-check on the final candidate if it moves</td>
+<td><strong>partly met:</strong> digests of <code>dev_647768306…</code> recorded (index <code>sha256:be0af504a67cc7457bd9c97eb69975c956a089e87a77e7015963b5b4cefd8f62</code>, amd64 <code>sha256:61bbbe212c6a8a19cb1af2c0432b6fc531d15299e8067f99b0cabefbd090ec9c</code>, arm64 <code>sha256:41c0dd068c17af1f33e5b414ef8bd8c1b78c38341a730298d66b2bc4cdc53ac1</code>; <code>docker buildx imagetools inspect</code>, 2026-12-21); the <code>813db2c64</code> image was building. Earlier, <code>dev_87a0c701f…</code> (index <code>sha256:61e3e336954468f578ff0e5c31fa17ef7eea4bde0d4d23113b270f0ebf556e84</code>, amd64 <code>sha256:ebf6d8463d1b3895dd141b350e88ce668528c02cefd6c9489e9ef0d7f28a0b2c</code>, arm64 <code>sha256:ef04394c1d823f274eb5ec4ff5604d0ac548539898dbc5a6fcf8c4a0c957a401</code>; <code>docker buildx imagetools inspect</code>, 2026-12-18). Start and authenticated report last checked on <code>7c1ba8c08</code> (<a href="../../docs/30-design/remedial/rc-16.0.0-integration-record.html#r30---image-and-database-rehearsal-on-7c1ba8c08-2026-12-17">R30</a>), before the series changed the start path; repeat on the frozen tree</td>
 <td>8, 12</td>
 </tr>
 <tr>
 <td>5</td>
 <td><strong>Database upgrade and rollback rehearsal</strong> on disposable copies: empty install, existing 5.0 and 6.0 data, app-only upgrade, the Compose 5.0 to 6.0 step; application rollback separate from database recovery</td>
-<td><strong>re-run on <code>8921ebaa2</code> (2026-12-18)</strong>; partial on <code>7c1ba8c08</code>: <code>tools/rehearse-database-upgrade.py</code> passed by hand on <code>7c1ba8c08</code> (standalone 5.0.32 to 8.0.29, backup restore on 5.0 and 8.0, synthetic data; <a href="../../docs/30-design/remedial/rc-16.0.0-integration-record.html#r30---image-and-database-rehearsal-on-7c1ba8c08-2026-12-17">R30</a>). Open: empty install, app-only upgrade from the v15.0.9 image, application rollback to v15.0.9 on upgraded data, the Compose 5.0 to 6.0 step</td>
+<td><strong>application rollback exercised on live canary sites (maintainer report, 2026-12-18):</strong> containers switched back and forth between <code>latest</code>, <code>latest_dev</code> and the preview image on their own databases; exact builds not given. Remaining: empty install and the Compose 5.0 to 6.0 step. Since #9026 a browser session survives an image swap only if the site mounts the same <code>JWT_SIGNING_KEY_FILE</code> on both images; without it, or rolling back to an image with another key, browsers sign in again (the PR's deployment notes ask for an upgrade and rollback with a signed-in browser and a synthetic uploader on each architecture, and one eight-hour renewal cycle). Earlier, on <code>7c1ba8c08</code>: <code>tools/rehearse-database-upgrade.py</code> passed by hand on <code>7c1ba8c08</code> (standalone 5.0.32 to 8.0.29, backup restore on 5.0 and 8.0, synthetic data; <a href="../../docs/30-design/remedial/rc-16.0.0-integration-record.html#r30---image-and-database-rehearsal-on-7c1ba8c08-2026-12-17">R30</a>).</td>
 <td>10</td>
 </tr>
 <tr>
 <td>5a</td>
-<td><strong>Upgrade guide and changelog match #8986</strong>: <code>docs/upgrade-to-v16.md:151</code> says <code>THEME=default</code> selects Classic and <code>CHANGELOG.md:34-37</code> describes the Modern/Classic default; since #8986, <code>default</code> maps to <code>immersive</code> and <code>2014</code> is the original page</td>
-<td>fixed on branch <code>docs/v16-theme-guidance</code> (<code>e25a09134</code>, on <code>d3b96f551</code> after #8996, with an operator rewrite of the upgrade guide and a new integrations page; not pushed). Merging it moves the candidate: full suite again (item 1)</td>
+<td><strong>Upgrade guide and changelog match #8986</strong></td>
+<td>done: the theme guidance is in <code>docs/upgrade-to-v16.md</code> on <code>87a0c701f</code> (read-derived)</td>
+<td>12</td>
+</tr>
+<tr>
+<td>5b</td>
+<td><strong>Operator docs label the beta features</strong> (<a href="decisions.html">decision</a>): README, changelog, upgrade guide, multitenant references, an OIDC setup guide, four undocumented search-limit settings</td>
+<td><strong>done:</strong> merged as #9019 (<code>31b41e897</code>, 2026-12-20)</td>
 <td>12</td>
 </tr>
 <tr>
@@ -2670,7 +2712,7 @@ record (plan §12). None is met by elapsed time on <code>dev</code>.</p>
 <tr>
 <td>9</td>
 <td><strong>Report correctness against 15.0.9</strong>: Distribution and Daily Stats boundaries, treatment edits, both glucose units. Wrong totals block the release</td>
-<td>open</td>
+<td>open. #9023 and #9024 (2026-12-20) change insulin totals on days with 1,000 or more treatments and for combo boluses with an extended part; a difference from 15.0.9 there is the fix, not a regression</td>
 <td>5, 6</td>
 </tr>
 <tr>
@@ -2682,7 +2724,7 @@ record (plan §12). None is met by elapsed time on <code>dev</code>.</p>
 <tr>
 <td>11</td>
 <td><strong>Staging and canary</strong>: a small opted-in group covering AAPS, restricted access and both units, through one AAPS renewal cycle, with the plan's stop rules</td>
-<td>after 1–10</td>
+<td><strong>under way, going well (maintainer report, 2026-12-18):</strong> no noticeable change so far for single-site Loop users, nor, so far as seen, for Trio users. Builds and durations were not given. It runs alongside 1–10. Not yet reported: AAPS through a renewal cycle, restricted access, mmol/L</td>
 <td>12</td>
 </tr>
 <tr>
@@ -2708,11 +2750,6 @@ record (plan §12). None is met by elapsed time on <code>dev</code>.</p>
 <td>Live Atlas IAM authentication</td>
 <td>only sites using AWS IAM; driver signing passed with fixtures</td>
 <td>critical for those sites if any are known</td>
-</tr>
-<tr>
-<td>Two-process sites with <code>ALARM_SNOOZE_SHARING=on</code>: hosted latency and live alarms</td>
-<td>opt-in, off by default</td>
-<td>if unchecked, the notes call it experimental</td>
 </tr>
 <tr>
 <td>Follow-ups from the #8969 review</td>
@@ -2746,7 +2783,7 @@ record (plan §12). None is met by elapsed time on <code>dev</code>.</p>
 </tr>
 <tr>
 <td>Multitenant roles (#8898)</td>
-<td><em>Superseded 2026-12-18 (<a href="decisions.html">decision</a>): the series A → D → E → F → PR-MT joins 16.0.0, multitenant roles described as alpha/beta; BF-263 after the release. Merged 2026-12-18 as #8989, #8991, #8992, #8993 and #8994 (<code>8921ebaa2</code>); #8898 (the pile) is still open, to be closed with links by the maintainer.</em> Was outside 16.0.0 (plan §3); tracked in <code>docs/30-design/tenancy/</code></td>
+<td><em>Superseded 2026-12-18 (<a href="decisions.html">decision</a>): the series A → D → E → F → PR-MT joins 16.0.0, multitenant roles described as beta; BF-263 after the release. Merged 2026-12-18 as #8989, #8991, #8992, #8993 and #8994 (<code>8921ebaa2</code>); #8898 (the pile) was closed by the maintainer 2026-12-18 22:28Z.</em> Was outside 16.0.0 (plan §3); tracked in <code>docs/30-design/tenancy/</code></td>
 </tr>
 <tr>
 <td>BF-248 for a tied group larger than the requested page</td>
@@ -2767,6 +2804,35 @@ record (plan §12). None is met by elapsed time on <code>dev</code>.</p>
 <tr>
 <td><code>glob</code> and <code>minimatch</code> overrides</td>
 <td>remove when their parent packages accept patched versions</td>
+</tr>
+</tbody>
+</table>
+<p><a id="held-for-160x-9012-9014-and-9015"></a></p>
+<h3 id="held-for-160x-9012-9014-and-9015">Held for 16.0.x: #9012, #9014 and #9015<a class="headerlink" href="#held-for-160x-9012-9014-and-9015" title="Permanent link">&para;</a></h3>
+<p>Maintainer, 2026-12-18 (<a href="decisions.html">decision</a>). Read-derived from the three diffs; nothing here was run.</p>
+<table>
+<thead>
+<tr>
+<th>PR</th>
+<th>Why it waits</th>
+<th>Worth returning to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/nightscout/cgm-remote-monitor/pull/9012">#9012</a> basal after a reported interruption</td>
+<td>Adds a new <code>basalDelivery</code> record format that no app in the pinned sources sends, and a 126-line interval resolver that merges evidence per pump. The pill, chart and calculator label would say "unavailable" while IOB still counts basal through the gap</td>
+<td><strong>Rule:</strong> show delivery as unknown only on structured evidence, never from silence or note text, and keep zero distinct from unknown. <strong>Small fix:</strong> the basal pill treats a scheduled rate of 0 as "no basal profile" and hides (<code>lib/plugins/basalprofile.js:47</code>); use <code>Number.isFinite</code>. Start with the structured pump alarms alone, and settle the record format with uploader authors first</td>
+</tr>
+<tr>
+<td><a href="https://github.com/nightscout/cgm-remote-monitor/pull/9014">#9014</a> incomplete insulin reports</td>
+<td>Needs #9012. Carries the gap model into Day to Day, Hourly Stats and Loopalyzer, so report correctness (item 9) would start over</td>
+<td><strong>Best candidate, and separable:</strong> one day with incomplete history makes every Day to Day insulin average show "—" for the whole period. Average the complete days and show the count, for example 6/7 days. Also still show the bolus total when the basal total is unavailable</td>
+</tr>
+<tr>
+<td><a href="https://github.com/nightscout/cgm-remote-monitor/pull/9015">#9015</a> replayed imported notes</td>
+<td>Adds a second collection that never expires and must be backed up with treatments, special identifier prefixes, race clean-up in the shared write path, and an extra read on treatment deletes. All for one kind of Note from an importer not in the pinned sources. Has merge conflicts</td>
+<td><strong>The problem is real:</strong> a retried upload can overwrite a person's correction, or bring back a permanently deleted record. Look for one rule for all records, building on <code>WRITE_RESEND</code> and <code>WRITE_DELETED_RESEND</code> and on deletes that leave a tombstone. The insert-only write (<code>$setOnInsert</code>) and its lost-reply tests are reusable</td>
 </tr>
 </tbody>
 </table>
@@ -2833,7 +2899,9 @@ record (plan §12). None is met by elapsed time on <code>dev</code>.</p>
 </tr>
 </tbody>
 </table>
-<h2 id="maintainer-actions-after-the-series-merge-2026-12-18">Maintainer actions after the series merge, 2026-12-18<a class="headerlink" href="#maintainer-actions-after-the-series-merge-2026-12-18" title="Permanent link">&para;</a></h2>
+<h2 id="maintainer-actions-2026-12-21">Maintainer actions, 2026-12-21<a class="headerlink" href="#maintainer-actions-2026-12-21" title="Permanent link">&para;</a></h2>
+<p>The three actions listed after the series merge (2026-12-18) are done except the private plan update: #9017 and the
+beta docs branch merged (2026-12-20), and #8898 is closed (2026-12-18). What remains:</p>
 <table>
 <thead>
 <tr>
@@ -2843,20 +2911,16 @@ record (plan §12). None is met by elapsed time on <code>dev</code>.</p>
 </thead>
 <tbody>
 <tr>
-<td>Re-run items 1, 4 and 5 on <code>official/dev</code> <code>8921ebaa2</code>: full suite, image and both digests, the database upgrade and rollback rehearsal</td>
+<td>Freeze: name the commit that will be tagged (now <code>813db2c64</code>, unless more merges are admitted), then run items 1 and 4 once on it, and item 2 if it is not <code>31b41e897</code></td>
 <td>this page; record in the <a href="../../docs/30-design/remedial/rc-16.0.0-integration-record.html">integration record</a></td>
 </tr>
 <tr>
-<td>Update the private release plan §3 and §4, which still place PR-D and multitenant later</td>
+<td>Item 5: the empty install and the Compose 5.0 to 6.0 step, with a signed-in browser across the swap (#9026)</td>
+<td>this page</td>
+</tr>
+<tr>
+<td>Update the private release plan §3 and §4, which still place PR-D and multitenant later (not checked here)</td>
 <td>the private release project README</td>
-</tr>
-<tr>
-<td>Rebase the item 5a docs branch (<code>docs/v16-theme-guidance</code>) on <code>8921ebaa2</code>; merging it moves the candidate again</td>
-<td>item 5a</td>
-</tr>
-<tr>
-<td>Close #8898 (the pile) with links to the five PRs and the equivalence record (<a href="../../docs/30-design/tenancy/contracts.html#c7-round-process">C7(12)</a>)</td>
-<td>a draft comment is in the local handoffs, <code>PR-COMMENT-8898-close-DRAFT-20261218.md</code>; it is not posted</td>
 </tr>
 </tbody>
 </table>

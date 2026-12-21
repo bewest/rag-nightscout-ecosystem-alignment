@@ -2581,8 +2581,6 @@
       
         
       
-        
-      
     
     
     
@@ -3124,34 +3122,6 @@
     
   
     Cut plan: the PR series from the multitenant pile to official/dev
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="execution-log.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Multitenant execution log
   
 
     
@@ -5480,11 +5450,11 @@
 
 
 <h1 id="deployment-scenarios-and-rig-testing">Deployment scenarios and rig testing<a class="headerlink" href="#deployment-scenarios-and-rig-testing" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-17 at <code>69f424ae7</code>.</em></p>
+<p><em>Living document, last changed 2026-12-21 at <code>121f348a5</code>.</em></p>
 <p><em>Contributor-facing living policy for multitenant experiments and rig tests: which experiment answers which question,
 how concurrent experiments run, and where a restriction comes from. Packaging and run commands live in
-<code>nightscout-deploy</code>; current claims live in the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/ba4ff14a1dab4addedd9797f84413a4f072498e3/queue/work-queue.yaml">work queue</a> and the
-<a href="execution-log.html">execution log</a>. This document implements the documentation scope of MT-DOC-DEPLOY.</em></p>
+<code>nightscout-deploy</code>; current claims live in the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/0a367083770de74585973a511873b9cb8b044689/queue/work-queue.yaml">work queue</a> and the
+<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">execution log</a>. This document implements the documentation scope of MT-DOC-DEPLOY.</em></p>
 <h2 id="choose-the-experiment">Choose the experiment<a class="headerlink" href="#choose-the-experiment" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -5503,7 +5473,7 @@ how concurrent experiments run, and where a restriction comes from. Packaging an
 <tr>
 <td>One-host synthetic Compose instance</td>
 <td>Exercise separate services, browser/API/socket paths and tenant-local restore</td>
-<td>The <code>nightscout-deploy</code> Compose binding with synthetic tenants and locally generated credentials. The November ed2 reference and its <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/ba4ff14a1dab4addedd9797f84413a4f072498e3/reports/tenancy/operation-window-acceptance-2026-11-07/ed2-cold-accepted.json">cold functional acceptance</a> are <a href="../../archive/tenancy/ed2-compose-runbook-2026-11-07.html">archived</a>; real-client, capacity and production admission have separate gates.</td>
+<td>The <code>nightscout-deploy</code> Compose binding with synthetic tenants and locally generated credentials. The November ed2 reference and its <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/0a367083770de74585973a511873b9cb8b044689/reports/tenancy/operation-window-acceptance-2026-11-07/ed2-cold-accepted.json">cold functional acceptance</a> are <a href="../../archive/tenancy/ed2-compose-runbook-2026-11-07.html">archived</a>; real-client, capacity and production admission have separate gates.</td>
 </tr>
 <tr>
 <td>Headless client lab</td>
@@ -5518,7 +5488,7 @@ how concurrent experiments run, and where a restriction comes from. Packaging an
 <tr>
 <td>Nominal Kubernetes workload</td>
 <td>Measure accepted writes, clinical completion, viewer delivery and restart behavior under the selected placement</td>
-<td><a href="execution-log.html#candidate-5-qualification-and-nominal-discovery">Candidate 5 discovery</a> identifies the fixture, measured point and admission limits. Failover and operator recovery require separate evidence.</td>
+<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#candidate-5-qualification-and-nominal-discovery">Candidate 5 discovery</a> identifies the fixture, measured point and admission limits. Failover and operator recovery require separate evidence.</td>
 </tr>
 </tbody>
 </table>
@@ -5565,7 +5535,7 @@ it is not a prerequisite for discovering that candidate's faults.</p>
 </tr>
 </tbody>
 </table>
-<p>Identify the exact harness used for the scenario. The <a href="execution-log.html#candidate-5-qualification-and-nominal-discovery">nominal candidate record</a> names the writer-driven controller and its retained evidence. The earlier <a href="execution-log.html#update--concurrent-branch-experiments-and-runner-reuse-2026-11-15">pgstream discovery entry</a> documents the November 15 instrument.</p>
+<p>Identify the exact harness used for the scenario. The <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#candidate-5-qualification-and-nominal-discovery">nominal candidate record</a> names the writer-driven controller and its retained evidence. The earlier <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#update--concurrent-branch-experiments-and-runner-reuse-2026-11-15">pgstream discovery entry</a> documents the November 15 instrument.</p>
 <p>Give each concurrent lane its own worktree, project identity, database/state,
 ports, networks and cleanup custody. Record contention on shared hosts. Reserve
 a quiet host for a comparison that needs one; do not impose a global quiet-host

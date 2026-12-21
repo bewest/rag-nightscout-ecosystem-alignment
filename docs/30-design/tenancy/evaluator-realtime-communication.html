@@ -2581,8 +2581,6 @@
       
         
       
-        
-      
     
     
     
@@ -3163,34 +3161,6 @@
     
   
     Cut plan: the PR series from the multitenant pile to official/dev
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="execution-log.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Multitenant execution log
   
 
     
@@ -5558,7 +5528,7 @@
 
 
 <h1 id="evaluator-realtime-and-api-communication">Evaluator, realtime and API communication<a class="headerlink" href="#evaluator-realtime-and-api-communication" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-17 at <code>c9b316fec</code>.</em></p>
+<p><em>Living document, last changed 2026-12-21 at <code>121f348a5</code>.</em></p>
 <p><em>Living contributor reference. The multitenant contracts govern the following sequence. The single-site data reload and clinical runtime stay in process. <a href="runtime-topology.html">How multitenant Nightscout works</a></em></p>
 <h2 id="from-a-write-to-a-viewer">From a write to a viewer<a class="headerlink" href="#from-a-write-to-a-viewer" title="Permanent link">&para;</a></h2>
 <p>The API commits the tenant's clinical changes together with its write-clock movement and pending work. After commit it wakes the owning evaluator and sends the owning realtime worker a best-effort clock-changed hint. The hint names the tenant. Each receiver reads the durable state it needs. The evaluator's tenant wake can also prompt realtime to check, and a five-second level check catches a missed hint. See the <a href="runtime-topology.html#from-an-upload-to-a-follower">write-to-follower diagram</a> and <a href="contracts.html#c2-evaluator-realtime">C2(1–3,5–6)</a>.</p>
@@ -5577,7 +5547,7 @@
 <h3 id="what-was-measured">What was measured<a class="headerlink" href="#what-was-measured" title="Permanent link">&para;</a></h3>
 <p><strong>Measured in synthetic runs, 2026-11-30.</strong> A one-tenant Compose test with realtime K=1 and the evaluator stopped measured lone-write-to-frame p95 of 124 ms with the hint (core <code>470eafa7c</code>) and 3,982 ms on its base (<code>771912e6b</code>). Removing the realtime target returned the delay to the base range. In a different test, the round-4 local cluster (core <code>e0faa2301</code>, deploy <code>4b85f3b</code>, evaluator K=3, realtime K=1) observed the 1,000-served point. At 2,000 served, 34 of 130 socket marks were late or missing while HTTP readers returned fresh data within 0.4 s. These runs answer different questions about wake-up latency and socket capacity. <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/5a5260026895c40f365e624f32ef6a2842c22a2b/docs/30-design/tenancy/execution-log.md#L1278">Local cluster evidence</a> · <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/5a5260026895c40f365e624f32ef6a2842c22a2b/docs/30-design/tenancy/execution-log.md#L1289">Single-tenant effect measurement</a></p>
 <h2 id="retained-reference">Retained reference<a class="headerlink" href="#retained-reference" title="Permanent link">&para;</a></h2>
-<p>The <a href="../../archive/tenancy/pgstream-communication-2026-11-16.html">November 16 communication guide</a> preserves the stream-fed materializer, proposed XID coverage, single-evaluator experiment order and raw journal at their inspected revisions. The <a href="../../../reports/tenancy/pgstream-idiomatic-2026-11-14/index.html">pgstream integration report</a> owns those results. The <a href="execution-log.html#update--writer-driven-kubernetes-matrix-complete-2026-11-21">writer-driven Kubernetes matrix</a> records the evidence behind transport adoption.</p>
+<p>The <a href="../../archive/tenancy/pgstream-communication-2026-11-16.html">November 16 communication guide</a> preserves the stream-fed materializer, proposed XID coverage, single-evaluator experiment order and raw journal at their inspected revisions. The <a href="../../../reports/tenancy/pgstream-idiomatic-2026-11-14/index.html">pgstream integration report</a> owns those results. The <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#update--writer-driven-kubernetes-matrix-complete-2026-11-21">writer-driven Kubernetes matrix</a> records the evidence behind transport adoption.</p>
 <p>Sections in the captured guide:</p>
 <ul>
 <li><a id="stream-fed-clinical-materializer--adopted-target-2026-11-16"></a><a id="stream-fed-clinical-materializer"></a><a href="../../archive/tenancy/pgstream-communication-2026-11-16.html#stream-fed-clinical-materializer">Stream-fed clinical materializer</a></li>

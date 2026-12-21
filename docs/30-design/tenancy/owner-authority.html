@@ -2581,8 +2581,6 @@
       
         
       
-        
-      
     
     
     
@@ -3151,34 +3149,6 @@
     
   
     Cut plan: the PR series from the multitenant pile to official/dev
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="execution-log.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Multitenant execution log
   
 
     
@@ -5534,7 +5504,7 @@
 
 
 <h1 id="tenant-owner-authority-and-token-verification">Tenant owner authority and token verification<a class="headerlink" href="#tenant-owner-authority-and-token-verification" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-18 at <code>63a70e3e5</code>.</em></p>
+<p><em>Living document, last changed 2026-12-21 at <code>121f348a5</code>.</em></p>
 <p><em>Contributor-facing living contract. Adopted by the maintainer in the owner-authority
 chat, 2026-11-05; current with the release decisions of 2026-11-10. Supplement to execution-plan D17/D22; this is the home of the owner
 authority and local-verification amendment. Implementation acceptance is separate.
@@ -5751,7 +5721,7 @@ is not revocation. Removing a grant or revoking a credential/session takes effec
 on the next protected operation across workers, including protected stream delivery.
 Already-authorized in-flight work may finish. No stale permission window is adopted.</p>
 <h2 id="vault-verification-amendment">Vault verification amendment<a class="headerlink" href="#vault-verification-amendment" title="Permanent link">&para;</a></h2>
-<p>Roles derive tenant- and purpose-specific signing keys in process. Signing and local verification use the <a href="multitenancy-decisions.html#deployment-signing-secret">deployment signing secret contract</a>. PostgreSQL holds the accepted version and current authority. The original verification prototype used Ed25519. The <a href="execution-log.html#update--second-join-signing-follow-ups-and-harness-cleanup-on-local-branches-2026-11-20">signing-key join</a> records the later no-Vault issuance and rotation controls.</p>
+<p>Roles derive tenant- and purpose-specific signing keys in process. Signing and local verification use the <a href="multitenancy-decisions.html#deployment-signing-secret">deployment signing secret contract</a>. PostgreSQL holds the accepted version and current authority. The original verification prototype used Ed25519. The <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#update--second-join-signing-follow-ups-and-harness-cleanup-on-local-branches-2026-11-20">signing-key join</a> records the later no-Vault issuance and rotation controls.</p>
 <p>Verification pins algorithm, issuer, audience, tenant, purpose and key binding;
 validates issued/not-before/expiry/lifetime; and rejects unknown keys. Key discovery
 never follows a request-supplied URL/JWK. Cache public keys, not stale grants.

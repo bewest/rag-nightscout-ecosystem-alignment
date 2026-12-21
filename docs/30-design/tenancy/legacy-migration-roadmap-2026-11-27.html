@@ -2581,8 +2581,6 @@
       
         
       
-        
-      
     
     
     
@@ -3016,34 +3014,6 @@
     
   
     Cut plan: the PR series from the multitenant pile to official/dev
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="execution-log.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Multitenant execution log
   
 
     
@@ -5785,14 +5755,14 @@ supersede earlier ones:
 - <strong>Credentials:</strong> section 3.
 - <strong>Superseded:</strong> the state list and invariant 1 in section 4, section 4.3 (continuous reverse
   follow), the pause steps in 4.6, and the example flip and rollback early in 4.10.
-- <strong>Lane branches and results:</strong> the <a href="execution-log.html">execution log</a> entry "Legacy move lanes
+- <strong>Lane branches and results:</strong> the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">execution log</a> entry "Legacy move lanes
   joined and rehearsed" and the queue items <code>LMOVE-*</code> and <code>BFQ-CAP02</code>.</p>
 <h2 id="1-the-objective">1. The objective<a class="headerlink" href="#1-the-objective" title="Permanent link">&para;</a></h2>
 <p>A provider running one Nightscout pod and one MongoDB per family moves those families onto the
 multitenant deployment <strong>without the family changing anything</strong>. Uploaders, followers, watches and
 alarms continue to use the same URL and the same secret or token. Each family can be moved forward or
 back, one at a time, and with evidence that the new copy matches the old one before it serves.</p>
-<p>Capacity is a means, not the goal. The <a href="execution-log.html">5k nominal pass</a> (2026-11-25) already covers
+<p>Capacity is a means, not the goal. The <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">5k nominal pass</a> (2026-11-25) already covers
 the largest provider we know of. The 10k point measures headroom at 2× that size. It is a stretch
 benchmark and not on the adoption path.</p>
 <p><strong>Earlier plan:</strong> <a href="../../40-migration/mongodb-to-postgres-hosted-2026-09-15.html">MongoDB to PostgreSQL, the hosted migration (2026-09-15)</a>.

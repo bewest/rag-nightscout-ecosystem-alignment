@@ -2581,8 +2581,6 @@
       
         
       
-        
-      
     
     
     
@@ -3151,34 +3149,6 @@
     
   
     Cut plan: the PR series from the multitenant pile to official/dev
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="execution-log.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Multitenant execution log
   
 
     
@@ -5534,7 +5504,7 @@
 
 
 <h1 id="multitenant-component-contracts">Multitenant component contracts<a class="headerlink" href="#multitenant-component-contracts" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-18 at <code>63a70e3e5</code>.</em></p>
+<p><em>Living document, last changed 2026-12-21 at <code>121f348a5</code>.</em></p>
 <p><em>Under <a href="multitenancy-decisions.html#component-contracts">component-contracts</a> (maintainer, 2026-11-29). Each contract
 restates the rulings in force for one component as numbered clauses. Cite a contract and clause, for example </em><em>C2(5)</em><em>.
 Do not cite the rows it consolidates; they are kept in <a href="multitenancy-decisions.html">multitenancy-decisions.md</a> as
@@ -5542,7 +5512,7 @@ history. A finding that the contract does not cover goes to the contracts owner,
 handoff, and becomes an amendment to a clause. A lane never edits this file.</em></p>
 <p><em>Status: </em><em>C1–C8 ratified 2026-12-15 as the frozen design</em><em> (maintainer, <a href="exit-ratification-2026-12-14.html">E6 packet</a>, as
 recommended). The code they describe is </em><em>merged</em><em>: <code>official/dev</code> <code>8921ebaa2</code> (2026-12-18, #8989 and #8991–#8994),
-not yet released. 16.0.0 ships the multitenant roles as alpha/beta
+not yet released. 16.0.0 ships the multitenant roles as beta
 (<a href="../../../releases/cgm-remote-monitor-16.0.0/decisions.html">release decision</a>). A clause that misstates the code is a defect: report it to the contracts owner. Multitenant only unless a
 clause says otherwise; single-site MongoDB behaviour is unchanged except for the listed
 <a href="cut-plan.html#6-changes-a-single-site-notices">changes a single site notices</a>. Each contract's </em><em>Limits</em><em> are stated limits of the merged code.
@@ -5826,7 +5796,7 @@ Open questions after the merge are listed in <a href="decisions-in-force.html#op
    maintainer first. Retired machinery is not restored to make a test pass.
    <em>Amended 2026-12-07 (maintainer, SCHEMA-REDUCE rulings):</em> The database enforces keys, relations and NOT NULL. Value validation lives in the API (C4(4)) and is not repeated as CHECK constraints; structural CHECKs stay (key shape such as <code>octet_length(object_id)=12</code>, generation &gt; 0, seal-day invariants). Tables, views, functions and indexes with no behaviour found are removed: the lifecycle operations and clearance tables, <code>subject_policy</code> and its audit, the entries and treatments SQL views, <code>window_time_text</code>, and 13 unreached indexes (list in local <code>HANDOFF-SCHEMA-REDUCE-20261207.md</code> §5). Phase B found no reader for the pushnotify outbox columns (<code>receipt</code>, <code>cleared_at</code>, the heads' <code>blocked_until</code>) or the connector source history table (<code>tenant_connector_source_history</code>), and removed them.</li>
 <li><strong>Catalogue and migrations</strong> <em>(amended 2026-12-18, contracts owner, applying the maintainer's ruling of 2026-12-16
-   (<a href="execution-log.html">execution log</a> row "Rulings 2026-12-16", item 2: in-place schema edits stop when PR-MT opens
+   (<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">execution log</a> row "Rulings 2026-12-16", item 2: in-place schema edits stop when PR-MT opens
    upstream or an operator keeps a database). The trigger fired when #8994 opened on 2026-12-17, and #8994 merged to
    <code>official/dev</code> as <code>8921ebaa2</code> on 2026-12-18. The baseline form comes from the 2026-12-07 SCHEMA-REDUCE rulings.)</em>
    The baseline was squashed once, as <code>migrations/postgres/0001</code>–<code>0008</code>: one schema and one ledger, numbered plain SQL
@@ -5944,7 +5914,7 @@ Open questions after the merge are listed in <a href="decisions-in-force.html#op
 </ol>
 <h2 id="c5--capacity-latency-and-sizing"><a id="c5-capacity-latency"></a>C5 — Capacity, latency and sizing<a class="headerlink" href="#c5--capacity-latency-and-sizing" title="Permanent link">&para;</a></h2>
 <p><em>This section states the current rule. The ruling behind each clause, with its date and evidence, is in the
-<a href="execution-log.html">execution log</a>; it was rewritten to the current rule on 2026-12-02 (execution log "Ruling,
+<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">execution log</a>; it was rewritten to the current rule on 2026-12-02 (execution log "Ruling,
 restore and node loss leave the capacity run").</em></p>
 <ol>
 <li><strong>Gates.</strong> Only these fail a run:</li>

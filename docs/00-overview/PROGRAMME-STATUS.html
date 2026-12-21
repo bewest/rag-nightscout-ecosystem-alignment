@@ -2392,8 +2392,8 @@
 
 
 <h1 id="programme-status--cgm-remote-monitor">Programme status — cgm-remote-monitor<a class="headerlink" href="#programme-status--cgm-remote-monitor" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-18 at <code>7177f9669</code>.</em></p>
-<p><em>Contributor guide, updated 2026-12-18. The release contents identify the 16.0.0 candidate on
+<p><em>Living document, last changed 2026-12-21 at <code>900598367</code>.</em></p>
+<p><em>Contributor guide, updated 2026-12-21. The release contents identify the 16.0.0 candidate on
 <code>official/dev</code>. The tenancy execution log records the separate multitenant candidates. Tables on
 this page come from the <a href="../../queue/index.html">work queue</a>.</em></p>
 <h2 id="the-three-horizons">The three horizons<a class="headerlink" href="#the-three-horizons" title="Permanent link">&para;</a></h2>
@@ -2408,7 +2408,7 @@ this page come from the <a href="../../queue/index.html">work queue</a>.</em></p
 <tbody>
 <tr>
 <td>16.0.0 release</td>
-<td>The 16.0.0 candidate is <code>official/dev</code> <code>8921ebaa2</code> (2026-12-18), the merge of the multitenant series (#8989, #8991, #8992, #8993, #8994, merged as one GitHub stack; not released). Its tree equals the tested #8994 head <code>bfbe811da</code>. The figures that follow are for the earlier candidate <code>7c1ba8c08</code> (2026-12-16) and are not measured on <code>8921ebaa2</code>; path items 1, 4 and 5 run again on it. Feature freeze in force; the maintainer admitted the display settings (#8986). Full suite on <code>7c1ba8c08</code> 7013/2/0 (R29; a <code>7c1ba8c08</code> figure only); CI and the <code>dev</code> image passed there. <code>official/dev</code> moved to <code>85ae1bf4d</code> (2026-12-18) with 13 first-parent merges (#8996, #8997, #8916, #8999, #9000, #8990, #8917, #9001, #9004, #9002, #8897, #9006, #9007), not yet measured; the <a href="../../releases/cgm-remote-monitor-16.0.0/contents.html">contents</a> lists them. The upgrade guide and changelog still describe the theme default before #8986 (path item 5a). The <a href="../../releases/cgm-remote-monitor-16.0.0/path-to-tag.html">path to the tag</a> lists the twelve critical-path checks (extended CI, security sign-off, image digests, database and rollback rehearsal, live alarms, uploaders, access, reports, hosting, canary, merge and publish), the stretch items and what waits for 16.1.0.</td>
+<td><code>official/dev</code> is <code>813db2c64</code> (2026-12-21): the multitenant series, #9016 and ten later merges (#9017 BF-275, the beta docs #9019, the connector 0.1.1 pin #9025, the session signing key #9026, and report and v1 batch fixes); merged, not released. CI passed on <code>647768306</code> and the extended CI on <code>31b41e897</code>; on <code>813db2c64</code> it was running when read. #8824 is approved by a maintainer and waits on its checks. The tree is not frozen; #9012, #9014 and #9015 wait for 16.0.x. Canary sites report no noticeable change so far for Loop, or for Trio as far as seen (maintainer, 2026-12-18). OIDC sign-in and the multitenant roles ship as beta. The <a href="../../releases/cgm-remote-monitor-16.0.0/path-to-tag.html">path to the tag</a> lists what is open, including extended CI, the rollback rehearsal, live alarms, uploaders, access, reports, hosting and the canary.</td>
 <td><a href="../../releases/cgm-remote-monitor-16.0.0/contents.html">16.0.0 contents</a> · <a href="../../releases/cgm-remote-monitor-16.0.0/testing-notes.html">testing notes</a></td>
 </tr>
 <tr>
@@ -2418,8 +2418,8 @@ this page come from the <a href="../../queue/index.html">work queue</a>.</em></p
 </tr>
 <tr>
 <td>Multitenant development</td>
-<td>The series #8989, #8991, #8992, #8993 and #8994 is merged to <code>dev</code> (2026-12-18, <code>8921ebaa2</code>), ships in 16.0.0 as alpha/beta roles (maintainer decision, 2026-12-18) and is not released. The merged head <code>bfbe811da</code> has a tree equal to #8994's tested head; measured before the merge on <code>fca0d0f1a</code>: full suite exit 0, kind C5(1) PASS, Gate 1 111/114 with the 3 profile <code>mills</code> differences dispositioned, and on <code>5a57584e4</code> a prepaid 200 and a paid 3k C5(1) PASS (execution log). The 24 h soak on <code>420f91b11</code> ended C5(1) UNMEASURED (controller out of memory after the drain). BF-263 (multitenant sign-in delay) is open, after the release. #8898 (the pile) is closed with links by the maintainer.</td>
-<td><a href="../30-design/tenancy/contracts.html">Component contracts</a> · <a href="../30-design/tenancy/decisions-in-force.html">decisions in force</a> · <a href="../30-design/tenancy/execution-log.html">execution log</a></td>
+<td>The series #8989, #8991, #8992, #8993 and #8994 is merged to <code>dev</code> (2026-12-18, <code>8921ebaa2</code>), ships in 16.0.0 as beta roles (maintainer decision, 2026-12-18) and is not released. The merged head <code>bfbe811da</code> has a tree equal to #8994's tested head; measured before the merge on <code>fca0d0f1a</code>: full suite exit 0, kind C5(1) PASS, Gate 1 111/114 with the 3 profile <code>mills</code> differences dispositioned, and on <code>5a57584e4</code> a prepaid 200 and a paid 3k C5(1) PASS (execution log). The 24 h soak on <code>420f91b11</code> ended C5(1) UNMEASURED (controller out of memory after the drain). BF-263 (multitenant sign-in delay) is open, after the release. #8898 (the pile) is closed with links by the maintainer.</td>
+<td><a href="../30-design/tenancy/contracts.html">Component contracts</a> · <a href="../30-design/tenancy/decisions-in-force.html">decisions in force</a> · <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">execution log</a></td>
 </tr>
 </tbody>
 </table>
@@ -2447,7 +2447,7 @@ this page come from the <a href="../../queue/index.html">work queue</a>.</em></p
 <td><strong>Modernization</strong></td>
 <td><code>release-train</code></td>
 <td style="text-align: right;">62</td>
-<td style="text-align: right;">14</td>
+<td style="text-align: right;">13</td>
 <td style="text-align: right;">3</td>
 </tr>
 <tr>
@@ -2461,7 +2461,7 @@ this page come from the <a href="../../queue/index.html">work queue</a>.</em></p
 <td></td>
 <td><strong>total</strong></td>
 <td style="text-align: right;"><strong>476</strong></td>
-<td style="text-align: right;"><strong>96</strong></td>
+<td style="text-align: right;"><strong>95</strong></td>
 <td style="text-align: right;"><strong>13</strong></td>
 </tr>
 </tbody>
@@ -3166,13 +3166,13 @@ An item marked <code>in-flight-upstream</code> has been handed to upstream. An i
 </tr>
 <tr>
 <td><code>release-train</code></td>
-<td>14</td>
+<td>13</td>
 <td>2</td>
 <td>1</td>
 <td></td>
 <td></td>
 <td></td>
-<td>22</td>
+<td>23</td>
 <td>15</td>
 <td>3</td>
 <td>1</td>

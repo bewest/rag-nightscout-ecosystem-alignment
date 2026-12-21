@@ -3067,8 +3067,6 @@
       
         
       
-        
-      
     
     
     
@@ -3418,34 +3416,6 @@
     
   
     Evaluator scaling options
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="execution-log-2026-11-03-to-2026-11-13.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Multitenant execution log, 2026-11-03 to 2026-11-13 (archived)
   
 
     
@@ -6143,7 +6113,7 @@
 </div>
 <p><strong>Milestone and lane snapshot, 2026-11-10.</strong> Use <a href="../../00-overview/PROGRAMME-STATUS.html#the-three-horizons">programme status</a> for the current candidate and sequence, and <a href="../../30-design/tenancy/contracts.html#c7-round-process">C7</a> for integration and testing. Work-item claims and prerequisites below come from the queue each time this view is generated.</p>
 <p>Observed integration tip: <code>16a1fc2d45e59602eb6ec3e3bf6f506f35bcc5b1</code> on <code>workspace/multitenant-20261102 (draft PR #8898)</code>.
-At this capture, draft #8898 was at 16a1fc2d. Read from GitHub 2026-11-11 02:20 UTC: head 16a1fc2d, open draft, 17 checks pass and 3 skipped, none pending (CodeQL and the multitenant opt-in corpus included). 16a1fc2d is the 2026-11-10 batch join, a fast-forward of b70ad83f by 37 commits: last-owner guard (BF-229), root admin parity, ownership in the admin role with the lifecycle fit (BF-230), one serve.internal per role with graceful shutdown, pause/suspend activity, export-file removal on key destruction, content-change revisions with the alarm repeat clock (BF-231) and tenant extended settings (BF-232). Its acceptance (full campaign on frozen 3cd1c487, delta campaign on 16a1fc2d) is reports/tenancy/batch-join-2026-11-10/16a1fc2d-acceptance/README.md. The previous head b70ad83f carried the ed2 one-host reference, the M6a owner/OIDC and internal service API candidate (dc795bd1) and the M6b join (reports/tenancy/m6b-join-2026-11-10/b70ad83f-acceptance/README.md). On 2026-11-09 M6 was split into M6a-M6d and M7, the deployment tree moved to nightscout-deploy, Vault connectivity moved to a Vault Agent sidecar and native acceptance runs through a disposable harness (release decisions, 2026-11-09). No dev merge, operator release, production/default enablement, capacity or multi-host claim. The <a href="../../30-design/tenancy/execution-log.html#candidate-5-qualification-and-nominal-discovery">candidate 5 discovery record</a> documents a later campaign. The <a href="../../30-design/tenancy/production-critical-path.html">production admission criteria</a> define the deployment qualification scope.</p>
+At this capture, draft #8898 was at 16a1fc2d. Read from GitHub 2026-11-11 02:20 UTC: head 16a1fc2d, open draft, 17 checks pass and 3 skipped, none pending (CodeQL and the multitenant opt-in corpus included). 16a1fc2d is the 2026-11-10 batch join, a fast-forward of b70ad83f by 37 commits: last-owner guard (BF-229), root admin parity, ownership in the admin role with the lifecycle fit (BF-230), one serve.internal per role with graceful shutdown, pause/suspend activity, export-file removal on key destruction, content-change revisions with the alarm repeat clock (BF-231) and tenant extended settings (BF-232). Its acceptance (full campaign on frozen 3cd1c487, delta campaign on 16a1fc2d) is reports/tenancy/batch-join-2026-11-10/16a1fc2d-acceptance/README.md. The previous head b70ad83f carried the ed2 one-host reference, the M6a owner/OIDC and internal service API candidate (dc795bd1) and the M6b join (reports/tenancy/m6b-join-2026-11-10/b70ad83f-acceptance/README.md). On 2026-11-09 M6 was split into M6a-M6d and M7, the deployment tree moved to nightscout-deploy, Vault connectivity moved to a Vault Agent sidecar and native acceptance runs through a disposable harness (release decisions, 2026-11-09). No dev merge, operator release, production/default enablement, capacity or multi-host claim. The <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#candidate-5-qualification-and-nominal-discovery">candidate 5 discovery record</a> documents a later campaign. The <a href="../../30-design/tenancy/production-critical-path.html">production admission criteria</a> define the deployment qualification scope.</p>
 <p><a href="multitenant-delivery-roadmap-2026-12-18.html">Milestone criteria</a> | <a href="../../../queue/QUEUE.html">Full queue</a></p>
 <h2 id="acceptance-stages">Acceptance stages<a class="headerlink" href="#acceptance-stages" title="Permanent link">&para;</a></h2>
 <p><strong>Locally accepted -&gt; incorporated / testing pending -&gt; integrated acceptance recorded -&gt; milestone promoted.</strong> Incorporation is ancestry, not a passing test run. Stages below are dated evidence claims, not freshly executed gates. Queue states remain claims too; use <code>make queue-status</code> for measurements. Counts are not additive and are not completion percentages.</p>
@@ -7094,7 +7064,7 @@ At this capture, draft #8898 was at 16a1fc2d. Read from GitHub 2026-11-11 02:20 
 <h2 id="updating-this-dashboard">Updating this dashboard<a class="headerlink" href="#updating-this-dashboard" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Update <code>queue/work-queue.yaml</code> for work states and real prerequisites. Do not duplicate those edges in the status overlay.</li>
-<li>Record multitenant results in the <a href="../../30-design/tenancy/execution-log.html">execution log</a>. Link each slice's <code>evidence</code> to its retained report or record and heading. Update <code>multitenant-delivery-status-2026-11-10.json</code> for dated slice stages, integration tip, lanes and remaining milestone gates. Use explicit commit/results; do not promote on ancestry alone.</li>
+<li>Record multitenant results in the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">execution log</a>. Link each slice's <code>evidence</code> to its retained report or record and heading. Update <code>multitenant-delivery-status-2026-11-10.json</code> for dated slice stages, integration tip, lanes and remaining milestone gates. Use explicit commit/results; do not promote on ancestry alone.</li>
 <li>Run <code>python tools/queue/multitenant_dashboard.py</code>, then <code>python tools/queue/multitenant_dashboard.py --check</code>, <code>make queue-check</code> and <code>make site-check</code>. Commit the source and generated view together. Publishing remains a separate maintainer action.</li>
 </ol>
 

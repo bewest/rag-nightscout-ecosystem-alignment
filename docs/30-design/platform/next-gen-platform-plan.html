@@ -3942,8 +3942,6 @@
       
         
       
-        
-      
     
     
     
@@ -5954,7 +5952,7 @@
 
 
 <h1 id="next-gen-platform-one-write-path-four-tracks">Next-gen platform: one write path, four tracks<a class="headerlink" href="#next-gen-platform-one-write-path-four-tracks" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-18 at <code>28585573c</code>.</em></p>
+<p><em>Living document, last changed 2026-12-21 at <code>121f348a5</code>.</em></p>
 <p><em>Contributor-facing living plan. The multitenant architecture is read-derived from the November 30 <a href="../tenancy/contracts.html">component contracts</a>. <a href="../../00-overview/PROGRAMME-STATUS.html">Programme status</a> owns current qualification and the <a href="../../../releases/cgm-remote-monitor-16.0.0/contents.html">16.0.0 release record</a> owns that release’s scope. Each measurement below retains its recorded source and workload.</em></p>
 <p>The interactive version, with the dependency map, is the site page <a href="../../../site/pages/nightscout-next-gen-platform.html">nightscout-next-gen-platform.html</a>.</p>
 <p>The platform tracks span the 16.0.0 single-tenant release and subsequent development:</p>
@@ -6007,7 +6005,7 @@ use this map to see how the platform tracks meet.</p>
 </table>
 <p>The named acceptance records own exact source/instrument identities and
 immutable failed and successful runs;
-the <a href="../tenancy/execution-log.html">execution log</a> owns multitenant candidate disposition. This reconciliation is <strong>read-derived</strong> from those records,
+the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">execution log</a> owns multitenant candidate disposition. This reconciliation is <strong>read-derived</strong> from those records,
 not a rerun of the application. Recorded-evidence gates replay archived captures;
 they do not execute a fresh native/current-HEAD campaign.</p>
 <h3 id="what-is-complete-enough-to-inform-a-decision">What is complete enough to inform a decision?<a class="headerlink" href="#what-is-complete-enough-to-inform-a-decision" title="Permanent link">&para;</a></h3>
@@ -6205,7 +6203,7 @@ release hypotheses. It is historical context, not a current dispatch queue.</p>
 <p>The forward constraints are two mature backends behind one interface (D2–D4), the closed query operator set as a filter tree (D8), a source label and later a tenant binding on every write, and one commit fact the change feed can carry (D6; D-EVENT decided 2026-10-31: one in-process event per write, named from WriteResult.items[], and the per-database-call event kept as backend instrumentation; delivery between processes is decided with the serve roles; its card in §5). Under #8854's merge conditions, the commit event stays internal and unstable, and the intent layer gets its own name. <a href="../tenancy/contracts.html#c2-evaluator-realtime">C2(1–6)</a> defines the current cross-process path. A durable pending mark survives a missed hint. Evaluators also handle time-driven clinical work.</p>
 <h2 id="3-the-map">3. The map<a class="headerlink" href="#3-the-map" title="Permanent link">&para;</a></h2>
 <p>For multitenant status and sequencing, use the
-<a href="../tenancy/execution-log.html">multitenant execution log</a>.
+<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">multitenant execution log</a>.
 It owns M0-M6 prerequisites, parallel lanes, bounded slices and current
 acceptance. <a href="../tenancy/contracts.html#c7-round-process">C7(11) and C7(12)</a> replaced the
 milestone criteria with the design exit and the cut series; the
@@ -6410,7 +6408,7 @@ deployment's trust record and measured probes.</p>
 <h3 id="44-tenancy">4.4 Tenancy<a class="headerlink" href="#44-tenancy" title="Permanent link">&para;</a></h3>
 <p>The dependency map shows selected work items and their bounded component state.
 Its blocked markers preserve unmet acceptance prerequisites even where a useful
-preview already passes. The <a href="../tenancy/execution-log.html">execution log</a>
+preview already passes. The <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">execution log</a>
 records milestone gates; accepted slices are not completion percentages.
 The adopted M2 bar is tenant-local config/versioned writes, unknown-tenant refusal,
 A's token failing on B by signature, no environment/root/key leakage, and separate

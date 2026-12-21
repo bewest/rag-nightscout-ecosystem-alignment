@@ -2348,7 +2348,7 @@
 
 
 <h1 id="reviewing-the-cgm-remote-monitor-programme">Reviewing the cgm-remote-monitor programme<a class="headerlink" href="#reviewing-the-cgm-remote-monitor-programme" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-17 at <code>be44900b4</code>.</em></p>
+<p><em>Living document, last changed 2026-12-21 at <code>121f348a5</code>.</em></p>
 <p><em>Contributor guide, updated 2026-12-18. This workspace holds the queue, release
 records, source comparisons and test harnesses. The application lives in
 <code>externals/cgm-remote-monitor-official</code>.</em></p>
@@ -2363,7 +2363,7 @@ records, source comparisons and test harnesses. The application lives in
 </thead>
 <tbody>
 <tr>
-<td>The single-tenant 16.0.0 candidate (<code>7c1ba8c08</code> and the merges since)</td>
+<td>The 16.0.0 candidate (single site, plus OIDC sign-in and the multitenant roles as beta)</td>
 <td><a href="../../releases/cgm-remote-monitor-16.0.0/contents.html">Release contents</a> and <a href="../../releases/cgm-remote-monitor-16.0.0/testing-notes.html">testing notes</a></td>
 <td>Which commit and image were tested, which clients and upgrade paths were exercised, and which observations the releaser still needs.</td>
 </tr>
@@ -2374,7 +2374,7 @@ records, source comparisons and test harnesses. The application lives in
 </tr>
 <tr>
 <td>Multitenant support</td>
-<td><a href="../30-design/tenancy/index.html">Tenancy reading guide</a>, <a href="../30-design/tenancy/decisions-in-force.html">decisions in force</a> and <a href="../30-design/tenancy/execution-log.html">execution log</a></td>
+<td><a href="../30-design/tenancy/index.html">Tenancy reading guide</a>, <a href="../30-design/tenancy/decisions-in-force.html">decisions in force</a> and the <a href="../../releases/cgm-remote-monitor-16.0.0/colophon.html">16.0.0 colophon</a></td>
 <td>Which candidate implements the behaviour and which deployment, workload and failure conditions its evidence covers. This work has its own acceptance criteria.</td>
 </tr>
 </tbody>
@@ -2397,7 +2397,7 @@ identifies the recorded reviewer or decision owner.</p>
    <code>dev</code>, and <strong>released</strong> means in an operator-installable tag. A multitenant
    experiment may qualify a particular path on a local candidate. The
    <a href="../30-design/tenancy/contracts.html">contracts</a>
-   give the criteria and the <a href="../30-design/tenancy/execution-log.html">execution log</a> the measurements.</li>
+   give the criteria and the <a href="../../releases/cgm-remote-monitor-16.0.0/colophon.html">16.0.0 colophon</a> the measurements of the merged series.</li>
 </ol>
 <h2 id="run-a-bounded-check">Run a bounded check<a class="headerlink" href="#run-a-bounded-check" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>make<span class="w"> </span>queue-status<span class="w"> </span><span class="nv">ID</span><span class="o">=</span>RT-16-RELEASE

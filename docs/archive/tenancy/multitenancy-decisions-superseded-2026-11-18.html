@@ -3067,8 +3067,6 @@
       
         
       
-        
-      
     
     
     
@@ -3418,34 +3416,6 @@
     
   
     Evaluator scaling options
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="execution-log-2026-11-03-to-2026-11-13.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Multitenant execution log, 2026-11-03 to 2026-11-13 (archived)
   
 
     
@@ -6237,7 +6207,7 @@
 <td><a id="push-m7-join-9db"></a><strong>#8898 advances to the locally accepted M7 join, core <code>9db0ce94</code>, now. The settings-lifecycle candidate (J, <code>debcc2c7</code>) follows as its own increment once its full campaign and final prcheck pass.</strong></td>
 <td>maintainer, 2026-11-12 (chose "Push 9db0ce94 now")</td>
 <td><code>MT-AUTHZ-COST</code>, <code>MT-ENDPOINT-TRANSPORT</code>, <code>MT-REALTIME-SOCKET-CAP</code>, <code>MT-TENANT-REGISTRY</code>, <code>MT-D6-SLOT-READER</code></td>
-<td>9db0ce94 is a fast-forward of the pushed <code>0392acf9</code> (91 commits, 242 files) and contains official/dev <code>4a482627</code>. Its acceptance (Core H: all eight tiers, selected 86-suite corpus 839 passing / 1 optional benchmark pending / 0 failing; final prcheck 0) is recorded in <a href="../../30-design/tenancy/execution-log.html">the execution log</a>, included with these alignment records. Push is the maintainer's; this is source acceptance, not a capacity claim.</td>
+<td>9db0ce94 is a fast-forward of the pushed <code>0392acf9</code> (91 commits, 242 files) and contains official/dev <code>4a482627</code>. Its acceptance (Core H: all eight tiers, selected 86-suite corpus 839 passing / 1 optional benchmark pending / 0 failing; final prcheck 0) is recorded in <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">the execution log</a>, included with these alignment records. Push is the maintainer's; this is source acceptance, not a capacity claim.</td>
 </tr>
 <tr>
 <td><a id="capacity-ab-1000-two-machines"></a><strong>After the <a href="#m7-baseline-discovery">500→750→1000 reference discovery baseline</a>, run two parallel remote comparisons at 1,000 tenants in the b4 shape (real cadence, 2 stock sockets per tenant, full restart with its reconnect surge), not a 3,000-tenant run. Machine 1: old head <code>5c60aec6</code> against the joined <code>9db0ce94</code>, one api each, for authorize cost per call. Machine 2: <code>9db0ce94</code> with one api against two, for replica load split. One 3,000-tenant run of the better arrangement follows to confirm. Runs characterize (<a href="../../30-design/tenancy/multitenancy-decisions.html#capacity-characterize-not-gate">capacity-characterize-not-gate</a>).</strong></td>

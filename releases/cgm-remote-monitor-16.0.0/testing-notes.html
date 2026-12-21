@@ -1251,6 +1251,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Part 1: people using a site">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#beta-features" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Beta features
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2336,6 +2353,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Part 1: people using a site">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#beta-features" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Beta features
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2367,9 +2401,9 @@
 
 
 <h1 id="nightscout-1600--testing-notes-for-the-release-candidate">Nightscout 16.0.0 — testing notes for the release candidate<a class="headerlink" href="#nightscout-1600--testing-notes-for-the-release-candidate" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-16 at <code>fa2bee44d</code>.</em></p>
-<p><strong>Working cohort guide, 2026-12-16.</strong> The single-tenant candidate is
-<code>official/dev</code> at <code>7c1ba8c08b2c15621cf2a0f4b7e0bf4f503d06dd</code>. Record the
+<p><em>Living document, last changed 2026-12-21 at <code>900598367</code>.</em></p>
+<p><strong>Working cohort guide, 2026-12-18; candidate updated 2026-12-21.</strong> The candidate is
+<code>official/dev</code> at <code>813db2c64d4fb15d21ea217129688a7d8d963965</code>, until the tree is frozen. Record the
 exact build each tester ran. The November 2 maintainer report described
 24–48 hours or more of informal testing across earlier builds.
 <a href="contents.html#candidate">Candidate and acceptance status</a></p>
@@ -2388,11 +2422,18 @@ duplicates, unexpected displayed values, browser reconnect failures or alerts
 that did not arrive or stop as expected. Include app/server versions, display
 units, approximate observation interval and what happened, without personal
 records, credentials or screenshots containing health data.</p>
-<p>Check your usual phone and desktop views. A browser with no saved theme uses Modern
+<p>Check your usual phone and desktop views. A browser with no saved theme uses Immersive
 when the site has no configured theme. Confirm that a saved choice such as Classic
 survives an upgrade. Keep independent device alerts enabled; do not rely on
 an experimental Nightscout build as your only alarm source. This is not dosing
 advice. Do not create test treatments on an active-care site.</p>
+<h3 id="beta-features">Beta features<a class="headerlink" href="#beta-features" title="Permanent link">&para;</a></h3>
+<p>OIDC sign-in and the multitenant roles are beta and off by default. Test them only
+on a test site, and report them separately from ordinary-site results. For
+OIDC, record the provider, sign-in and sign-out, refusal of a person who is not on the
+list, and that uploaders and followers kept working with their own tokens. The
+shared code behind them runs on every site, so ordinary-site testing with both
+features off is the more important result.</p>
 <h2 id="part-2-operators-and-app-authors">Part 2: operators and app authors<a class="headerlink" href="#part-2-operators-and-app-authors" title="Permanent link">&para;</a></h2>
 <p>Collect a cohort row for AAPS (include 4.0.0 master/client roles and existing
 supported versions), Loop, Trio, xDrip+, a follower and an mmol/L site.

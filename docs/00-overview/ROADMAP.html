@@ -1121,10 +1121,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-close-the-single-tenant-1600-candidate" class="md-nav__link">
+  <a href="#1-close-the-1600-candidate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Close the single-tenant 16.0.0 candidate
+        1. Close the 16.0.0 candidate
       
     </span>
   </a>
@@ -2331,10 +2331,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#1-close-the-single-tenant-1600-candidate" class="md-nav__link">
+  <a href="#1-close-the-1600-candidate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        1. Close the single-tenant 16.0.0 candidate
+        1. Close the 16.0.0 candidate
       
     </span>
   </a>
@@ -2414,13 +2414,14 @@
 
 
 <h1 id="roadmap-for-cgm-remote-monitor">Roadmap for cgm-remote-monitor<a class="headerlink" href="#roadmap-for-cgm-remote-monitor" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-18 at <code>7177f9669</code>.</em></p>
+<p><em>Living document, last changed 2026-12-21 at <code>900598367</code>.</em></p>
 <p><em>Contributor guide, updated 2026-12-18. Use this page for work order,
 <a href="PROGRAMME-STATUS.html">programme status</a> for the current state and
 <a href="NEEDS-A-HUMAN.html">review routing</a> for decisions.</em></p>
 <p><a id="1-1509-is-released-the-next-development-cycle"></a>
 <a id="1-1600-the-development-cycle-after-1509"></a></p>
-<h2 id="1-close-the-single-tenant-1600-candidate">1. Close the single-tenant 16.0.0 candidate<a class="headerlink" href="#1-close-the-single-tenant-1600-candidate" title="Permanent link">&para;</a></h2>
+<p><a id="1-close-the-single-tenant-1600-candidate"></a></p>
+<h2 id="1-close-the-1600-candidate">1. Close the 16.0.0 candidate<a class="headerlink" href="#1-close-the-1600-candidate" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Identify the exact <code>official/dev</code> commit and image under test in the <a href="../../releases/cgm-remote-monitor-16.0.0/contents.html">release contents</a>. The <a href="../../releases/cgm-remote-monitor-16.0.0/decisions.html">release decisions</a> define its scope.</li>
 <li>Record the final-tree checks and the remaining live alarm, rig/cohort and rollback observations against that build. The <a href="../../releases/cgm-remote-monitor-16.0.0/testing-notes.html">testing notes</a> give the evidence to capture. The <a href="../30-design/remedial/rc-16.0.0-integration-record.html">integration record</a> identifies the builds covered by earlier runs.</li>
@@ -2505,13 +2506,6 @@ predecessor. Higher waves follow their latest open predecessor.</p>
 <td style="text-align: right;">1</td>
 <td><code>BFQ-274</code></td>
 <td>BF-274 - Nightscout's own connector writes bypass the clinical-field rule</td>
-<td><code>not-started</code></td>
-<td>&mdash;</td>
-</tr>
-<tr>
-<td style="text-align: right;">1</td>
-<td><code>BFQ-275</code></td>
-<td>BF-275 - xDrip+ treatments with non-Latin digit times are refused</td>
 <td><code>not-started</code></td>
 <td>&mdash;</td>
 </tr>
@@ -2618,16 +2612,16 @@ predecessor. Higher waves follow their latest open predecessor.</p>
 <!-- END GENERATED: road-release-train -->
 
 <h2 id="3-multitenant">3. Multitenant<a class="headerlink" href="#3-multitenant" title="Permanent link">&para;</a></h2>
-<p>Multitenant roles ship in 16.0.0 as alpha/beta (maintainer, 2026-12-18). Use the
+<p>Multitenant roles ship in 16.0.0 as beta (maintainer, 2026-12-18). Use the
 <a href="../30-design/tenancy/contracts.html">component contracts</a> for current rules and the
 <a href="../30-design/tenancy/decisions-in-force.html">decisions in force</a> for role ownership,
-writer-driven updates, storage and restore policy. The <a href="../30-design/tenancy/execution-log.html">execution log</a>
-identifies which changes joined each candidate and what its tests measured. The work is now the
+writer-driven updates, storage and restore policy. The <a href="../../releases/cgm-remote-monitor-16.0.0/colophon.html">16.0.0 colophon</a>
+records what the merged series' tests measured; earlier candidates are in the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">execution log</a> as last tracked. The work is now the
 PR series #8989, #8991, #8992, #8993 and #8994, merged to <code>dev</code> on 2026-12-18 (<code>8921ebaa2</code>, not released), with the stock core image
 running every serving process (decision option A, 2026-12-17). Next: BF-263 after the release; the 5k to 10k benchmark is tracked separately.</p>
 <p>For a capacity claim, match the application, deployment and harness to the run,
 then read its workload, completed interval, connector results and recovery evidence.
-A passing point applies to that configuration. The <a href="../30-design/tenancy/execution-log.html">multitenant execution log</a>
+A passing point applies to that configuration. The <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">multitenant execution log</a> (as last tracked, 2026-12-18)
 and <a href="../30-design/tenancy/production-critical-path.html">production critical path</a> give the
 remaining admission criteria.</p>
 <!-- BEGIN GENERATED: road-tenancy -->

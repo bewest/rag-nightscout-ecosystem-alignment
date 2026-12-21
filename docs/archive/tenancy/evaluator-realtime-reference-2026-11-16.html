@@ -3067,8 +3067,6 @@
       
         
       
-        
-      
     
     
     
@@ -3642,34 +3640,6 @@
     
   
     Evaluator scaling options
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="execution-log-2026-11-03-to-2026-11-13.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Multitenant execution log, 2026-11-03 to 2026-11-13 (archived)
   
 
     
@@ -6446,7 +6416,7 @@ not enable a shipping role or establish production delivery guarantees.</p>
 <p><em>Execution plan, 2026-11-13; read-derived from core prototype
 <code>aba583199e9ab8a4bb907adc46dc9262a3dcedf5</code> and deployment reference
 <code>84accb33c3daccebfdf886300c3ba6c638e003c6</code>. Final joined acceptance remains open. Focused current-source results are recorded in
-the <a href="../../30-design/tenancy/execution-log.html#update--coherent-switch-over-candidate-2026-11-15">switch-over release update</a>; each criterion keeps its measured scope.</em></p>
+the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#update--coherent-switch-over-candidate-2026-11-15">switch-over release update</a>; each criterion keeps its measured scope.</em></p>
 <p><strong>Objective:</strong> the actual multitenant evaluator and realtime roles process
 committed changes and due clinical work, recover after process loss, and refuse
 stale-owner effects. The existing pgstream capability has one implementation
@@ -6482,7 +6452,7 @@ durable admission. The current selected binding targets its sole intake owner;
 ordinary load balancing across evaluator replicas is not qualified by the private
 Service address. Receiver availability and clinical readiness are separate so
 service discovery does not require clinical readiness before delivery can start.</p>
-<p>The <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/ba4ff14a1dab4addedd9797f84413a4f072498e3/reports/tenancy/switch-over-finish-2026-11-15/external-platform04.json">bounded platform witness</a>
+<p>The <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/0a367083770de74585973a511873b9cb8b044689/reports/tenancy/switch-over-finish-2026-11-15/external-platform04.json">bounded platform witness</a>
 measures a Docker-managed stream replacement with the same evaluator and exact
 durable catch-up. It does not qualify the new application image, Kubernetes,
 general failover or a capacity limit.</p>
@@ -6899,12 +6869,12 @@ reproduces this bounded restart criterion on its exact later source; the inspect
 <td>Fixed trusted cooperative participants, private serving credentials and database ingress. No raw-SQL fence, automatic orphan clearance, suspended-restore resume command or recovery-time guarantee</td>
 </tr>
 <tr>
-<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/ba4ff14a1dab4addedd9797f84413a4f072498e3/reports/tenancy/operation-window-acceptance-2026-11-07/ed2-cold-accepted.json">ed2 cold Compose measurement</a></td>
+<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/0a367083770de74585973a511873b9cb8b044689/reports/tenancy/operation-window-acceptance-2026-11-07/ed2-cold-accepted.json">ed2 cold Compose measurement</a></td>
 <td>Reproduced actual UI, main/alarm sockets and ordinary A restore with B committing work; public identity, forward history and synthetic client convergence preserved; independent configuration/resource/process closure</td>
 <td>Exact ed2 source and image, one-host synthetic scope. Actual pinned clients, final regression and wider M6 admission remain separate</td>
 </tr>
 <tr>
-<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/ba4ff14a1dab4addedd9797f84413a4f072498e3/reports/tenancy/operation-window-acceptance-2026-11-07/ed2-clients-accepted.json">ed2 pinned-client measurement</a></td>
+<td><a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/0a367083770de74585973a511873b9cb8b044689/reports/tenancy/operation-window-acceptance-2026-11-07/ed2-clients-accepted.json">ed2 pinned-client measurement</a></td>
 <td>Reproduced actual cgmsim/oref0 execution with matching stored outcomes and no unexplained or missing differences; independent baseline/resource/process closure within the original deadline</td>
 <td>Synthetic pinned-client scope; connector polling, Android/device, provider delivery and wider milestone admission remain separate</td>
 </tr>

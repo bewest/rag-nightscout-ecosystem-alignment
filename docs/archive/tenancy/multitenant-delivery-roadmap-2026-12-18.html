@@ -3067,8 +3067,6 @@
       
         
       
-        
-      
     
     
     
@@ -3418,34 +3416,6 @@
     
   
     Evaluator scaling options
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="execution-log-2026-11-03-to-2026-11-13.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Multitenant execution log, 2026-11-03 to 2026-11-13 (archived)
   
 
     
@@ -6236,7 +6206,7 @@ statements moved to <a href="../../30-design/tenancy/owner-authority.html#owner-
 the <a href="../../30-design/tenancy/sql-and-migration-architecture.html#upgrade-and-readiness-sequence">SQL guide</a>,
 <a href="../../30-design/tenancy/deployment-bindings-and-public-names.html#public-name-tenant-identity-and-access-policy">deployment bindings</a>
 and <a href="../../30-design/tenancy/single-and-multitenant-architecture.html#how-compatibility-is-compared">single and multitenant architecture</a>.
-Current status: the <a href="../../30-design/tenancy/execution-log.html">execution log</a> and the
+Current status: the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">execution log</a> and the
 <a href="../../30-design/tenancy/cut-plan.html#the-series-as-opened">cut plan</a>.</p>
 </blockquote>
 <p><em>Contributor roadmap as it stood when archived. It defined delivery boundaries and the criteria used for milestone promotion. The dated results below identify the candidate each campaign exercised.</em></p>
@@ -6251,11 +6221,11 @@ Current status: the <a href="../../30-design/tenancy/execution-log.html">executi
 <tbody>
 <tr>
 <td>What is being qualified now, and what follows it?</td>
-<td><a href="../../00-overview/PROGRAMME-STATUS.html#the-three-horizons">Programme status</a> identifies the candidate and sequence. The <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/ba4ff14a1dab4addedd9797f84413a4f072498e3/queue/work-queue.yaml">queue</a> owns individual claims and prerequisites. Use <code>make queue-status</code> for measured gate results.</td>
+<td><a href="../../00-overview/PROGRAMME-STATUS.html#the-three-horizons">Programme status</a> identifies the candidate and sequence. The <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/0a367083770de74585973a511873b9cb8b044689/queue/work-queue.yaml">queue</a> owns individual claims and prerequisites. Use <code>make queue-status</code> for measured gate results.</td>
 </tr>
 <tr>
 <td>How do changes reach a candidate?</td>
-<td><a href="../../30-design/tenancy/contracts.html#c7-round-process">C7(1–4,7)</a> defines lane ownership, integration, testing and when to seek a ruling. Each lane runs affected tests. A lane that predicts a cost reduction measures that quantity on the workload that exposed it and checks output equivalence where behavior could change. One integrator joins the changes for one full suite and campaign at the freeze. The <a href="../../30-design/tenancy/execution-log.html">execution log</a> records round-specific review and sequencing rulings.</td>
+<td><a href="../../30-design/tenancy/contracts.html#c7-round-process">C7(1–4,7)</a> defines lane ownership, integration, testing and when to seek a ruling. Each lane runs affected tests. A lane that predicts a cost reduction measures that quantity on the workload that exposed it and checks output equivalence where behavior could change. One integrator joins the changes for one full suite and campaign at the freeze. The <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">execution log</a> records round-specific review and sequencing rulings.</td>
 </tr>
 <tr>
 <td>What counts as completion?</td>
@@ -6266,7 +6236,7 @@ Current status: the <a href="../../30-design/tenancy/execution-log.html">executi
 <p><a id="current-implementation-and-remaining-qualification"></a></p>
 <h2 id="implementation-and-qualification">Implementation and qualification<a class="headerlink" href="#implementation-and-qualification" title="Permanent link">&para;</a></h2>
 <p>The <a href="../../30-design/tenancy/runtime-topology.html">runtime topology</a> explains where roles run. The <a href="../../30-design/tenancy/evaluator-realtime-communication.html">communication guide</a> follows an accepted write through evaluator work and follower delivery. Use the <a href="../../30-design/tenancy/contracts.html">component contracts</a> for the behavior the candidate must satisfy and the <a href="../../30-design/tenancy/decisions-in-force.html">decisions in force</a> for topics outside those contracts.</p>
-<p>The <a href="../../../reports/tenancy/pgstream-idiomatic-2026-11-14/index.html#streamlined-runtime-integration--2026-11-16">November pgstream qualification</a> and the <a href="../../30-design/tenancy/execution-log.html#candidate-5-qualification-and-nominal-discovery">candidate 5 connector discovery</a> are measurements of their named sources and workloads. Later readiness rounds have their own candidate and evidence in <a href="../../00-overview/PROGRAMME-STATUS.html#the-three-horizons">programme status</a>.</p>
+<p>The <a href="../../../reports/tenancy/pgstream-idiomatic-2026-11-14/index.html#streamlined-runtime-integration--2026-11-16">November pgstream qualification</a> and the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#candidate-5-qualification-and-nominal-discovery">candidate 5 connector discovery</a> are measurements of their named sources and workloads. Later readiness rounds have their own candidate and evidence in <a href="../../00-overview/PROGRAMME-STATUS.html#the-three-horizons">programme status</a>.</p>
 <h2 id="supported-boundary-and-owner-journeys">Supported boundary and owner journeys<a class="headerlink" href="#supported-boundary-and-owner-journeys" title="Permanent link">&para;</a></h2>
 <p>The supported owner deliverable is a <strong>headless, documented, versioned API</strong>, with
 conformance independent of vendor UI. A first-party owner UI is deferred; vendor
@@ -6391,7 +6361,7 @@ and native acceptance remain UNMEASURED.</p>
 <p><a href="../../30-design/remedial/rc-16.0.0-integration-record.html#r72---admitted-entries-and-owner-configuration-completion-batch-2026-11-06">R72</a>
 records M0–M4; R73 records functional M5. The later
 <a href="../../../reports/tenancy/operation-window-acceptance-2026-11-07/index.html">operation-window family</a>
-records restore/restart and packaged reference acceptance; the <a href="../../30-design/tenancy/execution-log.html">execution log</a>
+records restore/restart and packaged reference acceptance; the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">execution log</a>
 records dated milestone claims. The <a href="multitenant-integration-batching-plan-2026-11-06.html#5-current-completion-schedule-adopted-2026-11-06">November batching plan</a> shows how these milestones were grouped for delivery. The criteria below retain their adopted scope.</p>
 <p>The <a href="../../30-design/tenancy/multitenancy-decisions.html#multitenant-promotion-bars-2026-11-06">release promotion decisions</a>
 fix the scope of these bars. In particular, M2 is its table cell; human
@@ -6480,7 +6450,7 @@ implementation and destroy/after-window refusal evidence remain separate.</p>
 comprehensive verification. These synthetic native records retain their declared
 executed heads; runnable RECORDED-EVIDENCE gates replay archived physical
 observations, not a fresh current-HEAD campaign. The later accepted ed2 reference is published on draft
-PR #8898; its <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/ba4ff14a1dab4addedd9797f84413a4f072498e3/reports/tenancy/operation-window-acceptance-2026-11-07/published-ed2-2026-11-08.json">publication and alignment CI record</a>
+PR #8898; its <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/0a367083770de74585973a511873b9cb8b044689/reports/tenancy/operation-window-acceptance-2026-11-07/published-ed2-2026-11-08.json">publication and alignment CI record</a>
 is distinct from dev merge, release and production/default admission.</p>
 <table>
 <thead>
@@ -6524,7 +6494,7 @@ is distinct from dev merge, release and production/default admission.</p>
 </tr>
 </tbody>
 </table>
-<p>The <a href="m5-m6-decision-list.html">November 10 decision index</a> records the policy and remaining work at that join. The <a href="../../30-design/tenancy/execution-log.html">execution log</a> records later candidate results. For present planning use <a href="../../00-overview/PROGRAMME-STATUS.html#the-three-horizons">programme status</a> and the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/ba4ff14a1dab4addedd9797f84413a4f072498e3/queue/work-queue.yaml">queue</a>.</p>
+<p>The <a href="m5-m6-decision-list.html">November 10 decision index</a> records the policy and remaining work at that join. The <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">execution log</a> records later candidate results. For present planning use <a href="../../00-overview/PROGRAMME-STATUS.html#the-three-horizons">programme status</a> and the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/0a367083770de74585973a511873b9cb8b044689/queue/work-queue.yaml">queue</a>.</p>
 <h2 id="m5m6-acceptance-families">M5/M6 acceptance families<a class="headerlink" href="#m5m6-acceptance-families" title="Permanent link">&para;</a></h2>
 <p>These are the acceptance families for the M5/M6 reference. Implementation-specific checks describe the November candidate. Current implementations use the <a href="../../30-design/tenancy/contracts.html">component contracts</a> for the mechanisms that satisfy those product outcomes. The coordinator records actual source,
 command, control, artifact and verdict per family on the assembled candidate.
@@ -6634,7 +6604,7 @@ The hub observes/routes; the AID controller owns dosing decisions/reconciliation
 <h2 id="retained-execution-evidence">Retained execution evidence<a class="headerlink" href="#retained-execution-evidence" title="Permanent link">&para;</a></h2>
 <p>The <a href="multitenant-delivery-roadmap-2026-11-02.html">archived delivery journal</a>
 retains the original dispatches, acceptance commands, failed experiments, controls,
-capacity holds and source-scoped checkpoints. Subsequent multitenant measurements belong in the <a href="../../30-design/tenancy/execution-log.html">execution log</a>. The <a href="../../00-overview/PROGRAMME-STATUS.html#the-three-horizons">programme status</a> links the current qualification sequence.</p>
+capacity holds and source-scoped checkpoints. Subsequent multitenant measurements belong in the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">execution log</a>. The <a href="../../00-overview/PROGRAMME-STATUS.html#the-three-horizons">programme status</a> links the current qualification sequence.</p>
 
 
 

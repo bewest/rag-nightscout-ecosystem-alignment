@@ -1103,10 +1103,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#candidate-2026-12-18" class="md-nav__link">
+  <a href="#candidate-2026-12-21" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Candidate, 2026-12-18
+        Candidate, 2026-12-21
       
     </span>
   </a>
@@ -2317,10 +2317,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#candidate-2026-12-18" class="md-nav__link">
+  <a href="#candidate-2026-12-21" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Candidate, 2026-12-18
+        Candidate, 2026-12-21
       
     </span>
   </a>
@@ -2345,10 +2345,117 @@
 
 
 <h1 id="cgm-remote-monitor-1600--contents">cgm-remote-monitor 16.0.0 — contents<a class="headerlink" href="#cgm-remote-monitor-1600--contents" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-18 at <code>59d20cad6</code>.</em></p>
+<p><em>Living document, last changed 2026-12-21 at <code>900598367</code>.</em></p>
 <p><a id="candidate"></a></p>
-<h2 id="candidate-2026-12-18">Candidate, 2026-12-18<a class="headerlink" href="#candidate-2026-12-18" title="Permanent link">&para;</a></h2>
-<p><strong>The candidate is now <code>official/dev</code> <code>8921ebaa2</code></strong> (<code>git rev-parse --short=9 official/dev</code>, 2026-12-18), the merge of</p>
+<h2 id="candidate-2026-12-21">Candidate, 2026-12-21<a class="headerlink" href="#candidate-2026-12-21" title="Permanent link">&para;</a></h2>
+<p><strong><code>official/dev</code> is <code>813db2c64</code></strong> (2026-12-21 17:37Z, the merge of <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9026">#9026</a>),
+the tenth first-parent merge after <code>87a0c701f</code> (<code>git log --first-parent 87a0c701f..official/dev</code>). Not frozen; merged is
+not released. CI passed on <code>647768306</code> and the extended workflow on <code>31b41e897</code>; on <code>813db2c64</code> CI was running when read
+(<a href="path-to-tag.html">path to the tag</a>, items 1, 2 and 4). Merges, PR numbers and heads from <code>gh pr view &lt;n&gt; --json
+mergeCommit,headRefOid,mergedAt</code> (reproduced); the "what" column is read from each PR's description, not run here.</p>
+<table>
+<thead>
+<tr>
+<th>PR</th>
+<th>merge</th>
+<th>merged (UTC)</th>
+<th>what</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#9018</td>
+<td><code>6ace5b038</code></td>
+<td>2026-12-19</td>
+<td>Multitenant: token exchange writes no secret-audit row; the connector pool decrypts a source's secrets when it builds the connector, not on every poll (the 24 h 3k soak wrote about 37,000 audit rows an hour)</td>
+</tr>
+<tr>
+<td>#9020</td>
+<td><code>6b49ae5f6</code></td>
+<td>2026-12-19</td>
+<td>Tests only: plugin tests read the clock per test, not at file load; a backend-selection environment leak between tests removed</td>
+</tr>
+<tr>
+<td>#9021</td>
+<td><code>4a9cfba1c</code></td>
+<td>2026-12-20</td>
+<td>API v1 entries: when a later entry in the same upload moves a reading by identifier, the reply names the right reading for the earlier slot. No register id; the PR reports both cases failing on <code>dev</code> <code>6b49ae5f6</code></td>
+</tr>
+<tr>
+<td>#9022</td>
+<td><code>c3fd9b556</code></td>
+<td>2026-12-20</td>
+<td>API v1 entries: with <code>WRITE_RESEND</code> set to acknowledge or refuse, a re-send in the same upload no longer overwrites the first reading. Default mode unchanged. No register id; reproduced on <code>6b49ae5f6</code> per the PR</td>
+</tr>
+<tr>
+<td>#9023</td>
+<td><code>0ef552007</code></td>
+<td>2026-12-20</td>
+<td>Reports: a day with 1,000 or more treatments is fetched again with room for 10,000, so older boluses and temporary basals are not dropped from totals; above 10,000 the report names the day and stops</td>
+</tr>
+<tr>
+<td>#9024</td>
+<td><code>7a2673ff0</code></td>
+<td>2026-12-20</td>
+<td>Day to Day and Week to Week: combo bolus totals integrate the extended rate over its duration instead of adding U and U/h (a 4 U bolus split over 30 minutes showed 6 U). Presentation only; IOB and dosing unchanged</td>
+</tr>
+<tr>
+<td>#9017</td>
+<td><code>3f5e0414b</code></td>
+<td>2026-12-20</td>
+<td>BF-275: API v1 treatment and activity times with Arabic-Indic or Persian digits and an explicit offset are accepted; <code>V1_LOCALIZED_TIMESTAMP_DIGITS=false</code> requires ASCII digits</td>
+</tr>
+<tr>
+<td>#9019</td>
+<td><code>31b41e897</code></td>
+<td>2026-12-20</td>
+<td>Operator documentation labels OIDC sign-in and the multitenant roles as beta (path-to-tag item 5b)</td>
+</tr>
+<tr>
+<td>#9025</td>
+<td><code>647768306</code></td>
+<td>2026-12-20</td>
+<td>Bridge-site jitter (BF-282) and nightscout-connect <code>0.1.1</code>; detail below</td>
+</tr>
+<tr>
+<td>#9026</td>
+<td><code>813db2c64</code></td>
+<td>2026-12-21</td>
+<td>Single sites may mount a stable per-site session signing key (<code>JWT_SIGNING_KEY_FILE</code>), so an image swap no longer ends browser sessions; a configured but unusable key stops startup. Browser renewals are coalesced, back off on temporary failures and stop retrying a refused session. Fixed <code>auth_event</code> log categories. Without the setting a site keeps its installation key, as before. 17 files, +492/−52; the PR reports 237 focused tests on Node 24 and MongoDB 8</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>#9025, merged 2026-12-20 (merge <code>647768306</code>, head <code>4aa4c6448</code>)</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Carries</td>
+<td><code>56fa2f696</code>: bridge sites honour <code>CONNECT_START_JITTER_MS</code> and <code>CONNECT_INTERVAL_JITTER_MS</code> (BF-282). <code>129a1c91c</code>: <code>nightscout-connect</code> pinned exactly <code>0.1.1</code> (<code>package.json</code> and two lockfile lines; integrity matches npm; the <code>axios</code> 1.20.0 override unchanged)</td>
+</tr>
+<tr>
+<td>nightscout-connect 0.1.1</td>
+<td>Published to npm 2026-12-20 with provenance, from <code>88787c3</code> (tag <code>v0.1.1</code>, <code>main</code>; nightscout-connect <a href="https://github.com/nightscout/nightscout-connect/pull/86">#86</a> and <a href="https://github.com/nightscout/nightscout-connect/pull/81">#81</a>). Dexcom Share stops after three refused sign-ins (BF-277); the Nightscout source keeps <code>API-SECRET</code> on its own origin (BF-278); request timeouts for Dexcom and the Nightscout source (BF-279); Glooko refuses a non-numeric offset (BF-280) and reads more than 4 recent CGM pages (<a href="https://github.com/nightscout/nightscout-connect/pull/84">#84</a> by l4zs, BF-281). The published tarball contains all four source changes (read by <code>grep</code>, not run)</td>
+</tr>
+<tr>
+<td>Measured (reproduced)</td>
+<td>On the branch with <code>official/dev</code> <code>31b41e897</code> merged: <code>npm test</code> 9747 passing, 0 failing, 1129 pending (MongoDB 8.0.40, Node 22.24.0); <code>npm run test:connect</code> 352/352; 12 Connect and bridge test files passing; <code>tests/bridge-connect-compat.test.js</code> fails 3 tests without <code>56fa2f696</code>. Connector suite at <code>f14f4a5</code>: 352/352</td>
+</tr>
+<tr>
+<td>Left</td>
+<td>The BF-278 advisory is drafted, not published. nightscout-connect <code>dev</code> still declares <code>0.1.1</code> (the 0.1.2 start PR is not opened), and npm's <code>next</code> tag still names <code>0.1.0-dev.3</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>official/dev</code> moved to <code>87a0c701f</code> on 2026-12-18</strong> with <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9016">#9016</a>:
+it removes the shared sign-in quota (part of #9013) and the shared alarm snoozes (#8501, with <code>ALARM_SNOOZE_SHARING</code>),
+and adds <code>TRUST_PROXY=private</code> and <code>TRUST_PROXY_CLIENT_HEADER</code>. CI passed on it (push run 50396237129 and #8824's
+checks, read-derived); image digests are in <a href="path-to-tag.html">path to the tag</a>, item 4. The text below describes <code>8921ebaa2</code>.</p>
+<p><strong>The candidate was <code>official/dev</code> <code>8921ebaa2</code></strong> (<code>git rev-parse --short=9 official/dev</code>, 2026-12-18), the merge of</p>
 <h1 id="8994-the-last-of-the-multitenant-series-8989-8991-8992-8993-8994-merged-as-one-github-stack-190237z-to">8994, the last of the multitenant series (#8989, #8991, #8992, #8993, #8994; merged as one GitHub stack, 19:02:37Z to<a class="headerlink" href="#8994-the-last-of-the-multitenant-series-8989-8991-8992-8993-8994-merged-as-one-github-stack-190237z-to" title="Permanent link">&para;</a></h1>
 <p>19:02:41Z; <a href="#merged-after-85ae1bf4d-the-multitenant-series-2026-12-18">section below</a>). Its tree <code>252f01a32</code> equals the
 tree of the tested #8994 head <code>bfbe811da</code>. Every figure in this section's table is a figure of the earlier single-tenant
@@ -2469,7 +2576,7 @@ recorded here yet.</p>
 <p><code>git diff --shortstat 87128c87e official/dev</code>: 1,199 files, +157,259/−1,870 (68 non-merge commits, 139 in all). The
 series is described by the <a href="../../docs/30-design/tenancy/cut-plan.html#the-series-as-opened-and-merged">cut plan</a>; each
 change a single site notices is in its <a href="../../docs/30-design/tenancy/cut-plan.html#6-changes-a-single-site-notices">section 6</a>
-and goes into the release notes. Multitenant roles are described as alpha/beta (<a href="decisions.html">decision</a>); migrations are
+and goes into the release notes. Multitenant roles are described as beta (<a href="decisions.html">decision</a>); migrations are
 forward-only from this release (C3(7)). The tested trees: #8994's head <code>fca0d0f1a</code> ran <code>test:all</code> exit 0 and a kind C5(1)
 shake-out, <code>bfbe811da</code> is the head merged (execution log rows of 2026-12-18; the equivalence of the series to the pile,
 <code>HANDOFF-EQUIVALENCE-20261217.md</code>, local). Register ids carried: BF-262 (<code>merged</code>; <code>5a57584e4</code> is in <code>8921ebaa2</code> and in no
@@ -3108,7 +3215,7 @@ eventual integrated tree and a maintainer decision to stage and tag it.</p>
 </table>
 <p><strong>Multitenant updates moved, 2026-11-17.</strong> 16.0.0 ships multitenant roles (alpha/beta) since 2026-12-18
 (<a href="decisions.html">decisions</a>); the multitenant update tables that were here now live in the
-<a href="../../docs/30-design/tenancy/execution-log.html">multitenant execution log</a>, unchanged.
+<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">multitenant execution log</a>, unchanged.
 Append new multitenant updates there, not here.</p>
 <p>See the <a href="../../docs/10-domain/nightscout-v16-ecosystem-deep-dive.html">current ecosystem/acceptance record</a>,
 <a href="release-notes.html">draft release notes</a> and <a href="testing-notes.html">cohort collection guide</a>.
@@ -3237,7 +3344,7 @@ a formal named-RC announcement is not yet issued.</p>
 </tr>
 <tr>
 <td>Connector pin</td>
-<td><code>nightscout-connect</code> exactly <code>0.1.0</code>, as in 15.0.9 (<code>git show official/dev:package.json</code>)</td>
+<td><code>nightscout-connect</code> exactly <code>0.1.1</code> since #9025 (2026-12-20); 15.0.9 pins <code>0.1.0</code> (<code>git show official/dev:package.json</code>)</td>
 </tr>
 <tr>
 <td>MongoDB</td>
@@ -5014,6 +5121,28 @@ to <code>93f152bd</code> (17:44:48Z, #8834). <code>dev</code>'s Docker image was
 <p>error about the <code>axios</code> override on <code>master</code>, and that nine COB, IAGE and SAGE tests fail in the
 Europe/London DST fall-back hour and pass in UTC; neither was measured here.</p>
 <h2 id="testing-so-far">Testing so far<a class="headerlink" href="#testing-so-far" title="Permanent link">&para;</a></h2>
+<h3 id="update-2026-12-18">Update, 2026-12-18<a class="headerlink" href="#update-2026-12-18" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Candidate</th>
+<th>Result</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>8921ebaa2</code></td>
+<td>BF-275 reproduced on Android API 33 and through treatment PUT and activity POST on private MongoDB 7.0.50.</td>
+<td>Lane detail <code>/mnt/data/nightscout-workspace/artifacts/handoffs/HANDOFF-BF275-ANDROID-20261218.md</code> (local)</td>
+</tr>
+<tr>
+<td><code>f543cf857</code> (local BF-275 branch)</td>
+<td>Independent private MongoDB 7.0.50 replay passed 23 checks with the default and 23 with the opt-out. The default stores Arabic-Indic and Persian samples at the original instant. Both settings refuse missing and invalid offsets. The full suite on private MongoDB 8.0.40 reported 9,742 passing and 1,128 pending. PR preflight passed.</td>
+<td><code>/mnt/data/nightscout-workspace/artifacts/bf275-delivery/acceptance.md</code>, <code>full-mongo.log</code> and <code>prcheck.log</code> in the same directory (local)</td>
+</tr>
+</tbody>
+</table>
 <p>The runs are in the
 <a href="../../docs/30-design/remedial/rc-16.0.0-integration-record.html">16.0.0 integration record</a>, the same
 place and form as the <a href="../../docs/30-design/remedial/rc-15.0.9-integration-record.html">15.0.9 integration record</a>.
@@ -5021,7 +5150,7 @@ No verification record is captured yet: <code>verification-record.{json,md}</cod
 <code>tools/queue/verification-record.py</code> once, at release time, from the state being cut
 (<a href="../VERIFICATION-RECORDS.html">VERIFICATION-RECORDS.md</a>), and is never hand-written, so this directory
 has none until then. The items it is captured over are listed in
-<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/ba4ff14a1dab4addedd9797f84413a4f072498e3/releases/cgm-remote-monitor-16.0.0/verification-selection.txt">verification-selection.txt</a> (98 queue ids on 2026-10-31, 90 on 2026-10-30; 65 at the
+<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/0a367083770de74585973a511873b9cb8b044689/releases/cgm-remote-monitor-16.0.0/verification-selection.txt">verification-selection.txt</a> (98 queue ids on 2026-10-31, 90 on 2026-10-30; 65 at the
 2026-10-27 dry run: every item this file or <a href="decisions.html">decisions.md</a> names, and the release items), with
 the capture command. The 25 added on 2026-10-30 are the items named since the dry run, fourteen of them from
 the 2026-10-27 and 2026-10-28 merges.</p>

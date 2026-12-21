@@ -3013,8 +3013,6 @@
       
         
       
-        
-      
     
     
     
@@ -5086,9 +5084,10 @@
 
 
 <h1 id="trust_proxy-deployment-matrix"><code>TRUST_PROXY</code> deployment matrix<a class="headerlink" href="#trust_proxy-deployment-matrix" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-18 at <code>ba4ff14a1</code>.</em></p>
-<p><em>Contributor-facing reference. Current state as of 2026-12-18. Code anchor: cgm-remote-monitor
-<code>1446117de</code> on <code>claude/one-process-per-site-20261218</code> (PR #9016); files <code>lib/server/client-ip.js</code>,
+<p><em>Living document, last changed 2026-12-21 at <code>0a3670837</code>.</em></p>
+<p><em>Contributor-facing reference. Current state as of 2026-12-21. Code anchor: cgm-remote-monitor dev
+<code>813db2c64</code> (#9016 merged as <code>87a0c701f</code>), plus <code>434237e4c</code> on <code>claude/client-header-followup-20261221</code>
+(not pushed); files <code>lib/server/client-ip.js</code>,
 <code>lib/authorization/delaylist.js</code>, <code>lib/server/serve/peer-trust.js</code>, <code>lib/server/tenant-app/environment.js</code>.</em></p>
 <p><strong>Status.</strong></p>
 <table>
@@ -5105,11 +5104,15 @@
 </tr>
 <tr>
 <td><code>TRUST_PROXY=private</code>, <code>TRUST_PROXY_CLIENT_HEADER</code>, the unset-mode observation notice, link-local and CGNAT in <code>private</code></td>
-<td><strong>fixed</strong> on #9016's branch for 16.0.0; not merged</td>
+<td><strong>merged</strong> in <code>dev</code> for 16.0.0 (#9016, 2026-12-18)</td>
 </tr>
 <tr>
-<td>Unset as the default</td>
-<td>stays the default in 16.0.0; <code>private</code> is the candidate default for a later major release, with a <code>legacy</code> escape hatch</td>
+<td><code>TRUST_PROXY=legacy</code> (the unset rule chosen explicitly, no notice; refused by multitenant roles), the private-peer notice announcing the change, the startup line naming the header only when it is read</td>
+<td><strong>fixed</strong> on <code>claude/client-header-followup-20261221</code> for 16.0.0; not pushed</td>
+</tr>
+<tr>
+<td>The default with <code>TRUST_PROXY</code> unset</td>
+<td><strong>Decided</strong> (maintainer, 2026-12-21): unset keeps the legacy rule in 16.0.0. In the release after 16.0.0, a request whose peer is in the <code>private</code> ranges resolves as <code>private</code> does; a request from any other peer keeps the legacy rule; https detection is unchanged. <code>legacy</code> keeps today's rule for every peer. Not yet built. Before it ships: a one-request probe on Heroku, Render, Railway, Fly, Azure and Cloud Run, recording the peer address and forwarded headers</td>
 </tr>
 </tbody>
 </table>
@@ -5195,7 +5198,7 @@ every earlier release, including https detection behind any proxy.</p>
 <p>"Peer" is the address of the TCP connection Nightscout accepted; "chain" is the <code>X-Forwarded-For</code> list, left
 to right. One policy, compiled from <code>TRUST_PROXY</code> in <code>client-ip.js</code>, serves every consumer: Express (<code>trust
 proxy</code>: https detection, hostname), authorization, API v3, the alarm, storage and main sockets, notifications
-and the status rate limit. Values are case-insensitive for <code>true</code> and <code>private</code>.</p>
+and the status rate limit. Values are case-insensitive for <code>true</code>, <code>private</code> and <code>legacy</code>.</p>
 <table>
 <thead>
 <tr>
@@ -5211,6 +5214,12 @@ and the status rate limit. Values are case-insensitive for <code>true</code> and
 <td>From forwarding headers any caller can set, by the <code>forwarded-for</code> package as on every earlier release: <code>Fastly-Client-IP</code>, <code>X-Forwarded-For</code>, <code>Z-Forwarded-For</code>, <code>Forwarded</code> (bare address), <code>X-Real-IP</code>; first family present wins, its first entry is the client</td>
 <td>from any peer</td>
 <td>warning: <code>SECURITY: TRUST_PROXY is not set. Forwarded client addresses are unverified. …</code>; plus the observation notice below</td>
+</tr>
+<tr>
+<td><code>legacy</code> (on the follow-up branch for 16.0.0)</td>
+<td>As unset, for every peer, including after the default changes</td>
+<td>as unset</td>
+<td>warning: <code>SECURITY: TRUST_PROXY=legacy keeps the rule used when TRUST_PROXY is unset. …</code>; no later notices. Multitenant roles refuse it</td>
 </tr>
 <tr>
 <td><code>false</code></td>
@@ -5244,7 +5253,7 @@ and the status rate limit. Values are case-insensitive for <code>true</code> and
 </tr>
 <tr>
 <td>anything else: <code>0</code>, negative, fraction, a hop count mixed with addresses or with <code>private</code>, <code>loopback</code>/<code>linklocal</code>/<code>uniquelocal</code>, <code>internal</code>, a malformed entry</td>
-<td>Nightscout does not start: <code>TRUST_PROXY must be false, true, a whole number of proxy hops (1 or more), or a comma-separated list of proxy IP addresses or CIDRs, which may include private</code>, plus the specific problem</td>
+<td>Nightscout does not start: <code>TRUST_PROXY must be false, true, legacy, a whole number of proxy hops (1 or more), or a comma-separated list of proxy IP addresses or CIDRs, which may include private</code>, plus the specific problem</td>
 <td>—</td>
 <td>—</td>
 </tr>

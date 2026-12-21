@@ -3067,8 +3067,6 @@
       
         
       
-        
-      
     
     
     
@@ -3418,34 +3416,6 @@
     
   
     Evaluator scaling options
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="execution-log-2026-11-03-to-2026-11-13.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Multitenant execution log, 2026-11-03 to 2026-11-13 (archived)
   
 
     
@@ -6586,7 +6556,7 @@ Five operational audit tables plus owner settings history occupied <strong>557,0
 days</strong> in the 100-tenant census (reproduced, retained <code>pg-bytes-20261123/out/*02-seeded.sizes.tsv</code>).
 These records cover settings, credentials, policy and lifecycle events. The forecast includes their measured
 footprint. Removing a hypothetical clinical audit log supplies no further reduction.</p>
-<p>The <a href="../../30-design/tenancy/execution-log.html#candidate-5-qualification-and-nominal-discovery">candidate 5 join</a> took the treatment tie-order correction independently of the typed layout. <strong>Reproduced on the held typed branch:</strong> default resends and deep ISO lookups regressed against JSONB. A sparse lookup prototype improved the tested queries. Its product qualification and a matched 1k evaluator CPU comparison remain open. Retained evidence <code>../../30-design/tenancy/HANDOFF-stage1-open-gates-20261124.md</code>.</p>
+<p>The <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#candidate-5-qualification-and-nominal-discovery">candidate 5 join</a> took the treatment tie-order correction independently of the typed layout. <strong>Reproduced on the held typed branch:</strong> default resends and deep ISO lookups regressed against JSONB. A sparse lookup prototype improved the tested queries. Its product qualification and a matched 1k evaluator CPU comparison remain open. Retained evidence <code>../../30-design/tenancy/HANDOFF-stage1-open-gates-20261124.md</code>.</p>
 <p>The original two-stage proposal priced:</p>
 <ol>
 <li><strong>Typed columns for entries and treatments</strong>, with the fields that are not typed kept in a small remainder document.</li>

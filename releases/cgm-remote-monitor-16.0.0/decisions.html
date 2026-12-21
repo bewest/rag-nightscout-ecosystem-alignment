@@ -2278,7 +2278,7 @@
 
 
 <h1 id="cgm-remote-monitor-1600--decisions">cgm-remote-monitor 16.0.0 — decisions<a class="headerlink" href="#cgm-remote-monitor-1600--decisions" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-18 at <code>c4e52baa7</code>.</em></p>
+<p><em>Living document, last changed 2026-12-21 at <code>0a3670837</code>.</em></p>
 <p><em>Contributor-facing record of maintainer decisions. Dates and tested trees in the
 tables identify the evidence available when each decision was taken. Current candidate
 scope, staging and remaining acceptance are in <a href="contents.html#candidate">contents</a>.
@@ -2300,6 +2300,15 @@ on the multitenant API) is addressed after the release. Release notes describe t
 and list each change a single site notices (<a href="../../docs/30-design/tenancy/cut-plan.html#6-changes-a-single-site-notices">cut plan §6</a>).
 Merging moves the candidate: path-to-tag items 1, 4 and 5 run again on the merged tree. The maintainers' private
 release plan (§3, §4) still places PR-D and multitenant later until it is updated.</p>
+<p><strong>OIDC sign-in and the multitenant roles are beta, 2026-12-18 (maintainer).</strong> 16.0.0 includes both for preview and
+feedback, and to gain confidence in the refactored code. Release notes and operator docs call both beta; this replaces
+the "alpha/beta" wording above. Both stay off unless an operator turns them on. The refactored shared code (write
+paths, storage seam, settings parser) runs on every site and is not beta-gated, so single-site acceptance covers it
+(<a href="path-to-tag.html">path to the tag</a>).</p>
+<p><strong>#9012, #9014 and #9015 wait for 16.0.x, 2026-12-18 (maintainer).</strong> They add new behaviour and complexity during the
+freeze. <a href="path-to-tag.html#held-for-160x-9012-9014-and-9015">What is worth returning to</a>. Record-keeping does not block the
+tag; the <a href="path-to-tag.html#critical-path-required-before-the-tag">critical path</a> checks do.</p>
+<p><strong>Localized xDrip+ timestamps, 2026-12-18 (maintainer).</strong> BF-275 belongs in 16.0.0. The Android reproduction qualifies the earlier client-compatibility finding above. API v1 treatment and activity writes translate Arabic-Indic and Persian digits in <code>created_at</code> before validating the explicit offset. <code>V1_LOCALIZED_TIMESTAMP_DIGITS=false</code> opts out deployment-wide. The upstream xDrip+ change uses ASCII digits for the ISO wire timestamp. See <a href="contents.html#testing-so-far">candidate testing</a>.</p>
 <p><strong>Maintainer decision, November 2: #8829 is not a release blocker</strong>; it works
 in many DIY and production/service environments and neither maintainer
 reproduced the reported failure. Keep the environment-specific report open as
@@ -2909,6 +2918,12 @@ decision and the entry checks above.</p>
 <td>AndyLow91, 2026-10-25 (#8836)</td>
 <td>—</td>
 <td>on <code>dev</code> since <code>5de8505d</code></td>
+</tr>
+<tr>
+<td><strong><code>TRUST_PROXY</code> unset keeps the legacy rule in 16.0.0; the release after 16.0.0 makes <code>private</code>'s answer the default for requests from private peers.</strong> Requests from a peer on loopback, a private network, link-local or CGNAT will resolve as <code>TRUST_PROXY=private</code> does; requests from any other peer keep the legacy rule; https detection is unchanged. 16.0.0 ships <code>TRUST_PROXY=legacy</code> (the unset rule chosen explicitly) and a private-peer notice announcing the change, so operators can prepare. Per request rather than for every request, because <code>private</code> alone collapses every client to the proxy's address behind a public proxy (reproduced) and may redirect in a loop behind a public TLS-terminating proxy (read-derived)</td>
+<td>maintainer, 2026-12-21</td>
+<td>—</td>
+<td><code>legacy</code> and the announcement are fixed on <code>claude/client-header-followup-20261221</code> (<code>434237e4c</code>, on dev <code>813db2c64</code>; not pushed). The per-request default is not built. Rationale and platform table: <a href="../../docs/30-design/remedial/trust-proxy-deployment-matrix.html">deployment matrix</a></td>
 </tr>
 <tr>
 <td><strong>The <code>node-forge</code> advisory stays open</strong>: <code>@parse/node-apn</code> requires <code>node-forge</code> 1.4.0, which has no patched release for GHSA-86w9-cpqp-85rv; APNs is not replaced, and the PR claims no zero-advisory <code>npm audit</code></td>

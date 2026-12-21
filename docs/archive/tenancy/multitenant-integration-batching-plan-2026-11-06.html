@@ -3067,8 +3067,6 @@
       
         
       
-        
-      
     
     
     
@@ -3418,34 +3416,6 @@
     
   
     Evaluator scaling options
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="execution-log-2026-11-03-to-2026-11-13.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Multitenant execution log, 2026-11-03 to 2026-11-13 (archived)
   
 
     
@@ -6241,7 +6211,7 @@
 <p>Record as of 2026-11-06. A point-in-time document; it is not kept up to date.</p>
 </div>
 <p><em>Contributor-facing historical plan. Adopted 2026-11-06 and refreshed 2026-11-15. It records how the November A/B/C batches were joined and which evidence each milestone required. The <a href="multitenant-integration-batching-journal-2026-11-06.html">batching journal</a> retains the original dispatch and captured results.</em></p>
-<p>For current work, start at <a href="../../00-overview/PROGRAMME-STATUS.html#the-three-horizons">programme status</a>. <a href="../../30-design/tenancy/contracts.html#c7-round-process">C7</a> governs integration and testing, including targeted effect tests, controls for new kept gates and one full campaign on the freeze. The <a href="../../30-design/tenancy/execution-log.html">execution log</a> records round-specific rulings and results, the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/ba4ff14a1dab4addedd9797f84413a4f072498e3/queue/work-queue.yaml">queue</a> owns work-item claims and the <a href="multitenant-delivery-roadmap-2026-12-18.html#milestones-and-continuous-integration">roadmap</a> owns promotion criteria. The procedures and assignments below describe the November batches.</p>
+<p>For current work, start at <a href="../../00-overview/PROGRAMME-STATUS.html#the-three-horizons">programme status</a>. <a href="../../30-design/tenancy/contracts.html#c7-round-process">C7</a> governs integration and testing, including targeted effect tests, controls for new kept gates and one full campaign on the freeze. The <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">execution log</a> records round-specific rulings and results, the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/0a367083770de74585973a511873b9cb8b044689/queue/work-queue.yaml">queue</a> owns work-item claims and the <a href="multitenant-delivery-roadmap-2026-12-18.html#milestones-and-continuous-integration">roadmap</a> owns promotion criteria. The procedures and assignments below describe the November batches.</p>
 <h2 id="completion-focused-coordination">Completion-focused coordination<a class="headerlink" href="#completion-focused-coordination" title="Permanent link">&para;</a></h2>
 <p><strong>Maintainer direction, 2026-11-06:</strong> organize lanes around complete capabilities
 and adopted milestone criteria. A helper, fixture repair or individual control
@@ -6372,7 +6342,7 @@ and ownership. Their results informed the November schedule below.</p>
 <tbody>
 <tr>
 <td><strong>A — data, control and clients (M0–M4)</strong></td>
-<td><a href="../../30-design/remedial/rc-16.0.0-integration-record.html#r72---admitted-entries-and-owner-configuration-completion-batch-2026-11-06">R72</a> retains M0 and promotes M1/M2, then M3/M4, at the adopted bounded scope. The later <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/ba4ff14a1dab4addedd9797f84413a4f072498e3/reports/tenancy/operation-window-acceptance-2026-11-07/ed2-clients-accepted.json">pinned-client campaign</a> belongs to its own source/instrument.</td>
+<td><a href="../../30-design/remedial/rc-16.0.0-integration-record.html#r72---admitted-entries-and-owner-configuration-completion-batch-2026-11-06">R72</a> retains M0 and promotes M1/M2, then M3/M4, at the adopted bounded scope. The later <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/0a367083770de74585973a511873b9cb8b044689/reports/tenancy/operation-window-acceptance-2026-11-07/ed2-clients-accepted.json">pinned-client campaign</a> belongs to its own source/instrument.</td>
 <td>Preserve legacy root/subject behavior and supported PG differences. Android emulator and measured operating limits remain C; no all-client claim. A's closed criteria are not new prerequisites to re-run for the documentation refresh.</td>
 </tr>
 <tr>
@@ -6403,7 +6373,7 @@ and ownership. Their results informed the November schedule below.</p>
 <tr>
 <td><strong>M6d — connector sync</strong></td>
 <td><a href="../../../reports/tenancy/connector-sync-2026-11-10/index.html">MT-CONNECTOR-SYNC lab</a>.</td>
-<td>For the later synthetic live and backfill measurements and their limits, see the <a href="../../30-design/tenancy/execution-log.html#candidate-5-qualification-and-nominal-discovery">candidate 5 connector result</a>. Production ingress and credential lifecycle need evidence on the selected deployment.</td>
+<td>For the later synthetic live and backfill measurements and their limits, see the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#candidate-5-qualification-and-nominal-discovery">candidate 5 connector result</a>. Production ingress and credential lifecycle need evidence on the selected deployment.</td>
 </tr>
 <tr>
 <td><strong>M7 — production readiness</strong></td>
@@ -6449,7 +6419,7 @@ head, requires a clean tree and removes its containers
 (<a href="../../30-design/tenancy/multitenancy-decisions.html#plan-restructuring-and-process-simplification-2026-11-09">decision</a>);
 the earlier grant/reservation ceremony is retired.</p>
 <p>Local evolving handoffs live in <code>/mnt/data/nightscout-workspace/artifacts/handoffs/</code>.
-The <a href="../../30-design/tenancy/execution-log.html">execution log</a> records subsequent rounds. The
+The <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">execution log</a> records subsequent rounds. The
 <a href="multitenant-integration-batching-journal-2026-11-06.html#6-lane-ownership-and-coordination">archived lane roster</a>
 retains earlier responsibilities and traps. Never take an old “active” label as
 a present assignment. Preserve peer drafts and existing worktrees; inspect the
@@ -6462,7 +6432,7 @@ provider selection or operator admission. The full captured predecessor at
 alignment <code>8792fc7a3d62f59629ed94bac168dcad5d9aa3c7</code> is retained in the
 <a href="multitenant-integration-batching-journal-2026-11-06.html">batching journal</a>,
 including its unique measurements, failed predictions and historical assignments.
-Git retains intermediate revisions. Record subsequent multitenant acceptance in the <a href="../../30-design/tenancy/execution-log.html">execution log</a> with its candidate and evidence.</p>
+Git retains intermediate revisions. Record subsequent multitenant acceptance in the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">execution log</a> with its candidate and evidence.</p>
 
 
 

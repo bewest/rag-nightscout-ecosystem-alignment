@@ -3067,8 +3067,6 @@
       
         
       
-        
-      
     
     
     
@@ -3418,34 +3416,6 @@
     
   
     Evaluator scaling options
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="execution-log-2026-11-03-to-2026-11-13.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Multitenant execution log, 2026-11-03 to 2026-11-13 (archived)
   
 
     
@@ -6284,7 +6254,7 @@
 <td><a id="evaluator-platform-restart"></a><em>Superseded with pgstream retirement by <a href="../../30-design/tenancy/multitenancy-decisions.html#writer-driven-transport-direction">writer-driven transport</a>.</em> <strong>Separate pgstream restart custody from evaluator process lifetime. Assess pgstream as a separately restarted service that delivers to the evaluator receiver; a pgstream restart does not by itself require evaluator exit.</strong></td>
 <td>maintainer, 2026-11-15 clarification; recovery lane owns topology and protocol assessment</td>
 <td><a href="#pgstream-operating-constraints">pgstream operating constraints</a>, multitenant recovery</td>
-<td>Platform-managed pgstream and the evaluator private receiver are implemented on local branches. Separately attributed restart, durable catch-up, missing-slot refusal and schema/receipt recovery evidence is linked from <a href="../../30-design/tenancy/execution-log.html">the execution log</a>; final candidate and capacity acceptance remain separate. Existing trust conventions, one intake owner, current authority, ownership/restore fences, due work and per-tenant isolation remain mandatory. Overload alone is not a confirmed stall. Current custody: <code>externals/work/HANDOFF-switch-over-finish-2026-11-15.md</code>.</td>
+<td>Platform-managed pgstream and the evaluator private receiver are implemented on local branches. Separately attributed restart, durable catch-up, missing-slot refusal and schema/receipt recovery evidence is linked from <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">the execution log</a>; final candidate and capacity acceptance remain separate. Existing trust conventions, one intake owner, current authority, ownership/restore fences, due work and per-tenant isolation remain mandatory. Overload alone is not a confirmed stall. Current custody: <code>externals/work/HANDOFF-switch-over-finish-2026-11-15.md</code>.</td>
 </tr>
 <tr>
 <td><a id="single-host-streaming-first"></a><strong>Qualify a simple single-host evaluator/realtime baseline first and explore 10,000 synthetic tenants using existing Unix-domain-socket interfaces where supported. Kubernetes, multihost operating models and selected-v2/desired-N/HOLD/platform-recommission expansion continue as parallel research; they are not prerequisites to supported baseline testing or qualification.</strong></td>

@@ -2429,7 +2429,7 @@
 
 
 <h1 id="working-in-this-repository-the-contract-for-any-agent">Working in this repository: the contract for any agent<a class="headerlink" href="#working-in-this-repository-the-contract-for-any-agent" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-18 at <code>59d20cad6</code>.</em></p>
+<p><em>Living document, last changed 2026-12-21 at <code>121f348a5</code>.</em></p>
 <p><em>Contributor-facing operating contract for coding agents (Copilot, Claude Code, Codex, Cursor, local
 models). It holds only repository facts an agent cannot infer and corrections to failures that
 recurred. Everything else is left to the agent's judgement and to the gates. Living document,
@@ -2485,7 +2485,7 @@ harnesses</strong>. The shipping applications live in <code>externals/</code> (g
 </tr>
 <tr>
 <td>multitenant decisions and progress</td>
-<td>the <a href="docs/30-design/tenancy/contracts.html">component contracts</a> (cite contract and clause; read only the ones your brief names), then the <a href="docs/30-design/tenancy/decisions-in-force.html">decisions in force</a> for anything a contract does not cover, then <code>multitenancy-decisions.md</code> (history) and the dated <code>execution-log.md</code> in <code>docs/30-design/tenancy/</code>; 16.0.0 ships multitenant roles (alpha/beta), so release-facing multitenant items (contents, decisions, notes, path to the tag) go in <code>releases/cgm-remote-monitor-16.0.0/</code>; design, contracts and progress stay in <code>docs/30-design/tenancy/</code></td>
+<td>the <a href="docs/30-design/tenancy/contracts.html">component contracts</a> (cite contract and clause; read only the ones your brief names), then the <a href="docs/30-design/tenancy/decisions-in-force.html">decisions in force</a> for anything a contract does not cover, then <code>multitenancy-decisions.md</code> (history); 16.0.0 ships multitenant roles (beta), so release-facing multitenant items (contents, decisions, notes, path to the tag) go in <code>releases/cgm-remote-monitor-16.0.0/</code>; design, contracts and progress stay in <code>docs/30-design/tenancy/</code></td>
 </tr>
 <tr>
 <td>document conventions</td>
@@ -2495,7 +2495,9 @@ harnesses</strong>. The shipping applications live in <code>externals/</code> (g
 </table>
 <p>Correct a fact where it lives and link to it; a restated fact goes stale. Record a new decision only
 when it changes what an agent or operator does, and mark any row it replaces as superseded in the
-same edit. <code>progress.md</code> is the research journal only.</p>
+same edit. A finding (a measurement, an observation, a coordinator's call for one round) is recorded
+as a finding with the conditions it was measured under; it becomes a rule only when the maintainer
+decides it does. <code>progress.md</code> is the research journal only.</p>
 <h2 id="3-measurement-rules">3. Measurement rules<a class="headerlink" href="#3-measurement-rules" title="Permanent link">&para;</a></h2>
 <p>Each was earned by a defect that reached a document. They govern <strong>claims written into records</strong>
 (register, queue, release and tenancy records, reviewer packets), not every tool step. Add machinery
@@ -2542,7 +2544,9 @@ invariant an agent writes stays <em>proposed</em> until the maintainer ratifies 
   open files") and every later failure is the environment's.</li>
 </ul>
 <p><strong>Storage on this workstation:</strong> new worktrees, run outputs and lane handoffs go on
-<code>/mnt/data/nightscout-workspace</code>, laid out by its <code>WORKSPACE-LAYOUT.txt</code>. If it is not mounted,
+<code>/mnt/data/nightscout-workspace</code>, laid out by its <code>WORKSPACE-LAYOUT.txt</code>. Ephemeral work goes in
+its <code>scratch/&lt;lane&gt;/</code> (anyone may remove it once the lane closes); untracked work that should
+last, such as execution logs, goes in its <code>logs/&lt;area&gt;/</code>. If it is not mounted,
 stop and report it. Live runs, fixtures and existing evidence stay where they are. An alignment
 worktree has no <code>externals/</code>; link the main checkout's <code>externals/work</code> into it if a gate needs it.
 Docker data and kind volumes live on the system disk <code>/</code>, not <code>/mnt/data</code>: check <code>df -h /</code> as well
@@ -2580,6 +2584,11 @@ scratch data directories, worktrees) and records in its handoff what it kept and
 preferably one file per lane updated in place, linked from the record. The <code>session-handoff</code> skill
 has the template. Anything another agent must know goes into these files, never only into one
 tool's memory.</p>
+<p>Execution logs are for agents and stay out of Git (decided 2026-12-18). Append run-by-run detail to
+<code>/mnt/data/nightscout-workspace/logs/&lt;area&gt;/execution-log.md</code> (multitenant: <code>logs/tenancy/</code>). A
+result a durable document needs is written into that document, with its conditions, never linked to
+a log entry. The tenancy log was tracked until 2026-12-21; older links point to its last tracked
+version, alignment <code>1a3e8fdf12</code>.</p>
 <h2 id="6-before-saying-done">6. Before saying "done"<a class="headerlink" href="#6-before-saying-done" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>make<span class="w"> </span>queue-validate<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>make<span class="w"> </span>queue<span class="w">      </span><span class="c1"># after any manifest edit</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>make<span class="w"> </span>queue-check<span class="w">                       </span><span class="c1"># coverage, generated views, links (CI runs this)</span>
