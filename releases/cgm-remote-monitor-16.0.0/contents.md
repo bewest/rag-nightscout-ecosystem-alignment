@@ -212,7 +212,8 @@ AndyLow91's per-fix ports and were closed for them; [#8943](https://github.com/n
 
 **Open for 16.0.0 review:** none (read 2026-12-16 with `gh pr list`); [#8979](https://github.com/nightscout/cgm-remote-monitor/pull/8979) is outside 16.0.0 review. Staging [#8824](https://github.com/nightscout/cgm-remote-monitor/pull/8824) still targets `master`. Follow-ups from the #8969 review, not filed as PRs: the #8947 comment overstates retry stability; #8939 should fall back to `mills` when `created_at` is missing; #8940's loop for ids that are not strings is probably unused; #8941 does not announce rows committed before an identifier-race retry; BF-248's group larger than a page.
 
-**Disclosure.** The advisories behind BF-250 to BF-254, BF-258, BF-259, BF-260, BF-72 and BF-161 stay
+**Disclosure.** The advisories behind BF-250 to BF-254, BF-258, BF-259, BF-260, BF-72, BF-161, BF-191 and
+BF-283 to BF-294 stay
 unpublished until a release ships the fixes; these records describe mechanism only.
 
 <a id="closing-candidate-2026-11-24"></a>

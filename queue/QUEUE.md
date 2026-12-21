@@ -31,23 +31,23 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 
 | | count |
 |---|---|
-| items | 476 |
+| items | 480 |
 | runnable gates | 485 |
-| explicit `no-gate:` markers | 467 |
+| explicit `no-gate:` markers | 471 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 467 of the 952 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 471 of the 956 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
 | state | n | ids |
 |---|---|---|
 | `not-started` | 95 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-274, BFQ-276, BFQ-265, BFQ-266, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273 |
-| `in-progress` | 13 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263 |
+| `in-progress` | 16 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263, BFQ-285, BFQ-286, BFQ-289 |
 | `gate-not-met` | 3 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR |
 | `ready-to-push` | 1 | WS-LAB |
 | `blocked` | 9 | T31-REM, T33-REM, A7A-GATE, ID-VALIDATE, ID-V1-LOOKUP, BFQ-52, BFQ-66, BFQ-154, BFQ-164 |
 | `in-flight-upstream` | 1 | LOOP-UPSTREAM-CARB-EDIT |
-| `merged-upstream` | 108 | BFQ-177, RT-D3-SUITE, RT-REBASE, RT-TEST-TIERS, RT-CI-DIAGONAL, RT-CI-WEBKIT-REPORTS, RT-CI-FLAKES-8DBB60C2, RT-BOOT-INDEX-AWAIT, RT-CONNECT-TEARDOWN, RT-1, RT-2, RT-3, RT-5, ID-SIMPLE-MATCH, BFQ-09, WRITE-CONTRACT, ARCH-8854, WC-STEP-PATCH, ID-FIRST-MATCH, BFQ-72, BFQ-46, BFQ-92, BFQ-93, BFQ-158, RT-CONNECT-PIN-CUTS, RT-NODE-FLOOR-TESTED, BFQ-137, BFQ-145, RT-PR-8730, BFQ-152, BFQ-156, BFQ-157, BFQ-159, BFQ-160, BFQ-161, BFQ-163, BFQ-165, BFQ-166, BFQ-167, BFQ-169, BFQ-170, BFQ-172, BFQ-173, BFQ-174, BFQ-176, BFQ-179, BFQ-180, BFQ-182, BFQ-183, BFQ-185, BFQ-186, BFQ-190, BFQ-201, BFQ-202, BFQ-203, BFQ-204, BFQ-205, BFQ-206, BFQ-207, BFQ-209, BFQ-211, BFQ-213, BFQ-214, BFQ-217, BFQ-223, BFQ-224, BFQ-225, BFQ-226, BFQ-219, BFQ-220, BFQ-221, BFQ-222, BFQ-192, BFQ-193, BFQ-194, BFQ-200, BFQ-195, MOD-WRITE-VALIDATION, ST-FILTER-READS, ST-WRITES, ST-COUNT-ONEPATH, PLAT-ENTRY, PLAT-SERVE, DEV-LINT-OVERLAY-REGEX, UI-DRAWER-RESIZE, UI-STALE-SECRET-HASH, BFQ-227, RT-CI-FIXTURES-8896, BFQ-241, BFQ-242, BFQ-243, BFQ-244, BFQ-245, BFQ-246, BFQ-248, BFQ-247, ADV-SOCKET-READONLY, ADV-STATUS-SECRETS, ADV-SOCKET-AUTHORITY, ADV-DDATA-SCOPE, ADV-PUSHOVER-LOGS, BFQ-258, BFQ-259, BFQ-260, BFQ-261, BFQ-262, PR-MT-DELIVERY, BFQ-275 |
+| `merged-upstream` | 109 | BFQ-177, RT-D3-SUITE, RT-REBASE, RT-TEST-TIERS, RT-CI-DIAGONAL, RT-CI-WEBKIT-REPORTS, RT-CI-FLAKES-8DBB60C2, RT-BOOT-INDEX-AWAIT, RT-CONNECT-TEARDOWN, RT-1, RT-2, RT-3, RT-5, ID-SIMPLE-MATCH, BFQ-09, WRITE-CONTRACT, ARCH-8854, WC-STEP-PATCH, ID-FIRST-MATCH, BFQ-72, BFQ-46, BFQ-92, BFQ-93, BFQ-158, RT-CONNECT-PIN-CUTS, RT-NODE-FLOOR-TESTED, BFQ-137, BFQ-145, RT-PR-8730, BFQ-152, BFQ-156, BFQ-157, BFQ-159, BFQ-160, BFQ-161, BFQ-163, BFQ-165, BFQ-166, BFQ-167, BFQ-169, BFQ-170, BFQ-172, BFQ-173, BFQ-174, BFQ-176, BFQ-179, BFQ-180, BFQ-182, BFQ-183, BFQ-185, BFQ-186, BFQ-190, BFQ-201, BFQ-202, BFQ-203, BFQ-204, BFQ-205, BFQ-206, BFQ-207, BFQ-209, BFQ-211, BFQ-213, BFQ-214, BFQ-217, BFQ-223, BFQ-224, BFQ-225, BFQ-226, BFQ-219, BFQ-220, BFQ-221, BFQ-222, BFQ-192, BFQ-193, BFQ-194, BFQ-200, BFQ-195, MOD-WRITE-VALIDATION, ST-FILTER-READS, ST-WRITES, ST-COUNT-ONEPATH, PLAT-ENTRY, PLAT-SERVE, DEV-LINT-OVERLAY-REGEX, UI-DRAWER-RESIZE, UI-STALE-SECRET-HASH, BFQ-227, RT-CI-FIXTURES-8896, BFQ-241, BFQ-242, BFQ-243, BFQ-244, BFQ-245, BFQ-246, BFQ-248, BFQ-247, ADV-SOCKET-READONLY, ADV-STATUS-SECRETS, ADV-SOCKET-AUTHORITY, ADV-DDATA-SCOPE, ADV-PUSHOVER-LOGS, BFQ-258, BFQ-259, BFQ-260, BFQ-261, BFQ-262, PR-MT-DELIVERY, BFQ-275, BFQ-291 |
 | `released` | 93 | P0-A, P0-B, P0-C, P0-J, P0-C-REMEDIATE, P0-D, P0-E, P0-F, P0-G, P0-H, P0-I, P0-K, P0-CONNECT-ROLE, BFQ-91, P0-PIN, P0-LOCK, P0-PUBLISH, P0-T01, RT-COUNT0, RT-MONGO-FLOOR, RT-COUNT-COMPAT, RT-TRUST-ONE-SOURCE, RT-LOOP-REMOTE-ADDRESS, RT-0, RT-4, BFQ-10, BFQ-04, BFQ-69, BFQ-40, BFQ-87, BFQ-47, BFQ-90, BFQ-94, FU-RESIDUALS, ADV-RETRO, ADV-ALARM, BF2-AUTH, BF2-BACKPORT, BF2-OPS, BFQ-103, BFQ-106, BFQ-107, BFQ-108, BFQ-97, BFQ-98, BFQ-99, BFQ-100, BFQ-101, BFQ-102, BFQ-109, BFQ-110, BFQ-111, BFQ-112, BFQ-113, BFQ-115, BFQ-116, BFQ-117, BFQ-114, RT-PR-8419, RT-PR-8530, BFQ-118, BFQ-119, BFQ-120, BFQ-121, BFQ-122, BFQ-123, BFQ-124, BFQ-125, BFQ-126, BFQ-127, BFQ-128, BFQ-136, BFQ-80, BFQ-147, RT-PR-8778, RT-PR-8788, RT-PR-8790, BFQ-151, BFQ-73, BFQ-153, BFQ-155, BFQ-CONFIG-DOCS, BFQ-162, BFQ-168, RT-PR-8815, RT-PR-8781, BFQ-134, BFQ-129, BFQ-130, BFQ-131, BFQ-133, BFQ-142, BFQ-146 |
 | `needs-decision` | 10 | BFQ-ENV, BFQ-95, ADV-XSS-META, ADV-CONFIG, DEPENDABOT-CONFIG, MOD-WRITE-VALIDATION-READ, MOD-UNITS-CANONICAL, BFQ-264, BFQ-268, BFQ-269 |
 | `done` | 49 | TEN-LAB, P0-TAG, T30-SCHEMA-CRED, MIG-VV, T30-ORY-PROOF, ID-DUP-MEASURE, DOC-VIEWS, DOC-LINKS, RT-SOAK, DOCS-TESTFLIGHT-APPLE, DOCS-REMOTE-PATHS, DOCS-DATA-RIGHTS-LAW, DOCS-VENDOR-FACTS, DOCS-REMOTE-FOLLOWUP, DOCS-INTEROP-MATRIX, DOCS-G7-SLOTS, DOCS-RECORD-IDENTITY, LOOP-ID-RECORDS, SCHEMA-REG-EXT, SPEC-REG-NEGOTIATE, SPEC-REG-DECISIONS, SPEC-REG-INSTANCE, SPEC-REG-QUIRKS, SPEC-REG-AMEND, SPEC-REG-AMEND-2, SPEC-REG-COMMANDS, SPEC-STPA-PLATFORM, SPEC-PLANS, SPEC-COMPAT-APPS, SPEC-DEV-GUIDES, SPEC-CMD-DELIVERY, LAB-HUB-ACTIVE-STATE, LOOP-ID-REPLY, LOOP-ID-V3-IMMUTABLE, SPEC-ID, SPEC-REGISTRATION, SPEC-STATE-INTENT, SPEC-SYNC-TRANSPORT, SPEC-AUTHORITY, SPEC-RECORDS, SPEC-ACTIVE-STATE, SCHEMA-INTENT-GAPS, QC-MATRIX-WIRE-ATTRIBUTION, M4-CLIENT-LAB, MT-DOC-DEPLOY, MT-DOC-REALTIME, MT-DOC-SQL, MT-CONNECTOR-SYNC, CONVERGE-RULES |
@@ -185,6 +185,9 @@ The register's `§1` vs `§1b` distinction, carried as `ships_to_operators_today
 - **BFQ-260** BF-260 - reserved object names in request input never reach a property assignment; wrongly shaped input answers 400
 - **BFQ-261** BF-261 - the Docker image's browser bundle is built for the supported-browser list
 - **CONVERGE-RULES** Storage backend rules converge: failed activity DELETE answered, only stored writes announced, device-status errors kept (BF-255, BF-256, BF-257)
+- **BFQ-285** BF-285 - create-by-identifier paths replace a read-only record (BF-250 residual)
+- **BFQ-286** BF-286, BF-287, BF-288 - resource exhaustion on readable and unauthenticated paths
+- **BFQ-291** BF-291 to BF-294 - advisory fixes on dev that had no register row
 
 ---
 
@@ -3080,7 +3083,7 @@ that costs.
 
 ## Open backfix-register entries
 
-`parcel: register-open` &mdash; 182 items
+`parcel: register-open` &mdash; 185 items
 
 The §1 / §1b distinction is preserved in `ships_to_operators_today`. That
 distinction is the only thing that makes the register mean anything - widening
@@ -3205,7 +3208,7 @@ distinction is the only thing that makes the register mean anything - widening
 | `BFQ-188` | BF-188 - with no client bundle the server exits at boot with an unexplained module error | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-189` | BF-189 - tests/security.test.js (API_SECRET) fails depending on file order | `not-started` | `-` | n/a | 0 run + 1 no-gate |
 | `BFQ-190` | BF-190 - an alarm on a page without a current reading cannot be silenced from the page | `merged-upstream` | `bf/16.0.0-client-alarms` | patch | 2 run + 1 no-gate |
-| `BFQ-191` | BF-191 - a stored treatment can stop the server process, and keeps doing so after a restart (mechanism only) | `in-progress` | `-` | n/a | 0 run + 1 no-gate |
+| `BFQ-191` | BF-191 - a stored treatment can stop the server process, and keeps doing so after a restart (mechanism only) | `in-progress` | `claude/sec16-crash-20261221` | n/a | 0 run + 1 no-gate |
 | `BFQ-201` | BF-201 - npm run dev's nodemon watches nearly the whole repository (1,502 Linux file watches); watch the paths the server loads | `merged-upstream` | `test/16.0.0-ci-flakes` | n/a | 1 run + 1 no-gate |
 | `BFQ-202` | BF-202 - CI's MongoDB 8.0 jobs fail on hosted runners with Linux 6.19 or newer (MongoDB refuses to start, SERVER-121912) | `merged-upstream` | `test/16.0.0-ci-flakes` | n/a | 2 run + 1 no-gate |
 | `BFQ-203` | BF-203 - an editor opening a cgm-remote-monitor file inside a larger workspace watches every sibling worktree (450,689 inotify watches); add jsconfig.json | `merged-upstream` | `tooling/jsconfig-watch-scope` | n/a | 2 run + 1 no-gate |
@@ -3270,6 +3273,9 @@ distinction is the only thing that makes the register mean anything - widening
 | `BFQ-260` | BF-260 - reserved object names in request input never reach a property assignment; wrongly shaped input answers 400 | `merged-upstream` | `fix/16-request-shapes` | patch | 1 run + 1 no-gate |
 | `BFQ-261` | BF-261 - the Docker image's browser bundle is built for the supported-browser list | `merged-upstream` | `fix/16-docker-browserslist` | patch | 1 run + 1 no-gate |
 | `CONVERGE-RULES` | Storage backend rules converge: failed activity DELETE answered, only stored writes announced, device-status errors kept (BF-255, BF-256, BF-257) | `done` | `claude/converge-rules-20261207` | patch | 2 run |
+| `BFQ-285` | BF-285 - create-by-identifier paths replace a read-only record (BF-250 residual) | `in-progress` | `claude/sec16-readonly-20261221` | patch | 0 run + 1 no-gate |
+| `BFQ-286` | BF-286, BF-287, BF-288 - resource exhaustion on readable and unauthenticated paths | `in-progress` | `claude/sec16-exhaustion-20261221` | patch | 0 run + 1 no-gate |
+| `BFQ-291` | BF-291 to BF-294 - advisory fixes on dev that had no register row | `merged-upstream` | `-` | patch | 0 run + 1 no-gate |
 
 ### `BFQ-91` &mdash; BF-91 - connector capture mode cannot find trace-axios for two sources
 
@@ -7121,13 +7127,13 @@ distinction is the only thing that makes the register mean anything - widening
 |---|---|
 | state (claimed) | `in-progress` |
 | repo | `cgm-remote-monitor` |
-| branch | `-` |
-| base | `official/dev@b29f1bf7` |
-| worktree | `-` |
+| branch | `claude/sec16-crash-20261221` |
+| base | `official/dev@813db2c64` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/sec16-crash-20261221` |
 | semver | `n/a` |
 | review | SECURITY, through the maintainer's private advisory process. Disclosure-sensitive: mechanism only in any tracked file, as for BF-72. |
 | ships to operators today | **yes** |
-| register | `BF-191` |
+| register | `BF-191`, `BF-283`, `BF-284` |
 
 **Blast radius.** Not described here while the defect is live on the shipping release.
 
@@ -7143,7 +7149,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-10-25, later: the fix also refuses such values on write for the second record kind, and tolerates on read a related field that working sites may hold (maintainer decision). 2026-10-25: a second record kind of the same class was found and is covered by the same fix; the fix is prepared on a local branch (private) and API v1's refusal of such a record will answer 400 with its message instead of 500 (maintainer decision 2026-10-25). Filed 2026-10-25 by session f4 from its AndroidAPS-safety lane; reproduced on dev b29f1bf7 and v15.0.9 c6a0d8ed. Availability, high (persistent), needs a credential with treatment write access. Fix in preparation on a local branch, to ship in 16.0.0 (maintainer decision 2026-10-25), via the maintainer's private advisory process.
+**Notes.** 2026-12-21: the crash-class lane carries BF-191's residual (API v3 and socket still store the value; reproduced on 813db2c64), BF-283 and BF-284; the old branch bf/191-treatment-field-types is stale and superseded. 2026-10-25, later: the fix also refuses such values on write for the second record kind, and tolerates on read a related field that working sites may hold (maintainer decision). 2026-10-25: a second record kind of the same class was found and is covered by the same fix; the fix is prepared on a local branch (private) and API v1's refusal of such a record will answer 400 with its message instead of 500 (maintainer decision 2026-10-25). Filed 2026-10-25 by session f4 from its AndroidAPS-safety lane; reproduced on dev b29f1bf7 and v15.0.9 c6a0d8ed. Availability, high (persistent), needs a credential with treatment write access. Fix in preparation on a local branch, to ship in 16.0.0 (maintainer decision 2026-10-25), via the maintainer's private advisory process.
 
 ### `BFQ-201` &mdash; BF-201 - npm run dev's nodemon watches nearly the whole repository (1,502 Linux file watches); watch the paths the server loads
 
@@ -9208,11 +9214,101 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Notes.** Maintainer ruling 2026-12-07 (execution log row "Rulings: schema reduction accepted; the four backend rules converge"). Brief and lane record: /mnt/data/nightscout-workspace/artifacts/handoffs/BRIEF-CONVERGE- RULES-20261207.md and its handoff (local). 2026-12-16: the single-site fixes merged to dev through #8941 (BF-256) and #8942 (BF-255, BF-257), ports of this lane's commits, in batch #8969 as 168837929. #8942's head adds a server log line behind each generic Storage Error reply. Not released: 15.0.9 is the shipping release. The multitenant rules stay with the pile.
 
+### `BFQ-285` &mdash; BF-285 - create-by-identifier paths replace a read-only record (BF-250 residual)
+
+| | |
+|---|---|
+| state (claimed) | `in-progress` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/sec16-readonly-20261221` |
+| base | `official/dev@813db2c64` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/sec16-readonly-20261221` |
+| semver | `patch` |
+| review | SECURITY. Mechanism only in any tracked file. |
+| ships to operators today | **yes** |
+| register | `BF-285` |
+
+**Blast radius.** Mechanism only while live on the shipping release; see the register entries.
+
+**What an operator sees.** A record a client has locked stays unchanged when another client re-sends it by identifier.
+
+**Why `patch`.** Refuses a replace the write paths accepted; one shared guard.
+
+**Gates.**
+
+- **NO GATE** &mdash; The lane branch carries its own tests and a red control; the alignment queue has no runner for this product branch. Verified by a fresh verifier before any push.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-21: filed from the RC 16.0.0 security triage, reproduced end to end on 813db2c64. Local branch, not pushed.
+
+### `BFQ-286` &mdash; BF-286, BF-287, BF-288 - resource exhaustion on readable and unauthenticated paths
+
+| | |
+|---|---|
+| state (claimed) | `in-progress` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/sec16-exhaustion-20261221` |
+| base | `official/dev@813db2c64` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/sec16-exhaustion-20261221` |
+| semver | `patch` |
+| review | SECURITY. Mechanism only in any tracked file. |
+| ships to operators today | **yes** |
+| register | `BF-286`, `BF-287`, `BF-288` |
+
+**Blast radius.** Mechanism only while live on the shipping release; see the register entries.
+
+**What an operator sees.** Nothing visible in normal use; a flood of failed sign-ins or heavy search patterns no longer slows or grows the server without bound.
+
+**Why `patch`.** Bounds per-caller structures and caller-shaped queries; no accepted client input is refused.
+
+**Gates.**
+
+- **NO GATE** &mdash; The lane branch carries its own tests and a red control; the alignment queue has no runner for this product branch. Verified by a fresh verifier before any push.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-21: filed from the RC 16.0.0 security triage. BF-286 reproduced in mongod 8.0.40, BF-287 over HTTP and unit, BF-288 unit. Local branch, not pushed.
+
+### `BFQ-291` &mdash; BF-291 to BF-294 - advisory fixes on dev that had no register row
+
+| | |
+|---|---|
+| state (claimed) | `merged-upstream` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `official/dev@813db2c64` |
+| worktree | `-` |
+| semver | `patch` |
+| review | SECURITY. Mechanism only in any tracked file. |
+| ships to operators today | **yes** |
+| register | `BF-291`, `BF-292`, `BF-293`, `BF-294` |
+
+**Blast radius.** Mechanism only while live on the shipping release; see the register entries.
+
+**What an operator sees.** Settings import no longer logs the imported settings; alarm silence time is bounded; the socket server checks browser origins; the Maker key is no longer logged.
+
+**Why `patch`.** Already merged to dev; bookkeeping only.
+
+**Gates.**
+
+- **NO GATE** &mdash; The lane branch carries its own tests and a red control; the alignment queue has no runner for this product branch. Verified by a fresh verifier before any push.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-21: bookkeeping row. Fix commits 8458f39e1, 15d9ad326, 46f9d8cab/c7e1c4180 and af7ba73ae are ancestors of official/dev 813db2c64 (merge-base --is-ancestor). Not released.
+
 ---
 
 ## Multitenancy programme
 
-`parcel: tenancy` &mdash; 151 items
+`parcel: tenancy` &mdash; 152 items
 
 T3.0 and the DONE-EXCEPT remainders it amends, T4.3, T4.4, the four open §7a
 alarm-readiness items, and the seam branch refresh.
@@ -9370,6 +9466,7 @@ alarm-readiness items, and the seam branch refresh.
 | `BFQ-271` | BF-271 - API-secret verifiers are unsalted fast hashes | `not-started` | `-` | n/a | 0 run + 1 no-gate |
 | `BFQ-272` | BF-272 - TRUST_PROXY=true and hop counts are accepted in a multitenant role | `not-started` | `-` | n/a | 0 run + 1 no-gate |
 | `BFQ-273` | BF-273 - multitenant hardening notes, low and informational (status limit key, realtime bounds, boot-error logging, role check, schema notes) | `not-started` | `-` | n/a | 0 run + 1 no-gate |
+| `BFQ-289` | BF-289, BF-290 and the BF-269 listener bind - multitenant admin plane parity (beta) | `in-progress` | `claude/sec16-mt-admin-20261221` | patch | 0 run + 1 no-gate |
 
 ### `ST-PG` &mdash; Current-dev PostgreSQL entries adapter and real RLS proof
 
@@ -13965,7 +14062,7 @@ alarm-readiness items, and the seam branch refresh.
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-18: filed from the RC 16.0.0 security review, read-derived (B2, B6). Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+**Notes.** 2026-12-21: the wildcard-bind acknowledgement (review item N1) is carried by BFQ-289, branch claude/sec16-mt-admin-20261221. 2026-12-18: filed from the RC 16.0.0 security review, read-derived (B2, B6). Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
 
 ### `BFQ-270` &mdash; BF-270 - database backstops missing for evaluator and realtime policies and for device-status partitions
 
@@ -14086,6 +14183,36 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
 **Notes.** 2026-12-18: filed from the RC 16.0.0 security review, read-derived (B4a-c, B8-B12). Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+
+### `BFQ-289` &mdash; BF-289, BF-290 and the BF-269 listener bind - multitenant admin plane parity (beta)
+
+| | |
+|---|---|
+| state (claimed) | `in-progress` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/sec16-mt-admin-20261221` |
+| base | `official/dev@813db2c64` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/sec16-mt-admin-20261221` |
+| semver | `patch` |
+| review | SECURITY. Mechanism only in any tracked file. |
+| ships to operators today | no (pre-release) |
+| register | `BF-289`, `BF-290` |
+
+**Blast radius.** Mechanism only while live on the shipping release; see the register entries.
+
+**What an operator sees.** Nothing for single-site operators; multitenant beta operators confirm destructive admin actions and must acknowledge a wildcard internal bind.
+
+**Why `patch`.** Multitenant role, not released.
+
+**Gates.**
+
+- **NO GATE** &mdash; The lane branch carries its own tests and a red control; the alignment queue has no runner for this product branch. Verified by a fresh verifier before any push.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-21: filed from the RC 16.0.0 security triage, read-derived. Also carries the BF-269 wildcard-bind refusal (N1). Local branch, not pushed.
 
 ---
 

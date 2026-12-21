@@ -18600,8 +18600,9 @@ items:
     title: "BF-191 - a stored treatment can stop the server process, and keeps doing so after a restart (mechanism only)"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: ""
-    base: official/dev@b29f1bf7
+    branch: claude/sec16-crash-20261221
+    base: official/dev@813db2c64
+    worktree: /mnt/data/nightscout-workspace/worktrees/sec16-crash-20261221
     state: in-progress
     pr: []
     ships_to_operators_today: true
@@ -18619,13 +18620,15 @@ items:
     semver: n/a
     semver_reason: >
       not graded while private; the fix shape is held with the advisory
-    register: [BF-191]
+    register: [BF-191, BF-283, BF-284]
     gates:
       - no-gate: private until the advisory is published
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-21: the crash-class lane carries BF-191's residual (API v3 and socket still store the value; reproduced on 813db2c64), BF-283 and BF-284; the old branch bf/191-treatment-field-types is stale and superseded.
+
       2026-10-25, later: the fix also refuses such values on write for the
       second record kind, and tolerates on read a related field that working
       sites may hold (maintainer decision).
@@ -29899,6 +29902,8 @@ items:
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-21: the wildcard-bind acknowledgement (review item N1) is carried by BFQ-289, branch claude/sec16-mt-admin-20261221.
+
       2026-12-18: filed from the RC 16.0.0 security review, read-derived (B2, B6). Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
 
   - id: BFQ-270
@@ -30012,3 +30017,118 @@ items:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
       2026-12-18: filed from the RC 16.0.0 security review, read-derived (B4a-c, B8-B12). Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+
+  - id: BFQ-285
+    title: "BF-285 - create-by-identifier paths replace a read-only record (BF-250 residual)"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: claude/sec16-readonly-20261221
+    base: official/dev@813db2c64
+    worktree: /mnt/data/nightscout-workspace/worktrees/sec16-readonly-20261221
+    state: in-progress
+    pr: []
+    ships_to_operators_today: true
+    blast_radius: >
+      Mechanism only while live on the shipping release; see the register entries.
+    review: >
+      SECURITY. Mechanism only in any tracked file.
+    operator_visible: >
+      A record a client has locked stays unchanged when another client re-sends it by identifier.
+    semver: patch
+    semver_reason: >
+      Refuses a replace the write paths accepted; one shared guard.
+    register: [BF-285]
+    gates:
+      - no-gate: >
+          The lane branch carries its own tests and a red control; the alignment queue has no runner for this product branch. Verified by a fresh verifier before any push.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-21: filed from the RC 16.0.0 security triage, reproduced end to end on 813db2c64. Local branch, not pushed.
+
+  - id: BFQ-286
+    title: "BF-286, BF-287, BF-288 - resource exhaustion on readable and unauthenticated paths"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: claude/sec16-exhaustion-20261221
+    base: official/dev@813db2c64
+    worktree: /mnt/data/nightscout-workspace/worktrees/sec16-exhaustion-20261221
+    state: in-progress
+    pr: []
+    ships_to_operators_today: true
+    blast_radius: >
+      Mechanism only while live on the shipping release; see the register entries.
+    review: >
+      SECURITY. Mechanism only in any tracked file.
+    operator_visible: >
+      Nothing visible in normal use; a flood of failed sign-ins or heavy search patterns no longer slows or grows the server without bound.
+    semver: patch
+    semver_reason: >
+      Bounds per-caller structures and caller-shaped queries; no accepted client input is refused.
+    register: [BF-286, BF-287, BF-288]
+    gates:
+      - no-gate: >
+          The lane branch carries its own tests and a red control; the alignment queue has no runner for this product branch. Verified by a fresh verifier before any push.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-21: filed from the RC 16.0.0 security triage. BF-286 reproduced in mongod 8.0.40, BF-287 over HTTP and unit, BF-288 unit. Local branch, not pushed.
+
+  - id: BFQ-289
+    title: "BF-289, BF-290 and the BF-269 listener bind - multitenant admin plane parity (beta)"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: claude/sec16-mt-admin-20261221
+    base: official/dev@813db2c64
+    worktree: /mnt/data/nightscout-workspace/worktrees/sec16-mt-admin-20261221
+    state: in-progress
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      Mechanism only while live on the shipping release; see the register entries.
+    review: >
+      SECURITY. Mechanism only in any tracked file.
+    operator_visible: >
+      Nothing for single-site operators; multitenant beta operators confirm destructive admin actions and must acknowledge a wildcard internal bind.
+    semver: patch
+    semver_reason: >
+      Multitenant role, not released.
+    register: [BF-289, BF-290]
+    gates:
+      - no-gate: >
+          The lane branch carries its own tests and a red control; the alignment queue has no runner for this product branch. Verified by a fresh verifier before any push.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-21: filed from the RC 16.0.0 security triage, read-derived. Also carries the BF-269 wildcard-bind refusal (N1). Local branch, not pushed.
+
+  - id: BFQ-291
+    title: "BF-291 to BF-294 - advisory fixes on dev that had no register row"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: 
+    base: official/dev@813db2c64
+    state: merged-upstream
+    pr: []
+    ships_to_operators_today: true
+    blast_radius: >
+      Mechanism only while live on the shipping release; see the register entries.
+    review: >
+      SECURITY. Mechanism only in any tracked file.
+    operator_visible: >
+      Settings import no longer logs the imported settings; alarm silence time is bounded; the socket server checks browser origins; the Maker key is no longer logged.
+    semver: patch
+    semver_reason: >
+      Already merged to dev; bookkeeping only.
+    register: [BF-291, BF-292, BF-293, BF-294]
+    gates:
+      - no-gate: >
+          The lane branch carries its own tests and a red control; the alignment queue has no runner for this product branch. Verified by a fresh verifier before any push.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-21: bookkeeping row. Fix commits 8458f39e1, 15d9ad326, 46f9d8cab/c7e1c4180 and af7ba73ae are ancestors of official/dev 813db2c64 (merge-base --is-ancestor). Not released.

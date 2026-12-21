@@ -16,10 +16,10 @@ this page come from the [work queue](../../queue/README.md).*
 
 | horizon | parcels | items | claimed `not-started` | claimed waiting on a person |
 |---|---|---:|---:|---:|
-| **Remedial** | `phase0`, `register-open`, `docs-truth` | 223 | 39 | 6 |
+| **Remedial** | `phase0`, `register-open`, `docs-truth` | 226 | 39 | 6 |
 | **Modernization** | `release-train` | 62 | 13 | 3 |
-| **Multitenant** | `tenancy`, `platform` | 189 | 43 | 4 |
-| | **total** | **476** | **95** | **13** |
+| **Multitenant** | `tenancy`, `platform` | 190 | 43 | 4 |
+| | **total** | **480** | **95** | **13** |
 
 <!-- END GENERATED: horizons -->
 
@@ -141,6 +141,9 @@ cover several defect IDs. The affected versions and evidence are in the
 | `BFQ-259` | `merged-upstream` | BF-259 - authorization.resolve without a client address calls back only when given a callb |
 | `BFQ-260` | `merged-upstream` | BF-260 - reserved object names in request input never reach a property assignment; wrongly |
 | `BFQ-261` | `merged-upstream` | BF-261 - the Docker image's browser bundle is built for the supported-browser list |
+| `BFQ-285` | `in-progress` | BF-285 - create-by-identifier paths replace a read-only record (BF-250 residual) |
+| `BFQ-286` | `in-progress` | BF-286, BF-287, BF-288 - resource exhaustion on readable and unauthenticated paths |
+| `BFQ-291` | `merged-upstream` | BF-291 to BF-294 - advisory fixes on dev that had no register row |
 | `BFQ-40` | `released` | BF-40 - $exists is not read as a boolean on dev; fixed by bf/coercion |
 | `BFQ-46` | `merged-upstream` | BF-46 - eleven API v3 variables bypass env.js, one family deletes data |
 | `BFQ-47` | `released` | BF-47 - an ordinary subject edit destroys stored fields, on today's release |
@@ -178,8 +181,8 @@ An item marked `in-flight-upstream` has been handed to upstream. An item marked
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `phase0` | 3 |  |  |  |  |  |  | 18 |  | 1 |  |  |  | **22** |
 | `release-train` | 13 | 2 | 1 |  |  |  | 23 | 15 | 3 | 1 |  |  | 4 | **62** |
-| `register-open` | 29 | 4 | 1 | 1 | 3 |  | 75 | 58 | 5 | 1 |  | 5 |  | **182** |
-| `tenancy` | 35 | 5 |  |  | 6 |  | 8 |  | 2 | 10 | 1 | 77 | 7 | **151** |
+| `register-open` | 29 | 6 | 1 | 1 | 3 |  | 76 | 58 | 5 | 1 |  | 5 |  | **185** |
+| `tenancy` | 35 | 6 |  |  | 6 |  | 8 |  | 2 | 10 | 1 | 77 | 7 | **152** |
 | `docs-truth` | 7 |  | 1 |  |  |  |  |  |  | 11 |  |  |  | **19** |
 | `backfix2` |  |  |  |  |  |  |  | 2 |  |  |  |  |  | **2** |
 | `platform` | 8 | 2 |  |  |  | 1 | 2 |  |  | 25 |  |  |  | **38** |
@@ -198,14 +201,14 @@ or release image. The release record identifies the tag available to operators.
 
 | the item is waiting for | items | share |
 |---|---:|---:|
-| Maintainer | 427 | 90% |
+| Maintainer | 427 | 89% |
+| SECURITY reviewer | 21 | 4% |
 | Maintainer + a second human | 18 | 4% |
-| SECURITY reviewer | 17 | 4% |
 | SAFETY reviewer | 6 | 1% |
 | Unassigned | 3 | 1% |
 | Whoever edits it next | 3 | 1% |
 | Upstream reviewers | 2 | 0% |
-| **total** | **476** | |
+| **total** | **480** | |
 
 <!-- END GENERATED: reviewer-load -->
 
