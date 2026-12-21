@@ -7,7 +7,7 @@
 > the [SQL guide](../../30-design/tenancy/sql-and-migration-architecture.md#upgrade-and-readiness-sequence),
 > [deployment bindings](../../30-design/tenancy/deployment-bindings-and-public-names.md#public-name-tenant-identity-and-access-policy)
 > and [single and multitenant architecture](../../30-design/tenancy/single-and-multitenant-architecture.md#how-compatibility-is-compared).
-> Current status: the [execution log](../../30-design/tenancy/execution-log.md) and the
+> Current status: the [execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md) and the
 > [cut plan](../../30-design/tenancy/cut-plan.md#the-series-as-opened).
 
 *Contributor roadmap as it stood when archived. It defined delivery boundaries and the criteria used for milestone promotion. The dated results below identify the candidate each campaign exercised.*
@@ -17,7 +17,7 @@
 | Question | Record to use |
 |---|---|
 | What is being qualified now, and what follows it? | [Programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons) identifies the candidate and sequence. The [queue](../../../queue/work-queue.yaml) owns individual claims and prerequisites. Use `make queue-status` for measured gate results. |
-| How do changes reach a candidate? | [C7(1–4,7)](../../30-design/tenancy/contracts.md#c7-round-process) defines lane ownership, integration, testing and when to seek a ruling. Each lane runs affected tests. A lane that predicts a cost reduction measures that quantity on the workload that exposed it and checks output equivalence where behavior could change. One integrator joins the changes for one full suite and campaign at the freeze. The [execution log](../../30-design/tenancy/execution-log.md) records round-specific review and sequencing rulings. |
+| How do changes reach a candidate? | [C7(1–4,7)](../../30-design/tenancy/contracts.md#c7-round-process) defines lane ownership, integration, testing and when to seek a ruling. Each lane runs affected tests. A lane that predicts a cost reduction measures that quantity on the workload that exposed it and checks output equivalence where behavior could change. One integrator joins the changes for one full suite and campaign at the freeze. The [execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md) records round-specific review and sequencing rulings. |
 | What counts as completion? | The [milestone criteria](#milestones-and-continuous-integration) define the scope. A promotion records a verdict against each applicable criterion on the named candidate. The [dashboard](multitenant-delivery-dashboard-2026-11-10.md) retains dated promotions and their evidence. [Production admission](../../30-design/tenancy/production-critical-path.md) also requires qualification of the intended deployment and workload under [C5](../../30-design/tenancy/contracts.md#c5-capacity-latency). |
 
 <a id="current-implementation-and-remaining-qualification"></a>
@@ -25,7 +25,7 @@
 
 The [runtime topology](../../30-design/tenancy/runtime-topology.md) explains where roles run. The [communication guide](../../30-design/tenancy/evaluator-realtime-communication.md) follows an accepted write through evaluator work and follower delivery. Use the [component contracts](../../30-design/tenancy/contracts.md) for the behavior the candidate must satisfy and the [decisions in force](../../30-design/tenancy/decisions-in-force.md) for topics outside those contracts.
 
-The [November pgstream qualification](../../../reports/tenancy/pgstream-idiomatic-2026-11-14/README.md#streamlined-runtime-integration--2026-11-16) and the [candidate 5 connector discovery](../../30-design/tenancy/execution-log.md#candidate-5-qualification-and-nominal-discovery) are measurements of their named sources and workloads. Later readiness rounds have their own candidate and evidence in [programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons).
+The [November pgstream qualification](../../../reports/tenancy/pgstream-idiomatic-2026-11-14/README.md#streamlined-runtime-integration--2026-11-16) and the [candidate 5 connector discovery](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#candidate-5-qualification-and-nominal-discovery) are measurements of their named sources and workloads. Later readiness rounds have their own candidate and evidence in [programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons).
 
 ## Supported boundary and owner journeys
 
@@ -135,7 +135,7 @@ and native acceptance remain UNMEASURED.
 [R72](../../30-design/remedial/rc-16.0.0-integration-record.md#r72---admitted-entries-and-owner-configuration-completion-batch-2026-11-06)
 records M0–M4; R73 records functional M5. The later
 [operation-window family](../../../reports/tenancy/operation-window-acceptance-2026-11-07/README.md)
-records restore/restart and packaged reference acceptance; the [execution log](../../30-design/tenancy/execution-log.md)
+records restore/restart and packaged reference acceptance; the [execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md)
 records dated milestone claims. The [November batching plan](multitenant-integration-batching-plan-2026-11-06.md#5-current-completion-schedule-adopted-2026-11-06) shows how these milestones were grouped for delivery. The criteria below retain their adopted scope.
 
 The [release promotion decisions](../../30-design/tenancy/multitenancy-decisions.md#multitenant-promotion-bars-2026-11-06)
@@ -193,7 +193,7 @@ is distinct from dev merge, release and production/default admission.
 | [M6b joined candidate](../../../reports/tenancy/m6b-join-2026-11-10/b70ad83f-acceptance/README.md) | Listener composition, key retention, operator-assisted ownership and single-site OIDC provisioning on one frozen head. Ownership in a serving role, real role processes over Compose and the production key custodian remain open. |
 | [Vault Agent sidecar](../../../reports/tenancy/vault-agent-2026-11-09/README.md), [connector sync](../../../reports/tenancy/connector-sync-2026-11-10/README.md) | M6c Vault connectivity and the M6d outbound connector lab. Identity-provider profile, live trust probes and the remaining connector scope are open queue items. |
 
-The [November 10 decision index](m5-m6-decision-list.md) records the policy and remaining work at that join. The [execution log](../../30-design/tenancy/execution-log.md) records later candidate results. For present planning use [programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons) and the [queue](../../../queue/work-queue.yaml).
+The [November 10 decision index](m5-m6-decision-list.md) records the policy and remaining work at that join. The [execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md) records later candidate results. For present planning use [programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons) and the [queue](../../../queue/work-queue.yaml).
 
 ## M5/M6 acceptance families
 
@@ -252,4 +252,4 @@ The hub observes/routes; the AID controller owns dosing decisions/reconciliation
 
 The [archived delivery journal](multitenant-delivery-roadmap-2026-11-02.md)
 retains the original dispatches, acceptance commands, failed experiments, controls,
-capacity holds and source-scoped checkpoints. Subsequent multitenant measurements belong in the [execution log](../../30-design/tenancy/execution-log.md). The [programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons) links the current qualification sequence.
+capacity holds and source-scoped checkpoints. Subsequent multitenant measurements belong in the [execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md). The [programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons) links the current qualification sequence.

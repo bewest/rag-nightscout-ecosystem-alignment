@@ -25832,7 +25832,7 @@ items:
       - docs/30-design/tenancy/runtime-topology.md
       - docs/30-design/tenancy/deployment-bindings-and-public-names.md
       - reports/tenancy/internal-service-api-2026-11-09/README.md
-      - docs/archive/tenancy/execution-log-2026-11-03-to-2026-11-13.md#dc795bd1-acceptance
+      - https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/7900426a04/docs/archive/tenancy/execution-log-2026-11-03-to-2026-11-13.md#dc795bd1-acceptance
     notes: >
       2026-11-10 reconciliation: source implementation exists and is incorporated
       in the joined dc795bd1 candidate; its recorded regression/browser/corpus/OIDC
@@ -28152,7 +28152,7 @@ items:
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
-      - docs/30-design/tenancy/execution-log.md
+      - https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md
     notes: >
       2026-12-16: merged. #8945 merged through batch #8969 as 168837929. Review fix a95737475:
       after three delete-invalidated loads the window comes from the cache and the last
@@ -28374,7 +28374,7 @@ items:
           Control: the counter call removed must make it fail.
     blocks_on: []
     evidence:
-      - docs/30-design/tenancy/execution-log.md
+      - https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md
     notes: >
       Applies leakproof-btree-lookups (proposed): a path that cannot use a leakproof b-tree is a named, counted
       exception. Lands before MT-R4-DS-ID-LOOKUP so the miss rate is observed, not assumed; the counter goes
@@ -28413,7 +28413,7 @@ items:
     blocks_on: [MT-R4-SCAN-COUNTER]
     evidence:
       - docs/archive/tenancy/storage-layout-proposal-2026-11-23.md
-      - docs/30-design/tenancy/execution-log.md
+      - https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md
     notes: >
       CLOSED, not built (maintainer, 2026-11-29, devicestatus-id-lookup-not-built): the condition on wave-1 counts
       cannot be met before round 4 freezes; the ruled fallback stands and MT-R4-SCAN-COUNTER counts it. Reopen only
@@ -28490,7 +28490,7 @@ items:
           fix whose pages per page are flat with depth; control: the bound removed must grow again.
     blocks_on: []
     evidence:
-      - docs/30-design/tenancy/execution-log.md
+      - https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md
     notes: >
       Found in the 2026-11-28 scan review (read-derived): from the epoch every sealed day qualifies (about 2,186 bodies
       per page at 6 years, paging roughly quadratic); after a bulk restore every day's max_srv_modified is the restore
@@ -28804,7 +28804,7 @@ items:
     blocks_on: []
     evidence:
       - docs/30-design/tenancy/contracts.md
-      - docs/30-design/tenancy/execution-log.md
+      - https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md
     notes: >
       Answered 2026-11-29 (maintainer, "We can approve $15-20 now, given that we expect the improvements to help be
       cost effective"): ceiling $20, stop and report at $15, for the paid 3k readiness run (two runs from fresh restores,
@@ -28839,7 +28839,7 @@ items:
     blocks_on: []
     evidence:
       - docs/30-design/tenancy/contracts.md
-      - docs/30-design/tenancy/execution-log.md
+      - https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md
     notes: >
       legacy-topology-retirement (2026-11-17), census rows legacy-topology-retirement. Keeps lib/pool-membership
       (vcpool connector membership, d5, pool-primitive-shared) and fixed-protocol.js. Lane PT, local
@@ -28865,7 +28865,7 @@ items:
     blocks_on: []
     evidence:
       - docs/30-design/tenancy/contracts.md
-      - docs/30-design/tenancy/execution-log.md
+      - https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md
     notes: >
       Contracts: C2(1), C2(5), C3(2), C5(6), C7(3). Lane detail is kept in local handoffs. Phase 5 is complete in the integration lane; the final delta pins are recorded in the execution log when the review closes. Joined lanes are not inferred from brief wording.
       2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the design exit (contracts
@@ -28894,7 +28894,7 @@ items:
     blocks_on: []
     evidence:
       - docs/30-design/tenancy/contracts.md
-      - docs/30-design/tenancy/execution-log.md
+      - https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md
     notes: >
       Contracts: C5(2), C5(3), C5(5), C7(3). WM measured the H5 fixture's phase spread (2,879 distinct over 2,990 tenants) and left generation and restore unchanged.
       2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the design exit (contracts
@@ -28923,7 +28923,7 @@ items:
     blocks_on: [MT-R5-DELTA, MT-R5-K5-HARNESS]
     evidence:
       - docs/30-design/tenancy/contracts.md
-      - docs/30-design/tenancy/execution-log.md
+      - https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md
     notes: >
       Contracts: C5(1) to C5(6), C7(3). Waits for the delta and harness dispositions, the H5-delta image digests and the WM cluster handover. Reuses the H5 3k fixture when catalogue, encoder and restore match; the cold copy serves exploratory repeats. K5 is local and submits the measured plan for approval under C5(4).
       2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the design exit (contracts
@@ -28952,7 +28952,7 @@ items:
     blocks_on: [MT-R5-K5]
     evidence:
       - docs/30-design/tenancy/contracts.md
-      - docs/30-design/tenancy/execution-log.md
+      - https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md
     notes: >
       Contracts: C5(4), C5(5). Waits for K5 and the approved measured plan; budget approval is recorded in MT-R4-PAID-3K-APPROVAL.
       2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the design exit (contracts
@@ -28981,7 +28981,7 @@ items:
     blocks_on: []
     evidence:
       - docs/30-design/tenancy/contracts.md
-      - docs/30-design/tenancy/execution-log.md
+      - https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md
     notes: >
       Contracts: C2(2), C3(1) and Open, C6(3), C6(4). Joins first at the round-6 catalogue cut, separate from the round-5 delta. No implementation or merge state is recorded here.
       2026-12-18 (queue sweep, maintainer-approved): closed. The round-6 rulings are in the contracts (see
@@ -29010,7 +29010,7 @@ items:
     blocks_on: [MT-R6-D1]
     evidence:
       - docs/30-design/tenancy/contracts.md
-      - docs/30-design/tenancy/execution-log.md
+      - https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md
     notes: >
       Contract: C1(3). Follows D1 into the round-6 cut. No implementation or merge state is recorded here.
       2026-12-18 (queue sweep, maintainer-approved): closed. The round-6 rulings are in the contracts (see
@@ -29039,7 +29039,7 @@ items:
     blocks_on: []
     evidence:
       - docs/30-design/tenancy/contracts.md
-      - docs/30-design/tenancy/execution-log.md
+      - https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md
     notes: >
       Contracts: C5(3), C5(4). Qualifying evidence is separate from paid readiness and from the rolling-restart segment in K5.
       2026-12-18 (queue sweep, maintainer-approved): closed. The round-6 rulings are in the contracts (see
@@ -29068,7 +29068,7 @@ items:
     blocks_on: []
     evidence:
       - docs/30-design/tenancy/contracts.md
-      - docs/30-design/tenancy/execution-log.md
+      - https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md
     notes: >
       Contracts: C5(1), C5(2). Recorded as the round-6 list in the execution log.
       2026-12-18 (queue sweep, maintainer-approved): closed. The round-6 rulings are in the contracts (see
@@ -29583,7 +29583,7 @@ items:
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
-      - docs/30-design/tenancy/execution-log.md
+      - https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md
     notes: >
       Maintainer ruling 2026-12-07 (execution log row "Rulings: schema reduction accepted; the four backend rules converge").
       Brief and lane record: /mnt/data/nightscout-workspace/artifacts/handoffs/BRIEF-CONVERGE-RULES-20261207.md and its handoff (local).
@@ -29617,7 +29617,7 @@ items:
           chain, so it contains #8989's ef3e6a7a4, #8991's e294caf48, #8992's 351af752d and #8993's 17738c545
     blocks_on: []
     evidence:
-      - docs/30-design/tenancy/execution-log.md
+      - https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md
       - docs/30-design/tenancy/cut-plan.md
     notes: >
       2026-12-18 (maintainer ruling B2, replaces per-lane items; umbrella only). Branch head at filing:

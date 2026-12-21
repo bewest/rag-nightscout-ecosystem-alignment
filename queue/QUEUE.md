@@ -8881,7 +8881,7 @@ distinction is the only thing that makes the register mean anything - widening
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
-- `docs/30-design/tenancy/execution-log.md`
+- `https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md`
 
 **Notes.** 2026-12-16: merged. #8945 merged through batch #8969 as 168837929. Review fix a95737475: after three delete-invalidated loads the window comes from the cache and the last attempt's Profile Switch and device changes are kept; its test fails on the previous fallback (reproduced; full suite on d6f11efd0 6685/2/0, MongoDB 8.0.34, Node 24.24.0). The pre-port unit gate on 43f9ae804 was retired for the ancestry gate. Not released: 15.0.9 is the shipping release.
 
@@ -9204,7 +9204,7 @@ distinction is the only thing that makes the register mean anything - widening
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
-- `docs/30-design/tenancy/execution-log.md`
+- `https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md`
 
 **Notes.** Maintainer ruling 2026-12-07 (execution log row "Rulings: schema reduction accepted; the four backend rules converge"). Brief and lane record: /mnt/data/nightscout-workspace/artifacts/handoffs/BRIEF-CONVERGE- RULES-20261207.md and its handoff (local). 2026-12-16: the single-site fixes merged to dev through #8941 (BF-256) and #8942 (BF-255, BF-257), ports of this lane's commits, in batch #8969 as 168837929. #8942's head adds a server log line behind each generic Storage Error reply. Not released: 15.0.9 is the shipping release. The multitenant rules stay with the pile.
 
@@ -11577,7 +11577,7 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/tenancy/runtime-topology.md`
 - `docs/30-design/tenancy/deployment-bindings-and-public-names.md`
 - `reports/tenancy/internal-service-api-2026-11-09/README.md`
-- `docs/archive/tenancy/execution-log-2026-11-03-to-2026-11-13.md#dc795bd1-acceptance`
+- `https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/7900426a04/docs/archive/tenancy/execution-log-2026-11-03-to-2026-11-13.md#dc795bd1-acceptance`
 
 **Notes.** 2026-11-10 reconciliation: source implementation exists and is incorporated in the joined dc795bd1 candidate; its recorded regression/browser/corpus/OIDC acceptance retains that executed source and instrument. Documentation-only descendant 692bd507 clarifies private application versus lifecycle purpose. One contract/listener is the current implementation, not an architectural requirement to create a socket for every module. Remaining work is owned by one endpoint/composition capability lane with its helper/fixtures/controls. Confirm actual current source and task openness before implementation. An optional edge decision adapter needs a selected status/metadata/header contract; it is not a mandatory dependency of transport acceptance. No production admission, multi-host restore, capacity or milestone promotion. 2026-11-10 (reproduced): listener composition d69b873a joined into the accepted M6b candidate b70ad83f (MT-M6B-JOIN). No internal path, header or schema changed; a response whose media type only starts with application/json is now refused by the client. Current source includes graceful response drain and its early-drop semantic control; actual serving-replica maintenance acceptance remains open. 2026-11-10: listener composition ships in #8898 at b70ad83f (CI green); real-role deployment and the shared-listener configuration shape remain. 2026-11-12: remainder (real-role replicas, drain, deployment binding) taken with MT-API-FIXED-ROSTER on workspace/api- replicas-20261112 (worktree externals/work/crm-api-replicas-20261112, base 5c60aec6); the listener-composition history stays on codex/listener- composition-20261110. 2026-12-18: closed (maintainer ruling B1): superseded or absorbed, not merged. Successor: the series (PR-MT #8994); bench evidence tools/mt-bench/api-replicas/.
 
@@ -13145,7 +13145,7 @@ alarm-readiness items, and the seam branch refresh.
 
 **Evidence.**
 
-- `docs/30-design/tenancy/execution-log.md`
+- `https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md`
 
 **Notes.** Applies leakproof-btree-lookups (proposed): a path that cannot use a leakproof b-tree is a named, counted exception. Lands before MT-R4-DS-ID-LOOKUP so the miss rate is observed, not assumed; the counter goes away with the fallback. Scan review 2026-11-28 (lane S audit, lane G report under artifacts/storage- round3-S-20261128/, local).
 
@@ -13175,7 +13175,7 @@ alarm-readiness items, and the seam branch refresh.
 **Evidence.**
 
 - `docs/archive/tenancy/storage-layout-proposal-2026-11-23.md`
-- `docs/30-design/tenancy/execution-log.md`
+- `https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md`
 
 **Notes.** CLOSED, not built (maintainer, 2026-11-29, devicestatus-id-lookup-not-built): the condition on wave-1 counts cannot be met before round 4 freezes; the ruled fallback stands and MT-R4-SCAN-COUNTER counts it. Reopen only on wave-1 counts. Applies leakproof-btree-lookups (proposed, form 2 first) and amends devicestatus-identity-day-bound when it lands. Basis: lane G 2026-11-28 (reproduced at 38be3da67): under FORCE ROW LEVEL SECURITY the api role never uses gin (ids) or gin (identifiers); hint misses about 6.7k pages per scan, socket dbUpdate 32,274, at 2,190 d; the owner role 2-15 pages through gin (ids); gin (ids) 20.8 KB per tenant-day (+7.6 %), +11 % WAL on a thaw and reseal, +65 % on the seal job's day. Lane D2 2026-11-24 found the same RLS limit (storage-layout-proposal section 9). Maintainer, 2026-11-28: definer lookup preferred over a new key table (measured cost, no new writers, established pattern); dropping row-level security on the table for the api role was weighed and not taken (D3; postgres-connection.js refuses BYPASSRLS). Before building, the lane checks the decision rows and storage-layout-proposal for prior findings on its mechanism. CONDITIONAL (maintainer, 2026-11-28): built only if MT-R4-SCAN-COUNTER shows device-status hint-miss or absent-id scans in multitenant traffic; the maintainer decides from the counts (no threshold is set). Until then devicestatus-identity-day-bound's ruled fallback stands. Basis, read-derived census of the client corpus at the pinned heads (session 1f): no client reads or deletes device status by _id except nightscout-connect's Glooko checkpoints (lib/outputs/glooko-checkpoint.js:51, DELETE by _id $in of ids it has just listed, server-minted, so the hinted or hot path); only a retried delete of an already removed checkpoint would scan. AndroidAPS, xDrip, xdripswift, Trio, Loop, LoopFollow, LoopCaregiver, nightguard, NightscoutKit, the reporter and tconnectsync delete device status only in their local databases.
 
@@ -13231,7 +13231,7 @@ alarm-readiness items, and the seam branch refresh.
 
 **Evidence.**
 
-- `docs/30-design/tenancy/execution-log.md`
+- `https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md`
 
 **Notes.** Found in the 2026-11-28 scan review (read-derived): from the epoch every sealed day qualifies (about 2,186 bodies per page at 6 years, paging roughly quadratic); after a bulk restore every day's max_srv_modified is the restore time, so even history/now-1h decodes the whole sealed history. AAPS incremental sync uses this route. Entries and treatments history are bounded. Not covered by v3-default-sort-date-field (history always sorts by srvModified). Closed 2026-12-15 by E6 ratification (exit- ratification-2026-12-14.md C1.1): built in core commit 23a5c5299, an ancestor of 79a96ca3a; tests/devicestatus-sealing.integration.test.js:670 and :709 are in the multitenant corpus that passed under E3 (read-derived from the packet; the state is a claim, the corpus run is the measurement).
 
@@ -13542,7 +13542,7 @@ alarm-readiness items, and the seam branch refresh.
 **Evidence.**
 
 - `docs/30-design/tenancy/contracts.md`
-- `docs/30-design/tenancy/execution-log.md`
+- `https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md`
 
 **Notes.** Answered 2026-11-29 (maintainer, "We can approve $15-20 now, given that we expect the improvements to help be cost effective"): ceiling $20, stop and report at $15, for the paid 3k readiness run (two runs from fresh restores, verified teardown). The 5k-10k benchmark returns with its own figures if it does not fit. Gate into track 2: migration (lane M) and day-2 operations start once good 3k runs are observed (performance-track-first; round4-storage- before-track2). Raised before the round-4 freeze so K4's proposal goes straight to a run. Agreeing the shape now (venue, ceiling, stop point) is the decision; K4's figures fill it. Local inputs: PLAN-K-paid-3k-20261129.md (withdrawn, K4 input only), BRIEF-H4K4-round4-fixture-campaign-20261129.md.
 
@@ -13571,7 +13571,7 @@ alarm-readiness items, and the seam branch refresh.
 **Evidence.**
 
 - `docs/30-design/tenancy/contracts.md`
-- `docs/30-design/tenancy/execution-log.md`
+- `https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md`
 
 **Notes.** legacy-topology-retirement (2026-11-17), census rows legacy-topology- retirement. Keeps lib/pool-membership (vcpool connector membership, d5, pool- primitive-shared) and fixed-protocol.js. Lane PT, local BRIEF-PT-pool- topology-retirement-20261129.md; merges with PR-code in S4a's step 6 slot 1.
 
@@ -13600,7 +13600,7 @@ alarm-readiness items, and the seam branch refresh.
 **Evidence.**
 
 - `docs/30-design/tenancy/contracts.md`
-- `docs/30-design/tenancy/execution-log.md`
+- `https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md`
 
 **Notes.** Contracts: C2(1), C2(5), C3(2), C5(6), C7(3). Lane detail is kept in local handoffs. Phase 5 is complete in the integration lane; the final delta pins are recorded in the execution log when the review closes. Joined lanes are not inferred from brief wording. 2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the design exit (contracts C7(11), E1-E6, E6 ratified 2026-12-15) and the series requalification (execution-log rows 'Requalification of the series tree, phase B: deploy plain-Jsonnet address check, kind C5(1) PASS, 3k dry run ACCEPT (2026-12-17)' and "Kind C5(1) shake- out on #8994's head (2026-12-18)"). The paid 3k run after series equivalence (C7(12)) is a new campaign and is not tracked by this item.
 
@@ -13629,7 +13629,7 @@ alarm-readiness items, and the seam branch refresh.
 **Evidence.**
 
 - `docs/30-design/tenancy/contracts.md`
-- `docs/30-design/tenancy/execution-log.md`
+- `https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md`
 
 **Notes.** Contracts: C5(2), C5(3), C5(5), C7(3). WM measured the H5 fixture's phase spread (2,879 distinct over 2,990 tenants) and left generation and restore unchanged. 2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the design exit (contracts C7(11), E1-E6, E6 ratified 2026-12-15) and the series requalification (execution-log rows 'Requalification of the series tree, phase B: deploy plain-Jsonnet address check, kind C5(1) PASS, 3k dry run ACCEPT (2026-12-17)' and "Kind C5(1) shake-out on #8994's head (2026-12-18)"). The paid 3k run after series equivalence (C7(12)) is a new campaign and is not tracked by this item.
 
@@ -13659,7 +13659,7 @@ alarm-readiness items, and the seam branch refresh.
 **Evidence.**
 
 - `docs/30-design/tenancy/contracts.md`
-- `docs/30-design/tenancy/execution-log.md`
+- `https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md`
 
 **Notes.** Contracts: C5(1) to C5(6), C7(3). Waits for the delta and harness dispositions, the H5-delta image digests and the WM cluster handover. Reuses the H5 3k fixture when catalogue, encoder and restore match; the cold copy serves exploratory repeats. K5 is local and submits the measured plan for approval under C5(4). 2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the design exit (contracts C7(11), E1-E6, E6 ratified 2026-12-15) and the series requalification (execution-log rows 'Requalification of the series tree, phase B: deploy plain-Jsonnet address check, kind C5(1) PASS, 3k dry run ACCEPT (2026-12-17)' and "Kind C5(1) shake- out on #8994's head (2026-12-18)"). The paid 3k run after series equivalence (C7(12)) is a new campaign and is not tracked by this item.
 
@@ -13689,7 +13689,7 @@ alarm-readiness items, and the seam branch refresh.
 **Evidence.**
 
 - `docs/30-design/tenancy/contracts.md`
-- `docs/30-design/tenancy/execution-log.md`
+- `https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md`
 
 **Notes.** Contracts: C5(4), C5(5). Waits for K5 and the approved measured plan; budget approval is recorded in MT-R4-PAID-3K-APPROVAL. 2026-12-18 (queue sweep, maintainer-approved): closed, superseded by the design exit (contracts C7(11), E1-E6, E6 ratified 2026-12-15) and the series requalification (execution-log rows 'Requalification of the series tree, phase B: deploy plain-Jsonnet address check, kind C5(1) PASS, 3k dry run ACCEPT (2026-12-17)' and "Kind C5(1) shake-out on #8994's head (2026-12-18)"). The paid 3k run after series equivalence (C7(12)) is a new campaign and is not tracked by this item.
 
@@ -13718,7 +13718,7 @@ alarm-readiness items, and the seam branch refresh.
 **Evidence.**
 
 - `docs/30-design/tenancy/contracts.md`
-- `docs/30-design/tenancy/execution-log.md`
+- `https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md`
 
 **Notes.** Contracts: C2(2), C3(1) and Open, C6(3), C6(4). Joins first at the round-6 catalogue cut, separate from the round-5 delta. No implementation or merge state is recorded here. 2026-12-18 (queue sweep, maintainer-approved): closed. The round-6 rulings are in the contracts (see the clauses named in this item) and the design exit C7(11) closed the round (E6 ratified 2026-12-15); the 10k repeat is the public benchmark, not an exit criterion. Remaining implementation and qualification belong to the series (C7(12), stack #8995, PR-MT #8994), whose requalification is in the execution log (rows of 2026-12-17 and 2026-12-18).
 
@@ -13748,7 +13748,7 @@ alarm-readiness items, and the seam branch refresh.
 **Evidence.**
 
 - `docs/30-design/tenancy/contracts.md`
-- `docs/30-design/tenancy/execution-log.md`
+- `https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md`
 
 **Notes.** Contract: C1(3). Follows D1 into the round-6 cut. No implementation or merge state is recorded here. 2026-12-18 (queue sweep, maintainer-approved): closed. The round-6 rulings are in the contracts (see the clauses named in this item) and the design exit C7(11) closed the round (E6 ratified 2026-12-15); the 10k repeat is the public benchmark, not an exit criterion. Remaining implementation and qualification belong to the series (C7(12), stack #8995, PR-MT #8994), whose requalification is in the execution log (rows of 2026-12-17 and 2026-12-18).
 
@@ -13777,7 +13777,7 @@ alarm-readiness items, and the seam branch refresh.
 **Evidence.**
 
 - `docs/30-design/tenancy/contracts.md`
-- `docs/30-design/tenancy/execution-log.md`
+- `https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md`
 
 **Notes.** Contracts: C5(3), C5(4). Qualifying evidence is separate from paid readiness and from the rolling-restart segment in K5. 2026-12-18 (queue sweep, maintainer-approved): closed. The round-6 rulings are in the contracts (see the clauses named in this item) and the design exit C7(11) closed the round (E6 ratified 2026-12-15); the 10k repeat is the public benchmark, not an exit criterion. Remaining implementation and qualification belong to the series (C7(12), stack #8995, PR-MT #8994), whose requalification is in the execution log (rows of 2026-12-17 and 2026-12-18).
 
@@ -13806,7 +13806,7 @@ alarm-readiness items, and the seam branch refresh.
 **Evidence.**
 
 - `docs/30-design/tenancy/contracts.md`
-- `docs/30-design/tenancy/execution-log.md`
+- `https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md`
 
 **Notes.** Contracts: C5(1), C5(2). Recorded as the round-6 list in the execution log. 2026-12-18 (queue sweep, maintainer-approved): closed. The round-6 rulings are in the contracts (see the clauses named in this item) and the design exit C7(11) closed the round (E6 ratified 2026-12-15); the 10k repeat is the public benchmark, not an exit criterion. Remaining implementation and qualification belong to the series (C7(12), stack #8995, PR-MT #8994), whose requalification is in the execution log (rows of 2026-12-17 and 2026-12-18).
 
@@ -13902,7 +13902,7 @@ alarm-readiness items, and the seam branch refresh.
 
 **Evidence.**
 
-- `docs/30-design/tenancy/execution-log.md`
+- `https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md`
 - `docs/30-design/tenancy/cut-plan.md`
 
 **Notes.** 2026-12-18 (maintainer ruling B2, replaces per-lane items; umbrella only). Branch head at filing: official/claude/cut-pr-mt-20261217 5a57584e4 (git rev- parse, 2026-12-18). Remaining steps, in order: (1) STOCK-SERVING: the core branch is to be pushed by the maintainer; the deploy binding is done and the kind C5(1) run PASSed (execution log 9627828b8c); local HANDOFF-STOCK-SERVING- CORE-20261218.md, HANDOFF-STOCK-SERVING-DEPLOY-20261218.md, HANDOFF-STOCK- SERVING-SHAKEOUT-20261218.md. (2) the prepaid 200-tenant shake-out on the stock image. (3) the paid 3k confirm on the stock image, $15 ceiling. (4) the series soak, REQUAL-SERIES phase C (local HANDOFF-REQUAL-SERIES-20261217.md). (5) the parity tests branch claude/mt-parity-tests-20261218 6ffd34946, to be pushed (on #8994). (6) merge of #8994. Local handoffs are in /mnt/data/nightscout-workspace/artifacts/handoffs/. Status words: nothing here is merged until the maintainer merges; never released with this item. 2026-12-18: all five PRs merged 19:02:37Z to 19:02:41Z as GitHub stack 8998 (`gh pr view <n> --json state,mergedAt,mergeCommit`): #8989 ef3e6a7a4 (into dev), #8991 e294caf48, #8992 351af752d, #8993 17738c545, #8994 8921ebaa2. `official/dev` 8921ebaa2; its tree 252f01a32 equals the tested #8994 head bfbe811da's tree (`git rev-parse <commit>^{tree}`). Steps (1) to (6) above are done or superseded; merged is not released. 16.0.0 carries the series (releases/cgm-remote-monitor-16.0.0/decisions.md); items 1, 4 and 5 of its path to the tag run again on the merged tree.

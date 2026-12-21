@@ -3,7 +3,7 @@
 *Retained contributor evidence from the #8898 preview and its local branches.
 Each run names its source and environment. The original run numbers also
 appear in contemporaneous reviews. For later candidates, see the
-[multitenant execution log](../../30-design/tenancy/execution-log.md).
+[multitenant execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md).
 The [16.0.0 integration record](../../30-design/remedial/rc-16.0.0-integration-record.md)
 holds the single-tenant release runs.*
 

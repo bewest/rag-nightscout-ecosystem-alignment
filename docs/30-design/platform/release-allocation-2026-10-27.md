@@ -11,7 +11,7 @@ are proposals for the maintainer; nothing here is decided until §5 says so. A d
 16.0.0 scope decided 2026-10-30 follows; the rest of the page is kept as written, with notes where that
 decision supersedes it.*
 
-**Closing scope.** The [16.0.0 candidate](../../../releases/cgm-remote-monitor-16.0.0/contents.md) is single-tenant. The October allowance for dormant multitenant roles below was an earlier planning option. Current multitenant work is tracked in the [tenancy execution log](../tenancy/execution-log.md).
+**Closing scope.** The [16.0.0 candidate](../../../releases/cgm-remote-monitor-16.0.0/contents.md) is single-tenant. The October allowance for dormant multitenant roles below was an earlier planning option. Current multitenant work is tracked in the [tenancy execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md).
 
 ## 16.0.0 scope, decided 2026-10-30
 

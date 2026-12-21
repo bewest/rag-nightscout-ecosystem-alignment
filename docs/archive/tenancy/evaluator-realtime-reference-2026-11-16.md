@@ -80,7 +80,7 @@ not enable a shipping role or establish production delivery guarantees.
 *Execution plan, 2026-11-13; read-derived from core prototype
 `aba583199e9ab8a4bb907adc46dc9262a3dcedf5` and deployment reference
 `84accb33c3daccebfdf886300c3ba6c638e003c6`. Final joined acceptance remains open. Focused current-source results are recorded in
-the [switch-over release update](../../30-design/tenancy/execution-log.md#update--coherent-switch-over-candidate-2026-11-15); each criterion keeps its measured scope.*
+the [switch-over release update](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#update--coherent-switch-over-candidate-2026-11-15); each criterion keeps its measured scope.*
 
 **Objective:** the actual multitenant evaluator and realtime roles process
 committed changes and due clinical work, recover after process loss, and refuse

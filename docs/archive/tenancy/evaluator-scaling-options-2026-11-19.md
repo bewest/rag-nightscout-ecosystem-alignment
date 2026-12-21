@@ -11,7 +11,7 @@ worth doing under any of the others.
 
 ## Evidence so far
 
-- **Measured, 2026-11-19.** See the [execution log](../../30-design/tenancy/execution-log.md#update--concurrent-k1-kubernetes-points-and-first-bend-at-1000-tenants-2026-11-19)
+- **Measured, 2026-11-19.** See the [execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#update--concurrent-k1-kubernetes-points-and-first-bend-at-1000-tenants-2026-11-19)
   for the setup and denominators.
   - On Kubernetes at 1,000 tenants, every point up to 86.81 req/s passed. At 90 req/s both runs
     failed the 120 s clinical deadline, while HTTP p95 stayed below 83 ms.
@@ -144,7 +144,7 @@ evaluator uses today.
 ## Results
 
 **2026-11-19, Kubernetes, 1,000 tenants, core `6da24edbb7`** (detail in the
-[execution log](../../30-design/tenancy/execution-log.md#update--k1-kubernetes-repeats-cpu-model-dependence-and-the-first-evaluator-profile-2026-11-19)):
+[execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#update--k1-kubernetes-repeats-cpu-model-dependence-and-the-first-evaluator-profile-2026-11-19)):
 
 1. **Thread split — measured.** The evaluator's main thread ran at 96–97% on Xeon 8168 nodes and
    85–88% on Xeon 8358 nodes at 83–90 req/s; GC threads about 2% each. The ceiling is single-core
@@ -199,7 +199,7 @@ identifier `evaluator-profile-20261119`).**
     writes/s on today's code, extrapolated linearly.
 
 **K=2 against K=1 (2026-11-19, Kubernetes, Xeon 8168, option C as patched; detail in the
-[execution log](../../30-design/tenancy/execution-log.md#update--evaluator-k2-against-k1-at-1000-tenants-on-kubernetes-2026-11-19)).**
+[execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#update--evaluator-k2-against-k1-at-1000-tenants-on-kubernetes-2026-11-19)).**
 
 - **Stall reality — measured.** At 90 req/s K=2 brings durable p95 from 51.84 s to 12.65 s (one
   pair). At 120 req/s it reduces late outputs from 103 to 25 and 32 but still fails the clinical

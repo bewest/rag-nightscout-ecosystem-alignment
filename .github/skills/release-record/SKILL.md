@@ -21,7 +21,7 @@ record format. This skill is the procedure for keeping a cycle's records current
 
 16.0.0 carries the multitenant roles (alpha/beta, maintainer 2026-12-18). Release-facing multitenant items
 (contents, decisions, release notes, path to the tag) are recorded here like any other; implementation,
-acceptance and capacity work stays in `docs/30-design/tenancy/execution-log.md` (dated tables) and design rulings in
+acceptance and capacity detail goes in the local, untracked log `/mnt/data/nightscout-workspace/logs/tenancy/execution-log.md` and design rulings in
 the [component contracts](../../../docs/30-design/tenancy/contracts.md).
 
 ## Procedure

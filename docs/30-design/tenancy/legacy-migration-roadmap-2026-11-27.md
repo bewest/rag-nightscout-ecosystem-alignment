@@ -15,7 +15,7 @@ supersede earlier ones:
 - **Credentials:** section 3.
 - **Superseded:** the state list and invariant 1 in section 4, section 4.3 (continuous reverse
   follow), the pause steps in 4.6, and the example flip and rollback early in 4.10.
-- **Lane branches and results:** the [execution log](execution-log.md) entry "Legacy move lanes
+- **Lane branches and results:** the [execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md) entry "Legacy move lanes
   joined and rehearsed" and the queue items `LMOVE-*` and `BFQ-CAP02`.
 
 ## 1. The objective
@@ -25,7 +25,7 @@ multitenant deployment **without the family changing anything**. Uploaders, foll
 alarms continue to use the same URL and the same secret or token. Each family can be moved forward or
 back, one at a time, and with evidence that the new copy matches the old one before it serves.
 
-Capacity is a means, not the goal. The [5k nominal pass](execution-log.md) (2026-11-25) already covers
+Capacity is a means, not the goal. The [5k nominal pass](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md) (2026-11-25) already covers
 the largest provider we know of. The 10k point measures headroom at 2× that size. It is a stretch
 benchmark and not on the adoption path.
 

@@ -239,7 +239,7 @@ Local lane handoff: `/mnt/data/nightscout-workspace/artifacts/handoffs/HANDOFF-r
 
 **Multitenant updates moved, 2026-11-17.** 16.0.0 ships multitenant roles (alpha/beta) since 2026-12-18
 ([decisions](decisions.md)); the multitenant update tables that were here now live in the
-[multitenant execution log](../../docs/30-design/tenancy/execution-log.md), unchanged.
+[multitenant execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md), unchanged.
 Append new multitenant updates there, not here.
 
 See the [current ecosystem/acceptance record](../../docs/10-domain/nightscout-v16-ecosystem-deep-dive.md),

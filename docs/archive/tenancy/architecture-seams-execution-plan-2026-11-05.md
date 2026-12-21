@@ -2,7 +2,7 @@
 
 > **Archived 2026-12-18 from alignment `deb9cf981f` (lane KEPT-DOCS-CHECK).** History: the M0–M6 promotion, the commit-coupled feed and cell lease, the shared-frame work, the `#8891` profile and #8898 as a merge target are retired. Current rules: realtime builds its own frame and ownership is static ([C2(1,5)](../../30-design/tenancy/contracts.md#c2-evaluator-realtime)); the evaluator stays resident ([C8](../../30-design/tenancy/contracts.md#c8-evaluator-memory)); the design exit and the cut series ([C7(11)/(12)](../../30-design/tenancy/contracts.md#c7-round-process)).
 
-*Current-use guide, 2026-11-06: Current coordination is in the [batching plan §5](multitenant-integration-batching-plan-2026-11-06.md#5-current-completion-schedule-adopted-2026-11-06) and [execution log](../../30-design/tenancy/execution-log.md). This page retains the bounded seam plans and dated checkpoints; its earlier pending/dispatch statements are historical. R60 accepts the later cumulative REST batch; R55 profile remains separate.*
+*Current-use guide, 2026-11-06: Current coordination is in the [batching plan §5](multitenant-integration-batching-plan-2026-11-06.md#5-current-completion-schedule-adopted-2026-11-06) and [execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md). This page retains the bounded seam plans and dated checkpoints; its earlier pending/dispatch statements are historical. R60 accepts the later cumulative REST batch; R55 profile remains separate.*
 
 *Contributor-facing execution plan, 2026-11-05. Authorized priority work;
 bounded R42 contract/management, R43 profile and R44 current-domain composition

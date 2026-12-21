@@ -21,7 +21,7 @@ For the dedicated readiness case, measure nominal service while a cohort loads h
 
 ## Questions
 
-The numbered questions come from the November 27 review. The status column was refreshed on 2026-12-05 from the [execution log](../../30-design/tenancy/execution-log.md); each status cites its record's commit. Lane names, group letters and proposed test sizes still belong to that review. Use the contract above to select today’s readiness and benchmark cases. Row 16’s quoted population counts tenant environments. Its connector share and source mix were assumptions. A result keeps the scope of the candidate and workload it measured.
+The numbered questions come from the November 27 review. The status column was refreshed on 2026-12-05 from the [execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md); each status cites its record's commit. Lane names, group letters and proposed test sizes still belong to that review. Use the contract above to select today’s readiness and benchmark cases. Row 16’s quoted population counts tenant environments. Its connector share and source mix were assumptions. A result keeps the scope of the candidate and workload it measured.
 
 | # | November 27 question | goal | status (refreshed 2026-12-05) | proposed test at the November 27 review | sockets / catch-up / 10k | group | reopens on |
 |---|---|---|---|---|---|---|---|

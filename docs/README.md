@@ -13,7 +13,7 @@ This directory contains analysis, research, and decisions extracted from the Nig
 | picking up one pull request | [`../reports/reviewer-packets/`](../reports/reviewer-packets/) |
 | looking for item state | [`../queue/QUEUE.md`](../queue/QUEUE.md) (generated; the source is `queue/work-queue.yaml`) |
 | reviewing the 16.0.0 release | [Release contents](../releases/cgm-remote-monitor-16.0.0/contents.md) and [testing notes](../releases/cgm-remote-monitor-16.0.0/testing-notes.md) |
-| reviewing multitenant support | [Tenancy guide](30-design/tenancy/README.md), [decisions in force](30-design/tenancy/decisions-in-force.md) and [execution log](30-design/tenancy/execution-log.md) |
+| reviewing multitenant support | [Tenancy guide](30-design/tenancy/README.md), [decisions in force](30-design/tenancy/decisions-in-force.md) and the [16.0.0 colophon](../releases/cgm-remote-monitor-16.0.0/colophon.md) |
 | researching earlier tenant storage alternatives | [Cell/SQLite, PostgreSQL and MongoDB decision guide](10-domain/tenant-cell-sqlite-deep-dive.md) (experimental evidence, diagrams and promotion gates) |
 
 ## The programme axis, added 2026-09-16
@@ -119,8 +119,8 @@ Documentation follows source code analysis → research synthesis → domain und
 
 - [Multitenant cut plan](30-design/tenancy/cut-plan.md#the-series-as-opened)
   — The PR series that carries multitenant Nightscout to `official/dev`, under the
-  [component contracts](30-design/tenancy/contracts.md); progress in the
-  [execution log](30-design/tenancy/execution-log.md). The November delivery roadmap
+  [component contracts](30-design/tenancy/contracts.md); measurements of the merged series in the
+  [16.0.0 colophon](../releases/cgm-remote-monitor-16.0.0/colophon.md). The November delivery roadmap
   is [archived](archive/tenancy/multitenant-delivery-roadmap-2026-12-18.md).
 
 - [Nightscout modernization review and proposed next steps](60-research/modernization/nightscout-modernization-next-steps-2026-09-09.md)

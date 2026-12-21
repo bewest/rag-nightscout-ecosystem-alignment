@@ -27,12 +27,14 @@ Most work is programme work. The research instructions in
 | the next release: contents, decisions, testing | `releases/cgm-remote-monitor-<next>/` |
 | a defect | the backfix register, one `BF-` entry; allocate ids from its allocation line, never from a brief |
 | one item's claimed state, gates, blockers | `queue/work-queue.yaml` (then `make queue-validate && make queue`) |
-| multitenant decisions and progress | the [component contracts](docs/30-design/tenancy/contracts.md) (cite contract and clause; read only the ones your brief names), then the [decisions in force](docs/30-design/tenancy/decisions-in-force.md) for anything a contract does not cover, then `multitenancy-decisions.md` (history) and the dated `execution-log.md` in `docs/30-design/tenancy/`; 16.0.0 ships multitenant roles (beta), so release-facing multitenant items (contents, decisions, notes, path to the tag) go in `releases/cgm-remote-monitor-16.0.0/`; design, contracts and progress stay in `docs/30-design/tenancy/` |
+| multitenant decisions and progress | the [component contracts](docs/30-design/tenancy/contracts.md) (cite contract and clause; read only the ones your brief names), then the [decisions in force](docs/30-design/tenancy/decisions-in-force.md) for anything a contract does not cover, then `multitenancy-decisions.md` (history); 16.0.0 ships multitenant roles (beta), so release-facing multitenant items (contents, decisions, notes, path to the tag) go in `releases/cgm-remote-monitor-16.0.0/`; design, contracts and progress stay in `docs/30-design/tenancy/` |
 | document conventions | [DEFINITION-OF-DONE](docs/00-overview/DEFINITION-OF-DONE.md), [DOCUMENT-CONTROL](docs/00-overview/DOCUMENT-CONTROL.md) |
 
 Correct a fact where it lives and link to it; a restated fact goes stale. Record a new decision only
 when it changes what an agent or operator does, and mark any row it replaces as superseded in the
-same edit. `progress.md` is the research journal only.
+same edit. A finding (a measurement, an observation, a coordinator's call for one round) is recorded
+as a finding with the conditions it was measured under; it becomes a rule only when the maintainer
+decides it does. `progress.md` is the research journal only.
 
 ## 3. Measurement rules
 
@@ -82,7 +84,9 @@ invariant an agent writes stays *proposed* until the maintainer ratifies it.
   open files") and every later failure is the environment's.
 
 **Storage on this workstation:** new worktrees, run outputs and lane handoffs go on
-`/mnt/data/nightscout-workspace`, laid out by its `WORKSPACE-LAYOUT.txt`. If it is not mounted,
+`/mnt/data/nightscout-workspace`, laid out by its `WORKSPACE-LAYOUT.txt`. Ephemeral work goes in
+its `scratch/<lane>/` (anyone may remove it once the lane closes); untracked work that should
+last, such as execution logs, goes in its `logs/<area>/`. If it is not mounted,
 stop and report it. Live runs, fixtures and existing evidence stay where they are. An alignment
 worktree has no `externals/`; link the main checkout's `externals/work` into it if a gate needs it.
 Docker data and kind volumes live on the system disk `/`, not `/mnt/data`: check `df -h /` as well
@@ -125,6 +129,12 @@ Programme state goes in the records of section 2. Lane detail goes in a local ha
 preferably one file per lane updated in place, linked from the record. The `session-handoff` skill
 has the template. Anything another agent must know goes into these files, never only into one
 tool's memory.
+
+Execution logs are for agents and stay out of Git (decided 2026-12-18). Append run-by-run detail to
+`/mnt/data/nightscout-workspace/logs/<area>/execution-log.md` (multitenant: `logs/tenancy/`). A
+result a durable document needs is written into that document, with its conditions, never linked to
+a log entry. The tenancy log was tracked until 2026-12-21; older links point to its last tracked
+version, alignment `1a3e8fdf12`.
 
 ## 6. Before saying "done"
 

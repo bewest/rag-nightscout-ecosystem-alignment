@@ -2,7 +2,7 @@
 
 *Contributor-facing historical plan. Adopted 2026-11-06 and refreshed 2026-11-15. It records how the November A/B/C batches were joined and which evidence each milestone required. The [batching journal](multitenant-integration-batching-journal-2026-11-06.md) retains the original dispatch and captured results.*
 
-For current work, start at [programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons). [C7](../../30-design/tenancy/contracts.md#c7-round-process) governs integration and testing, including targeted effect tests, controls for new kept gates and one full campaign on the freeze. The [execution log](../../30-design/tenancy/execution-log.md) records round-specific rulings and results, the [queue](../../../queue/work-queue.yaml) owns work-item claims and the [roadmap](multitenant-delivery-roadmap-2026-12-18.md#milestones-and-continuous-integration) owns promotion criteria. The procedures and assignments below describe the November batches.
+For current work, start at [programme status](../../00-overview/PROGRAMME-STATUS.md#the-three-horizons). [C7](../../30-design/tenancy/contracts.md#c7-round-process) governs integration and testing, including targeted effect tests, controls for new kept gates and one full campaign on the freeze. The [execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md) records round-specific rulings and results, the [queue](../../../queue/work-queue.yaml) owns work-item claims and the [roadmap](multitenant-delivery-roadmap-2026-12-18.md#milestones-and-continuous-integration) owns promotion criteria. The procedures and assignments below describe the November batches.
 
 ## Completion-focused coordination
 
@@ -118,7 +118,7 @@ The A/B/C table records which capabilities joined each November batch and what r
 | **M6a — identity and owner API** | [MT-M6A-JOIN acceptance](../../../reports/tenancy/m6a-join-2026-11-09/README.md) on the joined candidate, including the [internal service contracts](../../30-design/tenancy/multitenancy-decisions.md#internal-service-contracts) and the disposable-harness [OIDC matrix](../../../reports/tenancy/oidc-native-2026-11-09/README.md). | Real identity-provider interoperability is synthetic only. Publication and CI state: the release contents and the queue item. |
 | **M6b — lifecycle, keys and the joined candidate** | [MT-M6B-JOIN acceptance](../../../reports/tenancy/m6b-join-2026-11-10/b70ad83f-acceptance/README.md) joins listener composition, key retention, ownership operations and single-site OIDC provisioning. | Ownership in a serving role and its deploy grants, real role processes over Compose and the production key custodian remain open; the dated acceptance record identifies the boundaries of this join. |
 | **M6c — deployment trust** (in `nightscout-deploy`) | [Vault Agent sidecar](../../../reports/tenancy/vault-agent-2026-11-09/README.md) and the core `tokenFile` read. | Identity-provider profile and live trust probes (`DEPLOY-IDP-PROFILE`, `DEPLOY-TRUST-PROBES`). |
-| **M6d — connector sync** | [MT-CONNECTOR-SYNC lab](../../../reports/tenancy/connector-sync-2026-11-10/README.md). | For the later synthetic live and backfill measurements and their limits, see the [candidate 5 connector result](../../30-design/tenancy/execution-log.md#candidate-5-qualification-and-nominal-discovery). Production ingress and credential lifecycle need evidence on the selected deployment. |
+| **M6d — connector sync** | [MT-CONNECTOR-SYNC lab](../../../reports/tenancy/connector-sync-2026-11-10/README.md). | For the later synthetic live and backfill measurements and their limits, see the [candidate 5 connector result](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#candidate-5-qualification-and-nominal-discovery). Production ingress and credential lifecycle need evidence on the selected deployment. |
 | **M7 — production readiness** | Plans: [production critical path](../../30-design/tenancy/production-critical-path.md), [selectable endpoints and API scaling](../../30-design/tenancy/selectable-endpoints-and-api-scaling-plan.md), [realtime sharding](../../30-design/tenancy/realtime-sharding-plan.md). | The nominal campaign measures the selected roles, resource placement and workload. Use the frozen candidate, deployment trust record and applicable recovery and client results for an admission decision. |
 
 ### 2026-11-09: M6 split and capability items
@@ -166,7 +166,7 @@ head, requires a clean tree and removes its containers
 the earlier grant/reservation ceremony is retired.
 
 Local evolving handoffs live in `/mnt/data/nightscout-workspace/artifacts/handoffs/`.
-The [execution log](../../30-design/tenancy/execution-log.md) records subsequent rounds. The
+The [execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md) records subsequent rounds. The
 [archived lane roster](multitenant-integration-batching-journal-2026-11-06.md#6-lane-ownership-and-coordination)
 retains earlier responsibilities and traps. Never take an old “active” label as
 a present assignment. Preserve peer drafts and existing worktrees; inspect the
@@ -181,4 +181,4 @@ provider selection or operator admission. The full captured predecessor at
 alignment `8792fc7a3d62f59629ed94bac168dcad5d9aa3c7` is retained in the
 [batching journal](multitenant-integration-batching-journal-2026-11-06.md),
 including its unique measurements, failed predictions and historical assignments.
-Git retains intermediate revisions. Record subsequent multitenant acceptance in the [execution log](../../30-design/tenancy/execution-log.md) with its candidate and evidence.
+Git retains intermediate revisions. Record subsequent multitenant acceptance in the [execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md) with its candidate and evidence.

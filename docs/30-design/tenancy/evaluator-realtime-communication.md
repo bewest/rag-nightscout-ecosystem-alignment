@@ -36,7 +36,7 @@ Supported maintenance writers use the post-commit helper or finish with a tenant
 
 ## Retained reference
 
-The [November 16 communication guide](../../archive/tenancy/pgstream-communication-2026-11-16.md) preserves the stream-fed materializer, proposed XID coverage, single-evaluator experiment order and raw journal at their inspected revisions. The [pgstream integration report](../../../reports/tenancy/pgstream-idiomatic-2026-11-14/README.md) owns those results. The [writer-driven Kubernetes matrix](execution-log.md#update--writer-driven-kubernetes-matrix-complete-2026-11-21) records the evidence behind transport adoption.
+The [November 16 communication guide](../../archive/tenancy/pgstream-communication-2026-11-16.md) preserves the stream-fed materializer, proposed XID coverage, single-evaluator experiment order and raw journal at their inspected revisions. The [pgstream integration report](../../../reports/tenancy/pgstream-idiomatic-2026-11-14/README.md) owns those results. The [writer-driven Kubernetes matrix](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#update--writer-driven-kubernetes-matrix-complete-2026-11-21) records the evidence behind transport adoption.
 
 Sections in the captured guide:
 

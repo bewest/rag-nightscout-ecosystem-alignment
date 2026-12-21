@@ -201,7 +201,7 @@ Already-authorized in-flight work may finish. No stale permission window is adop
 
 ## Vault verification amendment
 
-Roles derive tenant- and purpose-specific signing keys in process. Signing and local verification use the [deployment signing secret contract](multitenancy-decisions.md#deployment-signing-secret). PostgreSQL holds the accepted version and current authority. The original verification prototype used Ed25519. The [signing-key join](execution-log.md#update--second-join-signing-follow-ups-and-harness-cleanup-on-local-branches-2026-11-20) records the later no-Vault issuance and rotation controls.
+Roles derive tenant- and purpose-specific signing keys in process. Signing and local verification use the [deployment signing secret contract](multitenancy-decisions.md#deployment-signing-secret). PostgreSQL holds the accepted version and current authority. The original verification prototype used Ed25519. The [signing-key join](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#update--second-join-signing-follow-ups-and-harness-cleanup-on-local-branches-2026-11-20) records the later no-Vault issuance and rotation controls.
 
 Verification pins algorithm, issuer, audience, tenant, purpose and key binding;
 validates issued/not-before/expiry/lifetime; and rejects unknown keys. Key discovery

@@ -93,3 +93,6 @@ tools/nsschema/package-lock.json
 # manim render cache: render with --media_dir outside the repo (tools/animations/README.md)
 visualizations/manim/
 /media/
+
+# Execution logs are agent working notes, kept outside Git (AGENTS.md section 5)
+/docs/**/execution-log*.md

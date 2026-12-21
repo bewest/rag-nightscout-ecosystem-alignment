@@ -3,7 +3,7 @@
 *Contributor-facing living policy for multitenant experiments and rig tests: which experiment answers which question,
 how concurrent experiments run, and where a restriction comes from. Packaging and run commands live in
 `nightscout-deploy`; current claims live in the [work queue](../../../queue/work-queue.yaml) and the
-[execution log](execution-log.md). This document implements the documentation scope of MT-DOC-DEPLOY.*
+[execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md). This document implements the documentation scope of MT-DOC-DEPLOY.*
 
 ## Choose the experiment
 
@@ -13,7 +13,7 @@ how concurrent experiments run, and where a restriction comes from. Packaging an
 | One-host synthetic Compose instance | Exercise separate services, browser/API/socket paths and tenant-local restore | The `nightscout-deploy` Compose binding with synthetic tenants and locally generated credentials. The November ed2 reference and its [cold functional acceptance](../../../reports/tenancy/operation-window-acceptance-2026-11-07/ed2-cold-accepted.json) are [archived](../../archive/tenancy/ed2-compose-runbook-2026-11-07.md); real-client, capacity and production admission have separate gates. |
 | Headless client lab | Compare pinned clients against the admitted API surface | Follow the [binary client lab](../../../tools/lab/m4-client-binaries/README.md); its evidence does not establish every mobile device or every new source head. |
 | Physical mobile or pump/CGM rig | Verify the chosen client, network path, upload/history and reconnect behavior | A separately recorded experiment using synthetic input. Device execution is not implied by source-pattern replay. |
-| Nominal Kubernetes workload | Measure accepted writes, clinical completion, viewer delivery and restart behavior under the selected placement | [Candidate 5 discovery](execution-log.md#candidate-5-qualification-and-nominal-discovery) identifies the fixture, measured point and admission limits. Failover and operator recovery require separate evidence. |
+| Nominal Kubernetes workload | Measure accepted writes, clinical completion, viewer delivery and restart behavior under the selected placement | [Candidate 5 discovery](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#candidate-5-qualification-and-nominal-discovery) identifies the fixture, measured point and admission limits. Failover and operator recovery require separate evidence. |
 
 Every multitenant serving role runs the stock core image; the Compose and Kubernetes bindings, the edge and a tooling
 image built from the stock image live in the sibling repository `nightscout-deploy`
@@ -42,7 +42,7 @@ it is not a prerequisite for discovering that candidate's faults.
 | Performance comparison | Experiment prerequisites plus matched workload and declared host contention | Compare only compatible observations. Record setup, steady traffic, recovery and observer cost separately. |
 | Candidate acceptance | Frozen coherent source/configuration plus applicable full, browser, clinical, isolation and recovery checks | Promote only the criteria actually measured on that candidate. |
 
-Identify the exact harness used for the scenario. The [nominal candidate record](execution-log.md#candidate-5-qualification-and-nominal-discovery) names the writer-driven controller and its retained evidence. The earlier [pgstream discovery entry](execution-log.md#update--concurrent-branch-experiments-and-runner-reuse-2026-11-15) documents the November 15 instrument.
+Identify the exact harness used for the scenario. The [nominal candidate record](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#candidate-5-qualification-and-nominal-discovery) names the writer-driven controller and its retained evidence. The earlier [pgstream discovery entry](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#update--concurrent-branch-experiments-and-runner-reuse-2026-11-15) documents the November 15 instrument.
 
 Give each concurrent lane its own worktree, project identity, database/state,
 ports, networks and cleanup custody. Record contention on shared hosts. Reserve

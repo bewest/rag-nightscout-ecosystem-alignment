@@ -29,7 +29,7 @@ days** in the 100-tenant census (reproduced, retained `pg-bytes-20261123/out/*02
 These records cover settings, credentials, policy and lifecycle events. The forecast includes their measured
 footprint. Removing a hypothetical clinical audit log supplies no further reduction.
 
-The [candidate 5 join](../../30-design/tenancy/execution-log.md#candidate-5-qualification-and-nominal-discovery) took the treatment tie-order correction independently of the typed layout. **Reproduced on the held typed branch:** default resends and deep ISO lookups regressed against JSONB. A sparse lookup prototype improved the tested queries. Its product qualification and a matched 1k evaluator CPU comparison remain open. Retained evidence `../../30-design/tenancy/HANDOFF-stage1-open-gates-20261124.md`.
+The [candidate 5 join](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#candidate-5-qualification-and-nominal-discovery) took the treatment tie-order correction independently of the typed layout. **Reproduced on the held typed branch:** default resends and deep ISO lookups regressed against JSONB. A sparse lookup prototype improved the tested queries. Its product qualification and a matched 1k evaluator CPU comparison remain open. Retained evidence `../../30-design/tenancy/HANDOFF-stage1-open-gates-20261124.md`.
 
 The original two-stage proposal priced:
 

@@ -1,6 +1,6 @@
 # Proposed K=1 capacity study
 
-> Retained November 19 K=1 study. Its commands, run order and measurements apply to the named inputs. Use the [nominal candidate record](../../30-design/tenancy/execution-log.md#candidate-5-qualification-and-nominal-discovery) for current experiments and the [production guide](../../30-design/tenancy/production-critical-path.md) for admission.
+> Retained November 19 K=1 study. Its commands, run order and measurements apply to the named inputs. Use the [nominal candidate record](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#candidate-5-qualification-and-nominal-discovery) for current experiments and the [production guide](../../30-design/tenancy/production-critical-path.md) for admission.
 
 The November 19–20 campaign used this plan. Its [measured endpoints, population comparisons and fixture timings](../../../reports/tenancy/k1-capacity-2026-11-19/README.md) are recorded separately.
 
@@ -8,7 +8,7 @@ Find the highest **achieved** ordinary request rate at each tested population fo
 
 ## Reference builds and workloads
 
-Keep one API, one evaluator and one realtime worker. All points below use core `6da24edbb7` in image manifest `sha256:292caf380a4179655c041f24cb27cf08a3354d41a1193154f05b311efd5a0767`, built with deploy `c4d598bb3`. Record the harness and the binding that rendered each run separately from those image labels. [Qualification record](../../30-design/tenancy/execution-log.md#joined-k1-registry-observer-and-cold-fixture-qualification-2026-11-19) · [Evaluator scaling decision](../../30-design/tenancy/multitenancy-decisions.md#statefulset-ordinal-scaling)
+Keep one API, one evaluator and one realtime worker. All points below use core `6da24edbb7` in image manifest `sha256:292caf380a4179655c041f24cb27cf08a3354d41a1193154f05b311efd5a0767`, built with deploy `c4d598bb3`. Record the harness and the binding that rendered each run separately from those image labels. [Qualification record](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#joined-k1-registry-observer-and-cold-fixture-qualification-2026-11-19) · [Evaluator scaling decision](../../30-design/tenancy/multitenancy-decisions.md#statefulset-ordinal-scaling)
 
 | Observation or next use | Harness | Deployment binding | Evidence |
 |---|---|---|---|

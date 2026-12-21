@@ -210,7 +210,7 @@ to eight using the longer composite index. Retained plans, results and rollback 
 entries across 100 tenants in a database transaction after a checkpoint. With the numeric indexes removed,
 mean WAL fell 8.42% (67.40 to 61.72 MB) and incremental entries index growth fell 25.2% (9.17 to 6.86 MB).
 Heap growth and inserted document digests agreed across all four copies. The [joined application and storage
-qualification](../../30-design/tenancy/execution-log.md#bounded-rest-reads-addressed-realtime-delivery-and-entries-index-removal-2026-11-24)
+qualification](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#bounded-rest-reads-addressed-realtime-delivery-and-entries-index-removal-2026-11-24)
 covers migration of populated and fresh catalogues and repeats the write comparison with the new follower
 index in place. End-to-end write latency and nominal throughput require a mixed product workload on that head.
 

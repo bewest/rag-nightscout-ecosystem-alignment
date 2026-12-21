@@ -80,7 +80,7 @@ Multitenant design questions left after the merge, one topic each (full question
 - **Q-DI-3:** for a 24 h C5(1) verdict on the merged tree, rerun the paid soak (about $52–55) or carry the limit for beta? ([question](../30-design/tenancy/decisions-in-force.md#q-soak-verdict))
 
 For the series' measurements, see the
-[execution log](../30-design/tenancy/execution-log.md). Adopted choices are indexed in the
+[16.0.0 colophon](../../releases/cgm-remote-monitor-16.0.0/colophon.md). Adopted choices are indexed in the
 [decisions in force](../30-design/tenancy/decisions-in-force.md).
 
 ## Checking this page against the gates

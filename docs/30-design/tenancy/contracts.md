@@ -249,7 +249,7 @@ Open questions after the merge are listed in [decisions in force](decisions-in-f
    maintainer first. Retired machinery is not restored to make a test pass.
    *Amended 2026-12-07 (maintainer, SCHEMA-REDUCE rulings):* The database enforces keys, relations and NOT NULL. Value validation lives in the API (C4(4)) and is not repeated as CHECK constraints; structural CHECKs stay (key shape such as `octet_length(object_id)=12`, generation > 0, seal-day invariants). Tables, views, functions and indexes with no behaviour found are removed: the lifecycle operations and clearance tables, `subject_policy` and its audit, the entries and treatments SQL views, `window_time_text`, and 13 unreached indexes (list in local `HANDOFF-SCHEMA-REDUCE-20261207.md` §5). Phase B found no reader for the pushnotify outbox columns (`receipt`, `cleared_at`, the heads' `blocked_until`) or the connector source history table (`tenant_connector_source_history`), and removed them.
 7. **Catalogue and migrations** *(amended 2026-12-18, contracts owner, applying the maintainer's ruling of 2026-12-16
-   ([execution log](execution-log.md) row "Rulings 2026-12-16", item 2: in-place schema edits stop when PR-MT opens
+   ([execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md) row "Rulings 2026-12-16", item 2: in-place schema edits stop when PR-MT opens
    upstream or an operator keeps a database). The trigger fired when #8994 opened on 2026-12-17, and #8994 merged to
    `official/dev` as `8921ebaa2` on 2026-12-18. The baseline form comes from the 2026-12-07 SCHEMA-REDUCE rulings.)*
    The baseline was squashed once, as `migrations/postgres/0001`–`0008`: one schema and one ledger, numbered plain SQL
@@ -362,7 +362,7 @@ Open questions after the merge are listed in [decisions in force](decisions-in-f
 ## <a id="c5-capacity-latency"></a>C5 — Capacity, latency and sizing
 
 *This section states the current rule. The ruling behind each clause, with its date and evidence, is in the
-[execution log](execution-log.md); it was rewritten to the current rule on 2026-12-02 (execution log "Ruling,
+[execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md); it was rewritten to the current rule on 2026-12-02 (execution log "Ruling,
 restore and node loss leave the capacity run").*
 
 1. **Gates.** Only these fail a run:

@@ -17,7 +17,7 @@ it was read from code and not yet measured.*
 | 5k paid, C5 | 17.52% of completed responses were 5xx. Whole-run HTTP p95 was 10.249 s. About 67.4 successful responses/s at 82.6 scheduled/s. | API data pools averaged 96.56% busy. PostgreSQL read blocks in 0.569 ms on average with 99.9703% buffer hits. |
 | 10k paid, C5 | 20,609 of 26,000 viewers received a first frame by the last start time, 22,360 by termination. Ordinary throughput is UNMEASURED. | Four realtime pods lost ownership before the cutoff, a fifth restarted later, and a surviving owner accounted for 2,405 missing first frames. The source reached 32,338 of 32,768 ports. |
 
-**Reproduced.** The paid points had 48 or 52 hours of ordinary history plus five 90-day tenant histories. The API pool bound work at 5k. At 10k a ready owner retained 142 owed tenants while its frame stream stopped. The initiating datastore fault and the first stalled publication stage are open. A separate 14–30-day workload can test how retained history changes these results. [Sealed workload evidence](../../30-design/tenancy/execution-log.md#candidate-5-qualification-and-nominal-discovery)
+**Reproduced.** The paid points had 48 or 52 hours of ordinary history plus five 90-day tenant histories. The API pool bound work at 5k. At 10k a ready owner retained 142 owed tenants while its frame stream stopped. The initiating datastore fault and the first stalled publication stage are open. A separate 14–30-day workload can test how retained history changes these results. [Sealed workload evidence](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md#candidate-5-qualification-and-nominal-discovery)
 
 ## 2. Classes of excess work
 

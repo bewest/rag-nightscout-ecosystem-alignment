@@ -10,7 +10,7 @@ records, source comparisons and test harnesses. The application lives in
 |---|---|---|
 | The 16.0.0 candidate (single site, plus OIDC sign-in and the multitenant roles as beta) | [Release contents](../../releases/cgm-remote-monitor-16.0.0/contents.md) and [testing notes](../../releases/cgm-remote-monitor-16.0.0/testing-notes.md) | Which commit and image were tested, which clients and upgrade paths were exercised, and which observations the releaser still needs. |
 | A defect or fix | [Backfix register](../30-design/remedial/nightscout-backfix-register.md) and [reviewer packets](../../reports/reviewer-packets/README.md) | Which versions exhibit the defect, how it was established, where the fix landed and whether it reached a shipping tag. |
-| Multitenant support | [Tenancy reading guide](../30-design/tenancy/README.md), [decisions in force](../30-design/tenancy/decisions-in-force.md) and [execution log](../30-design/tenancy/execution-log.md) | Which candidate implements the behaviour and which deployment, workload and failure conditions its evidence covers. This work has its own acceptance criteria. |
+| Multitenant support | [Tenancy reading guide](../30-design/tenancy/README.md), [decisions in force](../30-design/tenancy/decisions-in-force.md) and the [16.0.0 colophon](../../releases/cgm-remote-monitor-16.0.0/colophon.md) | Which candidate implements the behaviour and which deployment, workload and failure conditions its evidence covers. This work has its own acceptance criteria. |
 
 The [programme status](PROGRAMME-STATUS.md) connects all three. [Work waiting on a person](NEEDS-A-HUMAN.md)
 identifies the recorded reviewer or decision owner.
@@ -31,7 +31,7 @@ identifies the recorded reviewer or decision owner.
    `dev`, and **released** means in an operator-installable tag. A multitenant
    experiment may qualify a particular path on a local candidate. The
    [contracts](../30-design/tenancy/contracts.md)
-   give the criteria and the [execution log](../30-design/tenancy/execution-log.md) the measurements.
+   give the criteria and the [16.0.0 colophon](../../releases/cgm-remote-monitor-16.0.0/colophon.md) the measurements of the merged series.
 
 ## Run a bounded check
 

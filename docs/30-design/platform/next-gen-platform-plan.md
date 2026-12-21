@@ -29,7 +29,7 @@ use this map to see how the platform tracks meet.
 
 The named acceptance records own exact source/instrument identities and
 immutable failed and successful runs;
-the [execution log](../tenancy/execution-log.md) owns multitenant candidate disposition. This reconciliation is **read-derived** from those records,
+the [execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md) owns multitenant candidate disposition. This reconciliation is **read-derived** from those records,
 not a rerun of the application. Recorded-evidence gates replay archived captures;
 they do not execute a fresh native/current-HEAD campaign.
 
@@ -141,7 +141,7 @@ The forward constraints are two mature backends behind one interface (D2–D4), 
 ## 3. The map
 
 For multitenant status and sequencing, use the
-[multitenant execution log](../tenancy/execution-log.md).
+[multitenant execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md).
 It owns M0-M6 prerequisites, parallel lanes, bounded slices and current
 acceptance. [C7(11) and C7(12)](../tenancy/contracts.md#c7-round-process) replaced the
 milestone criteria with the design exit and the cut series; the
@@ -236,7 +236,7 @@ S0, S1, S2 and S5 need no storage work and are one single-tenant PR, draft [#885
 
 The dependency map shows selected work items and their bounded component state.
 Its blocked markers preserve unmet acceptance prerequisites even where a useful
-preview already passes. The [execution log](../tenancy/execution-log.md)
+preview already passes. The [execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md)
 records milestone gates; accepted slices are not completion percentages.
 The adopted M2 bar is tenant-local config/versioned writes, unknown-tenant refusal,
 A's token failing on B by signature, no environment/root/key leakage, and separate

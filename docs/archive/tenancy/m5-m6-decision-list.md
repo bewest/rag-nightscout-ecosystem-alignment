@@ -2,7 +2,7 @@
 
 > **Archived 2026-12-18 from alignment `deb9cf981f` (lane KEPT-DOCS-CHECK).** History: the M6a–M7 ladder, post-deletion key retention, the restore writer census, the pool-membership evaluator partition and the fixed-cohort reference are retired. Current rules: [decisions in force](../../30-design/tenancy/decisions-in-force.md) (including its Superseded table), [C6(5,6)](../../30-design/tenancy/contracts.md#c6-isolation), [C2(1)](../../30-design/tenancy/contracts.md#c2-evaluator-realtime), [C7(11)/(12)](../../30-design/tenancy/contracts.md#c7-round-process).
 
-*Index of the November 10 M5/M6 decision round. For later policy read [decisions in force](../../30-design/tenancy/decisions-in-force.md). The [execution log](../../30-design/tenancy/execution-log.md) owns subsequent results; the roadmap owns
+*Index of the November 10 M5/M6 decision round. For later policy read [decisions in force](../../30-design/tenancy/decisions-in-force.md). The [execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md) owns subsequent results; the roadmap owns
 acceptance; the queue owns claimed work and the execution log the recorded milestone claims. This index
 records no new application measurement or promotion.*
 

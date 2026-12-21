@@ -69,14 +69,14 @@ predecessor. Higher waves follow their latest open predecessor.
 Multitenant roles ship in 16.0.0 as beta (maintainer, 2026-12-18). Use the
 [component contracts](../30-design/tenancy/contracts.md) for current rules and the
 [decisions in force](../30-design/tenancy/decisions-in-force.md) for role ownership,
-writer-driven updates, storage and restore policy. The [execution log](../30-design/tenancy/execution-log.md)
-identifies which changes joined each candidate and what its tests measured. The work is now the
+writer-driven updates, storage and restore policy. The [16.0.0 colophon](../../releases/cgm-remote-monitor-16.0.0/colophon.md)
+records what the merged series' tests measured; earlier candidates are in the [execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md) as last tracked. The work is now the
 PR series #8989, #8991, #8992, #8993 and #8994, merged to `dev` on 2026-12-18 (`8921ebaa2`, not released), with the stock core image
 running every serving process (decision option A, 2026-12-17). Next: BF-263 after the release; the 5k to 10k benchmark is tracked separately.
 
 For a capacity claim, match the application, deployment and harness to the run,
 then read its workload, completed interval, connector results and recovery evidence.
-A passing point applies to that configuration. The [multitenant execution log](../30-design/tenancy/execution-log.md)
+A passing point applies to that configuration. The [multitenant execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md) (as last tracked, 2026-12-18)
 and [production critical path](../30-design/tenancy/production-critical-path.md) give the
 remaining admission criteria.
 

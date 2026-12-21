@@ -78,4 +78,4 @@ The [retained November comparison](https://github.com/bewest/rag-nightscout-ecos
 <a id="remaining-evidence-gaps-and-next-work"></a>
 ## Current qualification
 
-Use [programme status](../../00-overview/PROGRAMME-STATUS.md) and the [execution log](execution-log.md) for current evidence. Deployment admission depends on the selected workload, ingress, authority, lifecycle and recovery behaviour. [Production criteria](production-critical-path.md#what-blocks-the-path-and-what-closes-it)
+Use [programme status](../../00-overview/PROGRAMME-STATUS.md) and the [execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md) for current evidence. Deployment admission depends on the selected workload, ingress, authority, lifecycle and recovery behaviour. [Production criteria](production-critical-path.md#what-blocks-the-path-and-what-closes-it)

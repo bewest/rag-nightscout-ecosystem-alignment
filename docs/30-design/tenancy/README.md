@@ -13,7 +13,7 @@ The [component contracts](contracts.md) own the rules in force. Use the [decisio
 | Question | Where to look |
 |---|---|
 | What is integrated, what is still open, and what runs next? | [Programme status](../../00-overview/PROGRAMME-STATUS.md) for the current candidate and sequence. The [work queue](../../../queue/QUEUE.md) records each item’s claim, gates and blockers. |
-| How does a change reach a measured candidate? | [C7 round process](contracts.md#c7-round-process) for scoped effect tests, review and integrated qualification. [Dated coordinator rulings](execution-log.md) record adjustments for individual rounds. |
+| How does a change reach a measured candidate? | [C7 round process](contracts.md#c7-round-process) for scoped effect tests, review and integrated qualification. Coordinator rulings for individual rounds were findings for that round, not standing rules; those up to 2026-12-18 are in the [execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md) as last tracked. |
 | What closes a milestone or qualifies a deployment? | [C7(11)](contracts.md#c7-round-process) for the design exit (ratified 2026-12-15) and [C7(12)](contracts.md#c7-round-process) for the cut series, equivalence and its requalification; the [cut plan](cut-plan.md#the-series-as-opened) maps slices to PRs. [Production critical path](production-critical-path.md#what-blocks-the-path-and-what-closes-it) for the evidence needed for a selected deployment and recovery envelope. |
 
 ## Decisions and contracts
@@ -64,9 +64,9 @@ The [component contracts](contracts.md) own the rules in force. Use the [decisio
 
 ## Keeping this path useful
 
-Correct a rule in its decision or contract home and record acceptance in the
-[execution log](execution-log.md) and the applicable status source. Do not append execution journals to a
-living guide or the decision reference. When a document here is superseded, follow
+Correct a rule in its decision or contract home and record acceptance, with its conditions, in the
+applicable status source. Execution journals stay local and untracked (see `AGENTS.md` section 5);
+do not append them to a living guide or the decision reference. When a document here is superseded, follow
 [document control](../../00-overview/DOCUMENT-CONTROL.md#35-changing-a-document):
 move it to the archive with a retention note and an index row, and repoint every
 inbound link. Correspondence drafts belong to their owning session and are
