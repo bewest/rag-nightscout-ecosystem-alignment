@@ -2278,7 +2278,7 @@
 
 
 <h1 id="cgm-remote-monitor-1600--decisions">cgm-remote-monitor 16.0.0 — decisions<a class="headerlink" href="#cgm-remote-monitor-1600--decisions" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-21 at <code>0a3670837</code>.</em></p>
+<p><em>Living document, last changed 2026-12-21 at <code>402ff3600</code>.</em></p>
 <p><em>Contributor-facing record of maintainer decisions. Dates and tested trees in the
 tables identify the evidence available when each decision was taken. Current candidate
 scope, staging and remaining acceptance are in <a href="contents.html#candidate">contents</a>.
@@ -2920,16 +2920,16 @@ decision and the entry checks above.</p>
 <td>on <code>dev</code> since <code>5de8505d</code></td>
 </tr>
 <tr>
-<td><strong><code>TRUST_PROXY</code> unset keeps the legacy rule in 16.0.0; the release after 16.0.0 makes <code>private</code>'s answer the default for requests from private peers.</strong> Requests from a peer on loopback, a private network, link-local or CGNAT will resolve as <code>TRUST_PROXY=private</code> does; requests from any other peer keep the legacy rule; https detection is unchanged. 16.0.0 ships <code>TRUST_PROXY=legacy</code> (the unset rule chosen explicitly) and a private-peer notice announcing the change, so operators can prepare. Per request rather than for every request, because <code>private</code> alone collapses every client to the proxy's address behind a public proxy (reproduced) and may redirect in a loop behind a public TLS-terminating proxy (read-derived)</td>
-<td>maintainer, 2026-12-21</td>
+<td><strong><code>TRUST_PROXY</code> unset keeps the legacy rule in 16.0.0, and nothing about its resolution changes in this release.</strong> An explicit <code>legacy</code> value, a private-peer notice and a per-request default (requests from private peers resolve as <code>TRUST_PROXY=private</code> does) are a <strong>proposal for after 16.0.0</strong>, not a 16.0.0 blocker; lanes do not change <code>TRUST_PROXY</code> resolution. Per request rather than for every request, because <code>private</code> alone collapses every client to the proxy's address behind a public proxy (reproduced) and may redirect in a loop behind a public TLS-terminating proxy (read-derived). <em>Supersedes the 2026-12-21 wording that 16.0.0 ships <code>TRUST_PROXY=legacy</code> and the announcement.</em></td>
+<td>maintainer, 2026-12-21 (clarified)</td>
 <td>—</td>
-<td><code>legacy</code> and the announcement are fixed on <code>claude/client-header-followup-20261221</code> (<code>434237e4c</code>, on dev <code>813db2c64</code>; not pushed). The per-request default is not built. Rationale and platform table: <a href="../../docs/30-design/remedial/trust-proxy-deployment-matrix.html">deployment matrix</a></td>
+<td>proposal branch <code>claude/client-header-followup-20261221</code> (<code>434237e4c</code>, on dev <code>813db2c64</code>; not pushed); the per-request default is not built. Rationale and platform table: <a href="../../docs/30-design/remedial/trust-proxy-deployment-matrix.html">deployment matrix</a></td>
 </tr>
 <tr>
-<td><strong>The <code>node-forge</code> advisory stays open</strong>: <code>@parse/node-apn</code> requires <code>node-forge</code> 1.4.0, which has no patched release for GHSA-86w9-cpqp-85rv; APNs is not replaced, and the PR claims no zero-advisory <code>npm audit</code></td>
-<td>AndyLow91, 2026-10-25 (#8836)</td>
+<td><strong><code>node-forge</code> is overridden to 1.4.5 on the candidate and <code>npm audit</code> is clean</strong> (BF-154): the advisory's fixed release now exists and <code>@parse/node-apn</code> consumes it; APNs is not replaced. <em>Supersedes the 2026-10-25 row (#8836) that kept the advisory open for want of a patched release.</em></td>
+<td>AndyLow91, 2026-10-25 (#8836), superseded by the candidate's override</td>
 <td>—</td>
-<td>the one chain left in the PR body's <code>npm audit</code> (affected-package entries, full and <code>--omit=dev</code>: 23 and 16 before, 2 after; read-derived)</td>
+<td>measured 2026-12-21T18:02Z, npm 10.9.9, on <code>official/dev</code> <code>813db2c64</code></td>
 </tr>
 <tr>
 <td><strong>BF-161's limit</strong>: a nesting depth of 10, answered 400 before the pattern is parsed or expanded; the deepest intended use nests 1 level</td>

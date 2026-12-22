@@ -2511,7 +2511,7 @@
 
 
 <h1 id="cgm-remote-monitor-1600--path-to-the-tag">cgm-remote-monitor 16.0.0 — path to the tag<a class="headerlink" href="#cgm-remote-monitor-1600--path-to-the-tag" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-21 at <code>900598367</code>.</em></p>
+<p><em>Living document, last changed 2026-12-21 at <code>402ff3600</code>.</em></p>
 <p><em>Contributor-facing, 2026-12-16; candidate and items 1, 2, 4, 5 updated 2026-12-18; candidate, staging, CI and items 1, 2, 4, 5, 5b reconciled with GitHub 2026-12-21. Reconciles the maintainers' v16 release plan (the README of the
 private Nightscout release project, edited 2026-12-16) with these records, at Andy Low's request.
 The plan stays the working list; this page records what is done, what blocks the tag, what may
@@ -2665,6 +2665,12 @@ not a repeat of the other items. Colophon, site pages and generated views are br
 <td>3</td>
 <td><strong>Security sign-off</strong>: disposition, affected and fixed versions, credits, operator guidance (including 15.0.9 sites) and coordinated disclosure</td>
 <td>code and tests in <code>dev</code>; sign-off pending, private</td>
+<td>1–2</td>
+</tr>
+<tr>
+<td>3a</td>
+<td><strong>Security closure lanes</strong> (crash class, read-only, exhaustion, multitenant admin): fixes for BF-191's residual and BF-283 to BF-290 on local branches based on <code>official/dev</code> <code>813db2c64</code>, each verified by a fresh verifier, then one integration pass and the full suite</td>
+<td><strong>open</strong> (2026-12-21): filed from the RC 16.0.0 security triage; register <a href="../../docs/30-design/remedial/nightscout-backfix-register.html">BF-191</a>, BF-283 to BF-290; queue <code>BFQ-191</code>, <code>BFQ-285</code>, <code>BFQ-286</code>, <code>BFQ-289</code>. Crash and security fixes enter in the freeze; nothing is pushed</td>
 <td>1–2</td>
 </tr>
 <tr>

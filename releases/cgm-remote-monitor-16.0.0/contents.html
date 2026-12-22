@@ -2345,7 +2345,7 @@
 
 
 <h1 id="cgm-remote-monitor-1600--contents">cgm-remote-monitor 16.0.0 — contents<a class="headerlink" href="#cgm-remote-monitor-1600--contents" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-21 at <code>900598367</code>.</em></p>
+<p><em>Living document, last changed 2026-12-21 at <code>402ff3600</code>.</em></p>
 <p><a id="candidate"></a></p>
 <h2 id="candidate-2026-12-21">Candidate, 2026-12-21<a class="headerlink" href="#candidate-2026-12-21" title="Permanent link">&para;</a></h2>
 <p><strong><code>official/dev</code> is <code>813db2c64</code></strong> (2026-12-21 17:37Z, the merge of <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9026">#9026</a>),
@@ -3144,7 +3144,8 @@ passed before merge (read-derived, <code>gh pr checks</code>); no merged-head ru
 <p><strong>Superseded bundles.</strong> <a href="https://github.com/nightscout/cgm-remote-monitor/pull/8956">#8956</a>, <a href="https://github.com/nightscout/cgm-remote-monitor/pull/8957">#8957</a> and <a href="https://github.com/nightscout/cgm-remote-monitor/pull/8958">#8958</a> carried the same multitenant backfixes as
 AndyLow91's per-fix ports and were closed for them; <a href="https://github.com/nightscout/cgm-remote-monitor/pull/8943">#8943</a> merged, and the rest are open below.</p>
 <p><strong>Open for 16.0.0 review:</strong> none (read 2026-12-16 with <code>gh pr list</code>); <a href="https://github.com/nightscout/cgm-remote-monitor/pull/8979">#8979</a> is outside 16.0.0 review. Staging <a href="https://github.com/nightscout/cgm-remote-monitor/pull/8824">#8824</a> still targets <code>master</code>. Follow-ups from the #8969 review, not filed as PRs: the #8947 comment overstates retry stability; #8939 should fall back to <code>mills</code> when <code>created_at</code> is missing; #8940's loop for ids that are not strings is probably unused; #8941 does not announce rows committed before an identifier-race retry; BF-248's group larger than a page.</p>
-<p><strong>Disclosure.</strong> The advisories behind BF-250 to BF-254, BF-258, BF-259, BF-260, BF-72 and BF-161 stay
+<p><strong>Disclosure.</strong> The advisories behind BF-250 to BF-254, BF-258, BF-259, BF-260, BF-72, BF-161, BF-191 and
+BF-283 to BF-294 stay
 unpublished until a release ships the fixes; these records describe mechanism only.</p>
 <p><a id="closing-candidate-2026-11-24"></a></p>
 <h2 id="november-24-candidate">November 24 candidate<a class="headerlink" href="#november-24-candidate" title="Permanent link">&para;</a></h2>
@@ -5150,7 +5151,7 @@ No verification record is captured yet: <code>verification-record.{json,md}</cod
 <code>tools/queue/verification-record.py</code> once, at release time, from the state being cut
 (<a href="../VERIFICATION-RECORDS.html">VERIFICATION-RECORDS.md</a>), and is never hand-written, so this directory
 has none until then. The items it is captured over are listed in
-<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/3a7b312a500c98d2f1555fa6761b2599a49bc2df/releases/cgm-remote-monitor-16.0.0/verification-selection.txt">verification-selection.txt</a> (98 queue ids on 2026-10-31, 90 on 2026-10-30; 65 at the
+<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/d57c3e65c90d1109a87f9d42959cbeeba97b2a65/releases/cgm-remote-monitor-16.0.0/verification-selection.txt">verification-selection.txt</a> (98 queue ids on 2026-10-31, 90 on 2026-10-30; 65 at the
 2026-10-27 dry run: every item this file or <a href="decisions.html">decisions.md</a> names, and the release items), with
 the capture command. The 25 added on 2026-10-30 are the items named since the dry run, fourteen of them from
 the 2026-10-27 and 2026-10-28 merges.</p>
