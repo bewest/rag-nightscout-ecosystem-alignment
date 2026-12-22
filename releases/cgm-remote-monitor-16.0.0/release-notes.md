@@ -1,8 +1,8 @@
 # Nightscout 16.0.0 - release notes (DRAFT)
 
-**Draft for maintainer review, 2026-12-18; updated 2026-12-21.** `dev` is at `813db2c64`;
+**Draft for maintainer review, 2026-12-18; updated 2026-12-22.** `dev` is at `813db2c64`;
 the commit to be tagged is not yet fixed. The published release is **v15.0.9**.
-The security fixes are merged on `dev`; final acceptance and staging review remain open.
+Earlier security fixes are merged on `dev`; the remaining crash and security fixes are in [#9027](https://github.com/nightscout/cgm-remote-monitor/pull/9027) (open, 2026-12-22). Final acceptance and staging review remain open.
 [Candidate and what merged into it](contents.md#candidate)
 
 Nightscout 16 modernizes both the backend and frontend: shared storage and write

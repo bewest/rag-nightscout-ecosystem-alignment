@@ -18600,11 +18600,11 @@ items:
     title: "BF-191 - a stored treatment can stop the server process, and keeps doing so after a restart (mechanism only)"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: claude/sec16-crash-20261221
+    branch: sec16-release-blockers
     base: official/dev@813db2c64
-    worktree: /mnt/data/nightscout-workspace/worktrees/sec16-crash-20261221
+    worktree: /mnt/data/nightscout-workspace/worktrees/sec16-release-blockers-20261221
     state: in-progress
-    pr: []
+    pr: [9027]
     ships_to_operators_today: true
     blast_radius: >
       Not described here while the defect is live on the shipping release.
@@ -18620,13 +18620,15 @@ items:
     semver: n/a
     semver_reason: >
       not graded while private; the fix shape is held with the advisory
-    register: [BF-191, BF-283, BF-284]
+    register: [BF-191, BF-283, BF-284, BF-295]
     gates:
       - no-gate: private until the advisory is published
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-22: the lane branch is superseded by the single PR #9027 (branch sec16-release-blockers, head e41ee107c, one commit per defect, open, CI green on its head). BF-191, BF-283, BF-284 and BF-295 fixed there. The review of #9027 found BF-296 (multitenant evaluator exits on a record the new guard cannot edit; reproduced at loader level; blocks the merge) and BF-297 (the Data status announcement alternates with an All Clear on every pass and pushes; goes with decision D-C5). Both need a commit on the PR branch; tracked in BFQ-296.
+
       2026-12-21: the crash-class lane carries BF-191's residual (API v3 and socket still store the value; reproduced on 813db2c64), BF-283 and BF-284; the old branch bf/191-treatment-field-types is stale and superseded.
 
       2026-10-25, later: the fix also refuses such values on write for the
@@ -30022,11 +30024,11 @@ items:
     title: "BF-285 - create-by-identifier paths replace a read-only record (BF-250 residual)"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: claude/sec16-readonly-20261221
+    branch: sec16-release-blockers
     base: official/dev@813db2c64
-    worktree: /mnt/data/nightscout-workspace/worktrees/sec16-readonly-20261221
+    worktree: /mnt/data/nightscout-workspace/worktrees/sec16-release-blockers-20261221
     state: in-progress
-    pr: []
+    pr: [9027]
     ships_to_operators_today: true
     blast_radius: >
       Mechanism only while live on the shipping release; see the register entries.
@@ -30045,17 +30047,19 @@ items:
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-22: the lane branch is superseded by the single PR #9027 (branch sec16-release-blockers, head e41ee107c, one commit per defect, open, CI green on its head). BF-285 fixed there (d2cce0780, 605d9e417); the subject of 605d9e417 still describes the withdrawn update-permission rule. Mergeable only with the whole PR, which waits on BF-296.
+
       2026-12-21: filed from the RC 16.0.0 security triage, reproduced end to end on 813db2c64. Local branch, not pushed.
 
   - id: BFQ-286
     title: "BF-286, BF-287, BF-288 - resource exhaustion on readable and unauthenticated paths"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: claude/sec16-exhaustion-20261221
+    branch: sec16-release-blockers
     base: official/dev@813db2c64
-    worktree: /mnt/data/nightscout-workspace/worktrees/sec16-exhaustion-20261221
+    worktree: /mnt/data/nightscout-workspace/worktrees/sec16-release-blockers-20261221
     state: in-progress
-    pr: []
+    pr: [9027]
     ships_to_operators_today: true
     blast_radius: >
       Mechanism only while live on the shipping release; see the register entries.
@@ -30074,17 +30078,19 @@ items:
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-22: the lane branch is superseded by the single PR #9027 (branch sec16-release-blockers, head e41ee107c, one commit per defect, open, CI green on its head). BF-286 and BF-287 fixed there. BF-288 is not in it: held while decisions D6 and D10 are open, so this item stays open for BF-288 after the PR merges.
+
       2026-12-21: filed from the RC 16.0.0 security triage. BF-286 reproduced in mongod 8.0.40, BF-287 over HTTP and unit, BF-288 unit. Local branch, not pushed.
 
   - id: BFQ-289
     title: "BF-289, BF-290 and the BF-269 listener bind - multitenant admin plane parity (beta)"
     parcel: tenancy
     repo: cgm-remote-monitor
-    branch: claude/sec16-mt-admin-20261221
+    branch: sec16-release-blockers
     base: official/dev@813db2c64
-    worktree: /mnt/data/nightscout-workspace/worktrees/sec16-mt-admin-20261221
+    worktree: /mnt/data/nightscout-workspace/worktrees/sec16-release-blockers-20261221
     state: in-progress
-    pr: []
+    pr: [9027]
     ships_to_operators_today: false
     blast_radius: >
       Mechanism only while live on the shipping release; see the register entries.
@@ -30103,7 +30109,39 @@ items:
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-22: the lane branch is superseded by the single PR #9027 (branch sec16-release-blockers, head e41ee107c, one commit per defect, open, CI green on its head). BF-289, BF-290 and the BF-269 bind warning (not a refusal) are in it. BF-269 remains open for the listener credential.
+
       2026-12-21: filed from the RC 16.0.0 security triage, read-derived. Also carries the BF-269 wildcard-bind refusal (N1). Local branch, not pushed.
+
+  - id: BFQ-296
+    title: "BF-296, BF-297 - defects in PR #9027 found by its review (multitenant evaluator exit; Data status announcement repeats)"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: sec16-release-blockers
+    base: official/dev@813db2c64
+    worktree: /mnt/data/nightscout-workspace/worktrees/sec16-release-blockers-20261221
+    state: in-progress
+    pr: [9027]
+    ships_to_operators_today: false
+    blast_radius: >
+      Introduced by PR #9027; not on dev or any release. BF-296 stops the multitenant level evaluator for every tenant on the process; BF-297 repeats a notice and an All Clear to the display, Pushover and IFTTT.
+    review: >
+      Code and client-impact reviews of #9027, 2026-12-22.
+    operator_visible: >
+      None until #9027 merges. Without the fixes: multitenant alarm evaluation can stop; single sites with a left-out treatment or a failing plugin get a repeating push.
+    semver: patch
+    semver_reason: >
+      Fixes to an unmerged PR.
+    register: [BF-296, BF-297]
+    gates:
+      - no-gate: >
+          The fixes carry their own tests on the PR branch; BF-296 needs a test through the evaluator's shared (frozen) documents, red before the fix.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+      - releases/cgm-remote-monitor-16.0.0/path-to-tag.md
+    notes: >
+      2026-12-22: BF-296 reproduced at loader level on e41ee107c (base 813db2c64 completes). BF-297's alternation reproduced with the PR head's notifications module; push rates read-derived; its shape waits on decision D-C5. #9027 is not mergeable until BF-296 is fixed.
 
   - id: BFQ-291
     title: "BF-291 to BF-294 - advisory fixes on dev that had no register row"
