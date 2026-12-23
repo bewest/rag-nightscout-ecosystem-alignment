@@ -9304,7 +9304,7 @@ distinction is the only thing that makes the register mean anything - widening
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 - `releases/cgm-remote-monitor-16.0.0/path-to-tag.md`
 
-**Notes.** 2026-12-22: BF-296 reproduced at loader level on e41ee107c (base 813db2c64 completes). BF-297's alternation reproduced with the PR head's notifications module; push rates read-derived; its shape waits on decision D-C5. #9027 is not mergeable until BF-296 is fixed.
+**Notes.** 2026-12-22, later: BF-296 fixed by d4454556c on the local branch claude/sec16-release-blockers-20261221 (red control 4 of 5 failing, npm test 9861 passing, test:multitenant 1153 passing, 0 failing); pushing it to sec16-release-blockers updates #9027. BF-297 waits on decision D-C5. 2026-12-22: BF-296 reproduced at loader level on e41ee107c (base 813db2c64 completes). BF-297's alternation reproduced with the PR head's notifications module; push rates read-derived; its shape waits on decision D-C5. #9027 is not mergeable until BF-296 is fixed.
 
 ### `BFQ-291` &mdash; BF-291 to BF-294 - advisory fixes on dev that had no register row
 
