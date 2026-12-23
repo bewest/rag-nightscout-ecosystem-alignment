@@ -3233,7 +3233,7 @@
 
 
 
-<p><em>Living document, last changed 2026-12-21 at <code>402ff3600</code>.</em></p>
+<p><em>Living document, last changed 2026-12-22 at <code>adc181ae7</code>.</em></p>
 <!--
   ============================================================================
   GENERATED FILE - MUST NOT BE HAND-EDITED.
@@ -3272,7 +3272,7 @@
 <tbody>
 <tr>
 <td>items</td>
-<td>480</td>
+<td>481</td>
 </tr>
 <tr>
 <td>runnable gates</td>
@@ -3280,11 +3280,11 @@
 </tr>
 <tr>
 <td>explicit <code>no-gate:</code> markers</td>
-<td>471</td>
+<td>472</td>
 </tr>
 </tbody>
 </table>
-<p>A <code>no-gate:</code> marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 471 of the 956 gate slots in this queue are in that state.</p>
+<p>A <code>no-gate:</code> marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 472 of the 957 gate slots in this queue are in that state.</p>
 <h3 id="claimed-state-not-a-measurement----run-make-queue-status">Claimed state (NOT a measurement -- run <code>make queue-status</code>)<a class="headerlink" href="#claimed-state-not-a-measurement----run-make-queue-status" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -3302,8 +3302,8 @@
 </tr>
 <tr>
 <td><code>in-progress</code></td>
-<td>16</td>
-<td>MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263, BFQ-285, BFQ-286, BFQ-289</td>
+<td>17</td>
+<td>MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263, BFQ-285, BFQ-286, BFQ-289, BFQ-296</td>
 </tr>
 <tr>
 <td><code>gate-not-met</code></td>
@@ -9165,7 +9165,7 @@ that costs.</p>
 <p><strong>Notes.</strong> 2026-12-18: filed from the RC 16.0.0 security review, reproduced in part (A2, A3), read-derived (A4, A5). Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.</p>
 <hr />
 <h2 id="open-backfix-register-entries">Open backfix-register entries<a class="headerlink" href="#open-backfix-register-entries" title="Permanent link">&para;</a></h2>
-<p><code>parcel: register-open</code> &mdash; 185 items</p>
+<p><code>parcel: register-open</code> &mdash; 186 items</p>
 <p>The §1 / §1b distinction is preserved in <code>ships_to_operators_today</code>. That
 distinction is the only thing that makes the register mean anything - widening
 §1's criterion would destroy it.</p>
@@ -10121,7 +10121,7 @@ distinction is the only thing that makes the register mean anything - widening
 <td><code>BFQ-191</code></td>
 <td>BF-191 - a stored treatment can stop the server process, and keeps doing so after a restart (mechanism only)</td>
 <td><code>in-progress</code></td>
-<td><code>claude/sec16-crash-20261221</code></td>
+<td><code>sec16-release-blockers</code></td>
 <td>n/a</td>
 <td>0 run + 1 no-gate</td>
 </tr>
@@ -10641,7 +10641,7 @@ distinction is the only thing that makes the register mean anything - widening
 <td><code>BFQ-285</code></td>
 <td>BF-285 - create-by-identifier paths replace a read-only record (BF-250 residual)</td>
 <td><code>in-progress</code></td>
-<td><code>claude/sec16-readonly-20261221</code></td>
+<td><code>sec16-release-blockers</code></td>
 <td>patch</td>
 <td>0 run + 1 no-gate</td>
 </tr>
@@ -10649,7 +10649,15 @@ distinction is the only thing that makes the register mean anything - widening
 <td><code>BFQ-286</code></td>
 <td>BF-286, BF-287, BF-288 - resource exhaustion on readable and unauthenticated paths</td>
 <td><code>in-progress</code></td>
-<td><code>claude/sec16-exhaustion-20261221</code></td>
+<td><code>sec16-release-blockers</code></td>
+<td>patch</td>
+<td>0 run + 1 no-gate</td>
+</tr>
+<tr>
+<td><code>BFQ-296</code></td>
+<td>BF-296, BF-297 - defects in PR #9027 found by its review (multitenant evaluator exit; Data status announcement repeats)</td>
+<td><code>in-progress</code></td>
+<td><code>sec16-release-blockers</code></td>
 <td>patch</td>
 <td>0 run + 1 no-gate</td>
 </tr>
@@ -17980,7 +17988,7 @@ distinction is the only thing that makes the register mean anything - widening
 </tr>
 <tr>
 <td>branch</td>
-<td><code>claude/sec16-crash-20261221</code></td>
+<td><code>sec16-release-blockers</code></td>
 </tr>
 <tr>
 <td>base</td>
@@ -17988,7 +17996,7 @@ distinction is the only thing that makes the register mean anything - widening
 </tr>
 <tr>
 <td>worktree</td>
-<td><code>/mnt/data/nightscout-workspace/worktrees/sec16-crash-20261221</code></td>
+<td><code>/mnt/data/nightscout-workspace/worktrees/sec16-release-blockers-20261221</code></td>
 </tr>
 <tr>
 <td>semver</td>
@@ -18004,7 +18012,7 @@ distinction is the only thing that makes the register mean anything - widening
 </tr>
 <tr>
 <td>register</td>
-<td><code>BF-191</code>, <code>BF-283</code>, <code>BF-284</code></td>
+<td><code>BF-191</code>, <code>BF-283</code>, <code>BF-284</code>, <code>BF-295</code></td>
 </tr>
 </tbody>
 </table>
@@ -18019,7 +18027,7 @@ distinction is the only thing that makes the register mean anything - widening
 <ul>
 <li><code>docs/30-design/remedial/nightscout-backfix-register.md</code></li>
 </ul>
-<p><strong>Notes.</strong> 2026-12-21: the crash-class lane carries BF-191's residual (API v3 and socket still store the value; reproduced on 813db2c64), BF-283 and BF-284; the old branch bf/191-treatment-field-types is stale and superseded. 2026-10-25, later: the fix also refuses such values on write for the second record kind, and tolerates on read a related field that working sites may hold (maintainer decision). 2026-10-25: a second record kind of the same class was found and is covered by the same fix; the fix is prepared on a local branch (private) and API v1's refusal of such a record will answer 400 with its message instead of 500 (maintainer decision 2026-10-25). Filed 2026-10-25 by session f4 from its AndroidAPS-safety lane; reproduced on dev b29f1bf7 and v15.0.9 c6a0d8ed. Availability, high (persistent), needs a credential with treatment write access. Fix in preparation on a local branch, to ship in 16.0.0 (maintainer decision 2026-10-25), via the maintainer's private advisory process.</p>
+<p><strong>Notes.</strong> 2026-12-22: the lane branch is superseded by the single PR #9027 (branch sec16-release-blockers, head e41ee107c, one commit per defect, open, CI green on its head). BF-191, BF-283, BF-284 and BF-295 fixed there. The review of #9027 found BF-296 (multitenant evaluator exits on a record the new guard cannot edit; reproduced at loader level; blocks the merge) and BF-297 (the Data status announcement alternates with an All Clear on every pass and pushes; goes with decision D-C5). Both need a commit on the PR branch; tracked in BFQ-296. 2026-12-21: the crash-class lane carries BF-191's residual (API v3 and socket still store the value; reproduced on 813db2c64), BF-283 and BF-284; the old branch bf/191-treatment-field-types is stale and superseded. 2026-10-25, later: the fix also refuses such values on write for the second record kind, and tolerates on read a related field that working sites may hold (maintainer decision). 2026-10-25: a second record kind of the same class was found and is covered by the same fix; the fix is prepared on a local branch (private) and API v1's refusal of such a record will answer 400 with its message instead of 500 (maintainer decision 2026-10-25). Filed 2026-10-25 by session f4 from its AndroidAPS-safety lane; reproduced on dev b29f1bf7 and v15.0.9 c6a0d8ed. Availability, high (persistent), needs a credential with treatment write access. Fix in preparation on a local branch, to ship in 16.0.0 (maintainer decision 2026-10-25), via the maintainer's private advisory process.</p>
 <h3 id="bfq-201--bf-201---npm-run-devs-nodemon-watches-nearly-the-whole-repository-1502-linux-file-watches-watch-the-paths-the-server-loads"><code>BFQ-201</code> &mdash; BF-201 - npm run dev's nodemon watches nearly the whole repository (1,502 Linux file watches); watch the paths the server loads<a class="headerlink" href="#bfq-201--bf-201---npm-run-devs-nodemon-watches-nearly-the-whole-repository-1502-linux-file-watches-watch-the-paths-the-server-loads" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -21946,7 +21954,7 @@ distinction is the only thing that makes the register mean anything - widening
 </tr>
 <tr>
 <td>branch</td>
-<td><code>claude/sec16-readonly-20261221</code></td>
+<td><code>sec16-release-blockers</code></td>
 </tr>
 <tr>
 <td>base</td>
@@ -21954,7 +21962,7 @@ distinction is the only thing that makes the register mean anything - widening
 </tr>
 <tr>
 <td>worktree</td>
-<td><code>/mnt/data/nightscout-workspace/worktrees/sec16-readonly-20261221</code></td>
+<td><code>/mnt/data/nightscout-workspace/worktrees/sec16-release-blockers-20261221</code></td>
 </tr>
 <tr>
 <td>semver</td>
@@ -21985,7 +21993,7 @@ distinction is the only thing that makes the register mean anything - widening
 <ul>
 <li><code>docs/30-design/remedial/nightscout-backfix-register.md</code></li>
 </ul>
-<p><strong>Notes.</strong> 2026-12-21: filed from the RC 16.0.0 security triage, reproduced end to end on 813db2c64. Local branch, not pushed.</p>
+<p><strong>Notes.</strong> 2026-12-22: the lane branch is superseded by the single PR #9027 (branch sec16-release-blockers, head e41ee107c, one commit per defect, open, CI green on its head). BF-285 fixed there (d2cce0780, 605d9e417); the subject of 605d9e417 still describes the withdrawn update-permission rule. Mergeable only with the whole PR, which waits on BF-296. 2026-12-21: filed from the RC 16.0.0 security triage, reproduced end to end on 813db2c64. Local branch, not pushed.</p>
 <h3 id="bfq-286--bf-286-bf-287-bf-288---resource-exhaustion-on-readable-and-unauthenticated-paths"><code>BFQ-286</code> &mdash; BF-286, BF-287, BF-288 - resource exhaustion on readable and unauthenticated paths<a class="headerlink" href="#bfq-286--bf-286-bf-287-bf-288---resource-exhaustion-on-readable-and-unauthenticated-paths" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -22005,7 +22013,7 @@ distinction is the only thing that makes the register mean anything - widening
 </tr>
 <tr>
 <td>branch</td>
-<td><code>claude/sec16-exhaustion-20261221</code></td>
+<td><code>sec16-release-blockers</code></td>
 </tr>
 <tr>
 <td>base</td>
@@ -22013,7 +22021,7 @@ distinction is the only thing that makes the register mean anything - widening
 </tr>
 <tr>
 <td>worktree</td>
-<td><code>/mnt/data/nightscout-workspace/worktrees/sec16-exhaustion-20261221</code></td>
+<td><code>/mnt/data/nightscout-workspace/worktrees/sec16-release-blockers-20261221</code></td>
 </tr>
 <tr>
 <td>semver</td>
@@ -22044,7 +22052,67 @@ distinction is the only thing that makes the register mean anything - widening
 <ul>
 <li><code>docs/30-design/remedial/nightscout-backfix-register.md</code></li>
 </ul>
-<p><strong>Notes.</strong> 2026-12-21: filed from the RC 16.0.0 security triage. BF-286 reproduced in mongod 8.0.40, BF-287 over HTTP and unit, BF-288 unit. Local branch, not pushed.</p>
+<p><strong>Notes.</strong> 2026-12-22: the lane branch is superseded by the single PR #9027 (branch sec16-release-blockers, head e41ee107c, one commit per defect, open, CI green on its head). BF-286 and BF-287 fixed there. BF-288 is not in it: held while decisions D6 and D10 are open, so this item stays open for BF-288 after the PR merges. 2026-12-21: filed from the RC 16.0.0 security triage. BF-286 reproduced in mongod 8.0.40, BF-287 over HTTP and unit, BF-288 unit. Local branch, not pushed.</p>
+<h3 id="bfq-296--bf-296-bf-297---defects-in-pr-9027-found-by-its-review-multitenant-evaluator-exit-data-status-announcement-repeats"><code>BFQ-296</code> &mdash; BF-296, BF-297 - defects in PR #9027 found by its review (multitenant evaluator exit; Data status announcement repeats)<a class="headerlink" href="#bfq-296--bf-296-bf-297---defects-in-pr-9027-found-by-its-review-multitenant-evaluator-exit-data-status-announcement-repeats" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>state (claimed)</td>
+<td><code>in-progress</code></td>
+</tr>
+<tr>
+<td>repo</td>
+<td><code>cgm-remote-monitor</code></td>
+</tr>
+<tr>
+<td>branch</td>
+<td><code>sec16-release-blockers</code></td>
+</tr>
+<tr>
+<td>base</td>
+<td><code>official/dev@813db2c64</code></td>
+</tr>
+<tr>
+<td>worktree</td>
+<td><code>/mnt/data/nightscout-workspace/worktrees/sec16-release-blockers-20261221</code></td>
+</tr>
+<tr>
+<td>semver</td>
+<td><code>patch</code></td>
+</tr>
+<tr>
+<td>review</td>
+<td>Code and client-impact reviews of #9027, 2026-12-22.</td>
+</tr>
+<tr>
+<td>ships to operators today</td>
+<td>no (pre-release)</td>
+</tr>
+<tr>
+<td>register</td>
+<td><code>BF-296</code>, <code>BF-297</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Blast radius.</strong> Introduced by PR #9027; not on dev or any release. BF-296 stops the multitenant level evaluator for every tenant on the process; BF-297 repeats a notice and an All Clear to the display, Pushover and IFTTT.</p>
+<p><strong>What an operator sees.</strong> None until #9027 merges. Without the fixes: multitenant alarm evaluation can stop; single sites with a left-out treatment or a failing plugin get a repeating push.</p>
+<p><strong>Why <code>patch</code>.</strong> Fixes to an unmerged PR.</p>
+<p><strong>Gates.</strong></p>
+<ul>
+<li><strong>NO GATE</strong> &mdash; The fixes carry their own tests on the PR branch; BF-296 needs a test through the evaluator's shared (frozen) documents, red before the fix.</li>
+</ul>
+<p><strong>Evidence.</strong></p>
+<ul>
+<li><code>docs/30-design/remedial/nightscout-backfix-register.md</code></li>
+<li><code>releases/cgm-remote-monitor-16.0.0/path-to-tag.md</code></li>
+</ul>
+<p><strong>Notes.</strong> 2026-12-22: BF-296 reproduced at loader level on e41ee107c (base 813db2c64 completes). BF-297's alternation reproduced with the PR head's notifications module; push rates read-derived; its shape waits on decision D-C5. #9027 is not mergeable until BF-296 is fixed.</p>
 <h3 id="bfq-291--bf-291-to-bf-294---advisory-fixes-on-dev-that-had-no-register-row"><code>BFQ-291</code> &mdash; BF-291 to BF-294 - advisory fixes on dev that had no register row<a class="headerlink" href="#bfq-291--bf-291-to-bf-294---advisory-fixes-on-dev-that-had-no-register-row" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -23333,7 +23401,7 @@ alarm-readiness items, and the seam branch refresh.</p>
 <td><code>BFQ-289</code></td>
 <td>BF-289, BF-290 and the BF-269 listener bind - multitenant admin plane parity (beta)</td>
 <td><code>in-progress</code></td>
-<td><code>claude/sec16-mt-admin-20261221</code></td>
+<td><code>sec16-release-blockers</code></td>
 <td>patch</td>
 <td>0 run + 1 no-gate</td>
 </tr>
@@ -31907,7 +31975,7 @@ alarm-readiness items, and the seam branch refresh.</p>
 </tr>
 <tr>
 <td>branch</td>
-<td><code>claude/sec16-mt-admin-20261221</code></td>
+<td><code>sec16-release-blockers</code></td>
 </tr>
 <tr>
 <td>base</td>
@@ -31915,7 +31983,7 @@ alarm-readiness items, and the seam branch refresh.</p>
 </tr>
 <tr>
 <td>worktree</td>
-<td><code>/mnt/data/nightscout-workspace/worktrees/sec16-mt-admin-20261221</code></td>
+<td><code>/mnt/data/nightscout-workspace/worktrees/sec16-release-blockers-20261221</code></td>
 </tr>
 <tr>
 <td>semver</td>
@@ -31946,7 +32014,7 @@ alarm-readiness items, and the seam branch refresh.</p>
 <ul>
 <li><code>docs/30-design/remedial/nightscout-backfix-register.md</code></li>
 </ul>
-<p><strong>Notes.</strong> 2026-12-21: filed from the RC 16.0.0 security triage, read-derived. Also carries the BF-269 wildcard-bind refusal (N1). Local branch, not pushed.</p>
+<p><strong>Notes.</strong> 2026-12-22: the lane branch is superseded by the single PR #9027 (branch sec16-release-blockers, head e41ee107c, one commit per defect, open, CI green on its head). BF-289, BF-290 and the BF-269 bind warning (not a refusal) are in it. BF-269 remains open for the listener credential. 2026-12-21: filed from the RC 16.0.0 security triage, read-derived. Also carries the BF-269 wildcard- bind refusal (N1). Local branch, not pushed.</p>
 <hr />
 <h2 id="document-truth-sweeps">Document-truth sweeps<a class="headerlink" href="#document-truth-sweeps" title="Permanent link">&para;</a></h2>
 <p><code>parcel: docs-truth</code> &mdash; 19 items</p>
