@@ -30035,7 +30035,7 @@ items:
     review: >
       SECURITY. Mechanism only in any tracked file.
     operator_visible: >
-      A record a client has locked stays unchanged when another client re-sends it by identifier.
+      A record a client has locked stays unchanged, and a write that reaches it is refused.
     semver: patch
     semver_reason: >
       Refuses a replace the write paths accepted; one shared guard.
@@ -30047,7 +30047,9 @@ items:
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
-      2026-12-22: the lane branch is superseded by the single PR #9027 (branch sec16-release-blockers, head e41ee107c, one commit per defect, open, CI green on its head). BF-285 fixed there (d2cce0780, 605d9e417); the subject of 605d9e417 still describes the withdrawn update-permission rule. Mergeable only with the whole PR, which waits on BF-296.
+      2026-12-25: maintainer ruling D2, a write that reaches a read-only record is refused. fixed on the local branch claude/sec16-release-blockers-20261221 (472e05dd8, e5a8ebd2d), not pushed; #9027's head c2a35ae36 still has the unchanged-record answer. The multitenant suite is being re-run on e5a8ebd2d.
+
+      2026-12-22 (answer to a matching create superseded 2026-12-25; BF-296 since fixed): the lane branch is superseded by the single PR #9027 (branch sec16-release-blockers, head e41ee107c, one commit per defect, open, CI green on its head). BF-285 fixed there (d2cce0780, 605d9e417); the subject of 605d9e417 still describes the withdrawn update-permission rule. Mergeable only with the whole PR, which waits on BF-296.
 
       2026-12-21: filed from the RC 16.0.0 security triage, reproduced end to end on 813db2c64. Local branch, not pushed.
 
@@ -30141,6 +30143,8 @@ items:
       - docs/30-design/remedial/nightscout-backfix-register.md
       - releases/cgm-remote-monitor-16.0.0/path-to-tag.md
     notes: >
+      2026-12-25: c2a35ae36 is #9027's head (pushed, CI green), so BF-296 and BF-297 are both on the PR; supersedes "on the local branch" and "Push it" below.
+
       2026-12-23: d4454556c pushed to sec16-release-blockers (#9027 CI 18 pass, 0 failing). Decision D-C5 taken by the maintainer (admin notice and log line only); BF-297 fixed by c2a35ae36 on the local branch (red 4 failing on d4454556c, then 25 passing; npm test 9861 passing, 0 failing; test:multitenant 1130 passing, 27 pending, 0 failing, the 23 more pending being the legacy-move suites skipped because the run used its caller's MongoDB). Push it to update #9027; CI's multitenant job covers the skipped suites. Follow-up: an admin notice for a plugin failing in the views/evaluator path.
 
       2026-12-22, later: BF-296 fixed by d4454556c on the local branch claude/sec16-release-blockers-20261221 (red control 4 of 5 failing, npm test 9861 passing, test:multitenant 1153 passing, 0 failing); pushing it to sec16-release-blockers updates #9027. BF-297 waits on decision D-C5.
