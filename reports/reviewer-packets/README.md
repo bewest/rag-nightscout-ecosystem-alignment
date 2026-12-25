@@ -23,6 +23,8 @@ repository.
 |---|---|---|---|
 | [`ADV-CONFIG`](adv-config.md) | #8746 | `needs-decision` | The readable-by-world warning, the careportal role, and the two settings behind both (BF-77, BF-78, BF-81) |
 | [`BFQ-ENV`](bfq-env-bf-16-0-0-boot-resilience.md) | #8849 | `needs-decision` | BF-48, BF-49, BF-50, BF-51 - four ways the configuration surface lies |
+| [`BFQ-298`](bfq-298-fix-low-alarm-at-39.md) | #9031 | `in-flight-upstream` | BF-298 - a reading of 39, shown as LOW, raises no low alarm and ends an active one |
+| [`BFQ-299`](bfq-299-fix-hold-alarm-without-readings.md) | #9032 | `in-flight-upstream` | BF-299 - an active glucose alarm ends as if glucose had recovered when the readings stop |
 | [`ADV-XSS-META`](adv-xss-meta.md) | &mdash; | `needs-decision` | GHSA-5mrq + GHSA-mjp4 - both closed in 15.0.8; metadata is wrong (BF-73, BF-74) |
 | [`BFQ-264`](bfq-264.md) | &mdash; | `needs-decision` | BF-264 - records 15.0.9 accepted are refused by 16.0.0: decide the migration path for copying data from an older site |
 | [`BFQ-268`](bfq-268.md) | &mdash; | `needs-decision` | BF-268 - the multitenant admin plane has no credential and no Host check |

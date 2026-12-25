@@ -32,10 +32,12 @@ source head and gates before acting.*
 | `MOD-WRITE-VALIDATION-READ` | `needs-decision` | Flag stored records that break a write-validation rule on API v3 reads (read-sid | &mdash; |
 | `WS-LAB` | `ready-to-push` | tools/lab/proxy-trust - socket.io (WebSocket) cells on the AR chain (W0-W3) | &mdash; |
 
-### SAFETY reviewer &mdash; 1 item
+### SAFETY reviewer &mdash; 3 items
 
 | id | claimed state | what it is | PR |
 |---|---|---|---|
+| `BFQ-298` | `in-flight-upstream` | BF-298 - a reading of 39, shown as LOW, raises no low alarm and ends an active o | #9031 |
+| `BFQ-299` | `in-flight-upstream` | BF-299 - an active glucose alarm ends as if glucose had recovered when the readi | #9032 |
 | `A7A-7` | `unsettled` | §7a item 7 - the clock question | &mdash; |
 
 <!-- END GENERATED: needs-a-human -->
@@ -52,6 +54,8 @@ partial fix can merge while the item remains open. Use the
 
 | PR | id | branch | what it fixes | who should review |
 |---|---|---|---|---|
+| **#9031** | `BFQ-298` | `fix/low-alarm-at-39` | BF-298 - a reading of 39, shown as LOW, raises no low alarm  | SAFETY reviewer |
+| **#9032** | `BFQ-299` | `fix/hold-alarm-without-readings` | BF-299 - an active glucose alarm ends as if glucose had reco | SAFETY reviewer |
 
 <!-- END GENERATED: open-prs -->
 

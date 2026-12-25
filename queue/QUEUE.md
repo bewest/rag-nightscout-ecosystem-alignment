@@ -31,11 +31,11 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 
 | | count |
 |---|---|
-| items | 481 |
+| items | 483 |
 | runnable gates | 485 |
-| explicit `no-gate:` markers | 472 |
+| explicit `no-gate:` markers | 474 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 472 of the 957 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 474 of the 959 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
@@ -46,7 +46,7 @@ A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It r
 | `gate-not-met` | 3 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR |
 | `ready-to-push` | 1 | WS-LAB |
 | `blocked` | 9 | T31-REM, T33-REM, A7A-GATE, ID-VALIDATE, ID-V1-LOOKUP, BFQ-52, BFQ-66, BFQ-154, BFQ-164 |
-| `in-flight-upstream` | 1 | LOOP-UPSTREAM-CARB-EDIT |
+| `in-flight-upstream` | 3 | LOOP-UPSTREAM-CARB-EDIT, BFQ-298, BFQ-299 |
 | `merged-upstream` | 109 | BFQ-177, RT-D3-SUITE, RT-REBASE, RT-TEST-TIERS, RT-CI-DIAGONAL, RT-CI-WEBKIT-REPORTS, RT-CI-FLAKES-8DBB60C2, RT-BOOT-INDEX-AWAIT, RT-CONNECT-TEARDOWN, RT-1, RT-2, RT-3, RT-5, ID-SIMPLE-MATCH, BFQ-09, WRITE-CONTRACT, ARCH-8854, WC-STEP-PATCH, ID-FIRST-MATCH, BFQ-72, BFQ-46, BFQ-92, BFQ-93, BFQ-158, RT-CONNECT-PIN-CUTS, RT-NODE-FLOOR-TESTED, BFQ-137, BFQ-145, RT-PR-8730, BFQ-152, BFQ-156, BFQ-157, BFQ-159, BFQ-160, BFQ-161, BFQ-163, BFQ-165, BFQ-166, BFQ-167, BFQ-169, BFQ-170, BFQ-172, BFQ-173, BFQ-174, BFQ-176, BFQ-179, BFQ-180, BFQ-182, BFQ-183, BFQ-185, BFQ-186, BFQ-190, BFQ-201, BFQ-202, BFQ-203, BFQ-204, BFQ-205, BFQ-206, BFQ-207, BFQ-209, BFQ-211, BFQ-213, BFQ-214, BFQ-217, BFQ-223, BFQ-224, BFQ-225, BFQ-226, BFQ-219, BFQ-220, BFQ-221, BFQ-222, BFQ-192, BFQ-193, BFQ-194, BFQ-200, BFQ-195, MOD-WRITE-VALIDATION, ST-FILTER-READS, ST-WRITES, ST-COUNT-ONEPATH, PLAT-ENTRY, PLAT-SERVE, DEV-LINT-OVERLAY-REGEX, UI-DRAWER-RESIZE, UI-STALE-SECRET-HASH, BFQ-227, RT-CI-FIXTURES-8896, BFQ-241, BFQ-242, BFQ-243, BFQ-244, BFQ-245, BFQ-246, BFQ-248, BFQ-247, ADV-SOCKET-READONLY, ADV-STATUS-SECRETS, ADV-SOCKET-AUTHORITY, ADV-DDATA-SCOPE, ADV-PUSHOVER-LOGS, BFQ-258, BFQ-259, BFQ-260, BFQ-261, BFQ-262, PR-MT-DELIVERY, BFQ-275, BFQ-291 |
 | `released` | 93 | P0-A, P0-B, P0-C, P0-J, P0-C-REMEDIATE, P0-D, P0-E, P0-F, P0-G, P0-H, P0-I, P0-K, P0-CONNECT-ROLE, BFQ-91, P0-PIN, P0-LOCK, P0-PUBLISH, P0-T01, RT-COUNT0, RT-MONGO-FLOOR, RT-COUNT-COMPAT, RT-TRUST-ONE-SOURCE, RT-LOOP-REMOTE-ADDRESS, RT-0, RT-4, BFQ-10, BFQ-04, BFQ-69, BFQ-40, BFQ-87, BFQ-47, BFQ-90, BFQ-94, FU-RESIDUALS, ADV-RETRO, ADV-ALARM, BF2-AUTH, BF2-BACKPORT, BF2-OPS, BFQ-103, BFQ-106, BFQ-107, BFQ-108, BFQ-97, BFQ-98, BFQ-99, BFQ-100, BFQ-101, BFQ-102, BFQ-109, BFQ-110, BFQ-111, BFQ-112, BFQ-113, BFQ-115, BFQ-116, BFQ-117, BFQ-114, RT-PR-8419, RT-PR-8530, BFQ-118, BFQ-119, BFQ-120, BFQ-121, BFQ-122, BFQ-123, BFQ-124, BFQ-125, BFQ-126, BFQ-127, BFQ-128, BFQ-136, BFQ-80, BFQ-147, RT-PR-8778, RT-PR-8788, RT-PR-8790, BFQ-151, BFQ-73, BFQ-153, BFQ-155, BFQ-CONFIG-DOCS, BFQ-162, BFQ-168, RT-PR-8815, RT-PR-8781, BFQ-134, BFQ-129, BFQ-130, BFQ-131, BFQ-133, BFQ-142, BFQ-146 |
 | `needs-decision` | 10 | BFQ-ENV, BFQ-95, ADV-XSS-META, ADV-CONFIG, DEPENDABOT-CONFIG, MOD-WRITE-VALIDATION-READ, MOD-UNITS-CANONICAL, BFQ-264, BFQ-268, BFQ-269 |
@@ -188,6 +188,8 @@ The register's `§1` vs `§1b` distinction, carried as `ships_to_operators_today
 - **BFQ-285** BF-285 - create-by-identifier paths replace a read-only record (BF-250 residual)
 - **BFQ-286** BF-286, BF-287, BF-288 - resource exhaustion on readable and unauthenticated paths
 - **BFQ-291** BF-291 to BF-294 - advisory fixes on dev that had no register row
+- **BFQ-298** BF-298 - a reading of 39, shown as LOW, raises no low alarm and ends an active one
+- **BFQ-299** BF-299 - an active glucose alarm ends as if glucose had recovered when the readings stop
 
 ---
 
@@ -3083,7 +3085,7 @@ that costs.
 
 ## Open backfix-register entries
 
-`parcel: register-open` &mdash; 186 items
+`parcel: register-open` &mdash; 188 items
 
 The §1 / §1b distinction is preserved in `ships_to_operators_today`. That
 distinction is the only thing that makes the register mean anything - widening
@@ -3277,6 +3279,8 @@ distinction is the only thing that makes the register mean anything - widening
 | `BFQ-286` | BF-286, BF-287, BF-288 - resource exhaustion on readable and unauthenticated paths | `in-progress` | `sec16-release-blockers` | patch | 0 run + 1 no-gate |
 | `BFQ-296` | BF-296, BF-297 - defects in PR #9027 found by its review (multitenant evaluator exit; Data status announcement repeats) | `in-progress` | `sec16-release-blockers` | patch | 0 run + 1 no-gate |
 | `BFQ-291` | BF-291 to BF-294 - advisory fixes on dev that had no register row | `merged-upstream` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-298` | BF-298 - a reading of 39, shown as LOW, raises no low alarm and ends an active one | `in-flight-upstream` | `fix/low-alarm-at-39` | patch | 0 run + 1 no-gate |
+| `BFQ-299` | BF-299 - an active glucose alarm ends as if glucose had recovered when the readings stop | `in-flight-upstream` | `fix/hold-alarm-without-readings` | patch | 0 run + 1 no-gate |
 
 ### `BFQ-91` &mdash; BF-91 - connector capture mode cannot find trace-axios for two sources
 
@@ -9335,6 +9339,68 @@ distinction is the only thing that makes the register mean anything - widening
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
 **Notes.** 2026-12-21: bookkeeping row. Fix commits 8458f39e1, 15d9ad326, 46f9d8cab/c7e1c4180 and af7ba73ae are ancestors of official/dev 813db2c64 (merge-base --is-ancestor). Not released.
+
+### `BFQ-298` &mdash; BF-298 - a reading of 39, shown as LOW, raises no low alarm and ends an active one
+
+| | |
+|---|---|
+| state (claimed) | `in-flight-upstream` |
+| repo | `cgm-remote-monitor` |
+| branch | `fix/low-alarm-at-39` |
+| base | `official/dev@813db2c64` |
+| worktree | `externals/cgm-remote-monitor-official` |
+| semver | `patch` |
+| review | SAFETY. Maintainer, plus one reviewer who is not the author. |
+| ships to operators today | **yes** |
+| register | `BF-298` |
+
+**Blast radius.** One comparison in lib/plugins/simplealarms.js and one in lib/plugins/bgnow.js; bgnow also feeds the delta and the two-sensor mean.
+
+**What an operator sees.** A reading of 39, which Nightscout shows as LOW, sounds the low alarm. Until the fix is released, keep the alarms on your CGM app or receiver on.
+
+**Why `patch`.** Restores an alarm for a valid reading; no setting changes.
+
+**Gates.**
+
+- **NO GATE** &mdash; The fix is on a contributor's fork and carries its own tests, which fail on 813db2c64 and pass with the fix. No alignment runner covers a fork branch; when it merges, gate on official/dev ancestry of the merge.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+- `releases/cgm-remote-monitor-16.0.0/path-to-tag.md`
+
+**Notes.** 2026-12-25: filed from #9031 (head e956acda5), reproduced at module level on 813db2c64 and v15.0.9. Merges cleanly with #9032, #9036 and #9027 (c2a35ae36 and the local e5a8ebd2d). Admission to the 16.0.0 freeze is the maintainer's call; decide before RT-16-LIVE-ALARMS runs.
+
+### `BFQ-299` &mdash; BF-299 - an active glucose alarm ends as if glucose had recovered when the readings stop
+
+| | |
+|---|---|
+| state (claimed) | `in-flight-upstream` |
+| repo | `cgm-remote-monitor` |
+| branch | `fix/hold-alarm-without-readings` |
+| base | `official/dev@813db2c64` |
+| worktree | `externals/cgm-remote-monitor-official` |
+| semver | `patch` |
+| review | SAFETY. Maintainer, plus one reviewer who is not the author. |
+| ships to operators today | **yes** |
+| register | `BF-299` |
+
+**Blast radius.** lib/notifications.js process and processGroup, the step every alarm passes through; the hold applies to the default (glucose) group only.
+
+**What an operator sees.** A glucose alarm stays on when readings stop, until a new reading, a snooze or a logged treatment. Until the fix is released, a quiet Nightscout page is not proof that glucose has recovered.
+
+**Why `patch`.** Changes when an existing alarm ends; no setting changes.
+
+**Gates.**
+
+- **NO GATE** &mdash; The fix is on a contributor's fork and carries its own tests, which fail on 813db2c64 and pass with the fix. No alignment runner covers a fork branch; when it merges, gate on official/dev ancestry of the merge.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+- `releases/cgm-remote-monitor-16.0.0/path-to-tag.md`
+
+**Notes.** 2026-12-25: filed from #9032 (head 9df46a44a), reproduced at module level on 813db2c64 and v15.0.9. Review points are in path-to-tag (review of #9032). Same merge checks as BFQ-298. Admission to the 16.0.0 freeze is the maintainer's call; decide before RT-16-LIVE-ALARMS runs.
 
 ---
 

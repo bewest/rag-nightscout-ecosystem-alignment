@@ -30178,3 +30178,63 @@ items:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
       2026-12-21: bookkeeping row. Fix commits 8458f39e1, 15d9ad326, 46f9d8cab/c7e1c4180 and af7ba73ae are ancestors of official/dev 813db2c64 (merge-base --is-ancestor). Not released.
+
+  - id: BFQ-298
+    title: "BF-298 - a reading of 39, shown as LOW, raises no low alarm and ends an active one"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: fix/low-alarm-at-39
+    base: official/dev@813db2c64
+    worktree: externals/cgm-remote-monitor-official
+    state: in-flight-upstream
+    pr: [9031]
+    ships_to_operators_today: true
+    blast_radius: >
+      One comparison in lib/plugins/simplealarms.js and one in lib/plugins/bgnow.js; bgnow also feeds the delta and the two-sensor mean.
+    review: >
+      SAFETY. Maintainer, plus one reviewer who is not the author.
+    operator_visible: >
+      A reading of 39, which Nightscout shows as LOW, sounds the low alarm. Until the fix is released, keep the alarms on your CGM app or receiver on.
+    semver: patch
+    semver_reason: >
+      Restores an alarm for a valid reading; no setting changes.
+    register: [BF-298]
+    gates:
+      - no-gate: >
+          The fix is on a contributor's fork and carries its own tests, which fail on 813db2c64 and pass with the fix. No alignment runner covers a fork branch; when it merges, gate on official/dev ancestry of the merge.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+      - releases/cgm-remote-monitor-16.0.0/path-to-tag.md
+    notes: >
+      2026-12-25: filed from #9031 (head e956acda5), reproduced at module level on 813db2c64 and v15.0.9. Merges cleanly with #9032, #9036 and #9027 (c2a35ae36 and the local e5a8ebd2d). Admission to the 16.0.0 freeze is the maintainer's call; decide before RT-16-LIVE-ALARMS runs.
+
+  - id: BFQ-299
+    title: "BF-299 - an active glucose alarm ends as if glucose had recovered when the readings stop"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: fix/hold-alarm-without-readings
+    base: official/dev@813db2c64
+    worktree: externals/cgm-remote-monitor-official
+    state: in-flight-upstream
+    pr: [9032]
+    ships_to_operators_today: true
+    blast_radius: >
+      lib/notifications.js process and processGroup, the step every alarm passes through; the hold applies to the default (glucose) group only.
+    review: >
+      SAFETY. Maintainer, plus one reviewer who is not the author.
+    operator_visible: >
+      A glucose alarm stays on when readings stop, until a new reading, a snooze or a logged treatment. Until the fix is released, a quiet Nightscout page is not proof that glucose has recovered.
+    semver: patch
+    semver_reason: >
+      Changes when an existing alarm ends; no setting changes.
+    register: [BF-299]
+    gates:
+      - no-gate: >
+          The fix is on a contributor's fork and carries its own tests, which fail on 813db2c64 and pass with the fix. No alignment runner covers a fork branch; when it merges, gate on official/dev ancestry of the merge.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+      - releases/cgm-remote-monitor-16.0.0/path-to-tag.md
+    notes: >
+      2026-12-25: filed from #9032 (head 9df46a44a), reproduced at module level on 813db2c64 and v15.0.9. Review points are in path-to-tag (review of #9032). Same merge checks as BFQ-298. Admission to the 16.0.0 freeze is the maintainer's call; decide before RT-16-LIVE-ALARMS runs.
