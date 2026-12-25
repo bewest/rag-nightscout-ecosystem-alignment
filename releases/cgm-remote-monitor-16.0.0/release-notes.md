@@ -187,6 +187,9 @@ site; there is no setting to turn it off.
 - An `_id` sent as an object (for example `{"$oid": "..."}`) on API v1 entries
   and treatments. The other collections, API v3 and the live connection already
   refused it.
+- A profile with a basal, carb ratio, sensitivity or target row whose start time
+  cannot be read: `time` is not clock text such as `"06:30"`, and
+  `timeAsSeconds` is missing or not a whole minute of the day.
 
 **Stored differently:**
 
@@ -200,6 +203,16 @@ already turned a treatment `carbs` of `"15"` into 15. What is new in 16.0.0:
   `date`), profiles and API v3 treatments stored the text. For example a
   profile's `mills` is now returned as a number where it was returned as text.
   The rule covers fields the API documentation declares as numbers.
+- A profile row holds its start time twice, as text (`time`) and as seconds
+  (`timeAsSeconds`). Both are now stored equal. Before, moving a row in the
+  profile editor changed only the text, and an app that reads the seconds could
+  use the old time. Nightscout itself reads the text, so what it shows does not
+  change. Profiles saved before the upgrade are corrected when they are next
+  saved: if other apps read your profile from Nightscout, open the profile
+  editor, check each row, and save it.
+- The profile editor can now edit a profile with a row that does not start on a
+  half hour, such as 06:15. Before, such a row showed no time, and changes to the
+  rows after it could be lost.
 - An empty value, `false` or `null` in a number field is left out instead of
   being stored, through API v1, v3 and the socket (API v1 treatments already did this for
   `insulin`).
@@ -290,7 +303,7 @@ uploads that were refused are not stored and must be sent again.
   settings marked secret, matching `/api/v1/status`. `/api/v2/ddata/at` returns
   only the data the token may read. Pushover log lines no longer show receipts or
   recipient keys. Records an app marked read-only cannot be changed or removed
-  over a live connection.
+  through any API or live connection; the write is refused.
 - **Sign-in.** A password or token sent in an unexpected form is refused as a
   failed sign-in. A request that repeats the token in its address, or sends
   several, is refused.

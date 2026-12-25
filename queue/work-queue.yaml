@@ -30047,7 +30047,7 @@ items:
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
-      2026-12-25: maintainer ruling D2, a write that reaches a read-only record is refused. fixed on the local branch claude/sec16-release-blockers-20261221 (472e05dd8, e5a8ebd2d), not pushed; #9027's head c2a35ae36 still has the unchanged-record answer. The multitenant suite is being re-run on e5a8ebd2d.
+      2026-12-25: maintainer ruling D2, a write that reaches a read-only record is refused. fixed on the local branch claude/sec16-release-blockers-20261221 (472e05dd8, e5a8ebd2d), not pushed; #9027's head c2a35ae36 still has the unchanged-record answer. Multitenant suite on e5a8ebd2d: 1155 passing, 0 failing.
 
       2026-12-22 (answer to a matching create superseded 2026-12-25; BF-296 since fixed): the lane branch is superseded by the single PR #9027 (branch sec16-release-blockers, head e41ee107c, one commit per defect, open, CI green on its head). BF-285 fixed there (d2cce0780, 605d9e417); the subject of 605d9e417 still describes the withdrawn update-permission rule. Mergeable only with the whole PR, which waits on BF-296.
 
@@ -30238,3 +30238,61 @@ items:
       - releases/cgm-remote-monitor-16.0.0/path-to-tag.md
     notes: >
       2026-12-25: filed from #9032 (head 9df46a44a), reproduced at module level on 813db2c64 and v15.0.9. Review points are in path-to-tag (review of #9032). Same merge checks as BFQ-298. Admission to the 16.0.0 freeze is the maintainer's call; decide before RT-16-LIVE-ALARMS runs.
+
+  - id: BFQ-300
+    title: "BF-300, BF-301 - profile start times: one start per entry, and editor rows off the half hour"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: sec16-release-blockers
+    base: official/dev@813db2c64
+    worktree: /mnt/data/nightscout-workspace/worktrees/sec16-release-blockers-20261221
+    state: in-progress
+    pr: [9027]
+    ships_to_operators_today: true
+    blast_radius: >
+      lib/server/clinical-fields.js, the rule every API v1, API v3 and socket write passes, profile writes only; lib/profile/profileeditor.js and its range helper.
+    review: >
+      SAFETY (dosing settings). Maintainer, plus one reviewer who is not the author.
+    operator_visible: >
+      A profile saved in Nightscout holds the same start time for every app that reads it. A profile entry with no readable start is refused. Rows such as 06:15 can be edited in the profile editor.
+    semver: patch
+    semver_reason: >
+      Corrects a stored value; refuses only an entry without a start.
+    register: [BF-300, BF-301]
+    gates:
+      - no-gate: >
+          The branch carries its own tests, seen failing without the fix; the alignment queue has no runner for this product branch.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-25: maintainer ruling D-C3. fixed on the local branch claude/sec16-release-blockers-20261221 (3b00538a6, 091fade84; the editor in 8f05f3232), not pushed.
+
+  - id: BFQ-301
+    title: "BF-302 - schedule start is an hour off on clock-change days"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: null
+    base: official/dev@813db2c64
+    worktree: null
+    state: not-started
+    pr: []
+    ships_to_operators_today: true
+    blast_radius: >
+      lib/profilefunctions.js getValueByTime, which every basal, ratio and target lookup passes.
+    review: >
+      SAFETY (dosing settings). Maintainer, plus one reviewer who is not the author.
+    operator_visible: >
+      On clock-change days the rates change at the time shown in the profile.
+    semver: patch
+    semver_reason: >
+      A defect fix; no setting changes.
+    register: [BF-302]
+    gates:
+      - no-gate: >
+          No branch yet. The fix needs a test that fails first on both 2026 change dates.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-25: filed from the D-C3 work. Whether it belongs in 16.0.0 is the maintainer's call; it is not a 16.0.0 regression.

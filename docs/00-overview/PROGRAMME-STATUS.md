@@ -16,10 +16,10 @@ this page come from the [work queue](../../queue/README.md).*
 
 | horizon | parcels | items | claimed `not-started` | claimed waiting on a person |
 |---|---|---:|---:|---:|
-| **Remedial** | `phase0`, `register-open`, `docs-truth` | 229 | 39 | 8 |
+| **Remedial** | `phase0`, `register-open`, `docs-truth` | 231 | 40 | 8 |
 | **Modernization** | `release-train` | 62 | 13 | 3 |
 | **Multitenant** | `tenancy`, `platform` | 190 | 43 | 4 |
-| | **total** | **483** | **95** | **15** |
+| | **total** | **485** | **96** | **15** |
 
 <!-- END GENERATED: horizons -->
 
@@ -146,6 +146,8 @@ cover several defect IDs. The affected versions and evidence are in the
 | `BFQ-291` | `merged-upstream` | BF-291 to BF-294 - advisory fixes on dev that had no register row |
 | `BFQ-298` | `in-flight-upstream` | BF-298 - a reading of 39, shown as LOW, raises no low alarm and ends an active one |
 | `BFQ-299` | `in-flight-upstream` | BF-299 - an active glucose alarm ends as if glucose had recovered when the readings stop |
+| `BFQ-300` | `in-progress` | BF-300, BF-301 - profile start times: one start per entry, and editor rows off the half ho |
+| `BFQ-301` | `not-started` | BF-302 - schedule start is an hour off on clock-change days |
 | `BFQ-40` | `released` | BF-40 - $exists is not read as a boolean on dev; fixed by bf/coercion |
 | `BFQ-46` | `merged-upstream` | BF-46 - eleven API v3 variables bypass env.js, one family deletes data |
 | `BFQ-47` | `released` | BF-47 - an ordinary subject edit destroys stored fields, on today's release |
@@ -183,7 +185,7 @@ An item marked `in-flight-upstream` has been handed to upstream. An item marked
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `phase0` | 3 |  |  |  |  |  |  | 18 |  | 1 |  |  |  | **22** |
 | `release-train` | 13 | 2 | 1 |  |  |  | 23 | 15 | 3 | 1 |  |  | 4 | **62** |
-| `register-open` | 29 | 7 | 1 | 1 | 3 | 2 | 76 | 58 | 5 | 1 |  | 5 |  | **188** |
+| `register-open` | 30 | 8 | 1 | 1 | 3 | 2 | 76 | 58 | 5 | 1 |  | 5 |  | **190** |
 | `tenancy` | 35 | 6 |  |  | 6 |  | 8 |  | 2 | 10 | 1 | 77 | 7 | **152** |
 | `docs-truth` | 7 |  | 1 |  |  |  |  |  |  | 11 |  |  |  | **19** |
 | `backfix2` |  |  |  |  |  |  |  | 2 |  |  |  |  |  | **2** |
@@ -206,11 +208,11 @@ or release image. The release record identifies the tag available to operators.
 | Maintainer | 427 | 88% |
 | SECURITY reviewer | 21 | 4% |
 | Maintainer + a second human | 18 | 4% |
-| SAFETY reviewer | 8 | 2% |
+| SAFETY reviewer | 10 | 2% |
 | Unassigned | 4 | 1% |
 | Whoever edits it next | 3 | 1% |
 | Upstream reviewers | 2 | 0% |
-| **total** | **483** | |
+| **total** | **485** | |
 
 <!-- END GENERATED: reviewer-load -->
 

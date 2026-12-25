@@ -31,18 +31,18 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 
 | | count |
 |---|---|
-| items | 483 |
+| items | 485 |
 | runnable gates | 485 |
-| explicit `no-gate:` markers | 474 |
+| explicit `no-gate:` markers | 476 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 474 of the 959 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 476 of the 961 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 95 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-274, BFQ-276, BFQ-265, BFQ-266, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273 |
-| `in-progress` | 17 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263, BFQ-285, BFQ-286, BFQ-289, BFQ-296 |
+| `not-started` | 96 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-274, BFQ-276, BFQ-265, BFQ-266, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273, BFQ-301 |
+| `in-progress` | 18 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-191, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263, BFQ-285, BFQ-286, BFQ-289, BFQ-296, BFQ-300 |
 | `gate-not-met` | 3 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR |
 | `ready-to-push` | 1 | WS-LAB |
 | `blocked` | 9 | T31-REM, T33-REM, A7A-GATE, ID-VALIDATE, ID-V1-LOOKUP, BFQ-52, BFQ-66, BFQ-154, BFQ-164 |
@@ -190,6 +190,8 @@ The register's `§1` vs `§1b` distinction, carried as `ships_to_operators_today
 - **BFQ-291** BF-291 to BF-294 - advisory fixes on dev that had no register row
 - **BFQ-298** BF-298 - a reading of 39, shown as LOW, raises no low alarm and ends an active one
 - **BFQ-299** BF-299 - an active glucose alarm ends as if glucose had recovered when the readings stop
+- **BFQ-300** BF-300, BF-301 - profile start times: one start per entry, and editor rows off the half hour
+- **BFQ-301** BF-302 - schedule start is an hour off on clock-change days
 
 ---
 
@@ -3085,7 +3087,7 @@ that costs.
 
 ## Open backfix-register entries
 
-`parcel: register-open` &mdash; 188 items
+`parcel: register-open` &mdash; 190 items
 
 The §1 / §1b distinction is preserved in `ships_to_operators_today`. That
 distinction is the only thing that makes the register mean anything - widening
@@ -3281,6 +3283,8 @@ distinction is the only thing that makes the register mean anything - widening
 | `BFQ-291` | BF-291 to BF-294 - advisory fixes on dev that had no register row | `merged-upstream` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-298` | BF-298 - a reading of 39, shown as LOW, raises no low alarm and ends an active one | `in-flight-upstream` | `fix/low-alarm-at-39` | patch | 0 run + 1 no-gate |
 | `BFQ-299` | BF-299 - an active glucose alarm ends as if glucose had recovered when the readings stop | `in-flight-upstream` | `fix/hold-alarm-without-readings` | patch | 0 run + 1 no-gate |
+| `BFQ-300` | BF-300, BF-301 - profile start times: one start per entry, and editor rows off the half hour | `in-progress` | `sec16-release-blockers` | patch | 0 run + 1 no-gate |
+| `BFQ-301` | BF-302 - schedule start is an hour off on clock-change days | `not-started` | `-` | patch | 0 run + 1 no-gate |
 
 ### `BFQ-91` &mdash; BF-91 - connector capture mode cannot find trace-axios for two sources
 
@@ -9247,7 +9251,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-25: maintainer ruling D2, a write that reaches a read-only record is refused. fixed on the local branch claude/sec16-release-blockers-20261221 (472e05dd8, e5a8ebd2d), not pushed; #9027's head c2a35ae36 still has the unchanged-record answer. The multitenant suite is being re-run on e5a8ebd2d. 2026-12-22 (answer to a matching create superseded 2026-12-25; BF-296 since fixed): the lane branch is superseded by the single PR #9027 (branch sec16-release-blockers, head e41ee107c, one commit per defect, open, CI green on its head). BF-285 fixed there (d2cce0780, 605d9e417); the subject of 605d9e417 still describes the withdrawn update-permission rule. Mergeable only with the whole PR, which waits on BF-296. 2026-12-21: filed from the RC 16.0.0 security triage, reproduced end to end on 813db2c64. Local branch, not pushed.
+**Notes.** 2026-12-25: maintainer ruling D2, a write that reaches a read-only record is refused. fixed on the local branch claude/sec16-release-blockers-20261221 (472e05dd8, e5a8ebd2d), not pushed; #9027's head c2a35ae36 still has the unchanged-record answer. Multitenant suite on e5a8ebd2d: 1155 passing, 0 failing. 2026-12-22 (answer to a matching create superseded 2026-12-25; BF-296 since fixed): the lane branch is superseded by the single PR #9027 (branch sec16-release-blockers, head e41ee107c, one commit per defect, open, CI green on its head). BF-285 fixed there (d2cce0780, 605d9e417); the subject of 605d9e417 still describes the withdrawn update-permission rule. Mergeable only with the whole PR, which waits on BF-296. 2026-12-21: filed from the RC 16.0.0 security triage, reproduced end to end on 813db2c64. Local branch, not pushed.
 
 ### `BFQ-286` &mdash; BF-286, BF-287, BF-288 - resource exhaustion on readable and unauthenticated paths
 
@@ -9401,6 +9405,66 @@ distinction is the only thing that makes the register mean anything - widening
 - `releases/cgm-remote-monitor-16.0.0/path-to-tag.md`
 
 **Notes.** 2026-12-25: filed from #9032 (head 9df46a44a), reproduced at module level on 813db2c64 and v15.0.9. Review points are in path-to-tag (review of #9032). Same merge checks as BFQ-298. Admission to the 16.0.0 freeze is the maintainer's call; decide before RT-16-LIVE-ALARMS runs.
+
+### `BFQ-300` &mdash; BF-300, BF-301 - profile start times: one start per entry, and editor rows off the half hour
+
+| | |
+|---|---|
+| state (claimed) | `in-progress` |
+| repo | `cgm-remote-monitor` |
+| branch | `sec16-release-blockers` |
+| base | `official/dev@813db2c64` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/sec16-release-blockers-20261221` |
+| semver | `patch` |
+| review | SAFETY (dosing settings). Maintainer, plus one reviewer who is not the author. |
+| ships to operators today | **yes** |
+| register | `BF-300`, `BF-301` |
+
+**Blast radius.** lib/server/clinical-fields.js, the rule every API v1, API v3 and socket write passes, profile writes only; lib/profile/profileeditor.js and its range helper.
+
+**What an operator sees.** A profile saved in Nightscout holds the same start time for every app that reads it. A profile entry with no readable start is refused. Rows such as 06:15 can be edited in the profile editor.
+
+**Why `patch`.** Corrects a stored value; refuses only an entry without a start.
+
+**Gates.**
+
+- **NO GATE** &mdash; The branch carries its own tests, seen failing without the fix; the alignment queue has no runner for this product branch.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-25: maintainer ruling D-C3. fixed on the local branch claude/sec16-release-blockers-20261221 (3b00538a6, 091fade84; the editor in 8f05f3232), not pushed.
+
+### `BFQ-301` &mdash; BF-302 - schedule start is an hour off on clock-change days
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `official/dev@813db2c64` |
+| worktree | `-` |
+| semver | `patch` |
+| review | SAFETY (dosing settings). Maintainer, plus one reviewer who is not the author. |
+| ships to operators today | **yes** |
+| register | `BF-302` |
+
+**Blast radius.** lib/profilefunctions.js getValueByTime, which every basal, ratio and target lookup passes.
+
+**What an operator sees.** On clock-change days the rates change at the time shown in the profile.
+
+**Why `patch`.** A defect fix; no setting changes.
+
+**Gates.**
+
+- **NO GATE** &mdash; No branch yet. The fix needs a test that fails first on both 2026 change dates.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-25: filed from the D-C3 work. Whether it belongs in 16.0.0 is the maintainer's call; it is not a 16.0.0 regression.
 
 ---
 
