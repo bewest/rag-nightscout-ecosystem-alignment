@@ -9251,7 +9251,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-25: maintainer ruling D2, a write that reaches a read-only record is refused. fixed on the local branch claude/sec16-release-blockers-20261221 (472e05dd8, e5a8ebd2d), not pushed; #9027's head c2a35ae36 still has the unchanged-record answer. Multitenant suite on e5a8ebd2d: 1155 passing, 0 failing. 2026-12-22 (answer to a matching create superseded 2026-12-25; BF-296 since fixed): the lane branch is superseded by the single PR #9027 (branch sec16-release-blockers, head e41ee107c, one commit per defect, open, CI green on its head). BF-285 fixed there (d2cce0780, 605d9e417); the subject of 605d9e417 still describes the withdrawn update-permission rule. Mergeable only with the whole PR, which waits on BF-296. 2026-12-21: filed from the RC 16.0.0 security triage, reproduced end to end on 813db2c64. Local branch, not pushed.
+**Notes.** 2026-12-25: maintainer ruling D2, a write that reaches a read-only record is refused. fixed on #9027 (472e05dd8, e5a8ebd2d), pushed 2026-12-25. Multitenant suite on e5a8ebd2d: 1155 passing, 0 failing. 2026-12-22 (answer to a matching create superseded 2026-12-25; BF-296 since fixed): the lane branch is superseded by the single PR #9027 (branch sec16-release-blockers, head e41ee107c, one commit per defect, open, CI green on its head). BF-285 fixed there (d2cce0780, 605d9e417); the subject of 605d9e417 still describes the withdrawn update-permission rule. Mergeable only with the whole PR, which waits on BF-296. 2026-12-21: filed from the RC 16.0.0 security triage, reproduced end to end on 813db2c64. Local branch, not pushed.
 
 ### `BFQ-286` &mdash; BF-286, BF-287, BF-288 - resource exhaustion on readable and unauthenticated paths
 
@@ -9434,7 +9434,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-25: maintainer ruling D-C3. fixed on the local branch claude/sec16-release-blockers-20261221 (3b00538a6, 091fade84; the editor in 8f05f3232), not pushed.
+**Notes.** 2026-12-25: maintainer ruling D-C3. fixed on #9027 (3b00538a6, 091fade84; the editor in 8f05f3232), pushed 2026-12-25.
 
 ### `BFQ-301` &mdash; BF-302 - schedule start is an hour off on clock-change days
 
