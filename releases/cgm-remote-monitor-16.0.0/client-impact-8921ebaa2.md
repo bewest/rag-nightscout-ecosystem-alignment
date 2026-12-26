@@ -1,5 +1,8 @@
 # Client impact of the 16.0.0 write rule at `8921ebaa2`
 
+**Current answer: [consumer compatibility](../../docs/40-migration/consumer-compatibility.md)**, on `31137ec29`. This page stays the
+evidence for each upload shape at `8921ebaa2`; its xDrip+ row predates the Persian and Arabic-Indic digit fix (BF-275).
+
 *Contributor-facing cross-reference, 2026-12-18. It covers every Nightscout client whose source this
 workspace holds, judged against the clinical-field write rule (PR-D, `lib/server/clinical-fields.js`) and
 the other single-site changes. Candidate `official/dev` = `8921ebaa2` (fetched 2026-12-18). Baseline

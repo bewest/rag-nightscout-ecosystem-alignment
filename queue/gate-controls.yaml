@@ -2945,6 +2945,13 @@ controls:
       2026-12-18: BF-262's fix commit is in official/dev through #8994's merge (exit 0) and is not in the
       pre-merge dev 87128c87e (exit 1).
 
+  - gate: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 31137ec29 official/dev
+    cwd: .
+    control: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 31137ec29 813db2c64
+    positive-control: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 31137ec29 official/dev
+    proves: >
+      2026-12-26: the merge of #9027 is in official/dev (exit 0) and not in the pre-merge dev 813db2c64 (exit 1).
+
   - gate: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 8921ebaa2 official/dev
     cwd: .
     control: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 8921ebaa2 87128c87e

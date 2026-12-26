@@ -2,11 +2,29 @@
 
 <a id="candidate"></a>
 
-## Candidate, 2026-12-21
+## Candidate, 2026-12-26
 
-**`official/dev` is `813db2c64`** (2026-12-21 17:37Z, the merge of [#9026](https://github.com/nightscout/cgm-remote-monitor/pull/9026)),
+**`official/dev` is `31137ec29`** (2026-12-26 22:00Z, the merge of [#9027](https://github.com/nightscout/cgm-remote-monitor/pull/9027), head `8f05f3232`; the merge's
+tree equals the head's, `git rev-parse <commit>^{tree}`). Not frozen; merged is not released. The PR is 20 commits on
+`813db2c64` (`git diff --shortstat`: 87 files, +4994/−281). It carries, with no setting to turn on:
+
+| What | Register |
+|---|---|
+| Stored records with unexpected fields no longer stop the server or the summary endpoint; a failing plugin is skipped; both raise an admin notice and a log line | BF-191 (residual), BF-283, BF-284, BF-295, BF-296, BF-297 |
+| A write that reaches a read-only record is refused on every path (D2) | BF-285 |
+| Pattern searches: more than three unbounded wildcards refused, flags `i` and `m` only, two at once per process (D9); admin notices bounded | BF-286, BF-287 |
+| A profile's schedule times stored in sync (D-C3); the profile editor handles rows off the half hour | BF-300, BF-301 |
+| Multitenant beta: definer search path (migration 0011), step-up on destructive actions, internal bind warning (D11) | BF-289, BF-290, BF-269 (warning only) |
+
+Measured on that tree (reproduced): `npm test` 9963 passing, 0 failing, 1138 pending on `8f05f3232`; multitenant suite
+1155 passing, 0 failing on its parent `091fade84`, and passed in the PR's CI on `8f05f3232` (18 checks passed, 3
+skipped). Impact and compatibility documents, written 2026-12-26 and independently checked: [releases of 2026](../../docs/40-migration/release-impact-2026.md),
+[upgrade and rollback](upgrade-and-rollback.md), [consumer compatibility](../../docs/40-migration/consumer-compatibility.md),
+[settings and defaults](../../docs/30-design/platform/compatibility-settings-and-defaults.md) (its plan for defaults is proposed). Lane detail: `HANDOFF-RC16-IMPACT-20261226.md` with the handoffs on the workspace disk (local). Compatibility re-run: [R31](../../docs/30-design/remedial/rc-16.0.0-integration-record.md#r31---compatibility-re-run-on-31137ec29-2026-12-26).
+
+**Before it, `official/dev` was `813db2c64`** (2026-12-21 17:37Z, the merge of [#9026](https://github.com/nightscout/cgm-remote-monitor/pull/9026)),
 the tenth first-parent merge after `87a0c701f` (`git log --first-parent 87a0c701f..official/dev`). Not frozen; merged is
-not released. CI passed on `647768306` and the extended workflow on `31b41e897`; on `813db2c64` CI was running when read
+not released. CI passed on `647768306` and `813db2c64`, and the extended workflow on `31b41e897`
 ([path to the tag](path-to-tag.md), items 1, 2 and 4). Merges, PR numbers and heads from `gh pr view <n> --json
 mergeCommit,headRefOid,mergedAt` (reproduced); the "what" column is read from each PR's description, not run here.
 

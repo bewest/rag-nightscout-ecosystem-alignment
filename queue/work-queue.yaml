@@ -18603,7 +18603,7 @@ items:
     branch: sec16-release-blockers
     base: official/dev@813db2c64
     worktree: /mnt/data/nightscout-workspace/worktrees/sec16-release-blockers-20261221
-    state: in-progress
+    state: merged-upstream
     pr: [9027]
     ships_to_operators_today: true
     blast_radius: >
@@ -18622,11 +18622,15 @@ items:
       not graded while private; the fix shape is held with the advisory
     register: [BF-191, BF-283, BF-284, BF-295]
     gates:
-      - no-gate: private until the advisory is published
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 31137ec29 official/dev
+        kind: static
+        describe: "the merge of #9027 is on official/dev"
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-26: merged to dev with #9027 (merge 31137ec29, tree equal to the tested head 8f05f3232); not released.
+
       2026-12-22: the lane branch is superseded by the single PR #9027 (branch sec16-release-blockers, head e41ee107c, one commit per defect, open, CI green on its head). BF-191, BF-283, BF-284 and BF-295 fixed there. The review of #9027 found BF-296 (multitenant evaluator exits on a record the new guard cannot edit; reproduced at loader level; blocks the merge) and BF-297 (the Data status announcement alternates with an All Clear on every pass and pushes; goes with decision D-C5). Both need a commit on the PR branch; tracked in BFQ-296.
 
       2026-12-21: the crash-class lane carries BF-191's residual (API v3 and socket still store the value; reproduced on 813db2c64), BF-283 and BF-284; the old branch bf/191-treatment-field-types is stale and superseded.
@@ -30027,7 +30031,7 @@ items:
     branch: sec16-release-blockers
     base: official/dev@813db2c64
     worktree: /mnt/data/nightscout-workspace/worktrees/sec16-release-blockers-20261221
-    state: in-progress
+    state: merged-upstream
     pr: [9027]
     ships_to_operators_today: true
     blast_radius: >
@@ -30041,12 +30045,15 @@ items:
       Refuses a replace the write paths accepted; one shared guard.
     register: [BF-285]
     gates:
-      - no-gate: >
-          The lane branch carries its own tests and a red control; the alignment queue has no runner for this product branch. Verified by a fresh verifier before any push.
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 31137ec29 official/dev
+        kind: static
+        describe: "the merge of #9027 is on official/dev"
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-26: merged to dev with #9027 (merge 31137ec29, tree equal to the tested head 8f05f3232); not released.
+
       2026-12-25: maintainer ruling D2, a write that reaches a read-only record is refused. fixed on #9027 (472e05dd8, e5a8ebd2d), pushed 2026-12-25. Multitenant suite on e5a8ebd2d: 1155 passing, 0 failing.
 
       2026-12-22 (answer to a matching create superseded 2026-12-25; BF-296 since fixed): the lane branch is superseded by the single PR #9027 (branch sec16-release-blockers, head e41ee107c, one commit per defect, open, CI green on its head). BF-285 fixed there (d2cce0780, 605d9e417); the subject of 605d9e417 still describes the withdrawn update-permission rule. Mergeable only with the whole PR, which waits on BF-296.
@@ -30054,13 +30061,13 @@ items:
       2026-12-21: filed from the RC 16.0.0 security triage, reproduced end to end on 813db2c64. Local branch, not pushed.
 
   - id: BFQ-286
-    title: "BF-286, BF-287, BF-288 - resource exhaustion on readable and unauthenticated paths"
+    title: "BF-286, BF-287 - resource exhaustion on readable and unauthenticated paths"
     parcel: register-open
     repo: cgm-remote-monitor
     branch: sec16-release-blockers
     base: official/dev@813db2c64
     worktree: /mnt/data/nightscout-workspace/worktrees/sec16-release-blockers-20261221
-    state: in-progress
+    state: merged-upstream
     pr: [9027]
     ships_to_operators_today: true
     blast_radius: >
@@ -30072,14 +30079,17 @@ items:
     semver: patch
     semver_reason: >
       Bounds per-caller structures and caller-shaped queries; no accepted client input is refused.
-    register: [BF-286, BF-287, BF-288]
+    register: [BF-286, BF-287]
     gates:
-      - no-gate: >
-          The lane branch carries its own tests and a red control; the alignment queue has no runner for this product branch. Verified by a fresh verifier before any push.
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 31137ec29 official/dev
+        kind: static
+        describe: "the merge of #9027 is on official/dev"
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-26: merged to dev with #9027 (merge 31137ec29, tree equal to the tested head 8f05f3232); not released. BF-288 moved to BFQ-288.
+
       2026-12-22: the lane branch is superseded by the single PR #9027 (branch sec16-release-blockers, head e41ee107c, one commit per defect, open, CI green on its head). BF-286 and BF-287 fixed there. BF-288 is not in it: held while decisions D6 and D10 are open, so this item stays open for BF-288 after the PR merges.
 
       2026-12-21: filed from the RC 16.0.0 security triage. BF-286 reproduced in mongod 8.0.40, BF-287 over HTTP and unit, BF-288 unit. Local branch, not pushed.
@@ -30091,7 +30101,7 @@ items:
     branch: sec16-release-blockers
     base: official/dev@813db2c64
     worktree: /mnt/data/nightscout-workspace/worktrees/sec16-release-blockers-20261221
-    state: in-progress
+    state: merged-upstream
     pr: [9027]
     ships_to_operators_today: false
     blast_radius: >
@@ -30105,12 +30115,15 @@ items:
       Multitenant role, not released.
     register: [BF-289, BF-290]
     gates:
-      - no-gate: >
-          The lane branch carries its own tests and a red control; the alignment queue has no runner for this product branch. Verified by a fresh verifier before any push.
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 31137ec29 official/dev
+        kind: static
+        describe: "the merge of #9027 is on official/dev"
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-26: merged to dev with #9027 (merge 31137ec29, tree equal to the tested head 8f05f3232); not released.
+
       2026-12-22: the lane branch is superseded by the single PR #9027 (branch sec16-release-blockers, head e41ee107c, one commit per defect, open, CI green on its head). BF-289, BF-290 and the BF-269 bind warning (not a refusal) are in it. BF-269 remains open for the listener credential.
 
       2026-12-21: filed from the RC 16.0.0 security triage, read-derived. Also carries the BF-269 wildcard-bind refusal (N1). Local branch, not pushed.
@@ -30122,7 +30135,7 @@ items:
     branch: sec16-release-blockers
     base: official/dev@813db2c64
     worktree: /mnt/data/nightscout-workspace/worktrees/sec16-release-blockers-20261221
-    state: in-progress
+    state: merged-upstream
     pr: [9027]
     ships_to_operators_today: false
     blast_radius: >
@@ -30136,13 +30149,16 @@ items:
       Fixes to an unmerged PR.
     register: [BF-296, BF-297]
     gates:
-      - no-gate: >
-          The fixes carry their own tests on the PR branch; BF-296 needs a test through the evaluator's shared (frozen) documents, red before the fix.
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 31137ec29 official/dev
+        kind: static
+        describe: "the merge of #9027 is on official/dev"
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
       - releases/cgm-remote-monitor-16.0.0/path-to-tag.md
     notes: >
+      2026-12-26: merged to dev with #9027 (merge 31137ec29, tree equal to the tested head 8f05f3232); not released.
+
       2026-12-25: c2a35ae36 is #9027's head (pushed, CI green), so BF-296 and BF-297 are both on the PR; supersedes "on the local branch" and "Push it" below.
 
       2026-12-23: d4454556c pushed to sec16-release-blockers (#9027 CI 18 pass, 0 failing). Decision D-C5 taken by the maintainer (admin notice and log line only); BF-297 fixed by c2a35ae36 on the local branch (red 4 failing on d4454556c, then 25 passing; npm test 9861 passing, 0 failing; test:multitenant 1130 passing, 27 pending, 0 failing, the 23 more pending being the legacy-move suites skipped because the run used its caller's MongoDB). Push it to update #9027; CI's multitenant job covers the skipped suites. Follow-up: an admin notice for a plugin failing in the views/evaluator path.
@@ -30246,7 +30262,7 @@ items:
     branch: sec16-release-blockers
     base: official/dev@813db2c64
     worktree: /mnt/data/nightscout-workspace/worktrees/sec16-release-blockers-20261221
-    state: in-progress
+    state: merged-upstream
     pr: [9027]
     ships_to_operators_today: true
     blast_radius: >
@@ -30260,12 +30276,15 @@ items:
       Corrects a stored value; refuses only an entry without a start.
     register: [BF-300, BF-301]
     gates:
-      - no-gate: >
-          The branch carries its own tests, seen failing without the fix; the alignment queue has no runner for this product branch.
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 31137ec29 official/dev
+        kind: static
+        describe: "the merge of #9027 is on official/dev"
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-26: merged to dev with #9027 (merge 31137ec29, tree equal to the tested head 8f05f3232); not released.
+
       2026-12-25: maintainer ruling D-C3. fixed on #9027 (3b00538a6, 091fade84; the editor in 8f05f3232), pushed 2026-12-25.
 
   - id: BFQ-301
@@ -30296,3 +30315,149 @@ items:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
       2026-12-25: filed from the D-C3 work. Whether it belongs in 16.0.0 is the maintainer's call; it is not a 16.0.0 regression.
+
+  - id: BFQ-288
+    title: "BF-288 - a wrong token in the query string or body is not counted as a failed sign-in"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: claude/sec16-exhaustion-20261221
+    base: official/dev@31137ec29
+    worktree: null
+    state: in-progress
+    pr: []
+    ships_to_operators_today: true
+    blast_radius: >
+      Mechanism only while live on the shipping release; see the register entry.
+    review: >
+      SECURITY. Mechanism only in any tracked file.
+    operator_visible: >
+      Nothing visible in normal use.
+    semver: patch
+    semver_reason: >
+      Counts a failed sign-in the delay missed.
+    register: [BF-288]
+    gates:
+      - no-gate: >
+          Held while the counting rule is undecided (closure decisions D6 and D10).
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-26: split from BFQ-286 when #9027 merged without it.
+
+  - id: BFQ-303
+    title: "BF-303 - a decimal comma typed in a dose field can be dropped (7,5 becomes 75)"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: null
+    base: official/dev@31137ec29
+    worktree: externals/cgm-remote-monitor-official
+    state: in-flight-upstream
+    pr: [9037]
+    ships_to_operators_today: true
+    blast_radius: >
+      views/index.html dose fields, lib/client/careportal.js, lib/client/boluscalc.js and a small parser.
+    review: >
+      SAFETY (dosing). Maintainer, plus one reviewer who is not the author.
+    operator_visible: >
+      A dose typed with a decimal comma, such as 7,5, is read as 7.5. Until the fix is released, type a decimal point and check the amount in the confirmation before you save.
+    semver: patch
+    semver_reason: >
+      Reads input that was misread; no setting changes.
+    register: [BF-303]
+    gates:
+      - no-gate: >
+          The fix is on a contributor's fork and carries its own browser tests. No alignment runner covers a fork branch; when it merges, gate on official/dev ancestry of the merge.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+      - releases/cgm-remote-monitor-16.0.0/path-to-tag.md
+    notes: >
+      2026-12-26: filed from issue #9033 and #9037 (head 0bc7c5aec). Merges cleanly on dev 31137ec29, alone and after #9031, #9032 and #9036 (git merge-tree). Admission to the 16.0.0 freeze is the maintainer's call.
+
+  - id: BFQ-304
+    title: "BF-304 - a refused live-connection update answers with a list AndroidAPS 3.4 cannot read"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: null
+    base: official/dev@31137ec29
+    worktree: null
+    state: not-started
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      The refusal replies in lib/server/socket-write-handlers.js, and any page code that reads them.
+    review: >
+      SAFETY (a phone app that can stop). Maintainer, plus one reviewer who is not the author.
+    operator_visible: >
+      AndroidAPS 3.4 keeps running when Nightscout refuses one of its updates.
+    semver: patch
+    semver_reason: >
+      Corrects behaviour that is only on dev.
+    register: [BF-304]
+    gates:
+      - no-gate: >
+          No branch yet. The fix needs a test of each refused reply shape that fails first.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-26: filed from the consumer review. Recommended before the 16.0.0 tag; the maintainer has not ruled.
+
+  - id: BFQ-305
+    title: "BF-305 - a report does not finish, silently, when a filter search is refused or busy"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: null
+    base: official/dev@31137ec29
+    worktree: null
+    state: not-started
+    pr: []
+    ships_to_operators_today: true
+    blast_radius: >
+      lib/report/reportclient.js.
+    review: >
+      Maintainer.
+    operator_visible: >
+      A report says when a filter search is refused or busy.
+    semver: patch
+    semver_reason: >
+      A message where there was none.
+    register: [BF-305]
+    gates:
+      - no-gate: >
+          No branch yet. The fix needs a test that fails first.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-26: filed from the consumer review. It can wait for 16.0.x.
+
+  - id: BFQ-306
+    title: "BF-306, BF-307 - a mistyped write setting is not named in the log; a tool the log names is missing from the image"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: null
+    base: official/dev@31137ec29
+    worktree: null
+    state: not-started
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      The boot error path for write settings; the Dockerfile.
+    review: >
+      Maintainer.
+    operator_visible: >
+      A mistyped setting is named in the server log, and the tool the log names is in the Docker image.
+    semver: patch
+    semver_reason: >
+      Corrects behaviour that is only on dev.
+    register: [BF-306, BF-307]
+    gates:
+      - no-gate: >
+          No branch yet. Each fix needs its own test that fails first.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-26: filed from the settings and rollback reviews. BF-306 is a log line, recommended before the tag; BF-307 is one line in the Dockerfile.

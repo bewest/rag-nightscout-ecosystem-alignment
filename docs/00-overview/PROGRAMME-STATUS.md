@@ -16,10 +16,10 @@ this page come from the [work queue](../../queue/README.md).*
 
 | horizon | parcels | items | claimed `not-started` | claimed waiting on a person |
 |---|---|---:|---:|---:|
-| **Remedial** | `phase0`, `register-open`, `docs-truth` | 231 | 40 | 8 |
+| **Remedial** | `phase0`, `register-open`, `docs-truth` | 236 | 43 | 9 |
 | **Modernization** | `release-train` | 62 | 13 | 3 |
 | **Multitenant** | `tenancy`, `platform` | 190 | 43 | 4 |
-| | **total** | **485** | **96** | **15** |
+| | **total** | **490** | **99** | **16** |
 
 <!-- END GENERATED: horizons -->
 
@@ -104,7 +104,7 @@ cover several defect IDs. The affected versions and evidence are in the
 | `BFQ-187` | `not-started` | BF-187 - an entries pattern segment over the braces parser's input limit answers 500, not  |
 | `BFQ-188` | `not-started` | BF-188 - with no client bundle the server exits at boot with an unexplained module error |
 | `BFQ-190` | `merged-upstream` | BF-190 - an alarm on a page without a current reading cannot be silenced from the page |
-| `BFQ-191` | `in-progress` | BF-191 - a stored treatment can stop the server process, and keeps doing so after a restar |
+| `BFQ-191` | `merged-upstream` | BF-191 - a stored treatment can stop the server process, and keeps doing so after a restar |
 | `BFQ-193` | `merged-upstream` | BF-193 - the realtime socket and other write paths log every record written through them |
 | `BFQ-194` | `merged-upstream` | BF-194 - API v1 drops the units of a temp target with no glucose value, so mmol/L targets  |
 | `BFQ-195` | `merged-upstream` | BF-195 - a stale profile is pushed over the socket after a profile re-send |
@@ -141,13 +141,16 @@ cover several defect IDs. The affected versions and evidence are in the
 | `BFQ-259` | `merged-upstream` | BF-259 - authorization.resolve without a client address calls back only when given a callb |
 | `BFQ-260` | `merged-upstream` | BF-260 - reserved object names in request input never reach a property assignment; wrongly |
 | `BFQ-261` | `merged-upstream` | BF-261 - the Docker image's browser bundle is built for the supported-browser list |
-| `BFQ-285` | `in-progress` | BF-285 - create-by-identifier paths replace a read-only record (BF-250 residual) |
-| `BFQ-286` | `in-progress` | BF-286, BF-287, BF-288 - resource exhaustion on readable and unauthenticated paths |
+| `BFQ-285` | `merged-upstream` | BF-285 - create-by-identifier paths replace a read-only record (BF-250 residual) |
+| `BFQ-286` | `merged-upstream` | BF-286, BF-287 - resource exhaustion on readable and unauthenticated paths |
+| `BFQ-288` | `in-progress` | BF-288 - a wrong token in the query string or body is not counted as a failed sign-in |
 | `BFQ-291` | `merged-upstream` | BF-291 to BF-294 - advisory fixes on dev that had no register row |
 | `BFQ-298` | `in-flight-upstream` | BF-298 - a reading of 39, shown as LOW, raises no low alarm and ends an active one |
 | `BFQ-299` | `in-flight-upstream` | BF-299 - an active glucose alarm ends as if glucose had recovered when the readings stop |
-| `BFQ-300` | `in-progress` | BF-300, BF-301 - profile start times: one start per entry, and editor rows off the half ho |
+| `BFQ-300` | `merged-upstream` | BF-300, BF-301 - profile start times: one start per entry, and editor rows off the half ho |
 | `BFQ-301` | `not-started` | BF-302 - schedule start is an hour off on clock-change days |
+| `BFQ-303` | `in-flight-upstream` | BF-303 - a decimal comma typed in a dose field can be dropped (7,5 becomes 75) |
+| `BFQ-305` | `not-started` | BF-305 - a report does not finish, silently, when a filter search is refused or busy |
 | `BFQ-40` | `released` | BF-40 - $exists is not read as a boolean on dev; fixed by bf/coercion |
 | `BFQ-46` | `merged-upstream` | BF-46 - eleven API v3 variables bypass env.js, one family deletes data |
 | `BFQ-47` | `released` | BF-47 - an ordinary subject edit destroys stored fields, on today's release |
@@ -185,8 +188,8 @@ An item marked `in-flight-upstream` has been handed to upstream. An item marked
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `phase0` | 3 |  |  |  |  |  |  | 18 |  | 1 |  |  |  | **22** |
 | `release-train` | 13 | 2 | 1 |  |  |  | 23 | 15 | 3 | 1 |  |  | 4 | **62** |
-| `register-open` | 30 | 8 | 1 | 1 | 3 | 2 | 76 | 58 | 5 | 1 |  | 5 |  | **190** |
-| `tenancy` | 35 | 6 |  |  | 6 |  | 8 |  | 2 | 10 | 1 | 77 | 7 | **152** |
+| `register-open` | 33 | 4 | 1 | 1 | 3 | 3 | 81 | 58 | 5 | 1 |  | 5 |  | **195** |
+| `tenancy` | 35 | 5 |  |  | 6 |  | 9 |  | 2 | 10 | 1 | 77 | 7 | **152** |
 | `docs-truth` | 7 |  | 1 |  |  |  |  |  |  | 11 |  |  |  | **19** |
 | `backfix2` |  |  |  |  |  |  |  | 2 |  |  |  |  |  | **2** |
 | `platform` | 8 | 2 |  |  |  | 1 | 2 |  |  | 25 |  |  |  | **38** |
@@ -205,14 +208,14 @@ or release image. The release record identifies the tag available to operators.
 
 | the item is waiting for | items | share |
 |---|---:|---:|
-| Maintainer | 427 | 88% |
-| SECURITY reviewer | 21 | 4% |
+| Maintainer | 429 | 88% |
+| SECURITY reviewer | 22 | 4% |
 | Maintainer + a second human | 18 | 4% |
-| SAFETY reviewer | 10 | 2% |
+| SAFETY reviewer | 12 | 2% |
 | Unassigned | 4 | 1% |
 | Whoever edits it next | 3 | 1% |
 | Upstream reviewers | 2 | 0% |
-| **total** | **485** | |
+| **total** | **490** | |
 
 <!-- END GENERATED: reviewer-load -->
 

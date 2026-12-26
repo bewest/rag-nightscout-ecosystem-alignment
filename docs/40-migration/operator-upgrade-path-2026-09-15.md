@@ -1,5 +1,9 @@
 # Operator upgrade path across the adopted release train
 
+**Superseded** for what has shipped by the [2026 release impact](release-impact-2026.md) and, for 16.0.0, by its
+[upgrade and rollback](../../releases/cgm-remote-monitor-16.0.0/upgrade-and-rollback.md) record: the separate releases
+planned here ship combined as 16.0.0.
+
 **DRAFT REQUIRING REVIEW.** Written 2026-09-15 against measurements taken the same day. Nothing in
 this document has been rehearsed on a live Nightscout site. It must be reviewed by a maintainer,
 and the platform-specific steps must be validated on each platform, before any of it is published

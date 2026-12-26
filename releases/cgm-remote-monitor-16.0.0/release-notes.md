@@ -1,8 +1,8 @@
 # Nightscout 16.0.0 - release notes (DRAFT)
 
-**Draft for maintainer review, 2026-12-18; updated 2026-12-22.** `dev` is at `813db2c64`;
+**Draft for maintainer review, 2026-12-18; updated 2026-12-26.** `dev` is at `31137ec29`;
 the commit to be tagged is not yet fixed. The published release is **v15.0.9**.
-Earlier security fixes are merged on `dev`; the remaining crash and security fixes are in [#9027](https://github.com/nightscout/cgm-remote-monitor/pull/9027) (open, 2026-12-22). Final acceptance and staging review remain open.
+The security fixes, including the last crash and security fixes ([#9027](https://github.com/nightscout/cgm-remote-monitor/pull/9027)), are merged on `dev`. Final acceptance and staging review remain open.
 [Candidate and what merged into it](contents.md#candidate)
 
 Nightscout 16 modernizes both the backend and frontend: shared storage and write
@@ -63,7 +63,9 @@ keeps your current database image, from the database step, and describes
 rollback.
 
 The legacy built-in Dexcom Share and MiniMed CareLink bridges are removed.
-Leftover bridge settings stop the site with a page naming replacements.
+Their old settings (`BRIDGE_*`, `MMCONNECT_*`) are carried over to Nightscout
+Connect when it starts. The site stops with a page saying why if they conflict
+with a different `CONNECT_SOURCE`, or if MiniMed has no `CONNECT_COUNTRY_CODE`.
 Dexcom Share is supported through Nightscout Connect; confirm your source's
 replacement and configuration before upgrading.
 
@@ -140,11 +142,32 @@ Re-sends recognized by identity normally replace the live stored record:
 omitted fields can be removed. Explicit edits and API v1/in-process entries have
 path-specific rules. Default `WRITE_DELETED_RESEND=stay` keeps identity-matched
 deleted records deleted instead of recreating them.
+**One exception:** a treatment sent again through API v3 without an `identifier`,
+as AndroidAPS first sends it, comes back, and counts again in insulin and carbs
+on board. What each setting does and does not restore is in
+[compatibility settings](../../docs/30-design/platform/compatibility-settings-and-defaults.md).
 
 `WRITE_IDENTIFIER_INDEX=try` attempts a unique identifier index at startup;
 existing duplicate identifiers are reported as counts, not automatically deleted.
 **Setting `off` does not remove an existing index.** `drop` removes it.
 Back up first and rehearse rollback on a disposable deployment.
+
+**If you go back to 15.0.9**, your records stay readable ([measured](upgrade-and-rollback.md)), but:
+
+- **Check insulin and carbs against your pump or app.** If AndroidAPS sends an entry
+  again after the change, 15.0.9 can store it twice. This applies to every
+  bolus except an SMB, and to carbs of 12 g or more, so
+  insulin on board or carbs on board can read too high. Let uploads finish
+  before you upgrade and before you go back. A second upgrade does not remove
+  the extra records.
+- **Put your old settings back first.** `TRUST_PROXY=private` stops 15.0.9 from
+  starting.
+- Everyone signs in again. Access tokens keep working. Check that every follower
+  and alarm display receives a new reading.
+- If uploads fail and the 15.0.9 log names `identifier_unique`, start 16.0.0
+  once with `WRITE_IDENTIFIER_INDEX=drop`, then go back again.
+- Do not run both versions on one database at the same time: each can show the
+  other's new readings up to a minute late.
 
 Operators and app authors should read the
 [compatibility boundaries](../../docs/10-domain/nightscout-v16-ecosystem-deep-dive.md#compatibility-without-synchronized-client-releases)
@@ -204,7 +227,8 @@ already turned a treatment `carbs` of `"15"` into 15. What is new in 16.0.0:
   profile's `mills` is now returned as a number where it was returned as text.
   The rule covers fields the API documentation declares as numbers.
 - A profile row holds its start time twice, as text (`time`) and as seconds
-  (`timeAsSeconds`). Both are now stored equal. Before, moving a row in the
+  (`timeAsSeconds`). Both are now stored equal, and if one is missing it
+  is added, so an app can read back a field it did not send. Before, moving a row in the
   profile editor changed only the text, and an app that reads the seconds could
   use the old time. Nightscout itself reads the text, so what it shows does not
   change. Profiles saved before the upgrade are corrected when they are next
@@ -285,6 +309,10 @@ uploads that were refused are not stored and must be sent again.
   case-insensitive API v1 filter, write a character class such as `[SM]+`
   rather than `(S|M)+`. API v3 pattern searches work only on the documented text
   fields of each collection; `API3_REGEX_EXTRA_FIELDS` adds your own fields.
+  A pattern with more than three open-ended wildcards (such as `.*`), or with a
+  flag other than `i` or `m`, is refused. At most two pattern searches run at the
+  same time; another one answers HTTP 503 at once with "Retry-After", so try
+  again a second later (`MONGO_USER_REGEX_MAX_CONCURRENT` changes the number).
 - **Live connections follow the current token.** When a token or role is
   removed, or a token expires, a live connection loses access within 30 seconds.
   The web page reconnects by itself with its renewed token. **If you revoke or
@@ -303,7 +331,8 @@ uploads that were refused are not stored and must be sent again.
   settings marked secret, matching `/api/v1/status`. `/api/v2/ddata/at` returns
   only the data the token may read. Pushover log lines no longer show receipts or
   recipient keys. Records an app marked read-only cannot be changed or removed
-  through any API or live connection; the write is refused.
+  through any API or live connection; the write is refused. A delete by search
+  skips them.
 - **Sign-in.** A password or token sent in an unexpected form is refused as a
   failed sign-in. A request that repeats the token in its address, or sends
   several, is refused.
@@ -470,7 +499,8 @@ signing browser sessions, so replacing the image could end everyone's browser
 session, and the dashboard kept retrying the refused session. A single site can
 now set `JWT_SIGNING_KEY_FILE` to a file holding a random key of its own
 (different for each site, mounted read-only on every copy of the site). Keep
-it the same across upgrades and rollbacks. Without it nothing changes. The
+it the same across upgrades. 15.0.9 ignores it, so going back to 15.0.9 ends
+sessions. Without it nothing changes. The
 first time you set it, when you change the key, or when you roll back to an
 image using another key, everyone signs in again. If the file is set but cannot
 be used, the site does not start, and the error does not show the key. A
@@ -588,10 +618,10 @@ some background roles and device-status partitions are missing (BF-270);
 API-secret fingerprints stored in the database can be guessed offline by anyone
 who obtains a backup (BF-271); `TRUST_PROXY=true` is accepted (BF-272); minor
 hardening notes (BF-273). From the check of client apps' source code (see
-[client impact](client-impact-8921ebaa2.md)): xDrip+ treatments from phones whose language writes
-non-Latin digits (for example Persian or Arabic) may be refused, so insulin and carbs from those phones would be
-missing on Nightscout and insulin and carbs on board would read low. The BF-275 fix (#9017, merged 2026-12-20)
-accepts Arabic-Indic and Persian digits in API v1 treatment and activity timestamps with an explicit offset.
+[consumer compatibility](../../docs/40-migration/consumer-compatibility.md)): xDrip+ treatments from phones whose
+language writes Persian or Arabic digits are accepted (BF-275, #9017). Bengali, Devanagari and Burmese digits are
+refused, so if a phone writes them, its insulin and carbs would be missing on Nightscout and insulin and carbs on
+board would read low; whether Android writes them there is not known.
 Set `V1_LOCALIZED_TIMESTAMP_DIGITS=false` to require ASCII digits on those writes.
 About 1 DiaBLE reading in 2,000 is refused at a time-rounding boundary
 (BF-276); records stored by the connector running inside Nightscout are not normalised the way API writes are
