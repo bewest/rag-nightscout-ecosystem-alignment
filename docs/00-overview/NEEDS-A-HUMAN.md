@@ -38,7 +38,7 @@ source head and gates before acting.*
 |---|---|---|---|
 | `BFQ-298` | `in-flight-upstream` | BF-298 - a reading of 39, shown as LOW, raises no low alarm and ends an active o | #9031 |
 | `BFQ-299` | `in-flight-upstream` | BF-299 - an active glucose alarm ends as if glucose had recovered when the readi | #9032 |
-| `BFQ-303` | `in-flight-upstream` | BF-303 - a decimal comma typed in a dose field can be dropped (7,5 becomes 75) | #9037 |
+| `BFQ-303` | `in-flight-upstream` | BF-303, BF-308 - a decimal comma is misread: dose fields (7,5 becomes 75) and th | #9037 |
 | `A7A-7` | `unsettled` | §7a item 7 - the clock question | &mdash; |
 
 <!-- END GENERATED: needs-a-human -->
@@ -57,7 +57,7 @@ partial fix can merge while the item remains open. Use the
 |---|---|---|---|---|
 | **#9031** | `BFQ-298` | `fix/low-alarm-at-39` | BF-298 - a reading of 39, shown as LOW, raises no low alarm  | SAFETY reviewer |
 | **#9032** | `BFQ-299` | `fix/hold-alarm-without-readings` | BF-299 - an active glucose alarm ends as if glucose had reco | SAFETY reviewer |
-| **#9037** | `BFQ-303` | `None` | BF-303 - a decimal comma typed in a dose field can be droppe | SAFETY reviewer |
+| **#9037** | `BFQ-303` | `None` | BF-303, BF-308 - a decimal comma is misread: dose fields (7, | SAFETY reviewer |
 
 <!-- END GENERATED: open-prs -->
 

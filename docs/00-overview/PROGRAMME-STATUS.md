@@ -149,7 +149,7 @@ cover several defect IDs. The affected versions and evidence are in the
 | `BFQ-299` | `in-flight-upstream` | BF-299 - an active glucose alarm ends as if glucose had recovered when the readings stop |
 | `BFQ-300` | `merged-upstream` | BF-300, BF-301 - profile start times: one start per entry, and editor rows off the half ho |
 | `BFQ-301` | `not-started` | BF-302 - schedule start is an hour off on clock-change days |
-| `BFQ-303` | `in-flight-upstream` | BF-303 - a decimal comma typed in a dose field can be dropped (7,5 becomes 75) |
+| `BFQ-303` | `in-flight-upstream` | BF-303, BF-308 - a decimal comma is misread: dose fields (7,5 becomes 75) and the profile  |
 | `BFQ-305` | `not-started` | BF-305 - a report does not finish, silently, when a filter search is refused or busy |
 | `BFQ-40` | `released` | BF-40 - $exists is not read as a boolean on dev; fixed by bf/coercion |
 | `BFQ-46` | `merged-upstream` | BF-46 - eleven API v3 variables bypass env.js, one family deletes data |

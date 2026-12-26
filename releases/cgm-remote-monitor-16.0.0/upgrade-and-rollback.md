@@ -93,6 +93,14 @@ No app in the [client corpus](../../conformance/client-corpus/README.md) is know
 record (read). Home-made scripts and unlisted apps are unknown. An app that repeats a failed batch unchanged never gets
 past it, so **new glucose stops arriving and alarms that need it do not sound**.
 
+**Size and hosting.** On 210,000 synthetic glucose records with identifiers the index took 9 MB and 0.4 s to build, after a
+1 s duplicate check (R, MongoDB 8.0.40). Atlas's free tier has 0.5 GB for data and indexes together, and
+[ignores `allowDiskUse`](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/), so on a very large collection the check runs out of memory (R at
+1,050,000 records with disk use off, not at 210,000). Then, as for any build error, the log says so and the site runs without the index (read).
+Azure Cosmos DB is not a supported database; its request-unit API creates unique indexes
+[only on empty collections](https://learn.microsoft.com/en-us/azure/cosmos-db/mongodb/indexing), so the same path would apply (read). Neither
+service was run.
+
 To remove the index, start 16 once with `WRITE_IDENTIFIER_INDEX=drop` and then roll back; this removed all seven (R).
 `off` leaves it enforced. A collection that was `blocked` never had it, so 15.0.9 behaves as before there (R).
 
@@ -166,9 +174,8 @@ already covers pausing writes, backup, image and probe. These results add:
 
 ## Questions for the maintainer (proposed)
 
-1. **Should the index be dropped before every rollback?** [contents.md](contents.md) records a release-notes line that says
-   yes; the product's [write-intent page](https://github.com/nightscout/cgm-remote-monitor/blob/31137ec29/docs/architecture/write-intent.md) says to keep index removal separate. *Recommendation: leave it, and drop it only when the log shows
-   `identifier_unique`.* It blocked 40 duplicates here, and no known app needs it gone.
+1. **Should the index be dropped before every rollback?** Decided 2026-12-26: no. Drop it only when the 15.0.9 log shows
+   `identifier_unique` ([decisions](decisions.md)).
 2. **Should the guide name the `TRUST_PROXY=private` and index effects?** *Recommendation: yes, two sentences in its rollback
    section.* Today it says only "restore the app configuration" and "check indexes".
 3. **Should the image include `tools/identifier-duplicates.js`?** *Recommendation: yes*, or change the log line. An operator

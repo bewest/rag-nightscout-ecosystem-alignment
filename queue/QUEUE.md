@@ -193,7 +193,7 @@ The register's `§1` vs `§1b` distinction, carried as `ships_to_operators_today
 - **BFQ-300** BF-300, BF-301 - profile start times: one start per entry, and editor rows off the half hour
 - **BFQ-301** BF-302 - schedule start is an hour off on clock-change days
 - **BFQ-288** BF-288 - a wrong token in the query string or body is not counted as a failed sign-in
-- **BFQ-303** BF-303 - a decimal comma typed in a dose field can be dropped (7,5 becomes 75)
+- **BFQ-303** BF-303, BF-308 - a decimal comma is misread: dose fields (7,5 becomes 75) and the profile editor (0,85 becomes 0)
 - **BFQ-305** BF-305 - a report does not finish, silently, when a filter search is refused or busy
 
 ---
@@ -3289,7 +3289,7 @@ distinction is the only thing that makes the register mean anything - widening
 | `BFQ-300` | BF-300, BF-301 - profile start times: one start per entry, and editor rows off the half hour | `merged-upstream` | `sec16-release-blockers` | patch | 1 run |
 | `BFQ-301` | BF-302 - schedule start is an hour off on clock-change days | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-288` | BF-288 - a wrong token in the query string or body is not counted as a failed sign-in | `in-progress` | `claude/sec16-exhaustion-20261221` | patch | 0 run + 1 no-gate |
-| `BFQ-303` | BF-303 - a decimal comma typed in a dose field can be dropped (7,5 becomes 75) | `in-flight-upstream` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-303` | BF-303, BF-308 - a decimal comma is misread: dose fields (7,5 becomes 75) and the profile editor (0,85 becomes 0) | `in-flight-upstream` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-304` | BF-304 - a refused live-connection update answers with a list AndroidAPS 3.4 cannot read | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-305` | BF-305 - a report does not finish, silently, when a filter search is refused or busy | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-306` | BF-306, BF-307 - a mistyped write setting is not named in the log; a tool the log names is missing from the image | `not-started` | `-` | patch | 0 run + 1 no-gate |
@@ -9509,7 +9509,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Notes.** 2026-12-26: split from BFQ-286 when #9027 merged without it.
 
-### `BFQ-303` &mdash; BF-303 - a decimal comma typed in a dose field can be dropped (7,5 becomes 75)
+### `BFQ-303` &mdash; BF-303, BF-308 - a decimal comma is misread: dose fields (7,5 becomes 75) and the profile editor (0,85 becomes 0)
 
 | | |
 |---|---|
@@ -9521,7 +9521,7 @@ distinction is the only thing that makes the register mean anything - widening
 | semver | `patch` |
 | review | SAFETY (dosing). Maintainer, plus one reviewer who is not the author. |
 | ships to operators today | **yes** |
-| register | `BF-303` |
+| register | `BF-303`, `BF-308` |
 
 **Blast radius.** views/index.html dose fields, lib/client/careportal.js, lib/client/boluscalc.js and a small parser.
 
@@ -9538,7 +9538,7 @@ distinction is the only thing that makes the register mean anything - widening
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 - `releases/cgm-remote-monitor-16.0.0/path-to-tag.md`
 
-**Notes.** 2026-12-26: filed from issue #9033 and #9037 (head 0bc7c5aec). Merges cleanly on dev 31137ec29, alone and after #9031, #9032 and #9036 (git merge-tree). Admission to the 16.0.0 freeze is the maintainer's call.
+**Notes.** 2026-12-26, later: #9037 merged onto 31137ec29 passes its browser tests on three engines but fails the page size test (429,873 bytes against 429,700), so it needs dev merged in and the limit moved. It does not cover the profile editor (BF-308), which has no fix yet. 2026-12-26: filed from issue #9033 and #9037 (head 0bc7c5aec). Merges cleanly on dev 31137ec29, alone and after #9031, #9032 and #9036 (git merge-tree). Admission to the 16.0.0 freeze is the maintainer's call.
 
 ### `BFQ-304` &mdash; BF-304 - a refused live-connection update answers with a list AndroidAPS 3.4 cannot read
 

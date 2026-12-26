@@ -30346,7 +30346,7 @@ items:
       2026-12-26: split from BFQ-286 when #9027 merged without it.
 
   - id: BFQ-303
-    title: "BF-303 - a decimal comma typed in a dose field can be dropped (7,5 becomes 75)"
+    title: "BF-303, BF-308 - a decimal comma is misread: dose fields (7,5 becomes 75) and the profile editor (0,85 becomes 0)"
     parcel: register-open
     repo: cgm-remote-monitor
     branch: null
@@ -30364,7 +30364,7 @@ items:
     semver: patch
     semver_reason: >
       Reads input that was misread; no setting changes.
-    register: [BF-303]
+    register: [BF-303, BF-308]
     gates:
       - no-gate: >
           The fix is on a contributor's fork and carries its own browser tests. No alignment runner covers a fork branch; when it merges, gate on official/dev ancestry of the merge.
@@ -30373,6 +30373,8 @@ items:
       - docs/30-design/remedial/nightscout-backfix-register.md
       - releases/cgm-remote-monitor-16.0.0/path-to-tag.md
     notes: >
+      2026-12-26, later: #9037 merged onto 31137ec29 passes its browser tests on three engines but fails the page size test (429,873 bytes against 429,700), so it needs dev merged in and the limit moved. It does not cover the profile editor (BF-308), which has no fix yet.
+
       2026-12-26: filed from issue #9033 and #9037 (head 0bc7c5aec). Merges cleanly on dev 31137ec29, alone and after #9031, #9032 and #9036 (git merge-tree). Admission to the 16.0.0 freeze is the maintainer's call.
 
   - id: BFQ-304
