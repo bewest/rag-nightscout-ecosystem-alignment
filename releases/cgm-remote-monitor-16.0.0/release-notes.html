@@ -2633,7 +2633,7 @@
 
 
 <h1 id="nightscout-1600---release-notes-draft">Nightscout 16.0.0 - release notes (DRAFT)<a class="headerlink" href="#nightscout-1600---release-notes-draft" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-22 at <code>adc181ae7</code>.</em></p>
+<p><em>Living document, last changed 2026-12-25 at <code>dc4b20d2e</code>.</em></p>
 <p><strong>Draft for maintainer review, 2026-12-18; updated 2026-12-22.</strong> <code>dev</code> is at <code>813db2c64</code>;
 the commit to be tagged is not yet fixed. The published release is <strong>v15.0.9</strong>.
 Earlier security fixes are merged on <code>dev</code>; the remaining crash and security fixes are in <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9027">#9027</a> (open, 2026-12-22). Final acceptance and staging review remain open.
@@ -2797,6 +2797,9 @@ site; there is no setting to turn it off.</p>
 <li>An <code>_id</code> sent as an object (for example <code>{"$oid": "..."}</code>) on API v1 entries
   and treatments. The other collections, API v3 and the live connection already
   refused it.</li>
+<li>A profile with a basal, carb ratio, sensitivity or target row whose start time
+  cannot be read: <code>time</code> is not clock text such as <code>"06:30"</code>, and
+  <code>timeAsSeconds</code> is missing or not a whole minute of the day.</li>
 </ul>
 <p><strong>Stored differently:</strong></p>
 <p>Measured on API v1, 15.0.9 already stored <code>created_at</code>, <code>dateString</code> and
@@ -2809,6 +2812,16 @@ already turned a treatment <code>carbs</code> of <code>"15"</code> into 15. What
   <code>date</code>), profiles and API v3 treatments stored the text. For example a
   profile's <code>mills</code> is now returned as a number where it was returned as text.
   The rule covers fields the API documentation declares as numbers.</li>
+<li>A profile row holds its start time twice, as text (<code>time</code>) and as seconds
+  (<code>timeAsSeconds</code>). Both are now stored equal. Before, moving a row in the
+  profile editor changed only the text, and an app that reads the seconds could
+  use the old time. Nightscout itself reads the text, so what it shows does not
+  change. Profiles saved before the upgrade are corrected when they are next
+  saved: if other apps read your profile from Nightscout, open the profile
+  editor, check each row, and save it.</li>
+<li>The profile editor can now edit a profile with a row that does not start on a
+  half hour, such as 06:15. Before, such a row showed no time, and changes to the
+  rows after it could be lost.</li>
 <li>An empty value, <code>false</code> or <code>null</code> in a number field is left out instead of
   being stored, through API v1, v3 and the socket (API v1 treatments already did this for
   <code>insulin</code>).</li>
@@ -2894,7 +2907,7 @@ uploads that were refused are not stored and must be sent again.</p>
   settings marked secret, matching <code>/api/v1/status</code>. <code>/api/v2/ddata/at</code> returns
   only the data the token may read. Pushover log lines no longer show receipts or
   recipient keys. Records an app marked read-only cannot be changed or removed
-  over a live connection.</li>
+  through any API or live connection; the write is refused.</li>
 <li><strong>Sign-in.</strong> A password or token sent in an unexpected form is refused as a
   failed sign-in. A request that repeats the token in its address, or sends
   several, is refused.</li>

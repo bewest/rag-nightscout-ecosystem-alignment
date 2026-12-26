@@ -2278,7 +2278,7 @@
 
 
 <h1 id="cgm-remote-monitor-1600--decisions">cgm-remote-monitor 16.0.0 — decisions<a class="headerlink" href="#cgm-remote-monitor-1600--decisions" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-21 at <code>402ff3600</code>.</em></p>
+<p><em>Living document, last changed 2026-12-25 at <code>fb5915421</code>.</em></p>
 <p><em>Contributor-facing record of maintainer decisions. Dates and tested trees in the
 tables identify the evidence available when each decision was taken. Current candidate
 scope, staging and remaining acceptance are in <a href="contents.html#candidate">contents</a>.
@@ -2901,6 +2901,18 @@ decision and the entry checks above.</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><strong>D-C3: a profile write stores a schedule entry's <code>time</code> and <code>timeAsSeconds</code> in sync.</strong> Readable clock text decides; without it a valid <code>timeAsSeconds</code> does; only an entry whose start neither gives is refused. <em>Supersedes the 2026-10-25 ruling to refuse non-text profile times on write.</em></td>
+<td>maintainer, 2026-12-25</td>
+<td><code>BFQ-300</code></td>
+<td><strong>fixed</strong> on <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9027">#9027</a> (open), <code>3b00538a6</code> and <code>091fade84</code>, pushed 2026-12-25. API v1, API v3 and socket writes. Not covered: in-process writes (nightscout-connect as a plugin) and a socket <code>dbUpdateUnset</code> of one field. Archive and restore keep what the site stored</td>
+</tr>
+<tr>
+<td><strong>D2: a write that reaches a read-only record is refused</strong> ("reject"). <em>Supersedes the proposed D2 of the closure work (answer 200 and leave the record unchanged).</em></td>
+<td>maintainer, 2026-12-25</td>
+<td><code>BFQ-285</code></td>
+<td><strong>fixed</strong> on <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9027">#9027</a> (open), <code>472e05dd8</code> and <code>e5a8ebd2d</code>, pushed 2026-12-25. Accepted as they are for 16.0.0 by the coordinator, <strong>not ruled on by the maintainer</strong>: an API v1 <code>POST</code> whose every item is refused answers 400 (the existing batch rule), and the window between a check and its write</td>
+</tr>
 <tr>
 <td><strong>BF-72 fix shape (c)</strong>, chosen by the rule that every intended use keeps working (the uses in the maintainer's public gist <code>dbe590ab</code>): a length cap on every pattern and a time limit on every query whose filter holds a regular expression, generated ones included; the refusal check applies only to caller-written patterns, and only with <code>QUERY_REGEX_REFUSE_UNSAFE=true</code>. <strong>Default off; the name may be revisited</strong> as the release candidate matures. Shape (a) is ruled out: it refuses patterns the <code>/times</code> and <code>/slice</code> generator builds</td>
 <td>maintainer, 2026-10-21</td>

@@ -1270,6 +1270,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#review-of-9032-2026-12-25" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Review of #9032, 2026-12-25
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#reconciliation-with-the-plan-2026-12-16" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2494,6 +2505,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#review-of-9032-2026-12-25" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Review of #9032, 2026-12-25
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#reconciliation-with-the-plan-2026-12-16" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2533,8 +2555,8 @@
 
 
 <h1 id="cgm-remote-monitor-1600--path-to-the-tag">cgm-remote-monitor 16.0.0 — path to the tag<a class="headerlink" href="#cgm-remote-monitor-1600--path-to-the-tag" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-22 at <code>868c085d1</code>.</em></p>
-<p><em>Contributor-facing, 2026-12-16; candidate and items 1, 2, 4, 5 updated 2026-12-18; candidate, staging, CI and items 1, 2, 4, 5, 5b reconciled with GitHub 2026-12-21. Reconciles the maintainers' v16 release plan (the README of the
+<p><em>Living document, last changed 2026-12-25 at <code>fb5915421</code>.</em></p>
+<p><em>Contributor-facing, 2026-12-16; candidate and items 1, 2, 4, 5 updated 2026-12-18; candidate, staging, CI and items 1, 2, 4, 5, 5b reconciled with GitHub 2026-12-21; candidate CI, staging, items 1 and 3b 2026-12-25. Reconciles the maintainers' v16 release plan (the README of the
 private Nightscout release project, edited 2026-12-16) with these records, at Andy Low's request.
 The plan stays the working list; this page records what is done, what blocks the tag, what may
 join if it is ready, and what waits. Advisory identifiers, reports and disclosure stay in the
@@ -2557,11 +2579,11 @@ used here.</em></p>
 </tr>
 <tr>
 <td>Candidate</td>
-<td><code>official/dev</code> <code>813db2c64</code> (2026-12-21 17:37Z), the merge of <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9026">#9026</a> (single-site sessions kept across upgrades with <code>JWT_SIGNING_KEY_FILE</code>; refused browser renewals recovered). Since <code>87a0c701f</code> it gained ten merges: #9018, #9020 to #9024, #9017 (BF-275), #9019 (item 5b), #9025 and #9026 (<a href="contents.html#candidate">contents</a>). Not frozen. Its CI was running at 17:45Z (push run 50859921756); the previous head <code>647768306</code> passed CI (push run 50677795788, pull-request run 50677804516)</td>
+<td><code>official/dev</code> <code>813db2c64</code> (2026-12-21 17:37Z), the merge of <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9026">#9026</a> (single-site sessions kept across upgrades with <code>JWT_SIGNING_KEY_FILE</code>; refused browser renewals recovered). Since <code>87a0c701f</code> it gained ten merges: #9018, #9020 to #9024, #9017 (BF-275), #9019 (item 5b), #9025 and #9026 (<a href="contents.html#candidate">contents</a>). Not frozen. CI passed on it (push run 50859921756, pull-request run 50859937918; read-derived 2026-12-25)</td>
 </tr>
 <tr>
 <td>Staging</td>
-<td><a href="https://github.com/nightscout/cgm-remote-monitor/pull/8824">#8824</a>, <code>dev</code> to <code>master</code>, follows <code>dev</code> (head <code>813db2c64</code>); body names 16.0.0. Approved by a maintainer 2026-12-20; <code>BLOCKED</code> while its checks run on <code>813db2c64</code> (read 2026-12-21 about 17:45Z)</td>
+<td><a href="https://github.com/nightscout/cgm-remote-monitor/pull/8824">#8824</a>, <code>dev</code> to <code>master</code>, follows <code>dev</code> (head <code>813db2c64</code>); body names 16.0.0. Approved by a maintainer 2026-12-20, on <code>31b41e897</code>. <strong>Mergeable since its checks passed on <code>813db2c64</code></strong> (read 2026-12-25), so GitHub no longer holds it back: do not merge it before item 12, it has none of the open fixes below</td>
 </tr>
 <tr>
 <td>Freeze</td>
@@ -2674,7 +2696,7 @@ not a repeat of the other items. Colophon, site pages and generated views are br
 <tr>
 <td>1</td>
 <td><strong>Freeze the candidate tree.</strong> Re-run the full suite after any change; the staging merge's checks green</td>
-<td><strong>Open: the candidate is <code>813db2c64</code> (2026-12-21), not frozen.</strong> Every merge the 2026-12-18 list named is in: #9017 (BF-275), item 5b (#9019), then #9025 and #9026. CI passed on <code>647768306</code> (push run <a href="https://github.com/nightscout/cgm-remote-monitor/actions/runs/50677795788">50677795788</a>, read-derived); on <code>813db2c64</code> it was running. #9012, #9014 and #9015 <a href="#held-for-160x-9012-9014-and-9015">wait for 16.0.x</a></td>
+<td><strong>Open: the candidate is <code>813db2c64</code> (2026-12-21), not frozen.</strong> Every merge the 2026-12-18 list named is in: #9017 (BF-275), item 5b (#9019), then #9025 and #9026. CI passed on <code>647768306</code> (push run <a href="https://github.com/nightscout/cgm-remote-monitor/actions/runs/50677795788">50677795788</a>, read-derived); it passed on <code>813db2c64</code> too (push run 50859921756). Before the freeze: item 3a, and the admission of #9031, #9032 and #9036 (item 3b). #9012, #9014 and #9015 <a href="#held-for-160x-9012-9014-and-9015">wait for 16.0.x</a></td>
 <td>12</td>
 </tr>
 <tr>
@@ -2692,8 +2714,14 @@ not a repeat of the other items. Colophon, site pages and generated views are br
 <tr>
 <td>3a</td>
 <td><strong>Security closure</strong> (crash class, read-only, exhaustion, multitenant admin): BF-191's residual, BF-283 to BF-287, BF-289, BF-290 and BF-295 in one PR, then the full suite on the merged tree</td>
-<td><strong>open: <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9027">#9027</a> not mergeable yet</strong> (2026-12-22). Open since 2026-12-21, head <code>e41ee107c</code> on <code>813db2c64</code>, CI green on the head, no review. Its review (2026-12-22, <a href="#review-of-9027-2026-12-22">below</a>) found <strong>BF-296</strong> (multitenant evaluator exits on one record; reproduced at loader level; <strong>fixed</strong> by <code>d4454556c</code> on the local branch, to be pushed to the PR) and <strong>BF-297</strong> (the new Data status notice alternates with an All Clear and pushes). Held out of it on purpose: BF-288 and an API v1 <code>count</code> limit. Register <a href="../../docs/30-design/remedial/nightscout-backfix-register.html">BF-191</a>, BF-283 to BF-297; queue <code>BFQ-191</code>, <code>BFQ-285</code>, <code>BFQ-286</code>, <code>BFQ-289</code></td>
+<td><strong>open: <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9027">#9027</a> not ready to merge</strong> (2026-12-25; supersedes the 2026-12-22 state). Head <code>8f05f3232</code> on <code>813db2c64</code>, CI green (18 pass, 3 skipped, 0 failing), no review. <strong>BF-296</strong> (<code>d4454556c</code>) and <strong>BF-297</strong> (<code>c2a35ae36</code>) are <strong>fixed</strong> and on the PR. D2 ruled <strong>reject</strong> (<a href="decisions.html#security-fixes">decisions</a>): <strong>fixed</strong> by <code>472e05dd8</code> and <code>e5a8ebd2d</code>. D-C3 ruled 2026-12-25 (profile times kept in sync, BF-300): <strong>fixed</strong> by <code>3b00538a6</code> and <code>091fade84</code>, and the profile editor's rows off the half hour (BF-301) by <code>8f05f3232</code>. All are on the PR since 2026-12-25. <code>npm test</code> on <code>8f05f3232</code>: 9963 passing, 0 failing; the multitenant suite on <code>091fade84</code>: 1155 passing, 0 failing (<code>8f05f3232</code> changes browser code only). D9, D11 and D-C2 are open (<a href="#review-of-9027-2026-12-22">below</a>). Held out of it on purpose: BF-288 and an API v1 <code>count</code> limit. Register <a href="../../docs/30-design/remedial/nightscout-backfix-register.html">BF-191</a>, BF-283 to BF-297; queue <code>BFQ-191</code>, <code>BFQ-285</code>, <code>BFQ-286</code>, <code>BFQ-289</code></td>
 <td>1–2</td>
+</tr>
+<tr>
+<td>3b</td>
+<td><strong>Glucose alarm fixes</strong>: BF-298 (a reading of 39 raises no low alarm) and BF-299 (an active alarm ends as if recovered when readings stop)</td>
+<td><strong>open, admission to the freeze not decided</strong> (2026-12-25). Both are live on 15.0.9, not 16.0.0 regressions; a safety fix may enter the freeze. <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9031">#9031</a> (two comparisons) and <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9032">#9032</a> (when an alarm ends; <a href="#review-of-9032-2026-12-25">review points</a>) are open from a fork: a maintainer must approve their CI runs, no review yet. Recommended: admit both as their own PRs, not inside #9027, and before item 6 so the live alarm check runs once. <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9036">#9036</a> (Hourly Stats averages lose their decimal in mmol/L) is the same kind of decision, before item 9. Queue <code>BFQ-298</code>, <code>BFQ-299</code></td>
+<td>7</td>
 </tr>
 <tr>
 <td>4</td>
@@ -2879,17 +2907,17 @@ not a repeat of the other items. Colophon, site pages and generated views are br
 <tbody>
 <tr>
 <td>1</td>
-<td>~~Fix BF-296 on the PR branch~~ done: <code>d4454556c</code> (local), test through the evaluator's shared documents, red without the fix; push it to <code>sec16-release-blockers</code> and paste the PR body addendum</td>
-<td>maintainer (push)</td>
+<td>~~Fix BF-296 on the PR branch~~ done: <code>d4454556c</code>, pushed 2026-12-23, CI 18 pass, 0 failing</td>
+<td>done</td>
 </tr>
 <tr>
 <td>2</td>
-<td>BF-297 and decision D-C5: the standing Data status notice on the display only, or also to Pushover and IFTTT; either way, no All Clear between passes while the cause lasts</td>
-<td>maintainer, then a lane</td>
+<td>~~BF-297 and decision D-C5~~ decided 2026-12-23: an admin notice and a log line only, no display announcement, so nothing alternates or reaches Pushover or IFTTT. Done by <code>c2a35ae36</code>, on the PR (head, CI green, 2026-12-25). Its PR body text is in the corrected draft (item 6)</td>
+<td>done</td>
 </tr>
 <tr>
 <td>3</td>
-<td>Rule on the closure decisions the PR builds in, all still <em>proposed</em> in the closure handoff: D2 (API v3 POST of a read-only record 422 → 200 <code>isDeduplication</code>), D9 (one pool of two caller-regex queries per process, shared by every tenant), D11 (internal bind warns), D-C2 (dotted-key refusal), D-C3 (the 2026-10-25 ruling to refuse non-text profile times on write is not implemented: confirm or supersede)</td>
+<td>Rule on the closure decisions the PR builds in, still <em>proposed</em> in the closure handoff: D9 (one pool of two caller-regex queries per process, shared by every tenant), D11 (internal bind warns), D-C2 (dotted-key refusal). ~~D-C3~~ ruled 2026-12-25: both profile time fields are stored in sync, only an entry without a readable start is refused (<a href="decisions.html#security-fixes">decisions</a>). ~~D2 (API v3 POST of a read-only record 422 → 200 <code>isDeduplication</code>)~~ superseded: ruled <strong>reject</strong> 2026-12-25 (<a href="decisions.html#security-fixes">decisions</a>)</td>
 <td>maintainer</td>
 </tr>
 <tr>
@@ -2902,12 +2930,91 @@ not a repeat of the other items. Colophon, site pages and generated views are br
 <td>Commit <code>605d9e417</code>'s message still describes the withdrawn update-permission rule; reword, or say so in the merge</td>
 <td>maintainer</td>
 </tr>
+<tr>
+<td>6</td>
+<td>~~D2 and D-C3: push and replace the PR body~~ done 2026-12-25: <code>472e05dd8</code>, <code>e5a8ebd2d</code>, <code>3b00538a6</code>, <code>091fade84</code> and <code>8f05f3232</code> are on the PR, with the corrected body</td>
+<td>done</td>
+</tr>
 </tbody>
 </table>
+<p><strong>Superseded by the D2 ruling (2026-12-25)</strong> in the next two paragraphs: what they say about the read-only outcomes, including the 200 on v1 <code>DELETE /treatments/:id</code>. A write that reaches a read-only record is now refused (that delete answers 422; a delete by query still passes the record by). The pinned corpus still has no client that sets <code>isReadOnly: true</code> (read-derived).</p>
 <p><strong>Compatibility, read-derived unless marked.</strong> No client in the pinned corpus sends a non-text <code>eventType</code>, a dotted key under a scalar field, a regex flag other than <code>i</code>, more than three unbounded quantifiers, or sets <code>isReadOnly: true</code>, so the new refusals and the read-only outcomes change no measured client. Caller-regex reads (slash patterns in <code>find</code>, <code>$regex</code>, API v3 <code>$re</code>, and the server-built <code>/times</code> and <code>/slice</code>) now take one of two slots per process; the legitimate senders are oref0 (once per loop; on 503 it re-uploads a day of history, which the server dedupes) and the browser report's notes and event-type filters (sequential; on 503 they stall without a message). In multitenant, one tenant's readers can hold both slots. Every write that can change a stored record makes one more indexed read (a capacity signal, no gate). The loader's walk is about three to four times the old cost on 2,000 device statuses (measured, synthetic). nightscout-deploy role pods bind <code>0.0.0.0</code> without the acknowledgement and will log the new warning.</p>
 <p><strong>Compatibility evidence on the PR head (reproduced, synthetic, single site; 2026-12-22):</strong> Gate 1 <code>813db2c64</code> → <code>e41ee107c</code> 135 of 135 the same; the write matrix 4,916 cells, none different outside <code>cache</code>/<code>wire</code> (11 differ there only); the time and field lab 41 of 41 the same apart from receive-time stamps. So no existing compatibility cell changes. The PR's new behaviour is in requests no lab sends; a targeted probe confirmed it (non-text <code>eventType</code> on API v3 and the socket refused, where <code>813db2c64</code>'s socket case ends the process; the read-only outcomes; four unbounded quantifiers and flags <code>s</code>, <code>g</code> answer 400; three parallel pattern searches, one 503). v1 <code>DELETE /treatments/:id</code> of a read-only record answers 200 with <code>deletedCount: 0</code>, not 422 (closure verifier note 2; maintainer's call). Gaps with no cell: read-only, <code>eventType</code>, dotted keys, regex refusals and the 503 limit, the summary schedule, malformed stored records and the notices, multitenant step-up and definers.</p>
 <p><strong>Checked and sound:</strong> the regex slot is released on every path (errors, time limits, synchronous throws); the read-only guard's PostgreSQL translation; the summary schedule across time zones (matches base outside a change); admin-notice cap; plugin isolation; migration 0011's ten definers (read).</p>
-<p><strong>After merge:</strong> items 1, 2 and 4 run again on the new candidate; Gate 1 once on it (about 10 minutes), and the write matrix again only if the write step or the clinical-field rules change after <code>e41ee107c</code>; migration 0011 joins item 5's upgrade rehearsal. The <a href="differential-8921ebaa2.html">differential</a>, <a href="client-impact-8921ebaa2.html">client impact</a>, <a href="testing-notes.html">testing notes</a> and the release notes' Searches and read-only paragraphs get an addendum once D9 and D-C5 are settled.</p>
+<p><strong>After merge:</strong> items 1, 2 and 4 run again on the new candidate; Gate 1 once on it (about 10 minutes), and the write matrix again only if the write step or the clinical-field rules change after <code>e41ee107c</code> (<code>472e05dd8</code> and <code>e5a8ebd2d</code> change the write step, <code>3b00538a6</code> and <code>091fade84</code> the clinical-field rules, so it runs again); migration 0011 joins item 5's upgrade rehearsal. The <a href="differential-8921ebaa2.html">differential</a>, <a href="client-impact-8921ebaa2.html">client impact</a>, <a href="testing-notes.html">testing notes</a> and the release notes' Searches and read-only paragraphs get an addendum once D9 and D-C5 are settled.</p>
+<p><a id="review-of-9032-2026-12-25"></a></p>
+<h2 id="review-of-9032-2026-12-25">Review of #9032, 2026-12-25<a class="headerlink" href="#review-of-9032-2026-12-25" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/nightscout/cgm-remote-monitor/pull/9032">#9032</a> changes when a glucose alarm ends, for every site. Times are minutes; an urgent low starts at 5 with a reading of 45.
+Reproduced by running the alarm and notification modules once a minute on <code>813db2c64</code> and on #9031 plus #9032, synthetic
+readings, default thresholds. Not run: a server, page, phone or push service.</p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Alarms</th>
+<th><code>813db2c64</code></th>
+<th>With #9031 and #9032</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recovers with readings: 70 at 10, 100 at 15</td>
+<td>both</td>
+<td>ends at 15 (simple), 10 (predictive)</td>
+<td>the same</td>
+</tr>
+<tr>
+<td>Readings stop, back at 110 at 45</td>
+<td>both</td>
+<td>All Clear at 15 (simple), 16 (predictive)</td>
+<td>held, All Clear at 45</td>
+</tr>
+<tr>
+<td>Readings stop, back still low at 45</td>
+<td>both</td>
+<td>All Clear at 15 or 16; alarm again at 45 (simple), 50 (predictive)</td>
+<td>one alarm throughout, no All Clear</td>
+</tr>
+<tr>
+<td>Readings never return</td>
+<td>both</td>
+<td>All Clear at 15 or 16</td>
+<td>held with no end (run for 3 hours)</td>
+</tr>
+<tr>
+<td>Error code at 10, then 110 at 15</td>
+<td>both</td>
+<td>All Clear at 10</td>
+<td>held until 15</td>
+</tr>
+<tr>
+<td>Snooze for 30 pressed at 20, during the gap</td>
+<td>both</td>
+<td>refused; alarms at 30 (simple), 35 (predictive) when still low</td>
+<td>accepted; alarms again at 51 if still low</td>
+</tr>
+<tr>
+<td>Urgent high at 5, readings stop, back at 45 (low) at 45</td>
+<td>simple</td>
+<td>All Clear at 15, low alarm at 45</td>
+<td>high replaced by the low alarm at 45</td>
+</tr>
+<tr>
+<td>The same</td>
+<td>predictive</td>
+<td>All Clear at 16, low alarm at 50</td>
+<td><strong>All Clear at 45, on a low reading</strong>; low alarm at 50</td>
+</tr>
+</tbody>
+</table>
+<p><strong>For the reviewer to decide</strong></p>
+<ol>
+<li>The last row: with predictive alarms the first reading after a gap has no forecast, so the held high ends with an All Clear while the reading is 45. The low alarm is no later than today, but the message is wrong at that moment. The PR's tests expect it.</li>
+<li>An open page sounds until someone acts or a reading arrives, with no upper limit (read-derived; the PR reports it in a browser).</li>
+<li>The hold does not send again. A Pushover emergency expires 15 minutes after it was sent (<code>lib/plugins/pushover.js</code>), so phones still go quiet in a long gap (read-derived).</li>
+<li>If the reading returns still low, the push can come up to 15 minutes later than today, because it is the same alarm (the PR's statement).</li>
+<li>The multitenant alarm producer calls <code>process()</code> without the readings, so it still ends the alarm (<code>lib/tenant-notifications/producer-state.js</code>, read-derived; the PR says so).</li>
+</ol>
 <h2 id="reconciliation-with-the-plan-2026-12-16">Reconciliation with the plan, 2026-12-16<a class="headerlink" href="#reconciliation-with-the-plan-2026-12-16" title="Permanent link">&para;</a></h2>
 <p>Where the plan and these records differ, and which is current. Read 2026-12-16 about 20:00Z.</p>
 <table>

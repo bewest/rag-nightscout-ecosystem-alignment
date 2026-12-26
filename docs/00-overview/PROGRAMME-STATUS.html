@@ -2392,7 +2392,7 @@
 
 
 <h1 id="programme-status--cgm-remote-monitor">Programme status — cgm-remote-monitor<a class="headerlink" href="#programme-status--cgm-remote-monitor" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-22 at <code>adc181ae7</code>.</em></p>
+<p><em>Living document, last changed 2026-12-25 at <code>dc4b20d2e</code>.</em></p>
 <p><em>Contributor guide, updated 2026-12-21. The release contents identify the 16.0.0 candidate on
 <code>official/dev</code>. The tenancy execution log records the separate multitenant candidates. Tables on
 this page come from the <a href="../../queue/index.html">work queue</a>.</em></p>
@@ -2439,9 +2439,9 @@ this page come from the <a href="../../queue/index.html">work queue</a>.</em></p
 <tr>
 <td><strong>Remedial</strong></td>
 <td><code>phase0</code>, <code>register-open</code>, <code>docs-truth</code></td>
-<td style="text-align: right;">227</td>
-<td style="text-align: right;">39</td>
-<td style="text-align: right;">6</td>
+<td style="text-align: right;">231</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">8</td>
 </tr>
 <tr>
 <td><strong>Modernization</strong></td>
@@ -2460,9 +2460,9 @@ this page come from the <a href="../../queue/index.html">work queue</a>.</em></p
 <tr>
 <td></td>
 <td><strong>total</strong></td>
-<td style="text-align: right;"><strong>481</strong></td>
-<td style="text-align: right;"><strong>95</strong></td>
-<td style="text-align: right;"><strong>13</strong></td>
+<td style="text-align: right;"><strong>485</strong></td>
+<td style="text-align: right;"><strong>96</strong></td>
+<td style="text-align: right;"><strong>15</strong></td>
 </tr>
 </tbody>
 </table>
@@ -3022,6 +3022,26 @@ cover several defect IDs. The affected versions and evidence are in the
 <td>BF-291 to BF-294 - advisory fixes on dev that had no register row</td>
 </tr>
 <tr>
+<td><code>BFQ-298</code></td>
+<td><code>in-flight-upstream</code></td>
+<td>BF-298 - a reading of 39, shown as LOW, raises no low alarm and ends an active one</td>
+</tr>
+<tr>
+<td><code>BFQ-299</code></td>
+<td><code>in-flight-upstream</code></td>
+<td>BF-299 - an active glucose alarm ends as if glucose had recovered when the readings stop</td>
+</tr>
+<tr>
+<td><code>BFQ-300</code></td>
+<td><code>in-progress</code></td>
+<td>BF-300, BF-301 - profile start times: one start per entry, and editor rows off the half ho</td>
+</tr>
+<tr>
+<td><code>BFQ-301</code></td>
+<td><code>not-started</code></td>
+<td>BF-302 - schedule start is an hour off on clock-change days</td>
+</tr>
+<tr>
 <td><code>BFQ-40</code></td>
 <td><code>released</code></td>
 <td>BF-40 - $exists is not read as a boolean on dev; fixed by bf/coercion</td>
@@ -3198,12 +3218,12 @@ An item marked <code>in-flight-upstream</code> has been handed to upstream. An i
 </tr>
 <tr>
 <td><code>register-open</code></td>
-<td>29</td>
-<td>7</td>
+<td>30</td>
+<td>8</td>
 <td>1</td>
 <td>1</td>
 <td>3</td>
-<td></td>
+<td>2</td>
 <td>76</td>
 <td>58</td>
 <td>5</td>
@@ -3211,7 +3231,7 @@ An item marked <code>in-flight-upstream</code> has been handed to upstream. An i
 <td></td>
 <td>5</td>
 <td></td>
-<td><strong>186</strong></td>
+<td><strong>190</strong></td>
 </tr>
 <tr>
 <td><code>tenancy</code></td>
@@ -3304,7 +3324,7 @@ or release image. The release record identifies the tag available to operators.<
 <tr>
 <td>Maintainer</td>
 <td style="text-align: right;">427</td>
-<td style="text-align: right;">89%</td>
+<td style="text-align: right;">88%</td>
 </tr>
 <tr>
 <td>SECURITY reviewer</td>
@@ -3318,8 +3338,8 @@ or release image. The release record identifies the tag available to operators.<
 </tr>
 <tr>
 <td>SAFETY reviewer</td>
-<td style="text-align: right;">6</td>
-<td style="text-align: right;">1%</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">2%</td>
 </tr>
 <tr>
 <td>Unassigned</td>
@@ -3338,7 +3358,7 @@ or release image. The release record identifies the tag available to operators.<
 </tr>
 <tr>
 <td><strong>total</strong></td>
-<td style="text-align: right;"><strong>481</strong></td>
+<td style="text-align: right;"><strong>485</strong></td>
 <td style="text-align: right;"></td>
 </tr>
 </tbody>
