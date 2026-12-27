@@ -239,7 +239,8 @@ already turned a treatment `carbs` of `"15"` into 15. What is new in 16.0.0:
   rows after it could be lost.
 - An empty value, `false` or `null` in a number field is left out instead of
   being stored, through API v1, v3 and the socket (API v1 treatments already did this for
-  `insulin`).
+  `insulin`). In an update (API v3 `PATCH` or the socket's `dbUpdate`) this leaves the old number in
+  place: an app cannot yet clear a number that way. Only the AndroidAPS development version is known to try, for food.
 - Times are stored in UTC through API v1, v3 and the socket, with the offset kept in
   `utcOffset`, so local times still display correctly. The moment in time does
   not change. A `utcOffset` worked out by Nightscout is now `0`, not `-0`.

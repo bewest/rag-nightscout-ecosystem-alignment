@@ -9659,7 +9659,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-27: filed from the AndroidAPS review. Recommended before the tag; small.
+**Notes.** 2026-12-27: filed from the AndroidAPS review. Deferred to after 16.0.0 by the maintainer the same day. Named in the 16.0.0 release notes. A branch stacked on the small fixes branch is being prepared.
 
 ---
 
