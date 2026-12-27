@@ -198,7 +198,7 @@ The register's `§1` vs `§1b` distinction, carried as `ships_to_operators_today
 - **BFQ-310** BF-310 - one food without carbs makes the bolus calculator count 0 g for every food
 - **BFQ-312** BF-312 - the reply to a Loop remote command says when it may still have arrived
 - **BFQ-313** BF-313 - a failed Loop push logs the phone's push device token
-- **BFQ-314** BF-314 - an alarm threshold that is not a number turns that alarm level off without a word
+- **BFQ-314** BF-314 - an alarm threshold that cannot be right turns alarms off without telling the operator
 
 ---
 
@@ -3302,7 +3302,7 @@ distinction is the only thing that makes the register mean anything - widening
 | `BFQ-311` | BF-311 - a Loop remote command is sent to the phone once | `in-progress` | `claude/loop-single-send-20261227` | patch | 1 run + 1 no-gate |
 | `BFQ-312` | BF-312 - the reply to a Loop remote command says when it may still have arrived | `in-progress` | `claude/loop-single-send-20261227` | patch | 1 run + 1 no-gate |
 | `BFQ-313` | BF-313 - a failed Loop push logs the phone's push device token | `not-started` | `-` | patch | 0 run + 1 no-gate |
-| `BFQ-314` | BF-314 - an alarm threshold that is not a number turns that alarm level off without a word | `not-started` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-314` | BF-314 - an alarm threshold that cannot be right turns alarms off without telling the operator | `not-started` | `-` | patch | 0 run + 1 no-gate |
 
 ### `BFQ-91` &mdash; BF-91 - connector capture mode cannot find trace-axios for two sources
 
@@ -9795,7 +9795,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Notes.** 2026-12-27: filed from the Loop single-send lane. Not proposed for 16.0.0. Changes the same lines as BFQ-311, so it follows it.
 
-### `BFQ-314` &mdash; BF-314 - an alarm threshold that is not a number turns that alarm level off without a word
+### `BFQ-314` &mdash; BF-314 - an alarm threshold that cannot be right turns alarms off without telling the operator
 
 | | |
 |---|---|
@@ -9811,7 +9811,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Blast radius.** lib/settings.js, for BG_HIGH, BG_TARGET_TOP, BG_TARGET_BOTTOM and BG_LOW.
 
-**What an operator sees.** Nightscout tells the operator when an alarm threshold cannot be read as a number, and the alarm keeps working at the default threshold.
+**What an operator sees.** Nightscout tells the operator when an alarm threshold cannot be right, and the alarm keeps working at the default threshold.
 
 **Why `patch`.** Corrects behaviour that is also in 15.0.9.
 
@@ -9823,7 +9823,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-27: filed from the multitenant heartbeat lane; the low side and 15.0.9 measured when filing. Not proposed for 16.0.0. Falling back to the default is a proposal, not ruled. Related: BF-67, BF-86.
+**Notes.** 2026-12-27: filed from the multitenant heartbeat lane; the low side and 15.0.9 measured when filing. Not proposed for 16.0.0. Falling back to the default is a proposal, not ruled. Related: BF-67, BF-86. 2026-12-27, later: widened to numbers out of range, measured on 15.0.9 and 31137ec29 with the same result. A check for "not a number" alone would miss a mmol/L value on a mg/dL site. The maintainer has been asked whether 16.0.0 should show a notice without changing alarms.
 
 ---
 

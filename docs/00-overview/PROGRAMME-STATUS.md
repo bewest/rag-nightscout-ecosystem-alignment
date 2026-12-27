@@ -154,7 +154,7 @@ cover several defect IDs. The affected versions and evidence are in the
 | `BFQ-310` | `not-started` | BF-310 - one food without carbs makes the bolus calculator count 0 g for every food |
 | `BFQ-312` | `in-progress` | BF-312 - the reply to a Loop remote command says when it may still have arrived |
 | `BFQ-313` | `not-started` | BF-313 - a failed Loop push logs the phone's push device token |
-| `BFQ-314` | `not-started` | BF-314 - an alarm threshold that is not a number turns that alarm level off without a word |
+| `BFQ-314` | `not-started` | BF-314 - an alarm threshold that cannot be right turns alarms off without telling the oper |
 | `BFQ-40` | `released` | BF-40 - $exists is not read as a boolean on dev; fixed by bf/coercion |
 | `BFQ-46` | `merged-upstream` | BF-46 - eleven API v3 variables bypass env.js, one family deletes data |
 | `BFQ-47` | `released` | BF-47 - an ordinary subject edit destroys stored fields, on today's release |

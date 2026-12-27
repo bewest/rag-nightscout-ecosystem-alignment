@@ -30643,7 +30643,7 @@ items:
       BFQ-311, so it follows it.
 
   - id: BFQ-314
-    title: "BF-314 - an alarm threshold that is not a number turns that alarm level off without a word"
+    title: "BF-314 - an alarm threshold that cannot be right turns alarms off without telling the operator"
     parcel: register-open
     repo: cgm-remote-monitor
     branch: null
@@ -30657,8 +30657,8 @@ items:
     review: >
       SAFETY (alarms). Maintainer, plus one reviewer who is not the author.
     operator_visible: >
-      Nightscout tells the operator when an alarm threshold cannot be read as a number, and the alarm keeps
-      working at the default threshold.
+      Nightscout tells the operator when an alarm threshold cannot be right, and the alarm keeps working at the
+      default threshold.
     semver: patch
     semver_reason: >
       Corrects behaviour that is also in 15.0.9.
@@ -30672,3 +30672,6 @@ items:
     notes: >
       2026-12-27: filed from the multitenant heartbeat lane; the low side and 15.0.9 measured when filing. Not
       proposed for 16.0.0. Falling back to the default is a proposal, not ruled. Related: BF-67, BF-86.
+      2026-12-27, later: widened to numbers out of range, measured on 15.0.9 and 31137ec29 with the same result. A check for
+      "not a number" alone would miss a mmol/L value on a mg/dL site. The maintainer has been asked whether 16.0.0 should show
+      a notice without changing alarms.
