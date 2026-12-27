@@ -31,18 +31,18 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 
 | | count |
 |---|---|
-| items | 492 |
-| runnable gates | 491 |
-| explicit `no-gate:` markers | 477 |
+| items | 495 |
+| runnable gates | 493 |
+| explicit `no-gate:` markers | 480 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 477 of the 968 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 480 of the 973 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 101 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-274, BFQ-276, BFQ-265, BFQ-266, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273, BFQ-301, BFQ-304, BFQ-305, BFQ-306, BFQ-309, BFQ-310 |
-| `in-progress` | 13 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263, BFQ-288 |
+| `not-started` | 102 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-274, BFQ-276, BFQ-265, BFQ-266, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273, BFQ-301, BFQ-304, BFQ-305, BFQ-306, BFQ-309, BFQ-310, BFQ-313 |
+| `in-progress` | 15 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263, BFQ-288, BFQ-311, BFQ-312 |
 | `gate-not-met` | 3 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR |
 | `ready-to-push` | 1 | WS-LAB |
 | `blocked` | 9 | T31-REM, T33-REM, A7A-GATE, ID-VALIDATE, ID-V1-LOOKUP, BFQ-52, BFQ-66, BFQ-154, BFQ-164 |
@@ -196,6 +196,8 @@ The register's `§1` vs `§1b` distinction, carried as `ships_to_operators_today
 - **BFQ-303** BF-303, BF-308 - a decimal comma is misread: dose fields (7,5 becomes 75) and the profile editor (0,85 becomes 0)
 - **BFQ-305** BF-305 - a report does not finish, silently, when a filter search is refused or busy
 - **BFQ-310** BF-310 - one food without carbs makes the bolus calculator count 0 g for every food
+- **BFQ-312** BF-312 - the reply to a Loop remote command says when it may still have arrived
+- **BFQ-313** BF-313 - a failed Loop push logs the phone's push device token
 
 ---
 
@@ -3091,7 +3093,7 @@ that costs.
 
 ## Open backfix-register entries
 
-`parcel: register-open` &mdash; 197 items
+`parcel: register-open` &mdash; 200 items
 
 The §1 / §1b distinction is preserved in `ships_to_operators_today`. That
 distinction is the only thing that makes the register mean anything - widening
@@ -3296,6 +3298,9 @@ distinction is the only thing that makes the register mean anything - widening
 | `BFQ-306` | BF-306, BF-307 - a mistyped write setting is not named in the log; a tool the log names is missing from the image | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-309` | BF-309 - an update that sends null for a number field leaves the old number | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-310` | BF-310 - one food without carbs makes the bolus calculator count 0 g for every food | `not-started` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-311` | BF-311 - a Loop remote command is sent to the phone once | `in-progress` | `claude/loop-single-send-20261227` | patch | 1 run + 1 no-gate |
+| `BFQ-312` | BF-312 - the reply to a Loop remote command says when it may still have arrived | `in-progress` | `claude/loop-single-send-20261227` | patch | 1 run + 1 no-gate |
+| `BFQ-313` | BF-313 - a failed Loop push logs the phone's push device token | `not-started` | `-` | patch | 0 run + 1 no-gate |
 
 ### `BFQ-91` &mdash; BF-91 - connector capture mode cannot find trace-axios for two sources
 
@@ -9692,6 +9697,101 @@ distinction is the only thing that makes the register mean anything - widening
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
 **Notes.** 2026-12-27: filed while preparing BF-309. No known app stores such a food; can follow 16.0.0.
+
+### `BFQ-311` &mdash; BF-311 - a Loop remote command is sent to the phone once
+
+| | |
+|---|---|
+| state (claimed) | `in-progress` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/loop-single-send-20261227` |
+| base | `official/dev@31137ec29` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/loop-single-send-20261227` |
+| semver | `patch` |
+| review | SAFETY (remote dosing). Maintainer, plus one reviewer who is not the author, and a live check on a phone. |
+| ships to operators today | no (pre-release) |
+| register | `BF-311` |
+
+**Blast radius.** One commit; lib/server/loop.js and lib/api2/loop-notification-errors.js, for Loop remote commands.
+
+**What an operator sees.** Nightscout sends each Loop remote command once. If Apple has a brief problem, the caregiver sees the reason and decides whether to send again.
+
+**Why `patch`.** Removes a resend that is only on dev.
+
+**Gates.**
+
+- `[static]` `git -C externals/cgm-remote-monitor-official grep -q "connectionRetryLimit: 0" claude/loop-single-send-20261227 -- lib/server/loop.js`
+  - the branch turns the push library's resend off. A presence check only; the behaviour is tested by tests/loop-single-send.test.js on the branch.
+- **NO GATE** &mdash; Live send, cancel and lost-connection checks on a phone (path-to-tag item 6) need a person and a device.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-27: filed from the Loop single-send lane. Full suite on 9e0cbd9c7: 9985 passing, 1138 pending, 0 failing (MongoDB 8.0.34); 19 of its 22 new tests fail on 31137ec29. Only on dev. Same commit as BFQ-312. With the small fixes and dependency branches merged in scratch: 9997 passing, 1138 pending, 0 failing. Not pushed.
+
+### `BFQ-312` &mdash; BF-312 - the reply to a Loop remote command says when it may still have arrived
+
+| | |
+|---|---|
+| state (claimed) | `in-progress` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/loop-single-send-20261227` |
+| base | `official/dev@31137ec29` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/loop-single-send-20261227` |
+| semver | `patch` |
+| review | SAFETY (remote dosing). Maintainer, plus one reviewer who is not the author, and a live check on a phone. |
+| ships to operators today | **yes** |
+| register | `BF-312` |
+
+**Blast radius.** One commit; lib/server/loop.js and lib/api2/loop-notification-errors.js, for Loop remote commands.
+
+**What an operator sees.** When it is not known whether a command arrived, the reply says so and asks the caregiver to check Loop first.
+
+**Why `patch`.** Corrects a reply that is also in 15.0.9.
+
+**Gates.**
+
+- `[static]` `git -C externals/cgm-remote-monitor-official grep -q "not known whether" claude/loop-single-send-20261227 -- lib/api2/loop-notification-errors.js`
+  - the branch has the reply for a command whose arrival is not known. A presence check only; the behaviour is tested by tests/loop-single-send.test.js on the branch.
+- **NO GATE** &mdash; Live send, cancel and lost-connection checks on a phone (path-to-tag item 6) need a person and a device.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-27: filed from the Loop single-send lane. Full suite on 9e0cbd9c7: 9985 passing, 1138 pending, 0 failing (MongoDB 8.0.34); 19 of its 22 new tests fail on 31137ec29. Also in 15.0.9. Same commit as BFQ-311. Not pushed.
+
+### `BFQ-313` &mdash; BF-313 - a failed Loop push logs the phone's push device token
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `official/dev@31137ec29` |
+| worktree | `-` |
+| semver | `patch` |
+| review | Maintainer. |
+| ships to operators today | **yes** |
+| register | `BF-313` |
+| blocks on | `BFQ-311` |
+
+**Blast radius.** The failure logging in lib/server/loop.js.
+
+**What an operator sees.** Server logs no longer contain the phone's push device token when a Loop command fails.
+
+**Why `patch`.** Changes log content only.
+
+**Gates.**
+
+- **NO GATE** &mdash; No branch yet. The fix needs a test that reads the log of a failed push and fails first.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-27: filed from the Loop single-send lane. Not proposed for 16.0.0. Changes the same lines as BFQ-311, so it follows it.
 
 ---
 

@@ -16,10 +16,10 @@ this page come from the [work queue](../../queue/README.md).*
 
 | horizon | parcels | items | claimed `not-started` | claimed waiting on a person |
 |---|---|---:|---:|---:|
-| **Remedial** | `phase0`, `register-open`, `docs-truth` | 238 | 45 | 9 |
+| **Remedial** | `phase0`, `register-open`, `docs-truth` | 241 | 46 | 9 |
 | **Modernization** | `release-train` | 62 | 13 | 3 |
 | **Multitenant** | `tenancy`, `platform` | 190 | 43 | 4 |
-| | **total** | **492** | **101** | **16** |
+| | **total** | **495** | **102** | **16** |
 
 <!-- END GENERATED: horizons -->
 
@@ -152,6 +152,8 @@ cover several defect IDs. The affected versions and evidence are in the
 | `BFQ-303` | `in-flight-upstream` | BF-303, BF-308 - a decimal comma is misread: dose fields (7,5 becomes 75) and the profile  |
 | `BFQ-305` | `not-started` | BF-305 - a report does not finish, silently, when a filter search is refused or busy |
 | `BFQ-310` | `not-started` | BF-310 - one food without carbs makes the bolus calculator count 0 g for every food |
+| `BFQ-312` | `in-progress` | BF-312 - the reply to a Loop remote command says when it may still have arrived |
+| `BFQ-313` | `not-started` | BF-313 - a failed Loop push logs the phone's push device token |
 | `BFQ-40` | `released` | BF-40 - $exists is not read as a boolean on dev; fixed by bf/coercion |
 | `BFQ-46` | `merged-upstream` | BF-46 - eleven API v3 variables bypass env.js, one family deletes data |
 | `BFQ-47` | `released` | BF-47 - an ordinary subject edit destroys stored fields, on today's release |
@@ -189,7 +191,7 @@ An item marked `in-flight-upstream` has been handed to upstream. An item marked
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `phase0` | 3 |  |  |  |  |  |  | 18 |  | 1 |  |  |  | **22** |
 | `release-train` | 13 | 2 | 1 |  |  |  | 23 | 15 | 3 | 1 |  |  | 4 | **62** |
-| `register-open` | 35 | 4 | 1 | 1 | 3 | 3 | 81 | 58 | 5 | 1 |  | 5 |  | **197** |
+| `register-open` | 36 | 6 | 1 | 1 | 3 | 3 | 81 | 58 | 5 | 1 |  | 5 |  | **200** |
 | `tenancy` | 35 | 5 |  |  | 6 |  | 9 |  | 2 | 10 | 1 | 77 | 7 | **152** |
 | `docs-truth` | 7 |  | 1 |  |  |  |  |  |  | 11 |  |  |  | **19** |
 | `backfix2` |  |  |  |  |  |  |  | 2 |  |  |  |  |  | **2** |
@@ -209,14 +211,14 @@ or release image. The release record identifies the tag available to operators.
 
 | the item is waiting for | items | share |
 |---|---:|---:|
-| Maintainer | 430 | 87% |
+| Maintainer | 431 | 87% |
 | SECURITY reviewer | 22 | 4% |
 | Maintainer + a second human | 18 | 4% |
-| SAFETY reviewer | 13 | 3% |
+| SAFETY reviewer | 15 | 3% |
 | Unassigned | 4 | 1% |
 | Whoever edits it next | 3 | 1% |
 | Upstream reviewers | 2 | 0% |
-| **total** | **492** | |
+| **total** | **495** | |
 
 <!-- END GENERATED: reviewer-load -->
 

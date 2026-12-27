@@ -2958,3 +2958,17 @@ controls:
     positive-control: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 8921ebaa2 official/dev
     proves: >
       2026-12-18: the series' last merge is in official/dev (exit 0) and not in the pre-merge dev 87128c87e (exit 1).
+
+  - gate: 'git -C externals/cgm-remote-monitor-official grep -q "connectionRetryLimit: 0" claude/loop-single-send-20261227 -- lib/server/loop.js'
+    cwd: .
+    control: 'git -C externals/cgm-remote-monitor-official grep -q "connectionRetryLimit: 0" 31137ec29 -- lib/server/loop.js'
+    positive-control: 'git -C externals/cgm-remote-monitor-official grep -q "connectionRetryLimit: 0" claude/loop-single-send-20261227 -- lib/server/loop.js'
+    proves: >
+      2026-12-27: the resend limit is set to 0 on the branch (exit 0) and is not set on dev 31137ec29 (exit 1).
+
+  - gate: git -C externals/cgm-remote-monitor-official grep -q "not known whether" claude/loop-single-send-20261227 -- lib/api2/loop-notification-errors.js
+    cwd: .
+    control: git -C externals/cgm-remote-monitor-official grep -q "not known whether" 31137ec29 -- lib/api2/loop-notification-errors.js
+    positive-control: git -C externals/cgm-remote-monitor-official grep -q "not known whether" claude/loop-single-send-20261227 -- lib/api2/loop-notification-errors.js
+    proves: >
+      2026-12-27: the reply for an unknown outcome is on the branch (exit 0) and not on dev 31137ec29 (exit 1).
