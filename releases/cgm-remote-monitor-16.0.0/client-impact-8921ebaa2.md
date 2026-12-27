@@ -130,7 +130,7 @@ bundling in `package.json`), not counts:
 | Nocturne write-back (`ce9d55e3`) | entries, profile · v1 | System.Text.Json web defaults write `null` (`UpstreamIdentityJson.cs:23`; `Entry.cs:223`) | **refused** when `sysTime`/`created_at` (entries) or `created_at` (profile) is null; unaffected when populated | reproduced (server); whether written-back records have them empty is not measured | small |
 | Nightscout careportal, Bolus Wizard, food editor | treatments, food · v1 | `formNumber` (decimal comma) | unaffected (fixed in 16's own client) | REVIEW | major |
 | glooko2nightscout, xdrip-js, GluPredKit, LoopFollow, mobile-ios | — | no Nightscout collection writes | n/a | read-derived | — |
-| LoopCaregiver (`23057183`) | remote commands | via the gestrich NightscoutKit fork `d63fb737`, not in externals | **unverified** | — | moderate |
+| LoopCaregiver (`23057183`) | remote commands | via the gestrich NightscoutKit fork `d63fb737` | **verified 2026-12-27**: reads and remote commands equal on 15.0.9 and `31137ec29` ([consumers](../../docs/40-migration/consumer-compatibility.md)) | — | moderate |
 
 ### Readers (consumer side)
 
@@ -162,8 +162,8 @@ nightscout-reporter, xDrip+ follower, xdripswift, Trio, AndroidAPS, GluPredKit a
 - **(d) Refused records are missing.** This is the only reader-visible effect: no glucose point, no
   treatment, lower IOB/COB, and no alarm on Nightscout or on followers.
 - **Unchanged.** A v3 entry sent with `date` only still has no `dateString` on both servers
-  (reproduced). Trio's required `dateString` decoder (`BloodGlucose.swift:86`) is exposed to that
-  exactly as before.
+  (reproduced). Trio is not exposed to that through its required `dateString` decoder: its own filter
+  leaves such entries out, so the readings are missing on both (corrected 2026-12-27).
 
 ## Predicted regressions, ranked
 
@@ -274,7 +274,7 @@ nothing in this repository gives their populations. Each is exposed only if it s
      glooko-nightscout-eu, openaps and Nocturne. cgmsim-lib was given a pin.
    - **New time-form records:** 24, each naming the offset form (Z with or without ms, `+HHMM`,
      `+HH:MM`, a space separator, naive, a 7-digit fraction, or default-locale digits).
-   - **Still not covered:** LoopCaregiver's fork, CareLink's real `dateTime` form, and the openaps
+   - **Still not covered:** CareLink's real `dateTime` form, and the openaps
      `rezone` output.
 6. **In-process connector parity (low, for the maintainer).**
    - **Behaviour:** the bundled connector stores entry `sgv` numeric text as text, while v1, v3 and

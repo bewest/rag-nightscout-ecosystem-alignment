@@ -71,7 +71,8 @@ Editing by identifier (`PATCH`) and editing through API v1 (`PUT`) worked on rec
 **Who meets the duplicate.** AndroidAPS sends every bolus except an SMB, and carbs of 12 g or more, as `Meal Bolus` (read,
 `BolusExtension.kt` and `CarbsExtension.kt` at `7e1d537d4`). 16 gives that type a new kind of identifier, which 15.0.9 does not
 recognise (`lib/api3/shared/operationTools.js`). AndroidAPS keeps the identifier it was given, so only uploads whose reply was lost around the
-switch are exposed (read). The upgrade guide links the same
+switch are exposed (read). AndroidAPS 4.0.1 and `dev` do the same (read). The site counts such a record twice (R). An AAPSClient ignores a second
+bolus that has pump ids but adds carbs twice (read), and deleting by the first identifier leaves the other copy (R). The upgrade guide links the same
 [limit](https://github.com/nightscout/cgm-remote-monitor/blob/31137ec29/docs/runtime-upgrade.md#meal-uploads-through-api-v3).
 Compare insulin and carbs with the pump or app before relying on the site's insulin and carbs on board.
 

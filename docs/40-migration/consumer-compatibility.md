@@ -23,7 +23,8 @@ evidence for each upload shape. Siblings: [releases of 2026](release-impact-2026
 2. **New apps on an old server: they work back to 15.0.3 for what was tried** (**R**), with older defects as the
    price. The upgrade that helps clients most is to **15.0.9**, not 16.0.0 ([table](#what-each-release-step-changed-for-apps)).
 3. **At risk on 16.0.0:** home-made scripts that send a time without an offset, xDrip+ on phones that write Bengali,
-   Devanagari or Burmese digits, viewers on another web address, and AndroidAPS followers paired by hand.
+   Devanagari or Burmese digits, viewers on another web address, AndroidAPS followers paired by hand, and an AndroidAPS
+   **main phone** whose role was made by hand without settings admin ([below](#androidaps-main-phone-on-a-hand-made-role)).
 4. **A refusal is rarely visible to the user.** Depending on the app, a refused record is dropped, or it holds up
    everything queued behind it. Either way, glucose, insulin or carbs are missing on Nightscout and its followers, and
    alarms that need them do not sound ([table](#what-each-app-does-when-the-server-refuses)).
@@ -49,9 +50,9 @@ All **R** unless marked. "Same" means the same status and the same stored result
 | | `created_at` as a number is refused | scripts |
 | | Numbers sent as text are stored as numbers; empty numbers are left out | strict readers gain |
 | | Persian and Arabic-Indic digits are stored at the event time. Before: at the time of receipt | **xDrip+** on those phones gains |
-| | A 1.5 MB device status batch and a 150 KB food upload are accepted. Before: 413 | **Loop** after a long gap |
+| | A 1.5 MB device status batch and a 150 KB food upload are accepted. Before: 413 | uploaders of very large records. Loop gains little: 50 full statuses are about 0.1 MB (R) |
 | | A live connection ends after its token is deleted: designed for 30 s, measured under 40 s. Before: it kept receiving data | followers on a rotated token stop: check each one |
-| | A settings document read by a token without settings admin answers 404. Before: 200 | hand-paired **AAPSClient** ([way back](../30-design/platform/compatibility-settings-and-defaults.md#reads-searches-and-live-connections)) |
+| | A settings document read by a token without settings admin answers 404. Before: 200 | hand-paired **AAPSClient**, and an **AndroidAPS** main phone on a hand-made role ([way back](../30-design/platform/compatibility-settings-and-defaults.md#reads-searches-and-live-connections)) |
 | | API v3 status reports settings permissions as granted (`cru`). Before: `r` for the same role | AndroidAPS 4.0.1 no longer needs its workaround |
 | | Search patterns with more than three open wildcards answer 400; excess simultaneous ones answer 503 with `Retry-After: 1` | the reports page, home-made reports |
 
@@ -62,15 +63,15 @@ Prevalence is a class from the app's role and maintenance state, not a count: **
 
 | App (read at; newest release) | Class | Old app on 16.0.0 | New app on an older server |
 |---|---|---|---|
-| **AndroidAPS 4.x** (`7e1d537d4`; API files also at 4.0.1) | major | Same: create, re-send, edit, delete, profile, settings (**R**). A client paired by hand with a read-only role misses settings, not glucose | Pairing a client phone (role, token, permission check, settings) worked on every release (**R**). Below 15.0.9 caregiver entries do not reach it |
-| **AndroidAPS 3.4.x** (`598e2eb39` = 3.4.2.6) | major, declining | Same over the live connection (**R**). See [refused updates](#androidaps-34-and-a-refused-update) | Not applicable |
-| **Loop** (NightscoutKit `4ec9fd12`; the service pin is the same in 3.14.15) | major | Same (**R**) | Overrides cannot be changed or deleted on 15.0.6 or older (**R**) |
-| **Trio** (`0b29cd53`; API file also at 1.1.0) | major | Same: glucose, carbs, delete by id, carb read (**R**) | Same on every release (**R**). 1.1.0's new lookup by `id` and date is an ordinary filter (read) |
+| **AndroidAPS 4.x** (4.0.1 `9c8787bc0`, latest release; `dev` `459aff312`) | major | Same: 21 treatment shapes, re-send, edit, delete, profile, device status, settings (**R**). A client paired by hand with a read-only role misses settings, not glucose. `dev` clears a food's fat, protein, energy or glycemic index with a `null`, which 16.0.0 ignores (BF-309) | Pairing a client phone (role, token, permission check, settings) worked on every release (**R**). Below 15.0.9 caregiver entries do not reach it |
+| **AndroidAPS 3.4.x** (`598e2eb39` = 3.4.2.6) | major, declining | Same over the live connection (**R**). Its API v3 plugin was run with 4.x shapes only. See [refused updates](#androidaps-34-and-a-refused-update) | Not applicable |
+| **Loop** (3.14.16, latest release; Nightscout pins unchanged since 3.14.9; `dev` = 3.17.0, not released) | major | Same (**R**), and better when a reply was lost: a re-sent dose or carb entry is answered with its `_id` (BF-165), so later edits and deletes reach the site. On 15.0.9 they are skipped (server R, app rule modelled) | Overrides cannot be changed or deleted on 15.0.6 or older (**R**) |
+| **Trio** (1.1.0 `3491b2b12`, latest release; 1.0.2 `0b29cd534`; `dev` `acacc2ee0`) | major | Same: glucose, carbs, delete by id, carb read (**R**). Better for 1.1.0 when a reply was lost: 15.0.9 names no `_id`, and 1.1.0 then refuses remote boluses for up to 6 hours (ids R, refusal read) | Same on every release (**R**), with 1.1.0's lookup by `id` and date (**R** on 15.0.9 and 16.0.0) |
 | **xDrip+** (`1ed76004`; upload files identical in the 2026-12-22 nightly) | major | Same for entries, treatments and follow (**R**). Localized digits: next section | Same (**R**), apart from BF-102 on 15.0.7 and 15.0.8 |
 | **xDrip4iOS** (`c268542e`; sync code reworked by 7.4.0, partly re-read) | major | Same (**R**) | Bulk delete fails on 15.0.8 or older (**R**) |
 | **LoopFollow** (`4a74b781`; 9.0.0 request code re-read) | major | Live connection with a token works (**R**). Reads only | Same (**R**) |
 | **nightguard** (`75404bd2`; 4.7.0 partly re-read) | moderate | Text times and empty numbers are now stored cleanly (**R**) | Stored as text, as before (**R**) |
-| **LoopCaregiver** (`23057183`) | moderate | Reads only. Its NightscoutKit fork is not in this workspace | not known |
+| **LoopCaregiver** (`23057183`) | moderate | Same: reads, and remote overrides, boluses and carbs. The pushed content is equal (**R**, Apple's service stubbed) | Same on 15.0.9 (**R**) |
 | **nightscout-connect**, built in | major | Not checked by the new record rule ([BF-274](../30-design/remedial/nightscout-backfix-register.md)) | Not applicable |
 | **nightscout-connect**, run separately (`04102f9d`; 0.1.1 re-read) | small | Refused when it copies old records without an offset; the same window is retried | Its filters work on every release (**R**) |
 | tconnectsync (`7c4b2f4d`; upload files identical in 3.0.3), nightscout-librelink-up (`bff2317f`) | moderate | Same (shapes reproduced at `8921ebaa2`) | read: ordinary v1 requests |
@@ -88,12 +89,12 @@ All **read**, at the [client corpus](../../conformance/client-corpus/README.md) 
 
 | App | 400 | 422, 429 or 5xx | One record refused inside a 200 reply | Does the user see it? |
 |---|---|---|---|---|
-| AndroidAPS v3, glucose and treatments | **Dropped for good**: logged and marked done (`NSClientV3Plugin.kt`) | **Holds the queue** and retries | not applicable (one record per request) | NSClient log only |
+| AndroidAPS v3, glucose and treatments | **Dropped for good**: logged and marked done (`NSClientV3Plugin.kt`). A 410 holds the queue instead, up to 4.0.1; fixed in `dev` (read) | **Holds the queue** and retries | not applicable (one record per request) | NSClient log only |
 | AndroidAPS v3, device status and profile | Holds the queue and retries | same | not applicable | log only |
 | AndroidAPS 3.4 live connection | Add: waits 60 s, stops, retries later. Update: next section | same | not applicable | log only |
-| Loop | **Holds the queue**: the same batch (up to 1,000) is sent again. Pump events that are not doses are dropped | same | **Treated as uploaded** (stored with the id `NA`) | no |
+| Loop | **Holds the queue**: the same batch (up to 1,000) is sent again. Pump events that are not doses are dropped. `dev` also drops a device status whose upload fails (read) | same | **Treated as uploaded** (stored with the id `NA`) | no |
 | Loop, deleting an override | An error leaves the override queue stuck until Loop restarts (`NightscoutService.swift:167-185`) | same | not applicable | no |
-| Trio | Everything waiting of that kind (sent in batches of 100) stays waiting and is sent again at the next upload; deletes are not retried by the uploader | same | **Treated as uploaded** | no |
+| Trio | Everything waiting of that kind (sent in batches of 100) stays waiting and is sent again at the next upload, for 24 hours; older rows are never sent. Deletes are not retried by the uploader | same | **Treated as uploaded**. 1.1.0 then treats a refused dose as unknown to remote senders for up to 6 hours | no |
 | xDrip+ glucose | **Holds the queue**: the whole batch is retried every cycle | same | Treated as uploaded | optional notice after about 24 h |
 | xDrip+ treatments | **Holds the queue**: the oldest is sent first every cycle, so **no later treatment arrives** either. Entries still waiting after 7 days are deleted (`UploaderQueue.java`). Glucose continues | same | not applicable (one per request) | no: only in xDrip+'s log (`NightscoutUploader.java`) |
 | xDrip+ follow, device status | Any 4xx stops device status reads for 6 hours | retried | not applicable | no |
@@ -122,7 +123,7 @@ let later records pass, and tell the user. The header `Nightscout-Write-Results:
 
   | Reads the text `time` | Reads `timeAsSeconds` |
   |---|---|
-  | Nightscout, **AndroidAPS 3.4** (`BlockExtension.kt:89-98`) | Loop, LoopFollow, xDrip4iOS, GluPredKit, **AndroidAPS 4.x** (text only if the seconds are 0 or missing) |
+  | Nightscout, **AndroidAPS 3.4** (`BlockExtension.kt:89-98`) | Loop, LoopFollow, xDrip4iOS, GluPredKit, Trio 1.1.0 when it imports a profile, **AndroidAPS 4.x** (text only if the seconds are 0 or missing) |
 
   So **the two AndroidAPS generations can apply a different start time from the same stored profile**. Profiles saved
   before the upgrade stay unequal until they are saved again: open the profile editor, check each row, and save.
@@ -160,11 +161,34 @@ All **R** for the server. That Android writes these digits is measured for Persi
 other three it was seen on desktop Java, not on Android. Glucose readings are not affected. The current xDrip+ nightly still
 has the unfixed formatter (`DateUtil.java`, read).
 
+## AndroidAPS main phone on a hand-made role
+
+AndroidAPS uploads only if the site's status shows full permission on every collection, settings included, **or** its live
+connection is up (`DataSyncRunner.kt:34`, `ApiPermissions.kt`, read at 4.x). On 16.0.0 a role such as
+`api:*:create, api:*:read, api:*:update, api:*:delete` shows `cud` for settings, where 15.0.9 showed `crud` (**R**).
+
+- **Versions 3.4 and 4.0.x** have the live connection on by default. They upload while it is up and wait while it is down.
+- **`dev`** has it off by default on a main phone, so uploads stop. Only the app's log says why: "No write permission".
+- **Not affected:** the `admin` role and `api:*:*`. Adding `api:settings:admin` to the role is enough (**R**).
+- **Way back:** `API3_SETTINGS_STRICT_READ_ENABLED=false`.
+
+## Defects in the apps, on any Nightscout version
+
+For the app teams; none is a reason to hold 16.0.0. None was run on a phone.
+
+| App | Defect | State |
+|---|---|---|
+| **Loop**, released and `dev` | Reply ids are matched to doses by position, but some doses are not sent. After one of those, deleting a dose can remove **a different one** from Nightscout, and insulin on board there is wrong (code read, rule modelled) | [NightscoutService #53](https://github.com/LoopKit/NightscoutService/pull/53), open |
+| **Trio** | Carbs entered in Nightscout and deleted in Trio stay on Nightscout, because Trio deletes by an id it made itself (**R** on the server). Trio would fetch and count them again (read) | not reported by us |
+| **Loop `dev`** | An unchanged profile is not uploaded again, so remote commands fail after a site's database is replaced, until a setting changes (read) | not reported by us |
+| **AndroidAPS** up to 4.0.1 | A 410 stops the upload queue (read) | fixed in `dev` |
+
 ## Before upgrading a site to 16.0.0
 
 1. List everything that writes to the site. Test each home-made script on a test site first.
 2. Update AndroidAPS, Loop, Trio and xDrip+. This is not required, but newer versions handle refusals better.
-3. Pair AndroidAPS followers through the app, not with a hand-made read-only role.
+3. Pair AndroidAPS followers through the app, not with a hand-made read-only role. If the main phone uses a role made by hand,
+   add `api:settings:admin` to it.
 4. After upgrading, check that a new reading and a new treatment from **every** source arrive on Nightscout **and** on each
    follower. Keep the CGM app's or pump's own alarms on: Nightscout is a secondary display.
 
@@ -187,3 +211,5 @@ has the unfixed formatter (`DateUtil.java`, read).
   [#8829](https://github.com/nightscout/cgm-remote-monitor/issues/8829) (web page with a restricted token) was not examined. Newer app releases were
   compared only in their main Nightscout files.
 - **Evidence (local):** `/mnt/data/nightscout-workspace/artifacts/impact-2026-20261226/l3/`.
+- **Added 2026-12-27:** Loop, Trio and AndroidAPS, released and development versions, against 15.0.9 and `31137ec29` on MongoDB 8.0.34,
+  with upgrade and rollback on one database. Reports: `/mnt/data/nightscout-workspace/artifacts/rc16-aid-20261227/`.

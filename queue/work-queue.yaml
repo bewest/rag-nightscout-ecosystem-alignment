@@ -30468,3 +30468,32 @@ items:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
       2026-12-26: filed from the settings and rollback reviews. BF-306 is a log line, recommended before the tag; BF-307 is one line in the Dockerfile.
+
+  - id: BFQ-309
+    title: "BF-309 - an update that sends null for a number field leaves the old number"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: null
+    base: official/dev@31137ec29
+    worktree: null
+    state: not-started
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      lib/server/clinical-fields.js, for API v3 PATCH and the socket's dbUpdate.
+    review: >
+      Maintainer.
+    operator_visible: >
+      Clearing a number in an app clears it on Nightscout too.
+    semver: patch
+    semver_reason: >
+      Restores what 15.0.9 does.
+    register: [BF-309]
+    gates:
+      - no-gate: >
+          No branch yet. The maintainer first decides which of two rulings applies to an update.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-27: filed from the AndroidAPS review. Recommended before the tag; small.
