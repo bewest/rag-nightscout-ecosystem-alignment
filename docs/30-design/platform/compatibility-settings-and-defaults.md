@@ -184,7 +184,7 @@ Proposed limits:
 
 | # | Question | Recommendation |
 |---|---|---|
-| 1 | Two defaults are stricter than their decision rows. `QUERY_REGEX_REFUSE_UNSAFE` was decided off (2026-10-21) and `API3_SETTINGS_STRICT_READ_ENABLED` off, strict later (2026-10-25). #8975 and #8974 turned both on (2026-12-16). Ratify? | **Yes, as built**, with superseding rows. Both have a working way back (R). The cost falls on followers paired by hand, and the upgrade guide covers them |
+| 1 | Two defaults are stricter than their decision rows. `QUERY_REGEX_REFUSE_UNSAFE` was decided off (2026-10-21) and `API3_SETTINGS_STRICT_READ_ENABLED` off, strict later (2026-10-25). #8975 and #8974 turned both on (2026-12-16). Ratify? | **Ruled yes, 2026-12-27** ([decisions](../../../releases/cgm-remote-monitor-16.0.0/decisions.md)). Both have a working way back (R). The cost falls on followers paired by hand, and the upgrade guide covers them |
 | 2 | Should an unknown `WRITE_*` value keep the whole site on an error page? | **Fix the log before the tag**: a one-line cause is missing. Keep the refusal, since guessing a write rule is worse |
 | 3 | Should `WRITE_VALIDATION` refuse unknown values like the others? | **No, warn.** A typo should not take a site down |
 | 4 | Adopt the 17.0.0 and 18.0.0 rows above as planned flips? | **Yes, as "not before" releases**, with the evidence column as a condition |

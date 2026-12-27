@@ -10157,6 +10157,8 @@ items:
       (QUERY_REGEX_REFUSE_UNSAFE=false turns it off; read in lib/server/safe-regex.js on 66df81dc4),
       and API v3 $re is limited to documented text fields (API3_REGEX_EXTRA_FIELDS adds fields).
 
+      2026-12-27 (maintainer): the screening stays on by default in 16.0.0, as #8975 built it.
+
   - id: BFQ-40
     title: BF-40 - $exists is not read as a boolean on dev; fixed by bf/coercion
     parcel: register-open
@@ -16260,11 +16262,11 @@ items:
       and history do. Default behaviour unchanged.
     review: maintainer
     operator_visible: >
-      Nothing changes unless you turn it on. A new optional setting,
-      API3_SETTINGS_STRICT_READ_ENABLED, lets you require full (admin)
-      access before an app can read a saved app-settings document from
-      Nightscout. If you turn it on, an AndroidAPS 4.0 follower that uses a
-      read-only token can no longer load its settings from Nightscout; a
+      From 16.0.0, an app needs settings admin access to read a saved
+      app-settings document from Nightscout. An AndroidAPS 4 follower that
+      uses a read-only token made by hand can no longer load its settings;
+      glucose and treatments still arrive. Setting
+      API3_SETTINGS_STRICT_READ_ENABLED=false restores the old read. A
       token made by the AndroidAPS master phone already has the access it
       needs.
     semver: minor
@@ -16293,6 +16295,9 @@ items:
       - docs/60-research/remedial/aaps-websocket-delivery-lab-2026-10-25.md
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-27 (maintainer): the strict read stays on by default in 16.0.0,
+      as #8974 built it. This replaces steps 1 and 3 of the ladder below.
+
       2026-10-26, 11:34:16Z: merged. AndyLow91 merged #8845
       (bf/16.0.0-record-identity, head 50219945) into dev as 900abf7a (gh pr
       view 8845); 25 files, +1314/-107 against its first parent. This is step
