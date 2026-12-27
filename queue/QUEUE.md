@@ -9661,7 +9661,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-27: filed from the AndroidAPS review. Deferred to after 16.0.0 by the maintainer the same day. Named in the 16.0.0 release notes. A branch stacked on the small fixes branch is being prepared. 2026-12-27, later: built as 7bd96ee05 on claude/post16-null-clears-number-20261227; not pushed.
+**Notes.** 2026-12-27: filed from the AndroidAPS review. Deferred to after 16.0.0 by the maintainer the same day. Named in the 16.0.0 release notes. A branch stacked on the small fixes branch is being prepared. 2026-12-27, later: built as 7bd96ee05 on claude/post16-null-clears-number-20261227; not pushed. Full suite on that commit: 9981 passing, 1138 pending, 0 failing (MongoDB 8.0.34).
 
 ### `BFQ-310` &mdash; BF-310 - one food without carbs makes the bolus calculator count 0 g for every food
 
