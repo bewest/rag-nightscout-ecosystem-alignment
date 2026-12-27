@@ -31,17 +31,17 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 
 | | count |
 |---|---|
-| items | 495 |
+| items | 496 |
 | runnable gates | 493 |
-| explicit `no-gate:` markers | 480 |
+| explicit `no-gate:` markers | 481 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 480 of the 973 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 481 of the 974 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 102 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-274, BFQ-276, BFQ-265, BFQ-266, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273, BFQ-301, BFQ-304, BFQ-305, BFQ-306, BFQ-309, BFQ-310, BFQ-313 |
+| `not-started` | 103 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-274, BFQ-276, BFQ-265, BFQ-266, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273, BFQ-301, BFQ-304, BFQ-305, BFQ-306, BFQ-309, BFQ-310, BFQ-313, BFQ-314 |
 | `in-progress` | 15 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263, BFQ-288, BFQ-311, BFQ-312 |
 | `gate-not-met` | 3 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR |
 | `ready-to-push` | 1 | WS-LAB |
@@ -198,6 +198,7 @@ The register's `§1` vs `§1b` distinction, carried as `ships_to_operators_today
 - **BFQ-310** BF-310 - one food without carbs makes the bolus calculator count 0 g for every food
 - **BFQ-312** BF-312 - the reply to a Loop remote command says when it may still have arrived
 - **BFQ-313** BF-313 - a failed Loop push logs the phone's push device token
+- **BFQ-314** BF-314 - an alarm threshold that is not a number turns that alarm level off without a word
 
 ---
 
@@ -3093,7 +3094,7 @@ that costs.
 
 ## Open backfix-register entries
 
-`parcel: register-open` &mdash; 200 items
+`parcel: register-open` &mdash; 201 items
 
 The §1 / §1b distinction is preserved in `ships_to_operators_today`. That
 distinction is the only thing that makes the register mean anything - widening
@@ -3301,6 +3302,7 @@ distinction is the only thing that makes the register mean anything - widening
 | `BFQ-311` | BF-311 - a Loop remote command is sent to the phone once | `in-progress` | `claude/loop-single-send-20261227` | patch | 1 run + 1 no-gate |
 | `BFQ-312` | BF-312 - the reply to a Loop remote command says when it may still have arrived | `in-progress` | `claude/loop-single-send-20261227` | patch | 1 run + 1 no-gate |
 | `BFQ-313` | BF-313 - a failed Loop push logs the phone's push device token | `not-started` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-314` | BF-314 - an alarm threshold that is not a number turns that alarm level off without a word | `not-started` | `-` | patch | 0 run + 1 no-gate |
 
 ### `BFQ-91` &mdash; BF-91 - connector capture mode cannot find trace-axios for two sources
 
@@ -9792,6 +9794,36 @@ distinction is the only thing that makes the register mean anything - widening
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
 **Notes.** 2026-12-27: filed from the Loop single-send lane. Not proposed for 16.0.0. Changes the same lines as BFQ-311, so it follows it.
+
+### `BFQ-314` &mdash; BF-314 - an alarm threshold that is not a number turns that alarm level off without a word
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `official/dev@31137ec29` |
+| worktree | `-` |
+| semver | `patch` |
+| review | SAFETY (alarms). Maintainer, plus one reviewer who is not the author. |
+| ships to operators today | **yes** |
+| register | `BF-314` |
+
+**Blast radius.** lib/settings.js, for BG_HIGH, BG_TARGET_TOP, BG_TARGET_BOTTOM and BG_LOW.
+
+**What an operator sees.** Nightscout tells the operator when an alarm threshold cannot be read as a number, and the alarm keeps working at the default threshold.
+
+**Why `patch`.** Corrects behaviour that is also in 15.0.9.
+
+**Gates.**
+
+- **NO GATE** &mdash; No branch yet. The fix needs a test for each of the four settings that fails first.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-27: filed from the multitenant heartbeat lane; the low side and 15.0.9 measured when filing. Not proposed for 16.0.0. Falling back to the default is a proposal, not ruled. Related: BF-67, BF-86.
 
 ---
 

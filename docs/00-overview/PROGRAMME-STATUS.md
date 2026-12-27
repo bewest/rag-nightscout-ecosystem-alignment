@@ -16,10 +16,10 @@ this page come from the [work queue](../../queue/README.md).*
 
 | horizon | parcels | items | claimed `not-started` | claimed waiting on a person |
 |---|---|---:|---:|---:|
-| **Remedial** | `phase0`, `register-open`, `docs-truth` | 241 | 46 | 9 |
+| **Remedial** | `phase0`, `register-open`, `docs-truth` | 242 | 47 | 9 |
 | **Modernization** | `release-train` | 62 | 13 | 3 |
 | **Multitenant** | `tenancy`, `platform` | 190 | 43 | 4 |
-| | **total** | **495** | **102** | **16** |
+| | **total** | **496** | **103** | **16** |
 
 <!-- END GENERATED: horizons -->
 
@@ -154,6 +154,7 @@ cover several defect IDs. The affected versions and evidence are in the
 | `BFQ-310` | `not-started` | BF-310 - one food without carbs makes the bolus calculator count 0 g for every food |
 | `BFQ-312` | `in-progress` | BF-312 - the reply to a Loop remote command says when it may still have arrived |
 | `BFQ-313` | `not-started` | BF-313 - a failed Loop push logs the phone's push device token |
+| `BFQ-314` | `not-started` | BF-314 - an alarm threshold that is not a number turns that alarm level off without a word |
 | `BFQ-40` | `released` | BF-40 - $exists is not read as a boolean on dev; fixed by bf/coercion |
 | `BFQ-46` | `merged-upstream` | BF-46 - eleven API v3 variables bypass env.js, one family deletes data |
 | `BFQ-47` | `released` | BF-47 - an ordinary subject edit destroys stored fields, on today's release |
@@ -191,7 +192,7 @@ An item marked `in-flight-upstream` has been handed to upstream. An item marked
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `phase0` | 3 |  |  |  |  |  |  | 18 |  | 1 |  |  |  | **22** |
 | `release-train` | 13 | 2 | 1 |  |  |  | 23 | 15 | 3 | 1 |  |  | 4 | **62** |
-| `register-open` | 36 | 6 | 1 | 1 | 3 | 3 | 81 | 58 | 5 | 1 |  | 5 |  | **200** |
+| `register-open` | 37 | 6 | 1 | 1 | 3 | 3 | 81 | 58 | 5 | 1 |  | 5 |  | **201** |
 | `tenancy` | 35 | 5 |  |  | 6 |  | 9 |  | 2 | 10 | 1 | 77 | 7 | **152** |
 | `docs-truth` | 7 |  | 1 |  |  |  |  |  |  | 11 |  |  |  | **19** |
 | `backfix2` |  |  |  |  |  |  |  | 2 |  |  |  |  |  | **2** |
@@ -214,11 +215,11 @@ or release image. The release record identifies the tag available to operators.
 | Maintainer | 431 | 87% |
 | SECURITY reviewer | 22 | 4% |
 | Maintainer + a second human | 18 | 4% |
-| SAFETY reviewer | 15 | 3% |
+| SAFETY reviewer | 16 | 3% |
 | Unassigned | 4 | 1% |
 | Whoever edits it next | 3 | 1% |
 | Upstream reviewers | 2 | 0% |
-| **total** | **495** | |
+| **total** | **496** | |
 
 <!-- END GENERATED: reviewer-load -->
 
