@@ -29472,7 +29472,7 @@ items:
     title: "BF-263 - the multitenant API delays the next sign-in after a failed one, as a single site does"
     parcel: tenancy
     repo: cgm-remote-monitor
-    branch: claude/mt-failed-auth-delay-20261218
+    branch: claude/mt-parity-join-20261227
     base: official/dev@813db2c64
     state: in-progress
     pr: []
@@ -29492,7 +29492,7 @@ items:
     gates:
       - run: >
           git -C externals/cgm-remote-monitor-official grep -q -E "delaylist|authFailDelay"
-          claude/mt-failed-auth-delay-20261218 -- lib/tenant-authorization lib/server/tenant-app lib/server/serve/preview-api.js
+          claude/mt-parity-join-20261227 -- lib/tenant-authorization lib/server/tenant-app lib/server/serve/preview-api.js
         kind: static
         describe: >
           the multitenant authorization path uses the failed-sign-in delay (red on 90ec9056b, where no file on
@@ -29523,6 +29523,10 @@ items:
       2026-12-21: lane MT-FAILED-AUTH-DELAY-REFRESH: branch 4fa195b65 on official/dev 813db2c64 (4 commits, not pushed):
       dev merged, TRUST_PROXY_CLIENT_HEADER passed, realtime socket sign-ins delayed (tests/realtime-failed-auth-delay.test.js
       red/green). 62 unit files 601 passing, 36 multitenant opt-in files 388 passing, prcheck OK. Push after the 16.0.0 tag.
+      2026-12-27: 4fa195b65 does not go upstream on its own; the PR is cut from claude/mt-parity-join-20261227, which
+      contains it. The multitenant parity session found by joining that the delay did not hold for every socket request,
+      and that /api/v3/version cleared it; both reproduced there and fixed in b6be0f190 (in the join, checked by ancestry;
+      its tests were not re-run here). Not pushed. Still after the 16.0.0 tag.
 
   - id: BFQ-262
     title: "BF-262 - the multitenant page server renders each tenant's pages with that tenant's display settings, as a single site does"

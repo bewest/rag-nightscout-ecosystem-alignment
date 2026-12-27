@@ -2972,3 +2972,10 @@ controls:
     positive-control: git -C externals/cgm-remote-monitor-official grep -q "not known whether" claude/loop-single-send-20261227 -- lib/api2/loop-notification-errors.js
     proves: >
       2026-12-27: the reply for an unknown outcome is on the branch (exit 0) and not on dev 31137ec29 (exit 1).
+
+  - gate: git -C externals/cgm-remote-monitor-official grep -q -E "delaylist|authFailDelay" claude/mt-parity-join-20261227 -- lib/tenant-authorization lib/server/tenant-app lib/server/serve/preview-api.js
+    cwd: .
+    control: git -C externals/cgm-remote-monitor-official grep -q -E "delaylist|authFailDelay" 31137ec29 -- lib/tenant-authorization lib/server/tenant-app lib/server/serve/preview-api.js
+    positive-control: git -C externals/cgm-remote-monitor-official grep -q -E "delaylist|authFailDelay" claude/mt-parity-join-20261227 -- lib/tenant-authorization lib/server/tenant-app lib/server/serve/preview-api.js
+    proves: >
+      2026-12-27: the multitenant sign-in delay is referenced on the join branch (exit 0) and not on dev 31137ec29 (exit 1).
