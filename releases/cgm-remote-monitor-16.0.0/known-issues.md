@@ -80,7 +80,9 @@ Text for the release notes, to be cut down to whatever is still true at the tag.
 ## Limits of this list
 
 - It comes from the register, the queue and the open pull requests on 2026-12-27. Entries that only concern tests or CI are left out.
-- BF-18 to BF-27 and BF-66 still read "open" in the register but describe an earlier multitenant and PostgreSQL design. Its files and settings
+- BF-19 to BF-27 and BF-66 still read "open" in the register but describe an earlier multitenant and PostgreSQL design. Its files and settings
   (`pgCollection`, `tenant-middleware`, `TENANCY_MODE`) are not on `31137ec29` (read). Whether today's design has any similar defect was not checked for this page.
+- BF-18 (a larger read batch when a query limit is 0) was not re-measured. Its file is on the candidate; `lib/server/count.js` and
+  `lib/server/profile.js` now treat a limit of 0 separately (read).
 - Not covered by any entry: what the open checks may still find (live phones, uploaders, report totals, hosting, canary; items 4 to 11).
 - Browser issue [#8829](https://github.com/nightscout/cgm-remote-monitor/issues/8829) (restricted tokens) stays open and does not block, by the maintainer's decision.
