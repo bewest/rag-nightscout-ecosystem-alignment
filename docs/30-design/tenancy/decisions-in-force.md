@@ -60,6 +60,8 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [pool-member-hygiene](multitenancy-decisions.md#pool-member-hygiene) — Pool members reclaim stale sockets and wait-and-alert instead of exiting.
 - [cohort-pod-not-scaled](multitenancy-decisions.md#cohort-pod-not-scaled) — Never scale the all-roles monolith horizontally (narrowed by [k1-per-role-deployments](multitenancy-decisions.md#k1-per-role-deployments)).
 - [vcpool-egress-capacity](multitenancy-decisions.md#vcpool-egress-capacity) — Connector pools are sized against upstream quotas; core reports upstream refusals per member.
+- [vcpool-one-proxy-per-route](multitenancy-decisions.md#vcpool-one-proxy-per-route) — One proxy per route; failover is the deployment's.
+- [vcpool-signin-pauses](multitenancy-decisions.md#vcpool-signin-pauses) — Growing pauses after refused sign-ins.
 - [evaluator-scale-direction](multitenancy-decisions.md#evaluator-scale-direction) — Profile first, then K evaluator processes; no coalescing window (narrowed by [static-hash-ownership](multitenancy-decisions.md#static-hash-ownership): not urgent).
 
 ### Platform/application boundary, startup and simplification
@@ -116,6 +118,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 
 ### Identity, credentials and secrets
 
+- [tenant-v3-token-parity](multitenancy-decisions.md#tenant-v3-token-parity) — API v3 on a tenant requires a token.
 - [d17](multitenancy-decisions.md#d17) — Devices keep native tenant credentials; humans use shared optional OIDC (narrowed by [deployment-identity-generic-adapter-authentik-reference](multitenancy-decisions.md#deployment-identity-generic-adapter-authentik-reference)).
 - [d22](multitenancy-decisions.md#d22) — Effective settings layer code, operator, owner and pins under project floors; secrets are a separate component.
 - [shared-oidc-provider-renewal](multitenancy-decisions.md#shared-oidc-provider-renewal) — One optional OIDC integration for both modes, provider-backed renewal first, `ENABLE=oidc`.
@@ -174,6 +177,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 
 ### Restore and recovery
 
+- [catchup-settings-listed](multitenancy-decisions.md#catchup-settings-listed) — Going back: `settings` documents are listed, not copied.
 - [legacy-move-archive-contract](multitenancy-decisions.md#legacy-move-archive-contract) — **2026-11-27**: per-tenant archive contract owned by core; streaming COPY into staging, applied through product keys; initial import never deletes; fenced atomic window repair; closed device-status days written sealed; the harness shares only the format.
 - [m5-bounded-snapshot-reconciliation](multitenancy-decisions.md#m5-bounded-snapshot-reconciliation) — Current-state recovery reconciles a bounded consistent snapshot.
 - [tenant-local-insertion-semantics](multitenancy-decisions.md#tenant-local-insertion-semantics) — Insertion order is required only within a tenant and collection; pursue tenant-local insertion state.
@@ -192,9 +196,11 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 
 ### Alarms and external delivery
 
-- [first-preview-no-push-provider](multitenancy-decisions.md#first-preview-no-push-provider) — No live push provider; in-app alarms; Nightscout-to-Nightscout sync is the first external channel.
+- [first-preview-no-push-provider](multitenancy-decisions.md#first-preview-no-push-provider) — No live push provider; in-app alarms; Nightscout-to-Nightscout sync is the first external channel. In force for 16.0.0; superseded after it for Loop, Pushover and IFTTT by push-sent-by-api.
 - [notification-bounds-single-tenant-constants](multitenancy-decisions.md#notification-bounds-single-tenant-constants) — Initial notification and connector bounds are the single-tenant constants.
 - [external-delivery-admission-by-probe](multitenancy-decisions.md#external-delivery-admission-by-probe) — External delivery is admitted by channel-appropriate probes, not a human-observed device.
+- [push-sent-by-api](multitenancy-decisions.md#push-sent-by-api) — The api role sends Loop commands and alarm pushes (after 16.0.0).
+- [tenant-heartbeat-as-built](multitenancy-decisions.md#tenant-heartbeat-as-built) — A tenant's `HEARTBEAT` sets its alarm repeat.
 
 ### Testing, capacity and process
 

@@ -13,6 +13,7 @@ The [component contracts](contracts.md) own the rules in force. Use the [decisio
 | Question | Where to look |
 |---|---|
 | What is integrated, what is still open, and what runs next? | [Programme status](../../00-overview/PROGRAMME-STATUS.md) for the current candidate and sequence. The [work queue](../../../queue/QUEUE.md) records each item’s claim, gates and blockers. |
+| What waits behind the 16.0.0 tag for multitenant parity? | [Parity after 16.0.0](parity-after-16.md): the 13 branches, what was measured, decisions and open questions. |
 | How does a change reach a measured candidate? | [C7 round process](contracts.md#c7-round-process) for scoped effect tests, review and integrated qualification. Coordinator rulings for individual rounds were findings for that round, not standing rules; those up to 2026-12-18 are in the [execution log](https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md) as last tracked. |
 | What closes a milestone or qualifies a deployment? | [C7(11)](contracts.md#c7-round-process) for the design exit (ratified 2026-12-15) and [C7(12)](contracts.md#c7-round-process) for the cut series, equivalence and its requalification; the [cut plan](cut-plan.md#the-series-as-opened) maps slices to PRs. [Production critical path](production-critical-path.md#what-blocks-the-path-and-what-closes-it) for the evidence needed for a selected deployment and recovery envelope. |
 
