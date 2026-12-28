@@ -31032,6 +31032,35 @@ items:
     notes: >
       2026-12-28: built as 0769c669d, c756799c8 and e40554fc7 on the branch of BF-324 and BF-348; an independent review on real servers found nothing that holds it. Same release, 0.1.2, and the same pin.
 
+  - id: BFQ-359
+    title: "BF-359 - a connector stores old data again when it cannot read the newest record at its start"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: null
+    base: nightscout-connect dev
+    worktree: null
+    state: not-started
+    pr: []
+    ships_to_operators_today: true
+    blast_radius: >
+      nightscout-connect lib/outputs/nightscout.js, then the pin in cgm-remote-monitor.
+    review: >
+      Maintainer.
+    operator_visible: >
+      A bolus that somebody deleted no longer comes back when the connector starts while Nightscout cannot answer it.
+    semver: patch
+    semver_reason: >
+      A defect fix; no setting changes.
+    register: [BF-359]
+    gates:
+      - no-gate: >
+          No branch yet. The fix needs a test that fails first.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-28: filed from the multitenant Glooko review. Proposed for the nightscout-connect release after 0.1.2, not ruled.
+
   - id: BFQ-351
     title: "BF-351, BF-352 - IFTTT refusals count as sent, and the All Clear limit has no effect"
     parcel: register-open
