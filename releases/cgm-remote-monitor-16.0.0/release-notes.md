@@ -97,7 +97,8 @@ source cannot sign in or is set up wrongly:
 - **Do not rely on a copy of another Nightscout site as your only source of
   alarms.** While the original site has trouble sending treatments, device
   status or profiles, the copy can stop receiving glucose readings too, and then
-  it cannot warn about a low or a high. Version 15.0.9 does the same. An open
+  it cannot warn about a low or a high. Readings can take half an hour or more to
+  return after the original site recovers. Version 15.0.9 does the same. An open
   Nightscout page warns about old data by default; Pushover and IFTTT do so only
   if you set `TIMEAGO_ENABLE_ALERTS=true`. A copy that has not received any
   readings gives no such warning. Keep alarms on at the original site or in your

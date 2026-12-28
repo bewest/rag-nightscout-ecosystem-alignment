@@ -10062,7 +10062,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-28: filed from lane mt-follow-finish, single-site measurement on both versions. Needs a nightscout-connect release. Recovery time still being measured. Whether it joins 16.0.0 or 16.0.x is not ruled.
+**Notes.** 2026-12-28: filed from lane mt-follow-finish, single-site measurement on both versions. Needs a nightscout-connect release. Recovery times and two proposed forms of the fix are in the register; neither is built. Whether it joins 16.0.0 or 16.0.x is not ruled.
 
 ### `BFQ-320` &mdash; BF-320 - a Compose database that began on MongoDB 4.4 does not start on the 16.0.0 Compose default
 
