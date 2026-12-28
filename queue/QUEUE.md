@@ -10161,7 +10161,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-28: built as 0769c669d on the branch of BF-324 and BF-348. Same release, 0.1.2, and the same pin.
+**Notes.** 2026-12-28: built as 0769c669d and c756799c8 on the branch of BF-324 and BF-348; an independent review on real servers found nothing that holds it. Same release, 0.1.2, and the same pin.
 
 ### `BFQ-351` &mdash; BF-351, BF-352 - IFTTT refusals count as sent, and the All Clear limit has no effect
 
