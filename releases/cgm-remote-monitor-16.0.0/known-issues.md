@@ -90,12 +90,17 @@ rights of the multitenant connector, so single sites are not affected by this ca
 >   The same can happen to a multitenant site that follows a Nightscout site which itself reads Glooko.
 > - **Glooko on multitenant (beta): a corrected bolus can change back.** A bolus that somebody deleted can return at the next update, and one that
 >   somebody changed can get Glooko's amount again. Insulin on board can then be wrong. Check it against the pump.
+> - **Glooko on multitenant (beta): no readings while the connector cannot read its own progress records after a restart.** Nightscout cannot raise a
+>   low or high alarm from new readings until it can. Keep the alarms of the sensor or pump on.
+> - **Glooko on multitenant (beta): two pump notes can stand for the same time.** They hold no insulin or carbs. The log shows a refused request at each update.
 > - **A multitenant site (beta) that follows another Nightscout site does not take over changes to an existing profile.** A new profile
 >   arrives, but an edited one is refused, and nothing on the page says so. The site keeps the old basal rates, ratios, targets and insulin
 >   action time, so insulin and carbs on board can be wrong. Look at the original site for them.
 
-These are BF-355 (both Glooko items, one cause) and BF-356 in the register. The time to 100 records (about 8 hours with something new every 5 minutes) is calculated, not run. Whether the Glooko fix goes into 16.0.0 is
-not ruled; the profile fix needs a decision about the connector's rights and is proposed for after 16.0.0.
+These are BF-355 (the Glooko items) and BF-356 in the register. **When Nightscout pins nightscout-connect 0.1.2, remove the first two Glooko items** (readings that stop at
+100 records, and corrected boluses that change back): `e40554fc7` cures both, `reproduced` on a tenant of `31137ec29`. The other two stay true with 0.1.2.
+ The time to 100 records (about 8 hours with something new every 5 minutes) is calculated, not run. The multitenant
+Glooko core fix is proposed for the first 16.0.x: its second review found a new fault, which is being corrected. The profile fix needs a decision about the connector's rights and is proposed for after 16.0.0.
 
 ## What people running a site should know at the tag
 
