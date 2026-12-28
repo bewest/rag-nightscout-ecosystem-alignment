@@ -30880,7 +30880,7 @@ items:
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
-      2026-12-27: filed from the multitenant treatment parity lane. Fixed there for multitenant roles only. Waits for the independent review on a single-site fix, then a ruling.
+      2026-12-27: filed from the multitenant treatment parity lane. Fixed there for multitenant roles only. The independent review advises no single-site change in 16.0.0 and a narrower condition for 16.0.x; not ruled.
 
   - id: BFQ-320
     title: "BF-320 - a Compose database that began on MongoDB 4.4 does not start on the 16.0.0 Compose default"

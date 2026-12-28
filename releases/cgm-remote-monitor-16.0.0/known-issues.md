@@ -46,7 +46,7 @@ A change that alters when alarms sound, or how every site stores data, does not 
 | Issue | What a person notices | New? | Why it can wait |
 |---|---|---|---|
 | **BF-309** | Clearing a number in an app can leave the old one | yes | deferred by the maintainer; only AndroidAPS in development is known to send it. Built |
-| **BF-322** following another site | A site that copies from another Nightscout site loses the carbs of meals entered with a pre-bolus time, so carbs on board read too low there | no | no single-site fix yet; a review is asked whether one is small and safe enough, or needs a connector release |
+| **BF-322** following another site | A site that copies from another Nightscout site loses the carbs of meals entered with a pre-bolus time, so carbs on board read too low there | no | some correct themselves in about 5 minutes, others stay wrong. The independent review advises 16.0.x: the simple fix could leave carbs on board too high, and its narrower proposal has not run the test suite |
 | **BF-310** bolus calculator | One food without carbs makes the carbs of all foods count as 0 g | no | no known app stores such a food. Built; first in line |
 | **BF-302** | Rates start an hour off after a clock change | no | two days a year; the next change in Europe and North America is in March. Built |
 | **BF-305, BF-316** reports | A filtered report can stop, or leave out days beyond 1,000 matches, without a message | no | BF-305 is built |

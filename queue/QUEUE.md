@@ -9998,7 +9998,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-27: filed from the multitenant treatment parity lane. Fixed there for multitenant roles only. Waits for the independent review on a single-site fix, then a ruling.
+**Notes.** 2026-12-27: filed from the multitenant treatment parity lane. Fixed there for multitenant roles only. The independent review advises no single-site change in 16.0.0 and a narrower condition for 16.0.x; not ruled.
 
 ### `BFQ-320` &mdash; BF-320 - a Compose database that began on MongoDB 4.4 does not start on the 16.0.0 Compose default
 
