@@ -367,7 +367,7 @@ empty in registry mode reproduced) found the following:
   (`lib/tenant-connector/frame.js:352-361` at core `bfe6d49f9`). Sessions are in memory, so a restart signs every account
   in, whatever the IP. A sign-in of several linked steps (CareLink, Glooko web) could break if the steps leave by
   different IPs (inferred).
-- **Proposed, 2026-12-28; not approved for building, not built: slices over ordered IP pairs.** Hash each tenant to one of a
+- **Parked, 2026-12-28, not built: slices over ordered IP pairs.** *The maintainer chose [vcpool-slices-on-nodes](multitenancy-decisions.md#vcpool-slices-on-nodes) instead.* Hash each tenant to one of a
   fixed number of slices; core's named routes can serve as slices, with fixed names. The deployment maps each slice to an
   ordered pair of IPs, first choice and backup, and uses every ordered pair evenly. Adding an IP repoints some slices, and
   only their tenants move.
