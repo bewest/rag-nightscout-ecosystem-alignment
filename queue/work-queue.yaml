@@ -30882,6 +30882,35 @@ items:
     notes: >
       2026-12-27: filed from the multitenant treatment parity lane. Fixed there for multitenant roles only. The independent review advises no single-site change in 16.0.0 and a narrower condition for 16.0.x; not ruled.
 
+  - id: BFQ-323
+    title: "BF-323 - a followed site misses treatments entered late or with an earlier time"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: null
+    base: official/dev@31137ec29
+    worktree: null
+    state: not-started
+    pr: []
+    ships_to_operators_today: true
+    blast_radius: >
+      nightscout-connect lib/sources/nightscout.js, then the pin in cgm-remote-monitor.
+    review: >
+      Maintainer.
+    operator_visible: >
+      A site that copies from another Nightscout site also gets treatments that were entered late.
+    semver: patch
+    semver_reason: >
+      A defect fix; no setting changes.
+    register: [BF-323]
+    gates:
+      - no-gate: >
+          No branch yet. The fix needs a test that fails first.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-27: filed from lane mt-follow-complete, single-site measurement on both versions. Needs a nightscout-connect release; proposed for 16.0.x, not ruled.
+
   - id: BFQ-320
     title: "BF-320 - a Compose database that began on MongoDB 4.4 does not start on the 16.0.0 Compose default"
     parcel: register-open
