@@ -3056,3 +3056,237 @@ controls:
     positive-control: "git -C externals/cgm-remote-monitor-official grep -q \"identifier-duplicates\" claude/rc16-small-fixes-20261227 -- Dockerfile"
     proves: >
       2026-12-27: present on the branch and absent on dev 31137ec29.
+
+  - gate: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-1-connection-loss-20261228:tests/postgres-connection-loss.integration.test.js &&
+      git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 31137ec29
+      claude/post16b-mt-1-connection-loss-20261228
+    cwd: .
+    control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      31137ec29:tests/postgres-connection-loss.integration.test.js
+    positive-control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-1-connection-loss-20261228:tests/postgres-connection-loss.integration.test.js &&
+      git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 31137ec29
+      claude/post16b-mt-1-connection-loss-20261228
+    proves: >
+      2026-12-28: the dev base 31137ec29 does not hold the test file (git exit 128); the branch passes.
+
+  - gate: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-2-login-check-20261228:tests/tenant-login-check.integration.test.js && git -C
+      externals/cgm-remote-monitor-official merge-base --is-ancestor
+      claude/post16b-mt-1-connection-loss-20261228 claude/post16b-mt-2-login-check-20261228
+    cwd: .
+    control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      31137ec29:tests/tenant-login-check.integration.test.js
+    positive-control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-2-login-check-20261228:tests/tenant-login-check.integration.test.js && git -C
+      externals/cgm-remote-monitor-official merge-base --is-ancestor
+      claude/post16b-mt-1-connection-loss-20261228 claude/post16b-mt-2-login-check-20261228
+    proves: >
+      2026-12-28: the dev base 31137ec29 does not hold the test file (git exit 128); the branch passes.
+
+  - gate: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-3-alarm-settings-20261228:tests/tenant-alarm-thresholds.test.js && git -C
+      externals/cgm-remote-monitor-official merge-base --is-ancestor
+      claude/post16b-mt-2-login-check-20261228 claude/post16b-mt-3-alarm-settings-20261228
+    cwd: .
+    control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      31137ec29:tests/tenant-alarm-thresholds.test.js
+    positive-control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-3-alarm-settings-20261228:tests/tenant-alarm-thresholds.test.js && git -C
+      externals/cgm-remote-monitor-official merge-base --is-ancestor
+      claude/post16b-mt-2-login-check-20261228 claude/post16b-mt-3-alarm-settings-20261228
+    proves: >
+      2026-12-28: the dev base 31137ec29 does not hold the test file (git exit 128); the branch passes.
+
+  - gate: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-4-roles-visitors-20261228:tests/tenant-default-roles.integration.test.js && git
+      -C externals/cgm-remote-monitor-official merge-base --is-ancestor
+      claude/post16b-mt-3-alarm-settings-20261228 claude/post16b-mt-4-roles-visitors-20261228
+    cwd: .
+    control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      31137ec29:tests/tenant-default-roles.integration.test.js
+    positive-control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-4-roles-visitors-20261228:tests/tenant-default-roles.integration.test.js && git
+      -C externals/cgm-remote-monitor-official merge-base --is-ancestor
+      claude/post16b-mt-3-alarm-settings-20261228 claude/post16b-mt-4-roles-visitors-20261228
+    proves: >
+      2026-12-28: the dev base 31137ec29 does not hold the test file (git exit 128); the branch passes.
+
+  - gate: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-5-v3-tokens-20261228:tests/tenant-v3-token.integration.test.js && git -C
+      externals/cgm-remote-monitor-official merge-base --is-ancestor
+      claude/post16b-mt-4-roles-visitors-20261228 claude/post16b-mt-5-v3-tokens-20261228
+    cwd: .
+    control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      31137ec29:tests/tenant-v3-token.integration.test.js
+    positive-control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-5-v3-tokens-20261228:tests/tenant-v3-token.integration.test.js && git -C
+      externals/cgm-remote-monitor-official merge-base --is-ancestor
+      claude/post16b-mt-4-roles-visitors-20261228 claude/post16b-mt-5-v3-tokens-20261228
+    proves: >
+      2026-12-28: the dev base 31137ec29 does not hold the test file (git exit 128); the branch passes.
+
+  - gate: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-6-aaps-control-20261228:tests/aaps-client-control.integration.test.js && git -C
+      externals/cgm-remote-monitor-official merge-base --is-ancestor
+      claude/post16b-mt-5-v3-tokens-20261228 claude/post16b-mt-6-aaps-control-20261228
+    cwd: .
+    control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      31137ec29:tests/aaps-client-control.integration.test.js
+    positive-control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-6-aaps-control-20261228:tests/aaps-client-control.integration.test.js && git -C
+      externals/cgm-remote-monitor-official merge-base --is-ancestor
+      claude/post16b-mt-5-v3-tokens-20261228 claude/post16b-mt-6-aaps-control-20261228
+    proves: >
+      2026-12-28: the dev base 31137ec29 does not hold the test file (git exit 128); the branch passes.
+
+  - gate: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-7-loop-push-20261228:tests/tenant-loop-push.integration.test.js && git -C
+      externals/cgm-remote-monitor-official merge-base --is-ancestor
+      claude/post16b-mt-6-aaps-control-20261228 claude/post16b-mt-7-loop-push-20261228
+    cwd: .
+    control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      31137ec29:tests/tenant-loop-push.integration.test.js
+    positive-control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-7-loop-push-20261228:tests/tenant-loop-push.integration.test.js && git -C
+      externals/cgm-remote-monitor-official merge-base --is-ancestor
+      claude/post16b-mt-6-aaps-control-20261228 claude/post16b-mt-7-loop-push-20261228
+    proves: >
+      2026-12-28: the dev base 31137ec29 does not hold the test file (git exit 128); the branch passes.
+
+  - gate: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-8-signin-delay-20261228:tests/tenant-failed-auth-delay.test.js && git -C
+      externals/cgm-remote-monitor-official merge-base --is-ancestor
+      claude/post16b-mt-7-loop-push-20261228 claude/post16b-mt-8-signin-delay-20261228
+    cwd: .
+    control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      31137ec29:tests/tenant-failed-auth-delay.test.js
+    positive-control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-8-signin-delay-20261228:tests/tenant-failed-auth-delay.test.js && git -C
+      externals/cgm-remote-monitor-official merge-base --is-ancestor
+      claude/post16b-mt-7-loop-push-20261228 claude/post16b-mt-8-signin-delay-20261228
+    proves: >
+      2026-12-28: the dev base 31137ec29 does not hold the test file (git exit 128); the branch passes.
+
+  - gate: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-9-alarm-push-20261228:tests/tenant-push.integration.test.js && git -C
+      externals/cgm-remote-monitor-official merge-base --is-ancestor
+      claude/post16b-mt-8-signin-delay-20261228 claude/post16b-mt-9-alarm-push-20261228
+    cwd: .
+    control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      31137ec29:tests/tenant-push.integration.test.js
+    positive-control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-9-alarm-push-20261228:tests/tenant-push.integration.test.js && git -C
+      externals/cgm-remote-monitor-official merge-base --is-ancestor
+      claude/post16b-mt-8-signin-delay-20261228 claude/post16b-mt-9-alarm-push-20261228
+    proves: >
+      2026-12-28: the dev base 31137ec29 does not hold the test file (git exit 128); the branch passes.
+
+  - gate: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-10-treatments-20261228:tests/tenant-treatment-parity.integration.test.js && git
+      -C externals/cgm-remote-monitor-official merge-base --is-ancestor
+      claude/post16b-mt-9-alarm-push-20261228 claude/post16b-mt-10-treatments-20261228
+    cwd: .
+    control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      31137ec29:tests/tenant-treatment-parity.integration.test.js
+    positive-control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-10-treatments-20261228:tests/tenant-treatment-parity.integration.test.js && git
+      -C externals/cgm-remote-monitor-official merge-base --is-ancestor
+      claude/post16b-mt-9-alarm-push-20261228 claude/post16b-mt-10-treatments-20261228
+    proves: >
+      2026-12-28: the dev base 31137ec29 does not hold the test file (git exit 128); the branch passes.
+
+  - gate: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-11-way-back-20261228:tests/legacy-move-return.integration.test.js && git -C
+      externals/cgm-remote-monitor-official merge-base --is-ancestor
+      claude/post16b-mt-10-treatments-20261228 claude/post16b-mt-11-way-back-20261228
+    cwd: .
+    control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      31137ec29:tests/legacy-move-return.integration.test.js
+    positive-control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-11-way-back-20261228:tests/legacy-move-return.integration.test.js && git -C
+      externals/cgm-remote-monitor-official merge-base --is-ancestor
+      claude/post16b-mt-10-treatments-20261228 claude/post16b-mt-11-way-back-20261228
+    proves: >
+      2026-12-28: the dev base 31137ec29 does not hold the test file (git exit 128); the branch passes.
+
+  - gate: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-12-vendor-polling-20261228:tests/tenant-connector-parallel.test.js && git -C
+      externals/cgm-remote-monitor-official merge-base --is-ancestor
+      claude/post16b-mt-11-way-back-20261228 claude/post16b-mt-12-vendor-polling-20261228
+    cwd: .
+    control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      31137ec29:tests/tenant-connector-parallel.test.js
+    positive-control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-12-vendor-polling-20261228:tests/tenant-connector-parallel.test.js && git -C
+      externals/cgm-remote-monitor-official merge-base --is-ancestor
+      claude/post16b-mt-11-way-back-20261228 claude/post16b-mt-12-vendor-polling-20261228
+    proves: >
+      2026-12-28: the dev base 31137ec29 does not hold the test file (git exit 128); the branch passes.
+
+  - gate: >-
+      test "$(git -C externals/cgm-remote-monitor-official rev-parse
+      claude/post16b-mt-13-followed-site-20261228^{tree})" = e8dfc167890db4c93a7c2fd1b6ede24731d92649
+    cwd: .
+    control: >-
+      test "$(git -C externals/cgm-remote-monitor-official rev-parse 31137ec29^{tree})" =
+      e8dfc167890db4c93a7c2fd1b6ede24731d92649
+    positive-control: >-
+      test "$(git -C externals/cgm-remote-monitor-official rev-parse
+      claude/post16b-mt-13-followed-site-20261228^{tree})" = e8dfc167890db4c93a7c2fd1b6ede24731d92649
+    proves: >
+      2026-12-28: the dev base 31137ec29 has another tree (exit 1); the branch passes.
+
+  - gate: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-13-followed-site-20261228:tests/tenant-follow-readings-first.integration.test.js
+      && git -C externals/cgm-remote-monitor-official merge-base --is-ancestor
+      claude/post16b-mt-12-vendor-polling-20261228 claude/post16b-mt-13-followed-site-20261228
+    cwd: .
+    control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      31137ec29:tests/tenant-follow-readings-first.integration.test.js
+    positive-control: >-
+      git -C externals/cgm-remote-monitor-official cat-file -e
+      claude/post16b-mt-13-followed-site-20261228:tests/tenant-follow-readings-first.integration.test.js
+      && git -C externals/cgm-remote-monitor-official merge-base --is-ancestor
+      claude/post16b-mt-12-vendor-polling-20261228 claude/post16b-mt-13-followed-site-20261228
+    proves: >
+      2026-12-28: the dev base 31137ec29 does not hold the test file (git exit 128); the branch passes.

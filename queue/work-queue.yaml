@@ -31026,3 +31026,611 @@ items:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
       2026-12-27: filed from the multitenant push review; compared with 15.0.9 at module level, new since 15.0.9. Recommended for 16.0.0 as a one-number change, not ruled.
+
+  - id: MTP16B-01
+    title: "post-16.0.0 multitenant PR 1 of 13 - a lost PostgreSQL connection no longer ends a role"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: claude/post16b-mt-1-connection-loss-20261228
+    base: official/dev@31137ec29
+    worktree: null
+    state: blocked
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      Head 78f869a7f. Lines added/removed: product +48/-12, tests +457, documents +12/-1.
+    review: maintainer
+    operator_visible: >
+      A multitenant site keeps running when its database restarts or a connection drops. The part that
+      works out alarms still restarts itself, and no alarms are worked out until it is back.
+    semver: patch
+    semver_reason: >
+      Multitenant roles are beta; a parity fix.
+    register: [BF-325]
+    gates:
+      - run: >
+          git -C externals/cgm-remote-monitor-official cat-file -e
+          claude/post16b-mt-1-connection-loss-20261228:tests/postgres-connection-loss.integration.test.js
+          && git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 31137ec29
+          claude/post16b-mt-1-connection-loss-20261228
+        kind: static
+        describe: >
+          the local branch holds tests/postgres-connection-loss.integration.test.js and contains the dev
+          base it was cut from. A presence and stacking check only; it runs no test.
+      - no-gate: >
+          NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need
+          PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later
+          commits change only tests and documents.
+    blocks_on: [RT-16-RELEASE]
+    evidence:
+      - docs/30-design/tenancy/parity-after-16.md
+    notes: >
+      2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull
+      request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
+      merge commits. Status of the work is fixed (on a branch).
+
+  - id: MTP16B-02
+    title: "post-16.0.0 multitenant PR 2 of 13 - the login check of Loop, LoopCaregiver and xDrip4iOS works"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: claude/post16b-mt-2-login-check-20261228
+    base: claude/post16b-mt-1-connection-loss-20261228
+    worktree: null
+    state: blocked
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      Head ce8273246. Lines added/removed: product +54/-5, tests +241/-3.
+    review: maintainer
+    operator_visible: >
+      The login test in these apps gives the same answer on a multitenant site as on a single site, and
+      features that do nothing there are no longer shown as turned on.
+    semver: patch
+    semver_reason: >
+      Multitenant roles are beta; a parity fix.
+    register: []
+    gates:
+      - run: >
+          git -C externals/cgm-remote-monitor-official cat-file -e
+          claude/post16b-mt-2-login-check-20261228:tests/tenant-login-check.integration.test.js && git
+          -C externals/cgm-remote-monitor-official merge-base --is-ancestor
+          claude/post16b-mt-1-connection-loss-20261228 claude/post16b-mt-2-login-check-20261228
+        kind: static
+        describe: >
+          the local branch holds tests/tenant-login-check.integration.test.js and contains the branch
+          below it. A presence and stacking check only; it runs no test.
+      - no-gate: >
+          NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need
+          PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later
+          commits change only tests and documents.
+      - no-gate: >
+          The apps themselves were not run.
+    blocks_on: [MTP16B-01]
+    evidence:
+      - docs/30-design/tenancy/parity-after-16.md
+    notes: >
+      2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull
+      request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
+      merge commits. Status of the work is fixed (on a branch).
+
+  - id: MTP16B-03
+    title: "post-16.0.0 multitenant PR 3 of 13 - alarms use a tenant's own HEARTBEAT, LANGUAGE and thresholds"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: claude/post16b-mt-3-alarm-settings-20261228
+    base: claude/post16b-mt-2-login-check-20261228
+    worktree: null
+    state: blocked
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      Head 4990db5f6. Lines added/removed: product +205/-45, tests +631/-9, documents +64.
+    review: maintainer
+    operator_visible: >
+      Alarms repeat at the site's own interval and use its language. A mistyped glucose threshold is
+      replaced by the default, so alarms can start that were silent before, and the default may not be
+      what the person chose: the setting should be corrected.
+    semver: patch
+    semver_reason: >
+      Multitenant roles are beta; a parity fix.
+    register: [BF-326, BF-327, BF-328]
+    gates:
+      - run: >
+          git -C externals/cgm-remote-monitor-official cat-file -e
+          claude/post16b-mt-3-alarm-settings-20261228:tests/tenant-alarm-thresholds.test.js && git -C
+          externals/cgm-remote-monitor-official merge-base --is-ancestor
+          claude/post16b-mt-2-login-check-20261228 claude/post16b-mt-3-alarm-settings-20261228
+        kind: static
+        describe: >
+          the local branch holds tests/tenant-alarm-thresholds.test.js and contains the branch below it.
+          A presence and stacking check only; it runs no test.
+      - no-gate: >
+          NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need
+          PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later
+          commits change only tests and documents.
+    blocks_on: [MTP16B-02]
+    evidence:
+      - docs/30-design/tenancy/parity-after-16.md
+    notes: >
+      2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull
+      request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
+      merge commits. Status of the work is fixed (on a branch).
+
+  - id: MTP16B-04
+    title: "post-16.0.0 multitenant PR 4 of 13 - built-in roles and what visitors see, as on a single site"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: claude/post16b-mt-4-roles-visitors-20261228
+    base: claude/post16b-mt-3-alarm-settings-20261228
+    worktree: null
+    state: blocked
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      Head 32c146485. Lines added/removed: product +359/-88, tests +998/-8, documents +71/-5.
+    review: maintainer
+    operator_visible: >
+      The built-in roles can be used. A readable or status-only role that a site had narrowed starts to
+      apply to visitors, who can then see less and get fewer alarms; give them a token first.
+    semver: patch
+    semver_reason: >
+      Multitenant roles are beta; a parity fix.
+    register: [BF-329]
+    gates:
+      - run: >
+          git -C externals/cgm-remote-monitor-official cat-file -e
+          claude/post16b-mt-4-roles-visitors-20261228:tests/tenant-default-roles.integration.test.js &&
+          git -C externals/cgm-remote-monitor-official merge-base --is-ancestor
+          claude/post16b-mt-3-alarm-settings-20261228 claude/post16b-mt-4-roles-visitors-20261228
+        kind: static
+        describe: >
+          the local branch holds tests/tenant-default-roles.integration.test.js and contains the branch
+          below it. A presence and stacking check only; it runs no test.
+      - no-gate: >
+          NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need
+          PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later
+          commits change only tests and documents.
+    blocks_on: [MTP16B-03]
+    evidence:
+      - docs/30-design/tenancy/parity-after-16.md
+    notes: >
+      2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull
+      request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
+      merge commits. Status of the work is fixed (on a branch).
+
+  - id: MTP16B-05
+    title: "post-16.0.0 multitenant PR 5 of 13 - API v3 asks for a token, as on a single site"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: claude/post16b-mt-5-v3-tokens-20261228
+    base: claude/post16b-mt-4-roles-visitors-20261228
+    worktree: null
+    state: blocked
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      Head b958afb96. Lines added/removed: product +61/-14, tests +488/-139, documents +16/-4.
+    review: maintainer
+    operator_visible: >
+      Scripts that read API v3 with the API secret or without signing in have to use a token. Apps that
+      sign in as on a single site notice nothing.
+    semver: patch
+    semver_reason: >
+      Multitenant roles are beta; a parity fix.
+    register: []
+    gates:
+      - run: >
+          git -C externals/cgm-remote-monitor-official cat-file -e
+          claude/post16b-mt-5-v3-tokens-20261228:tests/tenant-v3-token.integration.test.js && git -C
+          externals/cgm-remote-monitor-official merge-base --is-ancestor
+          claude/post16b-mt-4-roles-visitors-20261228 claude/post16b-mt-5-v3-tokens-20261228
+        kind: static
+        describe: >
+          the local branch holds tests/tenant-v3-token.integration.test.js and contains the branch below
+          it. A presence and stacking check only; it runs no test.
+      - no-gate: >
+          NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need
+          PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later
+          commits change only tests and documents.
+      - no-gate: >
+          Apps on a phone were not run.
+    blocks_on: [MTP16B-04]
+    evidence:
+      - docs/30-design/tenancy/parity-after-16.md
+    notes: >
+      2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull
+      request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
+      merge commits. Status of the work is fixed (on a branch).
+
+  - id: MTP16B-06
+    title: "post-16.0.0 multitenant PR 6 of 13 - AndroidAPS 4 remote control reaches both phones"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: claude/post16b-mt-6-aaps-control-20261228
+    base: claude/post16b-mt-5-v3-tokens-20261228
+    worktree: null
+    state: blocked
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      Head cc7fb97e0. Lines added/removed: product +355/-55, tests +733/-2, documents +28/-4.
+    review: maintainer
+    operator_visible: >
+      AndroidAPS remote control works on a multitenant site. A command sent during a restart can go
+      unconfirmed: check the phone that runs the loop before sending it again.
+    semver: patch
+    semver_reason: >
+      Multitenant roles are beta; a parity fix.
+    register: [BF-330, BF-331, BF-332, BF-333]
+    gates:
+      - run: >
+          git -C externals/cgm-remote-monitor-official cat-file -e
+          claude/post16b-mt-6-aaps-control-20261228:tests/aaps-client-control.integration.test.js && git
+          -C externals/cgm-remote-monitor-official merge-base --is-ancestor
+          claude/post16b-mt-5-v3-tokens-20261228 claude/post16b-mt-6-aaps-control-20261228
+        kind: static
+        describe: >
+          the local branch holds tests/aaps-client-control.integration.test.js and contains the branch
+          below it. A presence and stacking check only; it runs no test.
+      - no-gate: >
+          NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need
+          PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later
+          commits change only tests and documents.
+      - no-gate: >
+          No AndroidAPS binary was run.
+    blocks_on: [MTP16B-05]
+    evidence:
+      - docs/30-design/tenancy/parity-after-16.md
+    notes: >
+      2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull
+      request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
+      merge commits. Status of the work is fixed (on a branch).
+
+  - id: MTP16B-07
+    title: "post-16.0.0 multitenant PR 7 of 13 - Loop remote commands with each tenant's own Apple key"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: claude/post16b-mt-7-loop-push-20261228
+    base: claude/post16b-mt-6-aaps-control-20261228
+    worktree: null
+    state: blocked
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      Head 1b06a3e25. Lines added/removed: product +194/-13, tests +640/-3, documents +29/-3.
+    review: maintainer
+    operator_visible: >
+      Loop remote commands, including remote carbs and bolus, reach the phone. A command is sent once;
+      when it is not known whether it arrived, check Loop before sending another.
+    semver: minor
+    semver_reason: >
+      Multitenant roles are beta; adds behaviour a tenant did not have.
+    register: []
+    gates:
+      - run: >
+          git -C externals/cgm-remote-monitor-official cat-file -e
+          claude/post16b-mt-7-loop-push-20261228:tests/tenant-loop-push.integration.test.js && git -C
+          externals/cgm-remote-monitor-official merge-base --is-ancestor
+          claude/post16b-mt-6-aaps-control-20261228 claude/post16b-mt-7-loop-push-20261228
+        kind: static
+        describe: >
+          the local branch holds tests/tenant-loop-push.integration.test.js and contains the branch
+          below it. A presence and stacking check only; it runs no test.
+      - no-gate: >
+          NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need
+          PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later
+          commits change only tests and documents.
+      - no-gate: >
+          SAFETY (remote dosing). Nothing was sent to Apple or to a phone; a live check needs a person
+          and a test device.
+    blocks_on: [MTP16B-06, BFQ-311]
+    evidence:
+      - docs/30-design/tenancy/parity-after-16.md
+    notes: >
+      2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull
+      request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
+      merge commits. Status of the work is fixed (on a branch). The branch merges 9e0cbd9c7 (BFQ-311)
+      until that is in dev.
+
+  - id: MTP16B-08
+    title: "post-16.0.0 multitenant PR 8 of 13 - a wrong secret or token slows the next sign-in"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: claude/post16b-mt-8-signin-delay-20261228
+    base: claude/post16b-mt-7-loop-push-20261228
+    worktree: null
+    state: blocked
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      Head 842af2a25. Lines added/removed: product +596/-74, tests +1313/-23, documents +44/-1.
+    review: maintainer
+    operator_visible: >
+      After a wrong secret or token, the next sign-in from the same address to the same site waits, as
+      on a single site.
+    semver: patch
+    semver_reason: >
+      Multitenant roles are beta; a parity fix.
+    register: [BF-263]
+    gates:
+      - run: >
+          git -C externals/cgm-remote-monitor-official cat-file -e
+          claude/post16b-mt-8-signin-delay-20261228:tests/tenant-failed-auth-delay.test.js && git -C
+          externals/cgm-remote-monitor-official merge-base --is-ancestor
+          claude/post16b-mt-7-loop-push-20261228 claude/post16b-mt-8-signin-delay-20261228
+        kind: static
+        describe: >
+          the local branch holds tests/tenant-failed-auth-delay.test.js and contains the branch below
+          it. A presence and stacking check only; it runs no test.
+      - no-gate: >
+          NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need
+          PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later
+          commits change only tests and documents.
+      - no-gate: >
+          No real proxy and no several api processes were run.
+    blocks_on: [MTP16B-07]
+    evidence:
+      - docs/30-design/tenancy/parity-after-16.md
+    notes: >
+      2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull
+      request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
+      merge commits. Status of the work is fixed (on a branch).
+
+  - id: MTP16B-09
+    title: "post-16.0.0 multitenant PR 9 of 13 - alarms reach phones through Pushover and IFTTT"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: claude/post16b-mt-9-alarm-push-20261228
+    base: claude/post16b-mt-8-signin-delay-20261228
+    worktree: null
+    state: blocked
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      Head d46017c4c. Lines added/removed: product +1591/-182, tests +2767/-15, documents +199/-13.
+    review: maintainer
+    operator_visible: >
+      Multitenant sites send Pushover and IFTTT alarms. Push is an addition to the Nightscout page and
+      depends on the internet, the provider and the phone.
+    semver: minor
+    semver_reason: >
+      Multitenant roles are beta; adds behaviour a tenant did not have.
+    register: []
+    gates:
+      - run: >
+          git -C externals/cgm-remote-monitor-official cat-file -e
+          claude/post16b-mt-9-alarm-push-20261228:tests/tenant-push.integration.test.js && git -C
+          externals/cgm-remote-monitor-official merge-base --is-ancestor
+          claude/post16b-mt-8-signin-delay-20261228 claude/post16b-mt-9-alarm-push-20261228
+        kind: static
+        describe: >
+          the local branch holds tests/tenant-push.integration.test.js and contains the branch below it.
+          A presence and stacking check only; it runs no test.
+      - no-gate: >
+          NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need
+          PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later
+          commits change only tests and documents.
+      - no-gate: >
+          Fake Pushover and IFTTT only; a check with real accounts and phones is needed.
+    blocks_on: [MTP16B-08]
+    evidence:
+      - docs/30-design/tenancy/parity-after-16.md
+    notes: >
+      2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull
+      request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
+      merge commits. Status of the work is fixed (on a branch).
+
+  - id: MTP16B-10
+    title: "post-16.0.0 multitenant PR 10 of 13 - a followed treatment keeps its carbs, times and UTC offset"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: claude/post16b-mt-10-treatments-20261228
+    base: claude/post16b-mt-9-alarm-push-20261228
+    worktree: null
+    state: blocked
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      Head 0f1d3f7b0. Lines added/removed: product +66/-30, tests +322/-5.
+    review: maintainer
+    operator_visible: >
+      Meals with a pre-bolus time copied from a followed site keep their carbs. Records copied before
+      are not corrected by the upgrade.
+    semver: patch
+    semver_reason: >
+      Multitenant roles are beta; a parity fix.
+    register: [BF-334]
+    gates:
+      - run: >
+          git -C externals/cgm-remote-monitor-official cat-file -e
+          claude/post16b-mt-10-treatments-20261228:tests/tenant-treatment-parity.integration.test.js &&
+          git -C externals/cgm-remote-monitor-official merge-base --is-ancestor
+          claude/post16b-mt-9-alarm-push-20261228 claude/post16b-mt-10-treatments-20261228
+        kind: static
+        describe: >
+          the local branch holds tests/tenant-treatment-parity.integration.test.js and contains the
+          branch below it. A presence and stacking check only; it runs no test.
+      - no-gate: >
+          NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need
+          PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later
+          commits change only tests and documents.
+      - no-gate: >
+          The apps themselves were not run.
+    blocks_on: [MTP16B-09]
+    evidence:
+      - docs/30-design/tenancy/parity-after-16.md
+    notes: >
+      2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull
+      request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
+      merge commits. Status of the work is fixed (on a branch).
+
+  - id: MTP16B-11
+    title: "post-16.0.0 multitenant PR 11 of 13 - going back to the old site carries over what multitenant stored"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: claude/post16b-mt-11-way-back-20261228
+    base: claude/post16b-mt-10-treatments-20261228
+    worktree: null
+    state: blocked
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      Head a863f28e1. Lines added/removed: product +1303/-111, tests +2342/-40, documents +375/-27.
+    review: maintainer
+    operator_visible: >
+      A return to the old site is reported as complete only when it is. What could not be carried is
+      listed; check doses on the pump or in the app, because insulin and carbs on board can be wrong
+      until the list is settled.
+    semver: patch
+    semver_reason: >
+      Multitenant roles are beta; a parity fix.
+    register: [BF-335, BF-336, BF-337, BF-338, BF-339]
+    gates:
+      - run: >
+          git -C externals/cgm-remote-monitor-official cat-file -e
+          claude/post16b-mt-11-way-back-20261228:tests/legacy-move-return.integration.test.js && git -C
+          externals/cgm-remote-monitor-official merge-base --is-ancestor
+          claude/post16b-mt-10-treatments-20261228 claude/post16b-mt-11-way-back-20261228
+        kind: static
+        describe: >
+          the local branch holds tests/legacy-move-return.integration.test.js and contains the branch
+          below it. A presence and stacking check only; it runs no test.
+      - no-gate: >
+          NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need
+          PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later
+          commits change only tests and documents.
+      - no-gate: >
+          Not run: real apps, Kubernetes, 15.0.8, a site with years of history.
+    blocks_on: [MTP16B-10]
+    evidence:
+      - docs/30-design/tenancy/parity-after-16.md
+    notes: >
+      2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull
+      request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
+      merge commits. Status of the work is fixed (on a branch).
+
+  - id: MTP16B-12
+    title: "post-16.0.0 multitenant PR 12 of 13 - connector pool: parallel polls, vendor limits and outbound routes"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: claude/post16b-mt-12-vendor-polling-20261228
+    base: claude/post16b-mt-11-way-back-20261228
+    worktree: null
+    state: blocked
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      Head b26b3c459. Lines added/removed: product +1368/-200, tests +2534/-27, documents +613/-26; two
+      commits.
+    review: maintainer
+    operator_visible: >
+      One family's slow vendor no longer delays others. After a wrong vendor password new tries come at
+      growing intervals, and a Dexcom Share account stops after three refusals.
+    semver: minor
+    semver_reason: >
+      Multitenant roles are beta; adds behaviour a tenant did not have.
+    register: [BF-340, BF-341, BF-342, BF-343, BF-344]
+    gates:
+      - run: >
+          git -C externals/cgm-remote-monitor-official cat-file -e
+          claude/post16b-mt-12-vendor-polling-20261228:tests/tenant-connector-parallel.test.js && git -C
+          externals/cgm-remote-monitor-official merge-base --is-ancestor
+          claude/post16b-mt-11-way-back-20261228 claude/post16b-mt-12-vendor-polling-20261228
+        kind: static
+        describe: >
+          the local branch holds tests/tenant-connector-parallel.test.js and contains the branch below
+          it. A presence and stacking check only; it runs no test.
+      - no-gate: >
+          NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need
+          PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later
+          commits change only tests and documents.
+      - no-gate: >
+          No real vendor and no real proxy was used.
+    blocks_on: [MTP16B-11]
+    evidence:
+      - docs/30-design/tenancy/parity-after-16.md
+    notes: >
+      2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull
+      request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
+      merge commits. Status of the work is fixed (on a branch).
+
+  - id: MTP16B-13
+    title: "post-16.0.0 multitenant PR 13 of 13 - a followed site's readings come first, and late treatments arrive"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: claude/post16b-mt-13-followed-site-20261228
+    base: claude/post16b-mt-12-vendor-polling-20261228
+    worktree: null
+    state: blocked
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      Head 9789f40c8. Lines added/removed: product +377/-37, tests +814/-37, documents +68/-1.
+    review: maintainer
+    operator_visible: >
+      Glucose readings from a followed site no longer wait for other data. Treatments entered up to 24
+      hours late arrive; a treatment only deleted on the followed site stays, so insulin and carbs on
+      board can be too high until someone deletes it.
+    semver: patch
+    semver_reason: >
+      Multitenant roles are beta; a parity fix.
+    register: []
+    gates:
+      - run: >
+          git -C externals/cgm-remote-monitor-official cat-file -e
+          claude/post16b-mt-13-followed-site-20261228:tests/tenant-follow-readings-first.integration.test.js
+          && git -C externals/cgm-remote-monitor-official merge-base --is-ancestor
+          claude/post16b-mt-12-vendor-polling-20261228 claude/post16b-mt-13-followed-site-20261228
+        kind: static
+        describe: >
+          the local branch holds tests/tenant-follow-readings-first.integration.test.js and contains the
+          branch below it. A presence and stacking check only; it runs no test.
+      - run: >
+          test "$(git -C externals/cgm-remote-monitor-official rev-parse
+          claude/post16b-mt-13-followed-site-20261228^{tree})" =
+          e8dfc167890db4c93a7c2fd1b6ede24731d92649
+        kind: static
+        describe: >
+          the last branch of the stack has the tree of the join, f8f46b287.
+      - no-gate: >
+          NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need
+          PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later
+          commits change only tests and documents.
+      - no-gate: >
+          No real family's site and no Kubernetes.
+    blocks_on: [MTP16B-12]
+    evidence:
+      - docs/30-design/tenancy/parity-after-16.md
+    notes: >
+      2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull
+      request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
+      merge commits. Status of the work is fixed (on a branch).
+
+  - id: MTP16B-OPEN
+    title: "post-16.0.0 multitenant - open findings of the parity lanes"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: null
+    base: claude/mt-parity-join-20261227
+    worktree: null
+    state: not-started
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      Not yet defined; no branch.
+    review: maintainer
+    operator_visible: >
+      On a multitenant site: some live changes, deletions on a return to the old site, a second
+      connector pool and a changed push key still need care.
+    semver: patch
+    semver_reason: >
+      Defect fixes; none is designed yet.
+    register: [BF-332, BF-336, BF-345, BF-346, BF-347]
+    gates:
+      - no-gate: >
+          No branch. Each needs a test that fails first.
+    blocks_on: []
+    evidence:
+      - docs/30-design/tenancy/parity-after-16.md
+    notes: >
+      2026-12-28: the open parts of BF-332 and BF-336, and BF-345 to BF-347.

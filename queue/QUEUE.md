@@ -31,21 +31,21 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 
 | | count |
 |---|---|
-| items | 506 |
-| runnable gates | 504 |
-| explicit `no-gate:` markers | 480 |
+| items | 520 |
+| runnable gates | 518 |
+| explicit `no-gate:` markers | 504 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 480 of the 984 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 504 of the 1022 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 102 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-274, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273, BFQ-309, BFQ-313, BFQ-316, BFQ-317, BFQ-322, BFQ-323, BFQ-324, BFQ-320, BFQ-321, BFQ-319 |
+| `not-started` | 103 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-274, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273, BFQ-309, BFQ-313, BFQ-316, BFQ-317, BFQ-322, BFQ-323, BFQ-324, BFQ-320, BFQ-321, BFQ-319, MTP16B-OPEN |
 | `in-progress` | 26 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263, BFQ-276, BFQ-265, BFQ-266, BFQ-301, BFQ-288, BFQ-304, BFQ-305, BFQ-306, BFQ-310, BFQ-311, BFQ-312, BFQ-314, BFQ-315, BFQ-318 |
 | `gate-not-met` | 3 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR |
 | `ready-to-push` | 1 | WS-LAB |
-| `blocked` | 9 | T31-REM, T33-REM, A7A-GATE, ID-VALIDATE, ID-V1-LOOKUP, BFQ-52, BFQ-66, BFQ-154, BFQ-164 |
+| `blocked` | 22 | T31-REM, T33-REM, A7A-GATE, ID-VALIDATE, ID-V1-LOOKUP, BFQ-52, BFQ-66, BFQ-154, BFQ-164, MTP16B-01, MTP16B-02, MTP16B-03, MTP16B-04, MTP16B-05, MTP16B-06, MTP16B-07, MTP16B-08, MTP16B-09, MTP16B-10, MTP16B-11, MTP16B-12, MTP16B-13 |
 | `in-flight-upstream` | 4 | LOOP-UPSTREAM-CARB-EDIT, BFQ-298, BFQ-299, BFQ-303 |
 | `merged-upstream` | 115 | BFQ-177, RT-D3-SUITE, RT-REBASE, RT-TEST-TIERS, RT-CI-DIAGONAL, RT-CI-WEBKIT-REPORTS, RT-CI-FLAKES-8DBB60C2, RT-BOOT-INDEX-AWAIT, RT-CONNECT-TEARDOWN, RT-1, RT-2, RT-3, RT-5, ID-SIMPLE-MATCH, BFQ-09, WRITE-CONTRACT, ARCH-8854, WC-STEP-PATCH, ID-FIRST-MATCH, BFQ-72, BFQ-46, BFQ-92, BFQ-93, BFQ-158, RT-CONNECT-PIN-CUTS, RT-NODE-FLOOR-TESTED, BFQ-137, BFQ-145, RT-PR-8730, BFQ-152, BFQ-156, BFQ-157, BFQ-159, BFQ-160, BFQ-161, BFQ-163, BFQ-165, BFQ-166, BFQ-167, BFQ-169, BFQ-170, BFQ-172, BFQ-173, BFQ-174, BFQ-176, BFQ-179, BFQ-180, BFQ-182, BFQ-183, BFQ-185, BFQ-186, BFQ-190, BFQ-191, BFQ-201, BFQ-202, BFQ-203, BFQ-204, BFQ-205, BFQ-206, BFQ-207, BFQ-209, BFQ-211, BFQ-213, BFQ-214, BFQ-217, BFQ-223, BFQ-224, BFQ-225, BFQ-226, BFQ-219, BFQ-220, BFQ-221, BFQ-222, BFQ-192, BFQ-193, BFQ-194, BFQ-200, BFQ-195, MOD-WRITE-VALIDATION, ST-FILTER-READS, ST-WRITES, ST-COUNT-ONEPATH, PLAT-ENTRY, PLAT-SERVE, DEV-LINT-OVERLAY-REGEX, UI-DRAWER-RESIZE, UI-STALE-SECRET-HASH, BFQ-227, RT-CI-FIXTURES-8896, BFQ-241, BFQ-242, BFQ-243, BFQ-244, BFQ-245, BFQ-246, BFQ-248, BFQ-247, ADV-SOCKET-READONLY, ADV-STATUS-SECRETS, ADV-SOCKET-AUTHORITY, ADV-DDATA-SCOPE, ADV-PUSHOVER-LOGS, BFQ-258, BFQ-259, BFQ-260, BFQ-261, BFQ-262, PR-MT-DELIVERY, BFQ-275, BFQ-285, BFQ-286, BFQ-289, BFQ-296, BFQ-291, BFQ-300 |
 | `released` | 93 | P0-A, P0-B, P0-C, P0-J, P0-C-REMEDIATE, P0-D, P0-E, P0-F, P0-G, P0-H, P0-I, P0-K, P0-CONNECT-ROLE, BFQ-91, P0-PIN, P0-LOCK, P0-PUBLISH, P0-T01, RT-COUNT0, RT-MONGO-FLOOR, RT-COUNT-COMPAT, RT-TRUST-ONE-SOURCE, RT-LOOP-REMOTE-ADDRESS, RT-0, RT-4, BFQ-10, BFQ-04, BFQ-69, BFQ-40, BFQ-87, BFQ-47, BFQ-90, BFQ-94, FU-RESIDUALS, ADV-RETRO, ADV-ALARM, BF2-AUTH, BF2-BACKPORT, BF2-OPS, BFQ-103, BFQ-106, BFQ-107, BFQ-108, BFQ-97, BFQ-98, BFQ-99, BFQ-100, BFQ-101, BFQ-102, BFQ-109, BFQ-110, BFQ-111, BFQ-112, BFQ-113, BFQ-115, BFQ-116, BFQ-117, BFQ-114, RT-PR-8419, RT-PR-8530, BFQ-118, BFQ-119, BFQ-120, BFQ-121, BFQ-122, BFQ-123, BFQ-124, BFQ-125, BFQ-126, BFQ-127, BFQ-128, BFQ-136, BFQ-80, BFQ-147, RT-PR-8778, RT-PR-8788, RT-PR-8790, BFQ-151, BFQ-73, BFQ-153, BFQ-155, BFQ-CONFIG-DOCS, BFQ-162, BFQ-168, RT-PR-8815, RT-PR-8781, BFQ-134, BFQ-129, BFQ-130, BFQ-131, BFQ-133, BFQ-142, BFQ-146 |
@@ -10158,7 +10158,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 ## Multitenancy programme
 
-`parcel: tenancy` &mdash; 152 items
+`parcel: tenancy` &mdash; 166 items
 
 T3.0 and the DONE-EXCEPT remainders it amends, T4.3, T4.4, the four open §7a
 alarm-readiness items, and the seam branch refresh.
@@ -10317,6 +10317,20 @@ alarm-readiness items, and the seam branch refresh.
 | `BFQ-272` | BF-272 - TRUST_PROXY=true and hop counts are accepted in a multitenant role | `not-started` | `-` | n/a | 0 run + 1 no-gate |
 | `BFQ-273` | BF-273 - multitenant hardening notes, low and informational (status limit key, realtime bounds, boot-error logging, role check, schema notes) | `not-started` | `-` | n/a | 0 run + 1 no-gate |
 | `BFQ-289` | BF-289, BF-290 and the BF-269 listener bind - multitenant admin plane parity (beta) | `merged-upstream` | `sec16-release-blockers` | patch | 1 run |
+| `MTP16B-01` | post-16.0.0 multitenant PR 1 of 13 - a lost PostgreSQL connection no longer ends a role | `blocked` | `claude/post16b-mt-1-connection-loss-20261228` | patch | 1 run + 1 no-gate |
+| `MTP16B-02` | post-16.0.0 multitenant PR 2 of 13 - the login check of Loop, LoopCaregiver and xDrip4iOS works | `blocked` | `claude/post16b-mt-2-login-check-20261228` | patch | 1 run + 2 no-gate |
+| `MTP16B-03` | post-16.0.0 multitenant PR 3 of 13 - alarms use a tenant's own HEARTBEAT, LANGUAGE and thresholds | `blocked` | `claude/post16b-mt-3-alarm-settings-20261228` | patch | 1 run + 1 no-gate |
+| `MTP16B-04` | post-16.0.0 multitenant PR 4 of 13 - built-in roles and what visitors see, as on a single site | `blocked` | `claude/post16b-mt-4-roles-visitors-20261228` | patch | 1 run + 1 no-gate |
+| `MTP16B-05` | post-16.0.0 multitenant PR 5 of 13 - API v3 asks for a token, as on a single site | `blocked` | `claude/post16b-mt-5-v3-tokens-20261228` | patch | 1 run + 2 no-gate |
+| `MTP16B-06` | post-16.0.0 multitenant PR 6 of 13 - AndroidAPS 4 remote control reaches both phones | `blocked` | `claude/post16b-mt-6-aaps-control-20261228` | patch | 1 run + 2 no-gate |
+| `MTP16B-07` | post-16.0.0 multitenant PR 7 of 13 - Loop remote commands with each tenant's own Apple key | `blocked` | `claude/post16b-mt-7-loop-push-20261228` | minor | 1 run + 2 no-gate |
+| `MTP16B-08` | post-16.0.0 multitenant PR 8 of 13 - a wrong secret or token slows the next sign-in | `blocked` | `claude/post16b-mt-8-signin-delay-20261228` | patch | 1 run + 2 no-gate |
+| `MTP16B-09` | post-16.0.0 multitenant PR 9 of 13 - alarms reach phones through Pushover and IFTTT | `blocked` | `claude/post16b-mt-9-alarm-push-20261228` | minor | 1 run + 2 no-gate |
+| `MTP16B-10` | post-16.0.0 multitenant PR 10 of 13 - a followed treatment keeps its carbs, times and UTC offset | `blocked` | `claude/post16b-mt-10-treatments-20261228` | patch | 1 run + 2 no-gate |
+| `MTP16B-11` | post-16.0.0 multitenant PR 11 of 13 - going back to the old site carries over what multitenant stored | `blocked` | `claude/post16b-mt-11-way-back-20261228` | patch | 1 run + 2 no-gate |
+| `MTP16B-12` | post-16.0.0 multitenant PR 12 of 13 - connector pool: parallel polls, vendor limits and outbound routes | `blocked` | `claude/post16b-mt-12-vendor-polling-20261228` | minor | 1 run + 2 no-gate |
+| `MTP16B-13` | post-16.0.0 multitenant PR 13 of 13 - a followed site's readings come first, and late treatments arrive | `blocked` | `claude/post16b-mt-13-followed-site-20261228` | patch | 2 run + 2 no-gate |
+| `MTP16B-OPEN` | post-16.0.0 multitenant - open findings of the parity lanes | `not-started` | `-` | patch | 0 run + 1 no-gate |
 
 ### `ST-PG` &mdash; Current-dev PostgreSQL entries adapter and real RLS proof
 
@@ -15064,6 +15078,472 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
 **Notes.** 2026-12-26: merged to dev with #9027 (merge 31137ec29, tree equal to the tested head 8f05f3232); not released. 2026-12-22: the lane branch is superseded by the single PR #9027 (branch sec16-release-blockers, head e41ee107c, one commit per defect, open, CI green on its head). BF-289, BF-290 and the BF-269 bind warning (not a refusal) are in it. BF-269 remains open for the listener credential. 2026-12-21: filed from the RC 16.0.0 security triage, read-derived. Also carries the BF-269 wildcard-bind refusal (N1). Local branch, not pushed.
+
+### `MTP16B-01` &mdash; post-16.0.0 multitenant PR 1 of 13 - a lost PostgreSQL connection no longer ends a role
+
+| | |
+|---|---|
+| state (claimed) | `blocked` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/post16b-mt-1-connection-loss-20261228` |
+| base | `official/dev@31137ec29` |
+| worktree | `-` |
+| semver | `patch` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| register | `BF-325` |
+| blocks on | `RT-16-RELEASE` |
+
+**Blast radius.** Head 78f869a7f. Lines added/removed: product +48/-12, tests +457, documents +12/-1.
+
+**What an operator sees.** A multitenant site keeps running when its database restarts or a connection drops. The part that works out alarms still restarts itself, and no alarms are worked out until it is back.
+
+**Why `patch`.** Multitenant roles are beta; a parity fix.
+
+**Gates.**
+
+- `[static]` `git -C externals/cgm-remote-monitor-official cat-file -e claude/post16b-mt-1-connection-loss-20261228:tests/postgres-connection-loss.integration.test.js && git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 31137ec29 claude/post16b-mt-1-connection-loss-20261228`
+  - the local branch holds tests/postgres-connection-loss.integration.test.js and contains the dev base it was cut from. A presence and stacking check only; it runs no test.
+- **NO GATE** &mdash; NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later commits change only tests and documents.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/parity-after-16.md`
+
+**Notes.** 2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with merge commits. Status of the work is fixed (on a branch).
+
+### `MTP16B-02` &mdash; post-16.0.0 multitenant PR 2 of 13 - the login check of Loop, LoopCaregiver and xDrip4iOS works
+
+| | |
+|---|---|
+| state (claimed) | `blocked` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/post16b-mt-2-login-check-20261228` |
+| base | `claude/post16b-mt-1-connection-loss-20261228` |
+| worktree | `-` |
+| semver | `patch` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| blocks on | `MTP16B-01` |
+
+**Blast radius.** Head ce8273246. Lines added/removed: product +54/-5, tests +241/-3.
+
+**What an operator sees.** The login test in these apps gives the same answer on a multitenant site as on a single site, and features that do nothing there are no longer shown as turned on.
+
+**Why `patch`.** Multitenant roles are beta; a parity fix.
+
+**Gates.**
+
+- `[static]` `git -C externals/cgm-remote-monitor-official cat-file -e claude/post16b-mt-2-login-check-20261228:tests/tenant-login-check.integration.test.js && git -C externals/cgm-remote-monitor-official merge-base --is-ancestor claude/post16b-mt-1-connection-loss-20261228 claude/post16b-mt-2-login-check-20261228`
+  - the local branch holds tests/tenant-login-check.integration.test.js and contains the branch below it. A presence and stacking check only; it runs no test.
+- **NO GATE** &mdash; NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later commits change only tests and documents.
+- **NO GATE** &mdash; The apps themselves were not run.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/parity-after-16.md`
+
+**Notes.** 2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with merge commits. Status of the work is fixed (on a branch).
+
+### `MTP16B-03` &mdash; post-16.0.0 multitenant PR 3 of 13 - alarms use a tenant's own HEARTBEAT, LANGUAGE and thresholds
+
+| | |
+|---|---|
+| state (claimed) | `blocked` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/post16b-mt-3-alarm-settings-20261228` |
+| base | `claude/post16b-mt-2-login-check-20261228` |
+| worktree | `-` |
+| semver | `patch` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| register | `BF-326`, `BF-327`, `BF-328` |
+| blocks on | `MTP16B-02` |
+
+**Blast radius.** Head 4990db5f6. Lines added/removed: product +205/-45, tests +631/-9, documents +64.
+
+**What an operator sees.** Alarms repeat at the site's own interval and use its language. A mistyped glucose threshold is replaced by the default, so alarms can start that were silent before, and the default may not be what the person chose: the setting should be corrected.
+
+**Why `patch`.** Multitenant roles are beta; a parity fix.
+
+**Gates.**
+
+- `[static]` `git -C externals/cgm-remote-monitor-official cat-file -e claude/post16b-mt-3-alarm-settings-20261228:tests/tenant-alarm-thresholds.test.js && git -C externals/cgm-remote-monitor-official merge-base --is-ancestor claude/post16b-mt-2-login-check-20261228 claude/post16b-mt-3-alarm-settings-20261228`
+  - the local branch holds tests/tenant-alarm-thresholds.test.js and contains the branch below it. A presence and stacking check only; it runs no test.
+- **NO GATE** &mdash; NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later commits change only tests and documents.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/parity-after-16.md`
+
+**Notes.** 2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with merge commits. Status of the work is fixed (on a branch).
+
+### `MTP16B-04` &mdash; post-16.0.0 multitenant PR 4 of 13 - built-in roles and what visitors see, as on a single site
+
+| | |
+|---|---|
+| state (claimed) | `blocked` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/post16b-mt-4-roles-visitors-20261228` |
+| base | `claude/post16b-mt-3-alarm-settings-20261228` |
+| worktree | `-` |
+| semver | `patch` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| register | `BF-329` |
+| blocks on | `MTP16B-03` |
+
+**Blast radius.** Head 32c146485. Lines added/removed: product +359/-88, tests +998/-8, documents +71/-5.
+
+**What an operator sees.** The built-in roles can be used. A readable or status-only role that a site had narrowed starts to apply to visitors, who can then see less and get fewer alarms; give them a token first.
+
+**Why `patch`.** Multitenant roles are beta; a parity fix.
+
+**Gates.**
+
+- `[static]` `git -C externals/cgm-remote-monitor-official cat-file -e claude/post16b-mt-4-roles-visitors-20261228:tests/tenant-default-roles.integration.test.js && git -C externals/cgm-remote-monitor-official merge-base --is-ancestor claude/post16b-mt-3-alarm-settings-20261228 claude/post16b-mt-4-roles-visitors-20261228`
+  - the local branch holds tests/tenant-default-roles.integration.test.js and contains the branch below it. A presence and stacking check only; it runs no test.
+- **NO GATE** &mdash; NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later commits change only tests and documents.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/parity-after-16.md`
+
+**Notes.** 2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with merge commits. Status of the work is fixed (on a branch).
+
+### `MTP16B-05` &mdash; post-16.0.0 multitenant PR 5 of 13 - API v3 asks for a token, as on a single site
+
+| | |
+|---|---|
+| state (claimed) | `blocked` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/post16b-mt-5-v3-tokens-20261228` |
+| base | `claude/post16b-mt-4-roles-visitors-20261228` |
+| worktree | `-` |
+| semver | `patch` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| blocks on | `MTP16B-04` |
+
+**Blast radius.** Head b958afb96. Lines added/removed: product +61/-14, tests +488/-139, documents +16/-4.
+
+**What an operator sees.** Scripts that read API v3 with the API secret or without signing in have to use a token. Apps that sign in as on a single site notice nothing.
+
+**Why `patch`.** Multitenant roles are beta; a parity fix.
+
+**Gates.**
+
+- `[static]` `git -C externals/cgm-remote-monitor-official cat-file -e claude/post16b-mt-5-v3-tokens-20261228:tests/tenant-v3-token.integration.test.js && git -C externals/cgm-remote-monitor-official merge-base --is-ancestor claude/post16b-mt-4-roles-visitors-20261228 claude/post16b-mt-5-v3-tokens-20261228`
+  - the local branch holds tests/tenant-v3-token.integration.test.js and contains the branch below it. A presence and stacking check only; it runs no test.
+- **NO GATE** &mdash; NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later commits change only tests and documents.
+- **NO GATE** &mdash; Apps on a phone were not run.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/parity-after-16.md`
+
+**Notes.** 2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with merge commits. Status of the work is fixed (on a branch).
+
+### `MTP16B-06` &mdash; post-16.0.0 multitenant PR 6 of 13 - AndroidAPS 4 remote control reaches both phones
+
+| | |
+|---|---|
+| state (claimed) | `blocked` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/post16b-mt-6-aaps-control-20261228` |
+| base | `claude/post16b-mt-5-v3-tokens-20261228` |
+| worktree | `-` |
+| semver | `patch` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| register | `BF-330`, `BF-331`, `BF-332`, `BF-333` |
+| blocks on | `MTP16B-05` |
+
+**Blast radius.** Head cc7fb97e0. Lines added/removed: product +355/-55, tests +733/-2, documents +28/-4.
+
+**What an operator sees.** AndroidAPS remote control works on a multitenant site. A command sent during a restart can go unconfirmed: check the phone that runs the loop before sending it again.
+
+**Why `patch`.** Multitenant roles are beta; a parity fix.
+
+**Gates.**
+
+- `[static]` `git -C externals/cgm-remote-monitor-official cat-file -e claude/post16b-mt-6-aaps-control-20261228:tests/aaps-client-control.integration.test.js && git -C externals/cgm-remote-monitor-official merge-base --is-ancestor claude/post16b-mt-5-v3-tokens-20261228 claude/post16b-mt-6-aaps-control-20261228`
+  - the local branch holds tests/aaps-client-control.integration.test.js and contains the branch below it. A presence and stacking check only; it runs no test.
+- **NO GATE** &mdash; NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later commits change only tests and documents.
+- **NO GATE** &mdash; No AndroidAPS binary was run.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/parity-after-16.md`
+
+**Notes.** 2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with merge commits. Status of the work is fixed (on a branch).
+
+### `MTP16B-07` &mdash; post-16.0.0 multitenant PR 7 of 13 - Loop remote commands with each tenant's own Apple key
+
+| | |
+|---|---|
+| state (claimed) | `blocked` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/post16b-mt-7-loop-push-20261228` |
+| base | `claude/post16b-mt-6-aaps-control-20261228` |
+| worktree | `-` |
+| semver | `minor` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| blocks on | `MTP16B-06`, `BFQ-311` |
+
+**Blast radius.** Head 1b06a3e25. Lines added/removed: product +194/-13, tests +640/-3, documents +29/-3.
+
+**What an operator sees.** Loop remote commands, including remote carbs and bolus, reach the phone. A command is sent once; when it is not known whether it arrived, check Loop before sending another.
+
+**Why `minor`.** Multitenant roles are beta; adds behaviour a tenant did not have.
+
+**Gates.**
+
+- `[static]` `git -C externals/cgm-remote-monitor-official cat-file -e claude/post16b-mt-7-loop-push-20261228:tests/tenant-loop-push.integration.test.js && git -C externals/cgm-remote-monitor-official merge-base --is-ancestor claude/post16b-mt-6-aaps-control-20261228 claude/post16b-mt-7-loop-push-20261228`
+  - the local branch holds tests/tenant-loop-push.integration.test.js and contains the branch below it. A presence and stacking check only; it runs no test.
+- **NO GATE** &mdash; NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later commits change only tests and documents.
+- **NO GATE** &mdash; SAFETY (remote dosing). Nothing was sent to Apple or to a phone; a live check needs a person and a test device.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/parity-after-16.md`
+
+**Notes.** 2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with merge commits. Status of the work is fixed (on a branch). The branch merges 9e0cbd9c7 (BFQ-311) until that is in dev.
+
+### `MTP16B-08` &mdash; post-16.0.0 multitenant PR 8 of 13 - a wrong secret or token slows the next sign-in
+
+| | |
+|---|---|
+| state (claimed) | `blocked` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/post16b-mt-8-signin-delay-20261228` |
+| base | `claude/post16b-mt-7-loop-push-20261228` |
+| worktree | `-` |
+| semver | `patch` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| register | `BF-263` |
+| blocks on | `MTP16B-07` |
+
+**Blast radius.** Head 842af2a25. Lines added/removed: product +596/-74, tests +1313/-23, documents +44/-1.
+
+**What an operator sees.** After a wrong secret or token, the next sign-in from the same address to the same site waits, as on a single site.
+
+**Why `patch`.** Multitenant roles are beta; a parity fix.
+
+**Gates.**
+
+- `[static]` `git -C externals/cgm-remote-monitor-official cat-file -e claude/post16b-mt-8-signin-delay-20261228:tests/tenant-failed-auth-delay.test.js && git -C externals/cgm-remote-monitor-official merge-base --is-ancestor claude/post16b-mt-7-loop-push-20261228 claude/post16b-mt-8-signin-delay-20261228`
+  - the local branch holds tests/tenant-failed-auth-delay.test.js and contains the branch below it. A presence and stacking check only; it runs no test.
+- **NO GATE** &mdash; NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later commits change only tests and documents.
+- **NO GATE** &mdash; No real proxy and no several api processes were run.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/parity-after-16.md`
+
+**Notes.** 2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with merge commits. Status of the work is fixed (on a branch).
+
+### `MTP16B-09` &mdash; post-16.0.0 multitenant PR 9 of 13 - alarms reach phones through Pushover and IFTTT
+
+| | |
+|---|---|
+| state (claimed) | `blocked` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/post16b-mt-9-alarm-push-20261228` |
+| base | `claude/post16b-mt-8-signin-delay-20261228` |
+| worktree | `-` |
+| semver | `minor` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| blocks on | `MTP16B-08` |
+
+**Blast radius.** Head d46017c4c. Lines added/removed: product +1591/-182, tests +2767/-15, documents +199/-13.
+
+**What an operator sees.** Multitenant sites send Pushover and IFTTT alarms. Push is an addition to the Nightscout page and depends on the internet, the provider and the phone.
+
+**Why `minor`.** Multitenant roles are beta; adds behaviour a tenant did not have.
+
+**Gates.**
+
+- `[static]` `git -C externals/cgm-remote-monitor-official cat-file -e claude/post16b-mt-9-alarm-push-20261228:tests/tenant-push.integration.test.js && git -C externals/cgm-remote-monitor-official merge-base --is-ancestor claude/post16b-mt-8-signin-delay-20261228 claude/post16b-mt-9-alarm-push-20261228`
+  - the local branch holds tests/tenant-push.integration.test.js and contains the branch below it. A presence and stacking check only; it runs no test.
+- **NO GATE** &mdash; NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later commits change only tests and documents.
+- **NO GATE** &mdash; Fake Pushover and IFTTT only; a check with real accounts and phones is needed.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/parity-after-16.md`
+
+**Notes.** 2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with merge commits. Status of the work is fixed (on a branch).
+
+### `MTP16B-10` &mdash; post-16.0.0 multitenant PR 10 of 13 - a followed treatment keeps its carbs, times and UTC offset
+
+| | |
+|---|---|
+| state (claimed) | `blocked` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/post16b-mt-10-treatments-20261228` |
+| base | `claude/post16b-mt-9-alarm-push-20261228` |
+| worktree | `-` |
+| semver | `patch` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| register | `BF-334` |
+| blocks on | `MTP16B-09` |
+
+**Blast radius.** Head 0f1d3f7b0. Lines added/removed: product +66/-30, tests +322/-5.
+
+**What an operator sees.** Meals with a pre-bolus time copied from a followed site keep their carbs. Records copied before are not corrected by the upgrade.
+
+**Why `patch`.** Multitenant roles are beta; a parity fix.
+
+**Gates.**
+
+- `[static]` `git -C externals/cgm-remote-monitor-official cat-file -e claude/post16b-mt-10-treatments-20261228:tests/tenant-treatment-parity.integration.test.js && git -C externals/cgm-remote-monitor-official merge-base --is-ancestor claude/post16b-mt-9-alarm-push-20261228 claude/post16b-mt-10-treatments-20261228`
+  - the local branch holds tests/tenant-treatment-parity.integration.test.js and contains the branch below it. A presence and stacking check only; it runs no test.
+- **NO GATE** &mdash; NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later commits change only tests and documents.
+- **NO GATE** &mdash; The apps themselves were not run.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/parity-after-16.md`
+
+**Notes.** 2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with merge commits. Status of the work is fixed (on a branch).
+
+### `MTP16B-11` &mdash; post-16.0.0 multitenant PR 11 of 13 - going back to the old site carries over what multitenant stored
+
+| | |
+|---|---|
+| state (claimed) | `blocked` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/post16b-mt-11-way-back-20261228` |
+| base | `claude/post16b-mt-10-treatments-20261228` |
+| worktree | `-` |
+| semver | `patch` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| register | `BF-335`, `BF-336`, `BF-337`, `BF-338`, `BF-339` |
+| blocks on | `MTP16B-10` |
+
+**Blast radius.** Head a863f28e1. Lines added/removed: product +1303/-111, tests +2342/-40, documents +375/-27.
+
+**What an operator sees.** A return to the old site is reported as complete only when it is. What could not be carried is listed; check doses on the pump or in the app, because insulin and carbs on board can be wrong until the list is settled.
+
+**Why `patch`.** Multitenant roles are beta; a parity fix.
+
+**Gates.**
+
+- `[static]` `git -C externals/cgm-remote-monitor-official cat-file -e claude/post16b-mt-11-way-back-20261228:tests/legacy-move-return.integration.test.js && git -C externals/cgm-remote-monitor-official merge-base --is-ancestor claude/post16b-mt-10-treatments-20261228 claude/post16b-mt-11-way-back-20261228`
+  - the local branch holds tests/legacy-move-return.integration.test.js and contains the branch below it. A presence and stacking check only; it runs no test.
+- **NO GATE** &mdash; NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later commits change only tests and documents.
+- **NO GATE** &mdash; Not run: real apps, Kubernetes, 15.0.8, a site with years of history.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/parity-after-16.md`
+
+**Notes.** 2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with merge commits. Status of the work is fixed (on a branch).
+
+### `MTP16B-12` &mdash; post-16.0.0 multitenant PR 12 of 13 - connector pool: parallel polls, vendor limits and outbound routes
+
+| | |
+|---|---|
+| state (claimed) | `blocked` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/post16b-mt-12-vendor-polling-20261228` |
+| base | `claude/post16b-mt-11-way-back-20261228` |
+| worktree | `-` |
+| semver | `minor` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| register | `BF-340`, `BF-341`, `BF-342`, `BF-343`, `BF-344` |
+| blocks on | `MTP16B-11` |
+
+**Blast radius.** Head b26b3c459. Lines added/removed: product +1368/-200, tests +2534/-27, documents +613/-26; two commits.
+
+**What an operator sees.** One family's slow vendor no longer delays others. After a wrong vendor password new tries come at growing intervals, and a Dexcom Share account stops after three refusals.
+
+**Why `minor`.** Multitenant roles are beta; adds behaviour a tenant did not have.
+
+**Gates.**
+
+- `[static]` `git -C externals/cgm-remote-monitor-official cat-file -e claude/post16b-mt-12-vendor-polling-20261228:tests/tenant-connector-parallel.test.js && git -C externals/cgm-remote-monitor-official merge-base --is-ancestor claude/post16b-mt-11-way-back-20261228 claude/post16b-mt-12-vendor-polling-20261228`
+  - the local branch holds tests/tenant-connector-parallel.test.js and contains the branch below it. A presence and stacking check only; it runs no test.
+- **NO GATE** &mdash; NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later commits change only tests and documents.
+- **NO GATE** &mdash; No real vendor and no real proxy was used.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/parity-after-16.md`
+
+**Notes.** 2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with merge commits. Status of the work is fixed (on a branch).
+
+### `MTP16B-13` &mdash; post-16.0.0 multitenant PR 13 of 13 - a followed site's readings come first, and late treatments arrive
+
+| | |
+|---|---|
+| state (claimed) | `blocked` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/post16b-mt-13-followed-site-20261228` |
+| base | `claude/post16b-mt-12-vendor-polling-20261228` |
+| worktree | `-` |
+| semver | `patch` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| blocks on | `MTP16B-12` |
+
+**Blast radius.** Head 9789f40c8. Lines added/removed: product +377/-37, tests +814/-37, documents +68/-1.
+
+**What an operator sees.** Glucose readings from a followed site no longer wait for other data. Treatments entered up to 24 hours late arrive; a treatment only deleted on the followed site stays, so insulin and carbs on board can be too high until someone deletes it.
+
+**Why `patch`.** Multitenant roles are beta; a parity fix.
+
+**Gates.**
+
+- `[static]` `git -C externals/cgm-remote-monitor-official cat-file -e claude/post16b-mt-13-followed-site-20261228:tests/tenant-follow-readings-first.integration.test.js && git -C externals/cgm-remote-monitor-official merge-base --is-ancestor claude/post16b-mt-12-vendor-polling-20261228 claude/post16b-mt-13-followed-site-20261228`
+  - the local branch holds tests/tenant-follow-readings-first.integration.test.js and contains the branch below it. A presence and stacking check only; it runs no test.
+- `[static]` `test "$(git -C externals/cgm-remote-monitor-official rev-parse claude/post16b-mt-13-followed-site-20261228^{tree})" = e8dfc167890db4c93a7c2fd1b6ede24731d92649`
+  - the last branch of the stack has the tree of the join, f8f46b287.
+- **NO GATE** &mdash; NO-INSTRUMENT for behaviour. The tests of this branch ran by hand on 2026-12-28 and need PostgreSQL, MongoDB and Vault; CI has not run. The full suite ran once, on bfe6d49f9; later commits change only tests and documents.
+- **NO GATE** &mdash; No real family's site and no Kubernetes.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/parity-after-16.md`
+
+**Notes.** 2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with merge commits. Status of the work is fixed (on a branch).
+
+### `MTP16B-OPEN` &mdash; post-16.0.0 multitenant - open findings of the parity lanes
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `claude/mt-parity-join-20261227` |
+| worktree | `-` |
+| semver | `patch` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| register | `BF-332`, `BF-336`, `BF-345`, `BF-346`, `BF-347` |
+
+**Blast radius.** Not yet defined; no branch.
+
+**What an operator sees.** On a multitenant site: some live changes, deletions on a return to the old site, a second connector pool and a changed push key still need care.
+
+**Why `patch`.** Defect fixes; none is designed yet.
+
+**Gates.**
+
+- **NO GATE** &mdash; No branch. Each needs a test that fails first.
+
+**Evidence.**
+
+- `docs/30-design/tenancy/parity-after-16.md`
+
+**Notes.** 2026-12-28: the open parts of BF-332 and BF-336, and BF-345 to BF-347.
 
 ---
 

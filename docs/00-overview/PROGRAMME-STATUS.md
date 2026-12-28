@@ -18,8 +18,8 @@ this page come from the [work queue](../../queue/README.md).*
 |---|---|---:|---:|---:|
 | **Remedial** | `phase0`, `register-open`, `docs-truth` | 252 | 49 | 9 |
 | **Modernization** | `release-train` | 62 | 10 | 3 |
-| **Multitenant** | `tenancy`, `platform` | 190 | 43 | 4 |
-| | **total** | **506** | **102** | **16** |
+| **Multitenant** | `tenancy`, `platform` | 204 | 44 | 4 |
+| | **total** | **520** | **103** | **16** |
 
 <!-- END GENERATED: horizons -->
 
@@ -201,7 +201,7 @@ An item marked `in-flight-upstream` has been handed to upstream. An item marked
 | `phase0` | 3 |  |  |  |  |  |  | 18 |  | 1 |  |  |  | **22** |
 | `release-train` | 10 | 5 | 1 |  |  |  | 23 | 15 | 3 | 1 |  |  | 4 | **62** |
 | `register-open` | 39 | 14 | 1 | 1 | 3 | 3 | 81 | 58 | 5 | 1 |  | 5 |  | **211** |
-| `tenancy` | 35 | 5 |  |  | 6 |  | 9 |  | 2 | 10 | 1 | 77 | 7 | **152** |
+| `tenancy` | 36 | 5 |  |  | 19 |  | 9 |  | 2 | 10 | 1 | 77 | 7 | **166** |
 | `docs-truth` | 7 |  | 1 |  |  |  |  |  |  | 11 |  |  |  | **19** |
 | `backfix2` |  |  |  |  |  |  |  | 2 |  |  |  |  |  | **2** |
 | `platform` | 8 | 2 |  |  |  | 1 | 2 |  |  | 25 |  |  |  | **38** |
@@ -220,14 +220,14 @@ or release image. The release record identifies the tag available to operators.
 
 | the item is waiting for | items | share |
 |---|---:|---:|
-| Maintainer | 440 | 87% |
+| Maintainer | 454 | 87% |
 | SECURITY reviewer | 22 | 4% |
-| Maintainer + a second human | 18 | 4% |
+| Maintainer + a second human | 18 | 3% |
 | SAFETY reviewer | 17 | 3% |
 | Unassigned | 4 | 1% |
 | Whoever edits it next | 3 | 1% |
 | Upstream reviewers | 2 | 0% |
-| **total** | **506** | |
+| **total** | **520** | |
 
 <!-- END GENERATED: reviewer-load -->
 

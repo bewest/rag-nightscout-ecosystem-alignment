@@ -111,6 +111,7 @@ remaining admission criteria.
 | 1 | `MT-R4-SCAN-COUNTER` | Round 4: count every ruled fallback scan on the multitenant serving path, by rea | `not-started` | &mdash; |
 | 1 | `MT-R4-V3-DEFAULT-SORT` | Round 4: v3 search without a sort orders by the collection's date field, both mo | `not-started` | &mdash; |
 | 1 | `MT-R4-WAL` | Round 4 (WV): write-ahead-log volume attributed per request and tenant-day; stat | `not-started` | &mdash; |
+| 1 | `MTP16B-OPEN` | post-16.0.0 multitenant - open findings of the parity lanes | `not-started` | &mdash; |
 | 1 | `PERF-IMAGE-DIGEST-CACHE` | Remote and capacity run bundles reference image exports by digest instead of sav | `not-started` | &mdash; |
 | 1 | `T31-REM` | T3.1 remainder - per-tenant signing key replaces the install-wide one | `blocked` | &mdash; |
 | 1 | `T33-REM` | T3.3 remainder - the shared enclave, and language/levels per tenant | `blocked` | &mdash; |
@@ -132,6 +133,19 @@ remaining admission criteria.
 | 2 | `MT-R4-NODE-REBUILD` | Round 4 (S4b, P3): entries and treatments rebuilt in Node from typed columns, ex | `not-started` | `MT-R4-LABEL-DICT` |
 | 3 | `A7A-GATE` | The alarms-on gate itself - nothing here may be marked done by inference | `blocked` | `T44`, `A7A-3`, `A7A-4`, `A7A-7` |
 | 3 | `MT-R4-RT-WINDOW` | Round 4 (RT4): realtime builds the browser frame from its own window read, sent  | `not-started` | `MT-R4-NODE-REBUILD` |
+| 3 | `MTP16B-01` | post-16.0.0 multitenant PR 1 of 13 - a lost PostgreSQL connection no longer ends | `blocked` | `RT-16-RELEASE` |
+| 4 | `MTP16B-02` | post-16.0.0 multitenant PR 2 of 13 - the login check of Loop, LoopCaregiver and  | `blocked` | `MTP16B-01` |
+| 5 | `MTP16B-03` | post-16.0.0 multitenant PR 3 of 13 - alarms use a tenant's own HEARTBEAT, LANGUA | `blocked` | `MTP16B-02` |
+| 6 | `MTP16B-04` | post-16.0.0 multitenant PR 4 of 13 - built-in roles and what visitors see, as on | `blocked` | `MTP16B-03` |
+| 7 | `MTP16B-05` | post-16.0.0 multitenant PR 5 of 13 - API v3 asks for a token, as on a single sit | `blocked` | `MTP16B-04` |
+| 8 | `MTP16B-06` | post-16.0.0 multitenant PR 6 of 13 - AndroidAPS 4 remote control reaches both ph | `blocked` | `MTP16B-05` |
+| 9 | `MTP16B-07` | post-16.0.0 multitenant PR 7 of 13 - Loop remote commands with each tenant's own | `blocked` | `MTP16B-06`, `BFQ-311` |
+| 10 | `MTP16B-08` | post-16.0.0 multitenant PR 8 of 13 - a wrong secret or token slows the next sign | `blocked` | `MTP16B-07` |
+| 11 | `MTP16B-09` | post-16.0.0 multitenant PR 9 of 13 - alarms reach phones through Pushover and IF | `blocked` | `MTP16B-08` |
+| 12 | `MTP16B-10` | post-16.0.0 multitenant PR 10 of 13 - a followed treatment keeps its carbs, time | `blocked` | `MTP16B-09` |
+| 13 | `MTP16B-11` | post-16.0.0 multitenant PR 11 of 13 - going back to the old site carries over wh | `blocked` | `MTP16B-10` |
+| 14 | `MTP16B-12` | post-16.0.0 multitenant PR 12 of 13 - connector pool: parallel polls, vendor lim | `blocked` | `MTP16B-11` |
+| 15 | `MTP16B-13` | post-16.0.0 multitenant PR 13 of 13 - a followed site's readings come first, and | `blocked` | `MTP16B-12` |
 
 <!-- END GENERATED: road-tenancy -->
 
