@@ -103,6 +103,10 @@ source cannot sign in or is set up wrongly:
   if you set `TIMEAGO_ENABLE_ALERTS=true`. A copy that has not received any
   readings gives no such warning. Keep alarms on at the original site or in your
   glucose app.
+- **Dexcom Share:** if Dexcom ends Nightscout's session early, readings can stop
+  for up to a day. Version 15.0.9 does the same. If readings stop while your
+  Dexcom app still shows them, restart Nightscout, and keep the alarms on in your
+  Dexcom app.
 
 Source installs need development dependencies to build browser bundles:
 `npm ci --include=dev`, then `npm prune --omit=dev --ignore-scripts` after
