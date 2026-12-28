@@ -19,7 +19,7 @@ A change that alters when alarms sound, or how every site stores data, does not 
 
 | Issue | What a person notices | New? | Fix |
 |---|---|---|---|
-| **BF-311, BF-312** Loop remote commands | One carbs or bolus command can be sent to the phone more than once; a command that arrived can be reported as failed | BF-311 yes | built, `claude/loop-single-send-20261227`; needs a check on a phone |
+| **BF-311, BF-312** Loop remote commands | One carbs or bolus command can be sent to the phone more than once; a command that arrived can be reported as failed, which invites a second one. Current Loop versions ignore the automatic repeat (read), but not a second command sent by hand | BF-311 yes | built, `claude/loop-single-send-20261227`; needs a check on a phone |
 | **Dependency advisories** (item 3d) | nothing; not reached as far as read | published since | built, `claude/rc16-dependencies-20261227` |
 | **BF-304, BF-306, BF-307, BF-275** | AndroidAPS 3.4 cannot read the answer to a refused live update; a mistyped setting is not named; a tool is missing from the image; some phone digits are refused | yes | built, `claude/rc16-small-fixes-20261227` |
 | **BF-308** profile editor | `0,85` is saved as 0 | no | built, same branch |
