@@ -32,17 +32,17 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 | | count |
 |---|---|
 | items | 508 |
-| runnable gates | 504 |
-| explicit `no-gate:` markers | 482 |
+| runnable gates | 507 |
+| explicit `no-gate:` markers | 479 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 482 of the 986 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 479 of the 986 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 104 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-274, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273, BFQ-309, BFQ-313, BFQ-316, BFQ-317, BFQ-322, BFQ-323, BFQ-324, BFQ-348, BFQ-351, BFQ-320, BFQ-321, BFQ-319 |
-| `in-progress` | 26 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263, BFQ-276, BFQ-265, BFQ-266, BFQ-301, BFQ-288, BFQ-304, BFQ-305, BFQ-306, BFQ-310, BFQ-311, BFQ-312, BFQ-314, BFQ-315, BFQ-318 |
+| `not-started` | 99 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-274, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273, BFQ-309, BFQ-313, BFQ-316, BFQ-317, BFQ-322, BFQ-323, BFQ-351 |
+| `in-progress` | 31 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263, BFQ-276, BFQ-265, BFQ-266, BFQ-301, BFQ-288, BFQ-304, BFQ-305, BFQ-306, BFQ-310, BFQ-311, BFQ-312, BFQ-314, BFQ-315, BFQ-318, BFQ-324, BFQ-348, BFQ-320, BFQ-321, BFQ-319 |
 | `gate-not-met` | 3 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR |
 | `ready-to-push` | 1 | WS-LAB |
 | `blocked` | 9 | T31-REM, T33-REM, A7A-GATE, ID-VALIDATE, ID-V1-LOOKUP, BFQ-52, BFQ-66, BFQ-154, BFQ-164 |
@@ -3306,7 +3306,7 @@ distinction is the only thing that makes the register mean anything - widening
 | `BFQ-300` | BF-300, BF-301 - profile start times: one start per entry, and editor rows off the half hour | `merged-upstream` | `sec16-release-blockers` | patch | 1 run |
 | `BFQ-301` | BF-302 - schedule start is an hour off on clock-change days | `in-progress` | `claude/post16-clock-change-schedule-20261227` | patch | 1 run |
 | `BFQ-288` | BF-288 - a wrong token in the query string or body is not counted as a failed sign-in | `in-progress` | `claude/sec16-exhaustion-20261221` | patch | 0 run + 1 no-gate |
-| `BFQ-303` | BF-303, BF-308 - a decimal comma is misread: dose fields (7,5 becomes 75) and the profile editor (0,85 becomes 0) | `in-flight-upstream` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-303` | BF-303, BF-308 - a decimal comma is misread: dose fields (7,5 becomes 75) and the profile editor (0,85 becomes 0) | `in-flight-upstream` | `claude/rc16-closeout-20261228` | patch | 0 run + 1 no-gate |
 | `BFQ-304` | BF-304 - a refused live-connection update answers with a list AndroidAPS 3.4 cannot read | `in-progress` | `claude/rc16-small-fixes-20261227` | patch | 1 run |
 | `BFQ-305` | BF-305 - a report does not finish, silently, when a filter search is refused or busy | `in-progress` | `claude/post16-report-filter-failure-20261227` | patch | 1 run |
 | `BFQ-306` | BF-306, BF-307 - a mistyped write setting is not named in the log; a tool the log names is missing from the image | `in-progress` | `claude/rc16-small-fixes-20261227` | patch | 1 run |
@@ -3322,12 +3322,12 @@ distinction is the only thing that makes the register mean anything - widening
 | `BFQ-318` | BF-318 - in four languages the question before deleting old treatments names another collection | `in-progress` | `claude/rc16-small-fixes-20261227` | patch | 1 run |
 | `BFQ-322` | BF-322 - a followed site loses the carbs of a meal with a pre-bolus time | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-323` | BF-323 - a followed site misses treatments entered late or with an earlier time | `not-started` | `-` | patch | 0 run + 1 no-gate |
-| `BFQ-324` | BF-324 - a followed site gets no readings while the source fails to answer for anything else | `not-started` | `-` | patch | 0 run + 1 no-gate |
-| `BFQ-348` | BF-348 - a Dexcom session that ends early stops the readings for up to a day | `not-started` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-324` | BF-324 - a followed site gets no readings while the source fails to answer for anything else | `in-progress` | `claude/readings-keep-coming-20261228` | patch | 0 run + 1 no-gate |
+| `BFQ-348` | BF-348 - a Dexcom session that ends early stops the readings for up to a day | `in-progress` | `claude/readings-keep-coming-20261228` | patch | 0 run + 1 no-gate |
 | `BFQ-351` | BF-351, BF-352 - IFTTT refusals count as sent, and the All Clear limit has no effect | `not-started` | `-` | patch | 0 run + 1 no-gate |
-| `BFQ-320` | BF-320 - a Compose database that began on MongoDB 4.4 does not start on the 16.0.0 Compose default | `not-started` | `-` | patch | 0 run + 1 no-gate |
-| `BFQ-321` | BF-321 - the page skips a reading of 39 when it places a treatment or grades an announcement | `not-started` | `-` | patch | 0 run + 1 no-gate |
-| `BFQ-319` | BF-319 - a slow Pushover answer makes an acknowledgement on the phone not snooze the site | `not-started` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-320` | BF-320 - a Compose database that began on MongoDB 4.4 does not start on the 16.0.0 Compose default | `in-progress` | `claude/rc16-closeout-20261228` | patch | 1 run |
+| `BFQ-321` | BF-321 - the page skips a reading of 39 when it places a treatment or grades an announcement | `in-progress` | `claude/rc16-closeout-20261228` | patch | 1 run |
+| `BFQ-319` | BF-319 - a slow Pushover answer makes an acknowledgement on the phone not snooze the site | `in-progress` | `claude/rc16-closeout-20261228` | patch | 1 run |
 
 ### `BFQ-91` &mdash; BF-91 - connector capture mode cannot find trace-axios for two sources
 
@@ -9551,13 +9551,13 @@ distinction is the only thing that makes the register mean anything - widening
 |---|---|
 | state (claimed) | `in-flight-upstream` |
 | repo | `cgm-remote-monitor` |
-| branch | `-` |
+| branch | `claude/rc16-closeout-20261228` |
 | base | `official/dev@31137ec29` |
 | worktree | `externals/cgm-remote-monitor-official` |
 | semver | `patch` |
 | review | SAFETY (dosing). Maintainer, plus one reviewer who is not the author. |
 | ships to operators today | **yes** |
-| register | `BF-303`, `BF-308` |
+| register | `BF-303`, `BF-308`, `BF-353` |
 
 **Blast radius.** views/index.html dose fields, lib/client/careportal.js, lib/client/boluscalc.js and a small parser.
 
@@ -10042,11 +10042,11 @@ distinction is the only thing that makes the register mean anything - widening
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `in-progress` |
 | repo | `cgm-remote-monitor` |
-| branch | `-` |
-| base | `official/dev@31137ec29` |
-| worktree | `-` |
+| branch | `claude/readings-keep-coming-20261228` |
+| base | `nightscout-connect chore/start-0.1.2@3b863af` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/nightscout-connect-0.1.2-20261228` |
 | semver | `patch` |
 | review | Maintainer. |
 | ships to operators today | **yes** |
@@ -10060,23 +10060,23 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
-- **NO GATE** &mdash; No branch yet. The fix needs a test that fails first.
+- **NO GATE** &mdash; The branch is in a local nightscout-connect clone; its own tests check it (386 passing on Node 22 and 24). A gate needs the released package.
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-28: filed from lane mt-follow-finish, single-site measurement on both versions. Needs a nightscout-connect release. Recovery times and two proposed forms of the fix are in the register; neither is built. Whether it joins 16.0.0 or 16.0.x is not ruled.
+**Notes.** 2026-12-28: filed from lane mt-follow-finish, single-site measurement on both versions. Needs a nightscout-connect release. Recovery times and two proposed forms of the fix are in the register; neither is built. Whether it joins 16.0.0 or 16.0.x is not ruled. 2026-12-28: built as 17bd3aa13, not pushed; two independent reviews, nothing holds it. After nightscout-connect #88: pull request, release 0.1.2, then the pin in cgm-remote-monitor.
 
 ### `BFQ-348` &mdash; BF-348 - a Dexcom session that ends early stops the readings for up to a day
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `in-progress` |
 | repo | `cgm-remote-monitor` |
-| branch | `-` |
-| base | `official/dev@31137ec29` |
-| worktree | `-` |
+| branch | `claude/readings-keep-coming-20261228` |
+| base | `nightscout-connect chore/start-0.1.2@3b863af` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/nightscout-connect-0.1.2-20261228` |
 | semver | `patch` |
 | review | Maintainer. |
 | ships to operators today | **yes** |
@@ -10090,13 +10090,13 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
-- **NO GATE** &mdash; No branch yet. The fix needs a test that fails first.
+- **NO GATE** &mdash; The branch is in a local nightscout-connect clone; its own tests check it (386 passing on Node 22 and 24). A gate needs the released package.
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-28: filed from the multitenant vcpool lane, simulation run again on 0.1.0 and 0.1.1. Needs a nightscout-connect release; proposed for 0.1.2 with the small form of BFQ-324, not ruled.
+**Notes.** 2026-12-28: filed from the multitenant vcpool lane, simulation run again on 0.1.0 and 0.1.1. Needs a nightscout-connect release; proposed for 0.1.2 with the small form of BFQ-324, not ruled. 2026-12-28: built as 17bd3aa13, not pushed; two independent reviews, nothing holds it. After nightscout-connect #88: pull request, release 0.1.2, then the pin in cgm-remote-monitor.
 
 ### `BFQ-351` &mdash; BF-351, BF-352 - IFTTT refusals count as sent, and the All Clear limit has no effect
 
@@ -10132,11 +10132,11 @@ distinction is the only thing that makes the register mean anything - widening
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `in-progress` |
 | repo | `cgm-remote-monitor` |
-| branch | `-` |
+| branch | `claude/rc16-closeout-20261228` |
 | base | `official/dev@31137ec29` |
-| worktree | `-` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/rc16-closeout-20261228` |
 | semver | `patch` |
 | review | Maintainer. |
 | ships to operators today | no (pre-release) |
@@ -10150,23 +10150,24 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
-- **NO GATE** &mdash; No branch yet. The fix needs a test that fails first.
+- `[static]` `git -C externals/cgm-remote-monitor-official grep -q 'Compose database: check before moving to MongoDB 6' claude/rc16-closeout-20261228 -- docs/upgrade-to-v16.md`
+  - The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-27: filed from the image and upgrade rehearsal. Recommended for 16.0.0, not ruled.
+**Notes.** 2026-12-27: filed from the image and upgrade rehearsal. Recommended for 16.0.0, not ruled. 2026-12-28: built on claude/rc16-closeout-20261228, not pushed, at the request of the maintainer for one closeout pull request.
 
 ### `BFQ-321` &mdash; BF-321 - the page skips a reading of 39 when it places a treatment or grades an announcement
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `in-progress` |
 | repo | `cgm-remote-monitor` |
-| branch | `-` |
+| branch | `claude/rc16-closeout-20261228` |
 | base | `official/dev@31137ec29` |
-| worktree | `-` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/rc16-closeout-20261228` |
 | semver | `patch` |
 | review | Maintainer. |
 | ships to operators today | **yes** |
@@ -10180,23 +10181,24 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
-- **NO GATE** &mdash; No branch yet. The fix needs a test that fails first.
+- `[static]` `git -C externals/cgm-remote-monitor-official grep -q 'mgdl >= 39 ||' claude/rc16-closeout-20261228 -- lib/data/treatmenttocurve.js`
+  - The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-27: filed from the independent review of the release branches.
+**Notes.** 2026-12-27: filed from the independent review of the release branches. 2026-12-28: built on claude/rc16-closeout-20261228, not pushed, at the request of the maintainer for one closeout pull request.
 
 ### `BFQ-319` &mdash; BF-319 - a slow Pushover answer makes an acknowledgement on the phone not snooze the site
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `in-progress` |
 | repo | `cgm-remote-monitor` |
-| branch | `-` |
+| branch | `claude/rc16-closeout-20261228` |
 | base | `official/dev@31137ec29` |
-| worktree | `-` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/rc16-closeout-20261228` |
 | semver | `patch` |
 | review | Maintainer. |
 | ships to operators today | no (pre-release) |
@@ -10210,13 +10212,14 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
-- **NO GATE** &mdash; No branch yet. The fix needs a test that fails first.
+- `[static]` `git -C externals/cgm-remote-monitor-official grep -q 'REQUEST_TIMEOUT_MS = 30000' claude/rc16-closeout-20261228 -- lib/server/pushover-client.js`
+  - The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-27: filed from the multitenant push review; compared with 15.0.9 at module level, new since 15.0.9. Recommended for 16.0.0 as a one-number change, not ruled.
+**Notes.** 2026-12-27: filed from the multitenant push review; compared with 15.0.9 at module level, new since 15.0.9. Recommended for 16.0.0 as a one-number change, not ruled. 2026-12-28: built on claude/rc16-closeout-20261228, not pushed, at the request of the maintainer for one closeout pull request.
 
 ---
 
