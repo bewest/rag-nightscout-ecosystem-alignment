@@ -30974,6 +30974,35 @@ items:
       2026-12-28: filed from the multitenant vcpool lane, simulation run again on 0.1.0 and 0.1.1. Needs a nightscout-connect release; proposed for 0.1.2 with the small form of BFQ-324, not ruled.
       2026-12-28: built as 17bd3aa13, not pushed; two independent reviews, nothing holds it. After nightscout-connect #88: pull request, release 0.1.2, then the pin in cgm-remote-monitor.
 
+  - id: BFQ-354
+    title: "BF-354 - a treatment sent again with its _id and a new identifier is stored twice"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: null
+    base: official/dev@31137ec29
+    worktree: null
+    state: not-started
+    pr: []
+    ships_to_operators_today: true
+    blast_radius: >
+      lib/storage/write-intent.js, the rule that finds the stored treatment for an API v1 write; it applies to every site.
+    review: >
+      Maintainer, with a check of what the known apps send.
+    operator_visible: >
+      On a site that copies from another Nightscout site, a meal or dose dated ahead that an app replaced at the source is no longer counted twice.
+    semver: patch
+    semver_reason: >
+      A defect fix; no setting changes.
+    register: [BF-354]
+    gates:
+      - no-gate: >
+          No branch yet. The fix needs a test that fails first.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-28: filed from lane mt-follow-same-time, which measured it on single sites and fixed it for multitenant followers only. Proposed for 16.0.x or later, not ruled.
+
   - id: BFQ-351
     title: "BF-351, BF-352 - IFTTT refusals count as sent, and the All Clear limit has no effect"
     parcel: register-open
