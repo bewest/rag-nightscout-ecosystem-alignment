@@ -2979,3 +2979,31 @@ controls:
     positive-control: git -C externals/cgm-remote-monitor-official grep -q -E "delaylist|authFailDelay" claude/mt-parity-join-20261227 -- lib/tenant-authorization lib/server/tenant-app lib/server/serve/preview-api.js
     proves: >
       2026-12-27: the multitenant sign-in delay is referenced on the join branch (exit 0) and not on dev 31137ec29 (exit 1).
+
+  - gate: "git -C externals/cgm-remote-monitor-official cat-file -e claude/post16-clock-change-schedule-20261227:tests/profile-clock-change.test.js"
+    cwd: .
+    control: "git -C externals/cgm-remote-monitor-official cat-file -e 31137ec29:tests/profile-clock-change.test.js"
+    positive-control: "git -C externals/cgm-remote-monitor-official cat-file -e claude/post16-clock-change-schedule-20261227:tests/profile-clock-change.test.js"
+    proves: >
+      2026-12-27: present on the branch and absent on dev 31137ec29.
+
+  - gate: "git -C externals/cgm-remote-monitor-official grep -q searchFailed claude/post16-report-filter-failure-20261227 -- lib/report/reportclient.js"
+    cwd: .
+    control: "git -C externals/cgm-remote-monitor-official grep -q searchFailed 31137ec29 -- lib/report/reportclient.js"
+    positive-control: "git -C externals/cgm-remote-monitor-official grep -q searchFailed claude/post16-report-filter-failure-20261227 -- lib/report/reportclient.js"
+    proves: >
+      2026-12-27: present on the branch and absent on dev 31137ec29.
+
+  - gate: "git -C externals/cgm-remote-monitor-official grep -q unknownFoods claude/post16-boluscalc-carbs-20261227 -- lib/client/boluscalc.js"
+    cwd: .
+    control: "git -C externals/cgm-remote-monitor-official grep -q unknownFoods 31137ec29 -- lib/client/boluscalc.js"
+    positive-control: "git -C externals/cgm-remote-monitor-official grep -q unknownFoods claude/post16-boluscalc-carbs-20261227 -- lib/client/boluscalc.js"
+    proves: >
+      2026-12-27: present on the branch and absent on dev 31137ec29.
+
+  - gate: "git -C externals/cgm-remote-monitor-official grep -q \"rate may be empty\" claude/post16-absorption-comma-20261227 -- lib/profile/profileeditor.js"
+    cwd: .
+    control: "git -C externals/cgm-remote-monitor-official grep -q \"rate may be empty\" 31137ec29 -- lib/profile/profileeditor.js"
+    positive-control: "git -C externals/cgm-remote-monitor-official grep -q \"rate may be empty\" claude/post16-absorption-comma-20261227 -- lib/profile/profileeditor.js"
+    proves: >
+      2026-12-27: present on the branch and absent on dev 31137ec29.

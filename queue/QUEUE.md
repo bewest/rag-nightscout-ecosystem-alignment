@@ -31,18 +31,18 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 
 | | count |
 |---|---|
-| items | 496 |
-| runnable gates | 493 |
-| explicit `no-gate:` markers | 481 |
+| items | 499 |
+| runnable gates | 497 |
+| explicit `no-gate:` markers | 480 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 481 of the 974 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 480 of the 977 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 103 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-274, BFQ-276, BFQ-265, BFQ-266, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273, BFQ-301, BFQ-304, BFQ-305, BFQ-306, BFQ-309, BFQ-310, BFQ-313, BFQ-314 |
-| `in-progress` | 15 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263, BFQ-288, BFQ-311, BFQ-312 |
+| `not-started` | 102 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-274, BFQ-276, BFQ-265, BFQ-266, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273, BFQ-304, BFQ-306, BFQ-309, BFQ-313, BFQ-314, BFQ-316, BFQ-317 |
+| `in-progress` | 19 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263, BFQ-301, BFQ-288, BFQ-305, BFQ-310, BFQ-311, BFQ-312, BFQ-315 |
 | `gate-not-met` | 3 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR |
 | `ready-to-push` | 1 | WS-LAB |
 | `blocked` | 9 | T31-REM, T33-REM, A7A-GATE, ID-VALIDATE, ID-V1-LOOKUP, BFQ-52, BFQ-66, BFQ-154, BFQ-164 |
@@ -199,6 +199,9 @@ The register's `§1` vs `§1b` distinction, carried as `ships_to_operators_today
 - **BFQ-312** BF-312 - the reply to a Loop remote command says when it may still have arrived
 - **BFQ-313** BF-313 - a failed Loop push logs the phone's push device token
 - **BFQ-314** BF-314 - an alarm threshold that cannot be right turns alarms off without telling the operator
+- **BFQ-315** BF-315 - a decimal comma in the profile editor's carbs absorption rate stores ten times the rate
+- **BFQ-316** BF-316 - a filtered report can leave out days without saying so
+- **BFQ-317** BF-317 - the API v2 summary gives the basal schedule wrong on clock-change days
 
 ---
 
@@ -3094,7 +3097,7 @@ that costs.
 
 ## Open backfix-register entries
 
-`parcel: register-open` &mdash; 201 items
+`parcel: register-open` &mdash; 204 items
 
 The §1 / §1b distinction is preserved in `ships_to_operators_today`. That
 distinction is the only thing that makes the register mean anything - widening
@@ -3291,18 +3294,21 @@ distinction is the only thing that makes the register mean anything - widening
 | `BFQ-298` | BF-298 - a reading of 39, shown as LOW, raises no low alarm and ends an active one | `in-flight-upstream` | `fix/low-alarm-at-39` | patch | 0 run + 1 no-gate |
 | `BFQ-299` | BF-299 - an active glucose alarm ends as if glucose had recovered when the readings stop | `in-flight-upstream` | `fix/hold-alarm-without-readings` | patch | 0 run + 1 no-gate |
 | `BFQ-300` | BF-300, BF-301 - profile start times: one start per entry, and editor rows off the half hour | `merged-upstream` | `sec16-release-blockers` | patch | 1 run |
-| `BFQ-301` | BF-302 - schedule start is an hour off on clock-change days | `not-started` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-301` | BF-302 - schedule start is an hour off on clock-change days | `in-progress` | `claude/post16-clock-change-schedule-20261227` | patch | 1 run |
 | `BFQ-288` | BF-288 - a wrong token in the query string or body is not counted as a failed sign-in | `in-progress` | `claude/sec16-exhaustion-20261221` | patch | 0 run + 1 no-gate |
 | `BFQ-303` | BF-303, BF-308 - a decimal comma is misread: dose fields (7,5 becomes 75) and the profile editor (0,85 becomes 0) | `in-flight-upstream` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-304` | BF-304 - a refused live-connection update answers with a list AndroidAPS 3.4 cannot read | `not-started` | `-` | patch | 0 run + 1 no-gate |
-| `BFQ-305` | BF-305 - a report does not finish, silently, when a filter search is refused or busy | `not-started` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-305` | BF-305 - a report does not finish, silently, when a filter search is refused or busy | `in-progress` | `claude/post16-report-filter-failure-20261227` | patch | 1 run |
 | `BFQ-306` | BF-306, BF-307 - a mistyped write setting is not named in the log; a tool the log names is missing from the image | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-309` | BF-309 - an update that sends null for a number field leaves the old number | `not-started` | `-` | patch | 0 run + 1 no-gate |
-| `BFQ-310` | BF-310 - one food without carbs makes the bolus calculator count 0 g for every food | `not-started` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-310` | BF-310 - one food without carbs makes the bolus calculator count 0 g for every food | `in-progress` | `claude/post16-boluscalc-carbs-20261227` | patch | 1 run |
 | `BFQ-311` | BF-311 - a Loop remote command is sent to the phone once | `in-progress` | `claude/loop-single-send-20261227` | patch | 1 run + 1 no-gate |
 | `BFQ-312` | BF-312 - the reply to a Loop remote command says when it may still have arrived | `in-progress` | `claude/loop-single-send-20261227` | patch | 1 run + 1 no-gate |
 | `BFQ-313` | BF-313 - a failed Loop push logs the phone's push device token | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-314` | BF-314 - an alarm threshold that cannot be right turns alarms off without telling the operator | `not-started` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-315` | BF-315 - a decimal comma in the profile editor's carbs absorption rate stores ten times the rate | `in-progress` | `claude/post16-absorption-comma-20261227` | patch | 1 run |
+| `BFQ-316` | BF-316 - a filtered report can leave out days without saying so | `not-started` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-317` | BF-317 - the API v2 summary gives the basal schedule wrong on clock-change days | `not-started` | `-` | patch | 0 run + 1 no-gate |
 
 ### `BFQ-91` &mdash; BF-91 - connector capture mode cannot find trace-axios for two sources
 
@@ -9463,11 +9469,11 @@ distinction is the only thing that makes the register mean anything - widening
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `in-progress` |
 | repo | `cgm-remote-monitor` |
-| branch | `-` |
+| branch | `claude/post16-clock-change-schedule-20261227` |
 | base | `official/dev@813db2c64` |
-| worktree | `-` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/post16-clock-change-schedule-20261227` |
 | semver | `patch` |
 | review | SAFETY (dosing settings). Maintainer, plus one reviewer who is not the author. |
 | ships to operators today | **yes** |
@@ -9481,13 +9487,14 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
-- **NO GATE** &mdash; No branch yet. The fix needs a test that fails first on both 2026 change dates.
+- `[static]` `git -C externals/cgm-remote-monitor-official cat-file -e claude/post16-clock-change-schedule-20261227:tests/profile-clock-change.test.js`
+  - The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-25: filed from the D-C3 work. Whether it belongs in 16.0.0 is the maintainer's call; it is not a 16.0.0 regression.
+**Notes.** 2026-12-25: filed from the D-C3 work. Whether it belongs in 16.0.0 is the maintainer's call; it is not a 16.0.0 regression. 2026-12-27, later: built as c089d048d on the small fixes branch 77cda63eb. Joined in scratch with the four 16.0.0 branches (small fixes, dependencies, Loop single send, CI mirror), the BF-309 branch and the other three held branches: full suite in five parts 10027 passing, 1138 pending, 0 failing (Node 22.24.0, MongoDB 8.0.34); careportal, reports and profile browser tests 114 passing in each of Chromium, Firefox and WebKit. Not pushed; held until the tag.
 
 ### `BFQ-288` &mdash; BF-288 - a wrong token in the query string or body is not counted as a failed sign-in
 
@@ -9584,11 +9591,11 @@ distinction is the only thing that makes the register mean anything - widening
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `in-progress` |
 | repo | `cgm-remote-monitor` |
-| branch | `-` |
+| branch | `claude/post16-report-filter-failure-20261227` |
 | base | `official/dev@31137ec29` |
-| worktree | `-` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/post16-report-filter-failure-20261227` |
 | semver | `patch` |
 | review | Maintainer. |
 | ships to operators today | **yes** |
@@ -9602,13 +9609,14 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
-- **NO GATE** &mdash; No branch yet. The fix needs a test that fails first.
+- `[static]` `git -C externals/cgm-remote-monitor-official grep -q searchFailed claude/post16-report-filter-failure-20261227 -- lib/report/reportclient.js`
+  - The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-26: filed from the consumer review. It can wait for 16.0.x.
+**Notes.** 2026-12-26: filed from the consumer review. It can wait for 16.0.x. 2026-12-27, later: built as b1f0b5206 on the small fixes branch 77cda63eb. Page limits: this branch and BFQ-310's both move the total and conflict there; joined, the total measures 430,485, limit 430,600. Joined in scratch with the four 16.0.0 branches (small fixes, dependencies, Loop single send, CI mirror), the BF-309 branch and the other three held branches: full suite in five parts 10027 passing, 1138 pending, 0 failing (Node 22.24.0, MongoDB 8.0.34); careportal, reports and profile browser tests 114 passing in each of Chromium, Firefox and WebKit. Not pushed; held until the tag.
 
 ### `BFQ-306` &mdash; BF-306, BF-307 - a mistyped write setting is not named in the log; a tool the log names is missing from the image
 
@@ -9674,11 +9682,11 @@ distinction is the only thing that makes the register mean anything - widening
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `in-progress` |
 | repo | `cgm-remote-monitor` |
-| branch | `-` |
+| branch | `claude/post16-boluscalc-carbs-20261227` |
 | base | `official/dev@31137ec29` |
-| worktree | `-` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/post16-boluscalc-carbs-20261227` |
 | semver | `patch` |
 | review | SAFETY (dosing). Maintainer, plus one reviewer who is not the author. |
 | ships to operators today | **yes** |
@@ -9692,13 +9700,14 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
-- **NO GATE** &mdash; No branch yet. The fix needs a browser test that fails first.
+- `[static]` `git -C externals/cgm-remote-monitor-official grep -q unknownFoods claude/post16-boluscalc-carbs-20261227 -- lib/client/boluscalc.js`
+  - The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-27: filed while preparing BF-309. No known app stores such a food; can follow 16.0.0.
+**Notes.** 2026-12-27: filed while preparing BF-309. No known app stores such a food; can follow 16.0.0. 2026-12-27, later: built as 7618f81f6 on the small fixes branch 77cda63eb. Page limits: this branch and BFQ-305's both move the total and conflict there; joined, the total measures 430,485, limit 430,600. Left open: the Food Editor stores 0 g for a food saved with an empty carbs box (read- derived). Joined in scratch with the four 16.0.0 branches (small fixes, dependencies, Loop single send, CI mirror), the BF-309 branch and the other three held branches: full suite in five parts 10027 passing, 1138 pending, 0 failing (Node 22.24.0, MongoDB 8.0.34); careportal, reports and profile browser tests 114 passing in each of Chromium, Firefox and WebKit. Not pushed; held until the tag.
 
 ### `BFQ-311` &mdash; BF-311 - a Loop remote command is sent to the phone once
 
@@ -9824,6 +9833,97 @@ distinction is the only thing that makes the register mean anything - widening
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
 **Notes.** 2026-12-27: filed from the multitenant heartbeat lane; the low side and 15.0.9 measured when filing. Not proposed for 16.0.0. Falling back to the default is a proposal, not ruled. Related: BF-67, BF-86. 2026-12-27, later: widened to numbers out of range, measured on 15.0.9 and 31137ec29 with the same result. A check for "not a number" alone would miss a mmol/L value on a mg/dL site. The maintainer has been asked whether 16.0.0 should show a notice without changing alarms.
+
+### `BFQ-315` &mdash; BF-315 - a decimal comma in the profile editor's carbs absorption rate stores ten times the rate
+
+| | |
+|---|---|
+| state (claimed) | `in-progress` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/post16-absorption-comma-20261227` |
+| base | `official/dev@31137ec29` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/post16-absorption-comma-20261227` |
+| semver | `patch` |
+| review | SAFETY (dosing settings). Maintainer, plus one reviewer who is not the author. |
+| ships to operators today | **yes** |
+| register | `BF-315` |
+
+**Blast radius.** lib/profile/profileeditor.js and views/profileindex.html, one field.
+
+**What an operator sees.** The carbs absorption rate in the profile editor accepts a decimal comma, and names text it cannot read.
+
+**Why `patch`.** Corrects a field that is also wrong in 15.0.9.
+
+**Gates.**
+
+- `[static]` `git -C externals/cgm-remote-monitor-official grep -q "rate may be empty" claude/post16-absorption-comma-20261227 -- lib/profile/profileeditor.js`
+  - The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-27: built as b2d9861b4 on the small fixes branch 77cda63eb, which it needs. Approved to hold until the tag; recommended for 16.0.0 with BF-308, not ruled. Joined in scratch with the four 16.0.0 branches (small fixes, dependencies, Loop single send, CI mirror), the BF-309 branch and the other three held branches: full suite in five parts 10027 passing, 1138 pending, 0 failing (Node 22.24.0, MongoDB 8.0.34); careportal, reports and profile browser tests 114 passing in each of Chromium, Firefox and WebKit. Not pushed; held until the tag.
+
+### `BFQ-316` &mdash; BF-316 - a filtered report can leave out days without saying so
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `official/dev@31137ec29` |
+| worktree | `-` |
+| semver | `patch` |
+| review | Maintainer. |
+| ships to operators today | **yes** |
+| register | `BF-316` |
+
+**Blast radius.** The three filter searches in lib/report/reportclient.js.
+
+**What an operator sees.** A filtered report covers every matching day, or says that it does not.
+
+**Why `patch`.** A complete result or a message where there was neither.
+
+**Gates.**
+
+- **NO GATE** &mdash; No branch yet. The fix needs a test that fails first.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-27: filed from the BF-305 lane, read-derived. Same lines as BFQ-305, so it follows it.
+
+### `BFQ-317` &mdash; BF-317 - the API v2 summary gives the basal schedule wrong on clock-change days
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `official/dev@31137ec29` |
+| worktree | `-` |
+| semver | `patch` |
+| review | Maintainer. |
+| ships to operators today | **yes** |
+| register | `BF-317` |
+
+**Blast radius.** lib/api2/summary/basaldataprocessor.js.
+
+**What an operator sees.** The summary API gives the basal rates at the times shown in the profile on clock-change days.
+
+**Why `patch`.** A defect fix; no setting changes.
+
+**Gates.**
+
+- **NO GATE** &mdash; No branch yet. The fix needs a test that fails first.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-27: filed from the BF-302 lane.
 
 ---
 
