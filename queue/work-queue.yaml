@@ -30515,10 +30515,10 @@ items:
     title: "BF-309 - an update that sends null for a number field leaves the old number"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: null
+    branch: claude/rc16-closeout-20261228
     base: official/dev@31137ec29
-    worktree: null
-    state: not-started
+    worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/rc16-closeout-20261228
+    state: in-progress
     pr: []
     ships_to_operators_today: false
     blast_radius: >
@@ -30532,8 +30532,10 @@ items:
       Restores what 15.0.9 does.
     register: [BF-309]
     gates:
-      - no-gate: >
-          No branch yet. The maintainer first decides which of two rulings applies to an update.
+      - run: "git -C externals/cgm-remote-monitor-official grep -q 'An update removes a field sent as null' claude/rc16-closeout-20261228 -- lib/server/clinical-fields.js"
+        kind: static
+        describe: >
+          The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
@@ -30542,6 +30544,7 @@ items:
       Named in the 16.0.0 release notes. A branch stacked on the small fixes branch is being prepared.
       2026-12-27, later: built as 7bd96ee05 on claude/post16-null-clears-number-20261227; not pushed.
       Full suite on that commit: 9981 passing, 1138 pending, 0 failing (MongoDB 8.0.34).
+      2026-12-28: ruled into 16.0.0 by the maintainer and merged into the closeout branch; not pushed.
 
   - id: BFQ-310
     title: "BF-310 - one food without carbs makes the bolus calculator count 0 g for every food"

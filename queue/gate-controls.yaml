@@ -3001,6 +3001,13 @@ controls:
     proves: >
       2026-12-27: present on the branch and absent on dev 31137ec29.
 
+  - gate: "git -C externals/cgm-remote-monitor-official grep -q 'An update removes a field sent as null' claude/rc16-closeout-20261228 -- lib/server/clinical-fields.js"
+    cwd: .
+    control: "git -C externals/cgm-remote-monitor-official grep -q 'An update removes a field sent as null' 31137ec29 -- lib/server/clinical-fields.js"
+    positive-control: "git -C externals/cgm-remote-monitor-official grep -q 'An update removes a field sent as null' claude/rc16-closeout-20261228 -- lib/server/clinical-fields.js"
+    proves: >
+      2026-12-28: present on the branch and absent on dev 31137ec29.
+
   - gate: "git -C externals/cgm-remote-monitor-official grep -q 'REQUEST_TIMEOUT_MS = 30000' claude/rc16-closeout-20261228 -- lib/server/pushover-client.js"
     cwd: .
     control: "git -C externals/cgm-remote-monitor-official grep -q 'REQUEST_TIMEOUT_MS = 30000' 31137ec29 -- lib/server/pushover-client.js"

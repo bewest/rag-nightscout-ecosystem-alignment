@@ -35,6 +35,7 @@ A change that alters when alarms sound, or how every site stores data, does not 
 | **BF-266** OIDC fallback role | Only sites that turn on OIDC and set a fallback role: an administrator's role is accepted, everyone who can sign in then gets it, and nothing says so | yes | built, same branch: the site does not start with a fallback role that goes beyond reading. No released site depends on it yet |
 | **BF-320** Docker Compose database | Only for an operator who replaces their Compose file, or its `mongo` line, with the newer one, on data that began on MongoDB 4.4 (example files up to 15.0.7): the database does not start until it is prepared. The data is intact. Pulling Nightscout never changes the database, and Nightscout 16 runs on 4.4 as best effort | yes | built, closeout branch: text in the upgrade guide and a comment in `docker-compose.yml` |
 | **BF-276** DiaBLE | About 1 reading in 2,000 is refused | yes | built, same branch |
+| **BF-309** | Clearing a number in an app can leave the old one | yes | built, closeout branch: `null` in an update clears the number. Only AndroidAPS in development is known to send it, for food |
 
 ## 2. Include if ready at the freeze
 
@@ -51,7 +52,6 @@ A change that alters when alarms sound, or how every site stores data, does not 
 
 | Issue | What a person notices | New? | Why it can wait |
 |---|---|---|---|
-| **BF-309** | Clearing a number in an app can leave the old one | yes | deferred by the maintainer; only AndroidAPS in development is known to send it. Built |
 | **BF-348** Dexcom Share | When Dexcom ends a session early, a site that reads Dexcom Share gets no readings, so no low or high alarms, for up to a day; a restart brings them back | no | same on 15.0.9; since 15.0.8 it also covers sites with the older `BRIDGE_*` settings. Needs a nightscout-connect release. Built 2026-12-28, not pushed. Proposed: into 16.0.0 if released before the freeze, else the first 16.0.x. Not ruled |
 | **BF-324** following another site | A site that copies from another Nightscout site gets no glucose readings, so no low or high alarms, while the other site fails to answer for treatments, device status or profiles, and often for about half an hour after | no | same or worse on 15.0.9; built with BF-348, same release |
 | **BF-323** following another site | A site that copies from another Nightscout site misses insulin and carbs entered late or with an earlier time, for good | no | same on 15.0.9; needs a nightscout-connect release |
