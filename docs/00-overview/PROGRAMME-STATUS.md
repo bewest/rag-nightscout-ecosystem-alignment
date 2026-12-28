@@ -16,10 +16,10 @@ this page come from the [work queue](../../queue/README.md).*
 
 | horizon | parcels | items | claimed `not-started` | claimed waiting on a person |
 |---|---|---:|---:|---:|
-| **Remedial** | `phase0`, `register-open`, `docs-truth` | 249 | 46 | 9 |
+| **Remedial** | `phase0`, `register-open`, `docs-truth` | 250 | 47 | 9 |
 | **Modernization** | `release-train` | 62 | 10 | 3 |
 | **Multitenant** | `tenancy`, `platform` | 190 | 43 | 4 |
-| | **total** | **503** | **99** | **16** |
+| | **total** | **504** | **100** | **16** |
 
 <!-- END GENERATED: horizons -->
 
@@ -160,6 +160,7 @@ cover several defect IDs. The affected versions and evidence are in the
 | `BFQ-317` | `not-started` | BF-317 - the API v2 summary gives the basal schedule wrong on clock-change days |
 | `BFQ-318` | `in-progress` | BF-318 - in four languages the question before deleting old treatments names another colle |
 | `BFQ-321` | `not-started` | BF-321 - the page skips a reading of 39 when it places a treatment or grades an announceme |
+| `BFQ-322` | `not-started` | BF-322 - a followed site loses the carbs of a meal with a pre-bolus time |
 | `BFQ-40` | `released` | BF-40 - $exists is not read as a boolean on dev; fixed by bf/coercion |
 | `BFQ-46` | `merged-upstream` | BF-46 - eleven API v3 variables bypass env.js, one family deletes data |
 | `BFQ-47` | `released` | BF-47 - an ordinary subject edit destroys stored fields, on today's release |
@@ -197,7 +198,7 @@ An item marked `in-flight-upstream` has been handed to upstream. An item marked
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `phase0` | 3 |  |  |  |  |  |  | 18 |  | 1 |  |  |  | **22** |
 | `release-train` | 10 | 5 | 1 |  |  |  | 23 | 15 | 3 | 1 |  |  | 4 | **62** |
-| `register-open` | 36 | 14 | 1 | 1 | 3 | 3 | 81 | 58 | 5 | 1 |  | 5 |  | **208** |
+| `register-open` | 37 | 14 | 1 | 1 | 3 | 3 | 81 | 58 | 5 | 1 |  | 5 |  | **209** |
 | `tenancy` | 35 | 5 |  |  | 6 |  | 9 |  | 2 | 10 | 1 | 77 | 7 | **152** |
 | `docs-truth` | 7 |  | 1 |  |  |  |  |  |  | 11 |  |  |  | **19** |
 | `backfix2` |  |  |  |  |  |  |  | 2 |  |  |  |  |  | **2** |
@@ -217,14 +218,14 @@ or release image. The release record identifies the tag available to operators.
 
 | the item is waiting for | items | share |
 |---|---:|---:|
-| Maintainer | 437 | 87% |
+| Maintainer | 438 | 87% |
 | SECURITY reviewer | 22 | 4% |
 | Maintainer + a second human | 18 | 4% |
 | SAFETY reviewer | 17 | 3% |
 | Unassigned | 4 | 1% |
 | Whoever edits it next | 3 | 1% |
 | Upstream reviewers | 2 | 0% |
-| **total** | **503** | |
+| **total** | **504** | |
 
 <!-- END GENERATED: reviewer-load -->
 
