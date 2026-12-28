@@ -409,6 +409,9 @@ use defaults** returns to the site's settings. `SHOW_SECONDS` remains optional.
 - Distribution shows Below, In Range and Above totals for the selected range,
   counted before rounding so they add up. The default 70–180 mg/dL range now
   counts 180 as in range; a custom range still puts its upper limit in High.
+  **Distribution now opens on 70–180 mg/dL (3.9–10 mmol/L)** instead of your site's own targets, which are
+  80–180 mg/dL unless you changed them. The same readings can therefore show a different percentage in range than in 15.0.9.
+  Choose the custom range to use your targets. Daily Stats still uses your targets, so the two reports can differ.
 - Editing a treatment from a report, or in Classic or Modern, keeps its
   glucose units and its full time; a converted glucose value is only written
   back when you change it.
