@@ -340,8 +340,8 @@ empty in registry mode reproduced) found the following:
 ### 4.9 Vendor sources at fleet scale (maintainer, 2026-11-27)
 
 - **Accepted:**
-  - CareLink tenants run on pool members with direct egress until nightscout-connect can take a proxy
-    agent (`CONNECTOR_SOURCE_PROXY_UNSUPPORTED` behind a proxy, reproduced with a synthetic proxy).
+  - CareLink tenants run on a direct route (until 2026-12-27: on pool members with direct egress) until
+    nightscout-connect can take a proxy agent (`CONNECTOR_SOURCE_PROXY_UNSUPPORTED` behind a proxy, reproduced with a synthetic proxy).
   - Per-source poll intervals and back-off settings wait for evidence of throttling.
 - **Jitter is required.** Read-derived: the pool schedules each tenant's next poll at a fixed
   `now + pollIntervalMs` and each retry at `now + retryMs` (`lib/tenant-connector/runtime.js:80,91`),
@@ -350,12 +350,32 @@ empty in registry mode reproduced) found the following:
   - random jitter on every poll;
   - back-off with jitter after a 429 or 5xx.
   This is the same lesson as staggering restarts on shared egress IPs.
-- **Telemetry, so throttling is visible rather than guessed:** per pool member (one egress address), count
-  outcomes by source kind and class (`ok`, `429`, auth refused, `5xx`, timeout) in the existing connector
-  inspection read and metrics. A rising 429 share for one vendor on one member is the signal to act on.
-- **Spreading load across IP addresses is deployment.** Each pool member already sends through its own
-  egress proxy, so more members, or more egress proxies with their own addresses, spread a vendor's
-  requests. Building a rotating IP proxy pool is out of scope until the telemetry shows a need.
+- **Telemetry, so throttling is visible rather than guessed:** per named route (one proxy, normally one egress
+  address), count outcomes by source kind and class (`ok`, `429`, auth refused, `5xx`, timeout) in the existing
+  connector inspection read and metrics. A rising 429 share for one vendor on one route is the signal to act on.
+  *(Superseded 2026-12-27: "per pool member".)*
+- **Spreading load across IP addresses is deployment.** One `vcpool` process sends through several named routes, and
+  each tenant is hashed to one, so more routes spread a vendor's requests. *(Superseded 2026-12-27: "each pool member
+  already sends through its own egress proxy, so more members spread a vendor's requests".)* Replacing a proxy that fails is
+  deployment too ([vcpool-failover-in-deployment](multitenancy-decisions.md#vcpool-failover-in-deployment)). Building a
+  rotating IP proxy pool is out of scope until the telemetry shows a need.
+- **Finding, 2026-12-28: sessions and IPs** (read-derived; UNMEASURED with real vendors). In the vendored projects no
+  code, comment or document was found that ties a vendor token to a client IP. Follower apps keep a session over many
+  reads (xDrip's Dexcom Share follower: 8 h), and none was found to sign in again on a network change. This is indirect:
+  it says nothing about data-centre IPs, many accounts on one IP, or one token from several IPs at once. `vcpool`
+  keeps a session through a proxy failure and drops it on a 401, a 403 or the vendor's unknown-session code
+  (`lib/tenant-connector/frame.js:352-361` at core `bfe6d49f9`). Sessions are in memory, so a restart signs every account
+  in, whatever the IP. A sign-in of several linked steps (CareLink, Glooko web) could break if the steps leave by
+  different IPs (inferred).
+- **Proposed, 2026-12-28; not approved for building, not built: slices over ordered IP pairs.** Hash each tenant to one of a
+  fixed number of slices; core's named routes can serve as slices, with fixed names. The deployment maps each slice to an
+  ordered pair of IPs, first choice and backup, and uses every ordered pair evenly. Adding an IP repoints some slices, and
+  only their tenants move.
+  - Reproduced in simulation (synthetic ids, 60 slices, 200 accounts per IP, one IP down, mean of 300 runs), accounts on
+    the fullest IP: about 400 when each IP's backup is the next one in a ring; with all ordered pairs 309 on 3 IPs, 279 on 4, 266 on 5.
+  - Open (read-derived): core counts its limits per route, not per IP, so several slices on one IP multiply the polls, sign-ins and
+    account target that IP gets. Its check for one address on two routes compares proxy host and port, so it does not see
+    this. Core also allows at most 32 routes, and all ordered pairs of 7 IPs are 42.
 - **Migration adds no connector on/off machinery.** Inbound client traffic follows the route; the legacy
   side's own bridge or connect stops when its Deployment is scaled to 0. The vendor-source settings travel
   in the delivery part of the tenant environment, so they are written by the same `applyDelivery` call at

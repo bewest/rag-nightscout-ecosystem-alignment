@@ -16,10 +16,10 @@ this page come from the [work queue](../../queue/README.md).*
 
 | horizon | parcels | items | claimed `not-started` | claimed waiting on a person |
 |---|---|---:|---:|---:|
-| **Remedial** | `phase0`, `register-open`, `docs-truth` | 254 | 51 | 9 |
+| **Remedial** | `phase0`, `register-open`, `docs-truth` | 254 | 46 | 9 |
 | **Modernization** | `release-train` | 62 | 10 | 3 |
 | **Multitenant** | `tenancy`, `platform` | 204 | 44 | 4 |
-| | **total** | **522** | **105** | **16** |
+| | **total** | **522** | **100** | **16** |
 
 <!-- END GENERATED: horizons -->
 
@@ -159,11 +159,11 @@ cover several defect IDs. The affected versions and evidence are in the
 | `BFQ-316` | `not-started` | BF-316 - a filtered report can leave out days without saying so |
 | `BFQ-317` | `not-started` | BF-317 - the API v2 summary gives the basal schedule wrong on clock-change days |
 | `BFQ-318` | `in-progress` | BF-318 - in four languages the question before deleting old treatments names another colle |
-| `BFQ-321` | `not-started` | BF-321 - the page skips a reading of 39 when it places a treatment or grades an announceme |
+| `BFQ-321` | `in-progress` | BF-321 - the page skips a reading of 39 when it places a treatment or grades an announceme |
 | `BFQ-322` | `not-started` | BF-322 - a followed site loses the carbs of a meal with a pre-bolus time |
 | `BFQ-323` | `not-started` | BF-323 - a followed site misses treatments entered late or with an earlier time |
-| `BFQ-324` | `not-started` | BF-324 - a followed site gets no readings while the source fails to answer for anything el |
-| `BFQ-348` | `not-started` | BF-348 - a Dexcom session that ends early stops the readings for up to a day |
+| `BFQ-324` | `in-progress` | BF-324 - a followed site gets no readings while the source fails to answer for anything el |
+| `BFQ-348` | `in-progress` | BF-348 - a Dexcom session that ends early stops the readings for up to a day |
 | `BFQ-351` | `not-started` | BF-351, BF-352 - IFTTT refusals count as sent, and the All Clear limit has no effect |
 | `BFQ-40` | `released` | BF-40 - $exists is not read as a boolean on dev; fixed by bf/coercion |
 | `BFQ-46` | `merged-upstream` | BF-46 - eleven API v3 variables bypass env.js, one family deletes data |
@@ -202,7 +202,7 @@ An item marked `in-flight-upstream` has been handed to upstream. An item marked
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `phase0` | 3 |  |  |  |  |  |  | 18 |  | 1 |  |  |  | **22** |
 | `release-train` | 10 | 5 | 1 |  |  |  | 23 | 15 | 3 | 1 |  |  | 4 | **62** |
-| `register-open` | 41 | 14 | 1 | 1 | 3 | 3 | 81 | 58 | 5 | 1 |  | 5 |  | **213** |
+| `register-open` | 36 | 19 | 1 | 1 | 3 | 3 | 81 | 58 | 5 | 1 |  | 5 |  | **213** |
 | `tenancy` | 36 | 5 |  |  | 19 |  | 9 |  | 2 | 10 | 1 | 77 | 7 | **166** |
 | `docs-truth` | 7 |  | 1 |  |  |  |  |  |  | 11 |  |  |  | **19** |
 | `backfix2` |  |  |  |  |  |  |  | 2 |  |  |  |  |  | **2** |

@@ -114,7 +114,36 @@ the build. An initial production-only install no longer builds the browser
 code. The provided Docker build handles the build/runtime split; its runtime
 image contains no `npm` or `npx`. Third-party page plugins need upgrade testing.
 
+### Docker Compose database: check before upgrading MongoDB
+
+Updating Nightscout does not change your MongoDB version, and Nightscout 16 still
+runs on an unchanged MongoDB 4.4 server as best effort. This concerns you only if
+you replace your `docker-compose.yml`, or its `mongo` image line, with the new
+example, which selects MongoDB 6.0.27. MongoDB 6 does not start on data that was
+first set up with MongoDB 4.4 (the example up to 15.0.7) until one database
+setting is changed, even if you run MongoDB 5.0 now. The data is kept. Back up and
+follow "Compose database: check before moving to MongoDB 6" in the upgrade guide,
+and keep another way to see glucose and get alarms meanwhile.
+
+### Numbers typed with a comma
+
+`7,5` and `7.5` now both mean 7.5 wherever you type insulin, carbs, glucose, a
+target, a profile value or a food, whatever your browser's language. Earlier
+versions could read `7,5` as 75 or 7 on some pages, and "1,5 hours" as 15 hours.
+Text that could mean two numbers, such as `1,000`, is not saved, and a message
+names the field. **If you type decimals with a comma, check your profile once:**
+basal rates, ratios, targets and the carbs absorption rate may have been saved
+wrong by an earlier version. If something looks wrong, talk to your care team
+before you change it.
+
 ### Some alarms and displayed values change
+
+A reading of 39 mg/dL (2.2 mmol/L), shown as LOW, now raises the low alarm.
+Earlier versions skipped it. When the server starts, an admin notice names each
+glucose alarm threshold that cannot be right.
+
+Each Loop remote command is now sent to the phone once. If Nightscout says it is
+not known whether a command arrived, check Loop before you send it again.
 
 A page showing `---` can now present device and other non-glucose alarms.
 For sites with `PUMP_ENABLE_ALERTS`, pump alarms use Loop's reported severity

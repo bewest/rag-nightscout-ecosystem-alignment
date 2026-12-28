@@ -35,12 +35,12 @@ Recorded in the [decision reference](multitenancy-decisions.md): [push-sent-by-a
 [tenant-v3-token-parity](multitenancy-decisions.md#tenant-v3-token-parity),
 [catchup-settings-listed](multitenancy-decisions.md#catchup-settings-listed),
 [vcpool-signin-pauses](multitenancy-decisions.md#vcpool-signin-pauses),
-[vcpool-one-proxy-per-route](multitenancy-decisions.md#vcpool-one-proxy-per-route),
+[vcpool-failover-in-deployment](multitenancy-decisions.md#vcpool-failover-in-deployment),
 [tenant-public-base-url](multitenancy-decisions.md#tenant-public-base-url),
 [push-failure-shown-and-retried](multitenancy-decisions.md#push-failure-shown-and-retried),
 [live-message-retry](multitenancy-decisions.md#live-message-retry),
 [catchup-carries-unchanged-edits](multitenancy-decisions.md#catchup-carries-unchanged-edits),
-[vcpool-poll-limits](multitenancy-decisions.md#vcpool-poll-limits).
+[vcpool-egress-tunable](multitenancy-decisions.md#vcpool-egress-tunable).
 
 ## Open questions for the maintainer
 

@@ -59,8 +59,10 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [pool-primitive-shared](multitenancy-decisions.md#pool-primitive-shared) — One pool-membership primitive, kinds kept separate (narrowed by [legacy-topology-retirement](multitenancy-decisions.md#legacy-topology-retirement): kept for connectors).
 - [pool-member-hygiene](multitenancy-decisions.md#pool-member-hygiene) — Pool members reclaim stale sockets and wait-and-alert instead of exiting.
 - [cohort-pod-not-scaled](multitenancy-decisions.md#cohort-pod-not-scaled) — Never scale the all-roles monolith horizontally (narrowed by [k1-per-role-deployments](multitenancy-decisions.md#k1-per-role-deployments)).
-- [vcpool-egress-capacity](multitenancy-decisions.md#vcpool-egress-capacity) — Connector pools are sized against upstream quotas; core reports upstream refusals per member.
-- [vcpool-one-proxy-per-route](multitenancy-decisions.md#vcpool-one-proxy-per-route) — One proxy per route; failover is the deployment's.
+- [vcpool-egress-capacity](multitenancy-decisions.md#vcpool-egress-capacity) — Connector pools are sized against upstream quotas, with enough IPs; core reports upstream refusals per route and vendor.
+- [vcpool-failover-in-deployment](multitenancy-decisions.md#vcpool-failover-in-deployment) — **2026-12-27**: the deployment replaces a proxy that fails; a core route has one proxy and its accounts wait.
+- [vcpool-egress-tunable](multitenancy-decisions.md#vcpool-egress-tunable) — **2026-12-27**: polls at once, sign-ins a minute and the account target are set per vendor and per route; the defaults are not vendor limits.
+- [vcpool-address-may-change](multitenancy-decisions.md#vcpool-address-may-change) — **2026-12-28**: a tenant's outbound IP may change; no assignment is stored. Hash slices over IP pairs are **proposed**, not approved.
 - [vcpool-signin-pauses](multitenancy-decisions.md#vcpool-signin-pauses) — Growing pauses after refused sign-ins.
 - [evaluator-scale-direction](multitenancy-decisions.md#evaluator-scale-direction) — Profile first, then K evaluator processes; no coalescing window (narrowed by [static-hash-ownership](multitenancy-decisions.md#static-hash-ownership): not urgent).
 
@@ -204,7 +206,6 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [push-failure-shown-and-retried](multitenancy-decisions.md#push-failure-shown-and-retried) — Push failures are shown and retried.
 - [live-message-retry](multitenancy-decisions.md#live-message-retry) — A lost live message is retried for about 5 s.
 - [catchup-carries-unchanged-edits](multitenancy-decisions.md#catchup-carries-unchanged-edits) — Going back: safe edits are carried; the controller warns only.
-- [vcpool-poll-limits](multitenancy-decisions.md#vcpool-poll-limits) — Connector pool defaults: 40 polls, 8 per vendor, 60 sign-ins a minute.
 
 ### Testing, capacity and process
 

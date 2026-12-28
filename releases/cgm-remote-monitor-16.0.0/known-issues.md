@@ -15,6 +15,10 @@ Private security items are not listed or counted here: they are item 3 of the pa
 
 A change that alters when alarms sound, or how every site stores data, does not enter this late.
 
+**2026-12-28: one closeout branch.** `claude/rc16-closeout-20261228` (local, not pushed) joins everything marked "built" in sections 1 and 2, #9031, #9036 and
+#9037 with their commits, and the fixes for BF-319, BF-320, BF-321 and BF-353. One module now reads every number a person types. State and tests: item 3k of the
+[path to the tag](path-to-tag.md). The nightscout-connect fixes for BF-348 and BF-324 are on a branch of their own there.
+
 ## 1. Include in 16.0.0
 
 | Issue | What a person notices | New? | Fix |
@@ -26,8 +30,10 @@ A change that alters when alarms sound, or how every site stores data, does not 
 | **BF-315** profile editor, absorption rate | `20,5` is saved as 205, so carbs on board read too low | no | built, same branch |
 | **BF-303** dose fields | `7,5` can become `75` | no | [#9037](https://github.com/nightscout/cgm-remote-monitor/pull/9037): merge `dev`, raise the page limit, CI, review, phone and Safari check |
 | **BF-298** low alarm at 39 | A reading of 39 (LOW) raises no low alarm | no | [#9031](https://github.com/nightscout/cgm-remote-monitor/pull/9031): CI and review |
+| **BF-321** | A treatment entered during a LOW is drawn at the last higher reading; an announcement can be graded too low | no | built, closeout branch: one character, the same family as BF-298 |
+| **BF-353** decimal comma elsewhere | In the report treatment editor, report targets, food editor and Careportal durations a decimal comma is misread; "1,5 hours" becomes 15 hours | no | built, closeout branch, with BF-303 |
 | **BF-266** OIDC fallback role | Only sites that turn on OIDC and set a fallback role: an administrator's role is accepted, everyone who can sign in then gets it, and nothing says so | yes | built, same branch: the site does not start with a fallback role that goes beyond reading. No released site depends on it yet |
-| **BF-320** Docker Compose database | A site whose database began on MongoDB 4.4 (Compose files up to 15.0.7) can find that the database does not start after taking the new Compose file. The data is intact | yes | not built: commands, symptom and repair in the upgrade guide, a comment in `docker-compose.yml`, and a release note. Not ruled |
+| **BF-320** Docker Compose database | Only for an operator who replaces their Compose file, or its `mongo` line, with the newer one, on data that began on MongoDB 4.4 (example files up to 15.0.7): the database does not start until it is prepared. The data is intact. Pulling Nightscout never changes the database, and Nightscout 16 runs on 4.4 as best effort | yes | built, closeout branch: text in the upgrade guide and a comment in `docker-compose.yml` |
 | **BF-276** DiaBLE | About 1 reading in 2,000 is refused | yes | built, same branch |
 
 ## 2. Include if ready at the freeze
@@ -35,7 +41,7 @@ A change that alters when alarms sound, or how every site stores data, does not 
 | Issue | What a person notices | New? | Fix |
 |---|---|---|---|
 | **BF-314** (with BF-67, BF-86) alarm thresholds | A threshold that cannot be right weakens or removes an alarm, and nothing on screen says so | no | built, small fixes branch. **Notice only**: alarms behave as today. Using the default threshold instead is a later, announced change |
-| **BF-319** Pushover | When Pushover takes over 10 seconds to answer, acknowledging an alarm on the phone does not snooze Nightscout, and the phone rings again about every minute | yes | not built: a longer time limit, one number. Not ruled |
+| **BF-319** Pushover | When Pushover takes over 10 seconds to answer, acknowledging an alarm on the phone does not snooze Nightscout, and the phone rings again about every minute | yes | built, closeout branch: 30 seconds, as one number |
 | **BF-265** | A warning names a setting that is off | yes | built, small fixes branch |
 | **BF-318** Admin Tools translations | In eight languages, a question or description for a deletion names another collection | no | built, small fixes branch; needs native speakers, and Crowdin must get the same text or it returns ([#9035](https://github.com/nightscout/cgm-remote-monitor/issues/9035)) |
 | [#9036](https://github.com/nightscout/cgm-remote-monitor/pull/9036) | Hourly Stats averages lose their decimal in mmol/L | no | needs CI and review |
@@ -46,8 +52,8 @@ A change that alters when alarms sound, or how every site stores data, does not 
 | Issue | What a person notices | New? | Why it can wait |
 |---|---|---|---|
 | **BF-309** | Clearing a number in an app can leave the old one | yes | deferred by the maintainer; only AndroidAPS in development is known to send it. Built |
-| **BF-348** Dexcom Share | When Dexcom ends a session early, a site that reads Dexcom Share gets no readings, so no low or high alarms, for up to a day; a restart brings them back | no | same on 15.0.9; since 15.0.8 it also covers sites with the older `BRIDGE_*` settings. Needs a nightscout-connect release. Proposed: start it now, take it into 16.0.0 if it is ready at the freeze, else the first 16.0.x. Not ruled |
-| **BF-324** following another site | A site that copies from another Nightscout site gets no glucose readings, so no low or high alarms, while the other site fails to answer for treatments, device status or profiles, and often for about half an hour after | no | same or worse on 15.0.9; needs a nightscout-connect release. Whether to take one into 16.0.0 is not ruled |
+| **BF-348** Dexcom Share | When Dexcom ends a session early, a site that reads Dexcom Share gets no readings, so no low or high alarms, for up to a day; a restart brings them back | no | same on 15.0.9; since 15.0.8 it also covers sites with the older `BRIDGE_*` settings. Needs a nightscout-connect release. Built 2026-12-28, not pushed. Proposed: into 16.0.0 if released before the freeze, else the first 16.0.x. Not ruled |
+| **BF-324** following another site | A site that copies from another Nightscout site gets no glucose readings, so no low or high alarms, while the other site fails to answer for treatments, device status or profiles, and often for about half an hour after | no | same or worse on 15.0.9; built with BF-348, same release |
 | **BF-323** following another site | A site that copies from another Nightscout site misses insulin and carbs entered late or with an earlier time, for good | no | same on 15.0.9; needs a nightscout-connect release |
 | **BF-349, BF-350** following another site | The copy keeps treatments that were later corrected or deleted, and after a stop of about three days misses the oldest ones | no | same on 15.0.9; read, not run on a single site. With BF-323 |
 | **BF-351, BF-352** IFTTT | An alarm that IFTTT refuses, for example for a wrong key, counts as sent; "All Clear" is sent more often than intended | no | same on 15.0.9 |
@@ -56,7 +62,6 @@ A change that alters when alarms sound, or how every site stores data, does not 
 | **BF-302** | Rates start an hour off after a clock change | no | two days a year; the next change in Europe and North America is in March. Built |
 | **BF-305, BF-316** reports | A filtered report can stop, or leave out days beyond 1,000 matches, without a message | no | BF-305 is built |
 | **BF-299** ([#9032](https://github.com/nightscout/cgm-remote-monitor/pull/9032)) | An alarm ends as if glucose had recovered when readings stop | no | changes when alarms end on every site; the maintainer leans to waiting |
-| **BF-321** | A treatment entered during a LOW is drawn at the last higher reading; an announcement can be graded too low | no | display and grading; the low alarm is #9031 |
 | **BF-95** | An uploader clock that runs ahead delays the stale-data alarm | no | needs a design decision |
 | **BF-52** | An age reminder is lost if the server is down during its 20 minutes | no | deferred by the maintainer |
 | **BF-212** (rest) | A moved carb or insulin part can be counted twice after an app uploads again | no | the main fix is merged; the rest needs a design |

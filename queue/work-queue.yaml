@@ -30379,7 +30379,7 @@ items:
     title: "BF-303, BF-308 - a decimal comma is misread: dose fields (7,5 becomes 75) and the profile editor (0,85 becomes 0)"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: null
+    branch: claude/rc16-closeout-20261228
     base: official/dev@31137ec29
     worktree: externals/cgm-remote-monitor-official
     state: in-flight-upstream
@@ -30394,7 +30394,7 @@ items:
     semver: patch
     semver_reason: >
       Reads input that was misread; no setting changes.
-    register: [BF-303, BF-308]
+    register: [BF-303, BF-308, BF-353]
     gates:
       - no-gate: >
           The fix is on a contributor's fork and carries its own browser tests. No alignment runner covers a fork branch; when it merges, gate on official/dev ancestry of the merge.
@@ -30915,10 +30915,10 @@ items:
     title: "BF-324 - a followed site gets no readings while the source fails to answer for anything else"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: null
-    base: official/dev@31137ec29
-    worktree: null
-    state: not-started
+    branch: claude/readings-keep-coming-20261228
+    base: nightscout-connect chore/start-0.1.2@3b863af
+    worktree: /mnt/data/nightscout-workspace/worktrees/nightscout-connect-0.1.2-20261228
+    state: in-progress
     pr: []
     ships_to_operators_today: true
     blast_radius: >
@@ -30933,21 +30933,22 @@ items:
     register: [BF-324]
     gates:
       - no-gate: >
-          No branch yet. The fix needs a test that fails first.
+          The branch is in a local nightscout-connect clone; its own tests check it (386 passing on Node 22 and 24). A gate needs the released package.
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
       2026-12-28: filed from lane mt-follow-finish, single-site measurement on both versions. Needs a nightscout-connect release. Recovery times and two proposed forms of the fix are in the register; neither is built. Whether it joins 16.0.0 or 16.0.x is not ruled.
+      2026-12-28: built as 17bd3aa13, not pushed; two independent reviews, nothing holds it. After nightscout-connect #88: pull request, release 0.1.2, then the pin in cgm-remote-monitor.
 
   - id: BFQ-348
     title: "BF-348 - a Dexcom session that ends early stops the readings for up to a day"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: null
-    base: official/dev@31137ec29
-    worktree: null
-    state: not-started
+    branch: claude/readings-keep-coming-20261228
+    base: nightscout-connect chore/start-0.1.2@3b863af
+    worktree: /mnt/data/nightscout-workspace/worktrees/nightscout-connect-0.1.2-20261228
+    state: in-progress
     pr: []
     ships_to_operators_today: true
     blast_radius: >
@@ -30962,12 +30963,13 @@ items:
     register: [BF-348]
     gates:
       - no-gate: >
-          No branch yet. The fix needs a test that fails first.
+          The branch is in a local nightscout-connect clone; its own tests check it (386 passing on Node 22 and 24). A gate needs the released package.
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
       2026-12-28: filed from the multitenant vcpool lane, simulation run again on 0.1.0 and 0.1.1. Needs a nightscout-connect release; proposed for 0.1.2 with the small form of BFQ-324, not ruled.
+      2026-12-28: built as 17bd3aa13, not pushed; two independent reviews, nothing holds it. After nightscout-connect #88: pull request, release 0.1.2, then the pin in cgm-remote-monitor.
 
   - id: BFQ-351
     title: "BF-351, BF-352 - IFTTT refusals count as sent, and the All Clear limit has no effect"
@@ -31002,10 +31004,10 @@ items:
     title: "BF-320 - a Compose database that began on MongoDB 4.4 does not start on the 16.0.0 Compose default"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: null
+    branch: claude/rc16-closeout-20261228
     base: official/dev@31137ec29
-    worktree: null
-    state: not-started
+    worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/rc16-closeout-20261228
+    state: in-progress
     pr: []
     ships_to_operators_today: false
     blast_radius: >
@@ -31019,22 +31021,25 @@ items:
       A defect fix; no setting changes.
     register: [BF-320]
     gates:
-      - no-gate: >
-          No branch yet. The fix needs a test that fails first.
+      - run: "git -C externals/cgm-remote-monitor-official grep -q 'Compose database: check before moving to MongoDB 6' claude/rc16-closeout-20261228 -- docs/upgrade-to-v16.md"
+        kind: static
+        describe: >
+          The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
       2026-12-27: filed from the image and upgrade rehearsal. Recommended for 16.0.0, not ruled.
+      2026-12-28: built on claude/rc16-closeout-20261228, not pushed, at the request of the maintainer for one closeout pull request.
 
   - id: BFQ-321
     title: "BF-321 - the page skips a reading of 39 when it places a treatment or grades an announcement"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: null
+    branch: claude/rc16-closeout-20261228
     base: official/dev@31137ec29
-    worktree: null
-    state: not-started
+    worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/rc16-closeout-20261228
+    state: in-progress
     pr: []
     ships_to_operators_today: true
     blast_radius: >
@@ -31048,22 +31053,25 @@ items:
       A defect fix; no setting changes.
     register: [BF-321]
     gates:
-      - no-gate: >
-          No branch yet. The fix needs a test that fails first.
+      - run: "git -C externals/cgm-remote-monitor-official grep -q 'mgdl >= 39 ||' claude/rc16-closeout-20261228 -- lib/data/treatmenttocurve.js"
+        kind: static
+        describe: >
+          The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
       2026-12-27: filed from the independent review of the release branches.
+      2026-12-28: built on claude/rc16-closeout-20261228, not pushed, at the request of the maintainer for one closeout pull request.
 
   - id: BFQ-319
     title: "BF-319 - a slow Pushover answer makes an acknowledgement on the phone not snooze the site"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: null
+    branch: claude/rc16-closeout-20261228
     base: official/dev@31137ec29
-    worktree: null
-    state: not-started
+    worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/rc16-closeout-20261228
+    state: in-progress
     pr: []
     ships_to_operators_today: false
     blast_radius: >
@@ -31077,13 +31085,16 @@ items:
       A defect fix; no setting changes.
     register: [BF-319]
     gates:
-      - no-gate: >
-          No branch yet. The fix needs a test that fails first.
+      - run: "git -C externals/cgm-remote-monitor-official grep -q 'REQUEST_TIMEOUT_MS = 30000' claude/rc16-closeout-20261228 -- lib/server/pushover-client.js"
+        kind: static
+        describe: >
+          The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
       2026-12-27: filed from the multitenant push review; compared with 15.0.9 at module level, new since 15.0.9. Recommended for 16.0.0 as a one-number change, not ruled.
+      2026-12-28: built on claude/rc16-closeout-20261228, not pushed, at the request of the maintainer for one closeout pull request.
 
   - id: MTP16B-01
     title: "post-16.0.0 multitenant PR 1 of 13 - a lost PostgreSQL connection no longer ends a role"

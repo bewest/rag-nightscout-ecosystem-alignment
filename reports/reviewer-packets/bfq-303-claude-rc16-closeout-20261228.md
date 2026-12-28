@@ -19,11 +19,11 @@ the profile editor (0,85 becomes 0)**
 | | |
 |---|---|
 | repository | `cgm-remote-monitor` |
-| branch | `None` |
+| branch | `claude/rc16-closeout-20261228` |
 | base | `official/dev@31137ec29` |
 | claimed state | `in-flight-upstream` — a claim; `make queue-status ID=BFQ-303` is the measurement |
 | semver | `patch` |
-| register entries | `BF-303`, `BF-308` |
+| register entries | `BF-303`, `BF-308`, `BF-353` |
 | operator exposure | **reaches an operator on today's release** |
 
 ## What this changes
