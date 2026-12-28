@@ -31003,6 +31003,35 @@ items:
     notes: >
       2026-12-28: filed from lane mt-follow-same-time, which measured it on single sites and fixed it for multitenant followers only. Proposed for 16.0.x or later, not ruled.
 
+  - id: BFQ-358
+    title: "BF-358 - a copy of a site that reads Glooko gets no data after a restart"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: claude/readings-keep-coming-20261228
+    base: nightscout-connect chore/start-0.1.2@3b863af
+    worktree: /mnt/data/nightscout-workspace/worktrees/nightscout-connect-0.1.2-20261228
+    state: in-progress
+    pr: []
+    ships_to_operators_today: true
+    blast_radius: >
+      nightscout-connect lib/outputs/glooko-checkpoint.js and lib/sources/nightscout.js, then the pin in cgm-remote-monitor.
+    review: >
+      Maintainer.
+    operator_visible: >
+      A site that copies from a Nightscout site which reads Glooko keeps receiving readings after a restart. A copy that has already stopped starts again after the update.
+    semver: patch
+    semver_reason: >
+      A defect fix; no setting changes.
+    register: [BF-358]
+    gates:
+      - no-gate: >
+          The branch is in a local nightscout-connect clone; its own tests check it. A gate needs the released package.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-28: built as 0769c669d on the branch of BF-324 and BF-348. Same release, 0.1.2, and the same pin.
+
   - id: BFQ-351
     title: "BF-351, BF-352 - IFTTT refusals count as sent, and the All Clear limit has no effect"
     parcel: register-open

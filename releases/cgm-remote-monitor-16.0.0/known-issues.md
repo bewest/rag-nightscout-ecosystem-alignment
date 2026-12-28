@@ -54,6 +54,7 @@ A change that alters when alarms sound, or how every site stores data, does not 
 |---|---|---|---|
 | **BF-348** Dexcom Share | When Dexcom ends a session early, a site that reads Dexcom Share gets no readings, so no low or high alarms, for up to a day; a restart brings them back | no | same on 15.0.9; since 15.0.8 it also covers sites with the older `BRIDGE_*` settings. Needs a nightscout-connect release. Built 2026-12-28, not pushed. Proposed: into 16.0.0 if released before the freeze, else the first 16.0.x. Not ruled |
 | **BF-324** following another site | A site that copies from another Nightscout site gets no glucose readings, so no low or high alarms, while the other site fails to answer for treatments, device status or profiles, and often for about half an hour after | no | same or worse on 15.0.9; built with BF-348, same release |
+| **BF-358** following a site that reads Glooko | A site that copies from a Nightscout site which reads Glooko gets no readings after a restart, so no low or high alarms from them, once it has run for about 8 hours (calculated). It does not recover by itself, and restarting does not help | no | same on 15.0.9; built with BF-348 and BF-324, same release |
 | **BF-323** following another site | A site that copies from another Nightscout site misses insulin and carbs entered late or with an earlier time, for good | no | same on 15.0.9; needs a nightscout-connect release |
 | **BF-349, BF-350** following another site | The copy keeps treatments that were later corrected or deleted, and after a stop of about three days misses the oldest ones | no | same on 15.0.9. A replaced amount was run on single sites; deletions and the three-day stop were read. With BF-323 |
 | **BF-354** following another site | On the copy, a meal or dose dated ahead counts twice, so carbs or insulin on board read too high, if an app replaced that entry at the source | no | same on 15.0.9; the source site is right. The fix changes how every site stores treatments, so it needs its own review. Proposed for 16.0.x or later, not ruled |
@@ -109,6 +110,7 @@ Text for the release notes, to be cut down to whatever is still true at the tag.
 > - **If your site copies its data from another Nightscout site,** the copy can miss insulin or carbs that were entered late, with an earlier time, or
 >   with a pre-bolus time. Insulin and carbs on board can then be wrong on the copy, and nothing on the page says so. Use the original site to check
 >   treatments, and insulin and carbs on board. 15.0.9 does the same.
+>   If the original site reads Glooko, readings on the copy can also stop after a restart and stay away. Do not rely on the copy for alarms.
 > - **Loop remote commands:** if Nightscout says it is not known whether a command arrived, check Loop before you send it again.
 
 ## Limits of this list
