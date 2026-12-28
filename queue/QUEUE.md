@@ -31,17 +31,17 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 
 | | count |
 |---|---|
-| items | 506 |
+| items | 508 |
 | runnable gates | 504 |
-| explicit `no-gate:` markers | 480 |
+| explicit `no-gate:` markers | 482 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 480 of the 984 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 482 of the 986 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 102 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-274, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273, BFQ-309, BFQ-313, BFQ-316, BFQ-317, BFQ-322, BFQ-323, BFQ-324, BFQ-320, BFQ-321, BFQ-319 |
+| `not-started` | 104 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-274, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273, BFQ-309, BFQ-313, BFQ-316, BFQ-317, BFQ-322, BFQ-323, BFQ-324, BFQ-348, BFQ-351, BFQ-320, BFQ-321, BFQ-319 |
 | `in-progress` | 26 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263, BFQ-276, BFQ-265, BFQ-266, BFQ-301, BFQ-288, BFQ-304, BFQ-305, BFQ-306, BFQ-310, BFQ-311, BFQ-312, BFQ-314, BFQ-315, BFQ-318 |
 | `gate-not-met` | 3 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR |
 | `ready-to-push` | 1 | WS-LAB |
@@ -206,6 +206,8 @@ The register's `§1` vs `§1b` distinction, carried as `ships_to_operators_today
 - **BFQ-322** BF-322 - a followed site loses the carbs of a meal with a pre-bolus time
 - **BFQ-323** BF-323 - a followed site misses treatments entered late or with an earlier time
 - **BFQ-324** BF-324 - a followed site gets no readings while the source fails to answer for anything else
+- **BFQ-348** BF-348 - a Dexcom session that ends early stops the readings for up to a day
+- **BFQ-351** BF-351, BF-352 - IFTTT refusals count as sent, and the All Clear limit has no effect
 - **BFQ-321** BF-321 - the page skips a reading of 39 when it places a treatment or grades an announcement
 
 ---
@@ -3105,7 +3107,7 @@ that costs.
 
 ## Open backfix-register entries
 
-`parcel: register-open` &mdash; 211 items
+`parcel: register-open` &mdash; 213 items
 
 The §1 / §1b distinction is preserved in `ships_to_operators_today`. That
 distinction is the only thing that makes the register mean anything - widening
@@ -3321,6 +3323,8 @@ distinction is the only thing that makes the register mean anything - widening
 | `BFQ-322` | BF-322 - a followed site loses the carbs of a meal with a pre-bolus time | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-323` | BF-323 - a followed site misses treatments entered late or with an earlier time | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-324` | BF-324 - a followed site gets no readings while the source fails to answer for anything else | `not-started` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-348` | BF-348 - a Dexcom session that ends early stops the readings for up to a day | `not-started` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-351` | BF-351, BF-352 - IFTTT refusals count as sent, and the All Clear limit has no effect | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-320` | BF-320 - a Compose database that began on MongoDB 4.4 does not start on the 16.0.0 Compose default | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-321` | BF-321 - the page skips a reading of 39 when it places a treatment or grades an announcement | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-319` | BF-319 - a slow Pushover answer makes an acknowledgement on the phone not snooze the site | `not-started` | `-` | patch | 0 run + 1 no-gate |
@@ -10016,7 +10020,7 @@ distinction is the only thing that makes the register mean anything - widening
 | semver | `patch` |
 | review | Maintainer. |
 | ships to operators today | **yes** |
-| register | `BF-323` |
+| register | `BF-323`, `BF-349`, `BF-350` |
 
 **Blast radius.** nightscout-connect lib/sources/nightscout.js, then the pin in cgm-remote- monitor.
 
@@ -10063,6 +10067,66 @@ distinction is the only thing that makes the register mean anything - widening
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
 **Notes.** 2026-12-28: filed from lane mt-follow-finish, single-site measurement on both versions. Needs a nightscout-connect release. Recovery times and two proposed forms of the fix are in the register; neither is built. Whether it joins 16.0.0 or 16.0.x is not ruled.
+
+### `BFQ-348` &mdash; BF-348 - a Dexcom session that ends early stops the readings for up to a day
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `official/dev@31137ec29` |
+| worktree | `-` |
+| semver | `patch` |
+| review | Maintainer. |
+| ships to operators today | **yes** |
+| register | `BF-348` |
+
+**Blast radius.** nightscout-connect lib/sources/dexcomshare.js and lib/machines, then the pin in cgm-remote-monitor.
+
+**What an operator sees.** A site that reads Dexcom Share signs in again within minutes when Dexcom ends its session.
+
+**Why `patch`.** A defect fix; no setting changes.
+
+**Gates.**
+
+- **NO GATE** &mdash; No branch yet. The fix needs a test that fails first.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-28: filed from the multitenant vcpool lane, simulation run again on 0.1.0 and 0.1.1. Needs a nightscout-connect release; proposed for 0.1.2 with the small form of BFQ-324, not ruled.
+
+### `BFQ-351` &mdash; BF-351, BF-352 - IFTTT refusals count as sent, and the All Clear limit has no effect
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `official/dev@31137ec29` |
+| worktree | `-` |
+| semver | `patch` |
+| review | Maintainer. |
+| ships to operators today | **yes** |
+| register | `BF-351`, `BF-352` |
+
+**Blast radius.** lib/plugins/maker.js, lib/server/pushnotify.js.
+
+**What an operator sees.** A refused IFTTT alarm is reported and tried again.
+
+**Why `patch`.** A defect fix; no setting changes.
+
+**Gates.**
+
+- **NO GATE** &mdash; No branch yet. The fix needs a test that fails first.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+
+**Notes.** 2026-12-28: filed from the multitenant IFTTT lane. Proposed for 16.0.x, not ruled.
 
 ### `BFQ-320` &mdash; BF-320 - a Compose database that began on MongoDB 4.4 does not start on the 16.0.0 Compose default
 
