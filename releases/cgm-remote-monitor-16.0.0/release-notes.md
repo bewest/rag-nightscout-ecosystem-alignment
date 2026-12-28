@@ -579,6 +579,9 @@ without PostgreSQL these commands stop with a usage or configuration error and t
 
 ## Known issues and release acceptance still open
 
+The open defects, sorted by whether they should hold the tag, and draft text for people running a site are in
+[known issues](known-issues.md). Reconcile this section with that page when the tree is frozen.
+
 Restricted-token browser issue nightscout/cgm-remote-monitor#8829 is
 **nonblocking by maintainer decision**. Its reporter reports failure on dev;
 neither maintainer reproduced it, and the maintainer reports working DIY and

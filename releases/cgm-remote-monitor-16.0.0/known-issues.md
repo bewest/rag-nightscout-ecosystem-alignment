@@ -1,0 +1,86 @@
+# cgm-remote-monitor 16.0.0: known issues and what to include
+
+*For maintainers and reviewers. Living document, 2026-12-27, on the candidate `official/dev` `31137ec29`. It sorts the
+open defects by whether they should hold the tag. The [register](../../docs/30-design/remedial/nightscout-backfix-register.md)
+holds the evidence for each `BF-` entry; the [path to the tag](path-to-tag.md) holds the state of the work.
+Private security items are not listed or counted here: they are item 3 of the path to the tag.*
+
+**Tiers are recommendations. The maintainer rules on each.** "New" means 15.0.9 does not have it.
+
+## How the tiers are chosen
+
+1. **Include:** new since 15.0.9 and able to affect dosing, alarms or stored data; or a safety fix that is small, built and tested.
+2. **Include if ready at the freeze:** small, but the tag does not wait for it.
+3. **Follow in 16.0.x:** also in 15.0.9 and rare, or too large to add to a candidate about to be frozen.
+
+A change that alters when alarms sound, or how every site stores data, does not enter this late.
+
+## 1. Include in 16.0.0
+
+| Issue | What a person notices | New? | Fix |
+|---|---|---|---|
+| **BF-311, BF-312** Loop remote commands | One carbs or bolus command can be sent to the phone more than once; a command that arrived can be reported as failed | BF-311 yes | built, `claude/loop-single-send-20261227`; needs a check on a phone |
+| **Dependency advisories** (item 3d) | nothing; not reached as far as read | published since | built, `claude/rc16-dependencies-20261227` |
+| **BF-304, BF-306, BF-307, BF-275** | AndroidAPS 3.4 cannot read the answer to a refused live update; a mistyped setting is not named; a tool is missing from the image; some phone digits are refused | yes | built, `claude/rc16-small-fixes-20261227` |
+| **BF-308** profile editor | `0,85` is saved as 0 | no | built, same branch |
+| **BF-315** profile editor, absorption rate | `20,5` is saved as 205, so carbs on board read too low | no | built, `claude/post16-absorption-comma-20261227`, one commit on the small fixes branch |
+| **BF-303** dose fields | `7,5` can become `75` | no | [#9037](https://github.com/nightscout/cgm-remote-monitor/pull/9037): merge `dev`, raise the page limit, CI, review, phone and Safari check |
+| **BF-298** low alarm at 39 | A reading of 39 (LOW) raises no low alarm | no | [#9031](https://github.com/nightscout/cgm-remote-monitor/pull/9031): CI and review |
+| **BF-266** OIDC fallback role | Only sites that turn on OIDC and set a fallback role: an administrator's role is accepted, everyone who can sign in then gets it, and nothing says so | yes | not built. Refuse, at start, a fallback role that goes beyond reading: no released site depends on it yet, so this is the cheapest moment |
+| **BF-276** DiaBLE | About 1 reading in 2,000 is refused | yes | not built; one comparison |
+
+## 2. Include if ready at the freeze
+
+| Issue | What a person notices | New? | Fix |
+|---|---|---|---|
+| **BF-314** (with BF-67, BF-86) alarm thresholds | A threshold that cannot be right weakens or removes an alarm, and nothing on screen says so | no | not built. **Notice only**: alarms behave as today. Using the default threshold instead is a later, announced change |
+| **BF-265** | A warning names a setting that is off | yes | not built; one rule name |
+| **BF-318** Admin Tools translations | In Italian, Brazilian Portuguese, Bulgarian and Spanish, the question before deleting treatments names another collection | no | not built; text only, and Crowdin must get the same text or it returns ([#9035](https://github.com/nightscout/cgm-remote-monitor/issues/9035)) |
+| [#9036](https://github.com/nightscout/cgm-remote-monitor/pull/9036) | Hourly Stats averages lose their decimal in mmol/L | no | needs CI and review |
+| **CI image source** (item 3g) | nothing; fewer failed CI runs | n/a | built, `claude/ci-image-mirror-20261222` |
+
+## 3. Follow in 16.0.x
+
+| Issue | What a person notices | New? | Why it can wait |
+|---|---|---|---|
+| **BF-309** | Clearing a number in an app can leave the old one | yes | deferred by the maintainer; only AndroidAPS in development is known to send it. Built |
+| **BF-310** bolus calculator | One food without carbs makes the carbs of all foods count as 0 g | no | no known app stores such a food. Built; first in line |
+| **BF-302** | Rates start an hour off after a clock change | no | two days a year; the next change in Europe and North America is in March. Built |
+| **BF-305, BF-316** reports | A filtered report can stop, or leave out days beyond 1,000 matches, without a message | no | BF-305 is built |
+| **BF-299** ([#9032](https://github.com/nightscout/cgm-remote-monitor/pull/9032)) | An alarm ends as if glucose had recovered when readings stop | no | changes when alarms end on every site; the maintainer leans to waiting |
+| **BF-95** | An uploader clock that runs ahead delays the stale-data alarm | no | needs a design decision |
+| **BF-52** | An age reminder is lost if the server is down during its 20 minutes | no | deferred by the maintainer |
+| **BF-212** (rest) | A moved carb or insulin part can be counted twice after an app uploads again | no | the main fix is merged; the rest needs a design |
+| **BF-181** | One record dated in the future shifts the change times of later ones | no | effect on apps not measured |
+| **BF-274** | Records from the built-in connector skip the new write rule | yes | no loss against 15.0.9; a larger change |
+| **BF-264** | Some old-format records are refused when an old site is copied through the API | yes | the refusal is intended; the migration path is open |
+| **BF-267** | Low OIDC hardening | yes | low |
+| **BF-313** | The phone's push token is written to the server log when a Loop push fails | no | follows BF-311, same lines |
+| **BF-288** | Some wrong tokens are not slowed down | no | the counting rule is not decided |
+| **BF-164** | Records written outside API v3 are not announced on its live connection | no | may be intended; a question to the AndroidAPS authors comes first |
+| **BF-44, BF-45, BF-49, BF-74, BF-78, BF-81, BF-149, BF-159, BF-184, BF-187, BF-188, BF-196 to BF-199, BF-208, BF-317** | Display, settings, error code and documentation defects | no | low, or documentation |
+
+**Multitenant roles are beta.** Their open items (BF-263, BF-268 to BF-273) and the parity work follow the tag, by the maintainer's
+decision. None affects a single site. Keep the admin and internal listeners off public networks, and limit sign-ins at the proxy.
+
+## What people running a site should know at the tag
+
+Text for the release notes, to be cut down to whatever is still true at the tag. It covers problems that also exist in 15.0.9.
+
+> - **Check your alarm thresholds after upgrading.** `BG_HIGH`, `BG_TARGET_TOP`, `BG_TARGET_BOTTOM` and `BG_LOW` are read as mg/dL unless your site is set to
+>   mmol/L. A value in the wrong unit, or with text in it, can weaken or turn off an alarm. Keep the alarms on your phone or receiver on as well.
+> - **An alarm can end when readings stop.** About 10 minutes after the last reading Nightscout may show an All Clear although glucose has
+>   not recovered. The alert for missing data follows, by default after 15 minutes.
+> - **Check your profile if you type decimals with a comma.** Earlier versions could save a wrong number in the profile editor. Look at the basal rates,
+>   ratios, targets and the carbs absorption rate.
+> - **On the two days a year the clocks change,** Nightscout shows and calculates with profile rates an hour off after the change. Your pump follows its own clock.
+> - **In the bolus calculator, check that the carbs match the foods you chose.** A food saved without carbs can make the total 0.
+> - **Loop remote commands:** if Nightscout says it is not known whether a command arrived, check Loop before you send it again.
+
+## Limits of this list
+
+- It comes from the register, the queue and the open pull requests on 2026-12-27. Entries that only concern tests or CI are left out.
+- BF-18 to BF-27 and BF-66 still read "open" in the register but describe an earlier multitenant and PostgreSQL design. Its files and settings
+  (`pgCollection`, `tenant-middleware`, `TENANCY_MODE`) are not on `31137ec29` (read). Whether today's design has any similar defect was not checked for this page.
+- Not covered by any entry: what the open checks may still find (live phones, uploaders, report totals, hosting, canary; items 4 to 11).
+- Browser issue [#8829](https://github.com/nightscout/cgm-remote-monitor/issues/8829) (restricted tokens) stays open and does not block, by the maintainer's decision.
