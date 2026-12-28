@@ -30909,7 +30909,7 @@ items:
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
-      2026-12-27: filed from lane mt-follow-complete, single-site measurement on both versions. Needs a nightscout-connect release, after BFQ-322; proposed for 16.0.x, not ruled. A multitenant-only design is in review.
+      2026-12-27: filed from lane mt-follow-complete, single-site measurement on both versions. Needs a nightscout-connect release, after BFQ-322; proposed for 16.0.x, not ruled. A multitenant-only fix is being narrowed after its first form failed review.
 
   - id: BFQ-320
     title: "BF-320 - a Compose database that began on MongoDB 4.4 does not start on the 16.0.0 Compose default"
