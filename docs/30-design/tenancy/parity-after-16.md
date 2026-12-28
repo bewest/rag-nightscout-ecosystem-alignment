@@ -36,25 +36,33 @@ Recorded in the [decision reference](multitenancy-decisions.md): [push-sent-by-a
 [catchup-settings-listed](multitenancy-decisions.md#catchup-settings-listed),
 [vcpool-signin-pauses](multitenancy-decisions.md#vcpool-signin-pauses),
 [vcpool-one-proxy-per-route](multitenancy-decisions.md#vcpool-one-proxy-per-route),
-[tenant-heartbeat-as-built](multitenancy-decisions.md#tenant-heartbeat-as-built).
+[tenant-public-base-url](multitenancy-decisions.md#tenant-public-base-url),
+[push-failure-shown-and-retried](multitenancy-decisions.md#push-failure-shown-and-retried),
+[live-message-retry](multitenancy-decisions.md#live-message-retry),
+[catchup-carries-unchanged-edits](multitenancy-decisions.md#catchup-carries-unchanged-edits),
+[vcpool-poll-limits](multitenancy-decisions.md#vcpool-poll-limits).
 
-## Open questions
+## Open questions for the maintainer
 
-Numbers are the maintainer's decisions page's. Only what the lane handoffs state is listed.
-
-- **19 and 23:** whether, on a return to the old site, a dose that only multitenant has can be handled without a person, who today checks the
-  list and can write it with `--nothing-removed`.
-- **16, 17, 21 and 22:** recorded as not answered; the handoffs do not state the questions.
-- **18, 20, 24 to 28:** no question under these numbers is stated in the handoffs.
+- **16:** should the connector pool's total number of polls grow when a vendor has more routes?
+- **17:** are gaps in long Glooko histories acceptable for the beta? The newest day comes first; the log names the missing dates.
+- **19:** on a return to the old site, does the catch-up keep its override, which shows its list and asks before it adds doses?
+- **21:** should the wait after failed sign-ins on a tenant have a ceiling of 30 seconds?
+- **22:** should one stored delivery secret be changeable without sending the others (BF-346)?
+- **23:** on a return, should a changed dose be listed for a person instead of being carried? A form is built on a lane branch and is not in
+  the source head.
+- **24:** should a removed or unknown link on a public site be treated as a visitor, as on a single site?
+- **25:** should an acknowledgement on the phone also count while Pushover answers slowly, by a random code for that alarm? It needs a live
+  check with Pushover.
+- **26:** should a short pause of writes during a return be tried, so that fewer doses need a person?
+- **27:** is a deletion on a followed site carried only when the source stored a replacement within 60 minutes? Built that way.
+- **28:** does loading a time window run with the admin role's operator login? Built that way.
 
 ## Open points without a number
 
 Findings and questions from the lanes. None is a decision.
 
-- A changed dose: should the catch-up never write a changed insulin or carb entry over the old site's copy? A form of that rule was built on a
-  lane branch and is not in the source head.
-- A load of a time window runs with the admin role's operator login. Over `rest:` a window cannot be loaded.
+- Over `rest:` a time window cannot be loaded.
 - Stopped vendor sources are tried once more after each restart of the connector pool.
-- A write that changes one delivery setting without sending the others (BF-346).
 - The connector pool has no owner per tenant, so two members poll twice (BF-345).
 - Whether a single site that follows another one gets the multitenant correction (BF-322, BF-323, BF-324).

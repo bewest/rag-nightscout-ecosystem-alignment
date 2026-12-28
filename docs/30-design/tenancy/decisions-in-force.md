@@ -200,7 +200,11 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [notification-bounds-single-tenant-constants](multitenancy-decisions.md#notification-bounds-single-tenant-constants) — Initial notification and connector bounds are the single-tenant constants.
 - [external-delivery-admission-by-probe](multitenancy-decisions.md#external-delivery-admission-by-probe) — External delivery is admitted by channel-appropriate probes, not a human-observed device.
 - [push-sent-by-api](multitenancy-decisions.md#push-sent-by-api) — The api role sends Loop commands and alarm pushes (after 16.0.0).
-- [tenant-heartbeat-as-built](multitenancy-decisions.md#tenant-heartbeat-as-built) — A tenant's `HEARTBEAT` sets its alarm repeat.
+- [tenant-public-base-url](multitenancy-decisions.md#tenant-public-base-url) — Each tenant stores its canonical public address.
+- [push-failure-shown-and-retried](multitenancy-decisions.md#push-failure-shown-and-retried) — Push failures are shown and retried.
+- [live-message-retry](multitenancy-decisions.md#live-message-retry) — A lost live message is retried for about 5 s.
+- [catchup-carries-unchanged-edits](multitenancy-decisions.md#catchup-carries-unchanged-edits) — Going back: safe edits are carried; the controller warns only.
+- [vcpool-poll-limits](multitenancy-decisions.md#vcpool-poll-limits) — Connector pool defaults: 40 polls, 8 per vendor, 60 sign-ins a minute.
 
 ### Testing, capacity and process
 
