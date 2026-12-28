@@ -30911,6 +30911,35 @@ items:
     notes: >
       2026-12-27: filed from lane mt-follow-complete, single-site measurement on both versions. Needs a nightscout-connect release, after BFQ-322; proposed for 16.0.x, not ruled. A multitenant-only fix is being narrowed after its first form failed review.
 
+  - id: BFQ-324
+    title: "BF-324 - a followed site gets no readings while the source fails to answer for anything else"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: null
+    base: official/dev@31137ec29
+    worktree: null
+    state: not-started
+    pr: []
+    ships_to_operators_today: true
+    blast_radius: >
+      nightscout-connect lib/sources/nightscout.js, then the pin in cgm-remote-monitor.
+    review: >
+      Maintainer.
+    operator_visible: >
+      A site that copies from another Nightscout site keeps receiving glucose readings when the other site cannot answer for treatments, device status or profiles.
+    semver: patch
+    semver_reason: >
+      A defect fix; no setting changes.
+    register: [BF-324]
+    gates:
+      - no-gate: >
+          No branch yet. The fix needs a test that fails first.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-28: filed from lane mt-follow-finish, single-site measurement on both versions. Needs a nightscout-connect release. Recovery time still being measured. Whether it joins 16.0.0 or 16.0.x is not ruled.
+
   - id: BFQ-320
     title: "BF-320 - a Compose database that began on MongoDB 4.4 does not start on the 16.0.0 Compose default"
     parcel: register-open

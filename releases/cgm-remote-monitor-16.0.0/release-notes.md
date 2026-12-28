@@ -92,7 +92,16 @@ source cannot sign in or is set up wrongly:
   source site redirects. If you think it may have been exposed, change the
   source site's `API_SECRET`.
 - Dexcom Share and Nightscout-site requests now give up after 30 seconds instead
-  of waiting indefinitely, so a stuck connection no longer stops the feed.
+  of waiting indefinitely, so a connection that gets no answer is given
+  up and tried again.
+- **Do not rely on a copy of another Nightscout site as your only source of
+  alarms.** While the original site has trouble sending treatments, device
+  status or profiles, the copy can stop receiving glucose readings too, and then
+  it cannot warn about a low or a high. Version 15.0.9 does the same. An open
+  Nightscout page warns about old data by default; Pushover and IFTTT do so only
+  if you set `TIMEAGO_ENABLE_ALERTS=true`. A copy that has not received any
+  readings gives no such warning. Keep alarms on at the original site or in your
+  glucose app.
 
 Source installs need development dependencies to build browser bundles:
 `npm ci --include=dev`, then `npm prune --omit=dev --ignore-scripts` after
