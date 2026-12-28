@@ -30852,3 +30852,32 @@ items:
       CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34).
 
       2026-12-27: filed from issue #9035; texts confirmed on v15.0.9 and 31137ec29. The same text must go into Crowdin.
+
+  - id: BFQ-319
+    title: "BF-319 - a slow Pushover answer makes an acknowledgement on the phone not snooze the site"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: null
+    base: official/dev@31137ec29
+    worktree: null
+    state: not-started
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      lib/server/pushover-client.js, the request time limit.
+    review: >
+      Maintainer.
+    operator_visible: >
+      Acknowledging a Pushover alarm snoozes the site also when Pushover answers slowly, as in 15.0.9.
+    semver: patch
+    semver_reason: >
+      A defect fix; no setting changes.
+    register: [BF-319]
+    gates:
+      - no-gate: >
+          No branch yet. The fix needs a test that fails first.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-27: filed from the multitenant push review; compared with 15.0.9 at module level, new since 15.0.9. Recommended for 16.0.0 as a one-number change, not ruled.

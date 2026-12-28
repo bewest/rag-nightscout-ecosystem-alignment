@@ -34,6 +34,7 @@ A change that alters when alarms sound, or how every site stores data, does not 
 | Issue | What a person notices | New? | Fix |
 |---|---|---|---|
 | **BF-314** (with BF-67, BF-86) alarm thresholds | A threshold that cannot be right weakens or removes an alarm, and nothing on screen says so | no | built, small fixes branch. **Notice only**: alarms behave as today. Using the default threshold instead is a later, announced change |
+| **BF-319** Pushover | When Pushover takes over 10 seconds to answer, acknowledging an alarm on the phone does not snooze Nightscout, and the phone rings again about every minute | yes | not built: a longer time limit, one number. Not ruled |
 | **BF-265** | A warning names a setting that is off | yes | built, small fixes branch |
 | **BF-318** Admin Tools translations | In eight languages, a question or description for a deletion names another collection | no | built, small fixes branch; needs native speakers, and Crowdin must get the same text or it returns ([#9035](https://github.com/nightscout/cgm-remote-monitor/issues/9035)) |
 | [#9036](https://github.com/nightscout/cgm-remote-monitor/pull/9036) | Hourly Stats averages lose their decimal in mmol/L | no | needs CI and review |
