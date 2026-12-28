@@ -86,6 +86,7 @@ rights of the multitenant connector, so single sites are not affected by this ca
 >   person. No new readings arrive, so Nightscout cannot raise a low or high alarm for them until an operator removes those records.
 >   Before that, the connector reports a write error at almost every poll although readings arrive. Do not rely on multitenant Nightscout
 >   with Glooko for alarms until this is fixed. Keep the alarms of the sensor or pump on.
+>   The same can happen to a multitenant site that follows a Nightscout site which itself reads Glooko.
 > - **A multitenant site (beta) that follows another Nightscout site does not take over changes to an existing profile.** A new profile
 >   arrives, but an edited one is refused, and nothing on the page says so. The site keeps the old basal rates, ratios, targets and insulin
 >   action time, so insulin and carbs on board can be wrong. Look at the original site for them.
