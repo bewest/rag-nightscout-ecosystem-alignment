@@ -44,7 +44,6 @@ Recorded in the [decision reference](multitenancy-decisions.md): [push-sent-by-a
 
 ## Open questions for the maintainer
 
-- **16:** should the connector pool's total number of polls grow when a vendor has more routes?
 - **17:** are gaps in long Glooko histories acceptable for the beta? The newest day comes first; the log names the missing dates.
 - **19:** on a return to the old site, does the catch-up keep its override, which shows its list and asks before it adds doses?
 - **21:** should the wait after failed sign-ins on a tenant have a ceiling of 30 seconds?
