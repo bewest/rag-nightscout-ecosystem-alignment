@@ -90,7 +90,7 @@ rights of the multitenant connector, so single sites are not affected by this ca
 >   arrives, but an edited one is refused, and nothing on the page says so. The site keeps the old basal rates, ratios, targets and insulin
 >   action time, so insulin and carbs on board can be wrong. Look at the original site for them.
 
-The time to 100 records (about 8 hours with something new every 5 minutes) is calculated, not run. Whether the Glooko fix goes into 16.0.0 is
+These are BF-355 and BF-356 in the register. The time to 100 records (about 8 hours with something new every 5 minutes) is calculated, not run. Whether the Glooko fix goes into 16.0.0 is
 not ruled; the profile fix needs a decision about the connector's rights and is proposed for after 16.0.0.
 
 ## What people running a site should know at the tag

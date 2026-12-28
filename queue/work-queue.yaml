@@ -31721,12 +31721,13 @@ items:
       Not yet defined; no branch.
     review: maintainer
     operator_visible: >
-      On a multitenant site: some live changes, deletions on a return to the old site, a second
-      connector pool and a changed push key still need care.
+      On a multitenant site: Glooko readings can stop, an edited profile of a followed site does not
+      arrive, and some live changes, deletions on a return to the old site, a second connector pool
+      and a changed push key still need care.
     semver: patch
     semver_reason: >
       Defect fixes; none is designed yet.
-    register: [BF-332, BF-336, BF-345, BF-346, BF-347]
+    register: [BF-332, BF-336, BF-345, BF-346, BF-347, BF-355, BF-356, BF-357]
     gates:
       - no-gate: >
           No branch. Each needs a test that fails first.
@@ -31734,4 +31735,5 @@ items:
     evidence:
       - docs/30-design/tenancy/parity-after-16.md
     notes: >
-      2026-12-28: the open parts of BF-332 and BF-336, and BF-345 to BF-347.
+      2026-12-28: the open parts of BF-332 and BF-336, BF-345 to BF-347, and BF-355 to BF-357. A fix
+      for BF-355 that needs no new right is being built; BF-356 waits for a decision about the role.

@@ -15627,11 +15627,11 @@ alarm-readiness items, and the seam branch refresh.
 | semver | `patch` |
 | review | maintainer |
 | ships to operators today | no (pre-release) |
-| register | `BF-332`, `BF-336`, `BF-345`, `BF-346`, `BF-347` |
+| register | `BF-332`, `BF-336`, `BF-345`, `BF-346`, `BF-347`, `BF-355`, `BF-356`, `BF-357` |
 
 **Blast radius.** Not yet defined; no branch.
 
-**What an operator sees.** On a multitenant site: some live changes, deletions on a return to the old site, a second connector pool and a changed push key still need care.
+**What an operator sees.** On a multitenant site: Glooko readings can stop, an edited profile of a followed site does not arrive, and some live changes, deletions on a return to the old site, a second connector pool and a changed push key still need care.
 
 **Why `patch`.** Defect fixes; none is designed yet.
 
@@ -15643,7 +15643,7 @@ alarm-readiness items, and the seam branch refresh.
 
 - `docs/30-design/tenancy/parity-after-16.md`
 
-**Notes.** 2026-12-28: the open parts of BF-332 and BF-336, and BF-345 to BF-347.
+**Notes.** 2026-12-28: the open parts of BF-332 and BF-336, BF-345 to BF-347, and BF-355 to BF-357. A fix for BF-355 that needs no new right is being built; BF-356 waits for a decision about the role.
 
 ---
 

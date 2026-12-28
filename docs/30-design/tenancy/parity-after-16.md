@@ -56,6 +56,7 @@ Recorded in the [decision reference](multitenancy-decisions.md): [push-sent-by-a
 - **26:** should a short pause of writes during a return be tried, so that fewer doses need a person?
 - **27:** is a deletion on a followed site carried only when the source stored a replacement within 60 minutes? Built that way.
 - **28:** does loading a time window run with the admin role's operator login? Built that way.
+- **Connector role (no number):** may the connector also update profiles, so that an edited profile of a followed site arrives (BF-356)?
 
 ## Open points without a number
 
