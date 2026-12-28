@@ -79,7 +79,7 @@ A change that alters when alarms sound, or how every site stores data, does not 
 **Multitenant roles are beta.** Their open items (BF-263, BF-268 to BF-273) and the parity work follow the tag, by the maintainer's
 decision. None affects a single site. Keep the admin and internal listeners off public networks, and limit sign-ins at the proxy.
 
-Two more were found on 2026-12-28, both `reproduced` on `31137ec29` with synthetic data and both `open`. They come from the limited
+More were found on 2026-12-28, all `reproduced` on `31137ec29` with synthetic data and all `open`. They come from the limited
 rights of the multitenant connector, so single sites are not affected by this cause. Text for people who run or use the multitenant beta:
 
 > - **Glooko on multitenant (beta): readings can stop and not come back by themselves.** The connector cannot remove its old progress records.
@@ -88,11 +88,13 @@ rights of the multitenant connector, so single sites are not affected by this ca
 >   Before that, the connector reports a write error at almost every poll although readings arrive. Do not rely on multitenant Nightscout
 >   with Glooko for alarms until this is fixed. Keep the alarms of the sensor or pump on.
 >   The same can happen to a multitenant site that follows a Nightscout site which itself reads Glooko.
+> - **Glooko on multitenant (beta): a corrected bolus can change back.** A bolus that somebody deleted can return at the next update, and one that
+>   somebody changed can get Glooko's amount again. Insulin on board can then be wrong. Check it against the pump.
 > - **A multitenant site (beta) that follows another Nightscout site does not take over changes to an existing profile.** A new profile
 >   arrives, but an edited one is refused, and nothing on the page says so. The site keeps the old basal rates, ratios, targets and insulin
 >   action time, so insulin and carbs on board can be wrong. Look at the original site for them.
 
-These are BF-355 and BF-356 in the register. The time to 100 records (about 8 hours with something new every 5 minutes) is calculated, not run. Whether the Glooko fix goes into 16.0.0 is
+These are BF-355 (both Glooko items, one cause) and BF-356 in the register. The time to 100 records (about 8 hours with something new every 5 minutes) is calculated, not run. Whether the Glooko fix goes into 16.0.0 is
 not ruled; the profile fix needs a decision about the connector's rights and is proposed for after 16.0.0.
 
 ## What people running a site should know at the tag
