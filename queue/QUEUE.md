@@ -32,17 +32,17 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 | | count |
 |---|---|
 | items | 500 |
-| runnable gates | 497 |
-| explicit `no-gate:` markers | 481 |
+| runnable gates | 504 |
+| explicit `no-gate:` markers | 474 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 481 of the 978 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 474 of the 978 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 103 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-274, BFQ-276, BFQ-265, BFQ-266, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273, BFQ-304, BFQ-306, BFQ-309, BFQ-313, BFQ-314, BFQ-316, BFQ-317, BFQ-318 |
-| `in-progress` | 19 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263, BFQ-301, BFQ-288, BFQ-305, BFQ-310, BFQ-311, BFQ-312, BFQ-315 |
+| `not-started` | 96 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-274, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273, BFQ-309, BFQ-313, BFQ-316, BFQ-317 |
+| `in-progress` | 26 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263, BFQ-276, BFQ-265, BFQ-266, BFQ-301, BFQ-288, BFQ-304, BFQ-305, BFQ-306, BFQ-310, BFQ-311, BFQ-312, BFQ-314, BFQ-315, BFQ-318 |
 | `gate-not-met` | 3 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR |
 | `ready-to-push` | 1 | WS-LAB |
 | `blocked` | 9 | T31-REM, T33-REM, A7A-GATE, ID-VALIDATE, ID-V1-LOOKUP, BFQ-52, BFQ-66, BFQ-154, BFQ-164 |
@@ -1129,9 +1129,9 @@ that costs.
 | `BFQ-264` | BF-264 - records 15.0.9 accepted are refused by 16.0.0: decide the migration path for copying data from an older site | `needs-decision` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-274` | BF-274 - Nightscout's own connector writes bypass the clinical-field rule | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-275` | BF-275 - xDrip+ treatments with non-Latin digit times are refused | `merged-upstream` | `codex/bf275-v1-timestamp-digits` | patch | 0 run + 1 no-gate |
-| `BFQ-276` | BF-276 - DiaBLE entries at a .9995 s fraction are refused | `not-started` | `-` | patch | 0 run + 1 no-gate |
-| `BFQ-265` | BF-265 - the treatments partial-refusal warning names WRITE_VALIDATION for a clinical-field refusal | `not-started` | `-` | patch | 0 run + 1 no-gate |
-| `BFQ-266` | BF-266 - OIDC_FALLBACK_ROLES accepts admin-level roles with no refusal or warning | `not-started` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-276` | BF-276 - DiaBLE entries at a .9995 s fraction are refused | `in-progress` | `claude/rc16-small-fixes-20261227` | patch | 1 run |
+| `BFQ-265` | BF-265 - the treatments partial-refusal warning names WRITE_VALIDATION for a clinical-field refusal | `in-progress` | `claude/rc16-small-fixes-20261227` | patch | 1 run |
+| `BFQ-266` | BF-266 - OIDC_FALLBACK_ROLES accepts admin-level roles with no refusal or warning | `in-progress` | `claude/rc16-small-fixes-20261227` | patch | 1 run |
 | `BFQ-267` | BF-267 - single-site OIDC hardening: secrets copied into extended settings, no rate limit on login and callback, one key for two uses, README lifetime text | `not-started` | `-` | patch | 0 run + 1 no-gate |
 
 ### `RT-D3` &mdash; Answer the D3 question before 15.0.9 ships
@@ -2978,11 +2978,11 @@ that costs.
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `in-progress` |
 | repo | `cgm-remote-monitor` |
-| branch | `-` |
+| branch | `claude/rc16-small-fixes-20261227` |
 | base | `official/dev@8921ebaa2` |
-| worktree | `externals/cgm-remote-monitor-official` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227` |
 | semver | `patch` |
 | review | maintainer |
 | ships to operators today | no (pre-release) |
@@ -2996,23 +2996,24 @@ that costs.
 
 **Gates.**
 
-- **NO GATE** &mdash; An entry with date and dateString 1000 ms apart from sub-second rounding is the gate to write with the fix (red on 8921ebaa2); none exists yet.
+- `[static]` `git -C externals/cgm-remote-monitor-official grep -q "must not differ by more than one second" claude/rc16-small-fixes-20261227 -- lib/server/clinical-fields.js`
+  - The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
 
 **Evidence.**
 
 - `releases/cgm-remote-monitor-16.0.0/client-impact-8921ebaa2.md`
 
-**Notes.** 2026-12-18: filed from the RC 16.0.0 client cross-reference. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+**Notes.** 2026-12-27: built as 24b0a12a1 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34). 2026-12-18: filed from the RC 16.0.0 client cross-reference. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
 
 ### `BFQ-265` &mdash; BF-265 - the treatments partial-refusal warning names WRITE_VALIDATION for a clinical-field refusal
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `in-progress` |
 | repo | `cgm-remote-monitor` |
-| branch | `-` |
+| branch | `claude/rc16-small-fixes-20261227` |
 | base | `official/dev@8921ebaa2` |
-| worktree | `externals/cgm-remote-monitor-official` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227` |
 | semver | `patch` |
 | review | maintainer |
 | ships to operators today | no (pre-release) |
@@ -3026,23 +3027,24 @@ that costs.
 
 **Gates.**
 
-- **NO GATE** &mdash; A header assertion for a clinical-field-only refusal is the gate to write with the fix (red on official/dev 8921ebaa2, which names WRITE_VALIDATION); none exists yet.
+- `[static]` `git -C externals/cgm-remote-monitor-official grep -q "r.rule === 'clinical-field'" claude/rc16-small-fixes-20261227 -- lib/api/treatments/index.js`
+  - The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-18: filed from the RC 16.0.0 single-site review, reproduced. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+**Notes.** 2026-12-27: built as fbe6ff3a4 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34). 2026-12-18: filed from the RC 16.0.0 single-site review, reproduced. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
 
 ### `BFQ-266` &mdash; BF-266 - OIDC_FALLBACK_ROLES accepts admin-level roles with no refusal or warning
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `in-progress` |
 | repo | `cgm-remote-monitor` |
-| branch | `-` |
+| branch | `claude/rc16-small-fixes-20261227` |
 | base | `official/dev@8921ebaa2` |
-| worktree | `externals/cgm-remote-monitor-official` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227` |
 | semver | `patch` |
 | review | maintainer |
 | ships to operators today | no (pre-release) |
@@ -3056,13 +3058,14 @@ that costs.
 
 **Gates.**
 
-- **NO GATE** &mdash; A start-time test (boot with a writing fallback role is refused or logs the consequence; red on 8921ebaa2, which boots silently) is the gate to write with the fix; none exists yet.
+- `[static]` `git -C externals/cgm-remote-monitor-official grep -q "readsOnly" claude/rc16-small-fixes-20261227 -- lib/human-session/provision.js`
+  - The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-18: filed from the RC 16.0.0 security review (handoff REVIEW- RC16-SECURITY-20261218, local), reproduced. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+**Notes.** 2026-12-27: built as 066f9a427 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34). 2026-12-18: filed from the RC 16.0.0 security review (handoff REVIEW- RC16-SECURITY-20261218, local), reproduced. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
 
 ### `BFQ-267` &mdash; BF-267 - single-site OIDC hardening: secrets copied into extended settings, no rate limit on login and callback, one key for two uses, README lifetime text
 
@@ -3298,19 +3301,19 @@ distinction is the only thing that makes the register mean anything - widening
 | `BFQ-301` | BF-302 - schedule start is an hour off on clock-change days | `in-progress` | `claude/post16-clock-change-schedule-20261227` | patch | 1 run |
 | `BFQ-288` | BF-288 - a wrong token in the query string or body is not counted as a failed sign-in | `in-progress` | `claude/sec16-exhaustion-20261221` | patch | 0 run + 1 no-gate |
 | `BFQ-303` | BF-303, BF-308 - a decimal comma is misread: dose fields (7,5 becomes 75) and the profile editor (0,85 becomes 0) | `in-flight-upstream` | `-` | patch | 0 run + 1 no-gate |
-| `BFQ-304` | BF-304 - a refused live-connection update answers with a list AndroidAPS 3.4 cannot read | `not-started` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-304` | BF-304 - a refused live-connection update answers with a list AndroidAPS 3.4 cannot read | `in-progress` | `claude/rc16-small-fixes-20261227` | patch | 1 run |
 | `BFQ-305` | BF-305 - a report does not finish, silently, when a filter search is refused or busy | `in-progress` | `claude/post16-report-filter-failure-20261227` | patch | 1 run |
-| `BFQ-306` | BF-306, BF-307 - a mistyped write setting is not named in the log; a tool the log names is missing from the image | `not-started` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-306` | BF-306, BF-307 - a mistyped write setting is not named in the log; a tool the log names is missing from the image | `in-progress` | `claude/rc16-small-fixes-20261227` | patch | 1 run |
 | `BFQ-309` | BF-309 - an update that sends null for a number field leaves the old number | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-310` | BF-310 - one food without carbs makes the bolus calculator count 0 g for every food | `in-progress` | `claude/post16-boluscalc-carbs-20261227` | patch | 1 run |
 | `BFQ-311` | BF-311 - a Loop remote command is sent to the phone once | `in-progress` | `claude/loop-single-send-20261227` | patch | 1 run + 1 no-gate |
 | `BFQ-312` | BF-312 - the reply to a Loop remote command says when it may still have arrived | `in-progress` | `claude/loop-single-send-20261227` | patch | 1 run + 1 no-gate |
 | `BFQ-313` | BF-313 - a failed Loop push logs the phone's push device token | `not-started` | `-` | patch | 0 run + 1 no-gate |
-| `BFQ-314` | BF-314 - an alarm threshold that cannot be right turns alarms off without telling the operator | `not-started` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-314` | BF-314 - an alarm threshold that cannot be right turns alarms off without telling the operator | `in-progress` | `claude/rc16-small-fixes-20261227` | patch | 1 run |
 | `BFQ-315` | BF-315 - a decimal comma in the profile editor's carbs absorption rate stores ten times the rate | `in-progress` | `claude/post16-absorption-comma-20261227` | patch | 1 run |
 | `BFQ-316` | BF-316 - a filtered report can leave out days without saying so | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-317` | BF-317 - the API v2 summary gives the basal schedule wrong on clock-change days | `not-started` | `-` | patch | 0 run + 1 no-gate |
-| `BFQ-318` | BF-318 - in four languages the question before deleting old treatments names another collection | `not-started` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-318` | BF-318 - in four languages the question before deleting old treatments names another collection | `in-progress` | `claude/rc16-small-fixes-20261227` | patch | 1 run |
 
 ### `BFQ-91` &mdash; BF-91 - connector capture mode cannot find trace-axios for two sources
 
@@ -9563,11 +9566,11 @@ distinction is the only thing that makes the register mean anything - widening
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `in-progress` |
 | repo | `cgm-remote-monitor` |
-| branch | `-` |
+| branch | `claude/rc16-small-fixes-20261227` |
 | base | `official/dev@31137ec29` |
-| worktree | `-` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227` |
 | semver | `patch` |
 | review | SAFETY (a phone app that can stop). Maintainer, plus one reviewer who is not the author. |
 | ships to operators today | no (pre-release) |
@@ -9581,13 +9584,14 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
-- **NO GATE** &mdash; No branch yet. The fix needs a test of each refused reply shape that fails first.
+- `[static]` `git -C externals/cgm-remote-monitor-official grep -q "function refusedReply" claude/rc16-small-fixes-20261227 -- lib/server/socket-write-handlers.js`
+  - The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-26: filed from the consumer review. Recommended before the 16.0.0 tag; the maintainer has not ruled.
+**Notes.** 2026-12-27: built as 09b92b161 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34). 2026-12-26: filed from the consumer review. Recommended before the 16.0.0 tag; the maintainer has not ruled.
 
 ### `BFQ-305` &mdash; BF-305 - a report does not finish, silently, when a filter search is refused or busy
 
@@ -9624,11 +9628,11 @@ distinction is the only thing that makes the register mean anything - widening
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `in-progress` |
 | repo | `cgm-remote-monitor` |
-| branch | `-` |
+| branch | `claude/rc16-small-fixes-20261227` |
 | base | `official/dev@31137ec29` |
-| worktree | `-` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227` |
 | semver | `patch` |
 | review | Maintainer. |
 | ships to operators today | no (pre-release) |
@@ -9642,13 +9646,14 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
-- **NO GATE** &mdash; No branch yet. Each fix needs its own test that fails first.
+- `[static]` `git -C externals/cgm-remote-monitor-official grep -q "identifier-duplicates" claude/rc16-small-fixes-20261227 -- Dockerfile`
+  - The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-26: filed from the settings and rollback reviews. BF-306 is a log line, recommended before the tag; BF-307 is one line in the Dockerfile.
+**Notes.** 2026-12-27: built as 7c37ef377 and 6233df6b9 on claude/rc16-small- fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34). 2026-12-26: filed from the settings and rollback reviews. BF-306 is a log line, recommended before the tag; BF-307 is one line in the Dockerfile.
 
 ### `BFQ-309` &mdash; BF-309 - an update that sends null for a number field leaves the old number
 
@@ -9810,11 +9815,11 @@ distinction is the only thing that makes the register mean anything - widening
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `in-progress` |
 | repo | `cgm-remote-monitor` |
-| branch | `-` |
+| branch | `claude/rc16-small-fixes-20261227` |
 | base | `official/dev@31137ec29` |
-| worktree | `-` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227` |
 | semver | `patch` |
 | review | SAFETY (alarms). Maintainer, plus one reviewer who is not the author. |
 | ships to operators today | **yes** |
@@ -9828,13 +9833,14 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
-- **NO GATE** &mdash; No branch yet. The fix needs a test for each of the four settings that fails first.
+- `[static]` `git -C externals/cgm-remote-monitor-official grep -q "Check your glucose alarm thresholds" claude/rc16-small-fixes-20261227 -- lib/server/threshold-notice.js`
+  - The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-27: filed from the multitenant heartbeat lane; the low side and 15.0.9 measured when filing. Not proposed for 16.0.0. Falling back to the default is a proposal, not ruled. Related: BF-67, BF-86. 2026-12-27, later: widened to numbers out of range, measured on 15.0.9 and 31137ec29 with the same result. A check for "not a number" alone would miss a mmol/L value on a mg/dL site. The maintainer has been asked whether 16.0.0 should show a notice without changing alarms.
+**Notes.** 2026-12-27: built as bcf9e5f13 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34). 2026-12-27: filed from the multitenant heartbeat lane; the low side and 15.0.9 measured when filing. Not proposed for 16.0.0. Falling back to the default is a proposal, not ruled. Related: BF-67, BF-86. 2026-12-27, later: widened to numbers out of range, measured on 15.0.9 and 31137ec29 with the same result. A check for "not a number" alone would miss a mmol/L value on a mg/dL site. The maintainer has been asked whether 16.0.0 should show a notice without changing alarms.
 
 ### `BFQ-315` &mdash; BF-315 - a decimal comma in the profile editor's carbs absorption rate stores ten times the rate
 
@@ -9931,11 +9937,11 @@ distinction is the only thing that makes the register mean anything - widening
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `in-progress` |
 | repo | `cgm-remote-monitor` |
-| branch | `-` |
+| branch | `claude/rc16-small-fixes-20261227` |
 | base | `official/dev@31137ec29` |
-| worktree | `-` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227` |
 | semver | `patch` |
 | review | Maintainer, and a reader of each language. |
 | ships to operators today | **yes** |
@@ -9949,13 +9955,14 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
-- **NO GATE** &mdash; No branch yet. The fix needs a test that no translation of a deletion question names another collection.
+- `[static]` `git -C externals/cgm-remote-monitor-official grep -q "BF-318" claude/rc16-small-fixes-20261227 -- tests/admin-deletion-translations.test.js`
+  - The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-27: filed from issue #9035; texts confirmed on v15.0.9 and 31137ec29. The same text must go into Crowdin.
+**Notes.** 2026-12-27: built as 901b53009 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34). 2026-12-27: filed from issue #9035; texts confirmed on v15.0.9 and 31137ec29. The same text must go into Crowdin.
 
 ---
 

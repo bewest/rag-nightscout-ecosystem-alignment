@@ -463,9 +463,9 @@ with your API secret.
 
 **Use `OIDC_FALLBACK_ROLES` with care.** It gives its roles to everyone the
 provider signs in who is not on your list. If anyone can open an account at your
-provider, that is anyone. Give the fallback only a read-only role, or leave it
-unset and list people by name; Nightscout does not yet refuse or warn about a
-fallback role that can write or administer (BF-266). The provider's
+provider, that is anyone. Leave it unset and list people by name, or give it a
+read-only role: the site does not start if a fallback role allows more than
+reading (BF-266, on the small fixes branch, not merged yet). The provider's
 verification of an email address is trusted when you list people by email.
 
 ## Notes for people running sites and writing apps
@@ -614,9 +614,8 @@ the live-connection sign-in of the multitenant roles; none affects single sites.
 
 **Other open items found in the release candidate review (2026-12-18).** None is in
 15.0.9. For single sites: records older sites stored may be refused when copied
-through the API (BF-264); a warning on refused treatments names a setting that is
-off (BF-265); with OIDC on, the fallback role is not checked (BF-266), and a few
-low hardening items (BF-267). For multitenant roles only: the admin and internal
+through the API (BF-264), and a few low hardening items with OIDC on (BF-267).
+BF-265 and BF-266 are fixed on the small fixes branch, not merged yet. For multitenant roles only: the admin and internal
 listeners have no sign-in of their own (BF-268, BF-269); database safeguards for
 some background roles and device-status partitions are missing (BF-270);
 API-secret fingerprints stored in the database can be guessed offline by anyone

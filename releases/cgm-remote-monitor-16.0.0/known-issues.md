@@ -5,7 +5,7 @@ open defects by whether they should hold the tag. The [register](../../docs/30-d
 holds the evidence for each `BF-` entry; the [path to the tag](path-to-tag.md) holds the state of the work.
 Private security items are not listed or counted here: they are item 3 of the path to the tag.*
 
-**Tiers are recommendations. The maintainer rules on each.** "New" means 15.0.9 does not have it.
+**Tiers are recommendations; the maintainer rules on each.** Ruled in on 2026-12-27: BF-315, BF-266, BF-276, BF-314 (notice only), BF-265 and BF-318, all built on the small fixes branch. "New" means 15.0.9 does not have it.
 
 ## How the tiers are chosen
 
@@ -23,19 +23,19 @@ A change that alters when alarms sound, or how every site stores data, does not 
 | **Dependency advisories** (item 3d) | nothing; not reached as far as read | published since | built, `claude/rc16-dependencies-20261227` |
 | **BF-304, BF-306, BF-307, BF-275** | AndroidAPS 3.4 cannot read the answer to a refused live update; a mistyped setting is not named; a tool is missing from the image; some phone digits are refused | yes | built, `claude/rc16-small-fixes-20261227` |
 | **BF-308** profile editor | `0,85` is saved as 0 | no | built, same branch |
-| **BF-315** profile editor, absorption rate | `20,5` is saved as 205, so carbs on board read too low | no | built, `claude/post16-absorption-comma-20261227`, one commit on the small fixes branch |
+| **BF-315** profile editor, absorption rate | `20,5` is saved as 205, so carbs on board read too low | no | built, same branch |
 | **BF-303** dose fields | `7,5` can become `75` | no | [#9037](https://github.com/nightscout/cgm-remote-monitor/pull/9037): merge `dev`, raise the page limit, CI, review, phone and Safari check |
 | **BF-298** low alarm at 39 | A reading of 39 (LOW) raises no low alarm | no | [#9031](https://github.com/nightscout/cgm-remote-monitor/pull/9031): CI and review |
-| **BF-266** OIDC fallback role | Only sites that turn on OIDC and set a fallback role: an administrator's role is accepted, everyone who can sign in then gets it, and nothing says so | yes | not built. Refuse, at start, a fallback role that goes beyond reading: no released site depends on it yet, so this is the cheapest moment |
-| **BF-276** DiaBLE | About 1 reading in 2,000 is refused | yes | not built; one comparison |
+| **BF-266** OIDC fallback role | Only sites that turn on OIDC and set a fallback role: an administrator's role is accepted, everyone who can sign in then gets it, and nothing says so | yes | built, same branch: the site does not start with a fallback role that goes beyond reading. No released site depends on it yet |
+| **BF-276** DiaBLE | About 1 reading in 2,000 is refused | yes | built, same branch |
 
 ## 2. Include if ready at the freeze
 
 | Issue | What a person notices | New? | Fix |
 |---|---|---|---|
-| **BF-314** (with BF-67, BF-86) alarm thresholds | A threshold that cannot be right weakens or removes an alarm, and nothing on screen says so | no | not built. **Notice only**: alarms behave as today. Using the default threshold instead is a later, announced change |
-| **BF-265** | A warning names a setting that is off | yes | not built; one rule name |
-| **BF-318** Admin Tools translations | In Italian, Brazilian Portuguese, Bulgarian and Spanish, the question before deleting treatments names another collection | no | not built; text only, and Crowdin must get the same text or it returns ([#9035](https://github.com/nightscout/cgm-remote-monitor/issues/9035)) |
+| **BF-314** (with BF-67, BF-86) alarm thresholds | A threshold that cannot be right weakens or removes an alarm, and nothing on screen says so | no | built, small fixes branch. **Notice only**: alarms behave as today. Using the default threshold instead is a later, announced change |
+| **BF-265** | A warning names a setting that is off | yes | built, small fixes branch |
+| **BF-318** Admin Tools translations | In eight languages, a question or description for a deletion names another collection | no | built, small fixes branch; needs native speakers, and Crowdin must get the same text or it returns ([#9035](https://github.com/nightscout/cgm-remote-monitor/issues/9035)) |
 | [#9036](https://github.com/nightscout/cgm-remote-monitor/pull/9036) | Hourly Stats averages lose their decimal in mmol/L | no | needs CI and review |
 | **CI image source** (item 3g) | nothing; fewer failed CI runs | n/a | built, `claude/ci-image-mirror-20261222` |
 

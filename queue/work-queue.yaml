@@ -29755,10 +29755,10 @@ items:
     title: "BF-276 - DiaBLE entries at a .9995 s fraction are refused"
     parcel: release-train
     repo: cgm-remote-monitor
-    branch: ""
+    branch: claude/rc16-small-fixes-20261227
     base: official/dev@8921ebaa2
-    worktree: externals/cgm-remote-monitor-official
-    state: not-started
+    worktree: /mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227
+    state: in-progress
     pr: []
     ships_to_operators_today: false
     blast_radius: >
@@ -29771,22 +29771,27 @@ items:
       Widens one comparison at the boundary; nothing accepted today changes.
     register: [BF-276]
     gates:
-      - no-gate: >
-          An entry with date and dateString 1000 ms apart from sub-second rounding is the gate to write with the fix (red on 8921ebaa2); none exists yet.
+      - run: "git -C externals/cgm-remote-monitor-official grep -q \"must not differ by more than one second\" claude/rc16-small-fixes-20261227 -- lib/server/clinical-fields.js"
+        kind: static
+        describe: >
+          The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
     blocks_on: []
     evidence:
       - releases/cgm-remote-monitor-16.0.0/client-impact-8921ebaa2.md
     notes: >
+      2026-12-27: built as 24b0a12a1 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and
+      CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34).
+
       2026-12-18: filed from the RC 16.0.0 client cross-reference. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
 
   - id: BFQ-265
     title: "BF-265 - the treatments partial-refusal warning names WRITE_VALIDATION for a clinical-field refusal"
     parcel: release-train
     repo: cgm-remote-monitor
-    branch: ""
+    branch: claude/rc16-small-fixes-20261227
     base: official/dev@8921ebaa2
-    worktree: externals/cgm-remote-monitor-official
-    state: not-started
+    worktree: /mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227
+    state: in-progress
     pr: []
     ships_to_operators_today: false
     blast_radius: >
@@ -29799,22 +29804,27 @@ items:
       Message text on an existing 200/400 reply; no status or body shape change.
     register: [BF-265]
     gates:
-      - no-gate: >
-          A header assertion for a clinical-field-only refusal is the gate to write with the fix (red on official/dev 8921ebaa2, which names WRITE_VALIDATION); none exists yet.
+      - run: "git -C externals/cgm-remote-monitor-official grep -q \"r.rule === 'clinical-field'\" claude/rc16-small-fixes-20261227 -- lib/api/treatments/index.js"
+        kind: static
+        describe: >
+          The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-27: built as fbe6ff3a4 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and
+      CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34).
+
       2026-12-18: filed from the RC 16.0.0 single-site review, reproduced. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
 
   - id: BFQ-266
     title: "BF-266 - OIDC_FALLBACK_ROLES accepts admin-level roles with no refusal or warning"
     parcel: release-train
     repo: cgm-remote-monitor
-    branch: ""
+    branch: claude/rc16-small-fixes-20261227
     base: official/dev@8921ebaa2
-    worktree: externals/cgm-remote-monitor-official
-    state: not-started
+    worktree: /mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227
+    state: in-progress
     pr: []
     ships_to_operators_today: false
     blast_radius: >
@@ -29827,12 +29837,17 @@ items:
       Start-time refusal or warning on an optional setting that ships for the first time in 16.0.0.
     register: [BF-266]
     gates:
-      - no-gate: >
-          A start-time test (boot with a writing fallback role is refused or logs the consequence; red on 8921ebaa2, which boots silently) is the gate to write with the fix; none exists yet.
+      - run: "git -C externals/cgm-remote-monitor-official grep -q \"readsOnly\" claude/rc16-small-fixes-20261227 -- lib/human-session/provision.js"
+        kind: static
+        describe: >
+          The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-27: built as 066f9a427 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and
+      CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34).
+
       2026-12-18: filed from the RC 16.0.0 security review (handoff REVIEW-RC16-SECURITY-20261218, local), reproduced. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
 
   - id: BFQ-267
@@ -30396,10 +30411,10 @@ items:
     title: "BF-304 - a refused live-connection update answers with a list AndroidAPS 3.4 cannot read"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: null
+    branch: claude/rc16-small-fixes-20261227
     base: official/dev@31137ec29
-    worktree: null
-    state: not-started
+    worktree: /mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227
+    state: in-progress
     pr: []
     ships_to_operators_today: false
     blast_radius: >
@@ -30413,12 +30428,17 @@ items:
       Corrects behaviour that is only on dev.
     register: [BF-304]
     gates:
-      - no-gate: >
-          No branch yet. The fix needs a test of each refused reply shape that fails first.
+      - run: "git -C externals/cgm-remote-monitor-official grep -q \"function refusedReply\" claude/rc16-small-fixes-20261227 -- lib/server/socket-write-handlers.js"
+        kind: static
+        describe: >
+          The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-27: built as 09b92b161 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and
+      CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34).
+
       2026-12-26: filed from the consumer review. Recommended before the 16.0.0 tag; the maintainer has not ruled.
 
   - id: BFQ-305
@@ -30461,10 +30481,10 @@ items:
     title: "BF-306, BF-307 - a mistyped write setting is not named in the log; a tool the log names is missing from the image"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: null
+    branch: claude/rc16-small-fixes-20261227
     base: official/dev@31137ec29
-    worktree: null
-    state: not-started
+    worktree: /mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227
+    state: in-progress
     pr: []
     ships_to_operators_today: false
     blast_radius: >
@@ -30478,12 +30498,17 @@ items:
       Corrects behaviour that is only on dev.
     register: [BF-306, BF-307]
     gates:
-      - no-gate: >
-          No branch yet. Each fix needs its own test that fails first.
+      - run: "git -C externals/cgm-remote-monitor-official grep -q \"identifier-duplicates\" claude/rc16-small-fixes-20261227 -- Dockerfile"
+        kind: static
+        describe: >
+          The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-27: built as 7c37ef377 and 6233df6b9 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and
+      CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34).
+
       2026-12-26: filed from the settings and rollback reviews. BF-306 is a log line, recommended before the tag; BF-307 is one line in the Dockerfile.
 
   - id: BFQ-309
@@ -30667,10 +30692,10 @@ items:
     title: "BF-314 - an alarm threshold that cannot be right turns alarms off without telling the operator"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: null
+    branch: claude/rc16-small-fixes-20261227
     base: official/dev@31137ec29
-    worktree: null
-    state: not-started
+    worktree: /mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227
+    state: in-progress
     pr: []
     ships_to_operators_today: true
     blast_radius: >
@@ -30685,12 +30710,17 @@ items:
       Corrects behaviour that is also in 15.0.9.
     register: [BF-314]
     gates:
-      - no-gate: >
-          No branch yet. The fix needs a test for each of the four settings that fails first.
+      - run: "git -C externals/cgm-remote-monitor-official grep -q \"Check your glucose alarm thresholds\" claude/rc16-small-fixes-20261227 -- lib/server/threshold-notice.js"
+        kind: static
+        describe: >
+          The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-27: built as bcf9e5f13 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and
+      CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34).
+
       2026-12-27: filed from the multitenant heartbeat lane; the low side and 15.0.9 measured when filing. Not
       proposed for 16.0.0. Falling back to the default is a proposal, not ruled. Related: BF-67, BF-86.
       2026-12-27, later: widened to numbers out of range, measured on 15.0.9 and 31137ec29 with the same result. A check for
@@ -30793,10 +30823,10 @@ items:
     title: "BF-318 - in four languages the question before deleting old treatments names another collection"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: null
+    branch: claude/rc16-small-fixes-20261227
     base: official/dev@31137ec29
-    worktree: null
-    state: not-started
+    worktree: /mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227
+    state: in-progress
     pr: []
     ships_to_operators_today: true
     blast_radius: >
@@ -30810,10 +30840,15 @@ items:
       Text only.
     register: [BF-318]
     gates:
-      - no-gate: >
-          No branch yet. The fix needs a test that no translation of a deletion question names another collection.
+      - run: "git -C externals/cgm-remote-monitor-official grep -q \"BF-318\" claude/rc16-small-fixes-20261227 -- tests/admin-deletion-translations.test.js"
+        kind: static
+        describe: >
+          The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-27: built as 901b53009 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and
+      CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34).
+
       2026-12-27: filed from issue #9035; texts confirmed on v15.0.9 and 31137ec29. The same text must go into Crowdin.
