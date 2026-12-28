@@ -30853,6 +30853,64 @@ items:
 
       2026-12-27: filed from issue #9035; texts confirmed on v15.0.9 and 31137ec29. The same text must go into Crowdin.
 
+  - id: BFQ-320
+    title: "BF-320 - a Compose database that began on MongoDB 4.4 does not start on the 16.0.0 Compose default"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: null
+    base: official/dev@31137ec29
+    worktree: null
+    state: not-started
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      docs/upgrade-to-v16.md, docs/runtime-upgrade.md, a comment in docker-compose.yml, the release notes.
+    review: >
+      Maintainer.
+    operator_visible: >
+      People upgrading a Docker Compose site are told how to check and prepare the database, and how to repair it.
+    semver: patch
+    semver_reason: >
+      A defect fix; no setting changes.
+    register: [BF-320]
+    gates:
+      - no-gate: >
+          No branch yet. The fix needs a test that fails first.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-27: filed from the image and upgrade rehearsal. Recommended for 16.0.0, not ruled.
+
+  - id: BFQ-321
+    title: "BF-321 - the page skips a reading of 39 when it places a treatment or grades an announcement"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: null
+    base: official/dev@31137ec29
+    worktree: null
+    state: not-started
+    pr: []
+    ships_to_operators_today: true
+    blast_radius: >
+      lib/data/treatmenttocurve.js.
+    review: >
+      Maintainer.
+    operator_visible: >
+      A treatment entered during a LOW is drawn at the LOW.
+    semver: patch
+    semver_reason: >
+      A defect fix; no setting changes.
+    register: [BF-321]
+    gates:
+      - no-gate: >
+          No branch yet. The fix needs a test that fails first.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+    notes: >
+      2026-12-27: filed from the independent review of the release branches.
+
   - id: BFQ-319
     title: "BF-319 - a slow Pushover answer makes an acknowledgement on the phone not snooze the site"
     parcel: register-open

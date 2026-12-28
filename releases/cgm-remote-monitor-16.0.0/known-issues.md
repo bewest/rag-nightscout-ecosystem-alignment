@@ -27,6 +27,7 @@ A change that alters when alarms sound, or how every site stores data, does not 
 | **BF-303** dose fields | `7,5` can become `75` | no | [#9037](https://github.com/nightscout/cgm-remote-monitor/pull/9037): merge `dev`, raise the page limit, CI, review, phone and Safari check |
 | **BF-298** low alarm at 39 | A reading of 39 (LOW) raises no low alarm | no | [#9031](https://github.com/nightscout/cgm-remote-monitor/pull/9031): CI and review |
 | **BF-266** OIDC fallback role | Only sites that turn on OIDC and set a fallback role: an administrator's role is accepted, everyone who can sign in then gets it, and nothing says so | yes | built, same branch: the site does not start with a fallback role that goes beyond reading. No released site depends on it yet |
+| **BF-320** Docker Compose database | A site whose database began on MongoDB 4.4 (Compose files up to 15.0.7) can find that the database does not start after taking the new Compose file. The data is intact | yes | not built: commands, symptom and repair in the upgrade guide, a comment in `docker-compose.yml`, and a release note. Not ruled |
 | **BF-276** DiaBLE | About 1 reading in 2,000 is refused | yes | built, same branch |
 
 ## 2. Include if ready at the freeze
@@ -49,6 +50,7 @@ A change that alters when alarms sound, or how every site stores data, does not 
 | **BF-302** | Rates start an hour off after a clock change | no | two days a year; the next change in Europe and North America is in March. Built |
 | **BF-305, BF-316** reports | A filtered report can stop, or leave out days beyond 1,000 matches, without a message | no | BF-305 is built |
 | **BF-299** ([#9032](https://github.com/nightscout/cgm-remote-monitor/pull/9032)) | An alarm ends as if glucose had recovered when readings stop | no | changes when alarms end on every site; the maintainer leans to waiting |
+| **BF-321** | A treatment entered during a LOW is drawn at the last higher reading; an announcement can be graded too low | no | display and grading; the low alarm is #9031 |
 | **BF-95** | An uploader clock that runs ahead delays the stale-data alarm | no | needs a design decision |
 | **BF-52** | An age reminder is lost if the server is down during its 20 minutes | no | deferred by the maintainer |
 | **BF-212** (rest) | A moved carb or insulin part can be counted twice after an app uploads again | no | the main fix is merged; the rest needs a design |
