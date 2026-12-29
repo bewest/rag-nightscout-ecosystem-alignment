@@ -62,6 +62,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [vcpool-egress-capacity](multitenancy-decisions.md#vcpool-egress-capacity) — Connector pools are sized against upstream quotas, with enough IPs; core reports upstream refusals per route and vendor.
 - [vcpool-failover-in-deployment](multitenancy-decisions.md#vcpool-failover-in-deployment) — **2026-12-27**: the deployment replaces a proxy that fails; a core route has one proxy and its accounts wait.
 - [vcpool-egress-tunable](multitenancy-decisions.md#vcpool-egress-tunable) — **2026-12-27**: polls at once, sign-ins a minute and the account target are set per vendor and per route; the defaults are not vendor limits.
+- [connector-updates-profiles](multitenancy-decisions.md#connector-updates-profiles) — **2026-12-29**: the connector may update stored profiles; a person's change on the copy stays, and a moved site is left alone.
 - [vcpool-address-may-change](multitenancy-decisions.md#vcpool-address-may-change) — **2026-12-28**: a tenant's outbound IP may change; no assignment is stored. Slices over IP pairs are parked in favour of the next row.
 - [vcpool-slices-on-nodes](multitenancy-decisions.md#vcpool-slices-on-nodes) — **2026-12-28**: K vcpool pods over nodes, one slice each; no proxy needed to spread IPs. Being built.
 - [vcpool-signin-pauses](multitenancy-decisions.md#vcpool-signin-pauses) — Growing pauses after refused sign-ins.

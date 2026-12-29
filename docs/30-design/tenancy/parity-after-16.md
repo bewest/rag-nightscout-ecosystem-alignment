@@ -40,7 +40,8 @@ Recorded in the [decision reference](multitenancy-decisions.md): [push-sent-by-a
 [push-failure-shown-and-retried](multitenancy-decisions.md#push-failure-shown-and-retried),
 [live-message-retry](multitenancy-decisions.md#live-message-retry),
 [catchup-carries-unchanged-edits](multitenancy-decisions.md#catchup-carries-unchanged-edits),
-[vcpool-egress-tunable](multitenancy-decisions.md#vcpool-egress-tunable).
+[vcpool-egress-tunable](multitenancy-decisions.md#vcpool-egress-tunable),
+[connector-updates-profiles](multitenancy-decisions.md#connector-updates-profiles).
 
 ## Open questions for the maintainer
 
@@ -56,7 +57,6 @@ Recorded in the [decision reference](multitenancy-decisions.md): [push-sent-by-a
 - **26:** should a short pause of writes during a return be tried, so that fewer doses need a person?
 - **27:** is a deletion on a followed site carried only when the source stored a replacement within 60 minutes? Built that way.
 - **28:** does loading a time window run with the admin role's operator login? Built that way.
-- **Connector role (no number):** may the connector also update profiles, so that an edited profile of a followed site arrives (BF-356)?
 
 ## Open points without a number
 
