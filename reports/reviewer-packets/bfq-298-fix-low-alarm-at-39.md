@@ -63,10 +63,11 @@ SAFETY. Maintainer, plus one reviewer who is not the author.
 
 ## Notes carried on the item
 
-2026-12-25: filed from #9031 (head e956acda5), reproduced at module level on
-813db2c64 and v15.0.9. Merges cleanly with #9032, #9036 and #9027 (c2a35ae36
-and the local e5a8ebd2d). Admission to the 16.0.0 freeze is the maintainer's
-call; decide before RT-16-LIVE-ALARMS runs.
+2026-12-29: in #9044 (closeout branch, 9c5dc2630), open. 2026-12-25: filed
+from #9031 (head e956acda5), reproduced at module level on 813db2c64 and
+v15.0.9. Merges cleanly with #9032, #9036 and #9027 (c2a35ae36 and the local
+e5a8ebd2d). Admission to the 16.0.0 freeze is the maintainer's call; decide
+before RT-16-LIVE-ALARMS runs.
 
 ---
 

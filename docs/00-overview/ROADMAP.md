@@ -42,11 +42,11 @@ predecessor. Higher waves follow their latest open predecessor.
 | wave | id | what | claimed state | waits on |
 |---:|---|---|---|---|
 | 1 | `BFQ-264` | BF-264 - records 15.0.9 accepted are refused by 16.0.0: decide the migration pat | `needs-decision` | &mdash; |
-| 1 | `BFQ-265` | BF-265 - the treatments partial-refusal warning names WRITE_VALIDATION for a cli | `in-progress` | &mdash; |
-| 1 | `BFQ-266` | BF-266 - OIDC_FALLBACK_ROLES accepts admin-level roles with no refusal or warnin | `in-progress` | &mdash; |
+| 1 | `BFQ-265` | BF-265 - the treatments partial-refusal warning names WRITE_VALIDATION for a cli | `in-flight-upstream` | &mdash; |
+| 1 | `BFQ-266` | BF-266 - OIDC_FALLBACK_ROLES accepts admin-level roles with no refusal or warnin | `in-flight-upstream` | &mdash; |
 | 1 | `BFQ-267` | BF-267 - single-site OIDC hardening: secrets copied into extended settings, no r | `not-started` | &mdash; |
 | 1 | `BFQ-274` | BF-274 - Nightscout's own connector writes bypass the clinical-field rule | `not-started` | &mdash; |
-| 1 | `BFQ-276` | BF-276 - DiaBLE entries at a .9995 s fraction are refused | `in-progress` | &mdash; |
+| 1 | `BFQ-276` | BF-276 - DiaBLE entries at a .9995 s fraction are refused | `in-flight-upstream` | &mdash; |
 | 1 | `MOD-UNITS-CANONICAL` | Canonical units at write: spelling only (N1) or mg/dL plus the original (N2), an | `needs-decision` | &mdash; |
 | 1 | `MOD-WRITE-VALIDATION-READ` | Flag stored records that break a write-validation rule on API v3 reads (read-sid | `needs-decision` | &mdash; |
 | 1 | `OID-STORAGE-HELPER` | One storage-level rule for writes by _id instead of six hand-written copies | `not-started` | &mdash; |

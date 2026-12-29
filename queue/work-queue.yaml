@@ -29758,8 +29758,8 @@ items:
     branch: claude/rc16-small-fixes-20261227
     base: official/dev@8921ebaa2
     worktree: /mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227
-    state: in-progress
-    pr: []
+    state: in-flight-upstream
+    pr: [9044]
     ships_to_operators_today: false
     blast_radius: >
       lib/server/clinical-fields.js date/dateString agreement check.
@@ -29779,6 +29779,8 @@ items:
     evidence:
       - releases/cgm-remote-monitor-16.0.0/client-impact-8921ebaa2.md
     notes: >
+      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+
       2026-12-27: built as 24b0a12a1 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and
       CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34).
 
@@ -29791,8 +29793,8 @@ items:
     branch: claude/rc16-small-fixes-20261227
     base: official/dev@8921ebaa2
     worktree: /mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227
-    state: in-progress
-    pr: []
+    state: in-flight-upstream
+    pr: [9044]
     ships_to_operators_today: false
     blast_radius: >
       lib/api/treatments/index.js validationWarning exclusion list (one rule name) plus one test.
@@ -29812,6 +29814,8 @@ items:
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+
       2026-12-27: built as fbe6ff3a4 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and
       CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34).
 
@@ -29824,8 +29828,8 @@ items:
     branch: claude/rc16-small-fixes-20261227
     base: official/dev@8921ebaa2
     worktree: /mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227
-    state: in-progress
-    pr: []
+    state: in-flight-upstream
+    pr: [9044]
     ships_to_operators_today: false
     blast_radius: >
       lib/human-session identity-list, provision and mongo fallback path; single sites that enable OIDC only. Release notes carry the warning meanwhile.
@@ -29845,6 +29849,8 @@ items:
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+
       2026-12-27: built as 066f9a427 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and
       CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34).
 
@@ -30227,7 +30233,7 @@ items:
     base: official/dev@813db2c64
     worktree: externals/cgm-remote-monitor-official
     state: in-flight-upstream
-    pr: [9031]
+    pr: [9031, 9044]
     ships_to_operators_today: true
     blast_radius: >
       One comparison in lib/plugins/simplealarms.js and one in lib/plugins/bgnow.js; bgnow also feeds the delta and the two-sensor mean.
@@ -30247,6 +30253,8 @@ items:
       - docs/30-design/remedial/nightscout-backfix-register.md
       - releases/cgm-remote-monitor-16.0.0/path-to-tag.md
     notes: >
+      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+
       2026-12-25: filed from #9031 (head e956acda5), reproduced at module level on 813db2c64 and v15.0.9. Merges cleanly with #9032, #9036 and #9027 (c2a35ae36 and the local e5a8ebd2d). Admission to the 16.0.0 freeze is the maintainer's call; decide before RT-16-LIVE-ALARMS runs.
 
   - id: BFQ-299
@@ -30383,7 +30391,7 @@ items:
     base: official/dev@31137ec29
     worktree: externals/cgm-remote-monitor-official
     state: in-flight-upstream
-    pr: [9037]
+    pr: [9037, 9044]
     ships_to_operators_today: true
     blast_radius: >
       views/index.html dose fields, lib/client/careportal.js, lib/client/boluscalc.js and a small parser.
@@ -30403,6 +30411,8 @@ items:
       - docs/30-design/remedial/nightscout-backfix-register.md
       - releases/cgm-remote-monitor-16.0.0/path-to-tag.md
     notes: >
+      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+
       2026-12-26, later: #9037 merged onto 31137ec29 passes its browser tests on three engines but fails the page size test (429,873 bytes against 429,700), so it needs dev merged in and the limit moved. It does not cover the profile editor (BF-308), which has no fix yet.
 
       2026-12-26: filed from issue #9033 and #9037 (head 0bc7c5aec). Merges cleanly on dev 31137ec29, alone and after #9031, #9032 and #9036 (git merge-tree). Admission to the 16.0.0 freeze is the maintainer's call.
@@ -30414,8 +30424,8 @@ items:
     branch: claude/rc16-small-fixes-20261227
     base: official/dev@31137ec29
     worktree: /mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227
-    state: in-progress
-    pr: []
+    state: in-flight-upstream
+    pr: [9044]
     ships_to_operators_today: false
     blast_radius: >
       The refusal replies in lib/server/socket-write-handlers.js, and any page code that reads them.
@@ -30436,6 +30446,8 @@ items:
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+
       2026-12-27: built as 09b92b161 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and
       CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34).
 
@@ -30484,8 +30496,8 @@ items:
     branch: claude/rc16-small-fixes-20261227
     base: official/dev@31137ec29
     worktree: /mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227
-    state: in-progress
-    pr: []
+    state: in-flight-upstream
+    pr: [9044]
     ships_to_operators_today: false
     blast_radius: >
       The boot error path for write settings; the Dockerfile.
@@ -30506,6 +30518,8 @@ items:
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+
       2026-12-27: built as 7c37ef377 and 6233df6b9 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and
       CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34).
 
@@ -30518,8 +30532,8 @@ items:
     branch: claude/rc16-closeout-20261228
     base: official/dev@31137ec29
     worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/rc16-closeout-20261228
-    state: in-progress
-    pr: []
+    state: in-flight-upstream
+    pr: [9044]
     ships_to_operators_today: false
     blast_radius: >
       lib/server/clinical-fields.js, for API v3 PATCH and the socket's dbUpdate.
@@ -30540,6 +30554,8 @@ items:
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+
       2026-12-27: filed from the AndroidAPS review. Deferred to after 16.0.0 by the maintainer the same day.
       Named in the 16.0.0 release notes. A branch stacked on the small fixes branch is being prepared.
       2026-12-27, later: built as 7bd96ee05 on claude/post16-null-clears-number-20261227; not pushed.
@@ -30590,8 +30606,8 @@ items:
     branch: claude/loop-single-send-20261227
     base: official/dev@31137ec29
     worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/loop-single-send-20261227
-    state: in-progress
-    pr: []
+    state: in-flight-upstream
+    pr: [9044]
     ships_to_operators_today: false
     blast_radius: >
       One commit; lib/server/loop.js and lib/api2/loop-notification-errors.js, for Loop remote commands.
@@ -30618,6 +30634,8 @@ items:
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+
       2026-12-27: filed from the Loop single-send lane. Full suite on 9e0cbd9c7: 9985 passing, 1138 pending,
       0 failing (MongoDB 8.0.34); 19 of its 22 new tests fail on 31137ec29. Only on dev. Same commit as BFQ-312.
       With the small fixes and dependency branches merged in scratch: 9997 passing, 1138 pending, 0 failing. Not pushed.
@@ -30629,8 +30647,8 @@ items:
     branch: claude/loop-single-send-20261227
     base: official/dev@31137ec29
     worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/loop-single-send-20261227
-    state: in-progress
-    pr: []
+    state: in-flight-upstream
+    pr: [9044]
     ships_to_operators_today: true
     blast_radius: >
       One commit; lib/server/loop.js and lib/api2/loop-notification-errors.js, for Loop remote commands.
@@ -30657,6 +30675,8 @@ items:
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+
       2026-12-27: filed from the Loop single-send lane. Full suite on 9e0cbd9c7: 9985 passing, 1138 pending,
       0 failing (MongoDB 8.0.34); 19 of its 22 new tests fail on 31137ec29. Also in 15.0.9. Same commit as BFQ-311.
       Not pushed.
@@ -30698,8 +30718,8 @@ items:
     branch: claude/rc16-small-fixes-20261227
     base: official/dev@31137ec29
     worktree: /mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227
-    state: in-progress
-    pr: []
+    state: in-flight-upstream
+    pr: [9044]
     ships_to_operators_today: true
     blast_radius: >
       lib/settings.js, for BG_HIGH, BG_TARGET_TOP, BG_TARGET_BOTTOM and BG_LOW.
@@ -30721,6 +30741,8 @@ items:
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+
       2026-12-27: built as bcf9e5f13 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and
       CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34).
 
@@ -30737,8 +30759,8 @@ items:
     branch: claude/post16-absorption-comma-20261227
     base: official/dev@31137ec29
     worktree: /mnt/data/nightscout-workspace/worktrees/post16-absorption-comma-20261227
-    state: in-progress
-    pr: []
+    state: in-flight-upstream
+    pr: [9044]
     ships_to_operators_today: true
     blast_radius: >
       lib/profile/profileeditor.js and views/profileindex.html, one field.
@@ -30759,6 +30781,8 @@ items:
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+
       2026-12-27: built as b2d9861b4 on the small fixes branch 77cda63eb, which it needs. Approved to hold until the tag;
       recommended for 16.0.0 with BF-308, not ruled. Joined in scratch with the four 16.0.0 branches (small fixes, dependencies, Loop single send, CI mirror), the BF-309 branch and
       the other three held branches: full suite in five parts 10027 passing, 1138 pending, 0 failing (Node 22.24.0, MongoDB 8.0.34);
@@ -30829,8 +30853,8 @@ items:
     branch: claude/rc16-small-fixes-20261227
     base: official/dev@31137ec29
     worktree: /mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227
-    state: in-progress
-    pr: []
+    state: in-flight-upstream
+    pr: [9044]
     ships_to_operators_today: true
     blast_radius: >
       Text in four translation files.
@@ -30851,6 +30875,8 @@ items:
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+
       2026-12-27: built as 901b53009 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and
       CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34).
 
@@ -30921,8 +30947,8 @@ items:
     branch: claude/readings-keep-coming-20261228
     base: nightscout-connect chore/start-0.1.2@3b863af
     worktree: /mnt/data/nightscout-workspace/worktrees/nightscout-connect-0.1.2-20261228
-    state: in-progress
-    pr: []
+    state: in-flight-upstream
+    pr: [89]
     ships_to_operators_today: true
     blast_radius: >
       nightscout-connect lib/sources/nightscout.js, then the pin in cgm-remote-monitor.
@@ -30941,6 +30967,8 @@ items:
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-29: in nightscout-connect #89 (e40554fc7), open; its base is the #88 branch.
+
       2026-12-28: filed from lane mt-follow-finish, single-site measurement on both versions. Needs a nightscout-connect release. Recovery times and two proposed forms of the fix are in the register; neither is built. Whether it joins 16.0.0 or 16.0.x is not ruled.
       2026-12-28: built as 17bd3aa13, not pushed; two independent reviews, nothing holds it. After nightscout-connect #88: pull request, release 0.1.2, then the pin in cgm-remote-monitor.
 
@@ -30951,8 +30979,8 @@ items:
     branch: claude/readings-keep-coming-20261228
     base: nightscout-connect chore/start-0.1.2@3b863af
     worktree: /mnt/data/nightscout-workspace/worktrees/nightscout-connect-0.1.2-20261228
-    state: in-progress
-    pr: []
+    state: in-flight-upstream
+    pr: [89]
     ships_to_operators_today: true
     blast_radius: >
       nightscout-connect lib/sources/dexcomshare.js and lib/machines, then the pin in cgm-remote-monitor.
@@ -30971,6 +30999,8 @@ items:
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-29: in nightscout-connect #89 (e40554fc7), open; its base is the #88 branch.
+
       2026-12-28: filed from the multitenant vcpool lane, simulation run again on 0.1.0 and 0.1.1. Needs a nightscout-connect release; proposed for 0.1.2 with the small form of BFQ-324, not ruled.
       2026-12-28: built as 17bd3aa13, not pushed; two independent reviews, nothing holds it. After nightscout-connect #88: pull request, release 0.1.2, then the pin in cgm-remote-monitor.
 
@@ -31010,8 +31040,8 @@ items:
     branch: claude/readings-keep-coming-20261228
     base: nightscout-connect chore/start-0.1.2@3b863af
     worktree: /mnt/data/nightscout-workspace/worktrees/nightscout-connect-0.1.2-20261228
-    state: in-progress
-    pr: []
+    state: in-flight-upstream
+    pr: [89]
     ships_to_operators_today: true
     blast_radius: >
       nightscout-connect lib/outputs/glooko-checkpoint.js and lib/sources/nightscout.js, then the pin in cgm-remote-monitor.
@@ -31030,6 +31060,8 @@ items:
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-29: in nightscout-connect #89 (e40554fc7), open; its base is the #88 branch.
+
       2026-12-28: built as 0769c669d, c756799c8 and e40554fc7 on the branch of BF-324 and BF-348; an independent review on real servers found nothing that holds it. Same release, 0.1.2, and the same pin.
 
   - id: BFQ-359
@@ -31097,8 +31129,8 @@ items:
     branch: claude/rc16-closeout-20261228
     base: official/dev@31137ec29
     worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/rc16-closeout-20261228
-    state: in-progress
-    pr: []
+    state: in-flight-upstream
+    pr: [9044]
     ships_to_operators_today: false
     blast_radius: >
       docs/upgrade-to-v16.md, docs/runtime-upgrade.md, a comment in docker-compose.yml, the release notes.
@@ -31119,6 +31151,8 @@ items:
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+
       2026-12-27: filed from the image and upgrade rehearsal. Recommended for 16.0.0, not ruled.
       2026-12-28: built on claude/rc16-closeout-20261228, not pushed, at the request of the maintainer for one closeout pull request.
 
@@ -31129,8 +31163,8 @@ items:
     branch: claude/rc16-closeout-20261228
     base: official/dev@31137ec29
     worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/rc16-closeout-20261228
-    state: in-progress
-    pr: []
+    state: in-flight-upstream
+    pr: [9044]
     ships_to_operators_today: true
     blast_radius: >
       lib/data/treatmenttocurve.js.
@@ -31151,6 +31185,8 @@ items:
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+
       2026-12-27: filed from the independent review of the release branches.
       2026-12-28: built on claude/rc16-closeout-20261228, not pushed, at the request of the maintainer for one closeout pull request.
 
@@ -31161,8 +31197,8 @@ items:
     branch: claude/rc16-closeout-20261228
     base: official/dev@31137ec29
     worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/rc16-closeout-20261228
-    state: in-progress
-    pr: []
+    state: in-flight-upstream
+    pr: [9044]
     ships_to_operators_today: false
     blast_radius: >
       lib/server/pushover-client.js, the request time limit.
@@ -31183,6 +31219,8 @@ items:
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
+      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+
       2026-12-27: filed from the multitenant push review; compared with 15.0.9 at module level, new since 15.0.9. Recommended for 16.0.0 as a one-number change, not ruled.
       2026-12-28: built on claude/rc16-closeout-20261228, not pushed, at the request of the maintainer for one closeout pull request.
 

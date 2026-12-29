@@ -16,10 +16,10 @@ this page come from the [work queue](../../queue/README.md).*
 
 | horizon | parcels | items | claimed `not-started` | claimed waiting on a person |
 |---|---|---:|---:|---:|
-| **Remedial** | `phase0`, `register-open`, `docs-truth` | 257 | 47 | 9 |
-| **Modernization** | `release-train` | 62 | 10 | 3 |
+| **Remedial** | `phase0`, `register-open`, `docs-truth` | 257 | 47 | 23 |
+| **Modernization** | `release-train` | 62 | 10 | 6 |
 | **Multitenant** | `tenancy`, `platform` | 204 | 44 | 4 |
-| | **total** | **525** | **101** | **16** |
+| | **total** | **525** | **101** | **33** |
 
 <!-- END GENERATED: horizons -->
 
@@ -152,21 +152,21 @@ cover several defect IDs. The affected versions and evidence are in the
 | `BFQ-303` | `in-flight-upstream` | BF-303, BF-308 - a decimal comma is misread: dose fields (7,5 becomes 75) and the profile  |
 | `BFQ-305` | `in-progress` | BF-305 - a report does not finish, silently, when a filter search is refused or busy |
 | `BFQ-310` | `in-progress` | BF-310 - one food without carbs makes the bolus calculator count 0 g for every food |
-| `BFQ-312` | `in-progress` | BF-312 - the reply to a Loop remote command says when it may still have arrived |
+| `BFQ-312` | `in-flight-upstream` | BF-312 - the reply to a Loop remote command says when it may still have arrived |
 | `BFQ-313` | `not-started` | BF-313 - a failed Loop push logs the phone's push device token |
-| `BFQ-314` | `in-progress` | BF-314 - an alarm threshold that cannot be right turns alarms off without telling the oper |
-| `BFQ-315` | `in-progress` | BF-315 - a decimal comma in the profile editor's carbs absorption rate stores ten times th |
+| `BFQ-314` | `in-flight-upstream` | BF-314 - an alarm threshold that cannot be right turns alarms off without telling the oper |
+| `BFQ-315` | `in-flight-upstream` | BF-315 - a decimal comma in the profile editor's carbs absorption rate stores ten times th |
 | `BFQ-316` | `not-started` | BF-316 - a filtered report can leave out days without saying so |
 | `BFQ-317` | `not-started` | BF-317 - the API v2 summary gives the basal schedule wrong on clock-change days |
-| `BFQ-318` | `in-progress` | BF-318 - in four languages the question before deleting old treatments names another colle |
-| `BFQ-321` | `in-progress` | BF-321 - the page skips a reading of 39 when it places a treatment or grades an announceme |
+| `BFQ-318` | `in-flight-upstream` | BF-318 - in four languages the question before deleting old treatments names another colle |
+| `BFQ-321` | `in-flight-upstream` | BF-321 - the page skips a reading of 39 when it places a treatment or grades an announceme |
 | `BFQ-322` | `not-started` | BF-322 - a followed site loses the carbs of a meal with a pre-bolus time |
 | `BFQ-323` | `not-started` | BF-323 - a followed site misses treatments entered late or with an earlier time |
-| `BFQ-324` | `in-progress` | BF-324 - a followed site gets no readings while the source fails to answer for anything el |
-| `BFQ-348` | `in-progress` | BF-348 - a Dexcom session that ends early stops the readings for up to a day |
+| `BFQ-324` | `in-flight-upstream` | BF-324 - a followed site gets no readings while the source fails to answer for anything el |
+| `BFQ-348` | `in-flight-upstream` | BF-348 - a Dexcom session that ends early stops the readings for up to a day |
 | `BFQ-351` | `not-started` | BF-351, BF-352 - IFTTT refusals count as sent, and the All Clear limit has no effect |
 | `BFQ-354` | `not-started` | BF-354 - a treatment sent again with its _id and a new identifier is stored twice |
-| `BFQ-358` | `in-progress` | BF-358 - a copy of a site that reads Glooko gets no data after a restart |
+| `BFQ-358` | `in-flight-upstream` | BF-358 - a copy of a site that reads Glooko gets no data after a restart |
 | `BFQ-359` | `not-started` | BF-359 - a connector stores old data again when it cannot read the newest record at its st |
 | `BFQ-40` | `released` | BF-40 - $exists is not read as a boolean on dev; fixed by bf/coercion |
 | `BFQ-46` | `merged-upstream` | BF-46 - eleven API v3 variables bypass env.js, one family deletes data |
@@ -204,8 +204,8 @@ An item marked `in-flight-upstream` has been handed to upstream. An item marked
 | parcel | `not-started` | `in-progress` | `gate-not-met` | `ready-to-push` | `blocked` | `in-flight-upstream` | `merged-upstream` | `released` | `needs-decision` | `done` | `unsettled` | `closed` | `answered` | total |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `phase0` | 3 |  |  |  |  |  |  | 18 |  | 1 |  |  |  | **22** |
-| `release-train` | 10 | 5 | 1 |  |  |  | 23 | 15 | 3 | 1 |  |  | 4 | **62** |
-| `register-open` | 37 | 21 | 1 | 1 | 3 | 3 | 81 | 58 | 5 | 1 |  | 5 |  | **216** |
+| `release-train` | 10 | 2 | 1 |  |  | 3 | 23 | 15 | 3 | 1 |  |  | 4 | **62** |
+| `register-open` | 37 | 7 | 1 | 1 | 3 | 17 | 81 | 58 | 5 | 1 |  | 5 |  | **216** |
 | `tenancy` | 36 | 5 |  |  | 19 |  | 9 |  | 2 | 10 | 1 | 77 | 7 | **166** |
 | `docs-truth` | 7 |  | 1 |  |  |  |  |  |  | 11 |  |  |  | **19** |
 | `backfix2` |  |  |  |  |  |  |  | 2 |  |  |  |  |  | **2** |

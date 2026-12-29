@@ -15,9 +15,9 @@ Private security items are not listed or counted here: they are item 3 of the pa
 
 A change that alters when alarms sound, or how every site stores data, does not enter this late.
 
-**2026-12-28: one closeout branch.** `claude/rc16-closeout-20261228` (local, not pushed) joins everything marked "built" in sections 1 and 2, #9031, #9036 and
+**2026-12-28: one closeout branch.** `claude/rc16-closeout-20261228` ([#9044](https://github.com/nightscout/cgm-remote-monitor/pull/9044)) joins everything marked "built" in sections 1 and 2, #9031, #9036 and
 #9037 with their commits, and the fixes for BF-319, BF-320, BF-321 and BF-353. One module now reads every number a person types. State and tests: item 3k of the
-[path to the tag](path-to-tag.md). The nightscout-connect fixes for BF-348 and BF-324 are on a branch of their own there.
+[path to the tag](path-to-tag.md). The nightscout-connect fixes for BF-348 and BF-324 are in [nightscout-connect #89](https://github.com/nightscout/nightscout-connect/pull/89).
 
 ## 1. Include in 16.0.0
 

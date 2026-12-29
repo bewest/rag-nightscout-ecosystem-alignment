@@ -42,11 +42,11 @@ A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It r
 | state | n | ids |
 |---|---|---|
 | `not-started` | 101 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-274, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273, BFQ-313, BFQ-316, BFQ-317, BFQ-322, BFQ-323, BFQ-354, BFQ-359, BFQ-351, MTP16B-OPEN |
-| `in-progress` | 33 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263, BFQ-276, BFQ-265, BFQ-266, BFQ-301, BFQ-288, BFQ-304, BFQ-305, BFQ-306, BFQ-309, BFQ-310, BFQ-311, BFQ-312, BFQ-314, BFQ-315, BFQ-318, BFQ-324, BFQ-348, BFQ-358, BFQ-320, BFQ-321, BFQ-319 |
+| `in-progress` | 16 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263, BFQ-301, BFQ-288, BFQ-305, BFQ-310 |
 | `gate-not-met` | 3 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR |
 | `ready-to-push` | 1 | WS-LAB |
 | `blocked` | 22 | T31-REM, T33-REM, A7A-GATE, ID-VALIDATE, ID-V1-LOOKUP, BFQ-52, BFQ-66, BFQ-154, BFQ-164, MTP16B-01, MTP16B-02, MTP16B-03, MTP16B-04, MTP16B-05, MTP16B-06, MTP16B-07, MTP16B-08, MTP16B-09, MTP16B-10, MTP16B-11, MTP16B-12, MTP16B-13 |
-| `in-flight-upstream` | 4 | LOOP-UPSTREAM-CARB-EDIT, BFQ-298, BFQ-299, BFQ-303 |
+| `in-flight-upstream` | 21 | LOOP-UPSTREAM-CARB-EDIT, BFQ-276, BFQ-265, BFQ-266, BFQ-298, BFQ-299, BFQ-303, BFQ-304, BFQ-306, BFQ-309, BFQ-311, BFQ-312, BFQ-314, BFQ-315, BFQ-318, BFQ-324, BFQ-348, BFQ-358, BFQ-320, BFQ-321, BFQ-319 |
 | `merged-upstream` | 115 | BFQ-177, RT-D3-SUITE, RT-REBASE, RT-TEST-TIERS, RT-CI-DIAGONAL, RT-CI-WEBKIT-REPORTS, RT-CI-FLAKES-8DBB60C2, RT-BOOT-INDEX-AWAIT, RT-CONNECT-TEARDOWN, RT-1, RT-2, RT-3, RT-5, ID-SIMPLE-MATCH, BFQ-09, WRITE-CONTRACT, ARCH-8854, WC-STEP-PATCH, ID-FIRST-MATCH, BFQ-72, BFQ-46, BFQ-92, BFQ-93, BFQ-158, RT-CONNECT-PIN-CUTS, RT-NODE-FLOOR-TESTED, BFQ-137, BFQ-145, RT-PR-8730, BFQ-152, BFQ-156, BFQ-157, BFQ-159, BFQ-160, BFQ-161, BFQ-163, BFQ-165, BFQ-166, BFQ-167, BFQ-169, BFQ-170, BFQ-172, BFQ-173, BFQ-174, BFQ-176, BFQ-179, BFQ-180, BFQ-182, BFQ-183, BFQ-185, BFQ-186, BFQ-190, BFQ-191, BFQ-201, BFQ-202, BFQ-203, BFQ-204, BFQ-205, BFQ-206, BFQ-207, BFQ-209, BFQ-211, BFQ-213, BFQ-214, BFQ-217, BFQ-223, BFQ-224, BFQ-225, BFQ-226, BFQ-219, BFQ-220, BFQ-221, BFQ-222, BFQ-192, BFQ-193, BFQ-194, BFQ-200, BFQ-195, MOD-WRITE-VALIDATION, ST-FILTER-READS, ST-WRITES, ST-COUNT-ONEPATH, PLAT-ENTRY, PLAT-SERVE, DEV-LINT-OVERLAY-REGEX, UI-DRAWER-RESIZE, UI-STALE-SECRET-HASH, BFQ-227, RT-CI-FIXTURES-8896, BFQ-241, BFQ-242, BFQ-243, BFQ-244, BFQ-245, BFQ-246, BFQ-248, BFQ-247, ADV-SOCKET-READONLY, ADV-STATUS-SECRETS, ADV-SOCKET-AUTHORITY, ADV-DDATA-SCOPE, ADV-PUSHOVER-LOGS, BFQ-258, BFQ-259, BFQ-260, BFQ-261, BFQ-262, PR-MT-DELIVERY, BFQ-275, BFQ-285, BFQ-286, BFQ-289, BFQ-296, BFQ-291, BFQ-300 |
 | `released` | 93 | P0-A, P0-B, P0-C, P0-J, P0-C-REMEDIATE, P0-D, P0-E, P0-F, P0-G, P0-H, P0-I, P0-K, P0-CONNECT-ROLE, BFQ-91, P0-PIN, P0-LOCK, P0-PUBLISH, P0-T01, RT-COUNT0, RT-MONGO-FLOOR, RT-COUNT-COMPAT, RT-TRUST-ONE-SOURCE, RT-LOOP-REMOTE-ADDRESS, RT-0, RT-4, BFQ-10, BFQ-04, BFQ-69, BFQ-40, BFQ-87, BFQ-47, BFQ-90, BFQ-94, FU-RESIDUALS, ADV-RETRO, ADV-ALARM, BF2-AUTH, BF2-BACKPORT, BF2-OPS, BFQ-103, BFQ-106, BFQ-107, BFQ-108, BFQ-97, BFQ-98, BFQ-99, BFQ-100, BFQ-101, BFQ-102, BFQ-109, BFQ-110, BFQ-111, BFQ-112, BFQ-113, BFQ-115, BFQ-116, BFQ-117, BFQ-114, RT-PR-8419, RT-PR-8530, BFQ-118, BFQ-119, BFQ-120, BFQ-121, BFQ-122, BFQ-123, BFQ-124, BFQ-125, BFQ-126, BFQ-127, BFQ-128, BFQ-136, BFQ-80, BFQ-147, RT-PR-8778, RT-PR-8788, RT-PR-8790, BFQ-151, BFQ-73, BFQ-153, BFQ-155, BFQ-CONFIG-DOCS, BFQ-162, BFQ-168, RT-PR-8815, RT-PR-8781, BFQ-134, BFQ-129, BFQ-130, BFQ-131, BFQ-133, BFQ-142, BFQ-146 |
 | `needs-decision` | 10 | BFQ-ENV, BFQ-95, ADV-XSS-META, ADV-CONFIG, DEPENDABOT-CONFIG, MOD-WRITE-VALIDATION-READ, MOD-UNITS-CANONICAL, BFQ-264, BFQ-268, BFQ-269 |
@@ -1138,9 +1138,9 @@ that costs.
 | `BFQ-264` | BF-264 - records 15.0.9 accepted are refused by 16.0.0: decide the migration path for copying data from an older site | `needs-decision` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-274` | BF-274 - Nightscout's own connector writes bypass the clinical-field rule | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-275` | BF-275 - xDrip+ treatments with non-Latin digit times are refused | `merged-upstream` | `codex/bf275-v1-timestamp-digits` | patch | 0 run + 1 no-gate |
-| `BFQ-276` | BF-276 - DiaBLE entries at a .9995 s fraction are refused | `in-progress` | `claude/rc16-small-fixes-20261227` | patch | 1 run |
-| `BFQ-265` | BF-265 - the treatments partial-refusal warning names WRITE_VALIDATION for a clinical-field refusal | `in-progress` | `claude/rc16-small-fixes-20261227` | patch | 1 run |
-| `BFQ-266` | BF-266 - OIDC_FALLBACK_ROLES accepts admin-level roles with no refusal or warning | `in-progress` | `claude/rc16-small-fixes-20261227` | patch | 1 run |
+| `BFQ-276` | BF-276 - DiaBLE entries at a .9995 s fraction are refused | `in-flight-upstream` | `claude/rc16-small-fixes-20261227` | patch | 1 run |
+| `BFQ-265` | BF-265 - the treatments partial-refusal warning names WRITE_VALIDATION for a clinical-field refusal | `in-flight-upstream` | `claude/rc16-small-fixes-20261227` | patch | 1 run |
+| `BFQ-266` | BF-266 - OIDC_FALLBACK_ROLES accepts admin-level roles with no refusal or warning | `in-flight-upstream` | `claude/rc16-small-fixes-20261227` | patch | 1 run |
 | `BFQ-267` | BF-267 - single-site OIDC hardening: secrets copied into extended settings, no rate limit on login and callback, one key for two uses, README lifetime text | `not-started` | `-` | patch | 0 run + 1 no-gate |
 
 ### `RT-D3` &mdash; Answer the D3 question before 15.0.9 ships
@@ -2987,7 +2987,7 @@ that costs.
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `in-flight-upstream` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/rc16-small-fixes-20261227` |
 | base | `official/dev@8921ebaa2` |
@@ -3012,13 +3012,13 @@ that costs.
 
 - `releases/cgm-remote-monitor-16.0.0/client-impact-8921ebaa2.md`
 
-**Notes.** 2026-12-27: built as 24b0a12a1 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34). 2026-12-18: filed from the RC 16.0.0 client cross-reference. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+**Notes.** 2026-12-29: in #9044 (closeout branch, 9c5dc2630), open. 2026-12-27: built as 24b0a12a1 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34). 2026-12-18: filed from the RC 16.0.0 client cross-reference. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
 
 ### `BFQ-265` &mdash; BF-265 - the treatments partial-refusal warning names WRITE_VALIDATION for a clinical-field refusal
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `in-flight-upstream` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/rc16-small-fixes-20261227` |
 | base | `official/dev@8921ebaa2` |
@@ -3043,13 +3043,13 @@ that costs.
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-27: built as fbe6ff3a4 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34). 2026-12-18: filed from the RC 16.0.0 single-site review, reproduced. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+**Notes.** 2026-12-29: in #9044 (closeout branch, 9c5dc2630), open. 2026-12-27: built as fbe6ff3a4 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34). 2026-12-18: filed from the RC 16.0.0 single-site review, reproduced. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
 
 ### `BFQ-266` &mdash; BF-266 - OIDC_FALLBACK_ROLES accepts admin-level roles with no refusal or warning
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `in-flight-upstream` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/rc16-small-fixes-20261227` |
 | base | `official/dev@8921ebaa2` |
@@ -3074,7 +3074,7 @@ that costs.
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-27: built as 066f9a427 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34). 2026-12-18: filed from the RC 16.0.0 security review (handoff REVIEW- RC16-SECURITY-20261218, local), reproduced. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
+**Notes.** 2026-12-29: in #9044 (closeout branch, 9c5dc2630), open. 2026-12-27: built as 066f9a427 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34). 2026-12-18: filed from the RC 16.0.0 security review (handoff REVIEW-RC16-SECURITY-20261218, local), reproduced. Not in any release; 15.0.9 is not affected. Nothing fixed, nothing pushed.
 
 ### `BFQ-267` &mdash; BF-267 - single-site OIDC hardening: secrets copied into extended settings, no rate limit on login and callback, one key for two uses, README lifetime text
 
@@ -3310,30 +3310,30 @@ distinction is the only thing that makes the register mean anything - widening
 | `BFQ-301` | BF-302 - schedule start is an hour off on clock-change days | `in-progress` | `claude/post16-clock-change-schedule-20261227` | patch | 1 run |
 | `BFQ-288` | BF-288 - a wrong token in the query string or body is not counted as a failed sign-in | `in-progress` | `claude/sec16-exhaustion-20261221` | patch | 0 run + 1 no-gate |
 | `BFQ-303` | BF-303, BF-308 - a decimal comma is misread: dose fields (7,5 becomes 75) and the profile editor (0,85 becomes 0) | `in-flight-upstream` | `claude/rc16-closeout-20261228` | patch | 0 run + 1 no-gate |
-| `BFQ-304` | BF-304 - a refused live-connection update answers with a list AndroidAPS 3.4 cannot read | `in-progress` | `claude/rc16-small-fixes-20261227` | patch | 1 run |
+| `BFQ-304` | BF-304 - a refused live-connection update answers with a list AndroidAPS 3.4 cannot read | `in-flight-upstream` | `claude/rc16-small-fixes-20261227` | patch | 1 run |
 | `BFQ-305` | BF-305 - a report does not finish, silently, when a filter search is refused or busy | `in-progress` | `claude/post16-report-filter-failure-20261227` | patch | 1 run |
-| `BFQ-306` | BF-306, BF-307 - a mistyped write setting is not named in the log; a tool the log names is missing from the image | `in-progress` | `claude/rc16-small-fixes-20261227` | patch | 1 run |
-| `BFQ-309` | BF-309 - an update that sends null for a number field leaves the old number | `in-progress` | `claude/rc16-closeout-20261228` | patch | 1 run |
+| `BFQ-306` | BF-306, BF-307 - a mistyped write setting is not named in the log; a tool the log names is missing from the image | `in-flight-upstream` | `claude/rc16-small-fixes-20261227` | patch | 1 run |
+| `BFQ-309` | BF-309 - an update that sends null for a number field leaves the old number | `in-flight-upstream` | `claude/rc16-closeout-20261228` | patch | 1 run |
 | `BFQ-310` | BF-310 - one food without carbs makes the bolus calculator count 0 g for every food | `in-progress` | `claude/post16-boluscalc-carbs-20261227` | patch | 1 run |
-| `BFQ-311` | BF-311 - a Loop remote command is sent to the phone once | `in-progress` | `claude/loop-single-send-20261227` | patch | 1 run + 1 no-gate |
-| `BFQ-312` | BF-312 - the reply to a Loop remote command says when it may still have arrived | `in-progress` | `claude/loop-single-send-20261227` | patch | 1 run + 1 no-gate |
+| `BFQ-311` | BF-311 - a Loop remote command is sent to the phone once | `in-flight-upstream` | `claude/loop-single-send-20261227` | patch | 1 run + 1 no-gate |
+| `BFQ-312` | BF-312 - the reply to a Loop remote command says when it may still have arrived | `in-flight-upstream` | `claude/loop-single-send-20261227` | patch | 1 run + 1 no-gate |
 | `BFQ-313` | BF-313 - a failed Loop push logs the phone's push device token | `not-started` | `-` | patch | 0 run + 1 no-gate |
-| `BFQ-314` | BF-314 - an alarm threshold that cannot be right turns alarms off without telling the operator | `in-progress` | `claude/rc16-small-fixes-20261227` | patch | 1 run |
-| `BFQ-315` | BF-315 - a decimal comma in the profile editor's carbs absorption rate stores ten times the rate | `in-progress` | `claude/post16-absorption-comma-20261227` | patch | 1 run |
+| `BFQ-314` | BF-314 - an alarm threshold that cannot be right turns alarms off without telling the operator | `in-flight-upstream` | `claude/rc16-small-fixes-20261227` | patch | 1 run |
+| `BFQ-315` | BF-315 - a decimal comma in the profile editor's carbs absorption rate stores ten times the rate | `in-flight-upstream` | `claude/post16-absorption-comma-20261227` | patch | 1 run |
 | `BFQ-316` | BF-316 - a filtered report can leave out days without saying so | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-317` | BF-317 - the API v2 summary gives the basal schedule wrong on clock-change days | `not-started` | `-` | patch | 0 run + 1 no-gate |
-| `BFQ-318` | BF-318 - in four languages the question before deleting old treatments names another collection | `in-progress` | `claude/rc16-small-fixes-20261227` | patch | 1 run |
+| `BFQ-318` | BF-318 - in four languages the question before deleting old treatments names another collection | `in-flight-upstream` | `claude/rc16-small-fixes-20261227` | patch | 1 run |
 | `BFQ-322` | BF-322 - a followed site loses the carbs of a meal with a pre-bolus time | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-323` | BF-323 - a followed site misses treatments entered late or with an earlier time | `not-started` | `-` | patch | 0 run + 1 no-gate |
-| `BFQ-324` | BF-324 - a followed site gets no readings while the source fails to answer for anything else | `in-progress` | `claude/readings-keep-coming-20261228` | patch | 0 run + 1 no-gate |
-| `BFQ-348` | BF-348 - a Dexcom session that ends early stops the readings for up to a day | `in-progress` | `claude/readings-keep-coming-20261228` | patch | 0 run + 1 no-gate |
+| `BFQ-324` | BF-324 - a followed site gets no readings while the source fails to answer for anything else | `in-flight-upstream` | `claude/readings-keep-coming-20261228` | patch | 0 run + 1 no-gate |
+| `BFQ-348` | BF-348 - a Dexcom session that ends early stops the readings for up to a day | `in-flight-upstream` | `claude/readings-keep-coming-20261228` | patch | 0 run + 1 no-gate |
 | `BFQ-354` | BF-354 - a treatment sent again with its _id and a new identifier is stored twice | `not-started` | `-` | patch | 0 run + 1 no-gate |
-| `BFQ-358` | BF-358 - a copy of a site that reads Glooko gets no data after a restart | `in-progress` | `claude/readings-keep-coming-20261228` | patch | 0 run + 1 no-gate |
+| `BFQ-358` | BF-358 - a copy of a site that reads Glooko gets no data after a restart | `in-flight-upstream` | `claude/readings-keep-coming-20261228` | patch | 0 run + 1 no-gate |
 | `BFQ-359` | BF-359 - a connector stores old data again when it cannot read the newest record at its start | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-351` | BF-351, BF-352 - IFTTT refusals count as sent, and the All Clear limit has no effect | `not-started` | `-` | patch | 0 run + 1 no-gate |
-| `BFQ-320` | BF-320 - a Compose database that began on MongoDB 4.4 does not start on the 16.0.0 Compose default | `in-progress` | `claude/rc16-closeout-20261228` | patch | 1 run |
-| `BFQ-321` | BF-321 - the page skips a reading of 39 when it places a treatment or grades an announcement | `in-progress` | `claude/rc16-closeout-20261228` | patch | 1 run |
-| `BFQ-319` | BF-319 - a slow Pushover answer makes an acknowledgement on the phone not snooze the site | `in-progress` | `claude/rc16-closeout-20261228` | patch | 1 run |
+| `BFQ-320` | BF-320 - a Compose database that began on MongoDB 4.4 does not start on the 16.0.0 Compose default | `in-flight-upstream` | `claude/rc16-closeout-20261228` | patch | 1 run |
+| `BFQ-321` | BF-321 - the page skips a reading of 39 when it places a treatment or grades an announcement | `in-flight-upstream` | `claude/rc16-closeout-20261228` | patch | 1 run |
+| `BFQ-319` | BF-319 - a slow Pushover answer makes an acknowledgement on the phone not snooze the site | `in-flight-upstream` | `claude/rc16-closeout-20261228` | patch | 1 run |
 
 ### `BFQ-91` &mdash; BF-91 - connector capture mode cannot find trace-axios for two sources
 
@@ -9426,7 +9426,7 @@ distinction is the only thing that makes the register mean anything - widening
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 - `releases/cgm-remote-monitor-16.0.0/path-to-tag.md`
 
-**Notes.** 2026-12-25: filed from #9031 (head e956acda5), reproduced at module level on 813db2c64 and v15.0.9. Merges cleanly with #9032, #9036 and #9027 (c2a35ae36 and the local e5a8ebd2d). Admission to the 16.0.0 freeze is the maintainer's call; decide before RT-16-LIVE-ALARMS runs.
+**Notes.** 2026-12-29: in #9044 (closeout branch, 9c5dc2630), open. 2026-12-25: filed from #9031 (head e956acda5), reproduced at module level on 813db2c64 and v15.0.9. Merges cleanly with #9032, #9036 and #9027 (c2a35ae36 and the local e5a8ebd2d). Admission to the 16.0.0 freeze is the maintainer's call; decide before RT-16-LIVE-ALARMS runs.
 
 ### `BFQ-299` &mdash; BF-299 - an active glucose alarm ends as if glucose had recovered when the readings stop
 
@@ -9580,13 +9580,13 @@ distinction is the only thing that makes the register mean anything - widening
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 - `releases/cgm-remote-monitor-16.0.0/path-to-tag.md`
 
-**Notes.** 2026-12-26, later: #9037 merged onto 31137ec29 passes its browser tests on three engines but fails the page size test (429,873 bytes against 429,700), so it needs dev merged in and the limit moved. It does not cover the profile editor (BF-308), which has no fix yet. 2026-12-26: filed from issue #9033 and #9037 (head 0bc7c5aec). Merges cleanly on dev 31137ec29, alone and after #9031, #9032 and #9036 (git merge-tree). Admission to the 16.0.0 freeze is the maintainer's call.
+**Notes.** 2026-12-29: in #9044 (closeout branch, 9c5dc2630), open. 2026-12-26, later: #9037 merged onto 31137ec29 passes its browser tests on three engines but fails the page size test (429,873 bytes against 429,700), so it needs dev merged in and the limit moved. It does not cover the profile editor (BF-308), which has no fix yet. 2026-12-26: filed from issue #9033 and #9037 (head 0bc7c5aec). Merges cleanly on dev 31137ec29, alone and after #9031, #9032 and #9036 (git merge-tree). Admission to the 16.0.0 freeze is the maintainer's call.
 
 ### `BFQ-304` &mdash; BF-304 - a refused live-connection update answers with a list AndroidAPS 3.4 cannot read
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `in-flight-upstream` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/rc16-small-fixes-20261227` |
 | base | `official/dev@31137ec29` |
@@ -9611,7 +9611,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-27: built as 09b92b161 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34). 2026-12-26: filed from the consumer review. Recommended before the 16.0.0 tag; the maintainer has not ruled.
+**Notes.** 2026-12-29: in #9044 (closeout branch, 9c5dc2630), open. 2026-12-27: built as 09b92b161 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34). 2026-12-26: filed from the consumer review. Recommended before the 16.0.0 tag; the maintainer has not ruled.
 
 ### `BFQ-305` &mdash; BF-305 - a report does not finish, silently, when a filter search is refused or busy
 
@@ -9648,7 +9648,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `in-flight-upstream` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/rc16-small-fixes-20261227` |
 | base | `official/dev@31137ec29` |
@@ -9673,13 +9673,13 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-27: built as 7c37ef377 and 6233df6b9 on claude/rc16-small- fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34). 2026-12-26: filed from the settings and rollback reviews. BF-306 is a log line, recommended before the tag; BF-307 is one line in the Dockerfile.
+**Notes.** 2026-12-29: in #9044 (closeout branch, 9c5dc2630), open. 2026-12-27: built as 7c37ef377 and 6233df6b9 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34). 2026-12-26: filed from the settings and rollback reviews. BF-306 is a log line, recommended before the tag; BF-307 is one line in the Dockerfile.
 
 ### `BFQ-309` &mdash; BF-309 - an update that sends null for a number field leaves the old number
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `in-flight-upstream` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/rc16-closeout-20261228` |
 | base | `official/dev@31137ec29` |
@@ -9704,7 +9704,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-27: filed from the AndroidAPS review. Deferred to after 16.0.0 by the maintainer the same day. Named in the 16.0.0 release notes. A branch stacked on the small fixes branch is being prepared. 2026-12-27, later: built as 7bd96ee05 on claude/post16-null-clears-number-20261227; not pushed. Full suite on that commit: 9981 passing, 1138 pending, 0 failing (MongoDB 8.0.34). 2026-12-28: ruled into 16.0.0 by the maintainer and merged into the closeout branch; not pushed.
+**Notes.** 2026-12-29: in #9044 (closeout branch, 9c5dc2630), open. 2026-12-27: filed from the AndroidAPS review. Deferred to after 16.0.0 by the maintainer the same day. Named in the 16.0.0 release notes. A branch stacked on the small fixes branch is being prepared. 2026-12-27, later: built as 7bd96ee05 on claude/post16-null-clears-number-20261227; not pushed. Full suite on that commit: 9981 passing, 1138 pending, 0 failing (MongoDB 8.0.34). 2026-12-28: ruled into 16.0.0 by the maintainer and merged into the closeout branch; not pushed.
 
 ### `BFQ-310` &mdash; BF-310 - one food without carbs makes the bolus calculator count 0 g for every food
 
@@ -9741,7 +9741,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `in-flight-upstream` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/loop-single-send-20261227` |
 | base | `official/dev@31137ec29` |
@@ -9767,13 +9767,13 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-27: filed from the Loop single-send lane. Full suite on 9e0cbd9c7: 9985 passing, 1138 pending, 0 failing (MongoDB 8.0.34); 19 of its 22 new tests fail on 31137ec29. Only on dev. Same commit as BFQ-312. With the small fixes and dependency branches merged in scratch: 9997 passing, 1138 pending, 0 failing. Not pushed.
+**Notes.** 2026-12-29: in #9044 (closeout branch, 9c5dc2630), open. 2026-12-27: filed from the Loop single-send lane. Full suite on 9e0cbd9c7: 9985 passing, 1138 pending, 0 failing (MongoDB 8.0.34); 19 of its 22 new tests fail on 31137ec29. Only on dev. Same commit as BFQ-312. With the small fixes and dependency branches merged in scratch: 9997 passing, 1138 pending, 0 failing. Not pushed.
 
 ### `BFQ-312` &mdash; BF-312 - the reply to a Loop remote command says when it may still have arrived
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `in-flight-upstream` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/loop-single-send-20261227` |
 | base | `official/dev@31137ec29` |
@@ -9799,7 +9799,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-27: filed from the Loop single-send lane. Full suite on 9e0cbd9c7: 9985 passing, 1138 pending, 0 failing (MongoDB 8.0.34); 19 of its 22 new tests fail on 31137ec29. Also in 15.0.9. Same commit as BFQ-311. Not pushed.
+**Notes.** 2026-12-29: in #9044 (closeout branch, 9c5dc2630), open. 2026-12-27: filed from the Loop single-send lane. Full suite on 9e0cbd9c7: 9985 passing, 1138 pending, 0 failing (MongoDB 8.0.34); 19 of its 22 new tests fail on 31137ec29. Also in 15.0.9. Same commit as BFQ-311. Not pushed.
 
 ### `BFQ-313` &mdash; BF-313 - a failed Loop push logs the phone's push device token
 
@@ -9836,7 +9836,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `in-flight-upstream` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/rc16-small-fixes-20261227` |
 | base | `official/dev@31137ec29` |
@@ -9861,13 +9861,13 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-27: built as bcf9e5f13 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34). 2026-12-27: filed from the multitenant heartbeat lane; the low side and 15.0.9 measured when filing. Not proposed for 16.0.0. Falling back to the default is a proposal, not ruled. Related: BF-67, BF-86. 2026-12-27, later: widened to numbers out of range, measured on 15.0.9 and 31137ec29 with the same result. A check for "not a number" alone would miss a mmol/L value on a mg/dL site. The maintainer has been asked whether 16.0.0 should show a notice without changing alarms.
+**Notes.** 2026-12-29: in #9044 (closeout branch, 9c5dc2630), open. 2026-12-27: built as bcf9e5f13 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34). 2026-12-27: filed from the multitenant heartbeat lane; the low side and 15.0.9 measured when filing. Not proposed for 16.0.0. Falling back to the default is a proposal, not ruled. Related: BF-67, BF-86. 2026-12-27, later: widened to numbers out of range, measured on 15.0.9 and 31137ec29 with the same result. A check for "not a number" alone would miss a mmol/L value on a mg/dL site. The maintainer has been asked whether 16.0.0 should show a notice without changing alarms.
 
 ### `BFQ-315` &mdash; BF-315 - a decimal comma in the profile editor's carbs absorption rate stores ten times the rate
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `in-flight-upstream` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/post16-absorption-comma-20261227` |
 | base | `official/dev@31137ec29` |
@@ -9892,7 +9892,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-27: built as b2d9861b4 on the small fixes branch 77cda63eb, which it needs. Approved to hold until the tag; recommended for 16.0.0 with BF-308, not ruled. Joined in scratch with the four 16.0.0 branches (small fixes, dependencies, Loop single send, CI mirror), the BF-309 branch and the other three held branches: full suite in five parts 10027 passing, 1138 pending, 0 failing (Node 22.24.0, MongoDB 8.0.34); careportal, reports and profile browser tests 114 passing in each of Chromium, Firefox and WebKit. Not pushed; held until the tag.
+**Notes.** 2026-12-29: in #9044 (closeout branch, 9c5dc2630), open. 2026-12-27: built as b2d9861b4 on the small fixes branch 77cda63eb, which it needs. Approved to hold until the tag; recommended for 16.0.0 with BF-308, not ruled. Joined in scratch with the four 16.0.0 branches (small fixes, dependencies, Loop single send, CI mirror), the BF-309 branch and the other three held branches: full suite in five parts 10027 passing, 1138 pending, 0 failing (Node 22.24.0, MongoDB 8.0.34); careportal, reports and profile browser tests 114 passing in each of Chromium, Firefox and WebKit. Not pushed; held until the tag.
 
 ### `BFQ-316` &mdash; BF-316 - a filtered report can leave out days without saying so
 
@@ -9958,7 +9958,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `in-flight-upstream` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/rc16-small-fixes-20261227` |
 | base | `official/dev@31137ec29` |
@@ -9983,7 +9983,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-27: built as 901b53009 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34). 2026-12-27: filed from issue #9035; texts confirmed on v15.0.9 and 31137ec29. The same text must go into Crowdin.
+**Notes.** 2026-12-29: in #9044 (closeout branch, 9c5dc2630), open. 2026-12-27: built as 901b53009 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34). 2026-12-27: filed from issue #9035; texts confirmed on v15.0.9 and 31137ec29. The same text must go into Crowdin.
 
 ### `BFQ-322` &mdash; BF-322 - a followed site loses the carbs of a meal with a pre-bolus time
 
@@ -10049,7 +10049,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `in-flight-upstream` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/readings-keep-coming-20261228` |
 | base | `nightscout-connect chore/start-0.1.2@3b863af` |
@@ -10073,13 +10073,13 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-28: filed from lane mt-follow-finish, single-site measurement on both versions. Needs a nightscout-connect release. Recovery times and two proposed forms of the fix are in the register; neither is built. Whether it joins 16.0.0 or 16.0.x is not ruled. 2026-12-28: built as 17bd3aa13, not pushed; two independent reviews, nothing holds it. After nightscout-connect #88: pull request, release 0.1.2, then the pin in cgm-remote-monitor.
+**Notes.** 2026-12-29: in nightscout-connect #89 (e40554fc7), open; its base is the #88 branch. 2026-12-28: filed from lane mt-follow-finish, single-site measurement on both versions. Needs a nightscout-connect release. Recovery times and two proposed forms of the fix are in the register; neither is built. Whether it joins 16.0.0 or 16.0.x is not ruled. 2026-12-28: built as 17bd3aa13, not pushed; two independent reviews, nothing holds it. After nightscout-connect #88: pull request, release 0.1.2, then the pin in cgm-remote-monitor.
 
 ### `BFQ-348` &mdash; BF-348 - a Dexcom session that ends early stops the readings for up to a day
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `in-flight-upstream` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/readings-keep-coming-20261228` |
 | base | `nightscout-connect chore/start-0.1.2@3b863af` |
@@ -10103,7 +10103,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-28: filed from the multitenant vcpool lane, simulation run again on 0.1.0 and 0.1.1. Needs a nightscout-connect release; proposed for 0.1.2 with the small form of BFQ-324, not ruled. 2026-12-28: built as 17bd3aa13, not pushed; two independent reviews, nothing holds it. After nightscout-connect #88: pull request, release 0.1.2, then the pin in cgm-remote-monitor.
+**Notes.** 2026-12-29: in nightscout-connect #89 (e40554fc7), open; its base is the #88 branch. 2026-12-28: filed from the multitenant vcpool lane, simulation run again on 0.1.0 and 0.1.1. Needs a nightscout-connect release; proposed for 0.1.2 with the small form of BFQ-324, not ruled. 2026-12-28: built as 17bd3aa13, not pushed; two independent reviews, nothing holds it. After nightscout-connect #88: pull request, release 0.1.2, then the pin in cgm- remote-monitor.
 
 ### `BFQ-354` &mdash; BF-354 - a treatment sent again with its _id and a new identifier is stored twice
 
@@ -10139,7 +10139,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `in-flight-upstream` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/readings-keep-coming-20261228` |
 | base | `nightscout-connect chore/start-0.1.2@3b863af` |
@@ -10163,7 +10163,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-28: built as 0769c669d, c756799c8 and e40554fc7 on the branch of BF-324 and BF-348; an independent review on real servers found nothing that holds it. Same release, 0.1.2, and the same pin.
+**Notes.** 2026-12-29: in nightscout-connect #89 (e40554fc7), open; its base is the #88 branch. 2026-12-28: built as 0769c669d, c756799c8 and e40554fc7 on the branch of BF-324 and BF-348; an independent review on real servers found nothing that holds it. Same release, 0.1.2, and the same pin.
 
 ### `BFQ-359` &mdash; BF-359 - a connector stores old data again when it cannot read the newest record at its start
 
@@ -10229,7 +10229,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `in-flight-upstream` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/rc16-closeout-20261228` |
 | base | `official/dev@31137ec29` |
@@ -10254,13 +10254,13 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-27: filed from the image and upgrade rehearsal. Recommended for 16.0.0, not ruled. 2026-12-28: built on claude/rc16-closeout-20261228, not pushed, at the request of the maintainer for one closeout pull request.
+**Notes.** 2026-12-29: in #9044 (closeout branch, 9c5dc2630), open. 2026-12-27: filed from the image and upgrade rehearsal. Recommended for 16.0.0, not ruled. 2026-12-28: built on claude/rc16-closeout-20261228, not pushed, at the request of the maintainer for one closeout pull request.
 
 ### `BFQ-321` &mdash; BF-321 - the page skips a reading of 39 when it places a treatment or grades an announcement
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `in-flight-upstream` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/rc16-closeout-20261228` |
 | base | `official/dev@31137ec29` |
@@ -10285,13 +10285,13 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-27: filed from the independent review of the release branches. 2026-12-28: built on claude/rc16-closeout-20261228, not pushed, at the request of the maintainer for one closeout pull request.
+**Notes.** 2026-12-29: in #9044 (closeout branch, 9c5dc2630), open. 2026-12-27: filed from the independent review of the release branches. 2026-12-28: built on claude/rc16-closeout-20261228, not pushed, at the request of the maintainer for one closeout pull request.
 
 ### `BFQ-319` &mdash; BF-319 - a slow Pushover answer makes an acknowledgement on the phone not snooze the site
 
 | | |
 |---|---|
-| state (claimed) | `in-progress` |
+| state (claimed) | `in-flight-upstream` |
 | repo | `cgm-remote-monitor` |
 | branch | `claude/rc16-closeout-20261228` |
 | base | `official/dev@31137ec29` |
@@ -10316,7 +10316,7 @@ distinction is the only thing that makes the register mean anything - widening
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 
-**Notes.** 2026-12-27: filed from the multitenant push review; compared with 15.0.9 at module level, new since 15.0.9. Recommended for 16.0.0 as a one-number change, not ruled. 2026-12-28: built on claude/rc16-closeout-20261228, not pushed, at the request of the maintainer for one closeout pull request.
+**Notes.** 2026-12-29: in #9044 (closeout branch, 9c5dc2630), open. 2026-12-27: filed from the multitenant push review; compared with 15.0.9 at module level, new since 15.0.9. Recommended for 16.0.0 as a one-number change, not ruled. 2026-12-28: built on claude/rc16-closeout-20261228, not pushed, at the request of the maintainer for one closeout pull request.
 
 ---
 
