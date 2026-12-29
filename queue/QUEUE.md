@@ -15691,7 +15691,7 @@ alarm-readiness items, and the seam branch refresh.
 | semver | `patch` |
 | review | maintainer |
 | ships to operators today | no (pre-release) |
-| register | `BF-332`, `BF-336`, `BF-345`, `BF-346`, `BF-347`, `BF-355`, `BF-356`, `BF-357`, `BF-360`, `BF-361` |
+| register | `BF-332`, `BF-336`, `BF-345`, `BF-346`, `BF-347`, `BF-355`, `BF-356`, `BF-357`, `BF-360`, `BF-361`, `BF-362`, `BF-363`, `BF-364` |
 
 **Blast radius.** Not yet defined; no branch.
 
@@ -15707,7 +15707,7 @@ alarm-readiness items, and the seam branch refresh.
 
 - `docs/30-design/tenancy/parity-after-16.md`
 
-**Notes.** 2026-12-28: the open parts of BF-332 and BF-336, BF-345 to BF-347, and BF-355 to BF-357. A fix for BF-355 that needs no new right, and those for BF-360 and BF-361, are on the base branch at 96ea259b2 and not in a pull request branch yet. BF-356 is built and reviewed on claude/mt-connector-profile-20261228 (eb521bb55) and waits for a decision about the role.
+**Notes.** 2026-12-28: the open parts of BF-332 and BF-336, BF-345 to BF-347, and BF-355 to BF-357. A fix for BF-355 that needs no new right, and those for BF-360 to BF-364, are on the base branch at b03af5050 (2026-12-29) and not in a pull request branch yet. BF-356 is built and reviewed on claude/mt-connector- profile-20261228 (eb521bb55) and waits for a decision about the role.
 
 ---
 
