@@ -47,10 +47,9 @@ Recorded in the [decision reference](multitenancy-decisions.md): [push-sent-by-a
 
 - **17:** are gaps in long Glooko histories acceptable for the beta? The newest day comes first; the log names the missing dates.
 - **19:** on a return to the old site, does the catch-up keep its override, which shows its list and asks before it adds doses?
-- **21:** should the wait after failed sign-ins on a tenant have a ceiling of 30 seconds?
+- **21:** the wait after wrong Nightscout passwords stays as on a single site for now, without a ceiling (maintainer's leaning, 2026-12-29).
+  Open: should the same wrong password, sent again by one device, stop adding to the wait of the others at its address, on both modes?
 - **22:** should one stored delivery secret be changeable without sending the others (BF-346)?
-- **23:** on a return, should a changed dose be listed for a person instead of being carried? A form is built on a lane branch and is not in
-  the source head.
 - **24:** should a removed or unknown link on a public site be treated as a visitor, as on a single site?
 - **25:** should an acknowledgement on the phone also count while Pushover answers slowly, by a random code for that alarm? It needs a live
   check with Pushover.

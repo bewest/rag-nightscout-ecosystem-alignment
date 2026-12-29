@@ -15707,7 +15707,7 @@ alarm-readiness items, and the seam branch refresh.
 
 - `docs/30-design/tenancy/parity-after-16.md`
 
-**Notes.** 2026-12-28: the open parts of BF-332 and BF-336, BF-345 to BF-347, and BF-355 to BF-357. A fix for BF-355 that needs no new right, and those for BF-360 to BF-365, are on the base branch at d19efcd2b (2026-12-29) and not in a pull request branch yet. So is BF-356, after the decision connector-updates- profiles of 2026-12-29.
+**Notes.** 2026-12-28: the open parts of BF-332 and BF-336, BF-345 to BF-347, and BF-355 to BF-357. A fix for BF-355 that needs no new right, and those for BF-360 to BF-365, are on the base branch at d19efcd2b (2026-12-29) and not in a pull request branch yet. So is BF-356, after the decision connector-updates- profiles of 2026-12-29. The narrower catch-up (question 23) is on the same branch at 61fc67602.
 
 ---
 

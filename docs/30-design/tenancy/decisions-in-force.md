@@ -207,7 +207,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [tenant-public-base-url](multitenancy-decisions.md#tenant-public-base-url) — Each tenant stores its canonical public address.
 - [push-failure-shown-and-retried](multitenancy-decisions.md#push-failure-shown-and-retried) — Push failures are shown and retried.
 - [live-message-retry](multitenancy-decisions.md#live-message-retry) — A lost live message is retried for about 5 s.
-- [catchup-carries-unchanged-edits](multitenancy-decisions.md#catchup-carries-unchanged-edits) — Going back: safe edits are carried; the controller warns only.
+- [catchup-carries-unchanged-edits](multitenancy-decisions.md#catchup-carries-unchanged-edits) — Going back: safe edits are carried, a changed dose is listed for a person (2026-12-29); the controller warns only.
 
 ### Testing, capacity and process
 
