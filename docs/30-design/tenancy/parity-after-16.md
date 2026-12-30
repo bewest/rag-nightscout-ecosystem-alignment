@@ -7,20 +7,24 @@ branches), not merged and not released.*
 
 | item | state |
 |---|---|
-| source | cgm-remote-monitor `claude/mt-parity-join-20261227` `f8f46b287`, on `official/dev` `31137ec29` |
-| pull requests | 13 local branches `claude/post16b-mt-<n>-<topic>-20261228`, each on the one before; the last has the same tree as the source. Items `MTP16B-01` to `MTP16B-13` in the [work queue](../../../queue/QUEUE.md) |
+| source | cgm-remote-monitor `claude/mt-parity-join-20261227` `796db8896`, on `official/dev` `31137ec29` |
+| pull requests | 13 local branches `claude/post16b-mt-<n>-<topic>-20261228`, each on the one before, cut from `f8f46b287`. They are a rehearsal and do not hold the later fixes; they are cut again when 16.0.0 is on `dev`. Items `MTP16B-01` to `MTP16B-13` in the [work queue](../../../queue/QUEUE.md) |
 | pushed, pull requests, CI | nothing pushed, no pull request opened, CI has not run |
 | waits for | the 16.0.0 tag, and public 16.0.0 release notes |
-| defects | [backfix register](../remedial/nightscout-backfix-register.md) BF-325 to BF-347, BF-263; multitenant side of BF-322 to BF-324 |
+| defects | [backfix register](../remedial/nightscout-backfix-register.md) BF-325 to BF-347, BF-355 to BF-357, BF-360 to BF-365, BF-263; multitenant side of BF-322 to BF-324 |
 
 ## What was measured
 
 Node 22.24.0, PostgreSQL 16.15, MongoDB 8.0.34 (8.0.40 for the full suite), Vault, synthetic data, one run each. **Reproduced**.
 
-- The full suite ran once, on `bfe6d49f9`, and found no product fault. Later commits change only tests and documents, and the full suite was
-  not repeated on them. Unit tier: 19 failures, from a flaky test and a long temporary-directory path. Integration files: 394 of 394 executed,
-  across the MongoDB-only run, the multitenant run and two files run separately.
-- Not run: the browser tier of the suite, `test:connect`, other Node or MongoDB versions, coverage.
+- The last full suite ran 2026-12-29 on the source at `d19efcd2b` merged with the 16.0.0 closeout at `9c5dc2630`, and found no product fault.
+  Integration files: 397 of 397 executed. Unit tier: 9 timeouts on a loaded machine; the four files pass alone. Multitenant integration: 9
+  failures in one file, all from one timing fault in a test, reproduced and corrected in `796db8896`; that file then passed alone.
+- The full suite was not repeated on `796db8896`. It adds the narrower catch-up of question 23 and test corrections; their affected tests
+  passed. `prcheck` passed on it merged with the closeout at `65b75a6c5`.
+- An earlier full suite, on `bfe6d49f9` (2026-12-28), found no product fault either.
+- Not run in the last full suite: the browser tier (last on `19add7f91`: 789 passed in each of three browsers), `test:connect`,
+  other Node or MongoDB versions, coverage.
 - Each branch ran its affected tests; the pull request drafts carry the counts.
 
 ## Not yet checked against real services
