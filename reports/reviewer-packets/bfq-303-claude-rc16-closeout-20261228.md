@@ -23,7 +23,7 @@ the profile editor (0,85 becomes 0)**
 | base | `official/dev@31137ec29` |
 | claimed state | `in-flight-upstream` — a claim; `make queue-status ID=BFQ-303` is the measurement |
 | semver | `patch` |
-| register entries | `BF-303`, `BF-308`, `BF-353` |
+| register entries | `BF-303`, `BF-308`, `BF-353`, `BF-366` |
 | operator exposure | **reaches an operator on today's release** |
 
 ## What this changes
@@ -64,14 +64,14 @@ SAFETY (dosing). Maintainer, plus one reviewer who is not the author.
 
 ## Notes carried on the item
 
-2026-12-29: in #9044 (closeout branch, 9c5dc2630), open. 2026-12-26, later:
-#9037 merged onto 31137ec29 passes its browser tests on three engines but
-fails the page size test (429,873 bytes against 429,700), so it needs dev
-merged in and the limit moved. It does not cover the profile editor (BF-308),
-which has no fix yet. 2026-12-26: filed from issue #9033 and #9037 (head
-0bc7c5aec). Merges cleanly on dev 31137ec29, alone and after #9031, #9032 and
-#9036 (git merge-tree). Admission to the 16.0.0 freeze is the maintainer's
-call.
+2026-12-29: in #9044 (closeout branch, 9c5dc2630), open. BF-353 completed in
+65b75a6c5; BF-366 fixed in 54db3a821, not pushed. 2026-12-26, later: #9037
+merged onto 31137ec29 passes its browser tests on three engines but fails the
+page size test (429,873 bytes against 429,700), so it needs dev merged in and
+the limit moved. It does not cover the profile editor (BF-308), which has no
+fix yet. 2026-12-26: filed from issue #9033 and #9037 (head 0bc7c5aec). Merges
+cleanly on dev 31137ec29, alone and after #9031, #9032 and #9036 (git merge-
+tree). Admission to the 16.0.0 freeze is the maintainer's call.
 
 ---
 

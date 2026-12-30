@@ -134,7 +134,13 @@ Text that could mean two numbers, such as `1,000`, is not saved, and a message
 names the field. **If you type decimals with a comma, check your profile once:**
 basal rates, ratios, targets and the carbs absorption rate may have been saved
 wrong by an earlier version. If something looks wrong, talk to your care team
-before you change it.
+before you change it. Past treatments saved with a wrong amount are not corrected
+either, and reports still count them: look for insulin or carbs far larger or
+smaller than you gave.
+
+Protein and fat are now saved in whole grams, and durations in whole minutes, when
+you type them in the Careportal or the treatment editor in reports. AndroidAPS 3.4
+cannot load treatments with decimals there. Insulin and carbs keep their decimals.
 
 ### Some alarms and displayed values change
 
