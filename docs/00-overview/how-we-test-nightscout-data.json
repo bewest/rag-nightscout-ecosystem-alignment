@@ -1,0 +1,128 @@
+{
+  "tests": {
+    "commit": "1bc00a1a8",
+    "measured": "2026-12-31",
+    "tiers": [
+      {
+        "tier": "unit",
+        "files": 408,
+        "run": 4773,
+        "skipped": 1
+      },
+      {
+        "tier": "dom",
+        "files": 27,
+        "run": 473,
+        "skipped": 0
+      },
+      {
+        "tier": "dependency",
+        "files": 32,
+        "run": 395,
+        "skipped": 0
+      },
+      {
+        "tier": "core",
+        "files": 29,
+        "run": 365,
+        "skipped": 0
+      },
+      {
+        "tier": "harness",
+        "files": 11,
+        "run": 131,
+        "skipped": 0
+      },
+      {
+        "tier": "integration",
+        "files": 371,
+        "run": 4284,
+        "skipped": 1132
+      },
+      {
+        "tier": "stress",
+        "files": 1,
+        "run": 13,
+        "skipped": 0
+      },
+      {
+        "tier": "measurement",
+        "files": 2,
+        "run": 0,
+        "skipped": 3
+      },
+      {
+        "tier": "browser",
+        "files": 42,
+        "run": 789,
+        "skipped": 0
+      }
+    ]
+  },
+  "tier_labels": {
+    "unit": "Unit: one part at a time",
+    "integration": "Integration: a server and a database",
+    "browser": "Browser: real pages",
+    "dom": "Page logic without a browser",
+    "dependency": "Libraries Nightscout relies on",
+    "core": "Shared calculations and forms",
+    "harness": "The test tools themselves",
+    "stress": "Load and timing",
+    "measurement": "Measurements, run on request"
+  },
+  "growth": {
+    "source": "releases/cgm-remote-monitor-15.0.9/colophon.md and releases/cgm-remote-monitor-16.0.0/colophon.md",
+    "runs": [
+      {
+        "label": "15.0.8",
+        "passing": 1533
+      },
+      {
+        "label": "15.0.9",
+        "passing": 3566
+      },
+      {
+        "label": "16.0.0, December 16",
+        "passing": 7013
+      },
+      {
+        "label": "16.0.0, December 28",
+        "passing": 10063
+      }
+    ],
+    "trees": "15.0.9: run on fade2299, three tests short of the tag. 16.0.0: 7c1ba8c08, then 9c5dc2630."
+  },
+  "replay_levels": {
+    "late": "some of its requests sent to 15.0.9 and a December 26 build of 16.0.0",
+    "mid": "some of its requests sent to 15.0.9 and a December 18 build",
+    "read": "source read, nothing sent",
+    "own": "covered by Nightscout's own tests"
+  },
+  "replay": {
+    "androidaps": "late",
+    "nightscoutkit": "late",
+    "trio": "late",
+    "xdrip": "late",
+    "xdripswift": "late",
+    "loopfollow": "late",
+    "nightguard": "late",
+    "loopcaregiver": "late",
+    "nightscout-connect": "late",
+    "oref0": "late",
+    "tconnectsync": "mid",
+    "nightscout-librelink-up": "mid",
+    "glooko-nightscout-eu": "mid",
+    "diable": "mid",
+    "openaps": "mid",
+    "cgmsim-lib": "mid",
+    "nocturne": "mid",
+    "minimed-connect": "read",
+    "share2nightscout-bridge": "read",
+    "nightscout-reporter": "mid",
+    "glupredkit": "read",
+    "glycemicgpt": "mid",
+    "nightscout-cgm-skill": "read",
+    "oref-digital-twin": "read",
+    "cgm-remote-monitor": "own"
+  }
+}

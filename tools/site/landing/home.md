@@ -40,6 +40,8 @@ under **More**.
 - [The Nightscout ecosystem programme](site/pages/nightscout-ecosystem-programme.html):
   the pieces of work across the ecosystem, placed as five layers of one
   programme.
+- [How we test Nightscout](site/pages/how-we-test-nightscout.html): what the apps rely on,
+  how it is checked, and what the tests do not show.
 - [16.0.0 write compatibility](site/pages/cgm-remote-monitor-16.0.0-write-compatibility.html)
   and [release colophon](site/pages/cgm-remote-monitor-16.0.0-colophon.html):
   the measured write outcomes, client-shape analysis and release gates.

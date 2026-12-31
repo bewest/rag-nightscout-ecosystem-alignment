@@ -13,6 +13,7 @@ This directory contains analysis, research, and decisions extracted from the Nig
 | picking up one pull request | [`../reports/reviewer-packets/`](../reports/reviewer-packets/) |
 | looking for item state | [`../queue/QUEUE.md`](../queue/QUEUE.md) (generated; the source is `queue/work-queue.yaml`) |
 | reviewing the 16.0.0 release | [Release contents](../releases/cgm-remote-monitor-16.0.0/contents.md) and [testing notes](../releases/cgm-remote-monitor-16.0.0/testing-notes.md) |
+| asking "how is Nightscout tested" | [How we test Nightscout](00-overview/HOW-WE-TEST-NIGHTSCOUT.md) ([page with charts](../site/pages/how-we-test-nightscout.html)) |
 | reviewing multitenant support | [Tenancy guide](30-design/tenancy/README.md), [decisions in force](30-design/tenancy/decisions-in-force.md) and the [16.0.0 colophon](../releases/cgm-remote-monitor-16.0.0/colophon.md) |
 | researching earlier tenant storage alternatives | [Cell/SQLite, PostgreSQL and MongoDB decision guide](10-domain/tenant-cell-sqlite-deep-dive.md) (experimental evidence, diagrams and promotion gates) |
 
