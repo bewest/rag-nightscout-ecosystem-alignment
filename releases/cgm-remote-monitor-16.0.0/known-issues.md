@@ -99,8 +99,15 @@ rights of the multitenant connector, so single sites are not affected by this ca
 > - **A multitenant site (beta) that follows another Nightscout site does not take over changes to an existing profile.** A new profile
 >   arrives, but an edited one is refused, and nothing on the page says so. The site keeps the old basal rates, ratios, targets and insulin
 >   action time, so insulin and carbs on board can be wrong. Look at the original site for them.
+> - **Multitenant (beta): after a site was paused or suspended, its pages may stop updating.** A page that was left open keeps showing the old
+>   glucose reading in its normal colour and does not say that it has stopped. Pages opened after the site is started again show "---". New
+>   readings are still stored. Whoever runs the service has to restart the realtime service after starting the site again. Then reload
+>   every open page. Until then do not rely on those pages for readings or alarms. Keep the alarms of the sensor or pump on.
+> - **Multitenant (beta): turning a data source on or off with only `ENABLE` or `DISABLE` may do nothing at first.** Readings may not start, or
+>   a source that was turned off may still be read. It takes effect when the connector service restarts, or when the site's data source
+>   settings are saved again.
 
-These are BF-355 (the Glooko items) and BF-356 in the register. The deleted bolus after a restart is BF-359; it has another cause, a failed read, and is planned after 0.1.2. **When Nightscout pins nightscout-connect 0.1.2, remove the first two Glooko items** (readings that stop at
+These are BF-355 (the Glooko items) and BF-356 in the register. The last two are BF-368 and BF-369, found 2026-12-31, reproduced on `31137ec29`; BF-368 also on `fe371d314`, where the code of BF-369 was read; the maintainer decided on 2026-12-31 that they follow the tag with the other multitenant fixes. The deleted bolus after a restart is BF-359; it has another cause, a failed read, and is planned after 0.1.2. **When Nightscout pins nightscout-connect 0.1.2, remove the first two Glooko items** (readings that stop at
 100 records, and corrected boluses that change back): `e40554fc7` cures both, `reproduced` on a tenant of `31137ec29`. The other two stay true with 0.1.2.
 The time to 100 records (about 8 hours with something new every 5 minutes) is calculated, not run. The multitenant
 Glooko core fix is proposed for the first 16.0.x: its second review found a new fault, which is being corrected. The profile fix needs a decision about the connector's rights and is proposed for after 16.0.0.
