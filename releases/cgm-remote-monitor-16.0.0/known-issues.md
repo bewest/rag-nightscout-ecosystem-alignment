@@ -1,6 +1,6 @@
 # cgm-remote-monitor 16.0.0: known issues and what to include
 
-*For maintainers and reviewers. Living document, 2026-12-31, on the candidate `official/dev` `fe371d314`. It sorts the
+*For maintainers and reviewers. Living document, 2026-12-31, on the candidate `official/dev` `1bc00a1a8`. It sorts the
 open defects by whether they should hold the tag. The [register](../../docs/30-design/remedial/nightscout-backfix-register.md)
 holds the evidence for each `BF-` entry; the [path to the tag](path-to-tag.md) holds the state of the work.
 Private security items are not listed or counted here: they are item 3 of the path to the tag.*
@@ -22,7 +22,7 @@ A change that alters when alarms sound, or how every site stores data, does not 
 
 | Issue | What a person notices | New? | Fix |
 |---|---|---|---|
-| **BF-367** WebSocket library | Someone who can reach a site can keep the server busy, so readings and alarms stop meanwhile. The advisories are public since 2026-12-31 | no | built, `claude/rc16-ws-20261231`: `ws` 8.23.4, one package. Item 3m of the path to the tag |
+| **BF-367** WebSocket library | Someone who can reach a site can keep the server busy, so readings and alarms stop meanwhile. The advisories are public since 2026-12-31 | no | merged ([#9047](https://github.com/nightscout/cgm-remote-monitor/pull/9047)): `ws` 8.23.4. Item 3m of the path to the tag |
 | **BF-311, BF-312** Loop remote commands | One carbs or bolus command can be sent to the phone more than once; a command that arrived can be reported as failed, which invites a second one. Current Loop versions ignore the automatic repeat (read), but not a second command sent by hand | BF-311 yes | merged; needs a check on a phone |
 | **Dependency advisories** (item 3d) | nothing; not reached as far as read | published since | merged |
 | **BF-304, BF-306, BF-307, BF-275** | AndroidAPS 3.4 cannot read the answer to a refused live update; a mistyped setting is not named; a tool is missing from the image; some phone digits are refused | yes | merged |

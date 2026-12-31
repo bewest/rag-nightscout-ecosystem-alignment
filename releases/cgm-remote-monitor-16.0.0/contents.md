@@ -4,7 +4,10 @@
 
 ## Candidate, 2026-12-31
 
-**`official/dev` is `fe371d314`** (2026-12-31 20:07Z, the merge of [#9044](https://github.com/nightscout/cgm-remote-monitor/pull/9044), head `af8de2d85`; the merge's tree equals the
+**`official/dev` is `1bc00a1a8`** (2026-12-31 21:30Z, the merge of [#9047](https://github.com/nightscout/cgm-remote-monitor/pull/9047)): `ws` 8.23.4 (BF-367) and `node-forge` 1.5.0, no
+application code (`git diff --stat fe371d314 1bc00a1a8`: 3 files, +9/−9). Not frozen; merged is not released.
+
+**Before it, `official/dev` was `fe371d314`** (2026-12-31 20:07Z, the merge of [#9044](https://github.com/nightscout/cgm-remote-monitor/pull/9044), head `af8de2d85`; the merge's tree equals the
 head's, `git rev-parse <commit>^{tree}`). Not frozen; merged is not released. 50 commits on `31137ec29` (`git rev-list --count`); 101 files changed, 2471 insertions(+), 436 deletions(-). It carries:
 
 | What | Register |
@@ -17,7 +20,7 @@ head's, `git rev-parse <commit>^{tree}`). Not frozen; merged is not released. 50
 | `axios` 1.23.0, `sanitize-html` 2.19.0, `domutils` 4.1.2; CI images from a mirror; Hourly Stats decimals (#9036); a development-mode warning (#9043) | none |
 
 nightscout-connect stays `0.1.1`. Tests and what they do not cover: items 1 and 3k of the [path to the tag](path-to-tag.md).
-Dependency advisories still open on this tree: item 3m there.
+Dependency advisories found on this tree, fixed by #9047: item 3m there.
 
 **Before it, `official/dev` was `31137ec29`** (2026-12-26 22:00Z, the merge of [#9027](https://github.com/nightscout/cgm-remote-monitor/pull/9027), head `8f05f3232`; the merge's
 tree equals the head's, `git rev-parse <commit>^{tree}`). Not frozen; merged is not released. The PR is 20 commits on

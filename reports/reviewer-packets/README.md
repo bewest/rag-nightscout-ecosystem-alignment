@@ -31,7 +31,6 @@ repository.
 | [`BFQ-264`](bfq-264.md) | &mdash; | `needs-decision` | BF-264 - records 15.0.9 accepted are refused by 16.0.0: decide the migration path for copying data from an older site |
 | [`BFQ-268`](bfq-268.md) | &mdash; | `needs-decision` | BF-268 - the multitenant admin plane has no credential and no Host check |
 | [`BFQ-269`](bfq-269.md) | &mdash; | `needs-decision` | BF-269 - the multitenant internal listener is unauthenticated in HTTP mode and the settings reference steers operators to it |
-| [`BFQ-367`](bfq-367-claude-rc16-ws-20261231.md) | &mdash; | `ready-to-push` | BF-367 - the WebSocket library lets a visitor keep the server busy; public advisories, fixed in ws 8.23.4 |
 | [`BFQ-95`](bfq-95.md) | &mdash; | `needs-decision` | BF-95 - an uploader clock running ahead delays the stale-data alarm |
 | [`DEPENDABOT-CONFIG`](dependabot-config.md) | &mdash; | `needs-decision` | Dependabot runs with no configuration: security PRs target master, and alerts count fixes that are on dev |
 | [`LOOP-UPSTREAM-CARB-EDIT`](loop-upstream-carb-edit.md) | &mdash; | `in-flight-upstream` | Loop 3.14.9 drops a carb edit when the record's _id is no longer in its 24 h cache (raised with the Loop maintainers) |

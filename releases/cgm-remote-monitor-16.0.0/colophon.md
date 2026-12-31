@@ -80,7 +80,8 @@ recorded in [path to the tag](path-to-tag.md). The staging PR #8824 is approved,
 
 ## The evidence ladder
 
-Each rung answers a different question; passing one does not substitute for another. "Tree" names what was
+Each rung answers a different question; passing one does not substitute for another. For a general introduction, see
+[How we test Nightscout](../../docs/00-overview/HOW-WE-TEST-NIGHTSCOUT.md). "Tree" names what was
 measured.
 
 | rung | tree | result | label |
@@ -222,8 +223,8 @@ identity, registration, tenancy) these rows belong to.
   extended CI, image and database checks have not run on it.
 - Not tested for this candidate: phone keyboards and Safari itself for the number fields, Loop commands, Pushover and
   APNs on real phones, and hosting platforms (path to the tag, items 6, 7 and 10).
-- `fe371d314` carries `ws` 8.23.2, which has two public high advisories (2026-12-31) reachable before sign-in (BF-367,
-  also in 15.0.9); 8.23.4 fixes them and is not in yet ([path to the tag](path-to-tag.md), item 3m).
+- `dev` has since moved to `1bc00a1a8` (#9047: `ws` 8.23.4 for BF-367, `node-forge` 1.5.0; three files, no application
+  code). The figures here stay those of `fe371d314` and are measured again on the frozen commit.
 - An active glucose alarm still ends as if recovered when readings stop (BF-299, also in 15.0.9); its fix #9032 is open
   and not in the candidate.
 - The write matrix and Gate 1 measure synthetic requests and storage outcomes; they do not prove a deployed client
