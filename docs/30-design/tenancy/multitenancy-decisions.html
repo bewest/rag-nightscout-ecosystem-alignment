@@ -609,6 +609,8 @@
       
         
       
+        
+      
     
     
     
@@ -2393,6 +2395,8 @@
       
         
       
+        
+      
     
     
     
@@ -2525,6 +2529,8 @@
       
         
           
+        
+      
         
       
         
@@ -3868,6 +3874,34 @@
   
   
     <li class="md-nav__item">
+      <a href="parity-after-16.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant parity after 16.0.0: progress and open points
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="realtime-sharding-plan.html" class="md-nav__link">
         
   
@@ -4120,6 +4154,10 @@
       
         
           
+        
+      
+        
+      
         
       
         
@@ -5760,6 +5798,8 @@
       
         
       
+        
+      
     
     
     
@@ -6510,13 +6550,13 @@
 
 
 <h1 id="multitenancy-decisions-and-architectural-contracts">Multitenancy decisions and architectural contracts<a class="headerlink" href="#multitenancy-decisions-and-architectural-contracts" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-21 at <code>121f348a5</code>.</em></p>
+<p><em>Living document, last changed 2026-12-31 at <code>5885e0e24</code>.</em></p>
 <p><em>Contributor-facing living decision reference. Consolidated 2026-11-06 from the
 maintainer's D1–D23 decisions and their later amendments. This is a read-derived
 reorganization, not new implementation acceptance or a new decision. The
 <a href="../../archive/tenancy/nightscout-multitenancy-execution-plan-2026-09-14.html">retained execution journal</a>
 preserves the original rationale, prototypes, task definitions and measurements.</em></p>
-<p>This document owns the D1–D23 decisions and <a href="#programme-decisions-after-d23">subsequent programme decisions</a>. The <a href="decisions-in-force.html">decisions in force</a> index points to amendments and retired mechanisms. <a href="owner-authority.html">Owner authority</a> explains management and verification, and the <a href="evaluator-realtime-communication.html">communication guide</a> explains the writer-driven path. The <a href="../../archive/tenancy/multitenant-delivery-dashboard-2026-11-10.html">dashboard</a> owns recorded milestone claims, the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/fb5915421c87215b7bd32ca072c0bd7e0cabee3f/queue/work-queue.yaml">queue</a> owns item state and gates, and the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">execution log</a> owns multitenant joins and measurements.</p>
+<p>This document owns the D1–D23 decisions and <a href="#programme-decisions-after-d23">subsequent programme decisions</a>. The <a href="decisions-in-force.html">decisions in force</a> index points to amendments and retired mechanisms. <a href="owner-authority.html">Owner authority</a> explains management and verification, and the <a href="evaluator-realtime-communication.html">communication guide</a> explains the writer-driven path. The <a href="../../archive/tenancy/multitenant-delivery-dashboard-2026-11-10.html">dashboard</a> owns recorded milestone claims, the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/7d1fcb1b15a95d02d777b8cd6eb902e89a13503b/queue/work-queue.yaml">queue</a> owns item state and gates, and the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">execution log</a> owns multitenant joins and measurements.</p>
 <h2 id="1-decisions">1. Decisions<a class="headerlink" href="#1-decisions" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -6766,8 +6806,9 @@ credential references, status, and operator-enabled kinds/limits. Several of one
 kind may coexist. A kind may split credential parts between operator and owner;
 owners never see the operator part. Existing environment aliases stay in <code>single</code>.</p>
 <p>Secrets stay encrypted at rest; only their named consumers decrypt. Reveal is a
-separate logged permission with recent reauthentication, never an operator-plane
-operation. The provider remains pluggable: built-in development/small-operator
+separate logged permission with recent reauthentication on the owner surface. The
+admin API may also reveal, unless the operator blocked the name (amended 2026-12-31,
+<a href="#tenant-root-secret-owner-control">tenant-root-secret-owner-control</a>). The provider remains pluggable: built-in development/small-operator
 signer, Vault Transit and a cloud key service behind the common interface.
 Private signing keys stay inside the secrets component. New-format tokens are
 verified locally with trusted public keys and current PostgreSQL authority;
@@ -7484,7 +7525,7 @@ floor stands: connector endpoints under an operator allow-list or public-address
 </thead>
 <tbody>
 <tr>
-<td><a id="first-preview-no-push-provider"></a><strong>The first multitenant preview admits no live push provider.</strong> Alarms reach the unchanged client over the socket (in-app). The first external channel is Nightscout-to-Nightscout synchronization through the existing <code>nightscout-connect</code> Nightscout source driver (<code>CONNECT_SOURCE=nightscout</code>, source endpoint, optional source API secret), <strong>in both directions, outbound admitted first</strong>: a family's existing single-tenant site pulls from the tenant using a pre-issued tenant reader credential (an existing-client read, no new tenant code); the tenant-side connector (tenant pulls from the family's existing site) is built as the first integration kind in the declared <code>vcpool</code> connector role, writing through the tenant's own API as a tenant-bound subject with operator-entered endpoint/secret held as tenant secrets. Pushover and Maker are deferred; Pushover is next when a push provider is taken up. Loop APNs is a command channel, not an alarm provider, and the arbitrary-host webhook plugin stays out until a host allow-list exists.</td>
+<td><a id="first-preview-no-push-provider"></a><em>Superseded after 16.0.0 for Loop, Pushover and IFTTT by <a href="#push-sent-by-api">push-sent-by-api</a>, 2026-12-27.</em> <strong>The first multitenant preview admits no live push provider.</strong> Alarms reach the unchanged client over the socket (in-app). The first external channel is Nightscout-to-Nightscout synchronization through the existing <code>nightscout-connect</code> Nightscout source driver (<code>CONNECT_SOURCE=nightscout</code>, source endpoint, optional source API secret), <strong>in both directions, outbound admitted first</strong>: a family's existing single-tenant site pulls from the tenant using a pre-issued tenant reader credential (an existing-client read, no new tenant code); the tenant-side connector (tenant pulls from the family's existing site) is built as the first integration kind in the declared <code>vcpool</code> connector role, writing through the tenant's own API as a tenant-bound subject with operator-entered endpoint/secret held as tenant secrets. Pushover and Maker are deferred; Pushover is next when a push provider is taken up. Loop APNs is a command channel, not an alarm provider, and the arbitrary-host webhook plugin stays out until a host allow-list exists.</td>
 <td>maintainer, 2026-11-07 ("in-app alarms or Nightscout configuration for nightscout-connect nightscout:nightscout sync"; "Let's do Nightscout-Connect using the Nightscout backend first"; "Both; admit outbound first (Recommended)")</td>
 <td><code>MT-RUNTIME-PLAN</code>, <code>MT-SECRETS-CONTRACT</code>, M6</td>
 <td>Outbound direction is covered by M4's measured existing-client surface but no connector sync has been run against a tenant: UNMEASURED. The driver's auto-creation of its <code>nightscout-connect-reader</code> subject does not work against a tenant until subject creation lands, so the first preview issues the reader credential first. The <code>vcpool</code> role has no start and no per-tenant code: UNIMPLEMENTED. No push adapter exists.</td>
@@ -7786,7 +7827,7 @@ deployment has run.</p>
 <td><a id="internal-service-contracts"></a><strong>Internal APIs use shared transport with separate service contracts, request/response schemas, named clients and documentation. Each listener owns an explicit operation set; a component with a public contract opens a second listener/port for its private contract. Unix sockets and explicitly configured internal HTTP are supported. HTTP access policy belongs to the deployment; no new bearer authentication convention is introduced.</strong></td>
 <td>maintainer, 2026-11-09, internal IPC/API refactor discussion</td>
 <td>Realtime authority/writes, alarm delivery, lifecycle participant coordination; public/private listener separation</td>
-<td>Incorporated in joined candidate <code>dc795bd1515f11808a8d0732f2be9925cb2ffcd1</code>; its <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/tree/fb5915421c87215b7bd32ca072c0bd7e0cabee3f/reports/tenancy/m6a-join-2026-11-09/dc795bd1-acceptance">recorded acceptance</a> retains executed scope. UDS/HTTP schemas, clients and endpoint references exist; network qualification beyond loopback remains unmeasured. <a href="runtime-topology.html">Current topology and remaining composition work</a> distinguish private application/lifecycle purpose from listener allocation. Direct application calls retain existing authority; an optional JSON-to-status/header edge adapter does not imply an authentication redesign or mandatory gateway hop. Communicating peers require coordinated upgrade. No dev merge or operator release is claimed.</td>
+<td>Incorporated in joined candidate <code>dc795bd1515f11808a8d0732f2be9925cb2ffcd1</code>; its <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/tree/7d1fcb1b15a95d02d777b8cd6eb902e89a13503b/reports/tenancy/m6a-join-2026-11-09/dc795bd1-acceptance">recorded acceptance</a> retains executed scope. UDS/HTTP schemas, clients and endpoint references exist; network qualification beyond loopback remains unmeasured. <a href="runtime-topology.html">Current topology and remaining composition work</a> distinguish private application/lifecycle purpose from listener allocation. Direct application calls retain existing authority; an optional JSON-to-status/header edge adapter does not imply an authentication redesign or mandatory gateway hop. Communicating peers require coordinated upgrade. No dev merge or operator release is claimed.</td>
 </tr>
 </tbody>
 </table>
@@ -7949,7 +7990,37 @@ deployment has run.</p>
 <td><a id="vcpool-egress-capacity"></a><strong><code>vcpool</code> members call third-party servers, so a connector pool is sized against external quotas and rate limits as well as CPU: egress goes through a proxied pool of IPs large enough for the cohort's density, or the pool scales across enough source IPs to stay within each upstream's limits.</strong></td>
 <td>maintainer, 2026-11-10</td>
 <td><code>MT-CONNECTOR-REVERSE</code>, M7, nightscout-deploy</td>
-<td>A deployment concern: core exposes the per-member egress setting and reports upstream refusals (HTTP 429 and similar) per member. Upstream quotas are UNMEASURED; the first preview's only upstream is a family's own Nightscout site.</td>
+<td>A deployment concern. <em>Superseded 2026-12-27: "core exposes the per-member egress setting and reports upstream refusals per member". The setting and the reports are per named route and vendor (<a href="#vcpool-egress-tunable">vcpool-egress-tunable</a>).</em> Upstream quotas are UNMEASURED. This row asks for enough IPs; it does not ask that an account keep one (<a href="#vcpool-address-may-change">vcpool-address-may-change</a>).</td>
+</tr>
+<tr>
+<td><a id="vcpool-failover-in-deployment"></a><strong>Replacing a <code>vcpool</code> proxy that fails belongs to the deployment, not to core. A core route has one proxy; when it fails, its accounts wait and try again, and nothing goes direct or by another route.</strong></td>
+<td>maintainer, 2026-12-27</td>
+<td>Multitenant; core and nightscout-deploy</td>
+<td>On branches, not merged: core <code>94446b6ab</code> (in the join <code>bfe6d49f9</code>), nightscout-deploy <code>claude/egress-proxy-20261227</code> (<code>ae8f017</code>: one proxy, or a pair behind a health check). Core refuses the settings for a second proxy.</td>
+</tr>
+<tr>
+<td><a id="vcpool-egress-tunable"></a><strong>The <code>vcpool</code> limits are set for all vendors, for one vendor, or for one vendor on one route, with defaults: 8 polls at once, 60 sign-ins a minute, a target of 250 accounts (a warning, never a refusal). Pauses after refused sign-ins grow to an hour, and that maximum is a setting too.</strong></td>
+<td>maintainer, 2026-12-27</td>
+<td>Multitenant; core</td>
+<td>Same core heads, not merged. The defaults are starting points: 100 to 250 accounts per IP is anecdotal, not a vendor limit. <em>Added by the maintainer, 2026-12-28:</em> total polls at once grow with the number of routes and pods, because vendor polling is per tenant; <code>NS_VCPOOL_MAX_POLLS</code> can still cap one pod. Totals above 48 are UNMEASURED.</td>
+</tr>
+<tr>
+<td><a id="connector-updates-profiles"></a><strong>The connector may update stored profiles, on every tenant, unless the owner saved its role differently. While a site is copied, a profile change at the source replaces the copy, unless somebody changed or deleted that profile on the copy. After a move the old site replaces none.</strong></td>
+<td>maintainer, 2026-12-29 ("yes, profile updates should reach the copy")</td>
+<td>Multitenant; core; BF-356</td>
+<td>Amends "read and create only" (2026-11-27): the role is <code>api:*:read</code>, <code>api:*:create</code> and <code>api:profile:update</code>. Nothing else may be updated, and nothing deleted. Accepted risk: whoever gets the token can change or hide the basal rates, ratios and targets of that one tenant. On a branch, not merged: join <code>d19efcd2b</code>.</td>
+</tr>
+<tr>
+<td><a id="vcpool-address-may-change"></a><strong>A tenant's outbound IP may change. A stable one is a useful default (it shows which IP a vendor refuses and keeps per-IP limits simple), not a requirement. No tenant-to-route assignment is stored.</strong></td>
+<td>maintainer, 2026-12-28</td>
+<td>Multitenant; core and nightscout-deploy</td>
+<td>The rule that an account must keep one IP came from an agent's design, not from the maintainer. The stored assignment (a table) was a proposal, is withdrawn as unjustified complexity, and was never built; core hashes tenant and route name. Findings and the proposed direction: <a href="legacy-migration-roadmap-2026-11-27.html#49-vendor-sources-at-fleet-scale-maintainer-2026-11-27">roadmap section 4.9</a>.</td>
+</tr>
+<tr>
+<td><a id="vcpool-slices-on-nodes"></a><strong>On Kubernetes, vcpool runs as K pods spread over nodes, each reading its own slice by the shared rule, so tenants spread over the nodes' IPs. Kubernetes moves a slice when its node is lost. A proxy is for Compose and for deployments that need a chosen IP; a proxy pair with its own failover is left out of the first merge.</strong></td>
+<td>maintainer, 2026-12-28</td>
+<td>Multitenant; core and nightscout-deploy</td>
+<td>Approved, being built; not merged. Applies <a href="#pool-primitive-shared">pool-primitive-shared</a> with <a href="#static-hash-ownership">static-hash-ownership</a>. Start simple; add a node pool, a proxy pair or a chosen IP when a need is shown. That a pod leaves by its own node's IP is UNMEASURED.</td>
 </tr>
 <tr>
 <td><a id="8898-continue-adding"></a><em>Superseded by <a href="contracts.html#c7-round-process">C7(12)</a>: the work merged to <code>official/dev</code> as the stacked series on 2026-12-18 (<code>8921ebaa2</code>); #8898 itself was never merged.</em> <strong>#8898 stays a draft and keeps receiving batches and productive spikes. Whether it merges before 16.0.0 is not decided; high-fidelity equivalence with single-site behaviour is what makes it easier to merge.</strong></td>
@@ -8246,7 +8317,7 @@ deployment has run.</p>
 <td></td>
 </tr>
 <tr>
-<td><a id="tenant-root-secret-owner-control"></a><strong>The tenant root secret is the multitenant API_SECRET. A tenant owner can reveal it after an extra unlock step (re-authentication), see an audit history of reveals and changes, rotate it to a generated value, and set a new value of their own. A tenant without a working owner can ask the deployment's support for help through an audited operator-assisted reset. Provisioning still returns the first value once.</strong></td>
+<td><a id="tenant-root-secret-owner-control"></a><strong>The tenant root secret is the multitenant API_SECRET. A tenant owner can reveal it after an extra unlock step (re-authentication), see an audit history of reveals and changes, rotate it to a generated value, and set a new value of their own. A tenant without a working owner can ask the deployment's support for help through an audited operator-assisted reset. Provisioning still returns the first value once.</strong> <em>Amended 2026-12-31 (maintainer: "customers need to see their own credentials, api secret, etc."):</em> the need covers the owner's own stored credentials, not only the root secret. An operator's part of a credential stays unreadable to the owner (<a href="#integration-credential-parts">integration-credential-parts</a>). <em>Also 2026-12-31 (maintainer):</em> the admin API serves operators' dashboards, which show customers their credentials, the API secret included, so that they can copy and use them. Operators can block fields from view and may choose different ones. This replaces D22's "never an operator-plane operation"; signing the customer in is the dashboard's work (<a href="#operator-rest-api">operator-rest-api</a>).</td>
 <td>maintainer, 2026-11-12 ("A tenant owner should be able to unlock to see and audit their API SECRET as well as rotate and set a new one"; "a tenant should be able to reach out to deployment's support")</td>
 <td><code>MT-ROOT-ADMIN-PARITY</code>, proposed <code>MT-PROVISION-OPERATOR</code></td>
 <td>Read at J <code>debcc2c7</code>: the root secret is generated at <code>lib/tenant-registry/provision.js:222</code> and stored Vault-encrypted (<code>:232</code>), so it can be revealed by decryption. No reveal, rotate or set operation exists (read-derived). Interfaces, unlock strength and audit fields are still to be designed.</td>
@@ -9554,6 +9625,46 @@ reviews of lanes S, O, M, H, K and F (local <code>DETAIL-*-round3-20261128.md</c
 <td><a id="rulings-between-rounds"></a><em>Consolidated 2026-11-29 into <a href="contracts.html#c7-round-process">C7</a>; cite the contract, not this row.</em> <strong>During a round, rulings are made only to fix correctness or safety or to unblock a stopped lane; other questions are batched to the round's freeze and answered together. A ruling made during a round names the briefs it changes, and the contracts owner updates them in the same change.</strong></td>
 <td>Maintainer, 2026-11-29 ("yes to all four")</td>
 <td>Multitenant rounds from round 4. Applies <a href="#schema-freeze-per-round">schema-freeze-per-round</a> to rulings. Basis: one mid-planning ruling on 2026-11-29 (<code>realtime-window-read-ordered</code>) changed fifteen rows and four briefs before any lane had started; the convergence signal "decision rows since the previous freeze" reports the rate at each freeze.</td>
+</tr>
+<tr>
+<td><a id="push-sent-by-api"></a><strong>On multitenant, Loop remote commands and alarm pushes (Pushover, IFTTT) are sent by the api role.</strong> For alarm pushes the evaluator decides and calls the api, which sends.</td>
+<td>Maintainer, 2026-12-27</td>
+<td>Multitenant, after 16.0.0 (on a branch; 16.0.0 sends none). Supersedes <a href="#first-preview-no-push-provider">first-preview-no-push-provider</a> for these channels. The api needs outbound access to the providers.</td>
+</tr>
+<tr>
+<td><a id="tenant-v3-token-parity"></a><strong>API v3 on a tenant requires a token exactly as on a single site</strong>; the API secret and anonymous roles give nothing there.</td>
+<td>Maintainer, 2026-12-27</td>
+<td>Multitenant, after 16.0.0. <code>/version</code> answers without one.</td>
+</tr>
+<tr>
+<td><a id="catchup-settings-listed"></a><strong>The catch-up lists API v3 <code>settings</code> documents written since the switch, never copies them, and they do not make the run not ok.</strong></td>
+<td>Maintainer, 2026-12-27</td>
+<td>Legacy move, going back.</td>
+</tr>
+<tr>
+<td><a id="vcpool-signin-pauses"></a><strong>The connector pool pauses longer after each refused sign-in</strong>, at most 1 hour by default. Several accounts of one vendor on one route refused together are treated as an outage for the first 6 hours.</td>
+<td>Maintainer, 2026-12-27</td>
+<td>Multitenant connector pool. <code>NS_VCPOOL_SIGNIN_PAUSE_MAX_MS</code> sets the longest pause; each pause has up to a quarter more.</td>
+</tr>
+<tr>
+<td><a id="tenant-public-base-url"></a><strong>Each tenant can store its own canonical public address</strong>, as <code>BASE_URL</code> does on a single site.</td>
+<td>Maintainer, 2026-12-27</td>
+<td>Multitenant, after 16.0.0. Meant for later uses too, such as OpenID Connect sign-in.</td>
+</tr>
+<tr>
+<td><a id="push-failure-shown-and-retried"></a><strong>Families see that push is failing, from the first build. Failed alarm pushes are retried, and a new or more urgent alarm is always tried at once.</strong></td>
+<td>Maintainer, 2026-12-27</td>
+<td>Multitenant alarm pushes, after 16.0.0.</td>
+</tr>
+<tr>
+<td><a id="live-message-retry"></a><strong>A live message that could not be handed to realtime is tried again for about 5 s, as a tunable.</strong></td>
+<td>Maintainer, 2026-12-27</td>
+<td>Multitenant api and realtime, after 16.0.0.</td>
+</tr>
+<tr>
+<td><a id="catchup-carries-unchanged-edits"></a><strong>Going back, an edit is carried when the old copy has not changed. After a catch-up that is not ok, the controller warns and does not refuse.</strong></td>
+<td>Maintainer, 2026-12-27</td>
+<td>Legacy move, going back. <em>Added by the maintainer, 2026-12-29 (question 23):</em> a changed dose is never carried; it is listed for a person. The one exception is a temporary basal or target that only became shorter. Join <code>61fc67602</code>, not merged.</td>
 </tr>
 </tbody>
 </table>

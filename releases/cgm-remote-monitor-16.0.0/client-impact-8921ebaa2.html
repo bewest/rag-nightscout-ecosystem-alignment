@@ -609,6 +609,8 @@
       
         
       
+        
+      
     
     
     
@@ -908,6 +910,10 @@
       
         
           
+        
+      
+        
+      
         
       
         
@@ -1279,6 +1285,34 @@
   
   
     <li class="md-nav__item">
+      <a href="known-issues.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cgm-remote-monitor 16.0.0: known issues and what to include
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="path-to-tag.html" class="md-nav__link">
         
   
@@ -1343,6 +1377,34 @@
     
   
     Nightscout 16.0.0 — testing notes for the release candidate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="upgrade-and-rollback.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrade and rollback compatibility: 15.0.9 and 16.0.0
   
 
     
@@ -2269,6 +2331,8 @@
       
         
       
+        
+      
     
     
     
@@ -2533,7 +2597,9 @@
 
 
 <h1 id="client-impact-of-the-1600-write-rule-at-8921ebaa2">Client impact of the 16.0.0 write rule at <code>8921ebaa2</code><a class="headerlink" href="#client-impact-of-the-1600-write-rule-at-8921ebaa2" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-18 at <code>7177f9669</code>.</em></p>
+<p><em>Living document, last changed 2026-12-27 at <code>53b60eb3f</code>.</em></p>
+<p><strong>Current answer: <a href="../../docs/40-migration/consumer-compatibility.html">consumer compatibility</a></strong>, on <code>31137ec29</code>. This page stays the
+evidence for each upload shape at <code>8921ebaa2</code>; its xDrip+ row predates the Persian and Arabic-Indic digit fix (BF-275).</p>
 <p><em>Contributor-facing cross-reference, 2026-12-18. It covers every Nightscout client whose source this
 workspace holds, judged against the clinical-field write rule (PR-D, <code>lib/server/clinical-fields.js</code>) and
 the other single-site changes. Candidate <code>official/dev</code> = <code>8921ebaa2</code> (fetched 2026-12-18). Baseline
@@ -2932,8 +2998,8 @@ bundling in <code>package.json</code>), not counts:</p>
 <tr>
 <td>LoopCaregiver (<code>23057183</code>)</td>
 <td>remote commands</td>
-<td>via the gestrich NightscoutKit fork <code>d63fb737</code>, not in externals</td>
-<td><strong>unverified</strong></td>
+<td>via the gestrich NightscoutKit fork <code>d63fb737</code></td>
+<td><strong>verified 2026-12-27</strong>: reads and remote commands equal on 15.0.9 and <code>31137ec29</code> (<a href="../../docs/40-migration/consumer-compatibility.html">consumers</a>)</td>
 <td>—</td>
 <td>moderate</td>
 </tr>
@@ -2967,8 +3033,8 @@ nightscout-reporter, xDrip+ follower, xdripswift, Trio, AndroidAPS, GluPredKit a
 - <strong>(d) Refused records are missing.</strong> This is the only reader-visible effect: no glucose point, no
   treatment, lower IOB/COB, and no alarm on Nightscout or on followers.
 - <strong>Unchanged.</strong> A v3 entry sent with <code>date</code> only still has no <code>dateString</code> on both servers
-  (reproduced). Trio's required <code>dateString</code> decoder (<code>BloodGlucose.swift:86</code>) is exposed to that
-  exactly as before.</p>
+  (reproduced). Trio is not exposed to that through its required <code>dateString</code> decoder: its own filter
+  leaves such entries out, so the readings are missing on both (corrected 2026-12-27).</p>
 <h2 id="predicted-regressions-ranked">Predicted regressions, ranked<a class="headerlink" href="#predicted-regressions-ranked" title="Permanent link">&para;</a></h2>
 <p>Ranking is likelihood × population × clinical consequence. A refused glucose reading or treatment
 means missing data and missing alarms.</p>
@@ -3119,7 +3185,7 @@ nothing in this repository gives their populations. Each is exposed only if it s
      glooko-nightscout-eu, openaps and Nocturne. cgmsim-lib was given a pin.</li>
 <li><strong>New time-form records:</strong> 24, each naming the offset form (Z with or without ms, <code>+HHMM</code>,
      <code>+HH:MM</code>, a space separator, naive, a 7-digit fraction, or default-locale digits).</li>
-<li><strong>Still not covered:</strong> LoopCaregiver's fork, CareLink's real <code>dateTime</code> form, and the openaps
+<li><strong>Still not covered:</strong> CareLink's real <code>dateTime</code> form, and the openaps
      <code>rezone</code> output.</li>
 <li><strong>In-process connector parity (low, for the maintainer).</strong></li>
 <li><strong>Behaviour:</strong> the bundled connector stores entry <code>sgv</code> numeric text as text, while v1, v3 and

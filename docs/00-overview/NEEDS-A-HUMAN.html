@@ -611,6 +611,8 @@
       
         
       
+        
+      
     
     
     
@@ -1161,10 +1163,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#maintainer--12-items" class="md-nav__link">
+  <a href="#maintainer--15-items" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Maintainer &mdash; 12 items
+        Maintainer &mdash; 15 items
       
     </span>
   </a>
@@ -1172,10 +1174,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#safety-reviewer--3-items" class="md-nav__link">
+  <a href="#safety-reviewer--2-items" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SAFETY reviewer &mdash; 3 items
+        SAFETY reviewer &mdash; 2 items
       
     </span>
   </a>
@@ -1272,6 +1274,34 @@
     
   
     Document control — proposal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="HOW-WE-TEST-NIGHTSCOUT.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How we test Nightscout
   
 
     
@@ -2195,6 +2225,8 @@
       
         
       
+        
+      
     
     
     
@@ -2349,10 +2381,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#maintainer--12-items" class="md-nav__link">
+  <a href="#maintainer--15-items" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Maintainer &mdash; 12 items
+        Maintainer &mdash; 15 items
       
     </span>
   </a>
@@ -2360,10 +2392,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#safety-reviewer--3-items" class="md-nav__link">
+  <a href="#safety-reviewer--2-items" class="md-nav__link">
     <span class="md-ellipsis">
       
-        SAFETY reviewer &mdash; 3 items
+        SAFETY reviewer &mdash; 2 items
       
     </span>
   </a>
@@ -2426,7 +2458,7 @@
 
 
 <h1 id="work-waiting-on-a-person">Work waiting on a person<a class="headerlink" href="#work-waiting-on-a-person" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-25 at <code>d266ffb7c</code>.</em></p>
+<p><em>Living document, last changed 2026-12-31 at <code>51680c9ad</code>.</em></p>
 <p><em>Contributor and maintainer guide, updated 2026-12-18. The tables route work
 according to the <a href="../../queue/index.html">queue</a>. Verify the named upstream PR,
 source head and gates before acting.</em></p>
@@ -2459,7 +2491,7 @@ source head and gates before acting.</em></p>
 </table>
 <!-- BEGIN GENERATED: needs-a-human -->
 
-<h3 id="maintainer--12-items">Maintainer &mdash; 12 items<a class="headerlink" href="#maintainer--12-items" title="Permanent link">&para;</a></h3>
+<h3 id="maintainer--15-items">Maintainer &mdash; 15 items<a class="headerlink" href="#maintainer--15-items" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -2470,6 +2502,24 @@ source head and gates before acting.</em></p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>BFQ-324</code></td>
+<td><code>in-flight-upstream</code></td>
+<td>BF-324 - a followed site gets no readings while the source fails to answer for a</td>
+<td>#89</td>
+</tr>
+<tr>
+<td><code>BFQ-348</code></td>
+<td><code>in-flight-upstream</code></td>
+<td>BF-348 - a Dexcom session that ends early stops the readings for up to a day</td>
+<td>#89</td>
+</tr>
+<tr>
+<td><code>BFQ-358</code></td>
+<td><code>in-flight-upstream</code></td>
+<td>BF-358 - a copy of a site that reads Glooko gets no data after a restart</td>
+<td>#89</td>
+</tr>
 <tr>
 <td><code>LOOP-UPSTREAM-CARB-EDIT</code></td>
 <td><code>in-flight-upstream</code></td>
@@ -2544,7 +2594,7 @@ source head and gates before acting.</em></p>
 </tr>
 </tbody>
 </table>
-<h3 id="safety-reviewer--3-items">SAFETY reviewer &mdash; 3 items<a class="headerlink" href="#safety-reviewer--3-items" title="Permanent link">&para;</a></h3>
+<h3 id="safety-reviewer--2-items">SAFETY reviewer &mdash; 2 items<a class="headerlink" href="#safety-reviewer--2-items" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -2555,12 +2605,6 @@ source head and gates before acting.</em></p>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>BFQ-298</code></td>
-<td><code>in-flight-upstream</code></td>
-<td>BF-298 - a reading of 39, shown as LOW, raises no low alarm and ends an active o</td>
-<td>#9031</td>
-</tr>
 <tr>
 <td><code>BFQ-299</code></td>
 <td><code>in-flight-upstream</code></td>
@@ -2596,11 +2640,25 @@ partial fix can merge while the item remains open. Use the
 </thead>
 <tbody>
 <tr>
-<td><strong>#9031</strong></td>
-<td><code>BFQ-298</code></td>
-<td><code>fix/low-alarm-at-39</code></td>
-<td>BF-298 - a reading of 39, shown as LOW, raises no low alarm</td>
-<td>SAFETY reviewer</td>
+<td><strong>#89</strong></td>
+<td><code>BFQ-324</code></td>
+<td><code>claude/readings-keep-coming-20261228</code></td>
+<td>BF-324 - a followed site gets no readings while the source f</td>
+<td>Maintainer</td>
+</tr>
+<tr>
+<td><strong>#89</strong></td>
+<td><code>BFQ-348</code></td>
+<td><code>claude/readings-keep-coming-20261228</code></td>
+<td>BF-348 - a Dexcom session that ends early stops the readings</td>
+<td>Maintainer</td>
+</tr>
+<tr>
+<td><strong>#89</strong></td>
+<td><code>BFQ-358</code></td>
+<td><code>claude/readings-keep-coming-20261228</code></td>
+<td>BF-358 - a copy of a site that reads Glooko gets no data aft</td>
+<td>Maintainer</td>
 </tr>
 <tr>
 <td><strong>#9032</strong></td>

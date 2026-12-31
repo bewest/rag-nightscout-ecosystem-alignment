@@ -609,6 +609,8 @@
       
         
       
+        
+      
     
     
     
@@ -2393,6 +2395,8 @@
       
         
       
+        
+      
     
     
     
@@ -2832,6 +2836,8 @@
       
         
       
+        
+      
     
     
     
@@ -2960,6 +2966,10 @@
       
         
           
+        
+      
+        
+      
         
       
         
@@ -4600,6 +4610,8 @@
       
         
       
+        
+      
     
     
     
@@ -4751,7 +4763,7 @@
 
 
 <h1 id="1600-integration-record">16.0.0 integration record<a class="headerlink" href="#1600-integration-record" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-16 at <code>49a68ac9c</code>.</em></p>
+<p><em>Living document, last changed 2026-12-26 at <code>64f4c2633</code>.</em></p>
 <p><em>Contributor-facing. Living record of how the cgm-remote-monitor 16.0.0 candidate is assembled and
 tested, in the form of the <a href="rc-15.0.9-integration-record.html">15.0.9 integration record</a>. Item state is
 in <code>queue/work-queue.yaml</code>; defect facts are in the <a href="nightscout-backfix-register.html">backfix register</a>;
@@ -6198,6 +6210,54 @@ indexes equal to the seed; the 5.0 backup restores on a fresh 5.0.32 and the fin
 application rollback to v15.0.9 on upgraded data, the Compose 5.0.32 → 6.0.27 step with the repository's
 compose file, replica sets, and data written by 15.0.9. Outputs stay outside Git (retained locally as
 <code>release-16/item4-image-7c1ba8c08</code> and <code>release-16/item5-rehearsal-7c1ba8c08</code>).</p>
+<h3 id="r31---compatibility-re-run-on-31137ec29-2026-12-26">R31 - compatibility re-run on 31137ec29 (2026-12-26)<a class="headerlink" href="#r31---compatibility-re-run-on-31137ec29-2026-12-26" title="Permanent link">&para;</a></h3>
+<p><strong>Reproduced.</strong> <code>813db2c64</code> against <code>31137ec29</code> (the merge of #9027; tree equal to <code>8f05f3232</code>), single site, synthetic
+data, Node 22.24.0, MongoDB 7.0.50 (matrix) and 8.0.34 (the rest). Every difference is explained; none is a regression.</p>
+<table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Compared</th>
+<th>Differ</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gate 1, client corpus replay</td>
+<td>135 requests</td>
+<td>19, all profile, all still 200</td>
+<td>a schedule row sent without <code>timeAsSeconds</code> now has it (D-C3)</td>
+</tr>
+<tr>
+<td>Write matrix, <code>--batch</code></td>
+<td>4,916 cells, 0 invalid</td>
+<td>28</td>
+<td>26 are cache timing only. 2 are D-C3: a profile stored without <code>timeAsSeconds</code> and sent again unchanged is completed, so it gains <code>srvModified</code> and appears in API v3 history; with <code>timeAsSeconds</code> in the body there is no difference (control)</td>
+</tr>
+<tr>
+<td>Time and field formats</td>
+<td>41 requests</td>
+<td>1</td>
+<td>D-C3, as in Gate 1</td>
+</tr>
+<tr>
+<td>Targeted probes of what #9027 changed</td>
+<td>25 and 219 cases, with unlocked and in-sync controls</td>
+<td>20 and 74</td>
+<td>the intended refusals (D2, D-C2, D9, pattern limits, non-text <code>eventType</code>), D-C3, and 3 cases of noise</td>
+</tr>
+<tr>
+<td>oref0's own profile uploader, 4 unchanged runs</td>
+<td>each tree</td>
+<td>0</td>
+<td>one upload, then "Profiles match" three times</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>813db2c64</code> side of the matrix is the pin of 2026-12-22 (same harness, Node and MongoDB versions), not a new run.
+Not covered: multitenant roles, client applications, in-process writes, MongoDB 5.0, a second full matrix run. Retained
+locally as <code>rc16-compat-31137ec29-20261226</code>.</p>
 <p><a id="known-test-defects-on-dev"></a></p>
 <h2 id="test-defects-observed-on-the-recorded-builds">Test defects observed on the recorded builds<a class="headerlink" href="#test-defects-observed-on-the-recorded-builds" title="Permanent link">&para;</a></h2>
 <table>

@@ -1,0 +1,4929 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Contributor workspace for the Nightscout ecosystem alignment programme">
+      
+      
+      
+        <link rel="canonical" href="https://bewest.github.io/rag-nightscout-ecosystem-alignment/docs/40-migration/consumer-compatibility.html">
+      
+      
+        <link rel="prev" href="connector-pin-consolidation-2026-09-15.html">
+      
+      
+        <link rel="next" href="legacy-cgm-ingestion-to-connect-2026-09-15.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Consumer compatibility: Nightscout apps against the 2026 releases - Nightscout ecosystem alignment</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <meta name="robots" content="noindex, nofollow">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#consumer-compatibility-nightscout-apps-against-the-2026-releases" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../index.html" title="Nightscout ecosystem alignment" class="md-header__button md-logo" aria-label="Nightscout ecosystem alignment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Nightscout ecosystem alignment
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Consumer compatibility: Nightscout apps against the 2026 releases
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    rag-nightscout-ecosystem-alignment
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../index.html" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../00-overview/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Overview
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../releases/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Releases
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../queue/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Queue
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  docs/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../mapping/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  mapping/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reports/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  reports/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../tools/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  tools/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../traceability/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  traceability/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../visualizations/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  visualizations/
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../site/pages/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Pages
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../.github/index.html" class="md-tabs__link">
+          
+  
+  
+    
+  
+  More
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="Nightscout ecosystem alignment" class="md-nav__button md-logo" aria-label="Nightscout ecosystem alignment" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Nightscout ecosystem alignment
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    rag-nightscout-ecosystem-alignment
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../00-overview/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../releases/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Releases
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../queue/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Queue
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    docs/
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    docs/
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CONTINUATION-PROMPTS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Continuation Prompts for Nightscout Ecosystem Work
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DIGITAL-RIGHTS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Digital Rights and Legal Protections for Open-Source Diabetes Software
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../INTEGRATION-MULTIFACTORED-FACTSLOADERS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BabelBetes Integration &amp; Multifactored FactsLoader Implementation Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../LITERATE-TRACEABLE-SYSTEM-PROPOSAL.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Proposal: Literate Programming &amp; Traceable System for Nightscout Ecosystem
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../NIGHTSCOUT-SDQCTL-GUIDE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sdqctl Workflow Guide for Nightscout Ecosystem
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../OPEN-QUESTIONS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Open Questions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PLATFORM-AND-SKILLS-ANALYSIS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Analysis: Platform &amp; Skills for SDLC Automation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PR-8421-reviewers-guide.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reviewer's Guide: PR #8421 - MongoDB 5.x Modernization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../STPA-ROADMAP.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    STPA Improvement Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../STPA-USAGE-GUIDE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    STPA Usage Guide for Nightscout Ecosystem
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../TOOLING-GUIDE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tooling Guide: Enhanced Traceability and Verification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../TOOLING-QUICKREF.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick Reference: Tooling for AI Agents and Interactive Use
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../WORKFLOW-USAGE.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Workflow Usage Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../aaps-profile-edit-diagnosis-2026-04-20.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AAPS Profile-Edit Sync Diagnosis — Discord Report Follow-up
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../aaps-profile-sync-impact-analysis-2026-04-20.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AAPS Profile Sync to Nightscout: Impact Analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bug-impact-assessment.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bug Impact Assessment: Experiment Scripts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cgm-remote-monitor-analysis-2026-01-18.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CGM Remote Monitor Analysis - January 18, 2026
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../exp-841-850-design.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EXP-841–850: Error Anatomy &amp; Information Budget
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../progress-update-confirmation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress update confirmation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sdqctl-integration-feedback.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sdqctl Integration Feedback Report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../state-of-diabetes-2026.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    State of Diabetes: 2026 Edition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../10-domain/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10-domain/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../30-design/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    30-design/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../40-data-pipelines/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    40-data-pipelines/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_26" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    40-migration/
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_26" id="__nav_5_26_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_26_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_26">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    40-migration/
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="connector-pin-consolidation-2026-09-15.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Consolidating how cgm-remote-monitor depends on nightscout-connect
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Consumer compatibility: Nightscout apps against the 2026 releases
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="consumer-compatibility.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Consumer compatibility: Nightscout apps against the 2026 releases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-answer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The answer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-each-release-step-changed-for-apps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What each release step changed for apps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#known-apps-on-1600" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Known apps on 16.0.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-each-app-does-when-the-server-refuses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What each app does when the server refuses
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-9027-adds-by-app" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What #9027 adds, by app
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#androidaps-34-and-a-refused-update" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AndroidAPS 3.4 and a refused update
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#xdrip-and-localized-digits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        xDrip+ and localized digits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#androidaps-main-phone-on-a-hand-made-role" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AndroidAPS main phone on a hand-made role
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#defects-in-the-apps-on-any-nightscout-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Defects in the apps, on any Nightscout version
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#before-upgrading-a-site-to-1600" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Before upgrading a site to 16.0.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#questions-for-the-maintainer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Questions for the maintainer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-this-was-measured" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How this was measured
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="legacy-cgm-ingestion-to-connect-2026-09-15.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Retiring the legacy Dexcom bridge and MiniMed mmconnect: migration plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="mongodb-to-postgres-hosted-2026-09-15.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MongoDB to PostgreSQL — the hosted multi-tenant migration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="operator-upgrade-path-2026-09-15.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operator upgrade path across the adopted release train
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="release-impact-2026.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cgm-remote-monitor releases of 2026: what each one changed
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../60-research/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    60-research/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../90-decisions/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    90-decisions/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../_includes/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    _includes/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../analysis/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    analysis/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../architecture/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    architecture/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../archive/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    archive/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../backlogs/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    backlogs/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../guides/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    guides/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../reports/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    reports/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../sdqctl-proposals/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sdqctl-proposals/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../test-reports/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    test-reports/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../visualizations/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    visualizations/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../mapping/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    mapping/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../reports/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    reports/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../tools/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tools/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../traceability/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    traceability/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../visualizations/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    visualizations/
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    <a href="../../site/pages/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pages
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+      
+        
+        
+      
+    
+    <li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+      
+        
+  
+  
+  
+    
+  
+  
+  
+    <a href="../../.github/index.html" class="md-nav__link">
+      
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    More
+  
+
+    
+  </span>
+  
+  
+
+      
+        <span class="md-nav__icon md-icon"></span>
+      
+    </a>
+  
+
+  
+
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-answer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The answer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-each-release-step-changed-for-apps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What each release step changed for apps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#known-apps-on-1600" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Known apps on 16.0.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-each-app-does-when-the-server-refuses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What each app does when the server refuses
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-9027-adds-by-app" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What #9027 adds, by app
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#androidaps-34-and-a-refused-update" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AndroidAPS 3.4 and a refused update
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#xdrip-and-localized-digits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        xDrip+ and localized digits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#androidaps-main-phone-on-a-hand-made-role" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AndroidAPS main phone on a hand-made role
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#defects-in-the-apps-on-any-nightscout-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Defects in the apps, on any Nightscout version
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#before-upgrading-a-site-to-1600" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Before upgrading a site to 16.0.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#questions-for-the-maintainer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Questions for the maintainer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-this-was-measured" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How this was measured
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="consumer-compatibility-nightscout-apps-against-the-2026-releases">Consumer compatibility: Nightscout apps against the 2026 releases<a class="headerlink" href="#consumer-compatibility-nightscout-apps-against-the-2026-releases" title="Permanent link">&para;</a></h1>
+<p><em>Living document, last changed 2026-12-27 at <code>53b60eb3f</code>.</em></p>
+<p><em>Contributor-facing reference, for maintainers, app authors and people who help operators. Living document, current
+at 2026-12-26. Servers compared: <code>15.0.3</code> (<code>91cd60103</code>, 2025), 15.0.6, 15.0.7, 15.0.8, <code>v15.0.9</code> (<code>c6a0d8ed6</code>, shipping)
+and the 16.0.0 candidate <code>official/dev</code> <code>31137ec29</code> (not tagged). 15.0.4 and 15.0.5 were not run: they serve the same API as
+15.0.6 (<a href="release-impact-2026.html#1504-1505-1506-node-22">releases</a>).</em></p>
+<p>Labels: <strong>R</strong> = reproduced on 2026-12-26 by sending the request to the servers (<a href="#how-this-was-measured">how</a>).
+<strong>R-lab</strong> = reproduced by the parallel compatibility run on <code>31137ec29</code>, recorded as
+<a href="../30-design/remedial/rc-16.0.0-integration-record.html#r31---compatibility-re-run-on-31137ec29-2026-12-26">R31</a>. <strong>read</strong> = read-derived from source at the commit named. <strong>No app was run.</strong> What an app sends, and
+what it does with a reply, is always <strong>read</strong>.</p>
+<p>This is now the current answer on clients. It replaces the conclusions of
+<a href="../../releases/cgm-remote-monitor-16.0.0/client-impact-8921ebaa2.html">client-impact-8921ebaa2</a>, which stays the
+evidence for each upload shape. Siblings: <a href="release-impact-2026.html">releases of 2026</a> ·
+<a href="../../releases/cgm-remote-monitor-16.0.0/upgrade-and-rollback.html">upgrade and rollback</a> ·
+<a href="../30-design/platform/compatibility-settings-and-defaults.html">settings and defaults</a>.</p>
+<h2 id="the-answer">The answer<a class="headerlink" href="#the-answer" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Old apps on 16.0.0: the main ones keep working without an update.</strong> The usual uploads and reads of AndroidAPS, Loop, Trio,
+   xDrip+, xDrip4iOS, nightguard and oref0 gave the same result as on 15.0.9, or a documented harmless change (<strong>R</strong>).</li>
+<li><strong>New apps on an old server: they work back to 15.0.3 for what was tried</strong> (<strong>R</strong>), with older defects as the
+   price. The upgrade that helps clients most is to <strong>15.0.9</strong>, not 16.0.0 (<a href="#what-each-release-step-changed-for-apps">table</a>).</li>
+<li><strong>At risk on 16.0.0:</strong> home-made scripts that send a time without an offset, xDrip+ on phones that write Bengali,
+   Devanagari or Burmese digits, viewers on another web address, AndroidAPS followers paired by hand, and an AndroidAPS
+   <strong>main phone</strong> whose role was made by hand without settings admin (<a href="#androidaps-main-phone-on-a-hand-made-role">below</a>).</li>
+<li><strong>A refusal is rarely visible to the user.</strong> Depending on the app, a refused record is dropped, or it holds up
+   everything queued behind it. Either way, glucose, insulin or carbs are missing on Nightscout and its followers, and
+   alarms that need them do not sound (<a href="#what-each-app-does-when-the-server-refuses">table</a>).</li>
+<li><strong>The last security merge (#9027) touches no known app's normal traffic.</strong> One reply shape needs a decision:
+   AndroidAPS 3.4 cannot read a refused live-connection update (<a href="#androidaps-34-and-a-refused-update">below</a>).</li>
+</ol>
+<h2 id="what-each-release-step-changed-for-apps">What each release step changed for apps<a class="headerlink" href="#what-each-release-step-changed-for-apps" title="Permanent link">&para;</a></h2>
+<p>All <strong>R</strong> unless marked. "Same" means the same status and the same stored result.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What changed</th>
+<th>Who gains or loses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>15.0.3 → 15.0.6</td>
+<td>Nothing in the 39 probes</td>
+<td>nobody</td>
+</tr>
+<tr>
+<td>→ <strong>15.0.7</strong></td>
+<td>A Loop override sent again after a change, and its delete, answer 200 and work. Before, both answered 500 and the override stayed</td>
+<td><strong>Loop</strong> gains. <strong>xDrip+ and others that choose their own 24-character <code>_id</code></strong> lose: records stored by 15.0.6 or earlier are not found by that id until 15.0.9 (BF-102, read)</td>
+</tr>
+<tr>
+<td></td>
+<td>An entries upload to <code>/api/v1/entries</code> with no <code>Accept</code> type is answered in JSON. Before: tab-separated text</td>
+<td>nobody known; scripts that parse the reply</td>
+</tr>
+<tr>
+<td>→ 15.0.8</td>
+<td>Nothing in these probes. Free text is cleaned before storage, batches are capped at 10,000 (read)</td>
+<td>nobody known</td>
+</tr>
+<tr>
+<td>→ <strong>15.0.9</strong></td>
+<td>A treatment AndroidAPS deleted no longer appears in API v1 lists</td>
+<td>every v1 reader: insulin and carbs no longer counted after a delete</td>
+</tr>
+<tr>
+<td></td>
+<td>Careportal and other v1 records appear in API v3 history</td>
+<td><strong>AndroidAPS</strong> receives caregiver entries</td>
+</tr>
+<tr>
+<td></td>
+<td>Bulk delete by a list of dates answers 200 and deletes. Before: 500, nothing deleted</td>
+<td><strong>xDrip4iOS</strong></td>
+</tr>
+<tr>
+<td></td>
+<td>An unreadable <code>count</code> answers 400 (before: rows). <code>count=0</code> with no dates returns rows (before: none). An unknown entry id answers 200 with an empty list (before: 500)</td>
+<td>scripts; no known app sends these (<a href="../../reports/consumer-impact-15.0.9/lab-results.html">15.0.9 survey</a>)</td>
+</tr>
+<tr>
+<td></td>
+<td>An old login whose token was deleted answers 401 (before: 403)</td>
+<td>AndroidAPS and nightguard renew on either (read)</td>
+</tr>
+<tr>
+<td>→ <strong>16.0.0</strong></td>
+<td>A time without an offset is refused: v1 entry and treatment, API v3, socket</td>
+<td><strong>home-made scripts</strong>, a few legacy tools</td>
+</tr>
+<tr>
+<td></td>
+<td><code>created_at</code> as a number is refused</td>
+<td>scripts</td>
+</tr>
+<tr>
+<td></td>
+<td>Numbers sent as text are stored as numbers; empty numbers are left out</td>
+<td>strict readers gain</td>
+</tr>
+<tr>
+<td></td>
+<td>Persian and Arabic-Indic digits are stored at the event time. Before: at the time of receipt</td>
+<td><strong>xDrip+</strong> on those phones gains</td>
+</tr>
+<tr>
+<td></td>
+<td>A 1.5 MB device status batch and a 150 KB food upload are accepted. Before: 413</td>
+<td>uploaders of very large records. Loop gains little: 50 full statuses are about 0.1 MB (R)</td>
+</tr>
+<tr>
+<td></td>
+<td>A live connection ends after its token is deleted: designed for 30 s, measured under 40 s. Before: it kept receiving data</td>
+<td>followers on a rotated token stop: check each one</td>
+</tr>
+<tr>
+<td></td>
+<td>A settings document read by a token without settings admin answers 404. Before: 200</td>
+<td>hand-paired <strong>AAPSClient</strong>, and an <strong>AndroidAPS</strong> main phone on a hand-made role (<a href="../30-design/platform/compatibility-settings-and-defaults.html#reads-searches-and-live-connections">way back</a>)</td>
+</tr>
+<tr>
+<td></td>
+<td>API v3 status reports settings permissions as granted (<code>cru</code>). Before: <code>r</code> for the same role</td>
+<td>AndroidAPS 4.0.1 no longer needs its workaround</td>
+</tr>
+<tr>
+<td></td>
+<td>Search patterns with more than three open wildcards answer 400; excess simultaneous ones answer 503 with <code>Retry-After: 1</code></td>
+<td>the reports page, home-made reports</td>
+</tr>
+</tbody>
+</table>
+<h2 id="known-apps-on-1600">Known apps on 16.0.0<a class="headerlink" href="#known-apps-on-1600" title="Permanent link">&para;</a></h2>
+<p>Prevalence is a class from the app's role and maintenance state, not a count: <strong>major</strong>, <strong>moderate</strong>, <strong>small</strong>,
+<strong>legacy</strong>. "Read at" is the commit the app's behaviour was read from.</p>
+<table>
+<thead>
+<tr>
+<th>App (read at; newest release)</th>
+<th>Class</th>
+<th>Old app on 16.0.0</th>
+<th>New app on an older server</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AndroidAPS 4.x</strong> (4.0.1 <code>9c8787bc0</code>, latest release; <code>dev</code> <code>459aff312</code>)</td>
+<td>major</td>
+<td>Same: 21 treatment shapes, re-send, edit, delete, profile, device status, settings (<strong>R</strong>). A client paired by hand with a read-only role misses settings, not glucose. <code>dev</code> clears a food's fat, protein, energy or glycemic index with a <code>null</code>, which 16.0.0 ignores (BF-309)</td>
+<td>Pairing a client phone (role, token, permission check, settings) worked on every release (<strong>R</strong>). Below 15.0.9 caregiver entries do not reach it</td>
+</tr>
+<tr>
+<td><strong>AndroidAPS 3.4.x</strong> (<code>598e2eb39</code> = 3.4.2.6)</td>
+<td>major, declining</td>
+<td>Same over the live connection (<strong>R</strong>). Its API v3 plugin was run with 4.x shapes only. See <a href="#androidaps-34-and-a-refused-update">refused updates</a></td>
+<td>Not applicable</td>
+</tr>
+<tr>
+<td><strong>Loop</strong> (3.14.16, latest release; Nightscout pins unchanged since 3.14.9; <code>dev</code> = 3.17.0, not released)</td>
+<td>major</td>
+<td>Same (<strong>R</strong>), and better when a reply was lost: a re-sent dose or carb entry is answered with its <code>_id</code> (BF-165), so later edits and deletes reach the site. On 15.0.9 they are skipped (server R, app rule modelled)</td>
+<td>Overrides cannot be changed or deleted on 15.0.6 or older (<strong>R</strong>)</td>
+</tr>
+<tr>
+<td><strong>Trio</strong> (1.1.0 <code>3491b2b12</code>, latest release; 1.0.2 <code>0b29cd534</code>; <code>dev</code> <code>acacc2ee0</code>)</td>
+<td>major</td>
+<td>Same: glucose, carbs, delete by id, carb read (<strong>R</strong>). Better for 1.1.0 when a reply was lost: 15.0.9 names no <code>_id</code>, and 1.1.0 then refuses remote boluses for up to 6 hours (ids R, refusal read)</td>
+<td>Same on every release (<strong>R</strong>), with 1.1.0's lookup by <code>id</code> and date (<strong>R</strong> on 15.0.9 and 16.0.0)</td>
+</tr>
+<tr>
+<td><strong>xDrip+</strong> (<code>1ed76004</code>; upload files identical in the 2026-12-22 nightly)</td>
+<td>major</td>
+<td>Same for entries, treatments and follow (<strong>R</strong>). Localized digits: next section</td>
+<td>Same (<strong>R</strong>), apart from BF-102 on 15.0.7 and 15.0.8</td>
+</tr>
+<tr>
+<td><strong>xDrip4iOS</strong> (<code>c268542e</code>; sync code reworked by 7.4.0, partly re-read)</td>
+<td>major</td>
+<td>Same (<strong>R</strong>)</td>
+<td>Bulk delete fails on 15.0.8 or older (<strong>R</strong>)</td>
+</tr>
+<tr>
+<td><strong>LoopFollow</strong> (<code>4a74b781</code>; 9.0.0 request code re-read)</td>
+<td>major</td>
+<td>Live connection with a token works (<strong>R</strong>). Reads only</td>
+<td>Same (<strong>R</strong>)</td>
+</tr>
+<tr>
+<td><strong>nightguard</strong> (<code>75404bd2</code>; 4.7.0 partly re-read)</td>
+<td>moderate</td>
+<td>Text times and empty numbers are now stored cleanly (<strong>R</strong>)</td>
+<td>Stored as text, as before (<strong>R</strong>)</td>
+</tr>
+<tr>
+<td><strong>LoopCaregiver</strong> (<code>23057183</code>)</td>
+<td>moderate</td>
+<td>Same: reads, and remote overrides, boluses and carbs. The pushed content is equal (<strong>R</strong>, Apple's service stubbed)</td>
+<td>Same on 15.0.9 (<strong>R</strong>)</td>
+</tr>
+<tr>
+<td><strong>nightscout-connect</strong>, built in</td>
+<td>major</td>
+<td>Not checked by the new record rule (<a href="../30-design/remedial/nightscout-backfix-register.html">BF-274</a>)</td>
+<td>Not applicable</td>
+</tr>
+<tr>
+<td><strong>nightscout-connect</strong>, run separately (<code>04102f9d</code>; 0.1.1 re-read)</td>
+<td>small</td>
+<td>Refused when it copies old records without an offset; the same window is retried</td>
+<td>Its filters work on every release (<strong>R</strong>)</td>
+</tr>
+<tr>
+<td>tconnectsync (<code>7c4b2f4d</code>; upload files identical in 3.0.3), nightscout-librelink-up (<code>bff2317f</code>)</td>
+<td>moderate</td>
+<td>Same (shapes reproduced at <code>8921ebaa2</code>)</td>
+<td>read: ordinary v1 requests</td>
+</tr>
+<tr>
+<td>nightscout-reporter (<code>518d61fb</code>), GluPredKit, GlycemicGPT, nightscout-cgm-skill</td>
+<td>small to moderate</td>
+<td>Readers only; no request expected to fail (read)</td>
+<td>read: ordinary v1 reads</td>
+</tr>
+<tr>
+<td>oref0 (<code>d219baf9</code>)</td>
+<td>legacy</td>
+<td>Its pattern search and its <code>count=N?token=</code> form work (<strong>R</strong>). An unchanged profile is uploaded once, not every run (<strong>R-lab</strong>). Naive Medtronic CGM times are refused</td>
+<td>Same (<strong>R</strong>)</td>
+</tr>
+<tr>
+<td>DiaBLE, cgmsim-lib, glooko-nightscout-eu, Nocturne write-back, openaps, the two retired bridges</td>
+<td>small or legacy</td>
+<td>See the <a href="../../releases/cgm-remote-monitor-16.0.0/client-impact-8921ebaa2.html#matrix-client--collection--transport">shape matrix</a></td>
+<td>not known</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Not readable here, so unknown:</strong> Spike, Juggluco, Diabox, Gluroo, Sugarmate, the Medtronic 600-series uploader,
+Glimp, IFTTT and Shortcuts, home scripts, and import tools. Home scripts are the likeliest to break: Python's
+<code>datetime.isoformat()</code> on a plain local time gives exactly the refused shape.</p>
+<h2 id="what-each-app-does-when-the-server-refuses">What each app does when the server refuses<a class="headerlink" href="#what-each-app-does-when-the-server-refuses" title="Permanent link">&para;</a></h2>
+<p>All <strong>read</strong>, at the <a href="../../conformance/client-corpus/index.html">client corpus</a> commits. "Holds the queue" means later records of that kind wait behind the refused one.</p>
+<table>
+<thead>
+<tr>
+<th>App</th>
+<th>400</th>
+<th>422, 429 or 5xx</th>
+<th>One record refused inside a 200 reply</th>
+<th>Does the user see it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AndroidAPS v3, glucose and treatments</td>
+<td><strong>Dropped for good</strong>: logged and marked done (<code>NSClientV3Plugin.kt</code>). A 410 holds the queue instead, up to 4.0.1; fixed in <code>dev</code> (read)</td>
+<td><strong>Holds the queue</strong> and retries</td>
+<td>not applicable (one record per request)</td>
+<td>NSClient log only</td>
+</tr>
+<tr>
+<td>AndroidAPS v3, device status and profile</td>
+<td>Holds the queue and retries</td>
+<td>same</td>
+<td>not applicable</td>
+<td>log only</td>
+</tr>
+<tr>
+<td>AndroidAPS 3.4 live connection</td>
+<td>Add: waits 60 s, stops, retries later. Update: next section</td>
+<td>same</td>
+<td>not applicable</td>
+<td>log only</td>
+</tr>
+<tr>
+<td>Loop</td>
+<td><strong>Holds the queue</strong>: the same batch (up to 1,000) is sent again. Pump events that are not doses are dropped. <code>dev</code> also drops a device status whose upload fails (read)</td>
+<td>same</td>
+<td><strong>Treated as uploaded</strong> (stored with the id <code>NA</code>)</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Loop, deleting an override</td>
+<td>An error leaves the override queue stuck until Loop restarts (<code>NightscoutService.swift:167-185</code>)</td>
+<td>same</td>
+<td>not applicable</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Trio</td>
+<td>Everything waiting of that kind (sent in batches of 100) stays waiting and is sent again at the next upload, for 24 hours; older rows are never sent. Deletes are not retried by the uploader</td>
+<td>same</td>
+<td><strong>Treated as uploaded</strong>. 1.1.0 then treats a refused dose as unknown to remote senders for up to 6 hours</td>
+<td>no</td>
+</tr>
+<tr>
+<td>xDrip+ glucose</td>
+<td><strong>Holds the queue</strong>: the whole batch is retried every cycle</td>
+<td>same</td>
+<td>Treated as uploaded</td>
+<td>optional notice after about 24 h</td>
+</tr>
+<tr>
+<td>xDrip+ treatments</td>
+<td><strong>Holds the queue</strong>: the oldest is sent first every cycle, so <strong>no later treatment arrives</strong> either. Entries still waiting after 7 days are deleted (<code>UploaderQueue.java</code>). Glucose continues</td>
+<td>same</td>
+<td>not applicable (one per request)</td>
+<td>no: only in xDrip+'s log (<code>NightscoutUploader.java</code>)</td>
+</tr>
+<tr>
+<td>xDrip+ follow, device status</td>
+<td>Any 4xx stops device status reads for 6 hours</td>
+<td>retried</td>
+<td>not applicable</td>
+<td>no</td>
+</tr>
+<tr>
+<td>xDrip4iOS</td>
+<td>Holds the glucose batch; treatments retried at every sync</td>
+<td>same</td>
+<td>Not matched to a stored record, so sent again</td>
+<td>trace only</td>
+</tr>
+<tr>
+<td>LoopFollow (reads)</td>
+<td>Retries every 10 s, uses Dexcom Share if set up</td>
+<td>same</td>
+<td>not applicable</td>
+<td>failure banner</td>
+</tr>
+<tr>
+<td>nightguard</td>
+<td>Shows an error and keeps the last value on screen</td>
+<td>same</td>
+<td>not applicable</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>nightscout-connect</td>
+<td>Holds the window, backs off, retries</td>
+<td>same, honours <code>Retry-After</code></td>
+<td>Not detected</td>
+<td>server log</td>
+</tr>
+<tr>
+<td>oref0</td>
+<td><strong>Dropped</strong>: the upload script never checks the status</td>
+<td>same</td>
+<td>Dropped</td>
+<td>no</td>
+</tr>
+<tr>
+<td>tconnectsync, glooko-nightscout-eu</td>
+<td>The run stops and the same record blocks the next run</td>
+<td>same</td>
+<td>Not detected</td>
+<td>log only</td>
+</tr>
+<tr>
+<td>cgmsim-lib, share2nightscout-bridge, minimed-connect</td>
+<td><strong>Dropped</strong></td>
+<td>same</td>
+<td>Dropped</td>
+<td>log only</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Advice for app authors.</strong> Check each item of a reply, not only the status. On 16.0.0 a refused item has a
+<code>refused</code> member and no <code>_id</code> (<strong>R</strong>), and the reply carries a <code>Warning</code> header. Do not retry a 400 or 422 unchanged,
+let later records pass, and tell the user. The header <code>Nightscout-Write-Results: items</code> gives a clearer reply on
+16.0.0; every older release <strong>ignores it and answers the usual list</strong> (<strong>R</strong>), so read the reply's shape rather than assuming it.</p>
+<h2 id="what-9027-adds-by-app">What #9027 adds, by app<a class="headerlink" href="#what-9027-adds-by-app" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Read-only records (D2).</strong> No app source read here sets <code>isReadOnly: true</code>; AndroidAPS always sends <code>false</code>
+  (read). A locked record is refused on API v1 (400 when every item of a POST is refused, 422 on PUT and DELETE by id; a delete by search skips it) and on
+  a socket add, where <code>813db2c64</code> accepted the write. API v3 already answered 422 (<strong>R-lab</strong>). If a script locks
+  records, AndroidAPS v3 (422) and Loop (400) would hold their queues on such a record, as AndroidAPS already does on 15.0.9.</li>
+<li><strong>Profile start times (D-C3).</strong> Loop, Trio, tconnectsync and oref0 write both times equal, so nothing changes for them
+  (read; oref0 <strong>R-lab</strong>). Rows whose two times differ are accepted and corrected; only a row with no readable
+  start is refused (<strong>R-lab</strong>).</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Reads the text <code>time</code></th>
+<th>Reads <code>timeAsSeconds</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nightscout, <strong>AndroidAPS 3.4</strong> (<code>BlockExtension.kt:89-98</code>)</td>
+<td>Loop, LoopFollow, xDrip4iOS, GluPredKit, Trio 1.1.0 when it imports a profile, <strong>AndroidAPS 4.x</strong> (text only if the seconds are 0 or missing)</td>
+</tr>
+</tbody>
+</table>
+<p>So <strong>the two AndroidAPS generations can apply a different start time from the same stored profile</strong>. Profiles saved
+  before the upgrade stay unequal until they are saved again: open the profile editor, check each row, and save.
+- <strong>Search patterns (D9 and the limits).</strong> Among the apps read, only oref0 sends a pattern, and it is accepted (<strong>R</strong>). If two
+  other pattern searches are running, oref0 gets a 503 it does not check, and sends its last 24 hours of pump history again;
+  the server should match those to the stored records (read). In the reports page, the notes and event type filters have no
+  failure handling (<code>reportclient.js:368-419</code>): on a 400 or 503 the report does not finish and says nothing (read).
+- <strong>Dotted keys (D-C2).</strong> No app source read here sends one under a single-value field (read, client corpus). Keys under
+  <code>boluscalc</code>, <code>openaps</code> and profile <code>store</code> still work (<strong>R-lab</strong>). A dotted update of a profile row's <code>time</code> must also
+  send its <code>timeAsSeconds</code>, or it is refused (<strong>R-lab</strong>).</p>
+<h2 id="androidaps-34-and-a-refused-update">AndroidAPS 3.4 and a refused update<a class="headerlink" href="#androidaps-34-and-a-refused-update" title="Permanent link">&para;</a></h2>
+<p>Register: BF-304.</p>
+<ul>
+<li><strong>Mechanism.</strong> 15.0.9 answers every accepted live-connection update with an object, <code>{"result":"success"}</code>. 16.0.0
+  answers a <strong>refused</strong> one with a list (<strong>R</strong>). AndroidAPS 3.4.2.6 converts the reply to an object outside its error
+  handling (<code>NSUpdateAck.kt:30</code>), and the socket library passes such an error on (<code>EventThread.java</code>). The error is
+  uncaught, which on Android normally stops the app (read, <strong>not run on a phone</strong>).</li>
+<li><strong>When it can happen with default settings.</strong> Not with current uploads: ASCII times, no locks. AndroidAPS 3.3.2.1
+  or older on a phone that writes other digits is refused (<strong>R</strong> for the server's reply); 15.0.9 accepted the same update.
+  An identifier already held by another record, or a locked record, also gives a list.</li>
+<li><strong>With other settings.</strong> <code>WRITE_DELETED_EDIT=refuse</code> makes it reachable by an ordinary edit of a deleted record (read).
+  Do not use that value on a site with AndroidAPS 3.4 on the live connection.</li>
+<li>AndroidAPS 4.x has no such path.</li>
+</ul>
+<h2 id="xdrip-and-localized-digits">xDrip+ and localized digits<a class="headerlink" href="#xdrip-and-localized-digits" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Digits the phone writes</th>
+<th>15.0.9</th>
+<th><code>31137ec29</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Persian, Arabic-Indic</td>
+<td>stored at the time of receipt</td>
+<td>stored at the event time</td>
+</tr>
+<tr>
+<td>Bengali, Devanagari (Marathi, Nepali), Burmese</td>
+<td>stored at the time of receipt</td>
+<td><strong>refused (400): the treatment is missing, and so are those queued behind it</strong> (read), and insulin and carbs on board read low</td>
+</tr>
+</tbody>
+</table>
+<p>All <strong>R</strong> for the server. That Android writes these digits is measured for Persian and Arabic only (BF-275). For the
+other three it was seen on desktop Java, not on Android. Glucose readings are not affected. The current xDrip+ nightly still
+has the unfixed formatter (<code>DateUtil.java</code>, read).</p>
+<h2 id="androidaps-main-phone-on-a-hand-made-role">AndroidAPS main phone on a hand-made role<a class="headerlink" href="#androidaps-main-phone-on-a-hand-made-role" title="Permanent link">&para;</a></h2>
+<p>AndroidAPS uploads only if the site's status shows full permission on every collection, settings included, <strong>or</strong> its live
+connection is up (<code>DataSyncRunner.kt:34</code>, <code>ApiPermissions.kt</code>, read at 4.x). On 16.0.0 a role such as
+<code>api:*:create, api:*:read, api:*:update, api:*:delete</code> shows <code>cud</code> for settings, where 15.0.9 showed <code>crud</code> (<strong>R</strong>).</p>
+<ul>
+<li><strong>Versions 3.4 and 4.0.x</strong> have the live connection on by default. They upload while it is up and wait while it is down.</li>
+<li><strong><code>dev</code></strong> has it off by default on a main phone, so uploads stop. Only the app's log says why: "No write permission".</li>
+<li><strong>Not affected:</strong> the <code>admin</code> role and <code>api:*:*</code>. Adding <code>api:settings:admin</code> to the role is enough (<strong>R</strong>).</li>
+<li><strong>Way back:</strong> <code>API3_SETTINGS_STRICT_READ_ENABLED=false</code>.</li>
+</ul>
+<h2 id="defects-in-the-apps-on-any-nightscout-version">Defects in the apps, on any Nightscout version<a class="headerlink" href="#defects-in-the-apps-on-any-nightscout-version" title="Permanent link">&para;</a></h2>
+<p>For the app teams; none is a reason to hold 16.0.0. None was run on a phone.</p>
+<table>
+<thead>
+<tr>
+<th>App</th>
+<th>Defect</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Loop</strong>, released and <code>dev</code></td>
+<td>Reply ids are matched to doses by position, but some doses are not sent. After one of those, deleting a dose can remove <strong>a different one</strong> from Nightscout, and insulin on board there is wrong (code read, rule modelled)</td>
+<td><a href="https://github.com/LoopKit/NightscoutService/pull/53">NightscoutService #53</a>, open</td>
+</tr>
+<tr>
+<td><strong>Trio</strong></td>
+<td>Carbs entered in Nightscout and deleted in Trio stay on Nightscout, because Trio deletes by an id it made itself (<strong>R</strong> on the server). Trio would fetch and count them again (read)</td>
+<td>not reported by us</td>
+</tr>
+<tr>
+<td><strong>Loop <code>dev</code></strong></td>
+<td>An unchanged profile is not uploaded again, so remote commands fail after a site's database is replaced, until a setting changes (read)</td>
+<td>not reported by us</td>
+</tr>
+<tr>
+<td><strong>AndroidAPS</strong> up to 4.0.1</td>
+<td>A 410 stops the upload queue (read)</td>
+<td>fixed in <code>dev</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="before-upgrading-a-site-to-1600">Before upgrading a site to 16.0.0<a class="headerlink" href="#before-upgrading-a-site-to-1600" title="Permanent link">&para;</a></h2>
+<ol>
+<li>List everything that writes to the site. Test each home-made script on a test site first.</li>
+<li>Update AndroidAPS, Loop, Trio and xDrip+. This is not required, but newer versions handle refusals better.</li>
+<li>Pair AndroidAPS followers through the app, not with a hand-made read-only role. If the main phone uses a role made by hand,
+   add <code>api:settings:admin</code> to it.</li>
+<li>After upgrading, check that a new reading and a new treatment from <strong>every</strong> source arrive on Nightscout <strong>and</strong> on each
+   follower. Keep the CGM app's or pump's own alarms on: Nightscout is a secondary display.</li>
+</ol>
+<h2 id="questions-for-the-maintainer">Questions for the maintainer<a class="headerlink" href="#questions-for-the-maintainer" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Should a refused <code>dbUpdate</code>, <code>dbUpdateUnset</code> or <code>dbRemove</code> answer an object with <code>result</code> (and <code>refused</code> inside) instead of a list?</td>
+<td><strong>Yes, before the tag.</strong> The refusal stays. AndroidAPS 3.4 would then read it; like any failed update on 15.0.9, it would mark the update done</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Should the digit translation (BF-275) cover every Unicode decimal digit?</td>
+<td><strong>Yes, before the tag</strong>, still only for <code>created_at</code> on v1 treatments and activity. It extends the 2026-12-18 decision, which names two scripts. If you prefer proof first, check one Android emulator in Bengali</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Should the reports page say when a filter search is refused or busy?</td>
+<td><strong>Yes, small fix</strong>; it can wait for 16.0.x</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-this-was-measured">How this was measured<a class="headerlink" href="#how-this-was-measured" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Trees:</strong> <code>git archive</code> of the six commits, each with its own <code>npm ci</code>; no browser bundle was built. Node 16 for 15.0.3, 22.24.0 for
+  the rest. One MongoDB 5.0.32 container, one database per server. Default settings with <code>careportal</code>, <code>iob</code> and <code>cob</code> enabled.</li>
+<li><strong>Requests:</strong> 39 client-shaped probes, then 3 on the socket and connector filters, the AndroidAPS 4.0.1 pairing sequence, and 5 digit
+  scripts (15.0.9 and <code>31137ec29</code> only). Shapes come from the <a href="../../conformance/client-corpus/index.html">client corpus</a> and the app
+  sources named above. Synthetic data.</li>
+<li><strong>Limits:</strong> one database version, no app run, no browser. No restricted default roles, so
+  <a href="https://github.com/nightscout/cgm-remote-monitor/issues/8829">#8829</a> (web page with a restricted token) was not examined. Newer app releases were
+  compared only in their main Nightscout files.</li>
+<li><strong>Evidence (local):</strong> <code>/mnt/data/nightscout-workspace/artifacts/impact-2026-20261226/l3/</code>.</li>
+<li><strong>Added 2026-12-27:</strong> Loop, Trio and AndroidAPS, released and development versions, against 15.0.9 and <code>31137ec29</code> on MongoDB 8.0.34,
+  with upgrade and rollback on one database. Reports: <code>/mnt/data/nightscout-workspace/artifacts/rc16-aid-20261227/</code>.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.indexes", "navigation.prune", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+  
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  
+
+  </body>
+</html>

@@ -611,6 +611,8 @@
       
         
       
+        
+      
     
     
     
@@ -1266,6 +1268,34 @@
     
   
     Document control — proposal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="HOW-WE-TEST-NIGHTSCOUT.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How we test Nightscout
   
 
     
@@ -2189,6 +2219,8 @@
       
         
       
+        
+      
     
     
     
@@ -2414,7 +2446,7 @@
 
 
 <h1 id="roadmap-for-cgm-remote-monitor">Roadmap for cgm-remote-monitor<a class="headerlink" href="#roadmap-for-cgm-remote-monitor" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-21 at <code>402ff3600</code>.</em></p>
+<p><em>Living document, last changed 2026-12-31 at <code>708bfdd35</code>.</em></p>
 <p><em>Contributor guide, updated 2026-12-18. Use this page for work order,
 <a href="PROGRAMME-STATUS.html">programme status</a> for the current state and
 <a href="NEEDS-A-HUMAN.html">review routing</a> for decisions.</em></p>
@@ -2483,20 +2515,6 @@ predecessor. Higher waves follow their latest open predecessor.</p>
 </tr>
 <tr>
 <td style="text-align: right;">1</td>
-<td><code>BFQ-265</code></td>
-<td>BF-265 - the treatments partial-refusal warning names WRITE_VALIDATION for a cli</td>
-<td><code>not-started</code></td>
-<td>&mdash;</td>
-</tr>
-<tr>
-<td style="text-align: right;">1</td>
-<td><code>BFQ-266</code></td>
-<td>BF-266 - OIDC_FALLBACK_ROLES accepts admin-level roles with no refusal or warnin</td>
-<td><code>not-started</code></td>
-<td>&mdash;</td>
-</tr>
-<tr>
-<td style="text-align: right;">1</td>
 <td><code>BFQ-267</code></td>
 <td>BF-267 - single-site OIDC hardening: secrets copied into extended settings, no r</td>
 <td><code>not-started</code></td>
@@ -2506,13 +2524,6 @@ predecessor. Higher waves follow their latest open predecessor.</p>
 <td style="text-align: right;">1</td>
 <td><code>BFQ-274</code></td>
 <td>BF-274 - Nightscout's own connector writes bypass the clinical-field rule</td>
-<td><code>not-started</code></td>
-<td>&mdash;</td>
-</tr>
-<tr>
-<td style="text-align: right;">1</td>
-<td><code>BFQ-276</code></td>
-<td>BF-276 - DiaBLE entries at a .9995 s fraction are refused</td>
 <td><code>not-started</code></td>
 <td>&mdash;</td>
 </tr>
@@ -2702,13 +2713,6 @@ remaining admission criteria.</p>
 </tr>
 <tr>
 <td style="text-align: right;">1</td>
-<td><code>BFQ-289</code></td>
-<td>BF-289, BF-290 and the BF-269 listener bind - multitenant admin plane parity (be</td>
-<td><code>in-progress</code></td>
-<td>&mdash;</td>
-</tr>
-<tr>
-<td style="text-align: right;">1</td>
 <td><code>BFQ-CAP02</code></td>
 <td>CAP-02 - no importer, and no Mongo to PostgreSQL loader</td>
 <td><code>in-progress</code></td>
@@ -2837,6 +2841,13 @@ remaining admission criteria.</p>
 <td style="text-align: right;">1</td>
 <td><code>MT-R4-WAL</code></td>
 <td>Round 4 (WV): write-ahead-log volume attributed per request and tenant-day; stat</td>
+<td><code>not-started</code></td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td><code>MTP16B-OPEN</code></td>
+<td>post-16.0.0 multitenant - open findings of the parity lanes</td>
 <td><code>not-started</code></td>
 <td>&mdash;</td>
 </tr>
@@ -2986,6 +2997,97 @@ remaining admission criteria.</p>
 <td>Round 4 (RT4): realtime builds the browser frame from its own window read, sent</td>
 <td><code>not-started</code></td>
 <td><code>MT-R4-NODE-REBUILD</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td><code>MTP16B-01</code></td>
+<td>post-16.0.0 multitenant PR 1 of 13 - a lost PostgreSQL connection no longer ends</td>
+<td><code>blocked</code></td>
+<td><code>RT-16-RELEASE</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td><code>MTP16B-02</code></td>
+<td>post-16.0.0 multitenant PR 2 of 13 - the login check of Loop, LoopCaregiver and</td>
+<td><code>blocked</code></td>
+<td><code>MTP16B-01</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td><code>MTP16B-03</code></td>
+<td>post-16.0.0 multitenant PR 3 of 13 - alarms use a tenant's own HEARTBEAT, LANGUA</td>
+<td><code>blocked</code></td>
+<td><code>MTP16B-02</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td><code>MTP16B-04</code></td>
+<td>post-16.0.0 multitenant PR 4 of 13 - built-in roles and what visitors see, as on</td>
+<td><code>blocked</code></td>
+<td><code>MTP16B-03</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td><code>MTP16B-05</code></td>
+<td>post-16.0.0 multitenant PR 5 of 13 - API v3 asks for a token, as on a single sit</td>
+<td><code>blocked</code></td>
+<td><code>MTP16B-04</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td><code>MTP16B-06</code></td>
+<td>post-16.0.0 multitenant PR 6 of 13 - AndroidAPS 4 remote control reaches both ph</td>
+<td><code>blocked</code></td>
+<td><code>MTP16B-05</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">9</td>
+<td><code>MTP16B-07</code></td>
+<td>post-16.0.0 multitenant PR 7 of 13 - Loop remote commands with each tenant's own</td>
+<td><code>blocked</code></td>
+<td><code>MTP16B-06</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td><code>MTP16B-08</code></td>
+<td>post-16.0.0 multitenant PR 8 of 13 - a wrong secret or token slows the next sign</td>
+<td><code>blocked</code></td>
+<td><code>MTP16B-07</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">11</td>
+<td><code>MTP16B-09</code></td>
+<td>post-16.0.0 multitenant PR 9 of 13 - alarms reach phones through Pushover and IF</td>
+<td><code>blocked</code></td>
+<td><code>MTP16B-08</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">12</td>
+<td><code>MTP16B-10</code></td>
+<td>post-16.0.0 multitenant PR 10 of 13 - a followed treatment keeps its carbs, time</td>
+<td><code>blocked</code></td>
+<td><code>MTP16B-09</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">13</td>
+<td><code>MTP16B-11</code></td>
+<td>post-16.0.0 multitenant PR 11 of 13 - going back to the old site carries over wh</td>
+<td><code>blocked</code></td>
+<td><code>MTP16B-10</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">14</td>
+<td><code>MTP16B-12</code></td>
+<td>post-16.0.0 multitenant PR 12 of 13 - connector pool: parallel polls, vendor lim</td>
+<td><code>blocked</code></td>
+<td><code>MTP16B-11</code></td>
+</tr>
+<tr>
+<td style="text-align: right;">15</td>
+<td><code>MTP16B-13</code></td>
+<td>post-16.0.0 multitenant PR 13 of 13 - a followed site's readings come first, and</td>
+<td><code>blocked</code></td>
+<td><code>MTP16B-12</code></td>
 </tr>
 </tbody>
 </table>

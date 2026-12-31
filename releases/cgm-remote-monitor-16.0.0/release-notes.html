@@ -609,6 +609,8 @@
       
         
       
+        
+      
     
     
     
@@ -926,6 +928,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1127,6 +1133,34 @@
   
   
     <li class="md-nav__item">
+      <a href="known-issues.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cgm-remote-monitor 16.0.0: known issues and what to include
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="path-to-tag.html" class="md-nav__link">
         
   
@@ -1242,6 +1276,28 @@
     <span class="md-ellipsis">
       
         Runtime and installation changes can stop your site starting
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#docker-compose-database-check-before-upgrading-mongodb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Docker Compose database: check before upgrading MongoDB
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#numbers-typed-with-a-comma" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Numbers typed with a comma
       
     </span>
   </a>
@@ -1393,6 +1449,34 @@
     
   
     Nightscout 16.0.0 — testing notes for the release candidate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="upgrade-and-rollback.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrade and rollback compatibility: 15.0.9 and 16.0.0
   
 
     
@@ -2319,6 +2403,8 @@
       
         
       
+        
+      
     
     
     
@@ -2495,6 +2581,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#docker-compose-database-check-before-upgrading-mongodb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Docker Compose database: check before upgrading MongoDB
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#numbers-typed-with-a-comma" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Numbers typed with a comma
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#some-alarms-and-displayed-values-change" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2633,10 +2741,10 @@
 
 
 <h1 id="nightscout-1600---release-notes-draft">Nightscout 16.0.0 - release notes (DRAFT)<a class="headerlink" href="#nightscout-1600---release-notes-draft" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-25 at <code>dc4b20d2e</code>.</em></p>
-<p><strong>Draft for maintainer review, 2026-12-18; updated 2026-12-22.</strong> <code>dev</code> is at <code>813db2c64</code>;
+<p><em>Living document, last changed 2026-12-31 at <code>51680c9ad</code>.</em></p>
+<p><strong>Draft for maintainer review, 2026-12-18; updated 2026-12-31.</strong> <code>dev</code> is at <code>1bc00a1a8</code> (2026-12-31);
 the commit to be tagged is not yet fixed. The published release is <strong>v15.0.9</strong>.
-Earlier security fixes are merged on <code>dev</code>; the remaining crash and security fixes are in <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9027">#9027</a> (open, 2026-12-22). Final acceptance and staging review remain open.
+The security fixes, including the last crash and security fixes (<a href="https://github.com/nightscout/cgm-remote-monitor/pull/9027">#9027</a>), and the closeout fixes (<a href="https://github.com/nightscout/cgm-remote-monitor/pull/9044">#9044</a>) are merged on <code>dev</code>. Final acceptance and staging review remain open.
 <a href="contents.html#candidate">Candidate and what merged into it</a></p>
 <p>Nightscout 16 modernizes both the backend and frontend: shared storage and write
 contracts, more consistent record identity and re-send handling, refreshed
@@ -2686,7 +2794,9 @@ as an ordinary image-only update. The v16 upgrade checklist
 keeps your current database image, from the database step, and describes
 rollback.</p>
 <p>The legacy built-in Dexcom Share and MiniMed CareLink bridges are removed.
-Leftover bridge settings stop the site with a page naming replacements.
+Their old settings (<code>BRIDGE_*</code>, <code>MMCONNECT_*</code>) are carried over to Nightscout
+Connect when it starts. The site stops with a page saying why if they conflict
+with a different <code>CONNECT_SOURCE</code>, or if MiniMed has no <code>CONNECT_COUNTRY_CODE</code>.
 Dexcom Share is supported through Nightscout Connect; confirm your source's
 replacement and configuration before upgrading.</p>
 <p>Nightscout Connect (nightscout-connect 0.1.1) changes what happens when a
@@ -2712,14 +2822,74 @@ source cannot sign in or is set up wrongly:</p>
   source site redirects. If you think it may have been exposed, change the
   source site's <code>API_SECRET</code>.</li>
 <li>Dexcom Share and Nightscout-site requests now give up after 30 seconds instead
-  of waiting indefinitely, so a stuck connection no longer stops the feed.</li>
+  of waiting indefinitely, so a connection that gets no answer is given
+  up and tried again.</li>
+<li><strong>Do not rely on a copy of another Nightscout site as your only source of
+  alarms.</strong> While the original site has trouble sending treatments, device
+  status or profiles, the copy can stop receiving glucose readings too, and then
+  it cannot warn about a low or a high. Readings can take half an hour or more to
+  return after the original site recovers. If the original site reads Glooko,
+  readings can also stop when the copy restarts, including the restart for this
+  upgrade, once it has run for about 8 hours or longer. They do not come back by themselves, and another restart does not help:
+  use the original site instead. Version 15.0.9 does the same. An open
+  Nightscout page warns about old data by default; Pushover and IFTTT do so only
+  if you set <code>TIMEAGO_ENABLE_ALERTS=true</code>. A copy that has not received any
+  readings gives no such warning. Keep alarms on at the original site or in your
+  glucose app.</li>
+<li><strong>Dexcom Share:</strong> if Dexcom ends Nightscout's session early, readings can stop
+  for up to a day, so Nightscout cannot warn about a low or a high. This includes
+  sites that still use the old <code>BRIDGE_*</code> settings. Version 15.0.9 does the same. If readings stop while your
+  Dexcom app still shows them, restart Nightscout, and keep the alarms on in your
+  Dexcom app.</li>
 </ul>
 <p>Source installs need development dependencies to build browser bundles:
 <code>npm ci --include=dev</code>, then <code>npm prune --omit=dev --ignore-scripts</code> after
 the build. An initial production-only install no longer builds the browser
 code. The provided Docker build handles the build/runtime split; its runtime
 image contains no <code>npm</code> or <code>npx</code>. Third-party page plugins need upgrade testing.</p>
+<h3 id="docker-compose-database-check-before-upgrading-mongodb">Docker Compose database: check before upgrading MongoDB<a class="headerlink" href="#docker-compose-database-check-before-upgrading-mongodb" title="Permanent link">&para;</a></h3>
+<p>Updating Nightscout does not change your MongoDB version, and Nightscout 16 still
+runs on an unchanged MongoDB 4.4 server as best effort. This concerns you only if
+you replace your <code>docker-compose.yml</code>, or its <code>mongo</code> image line, with the new
+example, which selects MongoDB 6.0.27. MongoDB 6 does not start on data that was
+first set up with MongoDB 4.4 (the example up to 15.0.7) until one database
+setting is changed, even if you run MongoDB 5.0 now. The data is kept. Back up and
+follow "Compose database: check before moving to MongoDB 6" in the upgrade guide,
+and keep another way to see glucose and get alarms meanwhile.</p>
+<h3 id="numbers-typed-with-a-comma">Numbers typed with a comma<a class="headerlink" href="#numbers-typed-with-a-comma" title="Permanent link">&para;</a></h3>
+<p><code>7,5</code> and <code>7.5</code> now both mean 7.5 wherever you type insulin, carbs, glucose, a
+target or a profile value, whatever your browser's language. Earlier
+versions could read <code>7,5</code> as 75 or 7 on some pages, and "1,5 hours" as 15 hours.
+Text that could mean two numbers, such as <code>1,000</code>, is not saved, and a message
+names the field. For a long duration type <code>1440 min</code>, not <code>1,440 min</code>. Check the
+numbers in the confirmation before you confirm. <strong>If you type decimals with a comma, check your profile once:</strong>
+basal rates, ratios, targets and the carbs absorption rate may have been saved
+wrong by an earlier version. If something looks wrong, talk to your care team
+before you change it. Past treatments saved with a wrong amount are not corrected
+either, and reports still count them: look for insulin or carbs far larger or
+smaller than you gave.</p>
+<p>Protein and fat are now saved in whole grams, and durations in whole minutes, when
+you type them in the Careportal or the treatment editor in reports. AndroidAPS 3.4
+cannot load treatments with decimals there. Insulin and carbs keep their decimals.
+As before, the food editor drops the decimals of carbs, fat, protein and energy
+(7,5 g is saved as 7 g), and the bolus calculator counts carbs you type in whole
+grams.</p>
 <h3 id="some-alarms-and-displayed-values-change">Some alarms and displayed values change<a class="headerlink" href="#some-alarms-and-displayed-values-change" title="Permanent link">&para;</a></h3>
+<p>A reading of 39 mg/dL (2.2 mmol/L), shown as LOW, now raises the low alarm.
+Earlier versions skipped it. With the usual thresholds this is the urgent low
+alarm. A treatment entered beside such a reading is now drawn at it.</p>
+<p><strong>Check your alarm thresholds after upgrading.</strong> When the server starts, an admin
+notice and the server log name each of <code>BG_LOW</code>, <code>BG_TARGET_BOTTOM</code>,
+<code>BG_TARGET_TOP</code> and <code>BG_HIGH</code> that cannot be right: not a number, out of range or
+out of order. Such a value can weaken or remove an alarm. The notice does not
+change the thresholds in use: sign in as an admin, read it, correct the setting and
+restart. Until then, rely on the alarms of your other devices.</p>
+<p>Nightscout now waits at most 30 seconds for Pushover to answer. If no answer
+arrives in that time, acknowledging the alarm on your phone may not snooze it in
+Nightscout, and it may be sent again.</p>
+<p>Each Loop remote command is sent to the phone once. Nightscout now says whether a
+command was refused, was not sent, or may still arrive. If it says it is not known
+whether Loop received the command, check Loop before you send it again.</p>
 <p>A page showing <code>---</code> can now present device and other non-glucose alarms.
 For sites with <code>PUMP_ENABLE_ALERTS</code>, pump alarms use Loop's reported severity
 and text: "No Insulin", "Pod Expired" and Medtronic "Signal Loss" now alarm,
@@ -2754,11 +2924,33 @@ during a gap in uploads.</p>
 <p>Re-sends recognized by identity normally replace the live stored record:
 omitted fields can be removed. Explicit edits and API v1/in-process entries have
 path-specific rules. Default <code>WRITE_DELETED_RESEND=stay</code> keeps identity-matched
-deleted records deleted instead of recreating them.</p>
+deleted records deleted instead of recreating them.
+<strong>One exception:</strong> a treatment sent again through API v3 without an <code>identifier</code>,
+as AndroidAPS first sends it, comes back, and counts again in insulin and carbs
+on board. What each setting does and does not restore is in
+<a href="../../docs/30-design/platform/compatibility-settings-and-defaults.html">compatibility settings</a>.</p>
 <p><code>WRITE_IDENTIFIER_INDEX=try</code> attempts a unique identifier index at startup;
 existing duplicate identifiers are reported as counts, not automatically deleted.
+<code>node tools/identifier-duplicates.js report</code> lists them; the Docker image includes it.
 <strong>Setting <code>off</code> does not remove an existing index.</strong> <code>drop</code> removes it.
 Back up first and rehearse rollback on a disposable deployment.</p>
+<p><strong>If you go back to 15.0.9</strong>, your records stay readable (<a href="upgrade-and-rollback.html">measured</a>), but:</p>
+<ul>
+<li><strong>Check insulin and carbs against your pump or app.</strong> If AndroidAPS sends an entry
+  again after the change, 15.0.9 can store it twice. This applies to every
+  bolus except an SMB, and to carbs of 12 g or more, so
+  insulin on board or carbs on board can read too high. Let uploads finish
+  before you upgrade and before you go back. A second upgrade does not remove
+  the extra records.</li>
+<li><strong>Put your old settings back first.</strong> <code>TRUST_PROXY=private</code> stops 15.0.9 from
+  starting.</li>
+<li>Everyone signs in again. Access tokens keep working. Check that every follower
+  and alarm display receives a new reading.</li>
+<li>If uploads fail and the 15.0.9 log names <code>identifier_unique</code>, start 16.0.0
+  once with <code>WRITE_IDENTIFIER_INDEX=drop</code>, then go back again.</li>
+<li>Do not run both versions on one database at the same time: each can show the
+  other's new readings up to a minute late.</li>
+</ul>
 <p>Operators and app authors should read the
 <a href="../../docs/10-domain/nightscout-v16-ecosystem-deep-dive.html#compatibility-without-synchronized-client-releases">compatibility boundaries</a>
 before choosing non-default write settings. There is no single setting that
@@ -2786,7 +2978,7 @@ site; there is no setting to turn it off.</p>
 <li>A <code>date</code> or <code>mills</code> that is not a number of milliseconds (API v3 still
   converts the date formats it documents), or a profile <code>startDate</code> that is not
   a readable date.</li>
-<li>A glucose entry whose <code>dateString</code> and <code>date</code> are one second or more apart.</li>
+<li>A glucose entry whose <code>dateString</code> and <code>date</code> are more than one second apart.</li>
 <li>A treatment or a device status with an empty or <code>null</code> <code>created_at</code>, sent
   through any API (v1, v3 or a live connection). Before, Nightscout stamped it
   with the current time; a record with no <code>created_at</code> at all still gets the
@@ -2813,7 +3005,8 @@ already turned a treatment <code>carbs</code> of <code>"15"</code> into 15. What
   profile's <code>mills</code> is now returned as a number where it was returned as text.
   The rule covers fields the API documentation declares as numbers.</li>
 <li>A profile row holds its start time twice, as text (<code>time</code>) and as seconds
-  (<code>timeAsSeconds</code>). Both are now stored equal. Before, moving a row in the
+  (<code>timeAsSeconds</code>). Both are now stored equal, and if one is missing it
+  is added, so an app can read back a field it did not send. Before, moving a row in the
   profile editor changed only the text, and an app that reads the seconds could
   use the old time. Nightscout itself reads the text, so what it shows does not
   change. Profiles saved before the upgrade are corrected when they are next
@@ -2824,16 +3017,20 @@ already turned a treatment <code>carbs</code> of <code>"15"</code> into 15. What
   rows after it could be lost.</li>
 <li>An empty value, <code>false</code> or <code>null</code> in a number field is left out instead of
   being stored, through API v1, v3 and the socket (API v1 treatments already did this for
-  <code>insulin</code>).</li>
+  <code>insulin</code>). In an update (API v3 <code>PATCH</code> or the socket's <code>dbUpdate</code>), <code>null</code> removes the number,
+  and an empty value or <code>false</code> leaves it as it is. A <code>null</code> for <code>date</code>, <code>mills</code> or
+  <code>utcOffset</code> is ignored, and <code>PATCH</code> stores a cleared <code>duration</code> as 0.</li>
 <li>Times are stored in UTC through API v1, v3 and the socket, with the offset kept in
   <code>utcOffset</code>, so local times still display correctly. The moment in time does
   not change. A <code>utcOffset</code> worked out by Nightscout is now <code>0</code>, not <code>-0</code>.</li>
 <li>The API documentation now lists <code>sgv</code> (the glucose value) as a number.</li>
+<li>In stored text, a <code>&lt;![CDATA[</code> section is read up to its first <code>&gt;</code>, and text after
+  more than 1,000 unclosed HTML elements is dropped. Ordinary notes do not change.</li>
 </ul>
 <p>The rule applies to records sent to Nightscout over its APIs and live
-connections. Data written by Nightscout's own built-in connectors running inside
-it (the nightscout-connect plugin, the Share bridge and the MiniMed Connect
-plugin) is not checked (BF-274).</p>
+connections. Data written by the built-in connector running inside it (the
+nightscout-connect plugin, which also reads Dexcom Share and MiniMed CareLink) is
+not checked (BF-274).</p>
 <p><strong>Who is affected.</strong> The maintainers checked the
 <a href="../../conformance/client-corpus/index.html">survey of what current open-source Nightscout apps send</a>
 and found that the current open-source uploaders do not send these shapes. That
@@ -2857,7 +3054,7 @@ site through the API, for example a time with no offset, a number in <code>creat
 an empty <code>created_at</code>, or a value such as <code>6,8</code> in a glucose field. This matters
 for any tool that reads an old site and re-sends its records over the API, including the
 nightscout-connect <code>nightscout</code> source when it runs as a separate program. The same source running inside
-Nightscout (as a plugin, like the bundled Share bridge and MiniMed Connect plugin) is not refused. A refused record in a
+Nightscout (as a plugin) is not refused. A refused record in a
 mixed batch can be dropped without an error showing in the app. To move a whole
 site, restore a database dump (<code>mongodump</code> and <code>mongorestore</code>) instead of
 sending the records through the API; that route does not apply this rule. If you
@@ -2888,7 +3085,11 @@ uploads that were refused are not stored and must be sent again.</p>
   <code>QUERY_REGEX_REFUSE_UNSAFE=false</code> turns that check off for the whole site. For a
   case-insensitive API v1 filter, write a character class such as <code>[SM]+</code>
   rather than <code>(S|M)+</code>. API v3 pattern searches work only on the documented text
-  fields of each collection; <code>API3_REGEX_EXTRA_FIELDS</code> adds your own fields.</li>
+  fields of each collection; <code>API3_REGEX_EXTRA_FIELDS</code> adds your own fields.
+  A pattern with more than three open-ended wildcards (such as <code>.*</code>), or with a
+  flag other than <code>i</code> or <code>m</code>, is refused. At most two pattern searches run at the
+  same time; another one answers HTTP 503 at once with "Retry-After", so try
+  again a second later (<code>MONGO_USER_REGEX_MAX_CONCURRENT</code> changes the number).</li>
 <li><strong>Live connections follow the current token.</strong> When a token or role is
   removed, or a token expires, a live connection loses access within 30 seconds.
   The web page reconnects by itself with its renewed token. <strong>If you revoke or
@@ -2907,7 +3108,8 @@ uploads that were refused are not stored and must be sent again.</p>
   settings marked secret, matching <code>/api/v1/status</code>. <code>/api/v2/ddata/at</code> returns
   only the data the token may read. Pushover log lines no longer show receipts or
   recipient keys. Records an app marked read-only cannot be changed or removed
-  through any API or live connection; the write is refused.</li>
+  through any API or live connection; the write is refused. A delete by search
+  skips them.</li>
 <li><strong>Sign-in.</strong> A password or token sent in an unexpected form is refused as a
   failed sign-in. A request that repeats the token in its address, or sends
   several, is refused.</li>
@@ -2976,7 +3178,10 @@ use defaults</strong> returns to the site's settings. <code>SHOW_SECONDS</code> 
 <ul>
 <li>Distribution shows Below, In Range and Above totals for the selected range,
   counted before rounding so they add up. The default 70–180 mg/dL range now
-  counts 180 as in range; a custom range still puts its upper limit in High.</li>
+  counts 180 as in range; a custom range still puts its upper limit in High.
+  <strong>Distribution now opens on 70–180 mg/dL (3.9–10 mmol/L)</strong> instead of your site's own targets, which are
+  80–180 mg/dL unless you changed them. The same readings can therefore show a different percentage in range than in 15.0.9.
+  Choose the custom range to use your targets. Daily Stats still uses your targets, so the two reports can differ.</li>
 <li>Editing a treatment from a report, or in Classic or Modern, keeps its
   glucose units and its full time; a converted glucose value is only written
   back when you change it.</li>
@@ -2986,6 +3191,8 @@ use defaults</strong> returns to the site's settings. <code>SHOW_SECONDS</code> 
   no longer shows the glucose unit twice before the first delta.</li>
 <li>Distribution and Daily Stats start with bar charts. Each report remembers
   its own Bar or Pie choice and prints the selected style.</li>
+<li>Hourly Stats keeps the decimal of each hour's average on mmol/L sites. Before,
+  3.9 could show as 3.</li>
 <li>Hourly Stats shows <strong>Hourly basal adjustments (U)</strong> from historical profiles
   and temporary basals. You can open it first. The report distinguishes
   unavailable history from zero adjustment. Day to Day uses the same totals
@@ -3008,6 +3215,10 @@ use defaults</strong> returns to the site's settings. <code>SHOW_SECONDS</code> 
   Totals for those days will differ from 15.0.9: the new figure is the
   corrected one.</li>
 </ul>
+<p><strong>Admin Tools in eight languages.</strong> In Bulgarian, Chinese (Simplified), Dutch,
+French, Hebrew, Italian, Portuguese (Brazil) and Spanish, some deletion texts named
+the wrong data, so a confirmation could ask about device status and delete
+treatments. The texts now name what the task deletes.</p>
 <h3 id="optional-sign-in-through-an-identity-provider-oidc-beta">Optional sign-in through an identity provider (OIDC), beta<a class="headerlink" href="#optional-sign-in-through-an-identity-provider-oidc-beta" title="Permanent link">&para;</a></h3>
 <p><strong>This is a beta feature, included for preview and feedback.</strong>
 A site can now let people sign in through an identity provider: a separate
@@ -3028,9 +3239,9 @@ until they are fixed. Try it on a test site first, and keep a way to sign in
 with your API secret.</p>
 <p><strong>Use <code>OIDC_FALLBACK_ROLES</code> with care.</strong> It gives its roles to everyone the
 provider signs in who is not on your list. If anyone can open an account at your
-provider, that is anyone. Give the fallback only a read-only role, or leave it
-unset and list people by name; Nightscout does not yet refuse or warn about a
-fallback role that can write or administer (BF-266). The provider's
+provider, that is anyone. Leave it unset and list people by name, or give it a
+read-only role such as <code>readable</code>: the site does not start if a fallback role
+allows more than reading, and acknowledging alarms counts as more. The provider's
 verification of an email address is trusted when you list people by email.</p>
 <h2 id="notes-for-people-running-sites-and-writing-apps">Notes for people running sites and writing apps<a class="headerlink" href="#notes-for-people-running-sites-and-writing-apps" title="Permanent link">&para;</a></h2>
 <p>Legacy API v1 replies remain the default. Requesting
@@ -3039,7 +3250,12 @@ envelope; an uploader must understand per-item outcomes before using it.
 A successful HTTP batch response does not prove every item was stored.</p>
 <p><code>WRITE_VALIDATION</code> defaults to <code>off</code>; <code>log</code> and <code>reject</code> are optional.
 <strong>Most uploaders lose a refused record without showing an error.</strong>
-An unrecognized validation mode reads as <code>off</code>. Socket refusal/failure slots
+An unrecognized validation mode runs as <code>off</code>, and the server log says so. A
+mistyped value in another <code>WRITE_*</code> setting makes the site answer every page and
+upload with an error until you correct it, so no readings arrive meanwhile; the
+log and the error page name the setting. Settings that take only <code>on</code>, <code>off</code>,
+<code>true</code> or <code>false</code> ignore anything else, such as <code>yes</code>, and the log now names them.
+Socket refusal/failure slots
 under <code>reject</code> are experimental; test uploader retries before enabling rejection.
 Unset <code>WRITE_IDENTIFIER</code> is not identical to explicit <code>lenient</code>; <code>strict</code> is
 opt-in. API v3 refuses a client body <code>_id</code> with 400.</p>
@@ -3049,7 +3265,12 @@ reports the settings permission by the same rule. A follower that refreshes
 settings with an ordinary read token stops receiving them. Give settings admin
 only to clients trusted with every settings record;
 <code>API3_SETTINGS_STRICT_READ_ENABLED=false</code> restores the previous reads for the
-whole site while you change tokens. <code>/api/v3/status</code> now lists permissions
+whole site while you change tokens. <strong>Two setups made by hand need a change:</strong>
+an AAPSClient with a read-only token must be paired again from the main phone, and
+the role of an AndroidAPS main phone needs <code>api:settings:admin</code>. Without it, its
+uploads wait whenever its live connection is down, and stop if that connection is
+turned off in the app. The upgrade guide has the
+details. <code>/api/v3/status</code> now lists permissions
 granted for one collection, for example <code>{"entries":"r","treatments":"cr"}</code>.</p>
 <p>An expired token still gets HTTP 401, but renewing it no longer records a
 failed sign-in or adds a delay, so AAPS and other clients no longer cause false
@@ -3059,7 +3280,8 @@ signing browser sessions, so replacing the image could end everyone's browser
 session, and the dashboard kept retrying the refused session. A single site can
 now set <code>JWT_SIGNING_KEY_FILE</code> to a file holding a random key of its own
 (different for each site, mounted read-only on every copy of the site). Keep
-it the same across upgrades and rollbacks. Without it nothing changes. The
+it the same across upgrades. 15.0.9 ignores it, so going back to 15.0.9 ends
+sessions. Without it nothing changes. The
 first time you set it, when you change the key, or when you roll back to an
 image using another key, everyone signs in again. If the file is set but cannot
 be used, the site does not start, and the error does not show the key. A
@@ -3089,8 +3311,10 @@ against <code>dev</code> before the merge; in the write matrix the series change
 <p>For app authors, the clinical-field rule in detail: a refused item on an API v1
 batch gets the existing refused slot (<code>refused: { status: 400, message, rules }</code>
 with rule <code>clinical-field</code>); the whole request answers 400 only when every item
-is refused. API v3 answers 400 for the record. A live-connection <code>dbAdd</code> or
-<code>dbUpdate</code> answers the refused slot in its callback. An entry <code>date</code> with a
+is refused. API v3 answers 400 for the record. On a live connection, <code>dbAdd</code>
+answers a list with one object per item; a refused <code>dbUpdate</code>, <code>dbUpdateUnset</code> or
+<code>dbRemove</code> answers one object,
+<code>{ result: 'Refused', refused: { status, message, rules } }</code>. An entry <code>date</code> with a
 fraction of a millisecond is stored as sent and accepted as an API v3 search
 bound. A client-sent <code>utcOffset</code> is kept on API v3 and the socket; on API v1 it
 is derived from the record's time text, as in 15.0.9, and a derived offset is
@@ -3121,13 +3345,14 @@ ingress addresses, not <code>true</code> (BF-272).</p>
 features need: <code>pg</code> and <code>pg-copy-streams</code> (PostgreSQL), <code>@prometheus-io/client</code>
 (metrics), <code>openid-client</code> and <code>jose</code> (OIDC sign-in); <code>csv-parse</code> moves from the
 development to the runtime dependencies. With what these libraries bring in, 22 packages are added to the
-install (about 9 MB); none changes the version of a package already installed, and <code>npm audit --omit=dev</code> reports
-no known vulnerabilities. A source install gets them from
+install (about 9 MB); none changes the version of a package already installed. A source install gets them from
 <code>npm ci</code> as usual; the Docker image already contains them. <code>nightscout help</code> lists new commands for multitenant operators: <code>admin</code>,
 <code>legacy-catchup</code>, <code>load</code>, <code>compare</code> and <code>migrate</code> (PostgreSQL only), and
 <code>healthcheck</code> accepts <code>--endpoint</code> and <code>--socket</code> (not yet listed in <code>nightscout help</code>). On a single site
 without PostgreSQL these commands stop with a usage or configuration error and touch no database.</p>
 <h2 id="known-issues-and-release-acceptance-still-open">Known issues and release acceptance still open<a class="headerlink" href="#known-issues-and-release-acceptance-still-open" title="Permanent link">&para;</a></h2>
+<p>The open defects, sorted by whether they should hold the tag, and draft text for people running a site are in
+<a href="known-issues.html">known issues</a>. Reconcile this section with that page when the tree is frozen.</p>
 <p>Restricted-token browser issue nightscout/cgm-remote-monitor#8829 is
 <strong>nonblocking by maintainer decision</strong>. Its reporter reports failure on dev;
 neither maintainer reproduced it, and the maintainer reports working DIY and
@@ -3157,21 +3382,16 @@ The same missing delay applies to the token exchange route, the admin tools and
 the live-connection sign-in of the multitenant roles; none affects single sites.</p>
 <p><strong>Other open items found in the release candidate review (2026-12-18).</strong> None is in
 15.0.9. For single sites: records older sites stored may be refused when copied
-through the API (BF-264); a warning on refused treatments names a setting that is
-off (BF-265); with OIDC on, the fallback role is not checked (BF-266), and a few
-low hardening items (BF-267). For multitenant roles only: the admin and internal
+through the API (BF-264), and a few low hardening items with OIDC on (BF-267). For multitenant roles only: the admin and internal
 listeners have no sign-in of their own (BF-268, BF-269); database safeguards for
 some background roles and device-status partitions are missing (BF-270);
 API-secret fingerprints stored in the database can be guessed offline by anyone
 who obtains a backup (BF-271); <code>TRUST_PROXY=true</code> is accepted (BF-272); minor
 hardening notes (BF-273). From the check of client apps' source code (see
-<a href="client-impact-8921ebaa2.html">client impact</a>): xDrip+ treatments from phones whose language writes
-non-Latin digits (for example Persian or Arabic) may be refused, so insulin and carbs from those phones would be
-missing on Nightscout and insulin and carbs on board would read low. The BF-275 fix (#9017, merged 2026-12-20)
-accepts Arabic-Indic and Persian digits in API v1 treatment and activity timestamps with an explicit offset.
+<a href="../../docs/40-migration/consumer-compatibility.html">consumer compatibility</a>): xDrip+ treatments from phones whose
+language writes other digits, such as Persian, Arabic, Bengali, Devanagari or Burmese, are accepted (BF-275).
 Set <code>V1_LOCALIZED_TIMESTAMP_DIGITS=false</code> to require ASCII digits on those writes.
-About 1 DiaBLE reading in 2,000 is refused at a time-rounding boundary
-(BF-276); records stored by the connector running inside Nightscout are not normalised the way API writes are
+Records stored by the connector running inside Nightscout are not normalised the way API writes are
 (BF-274).</p>
 <p>The <a href="../../docs/30-design/remedial/nightscout-backfix-register.html">backfix register</a> records outstanding defects. Draft proposals
 for controller registration, nonresident profiles, APNs background pushes and

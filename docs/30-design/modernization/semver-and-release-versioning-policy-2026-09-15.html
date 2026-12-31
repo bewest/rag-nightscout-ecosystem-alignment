@@ -609,6 +609,8 @@
       
         
       
+        
+      
     
     
     
@@ -3336,6 +3338,8 @@
       
         
       
+        
+      
     
     
     
@@ -3522,6 +3526,8 @@
       
         
       
+        
+      
     
     
     
@@ -3650,6 +3656,10 @@
       
         
           
+        
+      
+        
+      
         
       
         
@@ -5290,6 +5300,8 @@
       
         
       
+        
+      
     
     
     
@@ -6102,7 +6114,7 @@
 
 
 <h1 id="semver-and-release-versioning-policy--cgm-remote-monitor-and-nightscout-connect">Semver and release versioning policy — cgm-remote-monitor and nightscout-connect<a class="headerlink" href="#semver-and-release-versioning-policy--cgm-remote-monitor-and-nightscout-connect" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-11-24 at <code>3cb41d6bb</code>.</em></p>
+<p><em>Living document, last changed 2026-12-27 at <code>d353b3eb0</code>.</em></p>
 <p><em>Contributor- and maintainer-facing. Full technical depth is intended. Operator-facing text
 derived from this document has its own rules — §5.6.</em></p>
 <p><strong>Status: living document.</strong> Three parts with different standing:</p>
@@ -6132,7 +6144,7 @@ is 498 commits and 82 first-parent merges.</p>
 (where the two disagree, this document is the later position);
 <a href="../../../releases/cgm-remote-monitor-15.0.9/contents.html">15.0.9 contents</a>;
 <a href="../remedial/nightscout-backfix-register.html">backfix register</a> (defect facts);
-<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/fb5915421c87215b7bd32ca072c0bd7e0cabee3f/queue/work-queue.yaml"><code>queue/work-queue.yaml</code></a> (item state);
+<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/7d1fcb1b15a95d02d777b8cd6eb902e89a13503b/queue/work-queue.yaml"><code>queue/work-queue.yaml</code></a> (item state);
 <a href="../tenancy/multitenancy-decisions.html#1-decisions">execution plan §1</a>
 (decisions D1–D17, cited here by number).</p>
 <hr />
@@ -7202,10 +7214,17 @@ flip. A flag without a planned flip is a permanent setting and is documented as 
 </tr>
 <tr>
 <td><code>API3_SETTINGS_STRICT_READ_ENABLED</code></td>
-<td><code>false</code>: API v3 read of one <code>settings</code> document by identifier needs <code>api:settings:read</code>, as in 15.0.9</td>
-<td><code>true</code>: it needs <code>api:settings:admin</code>, as search and history already do</td>
-<td>a strict default "later on the calendar" (the maintainer's staged ladder, 2026-10-25); no release named</td>
-<td>#8845 (<code>900abf7a</code>), on <code>dev</code> for 16.0.0, not released</td>
+<td><code>true</code>: API v3 read of one <code>settings</code> document by identifier needs <code>api:settings:admin</code>, as search and history already do</td>
+<td>already the hardened value; <code>false</code> restores 15.0.9's read with <code>api:settings:read</code></td>
+<td>none: on by default from 16.0.0 (maintainer, 2026-12-27)</td>
+<td>#8845 (<code>900abf7a</code>), default turned on by #8974, on <code>dev</code> for 16.0.0, not released</td>
+</tr>
+<tr>
+<td><code>QUERY_REGEX_REFUSE_UNSAFE</code></td>
+<td><code>true</code>: a caller-written search pattern that could take the database a long time is refused with a 400</td>
+<td>already the hardened value; <code>false</code> turns the check off, the length and time limits stay</td>
+<td>none: on by default from 16.0.0 (maintainer, 2026-12-27)</td>
+<td>#8955, default turned on by #8975, on <code>dev</code> for 16.0.0, not released</td>
 </tr>
 </tbody>
 </table>

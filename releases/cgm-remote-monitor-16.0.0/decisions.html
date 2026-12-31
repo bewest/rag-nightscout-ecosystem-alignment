@@ -609,6 +609,8 @@
       
         
       
+        
+      
     
     
     
@@ -926,6 +928,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1137,6 +1143,34 @@
   
   
     <li class="md-nav__item">
+      <a href="known-issues.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cgm-remote-monitor 16.0.0: known issues and what to include
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="path-to-tag.html" class="md-nav__link">
         
   
@@ -1201,6 +1235,34 @@
     
   
     Nightscout 16.0.0 — testing notes for the release candidate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="upgrade-and-rollback.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrade and rollback compatibility: 15.0.9 and 16.0.0
   
 
     
@@ -2127,6 +2189,8 @@
       
         
       
+        
+      
     
     
     
@@ -2278,7 +2342,7 @@
 
 
 <h1 id="cgm-remote-monitor-1600--decisions">cgm-remote-monitor 16.0.0 — decisions<a class="headerlink" href="#cgm-remote-monitor-1600--decisions" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-25 at <code>fb5915421</code>.</em></p>
+<p><em>Living document, last changed 2026-12-31 at <code>51680c9ad</code>.</em></p>
 <p><em>Contributor-facing record of maintainer decisions. Dates and tested trees in the
 tables identify the evidence available when each decision was taken. Current candidate
 scope, staging and remaining acceptance are in <a href="contents.html#candidate">contents</a>.
@@ -2424,10 +2488,16 @@ with unchanged anchor ids. Record new multitenant decisions there, not here.</p>
 <td>not started; <a href="../../docs/30-design/tenancy/multitenancy-decisions.html#canonical-date-text">canonical-date-text</a></td>
 </tr>
 <tr>
-<td><strong>An empty string, <code>false</code> or <code>null</code> in a number field is absent</strong> (not stored, ignored by resend matching, never a 400), keeping BF-09/BF-209 socket behaviour</td>
+<td><strong>An empty string, <code>false</code> or <code>null</code> in a number field is absent</strong> (not stored, ignored by resend matching, never a 400), keeping BF-09/BF-209 socket behaviour. <em>2026-12-28: for a <code>null</code> in an update, superseded by the next row</em></td>
 <td>maintainer, 2026-11-26</td>
 <td>none yet</td>
 <td>not started; <a href="../../docs/30-design/tenancy/multitenancy-decisions.html#empty-number-absent">empty-number-absent</a></td>
+</tr>
+<tr>
+<td><strong>BF-309 joins 16.0.0: in an update (API v3 <code>PATCH</code>, socket <code>dbUpdate</code>) a <code>null</code> clears a number field</strong>, as Q1b already says for other fields. An empty text or <code>false</code> is still ignored; creates, replaces and re-sends do not change; <code>date</code>, <code>mills</code> and <code>utcOffset</code> cannot be cleared. Replaces the deferral of 2026-12-27</td>
+<td>maintainer, 2026-12-28</td>
+<td><code>BFQ-309</code></td>
+<td>built: <code>7bd96ee05</code>, on the closeout branch (<a href="path-to-tag.html">path to the tag</a>, item 3k)</td>
 </tr>
 </tbody>
 </table>
@@ -2442,7 +2512,8 @@ with unchanged anchor ids. Record new multitenant decisions there, not here.</p>
 | <strong>16.0.0 scope: every single-tenant item of the next-gen plan, through the entry bar and in priority order.</strong> A miss at the tag rolls to 16.1.0, or to 17.0.0 if it changes a default. <strong>The identity work is the core</strong>: it is the substance of the agreement with the Loop maintainers (identifier-first on every path, re-sends recognised, the format rules, one record per identifier). <strong>The unique index on <code>identifier</code> is in 16.0.0</strong>, behind <code>WRITE_IDENTIFIER_INDEX=try\|require\|off\|drop</code> (default <code>try</code>); <code>try</code> reports existing duplicates without deleting records or blocking startup. The October scope allowed a dormant runtime to be deferred. <strong>Superseded for the closing candidate on November 24: the release is single-tenant.</strong> The tag is gated by the bar, not by a date | maintainer, 2026-10-30 (CLI name amended 2026-11-03; <a href="../../docs/30-design/platform/next-gen-platform-plan.html">next-gen plan</a> §1) | <code>ID-UNIQUE-INDEX</code>, <code>ID-FIRST-MATCH</code>, <code>WC-STEP-PATCH</code>, <code>HUB-REG-CRM</code>, <code>PLAT-SERVE</code> | #8892 and #8894 are merged; identity test evidence is in contents and the integration record. Cohort scenarios remain to be prepared for an eventual named RC. |
 | <strong>Required before the 16.0.0 tag</strong>: (a) a live Pushover and APNs delivery check; (b) a real-rig soak on <code>dev</code>; (c) the BF-72 and BF-161 fork fixes merged and published with 16.0.0. BF-193 (the socket's payload logging) is not a pre-tag requirement; its logging question is decided (the BF-193 row below) | maintainer, 2026-10-26 (session -66) | <code>RT-16-RELEASE</code> (blocks on <code>RT-16-LIVE-ALARMS</code>, <code>RT-16-RIG-SOAK</code>, <code>BFQ-72</code>, <code>BFQ-161</code>), <code>BFQ-193</code> | updated 2026-11-02: (b) informal cohort testing underway, acceptance not yet recorded; (a) live-delivery outcomes not recorded here; (c) private integration/final-tree validation still pending |
 | <strong>The November 3 candidate was <code>official/dev</code> <code>4a482627bfdafb1fef8dcbe0ac6c484811cae563</code>.</strong> Superseded by the <a href="contents.html#closing-candidate-2026-11-24">closing candidate</a> after #8907 merged | maintainer, 2026-11-03 | <code>RT-16-RELEASE</code> | candidate anchor read from refreshed <code>official/dev</code> after #8899; prior candidate <code>61eb3733</code> is its parent; release-level acceptance remains pending |
-| <strong>D21 CLI naming amendment is in the still-fungible 16.0.0 candidate scope</strong>: replace the unavailable <code>nightscout serve &lt;roles&gt;</code> command with <code>nightscout multitenant &lt;roles&gt;</code> so the command names the tenancy profile. Do not enable multitenant roles; preserve <code>nightscout single</code>, legacy single-tenant starts, and the test-only headless API v3 launcher | maintainer, 2026-11-03 | <code>PLAT-SERVE</code> | #8899 merged at 22:52:32Z as <code>dev</code> <code>4a482627</code>, head <code>75fb4cdf</code>; full non-browser suites pass 6652/0/3 pending on Node 22.23.4 and disposable MongoDB 8.0.34 on the identical PR-head tree; targeted suites 46/0 and red no-alias control reproduced (R21); merged-head CI was in progress at capture (R22); not released |</p>
+| <strong>D21 CLI naming amendment is in the still-fungible 16.0.0 candidate scope</strong>: replace the unavailable <code>nightscout serve &lt;roles&gt;</code> command with <code>nightscout multitenant &lt;roles&gt;</code> so the command names the tenancy profile. Do not enable multitenant roles; preserve <code>nightscout single</code>, legacy single-tenant starts, and the test-only headless API v3 launcher | maintainer, 2026-11-03 | <code>PLAT-SERVE</code> | #8899 merged at 22:52:32Z as <code>dev</code> <code>4a482627</code>, head <code>75fb4cdf</code>; full non-browser suites pass 6652/0/3 pending on Node 22.23.4 and disposable MongoDB 8.0.34 on the identical PR-head tree; targeted suites 46/0 and red no-alias control reproduced (R21); merged-head CI was in progress at capture (R22); not released |
+| <strong>BF-368 and BF-369 follow after 16.0.0</strong>: they affect only multitenant, which is beta and has many related fixes in the follow-up. They are listed as known issues and do not hold the tag | maintainer, 2026-12-31 | — | fixes in progress on <code>claude/mt-unsuspend-dev-20261231</code> and <code>claude/mt-enable-notify-dev-20261231</code>, not pushed |</p>
 <h2 id="tests-and-the-jsdom-harness">Tests and the jsdom harness<a class="headerlink" href="#tests-and-the-jsdom-harness" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2577,6 +2648,12 @@ with unchanged anchor ids. Record new multitenant decisions there, not here.</p>
 <td>step 1 on <code>dev</code> since #8845 (<code>faffe875</code>, 2026-10-26); steps 2 and 3 not started; registry row in the versioning policy §5.7</td>
 </tr>
 <tr>
+<td><strong><code>API3_SETTINGS_STRICT_READ_ENABLED</code> stays on by default in 16.0.0</strong>: reading one settings document by its identifier needs <code>api:settings:admin</code>, as listing, history and the live connection already do. <em>Supersedes steps 1 and 3 of the 2026-10-25 ladder above (default off, strict later).</em> <code>false</code> restores the old read for the whole site. Known cost: an AAPSClient given a read-only token by hand keeps glucose and treatments but no longer receives its master's settings. Found after the ruling: an AndroidAPS main phone on a hand-made role without settings admin uploads only while its live connection is up (<a href="../../docs/40-migration/consumer-compatibility.html#androidaps-main-phone-on-a-hand-made-role">consumers</a>)</td>
+<td>maintainer, 2026-12-27</td>
+<td><code>BFQ-152</code></td>
+<td>as built by #8974 (2026-12-16); step 2, the question to the AndroidAPS developers, not started</td>
+</tr>
+<tr>
 <td><strong>BF-164 "plan C"</strong>: <code>/storage</code> stays API v3-only for now; records from the other write paths are announced only after write checks (log mode) cover every path, and then only records that pass the type checks</td>
 <td>maintainer, 2026-10-25, relayed via session -f4</td>
 <td><code>BFQ-164</code></td>
@@ -2584,7 +2661,7 @@ with unchanged anchor ids. Record new multitenant decisions there, not here.</p>
 </tr>
 <tr>
 <td><strong>Write contract Q1b: a <code>null</code> in an update removes the field, in 16.0.0.</strong> Scope: a merge on match (a re-send matching a stored record) for treatments, entries, profile, food and activity; API v3 <code>PATCH</code>; the socket's <code>dbUpdate</code>, aligned with <code>PATCH</code>. Never on v1 or v3 <code>PUT</code> (replace) or on any create. Applied after v1 <code>prepareData</code>; recursive per RFC 7386, arrays replaced whole; <code>dbUpdateUnset</code> kept</td>
-<td>maintainer, 2026-10-26, relayed via session -66, after the Q1b study (reproduced on <code>v15.0.9</code> <code>c6a0d8ed</code>, <code>dev</code> <code>47723cda</code> and <code>lab/q1b-null-removes</code> <code>63c33a0e</code>; client survey read-derived: no client sends <code>null</code> to mean "clear", the incidental senders do so on create or replace paths, and Loop, xDrip+, xDrip4iOS, the profile editor and the report editor clear by omitting fields from a replace)</td>
+<td>maintainer, 2026-10-26, relayed via session -66, after the Q1b study (reproduced on <code>v15.0.9</code> <code>c6a0d8ed</code>, <code>dev</code> <code>47723cda</code> and <code>lab/q1b-null-removes</code> <code>63c33a0e</code>; client survey read-derived: no client sends <code>null</code> to mean "clear" (AndroidAPS <code>dev</code> now does, for a food's nutrients: found 2026-12-27, BF-309), the incidental senders do so on create or replace paths, and Loop, xDrip+, xDrip4iOS, the profile editor and the report editor clear by omitting fields from a replace)</td>
 <td><code>WRITE-CONTRACT</code>, <code>BFQ-195</code></td>
 <td>not on <code>dev</code>: <code>dev</code> <code>47723cda</code> stores a <code>null</code> as <code>null</code> on every path (<code>tests/api.profiles.resend.test.js:218</code> pins it); in draft PR #8859 (<code>bf/16.0.0-null-removes</code>, head <code>fc170a4c</code>; Q1b <code>913d0895</code>, <code>lib/server/merge-patch.js</code>) with BF-195's fix. Specs: <a href="../../docs/30-design/platform/spec/identity.html#3-match-order-per-collection">identity §3</a>, <a href="../../docs/30-design/platform/spec/sync-transport.html#2-the-write-path">sync-transport T2</a>, <a href="../../docs/30-design/tenancy/write-contract-spec-2026-10-07.html#61-decided-2026-10-12">write contract §6.1</a></td>
 </tr>
@@ -2829,6 +2906,12 @@ with unchanged anchor ids. Record new multitenant decisions there, not here.</p>
 <td>#8892 and #8894 merged at <code>3c773ee5</code> and <code>497d08c9</code>; all required hosted checks passed.</td>
 </tr>
 <tr>
+<td><strong>A rollback to 15.0.9 does not drop the <code>identifier_unique</code> index first.</strong> Start 16.0.0 once with <code>WRITE_IDENTIFIER_INDEX=drop</code> only if the 15.0.9 log names the index. <em>Supersedes the release-notes line owed in contents.md (drop before every rollback).</em></td>
+<td>maintainer, 2026-12-26</td>
+<td><code>ID-UNIQUE-INDEX</code></td>
+<td>measured in <a href="upgrade-and-rollback.html">upgrade and rollback</a>: the index stopped 40 duplicate records; no known app needs it gone</td>
+</tr>
+<tr>
 <td><strong><code>WRITE_IDENTIFIER_INDEX=off</code> never drops an existing index; it reports truthfully, and a separate explicit value drops it.</strong> Measured: <code>off</code> only skips building the index, so an index from an earlier run still enforces uniqueness (a second food record with the same identifier gets a raw 500) while the status page said <code>off</code>; a code revert behaves the same. Decided: under <code>off</code> the status page and log report the index as present and enforced when it exists; a new explicit value (proposed <code>WRITE_IDENTIFIER_INDEX=drop</code>) removes <code>identifier_unique</code> at boot on the covered collections for operators who choose it; the PR's revert note and the release notes give the per-collection <code>dropIndex</code> commands</td>
 <td>maintainer, 2026-10-31, via session -d1, on the index agent's probe (MongoDB 5.0.33)</td>
 <td><code>ID-UNIQUE-INDEX</code></td>
@@ -2902,22 +2985,46 @@ decision and the entry checks above.</p>
 </thead>
 <tbody>
 <tr>
+<td><strong>D9: at most two caller-written pattern searches run at once per process</strong>; the next is answered 503 with <code>Retry-After</code>. One pool, shared by every tenant in multitenant. Accepted as built.</td>
+<td>maintainer, 2026-12-26</td>
+<td><code>BFQ-286</code></td>
+<td><strong>merged</strong> with <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9027">#9027</a> 2026-12-26 (<code>31137ec29</code>), <code>66de81e5a</code>; <code>MONGO_USER_REGEX_MAX_CONCURRENT</code>, default 2</td>
+</tr>
+<tr>
+<td><strong>D11: the multitenant internal listener starts and logs one warning</strong> on a non-loopback bind without the acknowledgement; it does not refuse to start. Accepted as built.</td>
+<td>maintainer, 2026-12-26</td>
+<td><code>BFQ-289</code></td>
+<td><strong>merged</strong> with <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9027">#9027</a> 2026-12-26 (<code>31137ec29</code>), <code>eee49e4ef</code></td>
+</tr>
+<tr>
+<td><strong>D-C2: an update whose dotted key reaches inside a single-value field is refused</strong> (for example a key under <code>carbs</code>), on the socket's <code>dbUpdate</code> and API v3 <code>PATCH</code>. Dotted keys under structured fields (<code>boluscalc</code>, <code>openaps</code>, profile <code>store</code>) still work. Accepted as built.</td>
+<td>maintainer, 2026-12-26</td>
+<td><code>BFQ-191</code></td>
+<td><strong>merged</strong> with <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9027">#9027</a> 2026-12-26 (<code>31137ec29</code>), <code>9781e0f68</code>. No client in the pinned corpus sends one (read-derived)</td>
+</tr>
+<tr>
 <td><strong>D-C3: a profile write stores a schedule entry's <code>time</code> and <code>timeAsSeconds</code> in sync.</strong> Readable clock text decides; without it a valid <code>timeAsSeconds</code> does; only an entry whose start neither gives is refused. <em>Supersedes the 2026-10-25 ruling to refuse non-text profile times on write.</em></td>
 <td>maintainer, 2026-12-25</td>
 <td><code>BFQ-300</code></td>
-<td><strong>fixed</strong> on <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9027">#9027</a> (open), <code>3b00538a6</code> and <code>091fade84</code>, pushed 2026-12-25. API v1, API v3 and socket writes. Not covered: in-process writes (nightscout-connect as a plugin) and a socket <code>dbUpdateUnset</code> of one field. Archive and restore keep what the site stored</td>
+<td><strong>merged</strong> with <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9027">#9027</a> 2026-12-26 (<code>31137ec29</code>), <code>3b00538a6</code> and <code>091fade84</code>. API v1, API v3 and socket writes. Not covered: in-process writes (nightscout-connect as a plugin) and a socket <code>dbUpdateUnset</code> of one field. Archive and restore keep what the site stored</td>
 </tr>
 <tr>
 <td><strong>D2: a write that reaches a read-only record is refused</strong> ("reject"). <em>Supersedes the proposed D2 of the closure work (answer 200 and leave the record unchanged).</em></td>
 <td>maintainer, 2026-12-25</td>
 <td><code>BFQ-285</code></td>
-<td><strong>fixed</strong> on <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9027">#9027</a> (open), <code>472e05dd8</code> and <code>e5a8ebd2d</code>, pushed 2026-12-25. Accepted as they are for 16.0.0 by the coordinator, <strong>not ruled on by the maintainer</strong>: an API v1 <code>POST</code> whose every item is refused answers 400 (the existing batch rule), and the window between a check and its write</td>
+<td><strong>merged</strong> with <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9027">#9027</a> 2026-12-26 (<code>31137ec29</code>), <code>472e05dd8</code> and <code>e5a8ebd2d</code>. Accepted as they are for 16.0.0 by the coordinator, <strong>not ruled on by the maintainer</strong>: an API v1 <code>POST</code> whose every item is refused answers 400 (the existing batch rule), and the window between a check and its write</td>
 </tr>
 <tr>
 <td><strong>BF-72 fix shape (c)</strong>, chosen by the rule that every intended use keeps working (the uses in the maintainer's public gist <code>dbe590ab</code>): a length cap on every pattern and a time limit on every query whose filter holds a regular expression, generated ones included; the refusal check applies only to caller-written patterns, and only with <code>QUERY_REGEX_REFUSE_UNSAFE=true</code>. <strong>Default off; the name may be revisited</strong> as the release candidate matures. Shape (a) is ruled out: it refuses patterns the <code>/times</code> and <code>/slice</code> generator builds</td>
 <td>maintainer, 2026-10-21</td>
 <td><code>BFQ-72</code></td>
 <td><code>bf/regex-limits</code> <code>1833ab00</code>, semver minor</td>
+</tr>
+<tr>
+<td><strong><code>QUERY_REGEX_REFUSE_UNSAFE</code> stays on by default in 16.0.0</strong>: a pattern a caller writes is refused with a 400 when it could take the database a long time. <em>Supersedes "default off" in the 2026-10-21 row above; the rest of that row stands.</em> <code>false</code> turns the check off; the length, time and API v3 field limits stay</td>
+<td>maintainer, 2026-12-27</td>
+<td><code>BFQ-72</code></td>
+<td>as built by #8975 (2026-12-16). Of the apps read, only oref0 sends a pattern, and it is accepted (run)</td>
 </tr>
 <tr>
 <td><strong>BF-72 and BF-161 go through the private forks of their draft advisories</strong>, not public PRs, and are published with the release that carries them</td>
@@ -2938,10 +3045,10 @@ decision and the entry checks above.</p>
 <td>proposal branch <code>claude/client-header-followup-20261221</code> (<code>434237e4c</code>, on dev <code>813db2c64</code>; not pushed); the per-request default is not built. Rationale and platform table: <a href="../../docs/30-design/remedial/trust-proxy-deployment-matrix.html">deployment matrix</a></td>
 </tr>
 <tr>
-<td><strong><code>node-forge</code> is overridden to 1.4.5 on the candidate and <code>npm audit</code> is clean</strong> (BF-154): the advisory's fixed release now exists and <code>@parse/node-apn</code> consumes it; APNs is not replaced. <em>Supersedes the 2026-10-25 row (#8836) that kept the advisory open for want of a patched release.</em></td>
+<td><strong><code>node-forge</code> is overridden to a fixed release on the candidate (1.5.0 since #9047) and <code>npm audit</code> is clean</strong> (BF-154): the advisory's fixed release now exists and <code>@parse/node-apn</code> consumes it; APNs is not replaced. <em>Supersedes the 2026-10-25 row (#8836) that kept the advisory open for want of a patched release.</em></td>
 <td>AndyLow91, 2026-10-25 (#8836), superseded by the candidate's override</td>
 <td>—</td>
-<td>measured 2026-12-21T18:02Z, npm 10.9.9, on <code>official/dev</code> <code>813db2c64</code></td>
+<td>measured 2026-12-21T18:02Z, npm 10.9.9, on <code>official/dev</code> <code>813db2c64</code>. No longer clean on 2026-12-27, for other packages: <a href="path-to-tag.html">path to the tag</a> item 3d</td>
 </tr>
 <tr>
 <td><strong>BF-161's limit</strong>: a nesting depth of 10, answered 400 before the pattern is parsed or expanded; the deepest intended use nests 1 level</td>

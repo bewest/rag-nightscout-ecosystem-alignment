@@ -609,6 +609,8 @@
       
         
       
+        
+      
     
     
     
@@ -926,6 +928,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1103,10 +1109,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#candidate-2026-12-21" class="md-nav__link">
+  <a href="#candidate-2026-12-31" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Candidate, 2026-12-21
+        Candidate, 2026-12-31
       
     </span>
   </a>
@@ -1165,6 +1171,34 @@
     
   
     16.0.0 candidate 8921ebaa2: measured differences from 15.0.9 and from pre-merge dev
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="known-issues.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    cgm-remote-monitor 16.0.0: known issues and what to include
   
 
     
@@ -1249,6 +1283,34 @@
     
   
     Nightscout 16.0.0 — testing notes for the release candidate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="upgrade-and-rollback.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrade and rollback compatibility: 15.0.9 and 16.0.0
   
 
     
@@ -2175,6 +2237,8 @@
       
         
       
+        
+      
     
     
     
@@ -2317,10 +2381,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#candidate-2026-12-21" class="md-nav__link">
+  <a href="#candidate-2026-12-31" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Candidate, 2026-12-21
+        Candidate, 2026-12-31
       
     </span>
   </a>
@@ -2345,12 +2409,90 @@
 
 
 <h1 id="cgm-remote-monitor-1600--contents">cgm-remote-monitor 16.0.0 — contents<a class="headerlink" href="#cgm-remote-monitor-1600--contents" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-21 at <code>402ff3600</code>.</em></p>
+<p><em>Living document, last changed 2026-12-31 at <code>51680c9ad</code>.</em></p>
 <p><a id="candidate"></a></p>
-<h2 id="candidate-2026-12-21">Candidate, 2026-12-21<a class="headerlink" href="#candidate-2026-12-21" title="Permanent link">&para;</a></h2>
-<p><strong><code>official/dev</code> is <code>813db2c64</code></strong> (2026-12-21 17:37Z, the merge of <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9026">#9026</a>),
+<h2 id="candidate-2026-12-31">Candidate, 2026-12-31<a class="headerlink" href="#candidate-2026-12-31" title="Permanent link">&para;</a></h2>
+<p><strong><code>official/dev</code> is <code>1bc00a1a8</code></strong> (2026-12-31 21:30Z, the merge of <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9047">#9047</a>): <code>ws</code> 8.23.4 (BF-367) and <code>node-forge</code> 1.5.0, no
+application code (<code>git diff --stat fe371d314 1bc00a1a8</code>: 3 files, +9/−9). Not frozen; merged is not released.</p>
+<p><strong>Before it, <code>official/dev</code> was <code>fe371d314</code></strong> (2026-12-31 20:07Z, the merge of <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9044">#9044</a>, head <code>af8de2d85</code>; the merge's tree equals the
+head's, <code>git rev-parse &lt;commit&gt;^{tree}</code>). Not frozen; merged is not released. 50 commits on <code>31137ec29</code> (<code>git rev-list --count</code>); 101 files changed, 2471 insertions(+), 436 deletions(-). It carries:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Register</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alarms: a reading of 39 (LOW) raises the low alarm (#9031); a start notice names a threshold that cannot be right; Pushover gets 30 seconds to answer</td>
+<td>BF-298, BF-321, BF-314, BF-319</td>
+</tr>
+<tr>
+<td>Loop remote commands: each is sent once; the reply says when it may still have arrived</td>
+<td>BF-311, BF-312</td>
+</tr>
+<tr>
+<td>Typed numbers: a decimal comma is read, unclear text is refused, on every page (#9037 and one shared reader); protein, fat and duration are whole numbers when typed</td>
+<td>BF-303, BF-308, BF-315, BF-353, BF-366</td>
+</tr>
+<tr>
+<td>Writes and answers: <code>null</code> clears a number; a refused live update is readable by AndroidAPS 3.4; a one-second time difference is accepted; a mistyped write setting and an off setting are named correctly</td>
+<td>BF-309, BF-304, BF-276, BF-306, BF-265</td>
+</tr>
+<tr>
+<td>Operators: the site refuses to start with an OIDC fallback role beyond reading; the identifier tool is in the image; the Compose database guide; Admin Tools texts</td>
+<td>BF-266, BF-307, BF-320, BF-318</td>
+</tr>
+<tr>
+<td><code>axios</code> 1.23.0, <code>sanitize-html</code> 2.19.0, <code>domutils</code> 4.1.2; CI images from a mirror; Hourly Stats decimals (#9036); a development-mode warning (#9043)</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>nightscout-connect stays <code>0.1.1</code>. Tests and what they do not cover: items 1 and 3k of the <a href="path-to-tag.html">path to the tag</a>.
+Dependency advisories found on this tree, fixed by #9047: item 3m there.</p>
+<p><strong>Before it, <code>official/dev</code> was <code>31137ec29</code></strong> (2026-12-26 22:00Z, the merge of <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9027">#9027</a>, head <code>8f05f3232</code>; the merge's
+tree equals the head's, <code>git rev-parse &lt;commit&gt;^{tree}</code>). Not frozen; merged is not released. The PR is 20 commits on
+<code>813db2c64</code> (<code>git diff --shortstat</code>: 87 files, +4994/−281). It carries, with no setting to turn on:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Register</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stored records with unexpected fields no longer stop the server or the summary endpoint; a failing plugin is skipped; both raise an admin notice and a log line</td>
+<td>BF-191 (residual), BF-283, BF-284, BF-295, BF-296, BF-297</td>
+</tr>
+<tr>
+<td>A write that reaches a read-only record is refused on every path (D2)</td>
+<td>BF-285</td>
+</tr>
+<tr>
+<td>Pattern searches: more than three unbounded wildcards refused, flags <code>i</code> and <code>m</code> only, two at once per process (D9); admin notices bounded</td>
+<td>BF-286, BF-287</td>
+</tr>
+<tr>
+<td>A profile's schedule times stored in sync (D-C3); the profile editor handles rows off the half hour</td>
+<td>BF-300, BF-301</td>
+</tr>
+<tr>
+<td>Multitenant beta: definer search path (migration 0011), step-up on destructive actions, internal bind warning (D11)</td>
+<td>BF-289, BF-290, BF-269 (warning only)</td>
+</tr>
+</tbody>
+</table>
+<p>Measured on that tree (reproduced): <code>npm test</code> 9963 passing, 0 failing, 1138 pending on <code>8f05f3232</code>; multitenant suite
+1155 passing, 0 failing on its parent <code>091fade84</code>, and passed in the PR's CI on <code>8f05f3232</code> (18 checks passed, 3
+skipped). Impact and compatibility documents, written 2026-12-26 and independently checked: <a href="../../docs/40-migration/release-impact-2026.html">releases of 2026</a>,
+<a href="upgrade-and-rollback.html">upgrade and rollback</a>, <a href="../../docs/40-migration/consumer-compatibility.html">consumer compatibility</a>,
+<a href="../../docs/30-design/platform/compatibility-settings-and-defaults.html">settings and defaults</a> (its plan for defaults is proposed). Lane detail: <code>HANDOFF-RC16-IMPACT-20261226.md</code> with the handoffs on the workspace disk (local). Compatibility re-run: <a href="../../docs/30-design/remedial/rc-16.0.0-integration-record.html#r31---compatibility-re-run-on-31137ec29-2026-12-26">R31</a>.</p>
+<p><strong>Before it, <code>official/dev</code> was <code>813db2c64</code></strong> (2026-12-21 17:37Z, the merge of <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9026">#9026</a>),
 the tenth first-parent merge after <code>87a0c701f</code> (<code>git log --first-parent 87a0c701f..official/dev</code>). Not frozen; merged is
-not released. CI passed on <code>647768306</code> and the extended workflow on <code>31b41e897</code>; on <code>813db2c64</code> CI was running when read
+not released. CI passed on <code>647768306</code> and <code>813db2c64</code>, and the extended workflow on <code>31b41e897</code>
 (<a href="path-to-tag.html">path to the tag</a>, items 1, 2 and 4). Merges, PR numbers and heads from <code>gh pr view &lt;n&gt; --json
 mergeCommit,headRefOid,mergedAt</code> (reproduced); the "what" column is read from each PR's description, not run here.</p>
 <table>
@@ -2447,7 +2589,7 @@ mergeCommit,headRefOid,mergedAt</code> (reproduced); the "what" column is read f
 </tr>
 <tr>
 <td>Left</td>
-<td>The BF-278 advisory is drafted, not published. nightscout-connect <code>dev</code> still declares <code>0.1.1</code> (the 0.1.2 start PR is not opened), and npm's <code>next</code> tag still names <code>0.1.0-dev.3</code></td>
+<td>The BF-278 advisory is drafted, not published. nightscout-connect <code>dev</code> still declares <code>0.1.1</code> (the 0.1.2 start PR, <a href="https://github.com/nightscout/nightscout-connect/pull/88">#88</a>, is open), and npm's <code>next</code> tag still names <code>0.1.0-dev.3</code></td>
 </tr>
 </tbody>
 </table>
@@ -4447,7 +4589,7 @@ opens when slices 3 and 4 are on <code>dev</code>.</p>
 </table>
 <p><strong>Historical note:</strong> The pinned 2026-10-31 comparison below predates the merged-16.0.0 result. The fresh comparison is now complete: v15.0.9 and merged dev each have two 4,916-cell runs, with 2,803 classified changes and zero unexplained cells. The retained 2026-10-31 v15.0.9 pin differs from the fresh baseline in 23 batch cells outside cache/wire and is not used as a repeat.</p>
 <p><strong>15.0.9 → #8879 compatibility, measured</strong> (session -4e, at the maintainer's request): write-contract matrix on <code>v15.0.9</code> <code>c6a0d8ed</code>, <code>dev</code> <code>37b2280f</code> and #8879 <code>6960bfb7</code> (MongoDB 7.0.43, since 15.0.9's driver 5.9.2 predates 8.0; Node 22.23.4; defaults; two runs per tree, 0 flaky): 4,916 cells per tree, 2,947 differ from 15.0.9, 0 unexplained; 376 differ only on <code>dev</code>, 2,230 only with #8879, 341 in both; 1,924 of them are identifier-format cases (ID-Q6). The only defect found is BF-225 (3 cells). Results, data and refresh steps: the living page <a href="../../site/pages/cgm-remote-monitor-16.0.0-write-compatibility.html">16.0.0 write compatibility</a>, from <code>releases/cgm-remote-monitor-16.0.0/compat/</code> and <code>tools/qc/compat/</code>. Anchor drift noted: <code>lib/client/renderer.js:354</code> in the slice 4 decision row is the line at <code>dev</code> <code>ca1652d6</code> (<code>:240</code> on 15.0.9); Trio was read at <code>e41c9db3</code>; tconnectsync and AndroidAPS anchors have moved a few lines.</p>
-<p><strong>BF-225</strong> (filed by session -4e): a socket re-send of a treatment without an identifier stores a second copy when the stored one has an identifier, on <code>dev</code> since #8877 (<code>cf3d4b8f</code>), not on 15.0.9; in 16.0.0 (maintainer, 2026-10-31, via -4e). Correction: the v3-then-socket case was documented as intended in #8877; the UUID <code>_id</code> cases were not; fix scope decided (B on <code>dev</code>, C on #8879; a full revert rejected because it brings back BF-209's lost treatment); being built by -4e. Release-notes line owed (measured by -4e): on 15.0.9 a socket <code>dbAdd</code> array of three distinct treatments stored only one; #8877 fixed that. Release-notes line owed for "What you must do" (ID-UNIQUE-INDEX): before rolling back to 15.0.9 or any build before 16.0.0, set <code>WRITE_IDENTIFIER_INDEX=drop</code> and restart once (the log lists each index removed), then roll back; if already rolled back, drop <code>identifier_unique</code> by hand. A rollback to 15.0.9 ignores the setting, so the left-behind index would refuse a duplicate with a 500 where 15.0.9 stored it.</p>
+<p><strong>BF-225</strong> (filed by session -4e): a socket re-send of a treatment without an identifier stores a second copy when the stored one has an identifier, on <code>dev</code> since #8877 (<code>cf3d4b8f</code>), not on 15.0.9; in 16.0.0 (maintainer, 2026-10-31, via -4e). Correction: the v3-then-socket case was documented as intended in #8877; the UUID <code>_id</code> cases were not; fix scope decided (B on <code>dev</code>, C on #8879; a full revert rejected because it brings back BF-209's lost treatment); being built by -4e. Release-notes line owed (measured by -4e): on 15.0.9 a socket <code>dbAdd</code> array of three distinct treatments stored only one; #8877 fixed that. Release-notes line owed for "What you must do" (ID-UNIQUE-INDEX): (superseded 2026-12-26: only if the 15.0.9 log names the index, <a href="decisions.html">decisions</a>) before rolling back to 15.0.9 or any build before 16.0.0, set <code>WRITE_IDENTIFIER_INDEX=drop</code> and restart once (the log lists each index removed), then roll back; if already rolled back, drop <code>identifier_unique</code> by hand. A rollback to 15.0.9 ignores the setting, so the left-behind index would refuse a duplicate with a 500 where 15.0.9 stored it.</p>
 <p>Local, not pushed: the unique index (moving onto 6a; its retry becomes item-level first), ID-BATCH (session -81, on the index), the one-person profile prototype (<code>908351d4</code>). Being reproduced, not filed: an API v3 autoPrune cache lead.</p>
 <p><strong>Update, 2026-10-31, about 20:05Z</strong> (session -d1, from GitHub): the maintainer merged <strong>#8885</strong> ("16.0.0 small backfixes": BF-223, a saved API secret the site refuses blocks a valid <code>?token=</code> link; BF-224, a plain-value v1 date filter answered 500) at 19:57Z as <code>604de1cb</code>; <code>dev</code> is <code>604de1cb</code>. <strong>#8879</strong> is out of draft at <code>2d79d30b</code> (slices 1–6a with the 2026-10-31 socket decisions; <code>dev</code> <code>604de1cb</code> merged; 0 behind, 21 ahead; CI 16 passed, 3 skipped) and is next for review; when it merges, slices 3 and 4 are on <code>dev</code> and the cohort window opens. The unique index moves onto it next (session -d1), then ID-BATCH (session -81). Write-step release 2 is rebased onto slice 6a (local <code>c80c16eb</code>, gates green). A cache lead from the release 2 lab (autoPrune leaving the cache short on <code>dev</code>) is being reproduced, not filed.</p>
 <p><strong>Update, 2026-10-31, evening</strong> (session -d1; <code>dev</code> still <code>37b2280f</code>):</p>
@@ -5151,7 +5293,7 @@ No verification record is captured yet: <code>verification-record.{json,md}</cod
 <code>tools/queue/verification-record.py</code> once, at release time, from the state being cut
 (<a href="../VERIFICATION-RECORDS.html">VERIFICATION-RECORDS.md</a>), and is never hand-written, so this directory
 has none until then. The items it is captured over are listed in
-<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/fb5915421c87215b7bd32ca072c0bd7e0cabee3f/releases/cgm-remote-monitor-16.0.0/verification-selection.txt">verification-selection.txt</a> (98 queue ids on 2026-10-31, 90 on 2026-10-30; 65 at the
+<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/7d1fcb1b15a95d02d777b8cd6eb902e89a13503b/releases/cgm-remote-monitor-16.0.0/verification-selection.txt">verification-selection.txt</a> (98 queue ids on 2026-10-31, 90 on 2026-10-30; 65 at the
 2026-10-27 dry run: every item this file or <a href="decisions.html">decisions.md</a> names, and the release items), with
 the capture command. The 25 added on 2026-10-30 are the items named since the dry run, fourteen of them from
 the 2026-10-27 and 2026-10-28 merges.</p>

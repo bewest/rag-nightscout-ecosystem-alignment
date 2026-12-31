@@ -609,6 +609,8 @@
       
         
       
+        
+      
     
     
     
@@ -2393,6 +2395,8 @@
       
         
       
+        
+      
     
     
     
@@ -2525,6 +2529,8 @@
       
         
           
+        
+      
         
       
         
@@ -3481,6 +3487,34 @@
   
   
     <li class="md-nav__item">
+      <a href="parity-after-16.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multitenant parity after 16.0.0: progress and open points
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="realtime-sharding-plan.html" class="md-nav__link">
         
   
@@ -3733,6 +3767,10 @@
       
         
           
+        
+      
+        
+      
         
       
         
@@ -5373,6 +5411,8 @@
       
         
       
+        
+      
     
     
     
@@ -5736,7 +5776,7 @@
 
 
 <h1 id="multitenant-decisions-in-force">Multitenant decisions in force<a class="headerlink" href="#multitenant-decisions-in-force" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-21 at <code>121f348a5</code>.</em></p>
+<p><em>Living document, last changed 2026-12-31 at <code>5885e0e24</code>.</em></p>
 <p><em>Contributor-facing living index, read-derived. The <a href="contracts.html">component contracts</a> hold consolidated rulings. The remaining <a href="multitenancy-decisions.html">decision rows</a> hold their policy and evidence. <a href="../../00-overview/PROGRAMME-STATUS.html">Programme status</a> links current execution and qualification.</em></p>
 <h2 id="component-contracts-read-these-first">Component contracts (read these first)<a class="headerlink" href="#component-contracts-read-these-first" title="Permanent link">&para;</a></h2>
 <p>Since 2026-11-29 the decisions are held as eight <a href="contracts.html">component contracts</a>. A row consolidated into a contract is cited through the contract; it is listed here only through that contract, and the row keeps its history and evidence.</p>
@@ -5795,7 +5835,13 @@
 <li><a href="multitenancy-decisions.html#pool-primitive-shared">pool-primitive-shared</a> — One pool-membership primitive, kinds kept separate (narrowed by <a href="multitenancy-decisions.html#legacy-topology-retirement">legacy-topology-retirement</a>: kept for connectors).</li>
 <li><a href="multitenancy-decisions.html#pool-member-hygiene">pool-member-hygiene</a> — Pool members reclaim stale sockets and wait-and-alert instead of exiting.</li>
 <li><a href="multitenancy-decisions.html#cohort-pod-not-scaled">cohort-pod-not-scaled</a> — Never scale the all-roles monolith horizontally (narrowed by <a href="multitenancy-decisions.html#k1-per-role-deployments">k1-per-role-deployments</a>).</li>
-<li><a href="multitenancy-decisions.html#vcpool-egress-capacity">vcpool-egress-capacity</a> — Connector pools are sized against upstream quotas; core reports upstream refusals per member.</li>
+<li><a href="multitenancy-decisions.html#vcpool-egress-capacity">vcpool-egress-capacity</a> — Connector pools are sized against upstream quotas, with enough IPs; core reports upstream refusals per route and vendor.</li>
+<li><a href="multitenancy-decisions.html#vcpool-failover-in-deployment">vcpool-failover-in-deployment</a> — <strong>2026-12-27</strong>: the deployment replaces a proxy that fails; a core route has one proxy and its accounts wait.</li>
+<li><a href="multitenancy-decisions.html#vcpool-egress-tunable">vcpool-egress-tunable</a> — <strong>2026-12-27</strong>: polls at once, sign-ins a minute and the account target are set per vendor and per route; the defaults are not vendor limits.</li>
+<li><a href="multitenancy-decisions.html#connector-updates-profiles">connector-updates-profiles</a> — <strong>2026-12-29</strong>: the connector may update stored profiles; a person's change on the copy stays, and a moved site is left alone.</li>
+<li><a href="multitenancy-decisions.html#vcpool-address-may-change">vcpool-address-may-change</a> — <strong>2026-12-28</strong>: a tenant's outbound IP may change; no assignment is stored. Slices over IP pairs are parked in favour of the next row.</li>
+<li><a href="multitenancy-decisions.html#vcpool-slices-on-nodes">vcpool-slices-on-nodes</a> — <strong>2026-12-28</strong>: K vcpool pods over nodes, one slice each; no proxy needed to spread IPs. Being built.</li>
+<li><a href="multitenancy-decisions.html#vcpool-signin-pauses">vcpool-signin-pauses</a> — Growing pauses after refused sign-ins.</li>
 <li><a href="multitenancy-decisions.html#evaluator-scale-direction">evaluator-scale-direction</a> — Profile first, then K evaluator processes; no coalescing window (narrowed by <a href="multitenancy-decisions.html#static-hash-ownership">static-hash-ownership</a>: not urgent).</li>
 </ul>
 <h3 id="platformapplication-boundary-startup-and-simplification">Platform/application boundary, startup and simplification<a class="headerlink" href="#platformapplication-boundary-startup-and-simplification" title="Permanent link">&para;</a></h3>
@@ -5852,6 +5898,7 @@
 </ul>
 <h3 id="identity-credentials-and-secrets">Identity, credentials and secrets<a class="headerlink" href="#identity-credentials-and-secrets" title="Permanent link">&para;</a></h3>
 <ul>
+<li><a href="multitenancy-decisions.html#tenant-v3-token-parity">tenant-v3-token-parity</a> — API v3 on a tenant requires a token.</li>
 <li><a href="multitenancy-decisions.html#d17">d17</a> — Devices keep native tenant credentials; humans use shared optional OIDC (narrowed by <a href="multitenancy-decisions.html#deployment-identity-generic-adapter-authentik-reference">deployment-identity-generic-adapter-authentik-reference</a>).</li>
 <li><a href="multitenancy-decisions.html#d22">d22</a> — Effective settings layer code, operator, owner and pins under project floors; secrets are a separate component.</li>
 <li><a href="multitenancy-decisions.html#shared-oidc-provider-renewal">shared-oidc-provider-renewal</a> — One optional OIDC integration for both modes, provider-backed renewal first, <code>ENABLE=oidc</code>.</li>
@@ -5872,7 +5919,7 @@
 <li><a href="multitenancy-decisions.html#vault-approle-lockout-off">vault-approle-lockout-off</a> — Vault user lockout is disabled for the deployment's single AppRole login.</li>
 <li><a href="multitenancy-decisions.html#vault-readiness-honest">vault-readiness-honest</a> — Vault is Ready only when it can serve; a sealed restart stops the run; unseal automation is staged toward production.</li>
 <li><a href="multitenancy-decisions.html#integration-credential-parts">integration-credential-parts</a> — Integration credentials split into operator-owned and owner-owned parts; neither reads the other's.</li>
-<li><a href="multitenancy-decisions.html#tenant-root-secret-owner-control">tenant-root-secret-owner-control</a> — Owners can reveal (after re-authentication), audit, rotate and set the tenant root secret.</li>
+<li><a href="multitenancy-decisions.html#tenant-root-secret-owner-control">tenant-root-secret-owner-control</a> — Owners can reveal (after re-authentication), audit, rotate and set the tenant root secret; <strong>2026-12-31</strong>: they need to see their other credentials too, also in an operator's dashboard through the admin API; operators choose which names are blocked.</li>
 <li><a href="multitenancy-decisions.html#authorize-cost-first">authorize-cost-first</a> — Cut per-authorization cost before API scale-out (narrowed by <a href="multitenancy-decisions.html#authority-recheck-deferred">authority-recheck-deferred</a>).</li>
 <li><a href="multitenancy-decisions.html#legacy-decision-reuse-60s">legacy-decision-reuse-60s</a> — Optional legacy-credential decision reuse, 60 s default, off by default (narrowed by <a href="multitenancy-decisions.html#authority-recheck-deferred">authority-recheck-deferred</a>).</li>
 <li><a href="multitenancy-decisions.html#authority-recheck-deferred">authority-recheck-deferred</a> — <strong>Deferred</strong>: no authority cache or epoch machinery this round; revocation stays immediate.</li>
@@ -5910,6 +5957,7 @@
 </ul>
 <h3 id="restore-and-recovery">Restore and recovery<a class="headerlink" href="#restore-and-recovery" title="Permanent link">&para;</a></h3>
 <ul>
+<li><a href="multitenancy-decisions.html#catchup-settings-listed">catchup-settings-listed</a> — Going back: <code>settings</code> documents are listed, not copied.</li>
 <li><a href="multitenancy-decisions.html#legacy-move-archive-contract">legacy-move-archive-contract</a> — <strong>2026-11-27</strong>: per-tenant archive contract owned by core; streaming COPY into staging, applied through product keys; initial import never deletes; fenced atomic window repair; closed device-status days written sealed; the harness shares only the format.</li>
 <li><a href="multitenancy-decisions.html#m5-bounded-snapshot-reconciliation">m5-bounded-snapshot-reconciliation</a> — Current-state recovery reconciles a bounded consistent snapshot.</li>
 <li><a href="multitenancy-decisions.html#tenant-local-insertion-semantics">tenant-local-insertion-semantics</a> — Insertion order is required only within a tenant and collection; pursue tenant-local insertion state.</li>
@@ -5928,9 +5976,14 @@
 </ul>
 <h3 id="alarms-and-external-delivery">Alarms and external delivery<a class="headerlink" href="#alarms-and-external-delivery" title="Permanent link">&para;</a></h3>
 <ul>
-<li><a href="multitenancy-decisions.html#first-preview-no-push-provider">first-preview-no-push-provider</a> — No live push provider; in-app alarms; Nightscout-to-Nightscout sync is the first external channel.</li>
+<li><a href="multitenancy-decisions.html#first-preview-no-push-provider">first-preview-no-push-provider</a> — No live push provider; in-app alarms; Nightscout-to-Nightscout sync is the first external channel. In force for 16.0.0; superseded after it for Loop, Pushover and IFTTT by push-sent-by-api.</li>
 <li><a href="multitenancy-decisions.html#notification-bounds-single-tenant-constants">notification-bounds-single-tenant-constants</a> — Initial notification and connector bounds are the single-tenant constants.</li>
 <li><a href="multitenancy-decisions.html#external-delivery-admission-by-probe">external-delivery-admission-by-probe</a> — External delivery is admitted by channel-appropriate probes, not a human-observed device.</li>
+<li><a href="multitenancy-decisions.html#push-sent-by-api">push-sent-by-api</a> — The api role sends Loop commands and alarm pushes (after 16.0.0).</li>
+<li><a href="multitenancy-decisions.html#tenant-public-base-url">tenant-public-base-url</a> — Each tenant stores its canonical public address.</li>
+<li><a href="multitenancy-decisions.html#push-failure-shown-and-retried">push-failure-shown-and-retried</a> — Push failures are shown and retried.</li>
+<li><a href="multitenancy-decisions.html#live-message-retry">live-message-retry</a> — A lost live message is retried for about 5 s.</li>
+<li><a href="multitenancy-decisions.html#catchup-carries-unchanged-edits">catchup-carries-unchanged-edits</a> — Going back: safe edits are carried, a changed dose is listed for a person (2026-12-29); the controller warns only.</li>
 </ul>
 <h3 id="testing-capacity-and-process">Testing, capacity and process<a class="headerlink" href="#testing-capacity-and-process" title="Permanent link">&para;</a></h3>
 <ul>
