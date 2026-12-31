@@ -31848,4 +31848,4 @@ items:
       merged with the 16.0.0 closeout, no product fault, conditions in parity-after-16.md. The 13
       branches are cut again from it when 16.0.0 is on dev.
       2026-12-31: BF-368 and BF-369 are on official/dev as well. Fixes on local branches from dev,
-      in review; they follow the 16.0.0 tag (maintainer, 2026-12-31).
+      reviewed; they follow the 16.0.0 tag (maintainer, 2026-12-31).
