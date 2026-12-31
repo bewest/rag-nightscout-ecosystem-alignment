@@ -43,6 +43,15 @@ pages:
     sources: [releases/cgm-remote-monitor-15.0.9/colophon.md, releases/cgm-remote-monitor-15.0.9/colophon-data.json]
     source_commit: 59b35119
     render: tools/site/render_colophon.py
+  how-we-test-nightscout.html:
+    kind: living
+    sources:
+      - docs/00-overview/HOW-WE-TEST-NIGHTSCOUT.md
+      - docs/00-overview/how-we-test-nightscout-data.json
+      - conformance/client-corpus/corpus.yaml
+      - releases/cgm-remote-monitor-16.0.0/colophon-data.json
+    source_commit: ba3ec590f1
+    render: tools/site/render_how_we_test.py
   cgm-remote-monitor-16.0.0-write-compatibility.html:
     kind: living
     sources: [releases/cgm-remote-monitor-16.0.0/compat/headline.json, releases/cgm-remote-monitor-16.0.0/compat/groups.json, releases/cgm-remote-monitor-16.0.0/compat/heat.json, releases/cgm-remote-monitor-16.0.0/compat/families.json, releases/cgm-remote-monitor-16.0.0/compat/triage.json, releases/cgm-remote-monitor-16.0.0/compat/clients.json, releases/cgm-remote-monitor-16.0.0/compat/cells.json, releases/cgm-remote-monitor-16.0.0/compat/groups.yaml, releases/cgm-remote-monitor-16.0.0/compat/page.yaml, releases/cgm-remote-monitor-16.0.0/compat/reconsider.json]
