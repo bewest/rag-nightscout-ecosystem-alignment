@@ -1,6 +1,6 @@
 # cgm-remote-monitor 16.0.0: known issues and what to include
 
-*For maintainers and reviewers. Living document, 2026-12-27, on the candidate `official/dev` `31137ec29`. It sorts the
+*For maintainers and reviewers. Living document, 2026-12-31, on the candidate `official/dev` `fe371d314`. It sorts the
 open defects by whether they should hold the tag. The [register](../../docs/30-design/remedial/nightscout-backfix-register.md)
 holds the evidence for each `BF-` entry; the [path to the tag](path-to-tag.md) holds the state of the work.
 Private security items are not listed or counted here: they are item 3 of the path to the tag.*
@@ -15,45 +15,45 @@ Private security items are not listed or counted here: they are item 3 of the pa
 
 A change that alters when alarms sound, or how every site stores data, does not enter this late.
 
-**2026-12-28: one closeout branch.** `claude/rc16-closeout-20261228` ([#9044](https://github.com/nightscout/cgm-remote-monitor/pull/9044)) joins everything marked "built" in sections 1 and 2, #9031, #9036 and
-#9037 with their commits, and the fixes for BF-319, BF-320, BF-321 and BF-353. One module now reads every number a person types. State and tests: item 3k of the
-[path to the tag](path-to-tag.md). The nightscout-connect fixes for BF-348 and BF-324 are in [nightscout-connect #89](https://github.com/nightscout/nightscout-connect/pull/89).
+**2026-12-31: merged.** [#9044](https://github.com/nightscout/cgm-remote-monitor/pull/9044) (`fe371d314`) brought in everything marked "merged" in sections 1 and 2. State and tests: item 3k of the
+[path to the tag](path-to-tag.md). The fixes for BF-348, BF-324 and BF-358 are in [nightscout-connect #89](https://github.com/nightscout/nightscout-connect/pull/89), not merged.
 
 ## 1. Include in 16.0.0
 
 | Issue | What a person notices | New? | Fix |
 |---|---|---|---|
-| **BF-311, BF-312** Loop remote commands | One carbs or bolus command can be sent to the phone more than once; a command that arrived can be reported as failed, which invites a second one. Current Loop versions ignore the automatic repeat (read), but not a second command sent by hand | BF-311 yes | built, `claude/loop-single-send-20261227`; needs a check on a phone |
-| **Dependency advisories** (item 3d) | nothing; not reached as far as read | published since | built, `claude/rc16-dependencies-20261227` |
-| **BF-304, BF-306, BF-307, BF-275** | AndroidAPS 3.4 cannot read the answer to a refused live update; a mistyped setting is not named; a tool is missing from the image; some phone digits are refused | yes | built, `claude/rc16-small-fixes-20261227` |
-| **BF-308** profile editor | `0,85` is saved as 0 | no | built, same branch |
-| **BF-315** profile editor, absorption rate | `20,5` is saved as 205, so carbs on board read too low | no | built, same branch |
-| **BF-303** dose fields | `7,5` can become `75` | no | [#9037](https://github.com/nightscout/cgm-remote-monitor/pull/9037): merge `dev`, raise the page limit, CI, review, phone and Safari check |
-| **BF-298** low alarm at 39 | A reading of 39 (LOW) raises no low alarm | no | [#9031](https://github.com/nightscout/cgm-remote-monitor/pull/9031): CI and review |
-| **BF-321** | A treatment entered during a LOW is drawn at the last higher reading; an announcement can be graded too low | no | built, closeout branch: one character, the same family as BF-298 |
-| **BF-353** decimal comma elsewhere | In the report treatment editor, report targets, food editor and Careportal durations a decimal comma is misread; "1,5 hours" becomes 15 hours | no | built, closeout branch, with BF-303 |
-| **BF-366** decimal protein, fat or duration | One treatment typed with a decimal there stops AndroidAPS 3.4 from loading treatments from Nightscout | no | built, closeout branch: the Careportal and the report treatment editor round to whole grams and minutes |
-| **BF-266** OIDC fallback role | Only sites that turn on OIDC and set a fallback role: an administrator's role is accepted, everyone who can sign in then gets it, and nothing says so | yes | built, same branch: the site does not start with a fallback role that goes beyond reading. No released site depends on it yet |
-| **BF-320** Docker Compose database | Only for an operator who replaces their Compose file, or its `mongo` line, with the newer one, on data that began on MongoDB 4.4 (example files up to 15.0.7): the database does not start until it is prepared. The data is intact. Pulling Nightscout never changes the database, and Nightscout 16 runs on 4.4 as best effort | yes | built, closeout branch: text in the upgrade guide and a comment in `docker-compose.yml` |
-| **BF-276** DiaBLE | About 1 reading in 2,000 is refused | yes | built, same branch |
-| **BF-309** | Clearing a number in an app can leave the old one | yes | built, closeout branch: `null` in an update clears the number. Only AndroidAPS in development is known to send it, for food |
+| **BF-367** WebSocket library | Someone who can reach a site can keep the server busy, so readings and alarms stop meanwhile. The advisories are public since 2026-12-31 | no | **not built**: `ws` 8.23.4, one package. Item 3m of the path to the tag |
+| **BF-311, BF-312** Loop remote commands | One carbs or bolus command can be sent to the phone more than once; a command that arrived can be reported as failed, which invites a second one. Current Loop versions ignore the automatic repeat (read), but not a second command sent by hand | BF-311 yes | merged; needs a check on a phone |
+| **Dependency advisories** (item 3d) | nothing; not reached as far as read | published since | merged |
+| **BF-304, BF-306, BF-307, BF-275** | AndroidAPS 3.4 cannot read the answer to a refused live update; a mistyped setting is not named; a tool is missing from the image; some phone digits are refused | yes | merged |
+| **BF-308** profile editor | `0,85` is saved as 0 | no | merged |
+| **BF-315** profile editor, absorption rate | `20,5` is saved as 205, so carbs on board read too low | no | merged |
+| **BF-303** dose fields | `7,5` can become `75` | no | merged ([#9037](https://github.com/nightscout/cgm-remote-monitor/pull/9037)); phone keyboard and Safari check left |
+| **BF-298** low alarm at 39 | A reading of 39 (LOW) raises no low alarm | no | merged ([#9031](https://github.com/nightscout/cgm-remote-monitor/pull/9031)) |
+| **BF-321** | A treatment entered during a LOW is drawn at the last higher reading; an announcement can be graded too low | no | merged: one character, the same family as BF-298 |
+| **BF-353** decimal comma elsewhere | In the report treatment editor, report targets, food editor and Careportal durations a decimal comma is misread; "1,5 hours" becomes 15 hours | no | merged, with BF-303 |
+| **BF-366** decimal protein, fat or duration | One treatment typed with a decimal there stops AndroidAPS 3.4 from loading treatments from Nightscout | no | merged: the Careportal and the report treatment editor round to whole grams and minutes |
+| **BF-266** OIDC fallback role | Only sites that turn on OIDC and set a fallback role: an administrator's role is accepted, everyone who can sign in then gets it, and nothing says so | yes | merged: the site does not start with a fallback role that goes beyond reading. No released site depends on it yet |
+| **BF-320** Docker Compose database | Only for an operator who replaces their Compose file, or its `mongo` line, with the newer one, on data that began on MongoDB 4.4 (example files up to 15.0.7): the database does not start until it is prepared. The data is intact. Pulling Nightscout never changes the database, and Nightscout 16 runs on 4.4 as best effort | yes | merged: text in the upgrade guide and a comment in `docker-compose.yml` |
+| **BF-276** DiaBLE | About 1 reading in 2,000 is refused | yes | merged |
+| **BF-309** | Clearing a number in an app can leave the old one | yes | merged: `null` in an update clears the number. Only AndroidAPS in development is known to send it, for food |
 
 ## 2. Include if ready at the freeze
 
 | Issue | What a person notices | New? | Fix |
 |---|---|---|---|
-| **BF-314** (with BF-67, BF-86) alarm thresholds | A threshold that cannot be right weakens or removes an alarm, and nothing on screen says so | no | built, small fixes branch. **Notice only**: alarms behave as today. Using the default threshold instead is a later, announced change |
-| **BF-319** Pushover | When Pushover takes over 10 seconds to answer, acknowledging an alarm on the phone does not snooze Nightscout, and the phone rings again about every minute | yes | built, closeout branch: 30 seconds, as one number |
-| **BF-265** | A warning names a setting that is off | yes | built, small fixes branch |
-| **BF-318** Admin Tools translations | In eight languages, a question or description for a deletion names another collection | no | built, small fixes branch; needs native speakers, and Crowdin must get the same text or it returns ([#9035](https://github.com/nightscout/cgm-remote-monitor/issues/9035)) |
-| [#9036](https://github.com/nightscout/cgm-remote-monitor/pull/9036) | Hourly Stats averages lose their decimal in mmol/L | no | needs CI and review |
-| **CI image source** (item 3g) | nothing; fewer failed CI runs | n/a | built, `claude/ci-image-mirror-20261222` |
+| **BF-314** (with BF-67, BF-86) alarm thresholds | A threshold that cannot be right weakens or removes an alarm, and nothing on screen says so | no | merged. **Notice only**: alarms behave as today. Using the default threshold instead is a later, announced change |
+| **BF-319** Pushover | When Pushover takes over 10 seconds to answer, acknowledging an alarm on the phone does not snooze Nightscout, and the phone rings again about every minute | yes | merged: 30 seconds, as one number |
+| **BF-265** | A warning names a setting that is off | yes | merged |
+| **BF-318** Admin Tools translations | In eight languages, a question or description for a deletion names another collection | no | merged; needs native speakers, and Crowdin must get the same text or it returns ([#9035](https://github.com/nightscout/cgm-remote-monitor/issues/9035)) |
+| [#9036](https://github.com/nightscout/cgm-remote-monitor/pull/9036) | Hourly Stats averages lose their decimal in mmol/L | no | merged ([#9036](https://github.com/nightscout/cgm-remote-monitor/pull/9036)) |
+| **CI image source** (item 3g) | nothing; fewer failed CI runs | n/a | merged |
 
 ## 3. Follow in 16.0.x
 
 | Issue | What a person notices | New? | Why it can wait |
 |---|---|---|---|
-| **BF-348** Dexcom Share | When Dexcom ends a session early, a site that reads Dexcom Share gets no readings, so no low or high alarms, for up to a day; a restart brings them back | no | same on 15.0.9; since 15.0.8 it also covers sites with the older `BRIDGE_*` settings. Needs a nightscout-connect release. Built 2026-12-28, not pushed. Proposed: into 16.0.0 if released before the freeze, else the first 16.0.x. Not ruled |
+| **BF-348** Dexcom Share | When Dexcom ends a session early, a site that reads Dexcom Share gets no readings, so no low or high alarms, for up to a day; a restart brings them back | no | same on 15.0.9; since 15.0.8 it also covers sites with the older `BRIDGE_*` settings. Needs a nightscout-connect release. Built, in nightscout-connect #89, open. Proposed: into 16.0.0 if released before the freeze, else the first 16.0.x. Not ruled. 15.0.9 can still select the older bridge, which signs in again after a refused read (read); 16.0.0 has removed it |
 | **BF-324** following another site | A site that copies from another Nightscout site gets no glucose readings, so no low or high alarms, while the other site fails to answer for treatments, device status or profiles, and often for about half an hour after | no | same or worse on 15.0.9; built with BF-348, same release |
 | **BF-358** following a site that reads Glooko | A site that copies from a Nightscout site which reads Glooko gets no readings after a restart, so no low or high alarms from them, once it has run for about 8 hours (calculated). It does not recover by itself, and restarting does not help | no | same on 15.0.9; built with BF-348 and BF-324, same release |
 | **BF-323** following another site | A site that copies from another Nightscout site misses insulin and carbs entered late or with an earlier time, for good | no | same on 15.0.9; needs a nightscout-connect release |

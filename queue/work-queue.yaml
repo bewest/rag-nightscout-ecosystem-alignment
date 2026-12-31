@@ -29758,7 +29758,7 @@ items:
     branch: claude/rc16-small-fixes-20261227
     base: official/dev@8921ebaa2
     worktree: /mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227
-    state: in-flight-upstream
+    state: merged-upstream
     pr: [9044]
     ships_to_operators_today: false
     blast_radius: >
@@ -29771,15 +29771,14 @@ items:
       Widens one comparison at the boundary; nothing accepted today changes.
     register: [BF-276]
     gates:
-      - run: "git -C externals/cgm-remote-monitor-official grep -q \"must not differ by more than one second\" claude/rc16-small-fixes-20261227 -- lib/server/clinical-fields.js"
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor fe371d314 official/dev
         kind: static
-        describe: >
-          The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
+        describe: "the merge of #9044 is on official/dev"
     blocks_on: []
     evidence:
       - releases/cgm-remote-monitor-16.0.0/client-impact-8921ebaa2.md
     notes: >
-      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+      2026-12-31: merged to dev with #9044 (merge fe371d314, tree equal to the tested head af8de2d85); not released.
 
       2026-12-27: built as 24b0a12a1 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and
       CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34).
@@ -29793,7 +29792,7 @@ items:
     branch: claude/rc16-small-fixes-20261227
     base: official/dev@8921ebaa2
     worktree: /mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227
-    state: in-flight-upstream
+    state: merged-upstream
     pr: [9044]
     ships_to_operators_today: false
     blast_radius: >
@@ -29806,15 +29805,14 @@ items:
       Message text on an existing 200/400 reply; no status or body shape change.
     register: [BF-265]
     gates:
-      - run: "git -C externals/cgm-remote-monitor-official grep -q \"r.rule === 'clinical-field'\" claude/rc16-small-fixes-20261227 -- lib/api/treatments/index.js"
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor fe371d314 official/dev
         kind: static
-        describe: >
-          The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
+        describe: "the merge of #9044 is on official/dev"
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
-      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+      2026-12-31: merged to dev with #9044 (merge fe371d314, tree equal to the tested head af8de2d85); not released.
 
       2026-12-27: built as fbe6ff3a4 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and
       CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34).
@@ -29828,7 +29826,7 @@ items:
     branch: claude/rc16-small-fixes-20261227
     base: official/dev@8921ebaa2
     worktree: /mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227
-    state: in-flight-upstream
+    state: merged-upstream
     pr: [9044]
     ships_to_operators_today: false
     blast_radius: >
@@ -29841,15 +29839,14 @@ items:
       Start-time refusal or warning on an optional setting that ships for the first time in 16.0.0.
     register: [BF-266]
     gates:
-      - run: "git -C externals/cgm-remote-monitor-official grep -q \"readsOnly\" claude/rc16-small-fixes-20261227 -- lib/human-session/provision.js"
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor fe371d314 official/dev
         kind: static
-        describe: >
-          The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
+        describe: "the merge of #9044 is on official/dev"
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
-      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+      2026-12-31: merged to dev with #9044 (merge fe371d314, tree equal to the tested head af8de2d85); not released.
 
       2026-12-27: built as 066f9a427 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and
       CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34).
@@ -30232,7 +30229,7 @@ items:
     branch: fix/low-alarm-at-39
     base: official/dev@813db2c64
     worktree: externals/cgm-remote-monitor-official
-    state: in-flight-upstream
+    state: merged-upstream
     pr: [9031, 9044]
     ships_to_operators_today: true
     blast_radius: >
@@ -30246,14 +30243,15 @@ items:
       Restores an alarm for a valid reading; no setting changes.
     register: [BF-298]
     gates:
-      - no-gate: >
-          The fix is on a contributor's fork and carries its own tests, which fail on 813db2c64 and pass with the fix. No alignment runner covers a fork branch; when it merges, gate on official/dev ancestry of the merge.
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor fe371d314 official/dev
+        kind: static
+        describe: "the merge of #9044 is on official/dev"
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
       - releases/cgm-remote-monitor-16.0.0/path-to-tag.md
     notes: >
-      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+      2026-12-31: merged to dev with #9044 (merge fe371d314, tree equal to the tested head af8de2d85); not released.
 
       2026-12-25: filed from #9031 (head e956acda5), reproduced at module level on 813db2c64 and v15.0.9. Merges cleanly with #9032, #9036 and #9027 (c2a35ae36 and the local e5a8ebd2d). Admission to the 16.0.0 freeze is the maintainer's call; decide before RT-16-LIVE-ALARMS runs.
 
@@ -30390,7 +30388,7 @@ items:
     branch: claude/rc16-closeout-20261228
     base: official/dev@31137ec29
     worktree: externals/cgm-remote-monitor-official
-    state: in-flight-upstream
+    state: merged-upstream
     pr: [9037, 9044]
     ships_to_operators_today: true
     blast_radius: >
@@ -30404,14 +30402,15 @@ items:
       Reads input that was misread; no setting changes.
     register: [BF-303, BF-308, BF-353, BF-366]
     gates:
-      - no-gate: >
-          The fix is on a contributor's fork and carries its own browser tests. No alignment runner covers a fork branch; when it merges, gate on official/dev ancestry of the merge.
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor fe371d314 official/dev
+        kind: static
+        describe: "the merge of #9044 is on official/dev"
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
       - releases/cgm-remote-monitor-16.0.0/path-to-tag.md
     notes: >
-      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open. BF-353 completed in 65b75a6c5; BF-366 fixed in 54db3a821; CI passed 2026-12-31.
+      2026-12-31: merged to dev with #9044 (merge fe371d314, tree equal to the tested head af8de2d85); not released.
 
       2026-12-26, later: #9037 merged onto 31137ec29 passes its browser tests on three engines but fails the page size test (429,873 bytes against 429,700), so it needs dev merged in and the limit moved. It does not cover the profile editor (BF-308), which has no fix yet.
 
@@ -30424,7 +30423,7 @@ items:
     branch: claude/rc16-small-fixes-20261227
     base: official/dev@31137ec29
     worktree: /mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227
-    state: in-flight-upstream
+    state: merged-upstream
     pr: [9044]
     ships_to_operators_today: false
     blast_radius: >
@@ -30438,15 +30437,14 @@ items:
       Corrects behaviour that is only on dev.
     register: [BF-304]
     gates:
-      - run: "git -C externals/cgm-remote-monitor-official grep -q \"function refusedReply\" claude/rc16-small-fixes-20261227 -- lib/server/socket-write-handlers.js"
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor fe371d314 official/dev
         kind: static
-        describe: >
-          The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
+        describe: "the merge of #9044 is on official/dev"
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
-      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+      2026-12-31: merged to dev with #9044 (merge fe371d314, tree equal to the tested head af8de2d85); not released.
 
       2026-12-27: built as 09b92b161 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and
       CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34).
@@ -30496,7 +30494,7 @@ items:
     branch: claude/rc16-small-fixes-20261227
     base: official/dev@31137ec29
     worktree: /mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227
-    state: in-flight-upstream
+    state: merged-upstream
     pr: [9044]
     ships_to_operators_today: false
     blast_radius: >
@@ -30510,15 +30508,14 @@ items:
       Corrects behaviour that is only on dev.
     register: [BF-306, BF-307]
     gates:
-      - run: "git -C externals/cgm-remote-monitor-official grep -q \"identifier-duplicates\" claude/rc16-small-fixes-20261227 -- Dockerfile"
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor fe371d314 official/dev
         kind: static
-        describe: >
-          The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
+        describe: "the merge of #9044 is on official/dev"
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
-      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+      2026-12-31: merged to dev with #9044 (merge fe371d314, tree equal to the tested head af8de2d85); not released.
 
       2026-12-27: built as 7c37ef377 and 6233df6b9 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and
       CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34).
@@ -30532,7 +30529,7 @@ items:
     branch: claude/rc16-closeout-20261228
     base: official/dev@31137ec29
     worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/rc16-closeout-20261228
-    state: in-flight-upstream
+    state: merged-upstream
     pr: [9044]
     ships_to_operators_today: false
     blast_radius: >
@@ -30546,15 +30543,14 @@ items:
       Restores what 15.0.9 does.
     register: [BF-309]
     gates:
-      - run: "git -C externals/cgm-remote-monitor-official grep -q 'An update removes a field sent as null' claude/rc16-closeout-20261228 -- lib/server/clinical-fields.js"
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor fe371d314 official/dev
         kind: static
-        describe: >
-          The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
+        describe: "the merge of #9044 is on official/dev"
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
-      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+      2026-12-31: merged to dev with #9044 (merge fe371d314, tree equal to the tested head af8de2d85); not released.
 
       2026-12-27: filed from the AndroidAPS review. Deferred to after 16.0.0 by the maintainer the same day.
       Named in the 16.0.0 release notes. A branch stacked on the small fixes branch is being prepared.
@@ -30606,7 +30602,7 @@ items:
     branch: claude/loop-single-send-20261227
     base: official/dev@31137ec29
     worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/loop-single-send-20261227
-    state: in-flight-upstream
+    state: merged-upstream
     pr: [9044]
     ships_to_operators_today: false
     blast_radius: >
@@ -30621,20 +30617,14 @@ items:
       Removes a resend that is only on dev.
     register: [BF-311]
     gates:
-      - run: >
-          git -C externals/cgm-remote-monitor-official grep -q "connectionRetryLimit: 0"
-          claude/loop-single-send-20261227 -- lib/server/loop.js
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor fe371d314 official/dev
         kind: static
-        describe: >
-          the branch turns the push library's resend off. A presence check only; the behaviour is tested by
-          tests/loop-single-send.test.js on the branch.
-      - no-gate: >
-          Live send, cancel and lost-connection checks on a phone (path-to-tag item 6) need a person and a device.
+        describe: "the merge of #9044 is on official/dev"
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
-      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+      2026-12-31: merged to dev with #9044 (merge fe371d314, tree equal to the tested head af8de2d85); not released.
 
       2026-12-27: filed from the Loop single-send lane. Full suite on 9e0cbd9c7: 9985 passing, 1138 pending,
       0 failing (MongoDB 8.0.34); 19 of its 22 new tests fail on 31137ec29. Only on dev. Same commit as BFQ-312.
@@ -30647,7 +30637,7 @@ items:
     branch: claude/loop-single-send-20261227
     base: official/dev@31137ec29
     worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/loop-single-send-20261227
-    state: in-flight-upstream
+    state: merged-upstream
     pr: [9044]
     ships_to_operators_today: true
     blast_radius: >
@@ -30662,20 +30652,14 @@ items:
       Corrects a reply that is also in 15.0.9.
     register: [BF-312]
     gates:
-      - run: >
-          git -C externals/cgm-remote-monitor-official grep -q "not known whether"
-          claude/loop-single-send-20261227 -- lib/api2/loop-notification-errors.js
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor fe371d314 official/dev
         kind: static
-        describe: >
-          the branch has the reply for a command whose arrival is not known. A presence check only; the behaviour is tested by
-          tests/loop-single-send.test.js on the branch.
-      - no-gate: >
-          Live send, cancel and lost-connection checks on a phone (path-to-tag item 6) need a person and a device.
+        describe: "the merge of #9044 is on official/dev"
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
-      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+      2026-12-31: merged to dev with #9044 (merge fe371d314, tree equal to the tested head af8de2d85); not released.
 
       2026-12-27: filed from the Loop single-send lane. Full suite on 9e0cbd9c7: 9985 passing, 1138 pending,
       0 failing (MongoDB 8.0.34); 19 of its 22 new tests fail on 31137ec29. Also in 15.0.9. Same commit as BFQ-311.
@@ -30718,7 +30702,7 @@ items:
     branch: claude/rc16-small-fixes-20261227
     base: official/dev@31137ec29
     worktree: /mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227
-    state: in-flight-upstream
+    state: merged-upstream
     pr: [9044]
     ships_to_operators_today: true
     blast_radius: >
@@ -30733,15 +30717,14 @@ items:
       Corrects behaviour that is also in 15.0.9.
     register: [BF-314]
     gates:
-      - run: "git -C externals/cgm-remote-monitor-official grep -q \"Check your glucose alarm thresholds\" claude/rc16-small-fixes-20261227 -- lib/server/threshold-notice.js"
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor fe371d314 official/dev
         kind: static
-        describe: >
-          The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
+        describe: "the merge of #9044 is on official/dev"
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
-      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+      2026-12-31: merged to dev with #9044 (merge fe371d314, tree equal to the tested head af8de2d85); not released.
 
       2026-12-27: built as bcf9e5f13 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and
       CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34).
@@ -30759,7 +30742,7 @@ items:
     branch: claude/post16-absorption-comma-20261227
     base: official/dev@31137ec29
     worktree: /mnt/data/nightscout-workspace/worktrees/post16-absorption-comma-20261227
-    state: in-flight-upstream
+    state: merged-upstream
     pr: [9044]
     ships_to_operators_today: true
     blast_radius: >
@@ -30773,15 +30756,14 @@ items:
       Corrects a field that is also wrong in 15.0.9.
     register: [BF-315]
     gates:
-      - run: "git -C externals/cgm-remote-monitor-official grep -q \"rate may be empty\" claude/post16-absorption-comma-20261227 -- lib/profile/profileeditor.js"
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor fe371d314 official/dev
         kind: static
-        describe: >
-          The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
+        describe: "the merge of #9044 is on official/dev"
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
-      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+      2026-12-31: merged to dev with #9044 (merge fe371d314, tree equal to the tested head af8de2d85); not released.
 
       2026-12-27: built as b2d9861b4 on the small fixes branch 77cda63eb, which it needs. Approved to hold until the tag;
       recommended for 16.0.0 with BF-308, not ruled. Joined in scratch with the four 16.0.0 branches (small fixes, dependencies, Loop single send, CI mirror), the BF-309 branch and
@@ -30853,7 +30835,7 @@ items:
     branch: claude/rc16-small-fixes-20261227
     base: official/dev@31137ec29
     worktree: /mnt/data/nightscout-workspace/worktrees/rc16-small-fixes-20261227
-    state: in-flight-upstream
+    state: merged-upstream
     pr: [9044]
     ships_to_operators_today: true
     blast_radius: >
@@ -30867,15 +30849,14 @@ items:
       Text only.
     register: [BF-318]
     gates:
-      - run: "git -C externals/cgm-remote-monitor-official grep -q \"BF-318\" claude/rc16-small-fixes-20261227 -- tests/admin-deletion-translations.test.js"
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor fe371d314 official/dev
         kind: static
-        describe: >
-          The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
+        describe: "the merge of #9044 is on official/dev"
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
-      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+      2026-12-31: merged to dev with #9044 (merge fe371d314, tree equal to the tested head af8de2d85); not released.
 
       2026-12-27: built as 901b53009 on claude/rc16-small-fixes-20261227, not pushed. That branch at bcf9e5f13 joined with the dependency, Loop and
       CI image branches: full suite 10037 passing, 1138 pending, 0 failing (MongoDB 8.0.34).
@@ -31004,6 +30985,36 @@ items:
       2026-12-28: filed from the multitenant vcpool lane, simulation run again on 0.1.0 and 0.1.1. Needs a nightscout-connect release; proposed for 0.1.2 with the small form of BFQ-324, not ruled.
       2026-12-28: built as 17bd3aa13, not pushed; two independent reviews, nothing holds it. After nightscout-connect #88: pull request, release 0.1.2, then the pin in cgm-remote-monitor.
 
+  - id: BFQ-367
+    title: "BF-367 - the WebSocket library lets a visitor keep the server busy; public advisories, fixed in ws 8.23.4"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: null
+    base: official/dev@fe371d314
+    worktree: null
+    state: not-started
+    pr: []
+    ships_to_operators_today: true
+    blast_radius: >
+      package-lock.json (one package, ws 8.23.2 to 8.23.4) and its floor in tests/dependency-overrides.test.js.
+    review: >
+      SECURITY. Maintainer.
+    operator_visible: >
+      Nightscout includes a fixed version of the library that carries live updates. Before it, someone who can reach a site could slow it down or stop it answering.
+    semver: patch
+    semver_reason: >
+      A dependency fix; no setting changes.
+    register: [BF-367]
+    gates:
+      - no-gate: >
+          No branch yet. When it merges, gate on official/dev's lockfile holding ws 8.23.4 or later.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+      - releases/cgm-remote-monitor-16.0.0/path-to-tag.md
+    notes: >
+      2026-12-31: filed from npm audit on fe371d314. In a scratch lockfile npm update ws changes only that package; no test was run on it. Recommended for 16.0.0 before the freeze, not ruled.
+
   - id: BFQ-354
     title: "BF-354 - a treatment sent again with its _id and a new identifier is stored twice"
     parcel: register-open
@@ -31129,7 +31140,7 @@ items:
     branch: claude/rc16-closeout-20261228
     base: official/dev@31137ec29
     worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/rc16-closeout-20261228
-    state: in-flight-upstream
+    state: merged-upstream
     pr: [9044]
     ships_to_operators_today: false
     blast_radius: >
@@ -31143,15 +31154,14 @@ items:
       A defect fix; no setting changes.
     register: [BF-320]
     gates:
-      - run: "git -C externals/cgm-remote-monitor-official grep -q 'Compose database: check before moving to MongoDB 6' claude/rc16-closeout-20261228 -- docs/upgrade-to-v16.md"
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor fe371d314 official/dev
         kind: static
-        describe: >
-          The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
+        describe: "the merge of #9044 is on official/dev"
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
-      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+      2026-12-31: merged to dev with #9044 (merge fe371d314, tree equal to the tested head af8de2d85); not released.
 
       2026-12-27: filed from the image and upgrade rehearsal. Recommended for 16.0.0, not ruled.
       2026-12-28: built on claude/rc16-closeout-20261228, not pushed, at the request of the maintainer for one closeout pull request.
@@ -31163,7 +31173,7 @@ items:
     branch: claude/rc16-closeout-20261228
     base: official/dev@31137ec29
     worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/rc16-closeout-20261228
-    state: in-flight-upstream
+    state: merged-upstream
     pr: [9044]
     ships_to_operators_today: true
     blast_radius: >
@@ -31177,15 +31187,14 @@ items:
       A defect fix; no setting changes.
     register: [BF-321]
     gates:
-      - run: "git -C externals/cgm-remote-monitor-official grep -q 'mgdl >= 39 ||' claude/rc16-closeout-20261228 -- lib/data/treatmenttocurve.js"
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor fe371d314 official/dev
         kind: static
-        describe: >
-          The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
+        describe: "the merge of #9044 is on official/dev"
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
-      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+      2026-12-31: merged to dev with #9044 (merge fe371d314, tree equal to the tested head af8de2d85); not released.
 
       2026-12-27: filed from the independent review of the release branches.
       2026-12-28: built on claude/rc16-closeout-20261228, not pushed, at the request of the maintainer for one closeout pull request.
@@ -31197,7 +31206,7 @@ items:
     branch: claude/rc16-closeout-20261228
     base: official/dev@31137ec29
     worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/rc16-closeout-20261228
-    state: in-flight-upstream
+    state: merged-upstream
     pr: [9044]
     ships_to_operators_today: false
     blast_radius: >
@@ -31211,15 +31220,14 @@ items:
       A defect fix; no setting changes.
     register: [BF-319]
     gates:
-      - run: "git -C externals/cgm-remote-monitor-official grep -q 'REQUEST_TIMEOUT_MS = 30000' claude/rc16-closeout-20261228 -- lib/server/pushover-client.js"
+      - run: git -C externals/cgm-remote-monitor-official merge-base --is-ancestor fe371d314 official/dev
         kind: static
-        describe: >
-          The fix is on the branch. A presence check only; the branch's own tests check the behaviour.
+        describe: "the merge of #9044 is on official/dev"
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
     notes: >
-      2026-12-29: in #9044 (closeout branch, 9c5dc2630), open.
+      2026-12-31: merged to dev with #9044 (merge fe371d314, tree equal to the tested head af8de2d85); not released.
 
       2026-12-27: filed from the multitenant push review; compared with 15.0.9 at module level, new since 15.0.9. Recommended for 16.0.0 as a one-number change, not ruled.
       2026-12-28: built on claude/rc16-closeout-20261228, not pushed, at the request of the maintainer for one closeout pull request.

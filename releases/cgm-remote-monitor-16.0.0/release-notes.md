@@ -1,8 +1,8 @@
 # Nightscout 16.0.0 - release notes (DRAFT)
 
-**Draft for maintainer review, 2026-12-18; updated 2026-12-26.** `dev` is at `31137ec29`;
+**Draft for maintainer review, 2026-12-18; updated 2026-12-31.** `dev` is at `fe371d314` (2026-12-31);
 the commit to be tagged is not yet fixed. The published release is **v15.0.9**.
-The security fixes, including the last crash and security fixes ([#9027](https://github.com/nightscout/cgm-remote-monitor/pull/9027)), are merged on `dev`. Final acceptance and staging review remain open.
+The security fixes, including the last crash and security fixes ([#9027](https://github.com/nightscout/cgm-remote-monitor/pull/9027)), and the closeout fixes ([#9044](https://github.com/nightscout/cgm-remote-monitor/pull/9044)) are merged on `dev`. Final acceptance and staging review remain open.
 [Candidate and what merged into it](contents.md#candidate)
 
 Nightscout 16 modernizes both the backend and frontend: shared storage and write
@@ -98,13 +98,17 @@ source cannot sign in or is set up wrongly:
   alarms.** While the original site has trouble sending treatments, device
   status or profiles, the copy can stop receiving glucose readings too, and then
   it cannot warn about a low or a high. Readings can take half an hour or more to
-  return after the original site recovers. Version 15.0.9 does the same. An open
+  return after the original site recovers. If the original site reads Glooko,
+  readings can also stop when the copy restarts, including the restart for this
+  upgrade, once it has run for about 8 hours or longer. They do not come back by themselves, and another restart does not help:
+  use the original site instead. Version 15.0.9 does the same. An open
   Nightscout page warns about old data by default; Pushover and IFTTT do so only
   if you set `TIMEAGO_ENABLE_ALERTS=true`. A copy that has not received any
   readings gives no such warning. Keep alarms on at the original site or in your
   glucose app.
 - **Dexcom Share:** if Dexcom ends Nightscout's session early, readings can stop
-  for up to a day. Version 15.0.9 does the same. If readings stop while your
+  for up to a day, so Nightscout cannot warn about a low or a high. This includes
+  sites that still use the old `BRIDGE_*` settings. Version 15.0.9 does the same. If readings stop while your
   Dexcom app still shows them, restart Nightscout, and keep the alarms on in your
   Dexcom app.
 
@@ -128,10 +132,11 @@ and keep another way to see glucose and get alarms meanwhile.
 ### Numbers typed with a comma
 
 `7,5` and `7.5` now both mean 7.5 wherever you type insulin, carbs, glucose, a
-target, a profile value or a food, whatever your browser's language. Earlier
+target or a profile value, whatever your browser's language. Earlier
 versions could read `7,5` as 75 or 7 on some pages, and "1,5 hours" as 15 hours.
 Text that could mean two numbers, such as `1,000`, is not saved, and a message
-names the field. **If you type decimals with a comma, check your profile once:**
+names the field. For a long duration type `1440 min`, not `1,440 min`. Check the
+numbers in the confirmation before you confirm. **If you type decimals with a comma, check your profile once:**
 basal rates, ratios, targets and the carbs absorption rate may have been saved
 wrong by an earlier version. If something looks wrong, talk to your care team
 before you change it. Past treatments saved with a wrong amount are not corrected
@@ -141,15 +146,30 @@ smaller than you gave.
 Protein and fat are now saved in whole grams, and durations in whole minutes, when
 you type them in the Careportal or the treatment editor in reports. AndroidAPS 3.4
 cannot load treatments with decimals there. Insulin and carbs keep their decimals.
+As before, the food editor drops the decimals of carbs, fat, protein and energy
+(7,5 g is saved as 7 g), and the bolus calculator counts carbs you type in whole
+grams.
 
 ### Some alarms and displayed values change
 
 A reading of 39 mg/dL (2.2 mmol/L), shown as LOW, now raises the low alarm.
-Earlier versions skipped it. When the server starts, an admin notice names each
-glucose alarm threshold that cannot be right.
+Earlier versions skipped it. With the usual thresholds this is the urgent low
+alarm. A treatment entered beside such a reading is now drawn at it.
 
-Each Loop remote command is now sent to the phone once. If Nightscout says it is
-not known whether a command arrived, check Loop before you send it again.
+**Check your alarm thresholds after upgrading.** When the server starts, an admin
+notice and the server log name each of `BG_LOW`, `BG_TARGET_BOTTOM`,
+`BG_TARGET_TOP` and `BG_HIGH` that cannot be right: not a number, out of range or
+out of order. Such a value can weaken or remove an alarm. The notice does not
+change the thresholds in use: sign in as an admin, read it, correct the setting and
+restart. Until then, rely on the alarms of your other devices.
+
+Nightscout now waits at most 30 seconds for Pushover to answer. If no answer
+arrives in that time, acknowledging the alarm on your phone may not snooze it in
+Nightscout, and it may be sent again.
+
+Each Loop remote command is sent to the phone once. Nightscout now says whether a
+command was refused, was not sent, or may still arrive. If it says it is not known
+whether Loop received the command, check Loop before you send it again.
 
 A page showing `---` can now present device and other non-glucose alarms.
 For sites with `PUMP_ENABLE_ALERTS`, pump alarms use Loop's reported severity
@@ -198,6 +218,7 @@ on board. What each setting does and does not restore is in
 
 `WRITE_IDENTIFIER_INDEX=try` attempts a unique identifier index at startup;
 existing duplicate identifiers are reported as counts, not automatically deleted.
+`node tools/identifier-duplicates.js report` lists them; the Docker image includes it.
 **Setting `off` does not remove an existing index.** `drop` removes it.
 Back up first and rehearse rollback on a disposable deployment.
 
@@ -248,7 +269,7 @@ site; there is no setting to turn it off.
 - A `date` or `mills` that is not a number of milliseconds (API v3 still
   converts the date formats it documents), or a profile `startDate` that is not
   a readable date.
-- A glucose entry whose `dateString` and `date` are one second or more apart.
+- A glucose entry whose `dateString` and `date` are more than one second apart.
 - A treatment or a device status with an empty or `null` `created_at`, sent
   through any API (v1, v3 or a live connection). Before, Nightscout stamped it
   with the current time; a record with no `created_at` at all still gets the
@@ -289,16 +310,19 @@ already turned a treatment `carbs` of `"15"` into 15. What is new in 16.0.0:
 - An empty value, `false` or `null` in a number field is left out instead of
   being stored, through API v1, v3 and the socket (API v1 treatments already did this for
   `insulin`). In an update (API v3 `PATCH` or the socket's `dbUpdate`), `null` removes the number,
-  and an empty value or `false` leaves it as it is.
+  and an empty value or `false` leaves it as it is. A `null` for `date`, `mills` or
+  `utcOffset` is ignored, and `PATCH` stores a cleared `duration` as 0.
 - Times are stored in UTC through API v1, v3 and the socket, with the offset kept in
   `utcOffset`, so local times still display correctly. The moment in time does
   not change. A `utcOffset` worked out by Nightscout is now `0`, not `-0`.
 - The API documentation now lists `sgv` (the glucose value) as a number.
+- In stored text, a `<![CDATA[` section is read up to its first `>`, and text after
+  more than 1,000 unclosed HTML elements is dropped. Ordinary notes do not change.
 
 The rule applies to records sent to Nightscout over its APIs and live
-connections. Data written by Nightscout's own built-in connectors running inside
-it (the nightscout-connect plugin, the Share bridge and the MiniMed Connect
-plugin) is not checked (BF-274).
+connections. Data written by the built-in connector running inside it (the
+nightscout-connect plugin, which also reads Dexcom Share and MiniMed CareLink) is
+not checked (BF-274).
 
 **Who is affected.** The maintainers checked the
 [survey of what current open-source Nightscout apps send](../../conformance/client-corpus/README.md)
@@ -325,7 +349,7 @@ site through the API, for example a time with no offset, a number in `created_at
 an empty `created_at`, or a value such as `6,8` in a glucose field. This matters
 for any tool that reads an old site and re-sends its records over the API, including the
 nightscout-connect `nightscout` source when it runs as a separate program. The same source running inside
-Nightscout (as a plugin, like the bundled Share bridge and MiniMed Connect plugin) is not refused. A refused record in a
+Nightscout (as a plugin) is not refused. A refused record in a
 mixed batch can be dropped without an error showing in the app. To move a whole
 site, restore a database dump (`mongodump` and `mongorestore`) instead of
 sending the records through the API; that route does not apply this rule. If you
@@ -470,6 +494,8 @@ use defaults** returns to the site's settings. `SHOW_SECONDS` remains optional.
   no longer shows the glucose unit twice before the first delta.
 - Distribution and Daily Stats start with bar charts. Each report remembers
   its own Bar or Pie choice and prints the selected style.
+- Hourly Stats keeps the decimal of each hour's average on mmol/L sites. Before,
+  3.9 could show as 3.
 - Hourly Stats shows **Hourly basal adjustments (U)** from historical profiles
   and temporary basals. You can open it first. The report distinguishes
   unavailable history from zero adjustment. Day to Day uses the same totals
@@ -491,6 +517,11 @@ use defaults** returns to the site's settings. `SHOW_SECONDS` remains optional.
   the reports show only; insulin on board and the Bolus Wizard are unchanged.
   Totals for those days will differ from 15.0.9: the new figure is the
   corrected one.
+
+**Admin Tools in eight languages.** In Bulgarian, Chinese (Simplified), Dutch,
+French, Hebrew, Italian, Portuguese (Brazil) and Spanish, some deletion texts named
+the wrong data, so a confirmation could ask about device status and delete
+treatments. The texts now name what the task deletes.
 
 ### Optional sign-in through an identity provider (OIDC), beta
 
@@ -516,8 +547,8 @@ with your API secret.
 **Use `OIDC_FALLBACK_ROLES` with care.** It gives its roles to everyone the
 provider signs in who is not on your list. If anyone can open an account at your
 provider, that is anyone. Leave it unset and list people by name, or give it a
-read-only role: the site does not start if a fallback role allows more than
-reading (BF-266, on the small fixes branch, not merged yet). The provider's
+read-only role such as `readable`: the site does not start if a fallback role
+allows more than reading, and acknowledging alarms counts as more. The provider's
 verification of an email address is trusted when you list people by email.
 
 ## Notes for people running sites and writing apps
@@ -529,7 +560,12 @@ A successful HTTP batch response does not prove every item was stored.
 
 `WRITE_VALIDATION` defaults to `off`; `log` and `reject` are optional.
 **Most uploaders lose a refused record without showing an error.**
-An unrecognized validation mode reads as `off`. Socket refusal/failure slots
+An unrecognized validation mode runs as `off`, and the server log says so. A
+mistyped value in another `WRITE_*` setting makes the site answer every page and
+upload with an error until you correct it, so no readings arrive meanwhile; the
+log and the error page name the setting. Settings that take only `on`, `off`,
+`true` or `false` ignore anything else, such as `yes`, and the log now names them.
+Socket refusal/failure slots
 under `reject` are experimental; test uploader retries before enabling rejection.
 Unset `WRITE_IDENTIFIER` is not identical to explicit `lenient`; `strict` is
 opt-in. API v3 refuses a client body `_id` with 400.
@@ -540,7 +576,12 @@ reports the settings permission by the same rule. A follower that refreshes
 settings with an ordinary read token stops receiving them. Give settings admin
 only to clients trusted with every settings record;
 `API3_SETTINGS_STRICT_READ_ENABLED=false` restores the previous reads for the
-whole site while you change tokens. `/api/v3/status` now lists permissions
+whole site while you change tokens. **Two setups made by hand need a change:**
+an AAPSClient with a read-only token must be paired again from the main phone, and
+the role of an AndroidAPS main phone needs `api:settings:admin`. Without it, its
+uploads wait whenever its live connection is down, and stop if that connection is
+turned off in the app. The upgrade guide has the
+details. `/api/v3/status` now lists permissions
 granted for one collection, for example `{"entries":"r","treatments":"cr"}`.
 
 An expired token still gets HTTP 401, but renewing it no longer records a
@@ -588,8 +629,10 @@ against `dev` before the merge; in the write matrix the series changed 2 of
 For app authors, the clinical-field rule in detail: a refused item on an API v1
 batch gets the existing refused slot (`refused: { status: 400, message, rules }`
 with rule `clinical-field`); the whole request answers 400 only when every item
-is refused. API v3 answers 400 for the record. A live-connection `dbAdd` or
-`dbUpdate` answers the refused slot in its callback. An entry `date` with a
+is refused. API v3 answers 400 for the record. On a live connection, `dbAdd`
+answers a list with one object per item; a refused `dbUpdate`, `dbUpdateUnset` or
+`dbRemove` answers one object,
+`{ result: 'Refused', refused: { status, message, rules } }`. An entry `date` with a
 fraction of a millisecond is stored as sent and accepted as an API v3 search
 bound. A client-sent `utcOffset` is kept on API v3 and the socket; on API v1 it
 is derived from the record's time text, as in 15.0.9, and a derived offset is
@@ -622,8 +665,7 @@ Every installation, single sites included, now installs the libraries the new
 features need: `pg` and `pg-copy-streams` (PostgreSQL), `@prometheus-io/client`
 (metrics), `openid-client` and `jose` (OIDC sign-in); `csv-parse` moves from the
 development to the runtime dependencies. With what these libraries bring in, 22 packages are added to the
-install (about 9 MB); none changes the version of a package already installed, and `npm audit --omit=dev` reports
-no known vulnerabilities. A source install gets them from
+install (about 9 MB); none changes the version of a package already installed. A source install gets them from
 `npm ci` as usual; the Docker image already contains them. `nightscout help` lists new commands for multitenant operators: `admin`,
 `legacy-catchup`, `load`, `compare` and `migrate` (PostgreSQL only), and
 `healthcheck` accepts `--endpoint` and `--socket` (not yet listed in `nightscout help`). On a single site
@@ -666,20 +708,16 @@ the live-connection sign-in of the multitenant roles; none affects single sites.
 
 **Other open items found in the release candidate review (2026-12-18).** None is in
 15.0.9. For single sites: records older sites stored may be refused when copied
-through the API (BF-264), and a few low hardening items with OIDC on (BF-267).
-BF-265 and BF-266 are fixed on the small fixes branch, not merged yet. For multitenant roles only: the admin and internal
+through the API (BF-264), and a few low hardening items with OIDC on (BF-267). For multitenant roles only: the admin and internal
 listeners have no sign-in of their own (BF-268, BF-269); database safeguards for
 some background roles and device-status partitions are missing (BF-270);
 API-secret fingerprints stored in the database can be guessed offline by anyone
 who obtains a backup (BF-271); `TRUST_PROXY=true` is accepted (BF-272); minor
 hardening notes (BF-273). From the check of client apps' source code (see
 [consumer compatibility](../../docs/40-migration/consumer-compatibility.md)): xDrip+ treatments from phones whose
-language writes Persian or Arabic digits are accepted (BF-275, #9017). Bengali, Devanagari and Burmese digits are
-refused, so if a phone writes them, its insulin and carbs would be missing on Nightscout and insulin and carbs on
-board would read low; whether Android writes them there is not known.
+language writes other digits, such as Persian, Arabic, Bengali, Devanagari or Burmese, are accepted (BF-275).
 Set `V1_LOCALIZED_TIMESTAMP_DIGITS=false` to require ASCII digits on those writes.
-About 1 DiaBLE reading in 2,000 is refused at a time-rounding boundary
-(BF-276); records stored by the connector running inside Nightscout are not normalised the way API writes are
+Records stored by the connector running inside Nightscout are not normalised the way API writes are
 (BF-274).
 
 The [backfix register](../../docs/30-design/remedial/nightscout-backfix-register.md) records outstanding defects. Draft proposals

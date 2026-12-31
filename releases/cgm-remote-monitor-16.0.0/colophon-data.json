@@ -1,5 +1,5 @@
 {
-  "measured": "2026-11-01 (November write matrix); 2026-12-18 (series sizes, release-train size, corpus coverage)",
+  "measured": "2026-11-01 (November write matrix); 2026-12-18 (series sizes, release-train size, corpus); 2026-12-31 (candidate sizes, corpus coverage of the write rule, gate states)",
   "train": {
     "source": "docs/30-design/remedial/rc-16.0.0-integration-record.md R25-R29 (reproduced, npm test, MongoDB 8.0.34, Node 24.24.0)",
     "runs": [
@@ -389,7 +389,7 @@
     ]
   },
   "readiness": {
-    "as_of": "2026-12-18",
+    "as_of": "2026-12-31",
     "source": "releases/cgm-remote-monitor-16.0.0/path-to-tag.md",
     "gates": [
       {
@@ -400,17 +400,22 @@
       {
         "status": "complete",
         "gate": "Multitenant series merged to dev",
-        "evidence": "#8989, #8991, #8992, #8993, #8994 merged 2026-12-18 19:02:37Z-19:02:41Z; official/dev 8921ebaa2, tree 252f01a32 equal to the tested #8994 head bfbe811da. Merged, not released."
+        "evidence": "#8989, #8991, #8992, #8993, #8994 merged 2026-12-18 19:02:37Z-19:02:41Z as 8921ebaa2, tree 252f01a32 equal to the tested #8994 head bfbe811da. Merged, not released."
+      },
+      {
+        "status": "complete",
+        "gate": "Security closure and closeout merged to dev (items 3a, 3k)",
+        "evidence": "#9027 merged 2026-12-26 (31137ec29); #9044 merged 2026-12-31 (fe371d314, tree 4895cf172 equal to its head af8de2d85, CI 18 passed, 3 skipped). Neither has a GitHub review. Merged, not released."
       },
       {
         "status": "pending",
         "gate": "1. Freeze the candidate tree and re-run the full suite",
-        "evidence": "Re-run on 8921ebaa2. No full suite, CI record or #8824 check is recorded for 8921ebaa2; #8994's earlier head fca0d0f1a passed test:all."
+        "evidence": "Candidate fe371d314, not frozen. npm test 10,063 passing, 1,138 pending, 0 failing on 9c5dc2630, before the last changes of #9044. CI passed on fe371d314 (run 53030691850)."
       },
       {
         "status": "pending",
         "gate": "2. Extended CI on the candidate",
-        "evidence": "main.yml accepts workflow_dispatch with extended; no dispatched run found."
+        "evidence": "Passed on 31b41e897 (45 jobs passed, 3 skipped); due again on the frozen tree, because #9025, #9026, #9027 and #9044 came after it."
       },
       {
         "status": "pending",
@@ -420,32 +425,37 @@
       {
         "status": "pending",
         "gate": "4. Image and both platform digests",
-        "evidence": "Met on 7c1ba8c08 (R30); re-run on 8921ebaa2, whose stock image now also runs the multitenant roles."
+        "evidence": "Digests recorded for dev_31137ec29; start and authenticated report last checked on the published image of 7c1ba8c08 (R30). Repeat on the frozen tree."
       },
       {
         "status": "pending",
         "gate": "5. Database upgrade and rollback rehearsal",
-        "evidence": "Partial on 7c1ba8c08 (R30: standalone 5.0.32 to 8.0.29, backup restores); re-run on 8921ebaa2; empty install, app-only upgrade from v15.0.9, rollback to v15.0.9 and the Compose 5.0 to 6.0 step open."
+        "evidence": "Upgrade, rollback to v15.0.9 and upgrade again measured on 31137ec29 from source; empty install and the Compose 5.0 to 6.0 step passed on 168b3842b, a local join before #9044. Repeat on the frozen build."
+      },
+      {
+        "status": "complete",
+        "gate": "5a, 5b. Upgrade guide matches #8986; beta features labelled",
+        "evidence": "Theme guidance on dev since 87a0c701f; #9019 merged 2026-12-20 (31b41e897)."
       },
       {
         "status": "pending",
-        "gate": "5a. Upgrade guide and changelog match #8986",
-        "evidence": "Fixed on branch docs/v16-theme-guidance (e25a09134), not pushed; merging it moves the candidate."
+        "gate": "6-8, 10. Live alarms, uploaders end to end, access, hosting",
+        "evidence": "Open (path to the tag)."
       },
       {
         "status": "pending",
-        "gate": "6-10. Live alarms, uploaders end to end, access, report correctness, hosting",
-        "evidence": "Open (path to the tag items 6 to 10)."
+        "gate": "9. Report correctness against 15.0.9",
+        "evidence": "Compared on 168b3842b: no regression in 3,071 figures per pair of sites, synthetic data, Chromium. Repeat on the frozen build."
       },
       {
-        "status": "blocked",
+        "status": "pending",
         "gate": "11. Staging and canary",
-        "evidence": "After items 1-10."
+        "evidence": "Under way (maintainer report, 2026-12-18), builds and durations not given. AAPS through a renewal cycle, restricted access and mmol/L not yet reported."
       },
       {
         "status": "blocked",
         "gate": "12. Merge #8824 and publish v16.0.0",
-        "evidence": "After item 11. No 16.0.0 tag exists."
+        "evidence": "After item 11. #8824 is approved on the older head 31b41e897. No 16.0.0 tag exists."
       }
     ]
   },

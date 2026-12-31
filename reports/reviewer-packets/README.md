@@ -26,23 +26,7 @@ repository.
 | [`BFQ-324`](bfq-324-claude-readings-keep-coming-20261228.md) | #89 | `in-flight-upstream` | BF-324 - a followed site gets no readings while the source fails to answer for anything else |
 | [`BFQ-348`](bfq-348-claude-readings-keep-coming-20261228.md) | #89 | `in-flight-upstream` | BF-348 - a Dexcom session that ends early stops the readings for up to a day |
 | [`BFQ-358`](bfq-358-claude-readings-keep-coming-20261228.md) | #89 | `in-flight-upstream` | BF-358 - a copy of a site that reads Glooko gets no data after a restart |
-| [`BFQ-298`](bfq-298-fix-low-alarm-at-39.md) | #9031 | `in-flight-upstream` | BF-298 - a reading of 39, shown as LOW, raises no low alarm and ends an active one |
 | [`BFQ-299`](bfq-299-fix-hold-alarm-without-readings.md) | #9032 | `in-flight-upstream` | BF-299 - an active glucose alarm ends as if glucose had recovered when the readings stop |
-| [`BFQ-303`](bfq-303-claude-rc16-closeout-20261228.md) | #9037 | `in-flight-upstream` | BF-303, BF-308 - a decimal comma is misread: dose fields (7,5 becomes 75) and the profile editor (0,85 becomes 0) |
-| [`BFQ-265`](bfq-265-claude-rc16-small-fixes-20261227.md) | #9044 | `in-flight-upstream` | BF-265 - the treatments partial-refusal warning names WRITE_VALIDATION for a clinical-field refusal |
-| [`BFQ-266`](bfq-266-claude-rc16-small-fixes-20261227.md) | #9044 | `in-flight-upstream` | BF-266 - OIDC_FALLBACK_ROLES accepts admin-level roles with no refusal or warning |
-| [`BFQ-276`](bfq-276-claude-rc16-small-fixes-20261227.md) | #9044 | `in-flight-upstream` | BF-276 - DiaBLE entries at a .9995 s fraction are refused |
-| [`BFQ-304`](bfq-304-claude-rc16-small-fixes-20261227.md) | #9044 | `in-flight-upstream` | BF-304 - a refused live-connection update answers with a list AndroidAPS 3.4 cannot read |
-| [`BFQ-306`](bfq-306-claude-rc16-small-fixes-20261227.md) | #9044 | `in-flight-upstream` | BF-306, BF-307 - a mistyped write setting is not named in the log; a tool the log names is missing from the image |
-| [`BFQ-309`](bfq-309-claude-rc16-closeout-20261228.md) | #9044 | `in-flight-upstream` | BF-309 - an update that sends null for a number field leaves the old number |
-| [`BFQ-311`](bfq-311-claude-loop-single-send-20261227.md) | #9044 | `in-flight-upstream` | BF-311 - a Loop remote command is sent to the phone once |
-| [`BFQ-312`](bfq-312-claude-loop-single-send-20261227.md) | #9044 | `in-flight-upstream` | BF-312 - the reply to a Loop remote command says when it may still have arrived |
-| [`BFQ-314`](bfq-314-claude-rc16-small-fixes-20261227.md) | #9044 | `in-flight-upstream` | BF-314 - an alarm threshold that cannot be right turns alarms off without telling the operator |
-| [`BFQ-315`](bfq-315-claude-post16-absorption-comma-20261227.md) | #9044 | `in-flight-upstream` | BF-315 - a decimal comma in the profile editor's carbs absorption rate stores ten times the rate |
-| [`BFQ-318`](bfq-318-claude-rc16-small-fixes-20261227.md) | #9044 | `in-flight-upstream` | BF-318 - in four languages the question before deleting old treatments names another collection |
-| [`BFQ-319`](bfq-319-claude-rc16-closeout-20261228.md) | #9044 | `in-flight-upstream` | BF-319 - a slow Pushover answer makes an acknowledgement on the phone not snooze the site |
-| [`BFQ-320`](bfq-320-claude-rc16-closeout-20261228.md) | #9044 | `in-flight-upstream` | BF-320 - a Compose database that began on MongoDB 4.4 does not start on the 16.0.0 Compose default |
-| [`BFQ-321`](bfq-321-claude-rc16-closeout-20261228.md) | #9044 | `in-flight-upstream` | BF-321 - the page skips a reading of 39 when it places a treatment or grades an announcement |
 | [`ADV-XSS-META`](adv-xss-meta.md) | &mdash; | `needs-decision` | GHSA-5mrq + GHSA-mjp4 - both closed in 15.0.8; metadata is wrong (BF-73, BF-74) |
 | [`BFQ-264`](bfq-264.md) | &mdash; | `needs-decision` | BF-264 - records 15.0.9 accepted are refused by 16.0.0: decide the migration path for copying data from an older site |
 | [`BFQ-268`](bfq-268.md) | &mdash; | `needs-decision` | BF-268 - the multitenant admin plane has no credential and no Host check |

@@ -2,9 +2,24 @@
 
 <a id="candidate"></a>
 
-## Candidate, 2026-12-26
+## Candidate, 2026-12-31
 
-**`official/dev` is `31137ec29`** (2026-12-26 22:00Z, the merge of [#9027](https://github.com/nightscout/cgm-remote-monitor/pull/9027), head `8f05f3232`; the merge's
+**`official/dev` is `fe371d314`** (2026-12-31 20:07Z, the merge of [#9044](https://github.com/nightscout/cgm-remote-monitor/pull/9044), head `af8de2d85`; the merge's tree equals the
+head's, `git rev-parse <commit>^{tree}`). Not frozen; merged is not released. 50 commits on `31137ec29` (`git rev-list --count`); 101 files changed, 2471 insertions(+), 436 deletions(-). It carries:
+
+| What | Register |
+|---|---|
+| Alarms: a reading of 39 (LOW) raises the low alarm (#9031); a start notice names a threshold that cannot be right; Pushover gets 30 seconds to answer | BF-298, BF-321, BF-314, BF-319 |
+| Loop remote commands: each is sent once; the reply says when it may still have arrived | BF-311, BF-312 |
+| Typed numbers: a decimal comma is read, unclear text is refused, on every page (#9037 and one shared reader); protein, fat and duration are whole numbers when typed | BF-303, BF-308, BF-315, BF-353, BF-366 |
+| Writes and answers: `null` clears a number; a refused live update is readable by AndroidAPS 3.4; a one-second time difference is accepted; a mistyped write setting and an off setting are named correctly | BF-309, BF-304, BF-276, BF-306, BF-265 |
+| Operators: the site refuses to start with an OIDC fallback role beyond reading; the identifier tool is in the image; the Compose database guide; Admin Tools texts | BF-266, BF-307, BF-320, BF-318 |
+| `axios` 1.23.0, `sanitize-html` 2.19.0, `domutils` 4.1.2; CI images from a mirror; Hourly Stats decimals (#9036); a development-mode warning (#9043) | none |
+
+nightscout-connect stays `0.1.1`. Tests and what they do not cover: items 1 and 3k of the [path to the tag](path-to-tag.md).
+Dependency advisories still open on this tree: item 3m there.
+
+**Before it, `official/dev` was `31137ec29`** (2026-12-26 22:00Z, the merge of [#9027](https://github.com/nightscout/cgm-remote-monitor/pull/9027), head `8f05f3232`; the merge's
 tree equals the head's, `git rev-parse <commit>^{tree}`). Not frozen; merged is not released. The PR is 20 commits on
 `813db2c64` (`git diff --shortstat`: 87 files, +4994/−281). It carries, with no setting to turn on:
 
@@ -46,7 +61,7 @@ mergeCommit,headRefOid,mergedAt` (reproduced); the "what" column is read from ea
 | Carries | `56fa2f696`: bridge sites honour `CONNECT_START_JITTER_MS` and `CONNECT_INTERVAL_JITTER_MS` (BF-282). `129a1c91c`: `nightscout-connect` pinned exactly `0.1.1` (`package.json` and two lockfile lines; integrity matches npm; the `axios` 1.20.0 override unchanged) |
 | nightscout-connect 0.1.1 | Published to npm 2026-12-20 with provenance, from `88787c3` (tag `v0.1.1`, `main`; nightscout-connect [#86](https://github.com/nightscout/nightscout-connect/pull/86) and [#81](https://github.com/nightscout/nightscout-connect/pull/81)). Dexcom Share stops after three refused sign-ins (BF-277); the Nightscout source keeps `API-SECRET` on its own origin (BF-278); request timeouts for Dexcom and the Nightscout source (BF-279); Glooko refuses a non-numeric offset (BF-280) and reads more than 4 recent CGM pages ([#84](https://github.com/nightscout/nightscout-connect/pull/84) by l4zs, BF-281). The published tarball contains all four source changes (read by `grep`, not run) |
 | Measured (reproduced) | On the branch with `official/dev` `31b41e897` merged: `npm test` 9747 passing, 0 failing, 1129 pending (MongoDB 8.0.40, Node 22.24.0); `npm run test:connect` 352/352; 12 Connect and bridge test files passing; `tests/bridge-connect-compat.test.js` fails 3 tests without `56fa2f696`. Connector suite at `f14f4a5`: 352/352 |
-| Left | The BF-278 advisory is drafted, not published. nightscout-connect `dev` still declares `0.1.1` (the 0.1.2 start PR is not opened), and npm's `next` tag still names `0.1.0-dev.3` |
+| Left | The BF-278 advisory is drafted, not published. nightscout-connect `dev` still declares `0.1.1` (the 0.1.2 start PR, [#88](https://github.com/nightscout/nightscout-connect/pull/88), is open), and npm's `next` tag still names `0.1.0-dev.3` |
 
 **`official/dev` moved to `87a0c701f` on 2026-12-18** with [#9016](https://github.com/nightscout/cgm-remote-monitor/pull/9016):
 it removes the shared sign-in quota (part of #9013) and the shared alarm snoozes (#8501, with `ALARM_SNOOZE_SHARING`),

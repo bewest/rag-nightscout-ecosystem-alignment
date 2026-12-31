@@ -15,19 +15,10 @@ source head and gates before acting.*
 
 <!-- BEGIN GENERATED: needs-a-human -->
 
-### Maintainer &mdash; 24 items
+### Maintainer &mdash; 15 items
 
 | id | claimed state | what it is | PR |
 |---|---|---|---|
-| `BFQ-265` | `in-flight-upstream` | BF-265 - the treatments partial-refusal warning names WRITE_VALIDATION for a cli | #9044 |
-| `BFQ-266` | `in-flight-upstream` | BF-266 - OIDC_FALLBACK_ROLES accepts admin-level roles with no refusal or warnin | #9044 |
-| `BFQ-276` | `in-flight-upstream` | BF-276 - DiaBLE entries at a .9995 s fraction are refused | #9044 |
-| `BFQ-306` | `in-flight-upstream` | BF-306, BF-307 - a mistyped write setting is not named in the log; a tool the lo | #9044 |
-| `BFQ-309` | `in-flight-upstream` | BF-309 - an update that sends null for a number field leaves the old number | #9044 |
-| `BFQ-318` | `in-flight-upstream` | BF-318 - in four languages the question before deleting old treatments names ano | #9044 |
-| `BFQ-319` | `in-flight-upstream` | BF-319 - a slow Pushover answer makes an acknowledgement on the phone not snooze | #9044 |
-| `BFQ-320` | `in-flight-upstream` | BF-320 - a Compose database that began on MongoDB 4.4 does not start on the 16.0 | #9044 |
-| `BFQ-321` | `in-flight-upstream` | BF-321 - the page skips a reading of 39 when it places a treatment or grades an  | #9044 |
 | `BFQ-324` | `in-flight-upstream` | BF-324 - a followed site gets no readings while the source fails to answer for a | #89 |
 | `BFQ-348` | `in-flight-upstream` | BF-348 - a Dexcom session that ends early stops the readings for up to a day | #89 |
 | `BFQ-358` | `in-flight-upstream` | BF-358 - a copy of a site that reads Glooko gets no data after a restart | #89 |
@@ -44,18 +35,11 @@ source head and gates before acting.*
 | `MOD-WRITE-VALIDATION-READ` | `needs-decision` | Flag stored records that break a write-validation rule on API v3 reads (read-sid | &mdash; |
 | `WS-LAB` | `ready-to-push` | tools/lab/proxy-trust - socket.io (WebSocket) cells on the AR chain (W0-W3) | &mdash; |
 
-### SAFETY reviewer &mdash; 9 items
+### SAFETY reviewer &mdash; 2 items
 
 | id | claimed state | what it is | PR |
 |---|---|---|---|
-| `BFQ-298` | `in-flight-upstream` | BF-298 - a reading of 39, shown as LOW, raises no low alarm and ends an active o | #9031, #9044 |
 | `BFQ-299` | `in-flight-upstream` | BF-299 - an active glucose alarm ends as if glucose had recovered when the readi | #9032 |
-| `BFQ-303` | `in-flight-upstream` | BF-303, BF-308 - a decimal comma is misread: dose fields (7,5 becomes 75) and th | #9037, #9044 |
-| `BFQ-304` | `in-flight-upstream` | BF-304 - a refused live-connection update answers with a list AndroidAPS 3.4 can | #9044 |
-| `BFQ-311` | `in-flight-upstream` | BF-311 - a Loop remote command is sent to the phone once | #9044 |
-| `BFQ-312` | `in-flight-upstream` | BF-312 - the reply to a Loop remote command says when it may still have arrived | #9044 |
-| `BFQ-314` | `in-flight-upstream` | BF-314 - an alarm threshold that cannot be right turns alarms off without tellin | #9044 |
-| `BFQ-315` | `in-flight-upstream` | BF-315 - a decimal comma in the profile editor's carbs absorption rate stores te | #9044 |
 | `A7A-7` | `unsettled` | §7a item 7 - the clock question | &mdash; |
 
 <!-- END GENERATED: needs-a-human -->
@@ -75,23 +59,7 @@ partial fix can merge while the item remains open. Use the
 | **#89** | `BFQ-324` | `claude/readings-keep-coming-20261228` | BF-324 - a followed site gets no readings while the source f | Maintainer |
 | **#89** | `BFQ-348` | `claude/readings-keep-coming-20261228` | BF-348 - a Dexcom session that ends early stops the readings | Maintainer |
 | **#89** | `BFQ-358` | `claude/readings-keep-coming-20261228` | BF-358 - a copy of a site that reads Glooko gets no data aft | Maintainer |
-| **#9031** | `BFQ-298` | `fix/low-alarm-at-39` | BF-298 - a reading of 39, shown as LOW, raises no low alarm  | SAFETY reviewer |
 | **#9032** | `BFQ-299` | `fix/hold-alarm-without-readings` | BF-299 - an active glucose alarm ends as if glucose had reco | SAFETY reviewer |
-| **#9037** | `BFQ-303` | `claude/rc16-closeout-20261228` | BF-303, BF-308 - a decimal comma is misread: dose fields (7, | SAFETY reviewer |
-| **#9044** | `BFQ-265` | `claude/rc16-small-fixes-20261227` | BF-265 - the treatments partial-refusal warning names WRITE_ | Maintainer |
-| **#9044** | `BFQ-266` | `claude/rc16-small-fixes-20261227` | BF-266 - OIDC_FALLBACK_ROLES accepts admin-level roles with  | Maintainer |
-| **#9044** | `BFQ-276` | `claude/rc16-small-fixes-20261227` | BF-276 - DiaBLE entries at a .9995 s fraction are refused | Maintainer |
-| **#9044** | `BFQ-304` | `claude/rc16-small-fixes-20261227` | BF-304 - a refused live-connection update answers with a lis | SAFETY reviewer |
-| **#9044** | `BFQ-306` | `claude/rc16-small-fixes-20261227` | BF-306, BF-307 - a mistyped write setting is not named in th | Maintainer |
-| **#9044** | `BFQ-309` | `claude/rc16-closeout-20261228` | BF-309 - an update that sends null for a number field leaves | Maintainer |
-| **#9044** | `BFQ-311` | `claude/loop-single-send-20261227` | BF-311 - a Loop remote command is sent to the phone once | SAFETY reviewer |
-| **#9044** | `BFQ-312` | `claude/loop-single-send-20261227` | BF-312 - the reply to a Loop remote command says when it may | SAFETY reviewer |
-| **#9044** | `BFQ-314` | `claude/rc16-small-fixes-20261227` | BF-314 - an alarm threshold that cannot be right turns alarm | SAFETY reviewer |
-| **#9044** | `BFQ-315` | `claude/post16-absorption-comma-20261227` | BF-315 - a decimal comma in the profile editor's carbs absor | SAFETY reviewer |
-| **#9044** | `BFQ-318` | `claude/rc16-small-fixes-20261227` | BF-318 - in four languages the question before deleting old  | Maintainer |
-| **#9044** | `BFQ-319` | `claude/rc16-closeout-20261228` | BF-319 - a slow Pushover answer makes an acknowledgement on  | Maintainer |
-| **#9044** | `BFQ-320` | `claude/rc16-closeout-20261228` | BF-320 - a Compose database that began on MongoDB 4.4 does n | Maintainer |
-| **#9044** | `BFQ-321` | `claude/rc16-closeout-20261228` | BF-321 - the page skips a reading of 39 when it places a tre | Maintainer |
 
 <!-- END GENERATED: open-prs -->
 
