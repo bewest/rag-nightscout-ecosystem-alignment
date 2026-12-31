@@ -16,10 +16,10 @@ this page come from the [work queue](../../queue/README.md).*
 
 | horizon | parcels | items | claimed `not-started` | claimed waiting on a person |
 |---|---|---:|---:|---:|
-| **Remedial** | `phase0`, `register-open`, `docs-truth` | 258 | 48 | 10 |
+| **Remedial** | `phase0`, `register-open`, `docs-truth` | 258 | 47 | 11 |
 | **Modernization** | `release-train` | 62 | 10 | 3 |
 | **Multitenant** | `tenancy`, `platform` | 204 | 44 | 4 |
-| | **total** | **526** | **102** | **17** |
+| | **total** | **526** | **101** | **18** |
 
 <!-- END GENERATED: horizons -->
 
@@ -168,7 +168,7 @@ cover several defect IDs. The affected versions and evidence are in the
 | `BFQ-354` | `not-started` | BF-354 - a treatment sent again with its _id and a new identifier is stored twice |
 | `BFQ-358` | `in-flight-upstream` | BF-358 - a copy of a site that reads Glooko gets no data after a restart |
 | `BFQ-359` | `not-started` | BF-359 - a connector stores old data again when it cannot read the newest record at its st |
-| `BFQ-367` | `not-started` | BF-367 - the WebSocket library lets a visitor keep the server busy; public advisories, fix |
+| `BFQ-367` | `ready-to-push` | BF-367 - the WebSocket library lets a visitor keep the server busy; public advisories, fix |
 | `BFQ-40` | `released` | BF-40 - $exists is not read as a boolean on dev; fixed by bf/coercion |
 | `BFQ-46` | `merged-upstream` | BF-46 - eleven API v3 variables bypass env.js, one family deletes data |
 | `BFQ-47` | `released` | BF-47 - an ordinary subject edit destroys stored fields, on today's release |
@@ -206,7 +206,7 @@ An item marked `in-flight-upstream` has been handed to upstream. An item marked
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `phase0` | 3 |  |  |  |  |  |  | 18 |  | 1 |  |  |  | **22** |
 | `release-train` | 10 | 2 | 1 |  |  |  | 26 | 15 | 3 | 1 |  |  | 4 | **62** |
-| `register-open` | 38 | 7 | 1 | 1 | 3 | 4 | 94 | 58 | 5 | 1 |  | 5 |  | **217** |
+| `register-open` | 37 | 7 | 1 | 2 | 3 | 4 | 94 | 58 | 5 | 1 |  | 5 |  | **217** |
 | `tenancy` | 36 | 5 |  |  | 19 |  | 9 |  | 2 | 10 | 1 | 77 | 7 | **166** |
 | `docs-truth` | 7 |  | 1 |  |  |  |  |  |  | 11 |  |  |  | **19** |
 | `backfix2` |  |  |  |  |  |  |  | 2 |  |  |  |  |  | **2** |

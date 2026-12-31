@@ -32,19 +32,19 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 | | count |
 |---|---|
 | items | 526 |
-| runnable gates | 524 |
-| explicit `no-gate:` markers | 502 |
+| runnable gates | 525 |
+| explicit `no-gate:` markers | 501 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 502 of the 1026 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 501 of the 1026 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 102 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-274, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273, BFQ-313, BFQ-316, BFQ-317, BFQ-322, BFQ-323, BFQ-367, BFQ-354, BFQ-359, BFQ-351, MTP16B-OPEN |
+| `not-started` | 101 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-274, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273, BFQ-313, BFQ-316, BFQ-317, BFQ-322, BFQ-323, BFQ-354, BFQ-359, BFQ-351, MTP16B-OPEN |
 | `in-progress` | 16 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263, BFQ-301, BFQ-288, BFQ-305, BFQ-310 |
 | `gate-not-met` | 3 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR |
-| `ready-to-push` | 1 | WS-LAB |
+| `ready-to-push` | 2 | WS-LAB, BFQ-367 |
 | `blocked` | 22 | T31-REM, T33-REM, A7A-GATE, ID-VALIDATE, ID-V1-LOOKUP, BFQ-52, BFQ-66, BFQ-154, BFQ-164, MTP16B-01, MTP16B-02, MTP16B-03, MTP16B-04, MTP16B-05, MTP16B-06, MTP16B-07, MTP16B-08, MTP16B-09, MTP16B-10, MTP16B-11, MTP16B-12, MTP16B-13 |
 | `in-flight-upstream` | 5 | LOOP-UPSTREAM-CARB-EDIT, BFQ-299, BFQ-324, BFQ-348, BFQ-358 |
 | `merged-upstream` | 131 | BFQ-177, RT-D3-SUITE, RT-REBASE, RT-TEST-TIERS, RT-CI-DIAGONAL, RT-CI-WEBKIT-REPORTS, RT-CI-FLAKES-8DBB60C2, RT-BOOT-INDEX-AWAIT, RT-CONNECT-TEARDOWN, RT-1, RT-2, RT-3, RT-5, ID-SIMPLE-MATCH, BFQ-09, WRITE-CONTRACT, ARCH-8854, WC-STEP-PATCH, ID-FIRST-MATCH, BFQ-72, BFQ-46, BFQ-92, BFQ-93, BFQ-158, RT-CONNECT-PIN-CUTS, RT-NODE-FLOOR-TESTED, BFQ-137, BFQ-145, RT-PR-8730, BFQ-152, BFQ-156, BFQ-157, BFQ-159, BFQ-160, BFQ-161, BFQ-163, BFQ-165, BFQ-166, BFQ-167, BFQ-169, BFQ-170, BFQ-172, BFQ-173, BFQ-174, BFQ-176, BFQ-179, BFQ-180, BFQ-182, BFQ-183, BFQ-185, BFQ-186, BFQ-190, BFQ-191, BFQ-201, BFQ-202, BFQ-203, BFQ-204, BFQ-205, BFQ-206, BFQ-207, BFQ-209, BFQ-211, BFQ-213, BFQ-214, BFQ-217, BFQ-223, BFQ-224, BFQ-225, BFQ-226, BFQ-219, BFQ-220, BFQ-221, BFQ-222, BFQ-192, BFQ-193, BFQ-194, BFQ-200, BFQ-195, MOD-WRITE-VALIDATION, ST-FILTER-READS, ST-WRITES, ST-COUNT-ONEPATH, PLAT-ENTRY, PLAT-SERVE, DEV-LINT-OVERLAY-REGEX, UI-DRAWER-RESIZE, UI-STALE-SECRET-HASH, BFQ-227, RT-CI-FIXTURES-8896, BFQ-241, BFQ-242, BFQ-243, BFQ-244, BFQ-245, BFQ-246, BFQ-248, BFQ-247, ADV-SOCKET-READONLY, ADV-STATUS-SECRETS, ADV-SOCKET-AUTHORITY, ADV-DDATA-SCOPE, ADV-PUSHOVER-LOGS, BFQ-258, BFQ-259, BFQ-260, BFQ-261, BFQ-262, PR-MT-DELIVERY, BFQ-275, BFQ-276, BFQ-265, BFQ-266, BFQ-285, BFQ-286, BFQ-289, BFQ-296, BFQ-291, BFQ-298, BFQ-300, BFQ-303, BFQ-304, BFQ-306, BFQ-309, BFQ-311, BFQ-312, BFQ-314, BFQ-315, BFQ-318, BFQ-320, BFQ-321, BFQ-319 |
@@ -3328,7 +3328,7 @@ distinction is the only thing that makes the register mean anything - widening
 | `BFQ-323` | BF-323 - a followed site misses treatments entered late or with an earlier time | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-324` | BF-324 - a followed site gets no readings while the source fails to answer for anything else | `in-flight-upstream` | `claude/readings-keep-coming-20261228` | patch | 0 run + 1 no-gate |
 | `BFQ-348` | BF-348 - a Dexcom session that ends early stops the readings for up to a day | `in-flight-upstream` | `claude/readings-keep-coming-20261228` | patch | 0 run + 1 no-gate |
-| `BFQ-367` | BF-367 - the WebSocket library lets a visitor keep the server busy; public advisories, fixed in ws 8.23.4 | `not-started` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-367` | BF-367 - the WebSocket library lets a visitor keep the server busy; public advisories, fixed in ws 8.23.4 | `ready-to-push` | `claude/rc16-ws-20261231` | patch | 1 run |
 | `BFQ-354` | BF-354 - a treatment sent again with its _id and a new identifier is stored twice | `not-started` | `-` | patch | 0 run + 1 no-gate |
 | `BFQ-358` | BF-358 - a copy of a site that reads Glooko gets no data after a restart | `in-flight-upstream` | `claude/readings-keep-coming-20261228` | patch | 0 run + 1 no-gate |
 | `BFQ-359` | BF-359 - a connector stores old data again when it cannot read the newest record at its start | `not-started` | `-` | patch | 0 run + 1 no-gate |
@@ -10111,11 +10111,11 @@ distinction is the only thing that makes the register mean anything - widening
 
 | | |
 |---|---|
-| state (claimed) | `not-started` |
+| state (claimed) | `ready-to-push` |
 | repo | `cgm-remote-monitor` |
-| branch | `-` |
+| branch | `claude/rc16-ws-20261231` |
 | base | `official/dev@fe371d314` |
-| worktree | `-` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/rc16-ws-20261231` |
 | semver | `patch` |
 | review | SECURITY. Maintainer. |
 | ships to operators today | **yes** |
@@ -10129,14 +10129,15 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Gates.**
 
-- **NO GATE** &mdash; No branch yet. When it merges, gate on official/dev's lockfile holding ws 8.23.4 or later.
+- `[static]` `git -C externals/cgm-remote-monitor-official show claude/rc16-ws-20261231:package-lock.json | grep -q 'ws/-/ws-8.23.4.tgz'`
+  - the branch's lockfile holds ws 8.23.4
 
 **Evidence.**
 
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 - `releases/cgm-remote-monitor-16.0.0/path-to-tag.md`
 
-**Notes.** 2026-12-31: filed from npm audit on fe371d314. In a scratch lockfile npm update ws changes only that package; no test was run on it. Recommended for 16.0.0 before the freeze, not ruled.
+**Notes.** 2026-12-31: filed from npm audit on fe371d314. Built as e5d37a68c on claude/rc16-ws-20261231, not pushed: only ws moves; every tier but the PostgreSQL and Vault suites passes. Recommended for 16.0.0 before the freeze, not ruled.
 
 ### `BFQ-354` &mdash; BF-354 - a treatment sent again with its _id and a new identifier is stored twice
 

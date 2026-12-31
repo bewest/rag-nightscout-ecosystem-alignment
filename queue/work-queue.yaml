@@ -30989,10 +30989,10 @@ items:
     title: "BF-367 - the WebSocket library lets a visitor keep the server busy; public advisories, fixed in ws 8.23.4"
     parcel: register-open
     repo: cgm-remote-monitor
-    branch: null
+    branch: claude/rc16-ws-20261231
     base: official/dev@fe371d314
-    worktree: null
-    state: not-started
+    worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/rc16-ws-20261231
+    state: ready-to-push
     pr: []
     ships_to_operators_today: true
     blast_radius: >
@@ -31006,14 +31006,15 @@ items:
       A dependency fix; no setting changes.
     register: [BF-367]
     gates:
-      - no-gate: >
-          No branch yet. When it merges, gate on official/dev's lockfile holding ws 8.23.4 or later.
+      - run: "git -C externals/cgm-remote-monitor-official show claude/rc16-ws-20261231:package-lock.json | grep -q 'ws/-/ws-8.23.4.tgz'"
+        kind: static
+        describe: "the branch's lockfile holds ws 8.23.4"
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
       - releases/cgm-remote-monitor-16.0.0/path-to-tag.md
     notes: >
-      2026-12-31: filed from npm audit on fe371d314. In a scratch lockfile npm update ws changes only that package; no test was run on it. Recommended for 16.0.0 before the freeze, not ruled.
+      2026-12-31: filed from npm audit on fe371d314. Built as e5d37a68c on claude/rc16-ws-20261231, not pushed: only ws moves; every tier but the PostgreSQL and Vault suites passes. Recommended for 16.0.0 before the freeze, not ruled.
 
   - id: BFQ-354
     title: "BF-354 - a treatment sent again with its _id and a new identifier is stored twice"

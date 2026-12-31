@@ -42,6 +42,12 @@ source head and gates before acting.*
 | `BFQ-299` | `in-flight-upstream` | BF-299 - an active glucose alarm ends as if glucose had recovered when the readi | #9032 |
 | `A7A-7` | `unsettled` | §7a item 7 - the clock question | &mdash; |
 
+### SECURITY reviewer &mdash; 1 item
+
+| id | claimed state | what it is | PR |
+|---|---|---|---|
+| `BFQ-367` | `ready-to-push` | BF-367 - the WebSocket library lets a visitor keep the server busy; public advis | &mdash; |
+
 <!-- END GENERATED: needs-a-human -->
 
 <a id="the-open-pull-requests"></a>
