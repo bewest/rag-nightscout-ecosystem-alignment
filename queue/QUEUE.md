@@ -9580,7 +9580,7 @@ distinction is the only thing that makes the register mean anything - widening
 - `docs/30-design/remedial/nightscout-backfix-register.md`
 - `releases/cgm-remote-monitor-16.0.0/path-to-tag.md`
 
-**Notes.** 2026-12-29: in #9044 (closeout branch, 9c5dc2630), open. BF-353 completed in 65b75a6c5; BF-366 fixed in 54db3a821, not pushed. 2026-12-26, later: #9037 merged onto 31137ec29 passes its browser tests on three engines but fails the page size test (429,873 bytes against 429,700), so it needs dev merged in and the limit moved. It does not cover the profile editor (BF-308), which has no fix yet. 2026-12-26: filed from issue #9033 and #9037 (head 0bc7c5aec). Merges cleanly on dev 31137ec29, alone and after #9031, #9032 and #9036 (git merge- tree). Admission to the 16.0.0 freeze is the maintainer's call.
+**Notes.** 2026-12-29: in #9044 (closeout branch, 9c5dc2630), open. BF-353 completed in 65b75a6c5; BF-366 fixed in 54db3a821; CI passed 2026-12-31. 2026-12-26, later: #9037 merged onto 31137ec29 passes its browser tests on three engines but fails the page size test (429,873 bytes against 429,700), so it needs dev merged in and the limit moved. It does not cover the profile editor (BF-308), which has no fix yet. 2026-12-26: filed from issue #9033 and #9037 (head 0bc7c5aec). Merges cleanly on dev 31137ec29, alone and after #9031, #9032 and #9036 (git merge-tree). Admission to the 16.0.0 freeze is the maintainer's call.
 
 ### `BFQ-304` &mdash; BF-304 - a refused live-connection update answers with a list AndroidAPS 3.4 cannot read
 
