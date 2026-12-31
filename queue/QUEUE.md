@@ -15724,7 +15724,7 @@ alarm-readiness items, and the seam branch refresh.
 | semver | `patch` |
 | review | maintainer |
 | ships to operators today | no (pre-release) |
-| register | `BF-332`, `BF-336`, `BF-345`, `BF-346`, `BF-347`, `BF-355`, `BF-356`, `BF-357`, `BF-360`, `BF-361`, `BF-362`, `BF-363`, `BF-364`, `BF-365` |
+| register | `BF-332`, `BF-336`, `BF-345`, `BF-346`, `BF-347`, `BF-355`, `BF-356`, `BF-357`, `BF-360`, `BF-361`, `BF-362`, `BF-363`, `BF-364`, `BF-365`, `BF-368`, `BF-369` |
 
 **Blast radius.** Not yet defined; no branch.
 
@@ -15740,7 +15740,7 @@ alarm-readiness items, and the seam branch refresh.
 
 - `docs/30-design/tenancy/parity-after-16.md`
 
-**Notes.** 2026-12-28: the open parts of BF-332 and BF-336, BF-345 to BF-347, and BF-355 to BF-357. A fix for BF-355 that needs no new right, and those for BF-360 to BF-365, are on the base branch at d19efcd2b (2026-12-29) and not in a pull request branch yet. So is BF-356, after the decision connector-updates- profiles of 2026-12-29. The narrower catch-up (question 23) is on the same branch at 61fc67602. The branch is at 796db8896; full suite 2026-12-29 at d19efcd2b merged with the 16.0.0 closeout, no product fault, conditions in parity-after-16.md. The 13 branches are cut again from it when 16.0.0 is on dev.
+**Notes.** 2026-12-28: the open parts of BF-332 and BF-336, BF-345 to BF-347, and BF-355 to BF-357. A fix for BF-355 that needs no new right, and those for BF-360 to BF-365, are on the base branch at d19efcd2b (2026-12-29) and not in a pull request branch yet. So is BF-356, after the decision connector-updates- profiles of 2026-12-29. The narrower catch-up (question 23) is on the same branch at 61fc67602. The branch is at 796db8896; full suite 2026-12-29 at d19efcd2b merged with the 16.0.0 closeout, no product fault, conditions in parity-after-16.md. The 13 branches are cut again from it when 16.0.0 is on dev. 2026-12-31: BF-368 and BF-369 are on official/dev as well. Fixes on local branches from dev; whether they go into 16.0.0 or after it is asked, not ruled.
 
 ---
 

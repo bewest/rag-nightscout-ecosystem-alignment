@@ -31831,7 +31831,7 @@ items:
     semver: patch
     semver_reason: >
       Defect fixes.
-    register: [BF-332, BF-336, BF-345, BF-346, BF-347, BF-355, BF-356, BF-357, BF-360, BF-361, BF-362, BF-363, BF-364, BF-365]
+    register: [BF-332, BF-336, BF-345, BF-346, BF-347, BF-355, BF-356, BF-357, BF-360, BF-361, BF-362, BF-363, BF-364, BF-365, BF-368, BF-369]
     gates:
       - no-gate: >
           No branch. Each needs a test that fails first.
@@ -31846,3 +31846,5 @@ items:
       on the same branch at 61fc67602. The branch is at 796db8896; full suite 2026-12-29 at d19efcd2b
       merged with the 16.0.0 closeout, no product fault, conditions in parity-after-16.md. The 13
       branches are cut again from it when 16.0.0 is on dev.
+      2026-12-31: BF-368 and BF-369 are on official/dev as well. Fixes on local branches from dev; whether
+      they go into 16.0.0 or after it is asked, not ruled.
