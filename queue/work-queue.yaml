@@ -31897,7 +31897,7 @@ items:
     semver: patch
     semver_reason: >
       Defect fixes.
-    register: [BF-332, BF-336, BF-345, BF-346, BF-347, BF-355, BF-356, BF-357, BF-360, BF-361, BF-362, BF-363, BF-364, BF-365, BF-368, BF-369]
+    register: [BF-332, BF-336, BF-345, BF-346, BF-347, BF-355, BF-356, BF-357, BF-360, BF-361, BF-362, BF-363, BF-364, BF-365, BF-368, BF-369, BF-377]
     gates:
       - no-gate: >
           No branch. Each needs a test that fails first.
@@ -31913,7 +31913,8 @@ items:
       merged with the 16.0.0 closeout, no product fault, conditions in parity-after-16.md. It is
       now part of the one branch, MTP16B-ONE; the 13 branches are not cut again (2026-12-31).
       2026-12-31: BF-368 and BF-369 are on official/dev as well. Fixes on local branches from dev,
-      reviewed; they follow the 16.0.0 tag (maintainer, 2026-12-31).
+      reviewed; they follow the 16.0.0 tag (maintainer, 2026-12-31). BF-377 (a treatment changed on
+      both sites during the write) is open and not on official/dev.
 
   - id: BFQ-370
     title: "BF-370 - a multitenant site with very large recent data gets no alarms"
