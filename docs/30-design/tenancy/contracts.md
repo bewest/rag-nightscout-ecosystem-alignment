@@ -679,6 +679,10 @@ restore and node loss leave the capacity run").*
      role without `BYPASSRLS` (measured, R6-PARTOWN). Deploy provisioning sets the ownership on fresh and existing
      deployments; no migration changes. Built on core `57f9c49a5` and deploy `0566829` (GRANTS-NARROW); in effect from
      the image built after the paid launch-1 head.
+   - ui: *Named exception, ruled 2026-12-31 (maintainer, [stopped-site-notice](multitenancy-decisions.md#stopped-site-notice)):*
+     the ui login may read a site's activity (SELECT on `tenant_id`, `version`, `paused` and `suspended` of
+     `tenant_activity`, under the tenant policy), so that it can show the notice for a paused or suspended site. One
+     migration; no write grant. Being built; not merged.
    - No role gains a grant that a ruling has not named.
    *Amended 2026-12-07 (maintainer, SCHEMA-REDUCE rulings):* Grants go to one NOLOGIN group role per process, written in the baseline SQL; the deploy only creates logins and grants them membership. About 33 roles become about 14: the `lifetime_*` roles fold into their process role, `owner_reader` into `owner_writer`, `suppression` and `activity_reader` into the evaluator, `display_reader` into each reader. The seal pair, migration and the NOLOGIN owners stay.
 4. **Definer functions** take the tenant from the binding and return keys only. *Amended 2026-11-30 (maintainer, round-6 ruling D5):* `tenant_notification_schedule` is retired: discovery is a plain statement under the outbox login's role-scoped read

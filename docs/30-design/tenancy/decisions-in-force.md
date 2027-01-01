@@ -200,6 +200,9 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [working-set-limits-32mib](multitenancy-decisions.md#working-set-limits-32mib) — One tenant's recent data: 32 MiB and 50,000 rows, and the log names the limit met (2026-12-31).
 - [unknown-token-as-single-site](multitenancy-decisions.md#unknown-token-as-single-site) — A token that matches nobody is treated as on a single site (2026-12-31).
 - [split-frame-address-schemes](multitenancy-decisions.md#split-frame-address-schemes) — The split view frames only `http`, `https` and relative addresses, both modes (2026-12-31).
+- [stopped-site-notice](multitenancy-decisions.md#stopped-site-notice) — A paused or suspended site shows a plain notice, and open dashboards and clocks hide the last reading; the ui login may read activity (2026-12-31).
+- [switch-stops-on-unclean-comparison](multitenancy-decisions.md#switch-stops-on-unclean-comparison) — The switch to multitenant stops on a red or missing comparison unless the operator overrides it (2026-12-31).
+- [parity-one-branch](multitenancy-decisions.md#parity-one-branch) — Parity after 16.0.0 goes on one branch and one pull request, tested after the merge (2026-12-31).
 
 ### Alarms and external delivery
 

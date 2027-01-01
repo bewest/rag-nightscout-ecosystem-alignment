@@ -7,11 +7,11 @@ branches), not merged and not released.*
 
 | item | state |
 |---|---|
-| source | cgm-remote-monitor `claude/mt-parity-join-20261227` `796db8896`, on `official/dev` `31137ec29` |
-| pull requests | 13 local branches `claude/post16b-mt-<n>-<topic>-20261228`, each on the one before, cut from `f8f46b287`. They are a rehearsal and do not hold the later fixes; they are cut again when 16.0.0 is on `dev`. Items `MTP16B-01` to `MTP16B-13` in the [work queue](../../../queue/QUEUE.md) |
-| pushed, pull requests, CI | nothing pushed, no pull request opened, CI has not run |
+| source | cgm-remote-monitor `claude/mt-parity-one-20261231` (`6b3d8adf3` on 2026-12-31, more being added), from `claude/mt-parity-join-20261227` `796db8896`, with `official/dev` `bcf2f7299` |
+| pull requests | one, from that branch ([decision](multitenancy-decisions.md#parity-one-branch)); item `MTP16B-ONE` in the [work queue](../../../queue/QUEUE.md). The 13 local branches `claude/post16b-mt-<n>-<topic>-20261228` are kept and not proposed (`MTP16B-01` to `MTP16B-13`, closed) |
+| pushed, pull requests, CI | nothing pushed, no pull request opened, CI has not run; the full suite has not run on the branch |
 | waits for | the 16.0.0 tag, and public 16.0.0 release notes |
-| defects | [backfix register](../remedial/nightscout-backfix-register.md) BF-325 to BF-347, BF-355 to BF-357, BF-360 to BF-365, BF-263; multitenant side of BF-322 to BF-324 |
+| defects | [backfix register](../remedial/nightscout-backfix-register.md) BF-325 to BF-347, BF-355 to BF-357, BF-360 to BF-365, BF-263, BF-370 to BF-376; multitenant side of BF-322 to BF-324 |
 
 ## What was measured
 
@@ -39,7 +39,9 @@ All on local branches, **fixed** at most: not pushed, not merged, not released. 
 | large recent data | measured: BF-370. Larger limits being built |
 | frame addresses | BF-371 fixed: `claude/split-frame-addresses-20261231` `5bb955e64`, on `bcf2f7299`, not reviewed; real browsers and the tenant `/split` route still to be tried |
 | unknown token | the question 24 decision being built |
-| `/split` of a paused or suspended site | still answers with its frame addresses on the branch; how the ui role refuses such sites is being designed, not built |
+| pages of a paused or suspended site | `/split` still answers with its frame addresses (BF-376); [notice decided](multitenancy-decisions.md#stopped-site-notice), being built |
+| very many profiles | measured: BF-374. Being built, with the [switch that stops](multitenancy-decisions.md#switch-stops-on-unclean-comparison) |
+| device status dated ahead | BF-375: fixed for the frame (`abc259de2`); the rest being built |
 
 Not decided: which release gets the larger limits.
 
@@ -64,7 +66,10 @@ Recorded in the [decision reference](multitenancy-decisions.md): [push-sent-by-a
 [connector-updates-profiles](multitenancy-decisions.md#connector-updates-profiles),
 [working-set-limits-32mib](multitenancy-decisions.md#working-set-limits-32mib),
 [unknown-token-as-single-site](multitenancy-decisions.md#unknown-token-as-single-site) (question 24),
-[split-frame-address-schemes](multitenancy-decisions.md#split-frame-address-schemes).
+[split-frame-address-schemes](multitenancy-decisions.md#split-frame-address-schemes),
+[stopped-site-notice](multitenancy-decisions.md#stopped-site-notice),
+[switch-stops-on-unclean-comparison](multitenancy-decisions.md#switch-stops-on-unclean-comparison),
+[parity-one-branch](multitenancy-decisions.md#parity-one-branch).
 
 ## Open questions for the maintainer
 

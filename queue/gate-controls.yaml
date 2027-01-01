@@ -3318,3 +3318,17 @@ controls:
       claude/post16b-mt-12-vendor-polling-20261228 claude/post16b-mt-13-followed-site-20261228
     proves: >
       2026-12-28: the dev base 31137ec29 does not hold the test file (git exit 128); the branch passes.
+
+  - gate: >-
+      git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 796db8896
+      claude/mt-parity-one-20261231 && git -C externals/cgm-remote-monitor-official merge-base
+      --is-ancestor bcf2f7299 claude/mt-parity-one-20261231
+    cwd: .
+    control: >-
+      git -C externals/cgm-remote-monitor-official merge-base --is-ancestor
+      claude/mt-parity-one-20261231 796db8896
+    positive-control: >-
+      git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 796db8896
+      claude/mt-parity-one-20261231
+    proves: >
+      2026-12-31: the branch is not contained in the parity join (exit 1); the join is contained in it.

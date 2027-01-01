@@ -224,6 +224,9 @@ lift a suspension, and nothing lifts the suspension of a confirmed deletion. (Me
 **Flip.** Wait for a few hours of clean comparisons before step 1. This is the operator's step, not a setting the
 software enforces; a red comparison or an unhealthy component starts the wait again. Step 1's comparison is the
 check that blocks a bad switch.
+*(Decided 2026-12-31, [switch-stops-on-unclean-comparison](multitenancy-decisions.md#switch-stops-on-unclean-comparison):
+`route-multitenant` is to stop when the comparison is red or was never run, unless the operator overrides it
+explicitly. Being built; not merged. Until it is merged the software does not enforce this.)*
 1. `compare`, which must be clean, with alarm states matching and follower lag low.
 2. `delivery-on`. The multitenant side is now active; nothing is routed to it yet.
 3. `route-multitenant`, then check that the hostname answers from multitenant.

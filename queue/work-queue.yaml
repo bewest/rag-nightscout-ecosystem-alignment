@@ -31240,7 +31240,7 @@ items:
     branch: claude/post16b-mt-1-connection-loss-20261228
     base: official/dev@31137ec29
     worktree: null
-    state: blocked
+    state: closed
     pr: []
     ships_to_operators_today: false
     blast_radius: >
@@ -31274,6 +31274,8 @@ items:
       2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull
       request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
       merge commits. Status of the work is fixed (on a branch).
+      2026-12-31: superseded by MTP16B-ONE (maintainer: one branch, one pull request). This branch is
+      kept and was never proposed as a pull request.
 
   - id: MTP16B-02
     title: "post-16.0.0 multitenant PR 2 of 13 - the login check of Loop, LoopCaregiver and xDrip4iOS works"
@@ -31282,7 +31284,7 @@ items:
     branch: claude/post16b-mt-2-login-check-20261228
     base: claude/post16b-mt-1-connection-loss-20261228
     worktree: null
-    state: blocked
+    state: closed
     pr: []
     ships_to_operators_today: false
     blast_radius: >
@@ -31318,6 +31320,8 @@ items:
       2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull
       request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
       merge commits. Status of the work is fixed (on a branch).
+      2026-12-31: superseded by MTP16B-ONE (maintainer: one branch, one pull request). This branch is
+      kept and was never proposed as a pull request.
 
   - id: MTP16B-03
     title: "post-16.0.0 multitenant PR 3 of 13 - alarms use a tenant's own HEARTBEAT, LANGUAGE and thresholds"
@@ -31326,7 +31330,7 @@ items:
     branch: claude/post16b-mt-3-alarm-settings-20261228
     base: claude/post16b-mt-2-login-check-20261228
     worktree: null
-    state: blocked
+    state: closed
     pr: []
     ships_to_operators_today: false
     blast_radius: >
@@ -31361,6 +31365,8 @@ items:
       2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull
       request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
       merge commits. Status of the work is fixed (on a branch).
+      2026-12-31: superseded by MTP16B-ONE (maintainer: one branch, one pull request). This branch is
+      kept and was never proposed as a pull request.
 
   - id: MTP16B-04
     title: "post-16.0.0 multitenant PR 4 of 13 - built-in roles and what visitors see, as on a single site"
@@ -31369,7 +31375,7 @@ items:
     branch: claude/post16b-mt-4-roles-visitors-20261228
     base: claude/post16b-mt-3-alarm-settings-20261228
     worktree: null
-    state: blocked
+    state: closed
     pr: []
     ships_to_operators_today: false
     blast_radius: >
@@ -31403,6 +31409,8 @@ items:
       2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull
       request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
       merge commits. Status of the work is fixed (on a branch).
+      2026-12-31: superseded by MTP16B-ONE (maintainer: one branch, one pull request). This branch is
+      kept and was never proposed as a pull request.
 
   - id: MTP16B-05
     title: "post-16.0.0 multitenant PR 5 of 13 - API v3 asks for a token, as on a single site"
@@ -31411,7 +31419,7 @@ items:
     branch: claude/post16b-mt-5-v3-tokens-20261228
     base: claude/post16b-mt-4-roles-visitors-20261228
     worktree: null
-    state: blocked
+    state: closed
     pr: []
     ships_to_operators_today: false
     blast_radius: >
@@ -31447,6 +31455,8 @@ items:
       2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull
       request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
       merge commits. Status of the work is fixed (on a branch).
+      2026-12-31: superseded by MTP16B-ONE (maintainer: one branch, one pull request). This branch is
+      kept and was never proposed as a pull request.
 
   - id: MTP16B-06
     title: "post-16.0.0 multitenant PR 6 of 13 - AndroidAPS 4 remote control reaches both phones"
@@ -31455,7 +31465,7 @@ items:
     branch: claude/post16b-mt-6-aaps-control-20261228
     base: claude/post16b-mt-5-v3-tokens-20261228
     worktree: null
-    state: blocked
+    state: closed
     pr: []
     ships_to_operators_today: false
     blast_radius: >
@@ -31491,6 +31501,8 @@ items:
       2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull
       request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
       merge commits. Status of the work is fixed (on a branch).
+      2026-12-31: superseded by MTP16B-ONE (maintainer: one branch, one pull request). This branch is
+      kept and was never proposed as a pull request.
 
   - id: MTP16B-07
     title: "post-16.0.0 multitenant PR 7 of 13 - Loop remote commands with each tenant's own Apple key"
@@ -31499,7 +31511,7 @@ items:
     branch: claude/post16b-mt-7-loop-push-20261228
     base: claude/post16b-mt-6-aaps-control-20261228
     worktree: null
-    state: blocked
+    state: closed
     pr: []
     ships_to_operators_today: false
     blast_radius: >
@@ -31537,6 +31549,8 @@ items:
       request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
       merge commits. Status of the work is fixed (on a branch). The branch merges 9e0cbd9c7 (BFQ-311)
       until that is in dev.
+      2026-12-31: superseded by MTP16B-ONE (maintainer: one branch, one pull request). This branch is
+      kept and was never proposed as a pull request.
 
   - id: MTP16B-08
     title: "post-16.0.0 multitenant PR 8 of 13 - a wrong secret or token slows the next sign-in"
@@ -31545,7 +31559,7 @@ items:
     branch: claude/post16b-mt-8-signin-delay-20261228
     base: claude/post16b-mt-7-loop-push-20261228
     worktree: null
-    state: blocked
+    state: closed
     pr: []
     ships_to_operators_today: false
     blast_radius: >
@@ -31581,6 +31595,8 @@ items:
       2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull
       request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
       merge commits. Status of the work is fixed (on a branch).
+      2026-12-31: superseded by MTP16B-ONE (maintainer: one branch, one pull request). This branch is
+      kept and was never proposed as a pull request.
 
   - id: MTP16B-09
     title: "post-16.0.0 multitenant PR 9 of 13 - alarms reach phones through Pushover and IFTTT"
@@ -31589,7 +31605,7 @@ items:
     branch: claude/post16b-mt-9-alarm-push-20261228
     base: claude/post16b-mt-8-signin-delay-20261228
     worktree: null
-    state: blocked
+    state: closed
     pr: []
     ships_to_operators_today: false
     blast_radius: >
@@ -31625,6 +31641,8 @@ items:
       2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull
       request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
       merge commits. Status of the work is fixed (on a branch).
+      2026-12-31: superseded by MTP16B-ONE (maintainer: one branch, one pull request). This branch is
+      kept and was never proposed as a pull request.
 
   - id: MTP16B-10
     title: "post-16.0.0 multitenant PR 10 of 13 - a followed treatment keeps its carbs, times and UTC offset"
@@ -31633,7 +31651,7 @@ items:
     branch: claude/post16b-mt-10-treatments-20261228
     base: claude/post16b-mt-9-alarm-push-20261228
     worktree: null
-    state: blocked
+    state: closed
     pr: []
     ships_to_operators_today: false
     blast_radius: >
@@ -31669,6 +31687,8 @@ items:
       2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull
       request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
       merge commits. Status of the work is fixed (on a branch).
+      2026-12-31: superseded by MTP16B-ONE (maintainer: one branch, one pull request). This branch is
+      kept and was never proposed as a pull request.
 
   - id: MTP16B-11
     title: "post-16.0.0 multitenant PR 11 of 13 - going back to the old site carries over what multitenant stored"
@@ -31677,7 +31697,7 @@ items:
     branch: claude/post16b-mt-11-way-back-20261228
     base: claude/post16b-mt-10-treatments-20261228
     worktree: null
-    state: blocked
+    state: closed
     pr: []
     ships_to_operators_today: false
     blast_radius: >
@@ -31714,6 +31734,8 @@ items:
       2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull
       request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
       merge commits. Status of the work is fixed (on a branch).
+      2026-12-31: superseded by MTP16B-ONE (maintainer: one branch, one pull request). This branch is
+      kept and was never proposed as a pull request.
 
   - id: MTP16B-12
     title: "post-16.0.0 multitenant PR 12 of 13 - connector pool: parallel polls, vendor limits and outbound routes"
@@ -31722,7 +31744,7 @@ items:
     branch: claude/post16b-mt-12-vendor-polling-20261228
     base: claude/post16b-mt-11-way-back-20261228
     worktree: null
-    state: blocked
+    state: closed
     pr: []
     ships_to_operators_today: false
     blast_radius: >
@@ -31759,6 +31781,8 @@ items:
       2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull
       request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
       merge commits. Status of the work is fixed (on a branch).
+      2026-12-31: superseded by MTP16B-ONE (maintainer: one branch, one pull request). This branch is
+      kept and was never proposed as a pull request.
 
   - id: MTP16B-13
     title: "post-16.0.0 multitenant PR 13 of 13 - a followed site's readings come first, and late treatments arrive"
@@ -31767,7 +31791,7 @@ items:
     branch: claude/post16b-mt-13-followed-site-20261228
     base: claude/post16b-mt-12-vendor-polling-20261228
     worktree: null
-    state: blocked
+    state: closed
     pr: []
     ships_to_operators_today: false
     blast_radius: >
@@ -31811,6 +31835,47 @@ items:
       2026-12-28: cut from claude/mt-parity-join-20261227 f8f46b287; local, nothing pushed, no pull
       request. Waits for the 16.0.0 tag and public 16.0.0 release notes. One stack: merge in order, with
       merge commits. Status of the work is fixed (on a branch).
+      2026-12-31: superseded by MTP16B-ONE (maintainer: one branch, one pull request). This branch is
+      kept and was never proposed as a pull request.
+
+  - id: MTP16B-ONE
+    title: "post-16.0.0 multitenant parity - one branch, one pull request"
+    parcel: tenancy
+    repo: cgm-remote-monitor
+    branch: claude/mt-parity-one-20261231
+    base: official/dev@bcf2f7299
+    worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/mt-parity-one-20261231
+    state: in-progress
+    pr: []
+    ships_to_operators_today: false
+    blast_radius: >
+      Head 6b3d8adf3 on 2026-12-31, more being added. From claude/mt-parity-join-20261227 796db8896.
+    review: maintainer
+    operator_visible: >
+      Brings the multitenant roles (beta) closer to a single site: alarms to phones, sign-in, pages and
+      endpoints. Not merged and not released.
+    semver: patch
+    semver_reason: >
+      Multitenant roles are beta; parity fixes.
+    register: [BF-263, BF-325, BF-326, BF-327, BF-328, BF-329, BF-330, BF-331, BF-332, BF-333, BF-334, BF-335, BF-336, BF-337, BF-338, BF-339, BF-340, BF-341, BF-342, BF-343, BF-344, BF-374, BF-375, BF-376]
+    gates:
+      - run: >
+          git -C externals/cgm-remote-monitor-official merge-base --is-ancestor 796db8896
+          claude/mt-parity-one-20261231 && git -C externals/cgm-remote-monitor-official merge-base
+          --is-ancestor bcf2f7299 claude/mt-parity-one-20261231
+        kind: static
+        describe: >
+          the local branch contains the parity join and dev bcf2f7299. A stacking check only; it runs no
+          test.
+      - no-gate: >
+          NO-INSTRUMENT for behaviour. The full suite has not run on this branch; real roles, browsers,
+          breaks and measurements are owed and run once on the joined branch.
+    blocks_on: [RT-16-RELEASE]
+    evidence:
+      - docs/30-design/tenancy/parity-after-16.md
+    notes: >
+      2026-12-31: replaces the 13 pull requests of MTP16B-01 to MTP16B-13. Local, not pushed, tested
+      after the merge. The pull request waits for the 16.0.0 tag and public 16.0.0 release notes.
 
   - id: MTP16B-OPEN
     title: "post-16.0.0 multitenant - open findings of the parity lanes"
@@ -31845,8 +31910,8 @@ items:
       d19efcd2b (2026-12-29) and not in a pull request branch yet. So is BF-356, after the decision
       connector-updates-profiles of 2026-12-29. The narrower catch-up (question 23) is
       on the same branch at 61fc67602. The branch is at 796db8896; full suite 2026-12-29 at d19efcd2b
-      merged with the 16.0.0 closeout, no product fault, conditions in parity-after-16.md. The 13
-      branches are cut again from it when 16.0.0 is on dev.
+      merged with the 16.0.0 closeout, no product fault, conditions in parity-after-16.md. It is
+      now part of the one branch, MTP16B-ONE; the 13 branches are not cut again (2026-12-31).
       2026-12-31: BF-368 and BF-369 are on official/dev as well. Fixes on local branches from dev,
       reviewed; they follow the 16.0.0 tag (maintainer, 2026-12-31).
 

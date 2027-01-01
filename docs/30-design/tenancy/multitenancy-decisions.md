@@ -206,7 +206,10 @@ placement; journal prototype behavior is not an instruction to change defaults.
 Suspend is total blackout, including ingest; pause blocks UI/reads while ingest
 continues. Delete requires suspend, not pause. On suspension, disconnect sockets
 and show last data visibly stale using existing staleness vocabulary; silent
-frozen charts are not sufficient.
+frozen charts are not sufficient. *(Amended 2026-12-31 by
+[stopped-site-notice](#stopped-site-notice): on a paused or suspended site, open
+dashboards and clocks change to a notice and hide the last reading, instead of
+showing it visibly stale. Being built.)*
 
 Pause and suspend are also the whole operator activity policy ([adopted
 2026-11-10](#activity-is-pause-suspend)); there is no third state.
@@ -1056,3 +1059,6 @@ reviews of lanes S, O, M, H, K and F (local `DETAIL-*-round3-20261128.md`), ever
 | <a id="working-set-limits-32mib"></a>**The limits on one tenant's recent data are 32 MiB and 50,000 rows, and the log names which limit was met.** | Maintainer, 2026-12-31 | Multitenant evaluator and realtime. Being built; not merged. Which release gets it is not decided. Defect [BF-370](../remedial/nightscout-backfix-register.md). |
 | <a id="unknown-token-as-single-site"></a>**On a tenant, a token that matches nobody is treated as on a single site.** | Maintainer, 2026-12-31 | Multitenant sign-in. Answers question 24 of [parity after 16.0.0](parity-after-16.md). Being built; not merged. |
 | <a id="split-frame-address-schemes"></a>**The split view frames only `http`, `https` and relative addresses.** | Maintainer, 2026-12-31 | Single site and multitenant. Built on a local branch; not merged. Defect [BF-371](../remedial/nightscout-backfix-register.md). |
+| <a id="stopped-site-notice"></a>**A paused or suspended site shows a plain notice in place of its pages. Open dashboards and clocks change to the notice and hide the last reading. The ui login may read a site's activity for this, a named exception under [C6(3)](contracts.md#c6-isolation). There is no operator contact setting for now.** | Maintainer, 2026-12-31 | Multitenant ui and pages; one migration. Amends "show last data visibly stale" in [Suspension and lifecycle](#suspension-and-lifecycle). Being built; not merged. Defect [BF-376](../remedial/nightscout-backfix-register.md). |
+| <a id="switch-stops-on-unclean-comparison"></a>**The switch of a site to multitenant stops when the comparison is red or was never run, unless the operator overrides it explicitly.** | Maintainer, 2026-12-31 | Legacy move, `route-multitenant`. Makes the [operations runbook](operations-runbook.md#switching-a-site-from-a-legacy-deployment)'s "compare, which must be clean" something the software enforces; adds to [wave1-clean-sources-only](#wave1-clean-sources-only). Being built; not merged. Defect [BF-374](../remedial/nightscout-backfix-register.md). |
+| <a id="parity-one-branch"></a>**The multitenant parity work after 16.0.0 goes on one branch and one pull request, tested after the merge.** | Maintainer, 2026-12-31 | Replaces the plan of 13 pull requests in [parity after 16.0.0](parity-after-16.md). Each piece is merged into the branch with its own tests; the rest runs once on the joined branch. |
