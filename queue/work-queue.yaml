@@ -31849,7 +31849,7 @@ items:
     pr: []
     ships_to_operators_today: false
     blast_radius: >
-      Head 6b3d8adf3 on 2026-12-31, more being added. From claude/mt-parity-join-20261227 796db8896.
+      Head 314beb4f2 on 2026-12-31. From claude/mt-parity-join-20261227 796db8896.
     review: maintainer
     operator_visible: >
       Brings the multitenant roles (beta) closer to a single site: alarms to phones, sign-in, pages and
@@ -31876,6 +31876,8 @@ items:
     notes: >
       2026-12-31: replaces the 13 pull requests of MTP16B-01 to MTP16B-13. Local, not pushed, tested
       after the merge. The pull request waits for the 16.0.0 tag and public 16.0.0 release notes.
+      2026-12-31: merged into the branch (314beb4f2): the fixes for BF-368, BF-370, BF-371, BF-372,
+      BF-374 and BF-375 and the unknown-token decision. Not in dev, not released.
 
   - id: MTP16B-OPEN
     title: "post-16.0.0 multitenant - open findings of the parity lanes"
@@ -31920,10 +31922,10 @@ items:
     title: "BF-370 - a multitenant site with very large recent data gets no alarms"
     parcel: tenancy
     repo: cgm-remote-monitor
-    branch: null
+    branch: claude/mt-working-set-limits-20261231
     base: official/dev@bcf2f7299
-    worktree: null
-    state: not-started
+    worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/mt-working-set-limits-20261231
+    state: in-progress
     pr: []
     ships_to_operators_today: false
     blast_radius: >
@@ -31937,13 +31939,15 @@ items:
     register: [BF-370]
     gates:
       - no-gate: >
-          No commits yet. The fix needs a test over the old bound that expects an alarm.
+          No gate written; switch to an official/dev check when a pull request merges.
     blocks_on: []
     evidence:
       - docs/30-design/remedial/nightscout-backfix-register.md
       - docs/30-design/tenancy/parity-after-16.md
     notes: >
-      2026-12-31: limits of 32 MiB and 50,000 rows and a log line naming the limit decided by the maintainer; a lane is building it, no commits when filed. Release not decided.
+      2026-12-31: limits of 32 MiB and 50,000 rows and a log line naming the limit decided by the maintainer.
+      Built (1277f0978) and merged into claude/mt-parity-one-20261231 (314beb4f2); not in dev, not
+      released. Release not decided.
 
   - id: BFQ-371
     title: "BF-371 - the split view frames an address of any scheme"
@@ -31972,7 +31976,8 @@ items:
       - docs/30-design/remedial/nightscout-backfix-register.md
       - docs/30-design/tenancy/parity-after-16.md
     notes: >
-      2026-12-31: the scheme rule is decided by the maintainer; built on the branch (5bb955e64), not reviewed, not pushed.
+      2026-12-31: the scheme rule is decided by the maintainer; built on the branch (5bb955e64), not reviewed, not pushed. Merged into
+      claude/mt-parity-one-20261231 (314beb4f2); not in dev, not released.
 
   - id: BFQ-372
     title: "BF-372 - multitenant food, profile and report pages can keep an old script"
@@ -32001,7 +32006,8 @@ items:
       - docs/30-design/remedial/nightscout-backfix-register.md
       - docs/30-design/tenancy/parity-after-16.md
     notes: >
-      2026-12-31: fixed on the branch (7b2832146, head ed8e9cb76), not pushed or merged. The branch also carries the clock and split pages.
+      2026-12-31: fixed on the branch (7b2832146, head ed8e9cb76), not pushed. The branch also carries the clock and split pages.
+      Merged into claude/mt-parity-one-20261231 (314beb4f2); not in dev, not released.
 
   - id: BFQ-373
     title: "BF-373 - pebble with a count of -1 and one reading is a server error"
@@ -32031,3 +32037,33 @@ items:
       - docs/30-design/tenancy/parity-after-16.md
     notes: >
       2026-12-31: filed from the multitenant /pebble lane; existing single-site behaviour.
+
+  - id: BFQ-378
+    title: "BF-378 - a reading dated far ahead stays the newest reading"
+    parcel: register-open
+    repo: cgm-remote-monitor
+    branch: claude/reading-ahead-limit-20261231
+    base: official/dev@bcf2f7299
+    worktree: /mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/reading-ahead-limit-20261231
+    state: in-progress
+    pr: []
+    ships_to_operators_today: true
+    blast_radius: >
+      The accepted dates of readings, single-site and multitenant. No commits at bcf2f7299 when filed.
+    review: maintainer
+    operator_visible: >
+      A reading dated more than 5 minutes ahead will no longer stay shown as the newest one. Not in 16.0.0.
+    semver: patch
+    semver_reason: >
+      A defect fix; a fixed limit on readings, no setting changes.
+    register: [BF-378]
+    gates:
+      - no-gate: >
+          No commits yet. The fix needs a test of a reading dated ahead that fails first.
+    blocks_on: []
+    evidence:
+      - docs/30-design/remedial/nightscout-backfix-register.md
+      - docs/backlogs/future-dated-entries-analysis.md
+    notes: >
+      2026-12-31: decided by the maintainer: readings get a limit of 5 minutes ahead on single sites
+      too, on their own branch for after 16.0.0; treatments get none.

@@ -54,6 +54,7 @@ A change that alters when alarms sound, or how every site stores data, does not 
 | Issue | What a person notices | New? | Why it can wait |
 |---|---|---|---|
 | **BF-371** split view | An address set for the split view can be run as part of the site itself, when it is not an ordinary web address. Only someone who sets the site's settings, or who runs the service, can set these addresses. Use only web addresses that you trust there | no (15.0.9: read) | built on a local branch; not merged or released. Which release gets it is not decided |
+| **BF-378** a reading dated far ahead | A glucose reading with a date in the future, for example from a wrong clock on the uploading device, stays the "newest" reading for watch faces and apps that use `/pebble` or the list of readings, until that date comes or someone deletes it. Newer readings arrive but are listed below it, and an app that only asks whether anything changed may be told that nothing has. Nightscout's alarms skip such a reading until its time. **What to do:** check the time of the reading, not only the number, and keep the sensor app's or receiver's alarms on. Delete it in Admin Tools: under "Remove future items from mongo database", "Find and remove entries in the future", press "Remove entries in the future" and confirm (you need to be signed in). It removes every reading dated after now, up to 288 at a time, and no longer finds one whose date has passed. Then correct the clock of the device that sent it, and check that current readings show | no (15.0.9: read) | rare: such a reading was not seen in the data searched, which does not show that it cannot happen. A limit of 5 minutes ahead is being built for after 16.0.0; it is not in 16.0.0 |
 | **BF-348** Dexcom Share | When Dexcom ends a session early, a site that reads Dexcom Share gets no readings, so no low or high alarms, for up to a day; a restart brings them back | no | same on 15.0.9; since 15.0.8 it also covers sites with the older `BRIDGE_*` settings. Needs a nightscout-connect release. Built, in nightscout-connect #89, open. Proposed: into 16.0.0 if released before the freeze, else the first 16.0.x. Not ruled. 15.0.9 can still select the older bridge, which signs in again after a refused read (read); 16.0.0 has removed it |
 | **BF-324** following another site | A site that copies from another Nightscout site gets no glucose readings, so no low or high alarms, while the other site fails to answer for treatments, device status or profiles, and often for about half an hour after | no | same or worse on 15.0.9; built with BF-348, same release |
 | **BF-358** following a site that reads Glooko | A site that copies from a Nightscout site which reads Glooko gets no readings after a restart, so no low or high alarms from them, once it has run for about 8 hours (calculated). It does not recover by itself, and restarting does not help | no | same on 15.0.9; built with BF-348 and BF-324, same release |
@@ -133,8 +134,33 @@ One more was found on 2026-12-31: BF-370, `open`, reproduced on the parity branc
 >     `NS_METRICS=true`, watch `nightscout_evaluator_failing_tenants` and `nightscout_evaluator_cycle_failures_total`. The
 >     `NightscoutEvaluatorPendingOldest` and `NightscoutRealtimePendingOldest` alerts of nightscout-deploy should fire after about 4 minutes
 >     (worked out from the rules, not run). They do not name the site; the log line does. The health checks stay green.
->   - A fix with higher limits, and a log line that says which limit was met, is being built. It is not released, and which release will have it
->     is not decided. There will still be a limit.
+>   - A fix with higher limits, and a log line that says which limit was met, is built on a development branch. It is not in 16.0.0, and which release
+>     will have it is not decided. There will still be a limit.
+
+Two more were found on 2026-12-31: BF-374 and BF-376. Both affect only multitenant sites. Fixes are being built and are not in 16.0.0.
+BF-374 was `reproduced` on the parity branch (`796db8896`) with synthetic data; the same limit on `bcf2f7299` is read. BF-376 was `reproduced`
+in part (the open dashboard and the split view, on local branches); the sign-in box and the clock are read. Text for people who run or use the multitenant beta:
+
+> - **Multitenant (beta), for whoever moves a site: with 1,000 or more stored profiles, the comparison cannot check the profiles, and the switch goes ahead anyway.**
+>   Profiles hold basal rates, carb ratios, correction factors (insulin sensitivity) and glucose targets.
+>   - **What you would see.** The comparison is red. After following (the period when the new site keeps copying from the old one) it is also red
+>     for a reason of its own, so a red result looks normal and does not tell you whether the profiles match. The step that switches the site
+>     (`route-multitenant`) still reports success. The same limit applies to foods (read in the code, not run).
+>   - **What to do: check the profiles by hand before switching.** Ask both the old site and the new one for `/api/v1/profile/current` (the profile
+>     record with the latest start date) and for `/api/v1/profile.json?count=20` (the 20 latest; the Profile Editor loads the same number). Use the
+>     site's API secret. Before the switch, ask the new site on its internal address and send the site's host name with the request, as the
+>     comparison does. Compare every named profile in those records: which one is the default, start date, basal rates, carb ratios, correction
+>     factors, targets, insulin action time (DIA), carb absorption rate, units and time zone. Do this as close to the switch as you can, because a
+>     profile edited on the old site during following does not arrive on the new one. This does not check older records. If anything differs, or
+>     you cannot read both sites, do not switch.
+> - **Multitenant (beta): when a site is paused or suspended, its pages do not say so, and no alarms come from Nightscout.** Whoever runs the
+>   service can pause or suspend a site. A paused site still stores new readings; a suspended site refuses them.
+>   - **What you would see.** A dashboard that was already open keeps showing its last glucose number in the normal colour, until its own warning
+>     that the reading is old. A page opened afterwards may ask you to sign in and refuse the correct password, or show no reading. Do not
+>     expect a low or high alarm from Nightscout.
+>   - **What you can do.** Look at the time of the reading, not only the number. Keep the alarms of the sensor app or receiver turned on. Ask
+>     whoever runs the service whether the site is paused or suspended. This is not medical advice; ask your care team if you are unsure how to
+>     set up your alarms.
 
 ## What people running a site should know at the tag
 

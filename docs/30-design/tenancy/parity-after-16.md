@@ -7,11 +7,11 @@ branches), not merged and not released.*
 
 | item | state |
 |---|---|
-| source | cgm-remote-monitor `claude/mt-parity-one-20261231` (`6b3d8adf3` on 2026-12-31, more being added), from `claude/mt-parity-join-20261227` `796db8896`, with `official/dev` `bcf2f7299` |
+| source | cgm-remote-monitor `claude/mt-parity-one-20261231` (`314beb4f2` on 2026-12-31), from `claude/mt-parity-join-20261227` `796db8896`, with `official/dev` `bcf2f7299` |
 | pull requests | one, from that branch ([decision](multitenancy-decisions.md#parity-one-branch)); item `MTP16B-ONE` in the [work queue](../../../queue/QUEUE.md). The 13 local branches `claude/post16b-mt-<n>-<topic>-20261228` are kept and not proposed (`MTP16B-01` to `MTP16B-13`, closed) |
 | pushed, pull requests, CI | nothing pushed, no pull request opened, CI has not run; the full suite has not run on the branch |
 | waits for | the 16.0.0 tag, and public 16.0.0 release notes |
-| defects | [backfix register](../remedial/nightscout-backfix-register.md) BF-325 to BF-347, BF-355 to BF-357, BF-360 to BF-365, BF-263, BF-370 to BF-376; multitenant side of BF-322 to BF-324 |
+| defects | [backfix register](../remedial/nightscout-backfix-register.md) BF-325 to BF-347, BF-355 to BF-357, BF-360 to BF-365, BF-263, BF-370 to BF-376, BF-378; multitenant side of BF-322 to BF-324 |
 
 ## What was measured
 
@@ -36,12 +36,12 @@ All on local branches, **fixed** at most: not pushed, not merged, not released. 
 | `/clock` and `/split` pages on a tenant | reviewed, joined and corrected: `claude/mt-pages-join-20261231` `ed8e9cb76`, on `official/dev` `bcf2f7299`. Also fixes BF-372 |
 | CORS for one tenant | reviewed and corrected: `claude/mt-cors-20261231` `7121ceee2`, on `796db8896` |
 | `/pebble` on a tenant | reviewed and accepted: `claude/mt-pebble-20261231` `cca6c5f56`, on `796db8896`. To settle at the join with CORS: a test of a device status dated slightly ahead, a test of the failed sign-in delay, and `/pebble/` in the edge text |
-| large recent data | measured: BF-370. Larger limits being built |
-| frame addresses | BF-371 fixed: `claude/split-frame-addresses-20261231` `5bb955e64`, on `bcf2f7299`, not reviewed; real browsers and the tenant `/split` route still to be tried |
-| unknown token | the question 24 decision being built |
+| large recent data | BF-370: larger limits merged into the branch (`1277f0978`) |
+| frame addresses | BF-371 fixed: `claude/split-frame-addresses-20261231` `5bb955e64`, on `bcf2f7299`, not reviewed; real browsers and the tenant `/split` route still to be tried; merged into the branch |
+| unknown token | the question 24 decision merged into the branch (`420da4e30`) |
 | pages of a paused or suspended site | `/split` still answers with its frame addresses (BF-376); [notice decided](multitenancy-decisions.md#stopped-site-notice), being built |
-| very many profiles | measured: BF-374. Being built, with the [switch that stops](multitenancy-decisions.md#switch-stops-on-unclean-comparison) |
-| device status dated ahead | BF-375: fixed for the frame (`abc259de2`); the rest being built |
+| very many profiles | measured: BF-374. Merged into the branch, with the [switch that stops](multitenancy-decisions.md#switch-stops-on-unclean-comparison) (`c7734780a`) |
+| records dated ahead | BF-375: as a single site, merged into the branch (`abc259de2`, `2e8692e08`, `377e558b7`); the [limit for readings and device statuses](multitenancy-decisions.md#tenant-ahead-limits) being built |
 
 Not decided: which release gets the larger limits.
 

@@ -226,7 +226,7 @@ software enforces; a red comparison or an unhealthy component starts the wait ag
 check that blocks a bad switch.
 *(Decided 2026-12-31, [switch-stops-on-unclean-comparison](multitenancy-decisions.md#switch-stops-on-unclean-comparison):
 `route-multitenant` is to stop when the comparison is red or was never run, unless the operator overrides it
-explicitly. Being built; not merged. Until it is merged the software does not enforce this.)*
+explicitly. Built on `claude/mt-parity-one-20261231` (`314beb4f2`); not in `dev`, not released. A release without it does not enforce this.)*
 1. `compare`, which must be clean, with alarm states matching and follower lag low.
 2. `delivery-on`. The multitenant side is now active; nothing is routed to it yet.
 3. `route-multitenant`, then check that the hostname answers from multitenant.

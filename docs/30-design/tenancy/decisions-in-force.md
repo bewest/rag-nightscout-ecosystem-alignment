@@ -203,6 +203,7 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [stopped-site-notice](multitenancy-decisions.md#stopped-site-notice) — A paused or suspended site shows a plain notice, and open dashboards and clocks hide the last reading; the ui login may read activity (2026-12-31).
 - [switch-stops-on-unclean-comparison](multitenancy-decisions.md#switch-stops-on-unclean-comparison) — The switch to multitenant stops on a red or missing comparison unless the operator overrides it (2026-12-31).
 - [parity-one-branch](multitenancy-decisions.md#parity-one-branch) — Parity after 16.0.0 goes on one branch and one pull request, tested after the merge (2026-12-31).
+- [tenant-ahead-limits](multitenancy-decisions.md#tenant-ahead-limits) — On a tenant, readings and device statuses at most 5 minutes ahead, treatments without limit (2026-12-31).
 
 ### Alarms and external delivery
 
