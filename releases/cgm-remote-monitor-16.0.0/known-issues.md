@@ -112,6 +112,29 @@ These are BF-355 (the Glooko items) and BF-356 in the register. The last two are
 The time to 100 records (about 8 hours with something new every 5 minutes) is calculated, not run. The multitenant
 Glooko core fix is proposed for the first 16.0.x: its second review found a new fault, which is being corrected. The profile fix needs a decision about the connector's rights and is proposed for after 16.0.0.
 
+One more was found on 2026-12-31: BF-370, `open`, reproduced on the parity branch (`796db8896`) with synthetic data; the same limits are on
+`bcf2f7299` (read). It affects only multitenant sites. Which release gets the fix is not decided. Text for people who run or use the multitenant beta:
+
+> - **Multitenant (beta): a site with a very large amount of recent data gets no alarms, its pages stop updating, and Nightscout does not tell you.**
+>   - **What you would see.** A page that was already open keeps showing the last glucose reading it received, in its normal colour. After about
+>     15 minutes it warns that the reading is old. A page you open then shows `---` and no message. Nightscout raises no low alarm and no alarm
+>     for missing readings. A high alarm was not tested; do not count on one.
+>   - **Which sites.** Ordinary single-person Nightscout sites are not affected. A multitenant site (one service running many people's sites) is
+>     affected when its recent data passes 8 MiB (about 8 million bytes) or 10,000 records. Most sites are well below this. A site set to keep two days of pump
+>     and app status (the setting `DEVICESTATUS_DAYS=2`) can pass it when a phone app uploads very often. From how the apps work, we expect that Trio
+>     with a sensor that reads every minute can do this. Two apps uploading to one site, or an app that keeps sending again, might also.
+>   - **What to do.** Have another way to get glucose alarms that does not depend on Nightscout, such as the alarms of the sensor app, receiver
+>     or pump, and keep it turned on. If your site has `DEVICESTATUS_DAYS` set to 2, ask whoever runs the service to set it to 1 (the normal
+>     value). The site then looks back over one day of pump and app status instead of two. Afterwards, check that new readings appear. This is
+>     not medical advice; ask your care team if you are unsure how to set up your alarms.
+>   - **For whoever runs the service.** The evaluator logs one line, `entered failure: code=EVALUATOR_ACQUISITION_REFUSED` or
+>     `code=EVALUATOR_WINDOW_REFUSED`. Neither names the cause, these codes can have other causes, and the realtime service logs nothing. With
+>     `NS_METRICS=true`, watch `nightscout_evaluator_failing_tenants` and `nightscout_evaluator_cycle_failures_total`. The
+>     `NightscoutEvaluatorPendingOldest` and `NightscoutRealtimePendingOldest` alerts of nightscout-deploy should fire after about 4 minutes
+>     (worked out from the rules, not run). They do not name the site; the log line does. The health checks stay green.
+>   - A fix with higher limits, and a log line that says which limit was met, is being built. It is not released, and which release will have it
+>     is not decided. There will still be a limit.
+
 ## What people running a site should know at the tag
 
 Text for the release notes, to be cut down to whatever is still true at the tag. It covers problems that also exist in 15.0.9.

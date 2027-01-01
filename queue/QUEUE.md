@@ -31,18 +31,18 @@ One queue spans every programme on purpose, so that a tenancy task colliding wit
 
 | | count |
 |---|---|
-| items | 526 |
+| items | 530 |
 | runnable gates | 525 |
-| explicit `no-gate:` markers | 501 |
+| explicit `no-gate:` markers | 505 |
 
-A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 501 of the 1026 gate slots in this queue are in that state.
+A `no-gate:` marker is not a gap in the bookkeeping; it is the bookkeeping. It records that no gate measures the property, and it carries the reason. 505 of the 1030 gate slots in this queue are in that state.
 
 ### Claimed state (NOT a measurement -- run `make queue-status`)
 
 | state | n | ids |
 |---|---|---|
-| `not-started` | 101 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-274, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273, BFQ-313, BFQ-316, BFQ-317, BFQ-322, BFQ-323, BFQ-354, BFQ-359, BFQ-351, MTP16B-OPEN |
-| `in-progress` | 16 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263, BFQ-301, BFQ-288, BFQ-305, BFQ-310 |
+| `not-started` | 103 | RT-JSDOM-REST, RT-16-LIVE-ALARMS, RT-16-TOKEN-8829, RT-BUNDLE-THEME-SPLIT, BFQ-21, BFQ-19, BFQ-22, BFQ-23, BFQ-25, BFQ-24, BFQ-26, BFQ-27, BFQ-18, BFQ-20, BFQ-CAP01, T43, T44, A7A-3, A7A-4, WC-R2-QA, WC-R2-QB, WC-R2-QC, WC-R2-QD, WC-R2-QE, WC-R2-QF, WC-R2-QH, WC-R1-QG, WC-R1-QI, ID-NATURAL-KEY, ID-RESEND-SWITCH, DISPLAY-MEAL-GROUP, DOC-SEQUENCING, DOC-PLAN, DOC-REGISTER, DOC-MEMORY, DOC-LAYOUT, DOC-TESTSCRIPTS, BFQ-MINIMED, BFQ-96, BFQ-67, FU-LIMIT, FU-PRBODIES, FU-HYGIENE, BFQ-149, BFQ-181, BFQ-196, BFQ-184, BFQ-187, BFQ-188, BFQ-189, BFQ-208, OID-PREVALENCE, OID-MIGRATION, OID-STORAGE-HELPER, OID-UNUSABLE-ID-OTHER-PATHS, OID-PROFILE-RESEND, TEST-FLAKE-REPOST-FIND-COUNT, OID-ENTRIES-REPLY-ID, OID-NE-OPERATOR, OID-DEVICESTATUS-MIXED-ERRORS, OID-V3-EDIT-MERGE, OID-WS-EDIT-MERGE, OID-DOCS, LAB-G7-TWO-DISPLAY, LAB-TRIO-INTENT, SPEC-REG-MODES, HUB-REG-CRM-SEAM, HUB-REG-CRM-ADMIN, SPEC-REG-MIGRATE, HUB-REG-NOCTURNE, PROPOSAL-REG-CONTROLLERS, ARCH-SQLITE-SPIKE, DEPLOY-IDP-PROFILE, DEPLOY-TRUST-PROBES, MT-ANDROID-LAB, PERF-IMAGE-DIGEST-CACHE, MT-R4-SCAN-COUNTER, MT-R4-V3-DEFAULT-SORT, MT-R4-LATE-STAMP, MT-R4-EV-PLAN, MT-R4-LABEL-DICT, MT-R4-NODE-REBUILD, MT-R4-RT-WINDOW, MT-R4-WAL, MT-R4-RETIRED-NAMES, MT-R4-POOL-RETIRE, BFQ-274, BFQ-267, BFQ-270, BFQ-271, BFQ-272, BFQ-273, BFQ-313, BFQ-316, BFQ-317, BFQ-322, BFQ-323, BFQ-354, BFQ-359, BFQ-351, MTP16B-OPEN, BFQ-370, BFQ-373 |
+| `in-progress` | 18 | MT-NEXTGEN-PLAN, BFQ-178, RT-16-RELEASE, RT-16-RIG-SOAK, ID-BATCH-RESULTS, ID-CONVENTIONS, ID-UNIQUE-INDEX, BFQ-CAP02, BFQ-212, OID-LAB, HUB-REG-CRM, BFQ-263, BFQ-301, BFQ-288, BFQ-305, BFQ-310, BFQ-371, BFQ-372 |
 | `gate-not-met` | 3 | DOC-EXPOSURE, BFQ-CONNECTOR, RT-BOOTERROR |
 | `ready-to-push` | 1 | WS-LAB |
 | `blocked` | 22 | T31-REM, T33-REM, A7A-GATE, ID-VALIDATE, ID-V1-LOOKUP, BFQ-52, BFQ-66, BFQ-154, BFQ-164, MTP16B-01, MTP16B-02, MTP16B-03, MTP16B-04, MTP16B-05, MTP16B-06, MTP16B-07, MTP16B-08, MTP16B-09, MTP16B-10, MTP16B-11, MTP16B-12, MTP16B-13 |
@@ -213,6 +213,8 @@ The register's `§1` vs `§1b` distinction, carried as `ships_to_operators_today
 - **BFQ-359** BF-359 - a connector stores old data again when it cannot read the newest record at its start
 - **BFQ-351** BF-351, BF-352 - IFTTT refusals count as sent, and the All Clear limit has no effect
 - **BFQ-321** BF-321 - the page skips a reading of 39 when it places a treatment or grades an announcement
+- **BFQ-371** BF-371 - the split view frames an address of any scheme
+- **BFQ-373** BF-373 - pebble with a count of -1 and one reading is a server error
 
 ---
 
@@ -3111,7 +3113,7 @@ that costs.
 
 ## Open backfix-register entries
 
-`parcel: register-open` &mdash; 217 items
+`parcel: register-open` &mdash; 219 items
 
 The §1 / §1b distinction is preserved in `ships_to_operators_today`. That
 distinction is the only thing that makes the register mean anything - widening
@@ -3336,6 +3338,8 @@ distinction is the only thing that makes the register mean anything - widening
 | `BFQ-320` | BF-320 - a Compose database that began on MongoDB 4.4 does not start on the 16.0.0 Compose default | `merged-upstream` | `claude/rc16-closeout-20261228` | patch | 1 run |
 | `BFQ-321` | BF-321 - the page skips a reading of 39 when it places a treatment or grades an announcement | `merged-upstream` | `claude/rc16-closeout-20261228` | patch | 1 run |
 | `BFQ-319` | BF-319 - a slow Pushover answer makes an acknowledgement on the phone not snooze the site | `merged-upstream` | `claude/rc16-closeout-20261228` | patch | 1 run |
+| `BFQ-371` | BF-371 - the split view frames an address of any scheme | `in-progress` | `claude/split-frame-addresses-20261231` | patch | 0 run + 1 no-gate |
+| `BFQ-373` | BF-373 - pebble with a count of -1 and one reading is a server error | `not-started` | `-` | patch | 0 run + 1 no-gate |
 
 ### `BFQ-91` &mdash; BF-91 - connector capture mode cannot find trace-axios for two sources
 
@@ -10352,11 +10356,73 @@ distinction is the only thing that makes the register mean anything - widening
 
 **Notes.** 2026-12-31: merged to dev with #9044 (merge fe371d314, tree equal to the tested head af8de2d85); not released. 2026-12-27: filed from the multitenant push review; compared with 15.0.9 at module level, new since 15.0.9. Recommended for 16.0.0 as a one-number change, not ruled. 2026-12-28: built on claude/rc16-closeout-20261228, not pushed, at the request of the maintainer for one closeout pull request.
 
+### `BFQ-371` &mdash; BF-371 - the split view frames an address of any scheme
+
+| | |
+|---|---|
+| state (claimed) | `in-progress` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/split-frame-addresses-20261231` |
+| base | `official/dev@bcf2f7299` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/split-frame-addresses-20261231` |
+| semver | `patch` |
+| review | maintainer |
+| ships to operators today | **yes** |
+| register | `BF-371` |
+
+**Blast radius.** views/frame.html, used by single-site and multitenant.
+
+**What an operator sees.** The split view will show only web addresses and relative ones.
+
+**Why `patch`.** Restricts what the split view frames to web and relative addresses.
+
+**Gates.**
+
+- **NO GATE** &mdash; The test is on the branch (tests/split-frame-addresses.test.js); switch to an official/dev check when a pull request merges.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+- `docs/30-design/tenancy/parity-after-16.md`
+
+**Notes.** 2026-12-31: the scheme rule is decided by the maintainer; built on the branch (5bb955e64), not reviewed, not pushed.
+
+### `BFQ-373` &mdash; BF-373 - pebble with a count of -1 and one reading is a server error
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `official/dev@bcf2f7299` |
+| worktree | `-` |
+| semver | `patch` |
+| review | maintainer |
+| ships to operators today | **yes** |
+| register | `BF-373` |
+
+**Blast radius.** lib/server/pebble.js.
+
+**What an operator sees.** A rare request to /pebble no longer fails with a server error.
+
+**Why `patch`.** A defect fix; no setting changes.
+
+**Gates.**
+
+- **NO GATE** &mdash; No branch. The fix needs a test of count=-1 with one reading that fails first.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+- `docs/30-design/tenancy/parity-after-16.md`
+
+**Notes.** 2026-12-31: filed from the multitenant /pebble lane; existing single-site behaviour.
+
 ---
 
 ## Multitenancy programme
 
-`parcel: tenancy` &mdash; 166 items
+`parcel: tenancy` &mdash; 168 items
 
 T3.0 and the DONE-EXCEPT remainders it amends, T4.3, T4.4, the four open §7a
 alarm-readiness items, and the seam branch refresh.
@@ -10529,6 +10595,8 @@ alarm-readiness items, and the seam branch refresh.
 | `MTP16B-12` | post-16.0.0 multitenant PR 12 of 13 - connector pool: parallel polls, vendor limits and outbound routes | `blocked` | `claude/post16b-mt-12-vendor-polling-20261228` | minor | 1 run + 2 no-gate |
 | `MTP16B-13` | post-16.0.0 multitenant PR 13 of 13 - a followed site's readings come first, and late treatments arrive | `blocked` | `claude/post16b-mt-13-followed-site-20261228` | patch | 2 run + 2 no-gate |
 | `MTP16B-OPEN` | post-16.0.0 multitenant - open findings of the parity lanes | `not-started` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-370` | BF-370 - a multitenant site with very large recent data gets no alarms | `not-started` | `-` | patch | 0 run + 1 no-gate |
+| `BFQ-372` | BF-372 - multitenant food, profile and report pages can keep an old script | `in-progress` | `claude/mt-pages-join-20261231` | patch | 0 run + 1 no-gate |
 
 ### `ST-PG` &mdash; Current-dev PostgreSQL entries adapter and real RLS proof
 
@@ -15742,6 +15810,68 @@ alarm-readiness items, and the seam branch refresh.
 - `docs/30-design/tenancy/parity-after-16.md`
 
 **Notes.** 2026-12-28: the open parts of BF-332 and BF-336, BF-345 to BF-347, and BF-355 to BF-357. A fix for BF-355 that needs no new right, and those for BF-360 to BF-365, are on the base branch at d19efcd2b (2026-12-29) and not in a pull request branch yet. So is BF-356, after the decision connector-updates- profiles of 2026-12-29. The narrower catch-up (question 23) is on the same branch at 61fc67602. The branch is at 796db8896; full suite 2026-12-29 at d19efcd2b merged with the 16.0.0 closeout, no product fault, conditions in parity-after-16.md. The 13 branches are cut again from it when 16.0.0 is on dev. 2026-12-31: BF-368 and BF-369 are on official/dev as well. Fixes on local branches from dev, reviewed; they follow the 16.0.0 tag (maintainer, 2026-12-31).
+
+### `BFQ-370` &mdash; BF-370 - a multitenant site with very large recent data gets no alarms
+
+| | |
+|---|---|
+| state (claimed) | `not-started` |
+| repo | `cgm-remote-monitor` |
+| branch | `-` |
+| base | `official/dev@bcf2f7299` |
+| worktree | `-` |
+| semver | `patch` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| register | `BF-370` |
+
+**Blast radius.** The bounds on one tenant's recent data in the evaluator and realtime, and their log lines.
+
+**What an operator sees.** On a multitenant site with very large recent data, alarms and page updates stop without a message.
+
+**Why `patch`.** A defect fix; higher fixed limits, no setting changes.
+
+**Gates.**
+
+- **NO GATE** &mdash; No commits yet. The fix needs a test over the old bound that expects an alarm.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+- `docs/30-design/tenancy/parity-after-16.md`
+
+**Notes.** 2026-12-31: limits of 32 MiB and 50,000 rows and a log line naming the limit decided by the maintainer; a lane is building it, no commits when filed. Release not decided.
+
+### `BFQ-372` &mdash; BF-372 - multitenant food, profile and report pages can keep an old script
+
+| | |
+|---|---|
+| state (claimed) | `in-progress` |
+| repo | `cgm-remote-monitor` |
+| branch | `claude/mt-pages-join-20261231` |
+| base | `official/dev@bcf2f7299` |
+| worktree | `/mnt/data/nightscout-workspace/worktrees/cgm-remote-monitor/mt-pages-join-20261231` |
+| semver | `patch` |
+| review | maintainer |
+| ships to operators today | no (pre-release) |
+| register | `BF-372` |
+
+**Blast radius.** lib/server/serve/ui.js, the cache address of every multitenant page.
+
+**What an operator sees.** On multitenant, the food, profile and report pages pick up new scripts after an upgrade.
+
+**Why `patch`.** A defect fix; no setting changes.
+
+**Gates.**
+
+- **NO GATE** &mdash; The test is on the branch (tests/serve-ui.test.js); switch to an official/dev check when a pull request merges.
+
+**Evidence.**
+
+- `docs/30-design/remedial/nightscout-backfix-register.md`
+- `docs/30-design/tenancy/parity-after-16.md`
+
+**Notes.** 2026-12-31: fixed on the branch (7b2832146, head ed8e9cb76), not pushed or merged. The branch also carries the clock and split pages.
 
 ---
 

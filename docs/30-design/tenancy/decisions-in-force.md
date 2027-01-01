@@ -197,6 +197,9 @@ Rows marked **deferred** or **proposed** record a direction that is not yet adop
 - [evaluator-settings-error-shape](multitenancy-decisions.md#evaluator-settings-error-shape) — Settings-read failures reach the evaluator as `SETTINGS_POLICY_UNAVAILABLE` with a cause code.
 - [Realtime window and frame ordering](contracts.md#c2-evaluator-realtime) — C2(2,5–6) governs the evaluator checkpoint, realtime window reads and independent frame and alarm delivery. [C6(3)](contracts.md#c6-isolation) defines the read grant.
 - [tenant-devicestatus-status-parity](multitenancy-decisions.md#tenant-devicestatus-status-parity) — Tenant status reports `devicestatus: {advanced: true, days: 1}` as a single site does.
+- [working-set-limits-32mib](multitenancy-decisions.md#working-set-limits-32mib) — One tenant's recent data: 32 MiB and 50,000 rows, and the log names the limit met (2026-12-31).
+- [unknown-token-as-single-site](multitenancy-decisions.md#unknown-token-as-single-site) — A token that matches nobody is treated as on a single site (2026-12-31).
+- [split-frame-address-schemes](multitenancy-decisions.md#split-frame-address-schemes) — The split view frames only `http`, `https` and relative addresses, both modes (2026-12-31).
 
 ### Alarms and external delivery
 

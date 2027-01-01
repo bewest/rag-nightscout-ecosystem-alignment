@@ -89,6 +89,8 @@ remaining admission criteria.
 | 1 | `BFQ-271` | BF-271 - API-secret verifiers are unsalted fast hashes | `not-started` | &mdash; |
 | 1 | `BFQ-272` | BF-272 - TRUST_PROXY=true and hop counts are accepted in a multitenant role | `not-started` | &mdash; |
 | 1 | `BFQ-273` | BF-273 - multitenant hardening notes, low and informational (status limit key, r | `not-started` | &mdash; |
+| 1 | `BFQ-370` | BF-370 - a multitenant site with very large recent data gets no alarms | `not-started` | &mdash; |
+| 1 | `BFQ-372` | BF-372 - multitenant food, profile and report pages can keep an old script | `in-progress` | &mdash; |
 | 1 | `BFQ-CAP02` | CAP-02 - no importer, and no Mongo to PostgreSQL loader | `in-progress` | &mdash; |
 | 1 | `DEPLOY-IDP-PROFILE` | M6c: Authentik identity-provider profile over HTTPS with synthetic people | `not-started` | &mdash; |
 | 1 | `DEPLOY-TRUST-PROBES` | M6c: live spoof, conflict and outage probes against the Compose edge and Vault;  | `not-started` | &mdash; |

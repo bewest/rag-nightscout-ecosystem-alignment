@@ -27,6 +27,22 @@ Node 22.24.0, PostgreSQL 16.15, MongoDB 8.0.34 (8.0.40 for the full suite), Vaul
   other Node or MongoDB versions, coverage.
 - Each branch ran its affected tests; the pull request drafts carry the counts.
 
+## Pages, endpoints and large sites (2026-12-31)
+
+All on local branches, **fixed** at most: not pushed, not merged, not released. Counts are each lane's affected tests, not the full suite.
+
+| work | state |
+|---|---|
+| `/clock` and `/split` pages on a tenant | reviewed, joined and corrected: `claude/mt-pages-join-20261231` `ed8e9cb76`, on `official/dev` `bcf2f7299`. Also fixes BF-372 |
+| CORS for one tenant | reviewed and corrected: `claude/mt-cors-20261231` `7121ceee2`, on `796db8896` |
+| `/pebble` on a tenant | reviewed and accepted: `claude/mt-pebble-20261231` `cca6c5f56`, on `796db8896`. To settle at the join with CORS: a test of a device status dated slightly ahead, a test of the failed sign-in delay, and `/pebble/` in the edge text |
+| large recent data | measured: BF-370. Larger limits being built |
+| frame addresses | BF-371 fixed: `claude/split-frame-addresses-20261231` `5bb955e64`, on `bcf2f7299`, not reviewed; real browsers and the tenant `/split` route still to be tried |
+| unknown token | the question 24 decision being built |
+| `/split` of a paused or suspended site | still answers with its frame addresses on the branch; how the ui role refuses such sites is being designed, not built |
+
+Not decided: which release gets the larger limits.
+
 ## Not yet checked against real services
 
 No message was sent to Apple, Pushover or IFTTT; no real glucose vendor and no real proxy was used; AndroidAPS, Loop and the other apps were
@@ -45,7 +61,10 @@ Recorded in the [decision reference](multitenancy-decisions.md): [push-sent-by-a
 [live-message-retry](multitenancy-decisions.md#live-message-retry),
 [catchup-carries-unchanged-edits](multitenancy-decisions.md#catchup-carries-unchanged-edits),
 [vcpool-egress-tunable](multitenancy-decisions.md#vcpool-egress-tunable),
-[connector-updates-profiles](multitenancy-decisions.md#connector-updates-profiles).
+[connector-updates-profiles](multitenancy-decisions.md#connector-updates-profiles),
+[working-set-limits-32mib](multitenancy-decisions.md#working-set-limits-32mib),
+[unknown-token-as-single-site](multitenancy-decisions.md#unknown-token-as-single-site) (question 24),
+[split-frame-address-schemes](multitenancy-decisions.md#split-frame-address-schemes).
 
 ## Open questions for the maintainer
 
@@ -54,7 +73,6 @@ Recorded in the [decision reference](multitenancy-decisions.md): [push-sent-by-a
 - **21:** the wait after wrong Nightscout passwords stays as on a single site for now, without a ceiling (maintainer's leaning, 2026-12-29).
   Open: should the same wrong password, sent again by one device, stop adding to the wait of the others at its address, on both modes?
 - **22:** should one stored delivery secret be changeable without sending the others (BF-346)?
-- **24:** should a removed or unknown link on a public site be treated as a visitor, as on a single site?
 - **25:** should an acknowledgement on the phone also count while Pushover answers slowly, by a random code for that alarm? It needs a live
   check with Pushover.
 - **26:** should a short pause of writes during a return be tried, so that fewer doses need a person?
