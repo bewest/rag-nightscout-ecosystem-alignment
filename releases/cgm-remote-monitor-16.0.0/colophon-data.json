@@ -415,7 +415,7 @@
       {
         "status": "pending",
         "gate": "2. Extended CI on the candidate",
-        "evidence": "Passed on 31b41e897 (45 jobs passed, 3 skipped); due again on the frozen tree, because #9025, #9026, #9027 and #9044 came after it."
+        "evidence": "Passed on bcf2f7299 (run 53082894987, 2027-01-01: 45 jobs passed, 3 skipped, 0 failing). It stands if that commit is the one tagged; due again if anything else merges."
       },
       {
         "status": "pending",

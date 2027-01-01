@@ -72,9 +72,9 @@ alarm delivery, real-rig/cohort and rollback observations against the exact cand
 measured.
 The maintainer coordinates private pre-tag work and staging.
 
-The multitenant series (#8989, #8991, #8992, #8993, #8994) merged to `dev` on 2026-12-18 (`8921ebaa2`, not released); #9017, the beta docs (#9019), #9025 and #9026 followed, and #8898 is closed. #8824 is approved and waits on its checks. Maintainer actions now ([path to the tag](../../releases/cgm-remote-monitor-16.0.0/path-to-tag.md#maintainer-actions-2026-12-21)):
+The multitenant series (#8989, #8991, #8992, #8993, #8994) merged to `dev` on 2026-12-18 (`8921ebaa2`, not released); #9017, the beta docs (#9019), #9025, #9026, #9027, #9044, #9047 and #9048 followed (`dev` is `bcf2f7299`, 2027-01-01), and #8898 is closed. #8824 is approved and waits on its checks. Maintainer actions now ([path to the tag](../../releases/cgm-remote-monitor-16.0.0/path-to-tag.md#maintainer-actions-2026-12-21)):
 
-1. Freeze: name the commit to tag, then run path-to-tag items 1 and 4 on it, and the extended CI (item 2) if it is not `31b41e897`, where it passed.
+1. Freeze: name the commit to tag, then run path-to-tag items 1 and 4 on it, and the extended CI (item 2) if it is not `bcf2f7299`, where it passed on 2027-01-01.
 2. Item 5: the empty install and the Compose 5.0 to 6.0 step, with a signed-in browser across the image swap (#9026's session key).
 3. Update the private release plan §3 and §4 (they still place PR-D and multitenant later).
 

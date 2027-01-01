@@ -16,7 +16,7 @@ measured on; a figure of an earlier tree is not a figure of `bcf2f7299`. State o
 | Of which the multitenant series (reproduced, `87128c87e..8921ebaa2`) | 1,199 files, +157,259/−1,870 |
 | After the series (reproduced, `8921ebaa2..bcf2f7299`) | 130 commits (88 non-merge, 15 first-parent); 254 files, +9,621/−2,362 |
 | Single-tenant candidate before the series | `7c1ba8c08` (2026-12-16): 1,420 commits, 1,126 files, +186,199/−21,113 since v15.0.9 ([contents](contents.md)) |
-| Still open before the tag | [path to the tag](path-to-tag.md#critical-path-required-before-the-tag); the full suite, extended CI, image and database checks run again on the frozen tree |
+| Still open before the tag | [path to the tag](path-to-tag.md#critical-path-required-before-the-tag); the full suite, image and database checks run again on the frozen tree, and extended CI too if that is not `bcf2f7299` |
 
 ## How the release was made
 
@@ -95,7 +95,7 @@ measured.
 | Multitenant suite | #9044 at `10f098a62` and `9c5dc2630` | `test:multitenant` 1,155 passing, 4 pending, 0 failing on the first; seven tenant suites, 220 passing, on the second | read-derived |
 | CI on the candidate's tree | #9048 head `64889adf3` | 18 checks passed, 3 publishing jobs skipped, 0 failing, including the multitenant opt-in corpus and three browser engines (`gh pr checks 9048`); an earlier head failed one test whose 30 ms limit was too short, since raised | read-derived |
 | CI on the merge itself | `bcf2f7299` | push run [53064377859](https://github.com/nightscout/cgm-remote-monitor/actions/runs/53064377859) and the pull-request run of #8824 passed, 0 failing; images published for amd64 and arm64 | read-derived |
-| Extended CI | `31b41e897` | 45 jobs passed, 3 skipped (run [50667895216](https://github.com/nightscout/cgm-remote-monitor/actions/runs/50667895216)); #9025, #9026, #9027, #9044, #9047 and #9048 came after it | read-derived |
+| Extended CI | `bcf2f7299` | 45 jobs passed, 3 publishing jobs skipped, 0 failing (run [53082894987](https://github.com/nightscout/cgm-remote-monitor/actions/runs/53082894987), 2027-01-01): six Node versions on MongoDB 5.0 and 8.0, three browser engines on each, Windows, npm 12, both image architectures and the multitenant opt-in corpus | read-derived |
 | Gate 1: single-site HTTP differential of the series | `420f91b11` vs `7c1ba8c08`; `fca0d0f1a` vs `85ae1bf4d` | 111 of 114 responses identical in each; the 3 differences are profile `mills` returned as a number where `dev` returned a string | reproduced |
 | Compatibility re-run after #9027 | `31137ec29` vs `813db2c64` | 19 of 135 replayed requests and 28 of 4,916 matrix cells differ, all explained ([R31](../../docs/30-design/remedial/rc-16.0.0-integration-record.md#r31---compatibility-re-run-on-31137ec29-2026-12-26)); not repeated after #9044 | read-derived |
 | Client corpus: who sends the shapes PR-D refuses | corpus at `9e9b7145a1`, rule at `bcf2f7299` | see [below](#backwards-compatibility-for-a-single-site) | read-derived |
@@ -103,7 +103,7 @@ measured.
 | Image, install and report rehearsal | `168b3842b`, a local join before #9044 (amd64) | image build, empty install, restart and the Compose step from 5.0 to 6.0 passed; data begun on 4.4 did not start (BF-320, since fixed by guidance). Reports against v15.0.9: 3,071 figures per pair of sites, no regression ([path to the tag](path-to-tag.md), items 3j and 9) | read-derived |
 | Capacity, multitenant only | see [capacity](#capacity-runs-signals-for-multitenant) | C5(1) verdicts on kind, prepaid 200 and paid 3k; the 24 h soak has no verdict | reproduced |
 
-Only CI covers the exact tree of `bcf2f7299`. The local full suite, extended CI, image, database, report and
+Only CI, including extended CI, covers the exact tree of `bcf2f7299`. The local full suite, image, database, report and
 compatibility rungs ran on earlier trees; the path to the tag repeats all but the compatibility labs on the frozen one.
 
 ### Capacity runs: signals for multitenant
@@ -220,8 +220,8 @@ identity, registration, tenancy) these rows belong to.
 
 ## Interpretation limits
 
-- A figure applies to the tree it names. `bcf2f7299` equals `64889adf3` by tree, and both have CI; the full local suite,
-  extended CI, image and database checks have not run on it.
+- A figure applies to the tree it names. `bcf2f7299` equals `64889adf3` by tree, and both have CI, `bcf2f7299` also extended CI; the full
+  local suite, image and database checks have not run on it.
 - Not tested for this candidate: phone keyboards and Safari itself for the number fields, Loop commands, Pushover and
   APNs on real phones, and hosting platforms (path to the tag, items 6, 7 and 10).
 - An active glucose alarm still ends as if recovered when readings stop (BF-299, also in 15.0.9); its fix #9032 is open
