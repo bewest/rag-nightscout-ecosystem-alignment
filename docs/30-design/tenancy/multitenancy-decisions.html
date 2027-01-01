@@ -6550,13 +6550,13 @@
 
 
 <h1 id="multitenancy-decisions-and-architectural-contracts">Multitenancy decisions and architectural contracts<a class="headerlink" href="#multitenancy-decisions-and-architectural-contracts" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-31 at <code>5885e0e24</code>.</em></p>
+<p><em>Living document, last changed 2026-12-31 at <code>0ae83d399</code>.</em></p>
 <p><em>Contributor-facing living decision reference. Consolidated 2026-11-06 from the
 maintainer's D1–D23 decisions and their later amendments. This is a read-derived
 reorganization, not new implementation acceptance or a new decision. The
 <a href="../../archive/tenancy/nightscout-multitenancy-execution-plan-2026-09-14.html">retained execution journal</a>
 preserves the original rationale, prototypes, task definitions and measurements.</em></p>
-<p>This document owns the D1–D23 decisions and <a href="#programme-decisions-after-d23">subsequent programme decisions</a>. The <a href="decisions-in-force.html">decisions in force</a> index points to amendments and retired mechanisms. <a href="owner-authority.html">Owner authority</a> explains management and verification, and the <a href="evaluator-realtime-communication.html">communication guide</a> explains the writer-driven path. The <a href="../../archive/tenancy/multitenant-delivery-dashboard-2026-11-10.html">dashboard</a> owns recorded milestone claims, the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/7d1fcb1b15a95d02d777b8cd6eb902e89a13503b/queue/work-queue.yaml">queue</a> owns item state and gates, and the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">execution log</a> owns multitenant joins and measurements.</p>
+<p>This document owns the D1–D23 decisions and <a href="#programme-decisions-after-d23">subsequent programme decisions</a>. The <a href="decisions-in-force.html">decisions in force</a> index points to amendments and retired mechanisms. <a href="owner-authority.html">Owner authority</a> explains management and verification, and the <a href="evaluator-realtime-communication.html">communication guide</a> explains the writer-driven path. The <a href="../../archive/tenancy/multitenant-delivery-dashboard-2026-11-10.html">dashboard</a> owns recorded milestone claims, the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/dc9e381265f3cdcd416a88a041b54b69347c26cf/queue/work-queue.yaml">queue</a> owns item state and gates, and the <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/1a3e8fdf12/docs/30-design/tenancy/execution-log.md">execution log</a> owns multitenant joins and measurements.</p>
 <h2 id="1-decisions">1. Decisions<a class="headerlink" href="#1-decisions" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -6827,7 +6827,10 @@ placement; journal prototype behavior is not an instruction to change defaults.<
 <p>Suspend is total blackout, including ingest; pause blocks UI/reads while ingest
 continues. Delete requires suspend, not pause. On suspension, disconnect sockets
 and show last data visibly stale using existing staleness vocabulary; silent
-frozen charts are not sufficient.</p>
+frozen charts are not sufficient. <em>(Amended 2026-12-31 by
+<a href="#stopped-site-notice">stopped-site-notice</a>: on a paused or suspended site, open
+dashboards and clocks change to a notice and hide the last reading, instead of
+showing it visibly stale. Being built.)</em></p>
 <p>Pause and suspend are also the whole operator activity policy (<a href="#activity-is-pause-suspend">adopted
 2026-11-10</a>); there is no third state.
 Background workers build their work lists from tenants eligible under the current
@@ -7827,7 +7830,7 @@ deployment has run.</p>
 <td><a id="internal-service-contracts"></a><strong>Internal APIs use shared transport with separate service contracts, request/response schemas, named clients and documentation. Each listener owns an explicit operation set; a component with a public contract opens a second listener/port for its private contract. Unix sockets and explicitly configured internal HTTP are supported. HTTP access policy belongs to the deployment; no new bearer authentication convention is introduced.</strong></td>
 <td>maintainer, 2026-11-09, internal IPC/API refactor discussion</td>
 <td>Realtime authority/writes, alarm delivery, lifecycle participant coordination; public/private listener separation</td>
-<td>Incorporated in joined candidate <code>dc795bd1515f11808a8d0732f2be9925cb2ffcd1</code>; its <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/tree/7d1fcb1b15a95d02d777b8cd6eb902e89a13503b/reports/tenancy/m6a-join-2026-11-09/dc795bd1-acceptance">recorded acceptance</a> retains executed scope. UDS/HTTP schemas, clients and endpoint references exist; network qualification beyond loopback remains unmeasured. <a href="runtime-topology.html">Current topology and remaining composition work</a> distinguish private application/lifecycle purpose from listener allocation. Direct application calls retain existing authority; an optional JSON-to-status/header edge adapter does not imply an authentication redesign or mandatory gateway hop. Communicating peers require coordinated upgrade. No dev merge or operator release is claimed.</td>
+<td>Incorporated in joined candidate <code>dc795bd1515f11808a8d0732f2be9925cb2ffcd1</code>; its <a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/tree/dc9e381265f3cdcd416a88a041b54b69347c26cf/reports/tenancy/m6a-join-2026-11-09/dc795bd1-acceptance">recorded acceptance</a> retains executed scope. UDS/HTTP schemas, clients and endpoint references exist; network qualification beyond loopback remains unmeasured. <a href="runtime-topology.html">Current topology and remaining composition work</a> distinguish private application/lifecycle purpose from listener allocation. Direct application calls retain existing authority; an optional JSON-to-status/header edge adapter does not imply an authentication redesign or mandatory gateway hop. Communicating peers require coordinated upgrade. No dev merge or operator release is claimed.</td>
 </tr>
 </tbody>
 </table>
@@ -9665,6 +9668,41 @@ reviews of lanes S, O, M, H, K and F (local <code>DETAIL-*-round3-20261128.md</c
 <td><a id="catchup-carries-unchanged-edits"></a><strong>Going back, an edit is carried when the old copy has not changed. After a catch-up that is not ok, the controller warns and does not refuse.</strong></td>
 <td>Maintainer, 2026-12-27</td>
 <td>Legacy move, going back. <em>Added by the maintainer, 2026-12-29 (question 23):</em> a changed dose is never carried; it is listed for a person. The one exception is a temporary basal or target that only became shorter. Join <code>61fc67602</code>, not merged.</td>
+</tr>
+<tr>
+<td><a id="working-set-limits-32mib"></a><strong>The limits on one tenant's recent data are 32 MiB and 50,000 rows, and the log names which limit was met.</strong></td>
+<td>Maintainer, 2026-12-31</td>
+<td>Multitenant evaluator and realtime. Built on <code>claude/mt-parity-one-20261231</code> (<code>314beb4f2</code>); not in <code>dev</code>, not released. Which release gets it is not decided. Defect <a href="../remedial/nightscout-backfix-register.html">BF-370</a>.</td>
+</tr>
+<tr>
+<td><a id="unknown-token-as-single-site"></a><strong>On a tenant, a token that matches nobody is treated as on a single site.</strong></td>
+<td>Maintainer, 2026-12-31</td>
+<td>Multitenant sign-in. Answers question 24 of <a href="parity-after-16.html">parity after 16.0.0</a>. Built on <code>claude/mt-parity-one-20261231</code> (<code>314beb4f2</code>); not in <code>dev</code>, not released.</td>
+</tr>
+<tr>
+<td><a id="split-frame-address-schemes"></a><strong>The split view frames only <code>http</code>, <code>https</code> and relative addresses.</strong></td>
+<td>Maintainer, 2026-12-31</td>
+<td>Single site and multitenant. Built on <code>claude/mt-parity-one-20261231</code> (<code>314beb4f2</code>); not in <code>dev</code>, not released. Defect <a href="../remedial/nightscout-backfix-register.html">BF-371</a>.</td>
+</tr>
+<tr>
+<td><a id="stopped-site-notice"></a><strong>A paused or suspended site shows a plain notice in place of its pages. Open dashboards and clocks change to the notice and hide the last reading. The ui login may read a site's activity for this, a named exception under <a href="contracts.html#c6-isolation">C6(3)</a>. There is no operator contact setting for now.</strong></td>
+<td>Maintainer, 2026-12-31</td>
+<td>Multitenant ui and pages; one migration. Amends "show last data visibly stale" in <a href="#suspension-and-lifecycle">Suspension and lifecycle</a>. Being built; not merged. Defect <a href="../remedial/nightscout-backfix-register.html">BF-376</a>.</td>
+</tr>
+<tr>
+<td><a id="switch-stops-on-unclean-comparison"></a><strong>The switch of a site to multitenant stops when the comparison is red or was never run, unless the operator overrides it explicitly.</strong></td>
+<td>Maintainer, 2026-12-31</td>
+<td>Legacy move, <code>route-multitenant</code>. Makes the <a href="operations-runbook.html#switching-a-site-from-a-legacy-deployment">operations runbook</a>'s "compare, which must be clean" something the software enforces; adds to <a href="#wave1-clean-sources-only">wave1-clean-sources-only</a>. Built on <code>claude/mt-parity-one-20261231</code> (<code>314beb4f2</code>); not in <code>dev</code>, not released. Defect <a href="../remedial/nightscout-backfix-register.html">BF-374</a>.</td>
+</tr>
+<tr>
+<td><a id="parity-one-branch"></a><strong>The multitenant parity work after 16.0.0 goes on one branch and one pull request, tested after the merge.</strong></td>
+<td>Maintainer, 2026-12-31</td>
+<td>Replaces the plan of 13 pull requests in <a href="parity-after-16.html">parity after 16.0.0</a>. Each piece is merged into the branch with its own tests; the rest runs once on the joined branch.</td>
+</tr>
+<tr>
+<td><a id="tenant-ahead-limits"></a><strong>On a tenant, readings and device statuses have a limit of 5 minutes ahead; treatments have no limit.</strong></td>
+<td>Maintainer, 2026-12-31</td>
+<td>Multitenant. <code>claude/mt-ahead-bound-20261231</code>, being built; not merged. Defects <a href="../remedial/nightscout-backfix-register.html">BF-375</a>, <a href="../remedial/nightscout-backfix-register.html">BF-378</a>.</td>
 </tr>
 </tbody>
 </table>

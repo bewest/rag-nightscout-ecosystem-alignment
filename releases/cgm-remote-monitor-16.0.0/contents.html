@@ -1109,10 +1109,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#candidate-2026-12-31" class="md-nav__link">
+  <a href="#candidate-2027-01-01" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Candidate, 2026-12-31
+        Candidate, 2027-01-01
       
     </span>
   </a>
@@ -2381,10 +2381,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#candidate-2026-12-31" class="md-nav__link">
+  <a href="#candidate-2027-01-01" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Candidate, 2026-12-31
+        Candidate, 2027-01-01
       
     </span>
   </a>
@@ -2409,10 +2409,14 @@
 
 
 <h1 id="cgm-remote-monitor-1600--contents">cgm-remote-monitor 16.0.0 — contents<a class="headerlink" href="#cgm-remote-monitor-1600--contents" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-31 at <code>51680c9ad</code>.</em></p>
+<p><em>Living document, last changed 2026-12-31 at <code>cf277b1d8</code>.</em></p>
 <p><a id="candidate"></a></p>
-<h2 id="candidate-2026-12-31">Candidate, 2026-12-31<a class="headerlink" href="#candidate-2026-12-31" title="Permanent link">&para;</a></h2>
-<p><strong><code>official/dev</code> is <code>1bc00a1a8</code></strong> (2026-12-31 21:30Z, the merge of <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9047">#9047</a>): <code>ws</code> 8.23.4 (BF-367) and <code>node-forge</code> 1.5.0, no
+<h2 id="candidate-2027-01-01">Candidate, 2027-01-01<a class="headerlink" href="#candidate-2027-01-01" title="Permanent link">&para;</a></h2>
+<p><strong><code>official/dev</code> is <code>bcf2f7299</code></strong> (2027-01-01 00:46Z, the merge of <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9048">#9048</a>, head <code>64889adf3</code>, equal by tree): the dashboard fits the
+window without a scroll bar in Immersive and Reserved (it was 1 px too tall since #8831, and visible by default since #8907;
+not in 15.0.9), the changelog entries for Loop commands and Hourly Stats, and a test of a queued alarm with 2 s instead of
+30 ms for its hand-off. Nothing under <code>lib/</code> (<code>git diff --stat 1bc00a1a8 bcf2f7299</code>: 4 files, +45/−8). Not frozen; merged is not released.</p>
+<p><strong>Before it, <code>official/dev</code> was <code>1bc00a1a8</code></strong> (2026-12-31 21:30Z, the merge of <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9047">#9047</a>): <code>ws</code> 8.23.4 (BF-367) and <code>node-forge</code> 1.5.0, no
 application code (<code>git diff --stat fe371d314 1bc00a1a8</code>: 3 files, +9/−9). Not frozen; merged is not released.</p>
 <p><strong>Before it, <code>official/dev</code> was <code>fe371d314</code></strong> (2026-12-31 20:07Z, the merge of <a href="https://github.com/nightscout/cgm-remote-monitor/pull/9044">#9044</a>, head <code>af8de2d85</code>; the merge's tree equals the
 head's, <code>git rev-parse &lt;commit&gt;^{tree}</code>). Not frozen; merged is not released. 50 commits on <code>31137ec29</code> (<code>git rev-list --count</code>); 101 files changed, 2471 insertions(+), 436 deletions(-). It carries:</p>
@@ -5293,7 +5297,7 @@ No verification record is captured yet: <code>verification-record.{json,md}</cod
 <code>tools/queue/verification-record.py</code> once, at release time, from the state being cut
 (<a href="../VERIFICATION-RECORDS.html">VERIFICATION-RECORDS.md</a>), and is never hand-written, so this directory
 has none until then. The items it is captured over are listed in
-<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/7d1fcb1b15a95d02d777b8cd6eb902e89a13503b/releases/cgm-remote-monitor-16.0.0/verification-selection.txt">verification-selection.txt</a> (98 queue ids on 2026-10-31, 90 on 2026-10-30; 65 at the
+<a href="https://github.com/bewest/rag-nightscout-ecosystem-alignment/blob/dc9e381265f3cdcd416a88a041b54b69347c26cf/releases/cgm-remote-monitor-16.0.0/verification-selection.txt">verification-selection.txt</a> (98 queue ids on 2026-10-31, 90 on 2026-10-30; 65 at the
 2026-10-27 dry run: every item this file or <a href="decisions.html">decisions.md</a> names, and the release items), with
 the capture command. The 25 added on 2026-10-30 are the items named since the dry run, fourteen of them from
 the 2026-10-27 and 2026-10-28 merges.</p>

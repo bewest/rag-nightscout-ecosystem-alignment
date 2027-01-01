@@ -5544,7 +5544,7 @@
 
 
 <h1 id="multitenant-component-contracts">Multitenant component contracts<a class="headerlink" href="#multitenant-component-contracts" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-21 at <code>121f348a5</code>.</em></p>
+<p><em>Living document, last changed 2026-12-31 at <code>35ae5fe9a</code>.</em></p>
 <p><em>Under <a href="multitenancy-decisions.html#component-contracts">component-contracts</a> (maintainer, 2026-11-29). Each contract
 restates the rulings in force for one component as numbered clauses. Cite a contract and clause, for example </em><em>C2(5)</em><em>.
 Do not cite the rows it consolidates; they are kept in <a href="multitenancy-decisions.html">multitenancy-decisions.md</a> as
@@ -6270,6 +6270,10 @@ restore and node loss leave the capacity run").</em></p>
      role without <code>BYPASSRLS</code> (measured, R6-PARTOWN). Deploy provisioning sets the ownership on fresh and existing
      deployments; no migration changes. Built on core <code>57f9c49a5</code> and deploy <code>0566829</code> (GRANTS-NARROW); in effect from
      the image built after the paid launch-1 head.</li>
+<li>ui: <em>Named exception, ruled 2026-12-31 (maintainer, <a href="multitenancy-decisions.html#stopped-site-notice">stopped-site-notice</a>):</em>
+     the ui login may read a site's activity (SELECT on <code>tenant_id</code>, <code>version</code>, <code>paused</code> and <code>suspended</code> of
+     <code>tenant_activity</code>, under the tenant policy), so that it can show the notice for a paused or suspended site. One
+     migration; no write grant. Being built; not merged.</li>
 <li>No role gains a grant that a ruling has not named.
    <em>Amended 2026-12-07 (maintainer, SCHEMA-REDUCE rulings):</em> Grants go to one NOLOGIN group role per process, written in the baseline SQL; the deploy only creates logins and grants them membership. About 33 roles become about 14: the <code>lifetime_*</code> roles fold into their process role, <code>owner_reader</code> into <code>owner_writer</code>, <code>suppression</code> and <code>activity_reader</code> into the evaluator, <code>display_reader</code> into each reader. The seal pair, migration and the NOLOGIN owners stay.</li>
 <li><strong>Definer functions</strong> take the tenant from the binding and return keys only. <em>Amended 2026-11-30 (maintainer, round-6 ruling D5):</em> <code>tenant_notification_schedule</code> is retired: discovery is a plain statement under the outbox login's role-scoped read

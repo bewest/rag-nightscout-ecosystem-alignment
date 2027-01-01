@@ -3318,6 +3318,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pages-endpoints-and-large-sites-2026-12-31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pages, endpoints and large sites (2026-12-31)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#not-yet-checked-against-real-services" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5439,6 +5450,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pages-endpoints-and-large-sites-2026-12-31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pages, endpoints and large sites (2026-12-31)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#not-yet-checked-against-real-services" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5500,7 +5522,7 @@
 
 
 <h1 id="multitenant-parity-after-1600-progress-and-open-points">Multitenant parity after 16.0.0: progress and open points<a class="headerlink" href="#multitenant-parity-after-1600-progress-and-open-points" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-30 at <code>baa16fd88</code>.</em></p>
+<p><em>Living document, last changed 2026-12-31 at <code>0ae83d399</code>.</em></p>
 <p><em>Contributor-facing record, 2026-12-28. Multitenant roles are beta in Nightscout 16. Status word for all the work below: </em><em>fixed</em><em> (on
 branches), not merged and not released.</em></p>
 <h2 id="where-the-work-is">Where the work is<a class="headerlink" href="#where-the-work-is" title="Permanent link">&para;</a></h2>
@@ -5514,15 +5536,15 @@ branches), not merged and not released.</em></p>
 <tbody>
 <tr>
 <td>source</td>
-<td>cgm-remote-monitor <code>claude/mt-parity-join-20261227</code> <code>796db8896</code>, on <code>official/dev</code> <code>31137ec29</code></td>
+<td>cgm-remote-monitor <code>claude/mt-parity-one-20261231</code> (<code>314beb4f2</code> on 2026-12-31), from <code>claude/mt-parity-join-20261227</code> <code>796db8896</code>, with <code>official/dev</code> <code>bcf2f7299</code></td>
 </tr>
 <tr>
 <td>pull requests</td>
-<td>13 local branches <code>claude/post16b-mt-&lt;n&gt;-&lt;topic&gt;-20261228</code>, each on the one before, cut from <code>f8f46b287</code>. They are a rehearsal and do not hold the later fixes; they are cut again when 16.0.0 is on <code>dev</code>. Items <code>MTP16B-01</code> to <code>MTP16B-13</code> in the <a href="../../../queue/QUEUE.html">work queue</a></td>
+<td>one, from that branch (<a href="multitenancy-decisions.html#parity-one-branch">decision</a>); item <code>MTP16B-ONE</code> in the <a href="../../../queue/QUEUE.html">work queue</a>. The 13 local branches <code>claude/post16b-mt-&lt;n&gt;-&lt;topic&gt;-20261228</code> are kept and not proposed (<code>MTP16B-01</code> to <code>MTP16B-13</code>, closed)</td>
 </tr>
 <tr>
 <td>pushed, pull requests, CI</td>
-<td>nothing pushed, no pull request opened, CI has not run</td>
+<td>nothing pushed, no pull request opened, CI has not run; the full suite has not run on the branch</td>
 </tr>
 <tr>
 <td>waits for</td>
@@ -5530,7 +5552,7 @@ branches), not merged and not released.</em></p>
 </tr>
 <tr>
 <td>defects</td>
-<td><a href="../remedial/nightscout-backfix-register.html">backfix register</a> BF-325 to BF-347, BF-355 to BF-357, BF-360 to BF-365, BF-263; multitenant side of BF-322 to BF-324</td>
+<td><a href="../remedial/nightscout-backfix-register.html">backfix register</a> BF-325 to BF-347, BF-355 to BF-357, BF-360 to BF-365, BF-263, BF-370 to BF-376, BF-378; multitenant side of BF-322 to BF-324</td>
 </tr>
 </tbody>
 </table>
@@ -5547,6 +5569,55 @@ branches), not merged and not released.</em></p>
   other Node or MongoDB versions, coverage.</li>
 <li>Each branch ran its affected tests; the pull request drafts carry the counts.</li>
 </ul>
+<h2 id="pages-endpoints-and-large-sites-2026-12-31">Pages, endpoints and large sites (2026-12-31)<a class="headerlink" href="#pages-endpoints-and-large-sites-2026-12-31" title="Permanent link">&para;</a></h2>
+<p>All on local branches, <strong>fixed</strong> at most: not pushed, not merged, not released. Counts are each lane's affected tests, not the full suite.</p>
+<table>
+<thead>
+<tr>
+<th>work</th>
+<th>state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/clock</code> and <code>/split</code> pages on a tenant</td>
+<td>reviewed, joined and corrected: <code>claude/mt-pages-join-20261231</code> <code>ed8e9cb76</code>, on <code>official/dev</code> <code>bcf2f7299</code>. Also fixes BF-372</td>
+</tr>
+<tr>
+<td>CORS for one tenant</td>
+<td>reviewed and corrected: <code>claude/mt-cors-20261231</code> <code>7121ceee2</code>, on <code>796db8896</code></td>
+</tr>
+<tr>
+<td><code>/pebble</code> on a tenant</td>
+<td>reviewed and accepted: <code>claude/mt-pebble-20261231</code> <code>cca6c5f56</code>, on <code>796db8896</code>. To settle at the join with CORS: a test of a device status dated slightly ahead, a test of the failed sign-in delay, and <code>/pebble/</code> in the edge text</td>
+</tr>
+<tr>
+<td>large recent data</td>
+<td>BF-370: larger limits merged into the branch (<code>1277f0978</code>)</td>
+</tr>
+<tr>
+<td>frame addresses</td>
+<td>BF-371 fixed: <code>claude/split-frame-addresses-20261231</code> <code>5bb955e64</code>, on <code>bcf2f7299</code>, not reviewed; real browsers and the tenant <code>/split</code> route still to be tried; merged into the branch</td>
+</tr>
+<tr>
+<td>unknown token</td>
+<td>the question 24 decision merged into the branch (<code>420da4e30</code>)</td>
+</tr>
+<tr>
+<td>pages of a paused or suspended site</td>
+<td><code>/split</code> still answers with its frame addresses (BF-376); <a href="multitenancy-decisions.html#stopped-site-notice">notice decided</a>, being built</td>
+</tr>
+<tr>
+<td>very many profiles</td>
+<td>measured: BF-374. Merged into the branch, with the <a href="multitenancy-decisions.html#switch-stops-on-unclean-comparison">switch that stops</a> (<code>c7734780a</code>)</td>
+</tr>
+<tr>
+<td>records dated ahead</td>
+<td>BF-375: as a single site, merged into the branch (<code>abc259de2</code>, <code>2e8692e08</code>, <code>377e558b7</code>); the <a href="multitenancy-decisions.html#tenant-ahead-limits">limit for readings and device statuses</a> being built</td>
+</tr>
+</tbody>
+</table>
+<p>Not decided: which release gets the larger limits.</p>
 <h2 id="not-yet-checked-against-real-services">Not yet checked against real services<a class="headerlink" href="#not-yet-checked-against-real-services" title="Permanent link">&para;</a></h2>
 <p>No message was sent to Apple, Pushover or IFTTT; no real glucose vendor and no real proxy was used; AndroidAPS, Loop and the other apps were
 not run; nothing ran on Kubernetes. Loop commands can dose insulin, so they need a live check on a test phone, in open loop or on a simulator
@@ -5562,7 +5633,13 @@ pump, before anyone relies on them.</p>
 <a href="multitenancy-decisions.html#live-message-retry">live-message-retry</a>,
 <a href="multitenancy-decisions.html#catchup-carries-unchanged-edits">catchup-carries-unchanged-edits</a>,
 <a href="multitenancy-decisions.html#vcpool-egress-tunable">vcpool-egress-tunable</a>,
-<a href="multitenancy-decisions.html#connector-updates-profiles">connector-updates-profiles</a>.</p>
+<a href="multitenancy-decisions.html#connector-updates-profiles">connector-updates-profiles</a>,
+<a href="multitenancy-decisions.html#working-set-limits-32mib">working-set-limits-32mib</a>,
+<a href="multitenancy-decisions.html#unknown-token-as-single-site">unknown-token-as-single-site</a> (question 24),
+<a href="multitenancy-decisions.html#split-frame-address-schemes">split-frame-address-schemes</a>,
+<a href="multitenancy-decisions.html#stopped-site-notice">stopped-site-notice</a>,
+<a href="multitenancy-decisions.html#switch-stops-on-unclean-comparison">switch-stops-on-unclean-comparison</a>,
+<a href="multitenancy-decisions.html#parity-one-branch">parity-one-branch</a>.</p>
 <h2 id="open-questions-for-the-maintainer">Open questions for the maintainer<a class="headerlink" href="#open-questions-for-the-maintainer" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>17:</strong> are gaps in long Glooko histories acceptable for the beta? The newest day comes first; the log names the missing dates.</li>
@@ -5570,7 +5647,6 @@ pump, before anyone relies on them.</p>
 <li><strong>21:</strong> the wait after wrong Nightscout passwords stays as on a single site for now, without a ceiling (maintainer's leaning, 2026-12-29).
   Open: should the same wrong password, sent again by one device, stop adding to the wait of the others at its address, on both modes?</li>
 <li><strong>22:</strong> should one stored delivery secret be changeable without sending the others (BF-346)?</li>
-<li><strong>24:</strong> should a removed or unknown link on a public site be treated as a visitor, as on a single site?</li>
 <li><strong>25:</strong> should an acknowledgement on the phone also count while Pushover answers slowly, by a random code for that alarm? It needs a live
   check with Pushover.</li>
 <li><strong>26:</strong> should a short pause of writes during a return be tried, so that fewer doses need a person?</li>

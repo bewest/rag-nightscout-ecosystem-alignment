@@ -5700,7 +5700,7 @@
 
 
 <h1 id="multitenant-operations-runbook-warm-up-plan-and-migration-rule-transition">Multitenant operations runbook, warm-up plan and migration-rule transition<a class="headerlink" href="#multitenant-operations-runbook-warm-up-plan-and-migration-rule-transition" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-18 at <code>63a70e3e5</code>.</em></p>
+<p><em>Living document, last changed 2026-12-31 at <code>0ae83d399</code>.</em></p>
 <p><em>Living contributor- and operator-facing draft. Procedures are read-derived from the <a href="contracts.html">component contracts</a>. The November 23 synthetic recovery drill retains its original scope. The alert names below come from deploy <code>claude/deploy-readiness-20261215</code> (<code>observability/alerts/multitenant.rules.yml</code>, checked against core <code>79a96ca3a</code>). <a href="../../00-overview/PROGRAMME-STATUS.html">Programme status</a> links the accepted deployment evidence.</em></p>
 <p>Operator-facing safety note: Nightscout is a secondary display. Operators must tell people who rely on
 alarms that during any restart, failover or restore on this page alarms and displayed values can be late
@@ -5941,6 +5941,9 @@ lift a suspension, and nothing lifts the suspension of a confirmed deletion. (Me
 <p><strong>Flip.</strong> Wait for a few hours of clean comparisons before step 1. This is the operator's step, not a setting the
 software enforces; a red comparison or an unhealthy component starts the wait again. Step 1's comparison is the
 check that blocks a bad switch.
+<em>(Decided 2026-12-31, <a href="multitenancy-decisions.html#switch-stops-on-unclean-comparison">switch-stops-on-unclean-comparison</a>:
+<code>route-multitenant</code> is to stop when the comparison is red or was never run, unless the operator overrides it
+explicitly. Built on <code>claude/mt-parity-one-20261231</code> (<code>314beb4f2</code>); not in <code>dev</code>, not released. A release without it does not enforce this.)</em>
 1. <code>compare</code>, which must be clean, with alarm states matching and follower lag low.
 2. <code>delivery-on</code>. The multitenant side is now active; nothing is routed to it yet.
 3. <code>route-multitenant</code>, then check that the hostname answers from multitenant.

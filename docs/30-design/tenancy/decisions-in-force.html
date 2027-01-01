@@ -5776,7 +5776,7 @@
 
 
 <h1 id="multitenant-decisions-in-force">Multitenant decisions in force<a class="headerlink" href="#multitenant-decisions-in-force" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-31 at <code>5885e0e24</code>.</em></p>
+<p><em>Living document, last changed 2026-12-31 at <code>0ae83d399</code>.</em></p>
 <p><em>Contributor-facing living index, read-derived. The <a href="contracts.html">component contracts</a> hold consolidated rulings. The remaining <a href="multitenancy-decisions.html">decision rows</a> hold their policy and evidence. <a href="../../00-overview/PROGRAMME-STATUS.html">Programme status</a> links current execution and qualification.</em></p>
 <h2 id="component-contracts-read-these-first">Component contracts (read these first)<a class="headerlink" href="#component-contracts-read-these-first" title="Permanent link">&para;</a></h2>
 <p>Since 2026-11-29 the decisions are held as eight <a href="contracts.html">component contracts</a>. A row consolidated into a contract is cited through the contract; it is listed here only through that contract, and the row keeps its history and evidence.</p>
@@ -5973,6 +5973,13 @@
 <li><a href="multitenancy-decisions.html#evaluator-settings-error-shape">evaluator-settings-error-shape</a> — Settings-read failures reach the evaluator as <code>SETTINGS_POLICY_UNAVAILABLE</code> with a cause code.</li>
 <li><a href="contracts.html#c2-evaluator-realtime">Realtime window and frame ordering</a> — C2(2,5–6) governs the evaluator checkpoint, realtime window reads and independent frame and alarm delivery. <a href="contracts.html#c6-isolation">C6(3)</a> defines the read grant.</li>
 <li><a href="multitenancy-decisions.html#tenant-devicestatus-status-parity">tenant-devicestatus-status-parity</a> — Tenant status reports <code>devicestatus: {advanced: true, days: 1}</code> as a single site does.</li>
+<li><a href="multitenancy-decisions.html#working-set-limits-32mib">working-set-limits-32mib</a> — One tenant's recent data: 32 MiB and 50,000 rows, and the log names the limit met (2026-12-31).</li>
+<li><a href="multitenancy-decisions.html#unknown-token-as-single-site">unknown-token-as-single-site</a> — A token that matches nobody is treated as on a single site (2026-12-31).</li>
+<li><a href="multitenancy-decisions.html#split-frame-address-schemes">split-frame-address-schemes</a> — The split view frames only <code>http</code>, <code>https</code> and relative addresses, both modes (2026-12-31).</li>
+<li><a href="multitenancy-decisions.html#stopped-site-notice">stopped-site-notice</a> — A paused or suspended site shows a plain notice, and open dashboards and clocks hide the last reading; the ui login may read activity (2026-12-31).</li>
+<li><a href="multitenancy-decisions.html#switch-stops-on-unclean-comparison">switch-stops-on-unclean-comparison</a> — The switch to multitenant stops on a red or missing comparison unless the operator overrides it (2026-12-31).</li>
+<li><a href="multitenancy-decisions.html#parity-one-branch">parity-one-branch</a> — Parity after 16.0.0 goes on one branch and one pull request, tested after the merge (2026-12-31).</li>
+<li><a href="multitenancy-decisions.html#tenant-ahead-limits">tenant-ahead-limits</a> — On a tenant, readings and device statuses at most 5 minutes ahead, treatments without limit (2026-12-31).</li>
 </ul>
 <h3 id="alarms-and-external-delivery">Alarms and external delivery<a class="headerlink" href="#alarms-and-external-delivery" title="Permanent link">&para;</a></h3>
 <ul>

@@ -2424,7 +2424,7 @@
 
 
 <h1 id="programme-status--cgm-remote-monitor">Programme status — cgm-remote-monitor<a class="headerlink" href="#programme-status--cgm-remote-monitor" title="Permanent link">&para;</a></h1>
-<p><em>Living document, last changed 2026-12-31 at <code>51680c9ad</code>.</em></p>
+<p><em>Living document, last changed 2026-12-31 at <code>510e107c7</code>.</em></p>
 <p><em>Contributor guide, updated 2026-12-21. The release contents identify the 16.0.0 candidate on
 <code>official/dev</code>. The tenancy execution log records the separate multitenant candidates. Tables on
 this page come from the <a href="../../queue/index.html">work queue</a>.</em></p>
@@ -2440,7 +2440,7 @@ this page come from the <a href="../../queue/index.html">work queue</a>.</em></p
 <tbody>
 <tr>
 <td>16.0.0 release</td>
-<td><code>official/dev</code> is <code>813db2c64</code> (2026-12-21): the multitenant series, #9016 and ten later merges (#9017 BF-275, the beta docs #9019, the connector 0.1.1 pin #9025, the session signing key #9026, and report and v1 batch fixes); merged, not released. CI passed on <code>647768306</code> and the extended CI on <code>31b41e897</code>; on <code>813db2c64</code> it was running when read. #8824 is approved by a maintainer and waits on its checks. The tree is not frozen; #9012, #9014 and #9015 wait for 16.0.x. Canary sites report no noticeable change so far for Loop, or for Trio as far as seen (maintainer, 2026-12-18). OIDC sign-in and the multitenant roles ship as beta. The <a href="../../releases/cgm-remote-monitor-16.0.0/path-to-tag.html">path to the tag</a> lists what is open, including extended CI, the rollback rehearsal, live alarms, uploaders, access, reports, hosting and the canary.</td>
+<td><code>official/dev</code> is <code>bcf2f7299</code> (2027-01-01): the multitenant series, #9016 and the later merges (among them #9017 BF-275, the beta docs #9019, the connector 0.1.1 pin #9025, the session signing key #9026, the security closure #9027, the closeout #9044, and #9047 and #9048); merged, not released. CI and the extended CI passed on <code>bcf2f7299</code>. #8824 is approved by a maintainer and waits on its checks. The tree is not frozen; #9012, #9014 and #9015 wait for 16.0.x. Canary sites report no noticeable change so far for Loop, or for Trio as far as seen (maintainer, 2026-12-18). OIDC sign-in and the multitenant roles ship as beta. The <a href="../../releases/cgm-remote-monitor-16.0.0/path-to-tag.html">path to the tag</a> lists what is open, including the rollback rehearsal, live alarms, uploaders, access, reports, hosting and the canary.</td>
 <td><a href="../../releases/cgm-remote-monitor-16.0.0/contents.html">16.0.0 contents</a> · <a href="../../releases/cgm-remote-monitor-16.0.0/testing-notes.html">testing notes</a></td>
 </tr>
 <tr>
@@ -2471,8 +2471,8 @@ this page come from the <a href="../../queue/index.html">work queue</a>.</em></p
 <tr>
 <td><strong>Remedial</strong></td>
 <td><code>phase0</code>, <code>register-open</code>, <code>docs-truth</code></td>
-<td style="text-align: right;">258</td>
-<td style="text-align: right;">47</td>
+<td style="text-align: right;">261</td>
+<td style="text-align: right;">48</td>
 <td style="text-align: right;">10</td>
 </tr>
 <tr>
@@ -2485,15 +2485,15 @@ this page come from the <a href="../../queue/index.html">work queue</a>.</em></p
 <tr>
 <td><strong>Multitenant</strong></td>
 <td><code>tenancy</code>, <code>platform</code></td>
-<td style="text-align: right;">204</td>
+<td style="text-align: right;">207</td>
 <td style="text-align: right;">44</td>
 <td style="text-align: right;">4</td>
 </tr>
 <tr>
 <td></td>
 <td><strong>total</strong></td>
-<td style="text-align: right;"><strong>526</strong></td>
-<td style="text-align: right;"><strong>101</strong></td>
+<td style="text-align: right;"><strong>532</strong></td>
+<td style="text-align: right;"><strong>102</strong></td>
 <td style="text-align: right;"><strong>17</strong></td>
 </tr>
 </tbody>
@@ -3179,6 +3179,21 @@ cover several defect IDs. The affected versions and evidence are in the
 <td>BF-367 - the WebSocket library lets a visitor keep the server busy; public advisories, fix</td>
 </tr>
 <tr>
+<td><code>BFQ-371</code></td>
+<td><code>in-progress</code></td>
+<td>BF-371 - the split view frames an address of any scheme</td>
+</tr>
+<tr>
+<td><code>BFQ-373</code></td>
+<td><code>not-started</code></td>
+<td>BF-373 - pebble with a count of -1 and one reading is a server error</td>
+</tr>
+<tr>
+<td><code>BFQ-378</code></td>
+<td><code>in-progress</code></td>
+<td>BF-378 - a reading dated far ahead stays the newest reading</td>
+</tr>
+<tr>
 <td><code>BFQ-40</code></td>
 <td><code>released</code></td>
 <td>BF-40 - $exists is not read as a boolean on dev; fixed by bf/coercion</td>
@@ -3355,8 +3370,8 @@ An item marked <code>in-flight-upstream</code> has been handed to upstream. An i
 </tr>
 <tr>
 <td><code>register-open</code></td>
-<td>37</td>
-<td>7</td>
+<td>38</td>
+<td>9</td>
 <td>1</td>
 <td>1</td>
 <td>3</td>
@@ -3368,24 +3383,24 @@ An item marked <code>in-flight-upstream</code> has been handed to upstream. An i
 <td></td>
 <td>5</td>
 <td></td>
-<td><strong>217</strong></td>
+<td><strong>220</strong></td>
 </tr>
 <tr>
 <td><code>tenancy</code></td>
 <td>36</td>
-<td>5</td>
+<td>8</td>
 <td></td>
 <td></td>
-<td>19</td>
+<td>6</td>
 <td></td>
 <td>9</td>
 <td></td>
 <td>2</td>
 <td>10</td>
 <td>1</td>
-<td>77</td>
+<td>90</td>
 <td>7</td>
-<td><strong>166</strong></td>
+<td><strong>169</strong></td>
 </tr>
 <tr>
 <td><code>docs-truth</code></td>
@@ -3460,7 +3475,7 @@ or release image. The release record identifies the tag available to operators.<
 <tbody>
 <tr>
 <td>Maintainer</td>
-<td style="text-align: right;">459</td>
+<td style="text-align: right;">465</td>
 <td style="text-align: right;">87%</td>
 </tr>
 <tr>
@@ -3495,7 +3510,7 @@ or release image. The release record identifies the tag available to operators.<
 </tr>
 <tr>
 <td><strong>total</strong></td>
-<td style="text-align: right;"><strong>526</strong></td>
+<td style="text-align: right;"><strong>532</strong></td>
 <td style="text-align: right;"></td>
 </tr>
 </tbody>
