@@ -25,7 +25,7 @@ pages:
       - tools/site/render_database.py
       - docs/30-design/tenancy/contracts.md
       - docs/30-design/tenancy/decisions-in-force.md
-    source_commit: 5885e0e243
+    source_commit: 0ae83d3998
     render: tools/site/render_database.py
   nightscout-ecosystem-programme.html:
     kind: living
@@ -50,7 +50,7 @@ pages:
       - docs/00-overview/how-we-test-nightscout-data.json
       - conformance/client-corpus/corpus.yaml
       - releases/cgm-remote-monitor-16.0.0/colophon-data.json
-    source_commit: cf277b1d8a
+    source_commit: 510e107c70
     render: tools/site/render_how_we_test.py
   cgm-remote-monitor-16.0.0-write-compatibility.html:
     kind: living
@@ -60,7 +60,7 @@ pages:
   cgm-remote-monitor-16.0.0-colophon.html:
     kind: living
     sources: [releases/cgm-remote-monitor-16.0.0/colophon.md, releases/cgm-remote-monitor-16.0.0/colophon-data.json]
-    source_commit: cf277b1d8a
+    source_commit: 510e107c70
     render: tools/site/render_cgm1600_colophon.py
   clinical-decision-support-synthetic-demo-2026-10-16.html:
     kind: snapshot
