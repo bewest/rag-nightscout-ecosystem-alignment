@@ -405,12 +405,12 @@
       {
         "status": "complete",
         "gate": "Security closure and closeout merged to dev (items 3a, 3k)",
-        "evidence": "#9027 merged 2026-12-26 (31137ec29); #9044 merged 2026-12-31 (fe371d314, tree 4895cf172 equal to its head af8de2d85, CI 18 passed, 3 skipped). Neither has a GitHub review. Merged, not released."
+        "evidence": "#9027 merged 2026-12-26 (31137ec29); #9044 merged 2026-12-31 (fe371d314, tree 4895cf172 equal to its head af8de2d85, CI 18 passed, 3 skipped). #9047 and #9048 followed (bcf2f7299, tree a4c6416d0). None has a GitHub review. Merged, not released."
       },
       {
         "status": "pending",
         "gate": "1. Freeze the candidate tree and re-run the full suite",
-        "evidence": "Candidate fe371d314, not frozen. npm test 10,063 passing, 1,138 pending, 0 failing on 9c5dc2630, before the last changes of #9044. CI passed on fe371d314 (run 53030691850)."
+        "evidence": "Candidate bcf2f7299, not frozen. npm test 10,063 passing, 1,138 pending, 0 failing on 9c5dc2630, before the last changes of #9044. CI passed on bcf2f7299 (run 53064377859)."
       },
       {
         "status": "pending",

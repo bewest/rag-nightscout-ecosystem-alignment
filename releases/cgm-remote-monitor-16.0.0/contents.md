@@ -2,9 +2,14 @@
 
 <a id="candidate"></a>
 
-## Candidate, 2026-12-31
+## Candidate, 2027-01-01
 
-**`official/dev` is `1bc00a1a8`** (2026-12-31 21:30Z, the merge of [#9047](https://github.com/nightscout/cgm-remote-monitor/pull/9047)): `ws` 8.23.4 (BF-367) and `node-forge` 1.5.0, no
+**`official/dev` is `bcf2f7299`** (2027-01-01 00:46Z, the merge of [#9048](https://github.com/nightscout/cgm-remote-monitor/pull/9048), head `64889adf3`, equal by tree): the dashboard fits the
+window without a scroll bar in Immersive and Reserved (it was 1 px too tall since #8831, and visible by default since #8907;
+not in 15.0.9), the changelog entries for Loop commands and Hourly Stats, and a test of a queued alarm with 2 s instead of
+30 ms for its hand-off. Nothing under `lib/` (`git diff --stat 1bc00a1a8 bcf2f7299`: 4 files, +45/−8). Not frozen; merged is not released.
+
+**Before it, `official/dev` was `1bc00a1a8`** (2026-12-31 21:30Z, the merge of [#9047](https://github.com/nightscout/cgm-remote-monitor/pull/9047)): `ws` 8.23.4 (BF-367) and `node-forge` 1.5.0, no
 application code (`git diff --stat fe371d314 1bc00a1a8`: 3 files, +9/−9). Not frozen; merged is not released.
 
 **Before it, `official/dev` was `fe371d314`** (2026-12-31 20:07Z, the merge of [#9044](https://github.com/nightscout/cgm-remote-monitor/pull/9044), head `af8de2d85`; the merge's tree equals the

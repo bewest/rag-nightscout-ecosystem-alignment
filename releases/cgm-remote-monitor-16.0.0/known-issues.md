@@ -1,6 +1,6 @@
 # cgm-remote-monitor 16.0.0: known issues and what to include
 
-*For maintainers and reviewers. Living document, 2026-12-31, on the candidate `official/dev` `1bc00a1a8`. It sorts the
+*For maintainers and reviewers. Living document, 2027-01-01, on the candidate `official/dev` `bcf2f7299`. It sorts the
 open defects by whether they should hold the tag. The [register](../../docs/30-design/remedial/nightscout-backfix-register.md)
 holds the evidence for each `BF-` entry; the [path to the tag](path-to-tag.md) holds the state of the work.
 Private security items are not listed or counted here: they are item 3 of the path to the tag.*

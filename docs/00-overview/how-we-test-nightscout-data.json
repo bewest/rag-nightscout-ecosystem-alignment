@@ -1,6 +1,6 @@
 {
   "tests": {
-    "commit": "1bc00a1a8",
+    "commit": "bcf2f7299",
     "measured": "2026-12-31",
     "tiers": [
       {
@@ -54,7 +54,7 @@
       {
         "tier": "browser",
         "files": 42,
-        "run": 789,
+        "run": 790,
         "skipped": 0
       }
     ]
